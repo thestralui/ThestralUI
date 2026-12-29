@@ -1,4 +1,4 @@
-import { getStyleNonce } from '../server/node/request-store'
+import { getStyleNonce } from '@thestralui/web/server/node/request-store'
 import { wrapStyleRules } from '../styling/style-output'
 
 export const initialLargeText = (_accessibilityTextScale: number) => false

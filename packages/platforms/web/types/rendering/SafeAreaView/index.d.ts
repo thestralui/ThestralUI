@@ -9,7 +9,7 @@
  */
 import * as React from 'react';
 declare const SafeAreaView: React.ForwardRefExoticComponent<{
-    children?: any | null;
+    children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
     lang?: string;
@@ -66,7 +66,7 @@ declare const SafeAreaView: React.ForwardRefExoticComponent<{
         target?: string | null;
     } | null;
 } & import("../View/types").AccessibilityProps & React.RefAttributes<React.ForwardRefExoticComponent<{
-    children?: any | null;
+    children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
     lang?: string;

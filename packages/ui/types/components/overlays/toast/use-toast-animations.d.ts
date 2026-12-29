@@ -1,0 +1,32 @@
+/**
+ * Hook for cross-animation-driver toast drag animations.
+ *
+ * Animation strategy (all cross-driver):
+ * - AnimatePresence => enter/exit styles
+ * - transition prop => non-interactive styles (stacking, scale, opacity)
+ * - useAnimatedNumber/Style => interactive styles (drag gestures only)
+ *
+ * This hook handles ONLY the drag gesture animations.
+ * Uses the same pattern as Sheet for universal animation support.
+ *
+ * On web, pointer moves write directly to the drag wrapper to avoid a render on
+ * every event. Native uses the public animated-number hooks and driver view.
+ */
+import * as React from 'react';
+interface ToastAnimationValues {
+    /** set drag offset directly (no animation, for gesture moves) */
+    setDragOffset: (x: number, y: number) => void;
+    /** spring back to origin after cancelled drag */
+    springBack: (onComplete?: () => void) => void;
+    /** animate out in a direction after successful swipe, with optional velocity for smooth continuation */
+    animateOut: (direction: 'left' | 'right' | 'up' | 'down', velocity?: number) => void;
+    /** the animated style to spread on the AnimatedView (for motion/reanimated drivers) */
+    animatedStyle: any;
+    /** the animated view component from the driver, whose props are driver-specific */
+    AnimatedView: React.ComponentType<any>;
+    /** ref to attach to the drag wrapper element (for CSS driver direct DOM updates) */
+    dragRef: React.RefObject<HTMLDivElement | null>;
+}
+export declare function useToastAnimations(reducedMotion: boolean): ToastAnimationValues;
+export {};
+//# sourceMappingURL=use-toast-animations.d.ts.map

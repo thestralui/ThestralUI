@@ -5,7 +5,7 @@
 import { composeEventHandlers } from '../properties/index'
 import { getGestureHandler } from '../native/index'
 import React from 'react'
-import { Platform, View } from 'react-native'
+import { Platform, nativeHost } from '@thestralui/native/rendering/primitives.native'
 import { useMainThreadPressEvents } from './helpers/mainThreadPressEvents.native'
 import type { ThestralUIComponentEvents } from '@thestralui/ui/styling/types/ThestralUIComponentEvents'
 import type {
@@ -320,7 +320,7 @@ export function wrapWithGestureDetector(
   // don't deny termination, or parent ScrollViews can't take the responder
   // back when the user starts scrolling.
   return React.createElement(
-    View,
+    nativeHost.View,
     {
       collapsable: false,
       style: responderWrapperStyle,

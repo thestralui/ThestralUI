@@ -46,7 +46,7 @@ export function useKeyboardControllerSheet(
         // The native keyboard is already dismissed if the optional host is unavailable.
       }
     })
-  }, [afterDismiss])
+  }, [afterDismiss, dismiss])
 
   // flush any keyboard hide that was suppressed during drag.
   // called when drag ends to reconcile actual keyboard state.
@@ -84,7 +84,7 @@ export function useKeyboardControllerSheet(
       pauseKeyboardHandler.current = false
       unsubscribe?.()
     }
-  }, [enabled])
+  }, [enabled, observeKeyboard])
 
   return {
     keyboardControllerEnabled,

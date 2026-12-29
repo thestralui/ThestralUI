@@ -9,7 +9,7 @@
 import type { PressResponderConfig } from '../pressable-hook';
 import * as React from 'react';
 import type { ViewProps } from '../../rendering/View/index';
-type HoverEventsConfig = any;
+import type { HoverEventsConfig } from '../useHover/index';
 export type StateCallbackType = {
     focused: boolean;
     hovered: boolean;

@@ -1,3 +1,8 @@
+'use client'
+
+import { createElement, type ComponentProps } from 'react'
+import { Image as PlatformImage } from './image'
+
 export * from './index'
 export * from '../setup/native/index'
 
@@ -17,6 +22,9 @@ export { setupExpoUIMenu } from '../setup/integrations/expo-ui-menu'
 // Choose the vocabulary by target even when Node also evaluates the web entry.
 import { createStyleProperties } from '@thestralui/core/style/vocabulary/properties'
 export {
+  getStyleStaticConfig,
+  containsThemeRef,
+  themeRefKey,
   mergeProps,
   installThestralUIConfig,
   getVariableValue,
@@ -35,6 +43,15 @@ import { viewStaticConfig } from '@thestralui/ui/styling/viewStaticConfig'
 import { textStaticConfig } from '@thestralui/ui/styling/textStaticConfig'
 import { View as PlatformView, Text as PlatformText } from './styling'
 
+// In a browser-hosted native preview the image host forwards refs. Keep the
+// same callable component and static image operations as a device build.
+export const Image: typeof PlatformImage =
+  process.env.THESTRALUI_TARGET === 'native'
+    ? PlatformImage
+    : Object.assign(function Image(props: ComponentProps<typeof PlatformImage>) {
+        return createElement(PlatformImage, props)
+      }, PlatformImage)
+
 export const View =
   process.env.THESTRALUI_TARGET === 'native'
     ? PlatformView
@@ -51,3 +68,13 @@ export const Text =
         displayName: 'Text',
         validStyles: { ...validStyles, ...stylePropsText },
       }) as typeof PlatformText)
+
+// A project loaded for web can also lower native files. Initializing this
+// build's own style ports must not replace the project's active config.
+import { getSplitStyles as splitStyles } from './styling'
+import { installBindings } from '../setup/bindings'
+import { normalizeNativeStyle } from '@thestralui/ui/runtime/ports/nativeStyleEngine'
+export const getSplitStyles: typeof splitStyles = (...args) => {
+  if (!normalizeNativeStyle) installBindings()
+  return splitStyles(...args)
+}

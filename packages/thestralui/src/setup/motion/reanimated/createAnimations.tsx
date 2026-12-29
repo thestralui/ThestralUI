@@ -1,5 +1,6 @@
 'use client'
 
+import { installTransitionResolver } from '../installTransitionResolver'
 import {
   easingToBezier,
   forAnimationState,
@@ -23,7 +24,7 @@ import {
   createRefComponent,
 } from '../../../entries/styling'
 import { useThemeWithState } from '../../styling/internal-runtime'
-import { ResetPresence, usePresence } from '@thestralui/ui/hooks/use-presence/index'
+import { ResetPresence, usePresence } from '@thestralui/ui/behaviors/presence/index'
 import React, { useRef } from 'react'
 import {
   createAnimatedComponent,
@@ -113,11 +114,15 @@ function webHosts() {
 export function createAnimations<A extends AnimationsConfig>(
   animations: A
 ): AnimationDriverWithAnimatedNumbers<A> {
+  installTransitionResolver()
   const driver = createReanimatedDriver(animations, {
     useIsomorphicLayoutEffect,
     useEvent,
     webHosts,
-    computedStyle: isWeb ? (host) => getComputedStyle(host) : undefined,
+    computedStyle:
+      isWeb && typeof getComputedStyle !== 'undefined'
+        ? (host) => getComputedStyle(host)
+        : undefined,
     resolve: (transition, state) =>
       forAnimationState(resolveTransition(transition, { animations }), state),
     getTransitionForKey,

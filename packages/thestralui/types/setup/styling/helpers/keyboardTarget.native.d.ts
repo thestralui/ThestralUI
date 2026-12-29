@@ -1,0 +1,2 @@
+export declare const useKeyboardTarget: (host: unknown, axis: string, observe: boolean, onKey: (event: import("@thestralui/contracts/input/hardware-keys").TargetKey) => void) => () => void;
+//# sourceMappingURL=keyboardTarget.native.d.ts.map

@@ -4,7 +4,7 @@ const { tmpdir } = require('node:os')
 const { join } = require('node:path')
 const { test } = require('node:test')
 const { AndroidConfig, BaseMods, evalModsAsync } = require('expo/config-plugins')
-const withAndroidTypography = require('@thestralui/native/android-typography')
+const withAndroidTypography = require('@thestralui/expo-modules/android-typography')
 
 async function prebuild(projectRoot, options) {
   const config = withAndroidTypography(

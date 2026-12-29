@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { validStyles } from '../../properties/index'
-import { createThestralUI } from '../../createThestralUI'
+import { createThestralUI } from '../../../entries/styling'
 import { runtime } from '@thestralui/ui/styling/config'
 import { getSplitStyles } from '@thestralui/ui/styling/getSplitStyles'
 import { resetWarned } from '@thestralui/ui/runtime/warnOnce'
@@ -84,7 +84,7 @@ describe('v3 flat-value typo warnings', () => {
       delete shared.config
       delete shared.warned
       delete shared.pending
-      process.env.THESTRALUI_ENVIRONMENT = '../../../entries/index'
+      process.env.THESTRALUI_ENVIRONMENT = 'thestralui'
       vi.resetModules()
       const evaluationInstance = await import('@thestralui/ui/styling/config')
       evaluationInstance.setConfig(conf)

@@ -8,6 +8,7 @@
  */
 
 import type { StyleObject } from '@thestralui/core/style/to-css/types'
+import { hostAtomicStyles } from '../../../host-styles'
 import { AccessibilityUtil } from '../AccessibilityUtil/index'
 
 const emptyObject = {}
@@ -109,7 +110,7 @@ export function createDOMProps(
   elementType: unknown,
   input: object | undefined | null,
   _options?: unknown,
-  getCSSStylesAtomic?: (flat: Record<string, unknown>) => StyleObject[]
+  getCSSStylesAtomic = hostAtomicStyles
 ): Record<string, any> {
   const props: NativeDOMProps = (input ?? emptyObject) as NativeDOMProps
 

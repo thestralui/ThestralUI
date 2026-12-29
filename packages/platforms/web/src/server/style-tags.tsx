@@ -1,5 +1,5 @@
 import type { StyleObject } from '@thestralui/core/style/to-css/types'
-import { getRequestTags, getStyleNonce } from './node/request-store'
+import { getRequestTags, getStyleNonce } from '@thestralui/web/server/node/request-store'
 import { wrapStyleRules } from '../styling/style-output'
 
 export function getStyleTags(styles: StyleObject[]) {
@@ -12,28 +12,45 @@ export function getStyleTags(styles: StyleObject[]) {
 
   const cache = getRequestTags()
   const nonce = getStyleNonce()
-  return <>{styles.map((style) => getCachedStyleTag(style, cache, nonce))}</>
+  return (
+    <>
+      {styles.map(([, , identifier, , rules]) =>
+        getCachedStyleTag(
+          rules.join('\n'),
+          // React-managed resources omit a nonce unless the renderer supplies it.
+          {
+            ...(nonce ? { nonce } : { href: `t_${identifier}`, precedence: 'default' }),
+            suppressHydrationWarning: true,
+          },
+          identifier,
+          cache
+        )
+      )}
+    </>
+  )
 }
 
-function getCachedStyleTag(
-  [, , identifier, , rules]: StyleObject,
-  cache: ReturnType<typeof getRequestTags>,
-  nonce: string
+export function getCachedStyleTag(
+  text: string,
+  props: React.ComponentProps<'style'>,
+  identifier?: string,
+  cache?: ReturnType<typeof getRequestTags>
 ) {
-  const text = rules.join('\n')
-  let entry = cache?.get(identifier)
-  if (!entry || entry.text !== text) {
-    entry = { text, css: wrapStyleRules(text) }
-    cache?.set(identifier, entry)
+  let css = text
+  if (identifier !== undefined) {
+    let entry = cache?.get(identifier)
+    if (!entry || entry.text !== text) {
+      entry = { text, css: wrapStyleRules(text) }
+      cache?.set(identifier, entry)
+    }
+    css = entry.css
   }
-  // React-managed resources omit a nonce unless the renderer supplies it.
+  // Only the generated sheet may supply style content.
+  const styleProps = { ...props }
+  delete styleProps.dangerouslySetInnerHTML
   return (
-    <style
-      key={identifier}
-      {...(nonce ? { nonce } : { href: `t_${identifier}`, precedence: 'default' })}
-      suppressHydrationWarning
-    >
-      {entry.css}
+    <style key={identifier} {...styleProps}>
+      {css}
     </style>
   )
 }

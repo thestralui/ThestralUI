@@ -87,7 +87,9 @@ export {
   Switch,
 } from '@thestralui/web/system-ui/controls'
 
-export const Animated: {
+// The JavaScript host uses forwardRef and TypeScript infers only its ref.
+// Keep the configured view, text and number types at the adapter boundary.
+export const Animated = Browser.Animated as typeof Browser.Animated & {
   View: typeof import('./Hosts').View
   Text: typeof import('./Hosts').Text
   Value: typeof AnimatedValue
@@ -97,7 +99,7 @@ export const Animated: {
   sequence(items: Animation[]): Animation
   parallel(items: Animation[]): Animation
   createAnimatedComponent<T>(component: T): T
-} = Browser.Animated
+}
 export const PanResponder = Object.assign(() => null, {
   create(options: PanResponderConfig): {
     panHandlers: GestureResponderHandlers & {

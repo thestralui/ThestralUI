@@ -5,7 +5,7 @@ import {
   createRuntimeSheet,
   getCSSLayer,
 } from './browserStyles'
-import { ruleStore, getStyleNonce } from '../server/node/request-store'
+import { ruleStore, getStyleNonce } from '@thestralui/web/server/node/request-store'
 
 const isProd = process.env.NODE_ENV === 'production'
 

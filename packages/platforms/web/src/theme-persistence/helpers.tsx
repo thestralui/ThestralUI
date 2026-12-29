@@ -1,3 +1,5 @@
+'use client'
+
 import { MEDIA } from './constants'
 
 export const helpers = {}
@@ -15,6 +17,7 @@ export const getTheme = (key: string, fallback?: string): any => {
 
 export const getSystemTheme = (e?: MediaQueryList): 'dark' | 'light' => {
   if (!e) {
+    if (typeof window === 'undefined' || !window.matchMedia) return 'light'
     e = window.matchMedia(MEDIA)
   }
 

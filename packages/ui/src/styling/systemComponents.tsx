@@ -80,22 +80,34 @@ export type SystemSeparatorProps = Frame & { vertical?: boolean; opaque?: boolea
 
 export type SystemControlFrameProps = Frame & { children?: ReactNode }
 
-export let SystemControlFrame = function SystemControlFrame(_props: SystemControlFrameProps): ReactElement | null {
+export let SystemControlFrame = function SystemControlFrame(
+  _props: SystemControlFrameProps
+): ReactElement | null {
   return null
 }
-export let SystemProgress = function SystemProgress(_props: SystemProgressProps): ReactElement | null {
+export let SystemProgress = function SystemProgress(
+  _props: SystemProgressProps
+): ReactElement | null {
   return null
 }
-export let SystemDisclosure = function SystemDisclosure(_props: DisclosureProps): ReactElement | null {
+export let SystemDisclosure = function SystemDisclosure(
+  _props: DisclosureProps
+): ReactElement | null {
   return null
 }
-export let SystemListItem = function SystemListItem(_props: SystemListItemProps): ReactElement | null {
+export let SystemListItem = function SystemListItem(
+  _props: SystemListItemProps
+): ReactElement | null {
   return null
 }
-export let SystemEmpty = function SystemEmpty(_props: SystemEmptyProps): ReactElement | null {
+export let SystemEmpty = function SystemEmpty(
+  _props: SystemEmptyProps
+): ReactElement | null {
   return null
 }
-export let SystemShape = function SystemShape(_props: SystemShapeProps): ReactElement | null {
+export let SystemShape = function SystemShape(
+  _props: SystemShapeProps
+): ReactElement | null {
   return null
 }
 export let SystemTextPlaceholder = function SystemTextPlaceholder(
@@ -103,13 +115,19 @@ export let SystemTextPlaceholder = function SystemTextPlaceholder(
 ): ReactElement | null {
   return null
 }
-export let SystemSeparator = function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null {
+export let SystemSeparator = function SystemSeparator(
+  _props: SystemSeparatorProps
+): ReactElement | null {
   return null
 }
-export let SystemCard = function SystemCard(_props: SystemCardProps): ReactElement | null {
+export let SystemCard = function SystemCard(
+  _props: SystemCardProps
+): ReactElement | null {
   return null
 }
-export let SystemTabs = function SystemTabs(_props: SystemTabsProps): ReactElement | null {
+export let SystemTabs = function SystemTabs(
+  _props: SystemTabsProps
+): ReactElement | null {
   return null
 }
 
@@ -125,5 +143,16 @@ export function bindSystemComponentsHost(hosts: {
   SystemCard: typeof SystemCard
   SystemTabs: typeof SystemTabs
 }) {
-  ;({ SystemControlFrame, SystemProgress, SystemDisclosure, SystemListItem, SystemEmpty, SystemShape, SystemTextPlaceholder, SystemSeparator, SystemCard, SystemTabs } = hosts)
+  ;({
+    SystemControlFrame,
+    SystemProgress,
+    SystemDisclosure,
+    SystemListItem,
+    SystemEmpty,
+    SystemShape,
+    SystemTextPlaceholder,
+    SystemSeparator,
+    SystemCard,
+    SystemTabs,
+  } = hosts)
 }

@@ -3,14 +3,17 @@ import { fireEvent, render, waitFor } from '@testing-library/react'
 import React from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+vi.hoisted(() => {
+  vi.stubEnv('NODE_ENV', 'development')
+  vi.stubEnv('THESTRALUI_TARGET', 'web')
+})
+
+import { createThestralUI, setupDev, ThestralUIProvider, View } from 'thestralui/styling'
+import { TypographyProvider } from '@thestralui/ui/styling/typography/typography'
+
 afterEach(() => vi.unstubAllEnvs())
 
 test('the visible inspector caption follows its local role, scale and browser units', async () => {
-  vi.stubEnv('NODE_ENV', 'development')
-  vi.stubEnv('THESTRALUI_TARGET', 'web')
-  const { createThestralUI, setupDev, ThestralUIProvider, View } = await import('./index')
-  const { TypographyProvider } =
-    await import('@thestralui/ui/styling/typography/typography')
   setupDev({ visualizer: { delay: 0 } })
   const config = createThestralUI({ tokens: {}, themes: { light: { color: '#111' } } })
 

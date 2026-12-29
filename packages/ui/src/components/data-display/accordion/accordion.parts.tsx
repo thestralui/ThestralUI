@@ -400,7 +400,7 @@ type AccordionItemContextValue = {
 }
 const { Provider: AccordionItemProvider, useStyledContext: useAccordionItemContext } =
   createStyledContext<AccordionItemContextValue>(undefined, ITEM_NAME)
-type AccordionItemElement = GetRef<typeof Collapsible>
+type AccordionItemElement = ThestralUIElement
 type CollapsibleProps = React.ComponentPropsWithoutRef<typeof Collapsible>
 interface AccordionItemProps extends Omit<
   CollapsibleProps,

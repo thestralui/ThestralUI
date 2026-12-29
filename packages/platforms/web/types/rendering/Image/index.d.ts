@@ -25,7 +25,7 @@ declare const Image: React.ForwardRefExoticComponent<{
     source?: Source;
     style?: import("../types").GenericStyleProp<ImageStyle> | undefined;
 } & {
-    children?: any | null;
+    children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
     lang?: string;
@@ -82,7 +82,7 @@ declare const Image: React.ForwardRefExoticComponent<{
         target?: string | null;
     } | null;
 } & import("../View/types").AccessibilityProps & React.RefAttributes<React.ForwardRefExoticComponent<{
-    children?: any | null;
+    children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
     lang?: string;

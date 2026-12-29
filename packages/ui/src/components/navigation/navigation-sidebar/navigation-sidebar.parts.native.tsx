@@ -4,7 +4,7 @@ import {
 } from '../navigation-stack/native-navigation-host'
 import { useNativeNavigationTheme } from '../navigation-stack/use-native-navigation-theme'
 import type { NavigationSidebarProps } from './navigation-sidebar.types'
-const getSidebar = navigationHost<{
+const sidebar = navigationHost<{
   testID?: string
   style: { width: number } | { flex: number }
   configuration: object
@@ -20,7 +20,7 @@ export function NavigationSidebar({
 }: NavigationSidebarProps) {
   const { theme } = useNativeNavigationTheme()
   const android = navigationPlatform() === 'android'
-  const Sidebar = getSidebar()
+  const Sidebar = sidebar.Host
   if (!Sidebar) return null
   return (
     <Sidebar

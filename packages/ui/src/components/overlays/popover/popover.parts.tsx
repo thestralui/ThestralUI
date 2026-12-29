@@ -83,8 +83,6 @@ type ScopedPopoverProps<P> = Omit<P, 'scope'> & {
   scope?: PopoverScopes
 }
 
-const needsRepropagation = needsPortalRepropagation()
-
 const NativePopoverPlacement = React.createContext<
   Pick<PopoverProps, 'placement' | 'offset'> & { hovered?: boolean }
 >({})
@@ -826,7 +824,12 @@ type ParentContexts = ReturnType<typeof useParentContexts>
 
 // Capture the parent providers before moving children to a different host.
 // Renderers with native context propagation need no extra subscriptions.
-const usePortalParentContexts = needsRepropagation ? useParentContexts : () => null
+function usePortalParentContexts(scope: string) {
+  const [useContexts] = React.useState(() =>
+    needsPortalRepropagation() ? useParentContexts : () => null
+  )
+  return useContexts(scope)
+}
 
 function RepropagateParentContexts({
   adaptContext,

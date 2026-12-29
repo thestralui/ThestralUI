@@ -1,3 +1,5 @@
+import { bindShadow } from '@thestralui/ui/styling/expandStyles'
+import { normalizeShadow } from '@thestralui/native/styling/normalizeShadow'
 import { bindControlInputHost } from '@thestralui/ui/styling/controlInput'
 import * as ControlInputHost from './styling/controlInput.native'
 import { bindSystemLabelHost } from '@thestralui/ui/styling/systemLabel'
@@ -9,14 +11,13 @@ import * as AndroidMediaSizeHost from '@thestralui/native/rendering/androidMedia
 import { bindUseHighContrastHost } from '@thestralui/ui/styling/theme/useHighContrast'
 import * as UseHighContrastHost from './styling/hooks/useHighContrast.native'
 import { installNativeHosts } from './host-factories.native'
-import { installSafeAreaContexts } from '@thestralui/ui/components/overlays/sheet/use-safe-area-insets.native'
 import { bindSwipe } from '@thestralui/ui/runtime/ports/swipe'
 import * as swipeHost from '@thestralui/gesture-handler/swipe'
 import { bindDetector } from '@thestralui/ui/runtime/ports/detector'
 import * as detectorHost from '@thestralui/gesture-handler/detector'
 import { bindListener } from '@thestralui/ui/runtime/ports/listener'
 import * as listenerHost from '@thestralui/safe-area-context/listener'
-import { bindContexts } from '@thestralui/ui/runtime/ports/contexts'
+import { bindContexts } from '@thestralui/ui/styling/ports/contexts'
 import * as contextsHost from '@thestralui/safe-area-context/contexts'
 import { bindAlerts } from '@thestralui/ui/runtime/ports/alerts'
 import * as alertsHost from '@thestralui/native/system-ui/alerts'
@@ -95,12 +96,19 @@ import { bindUndoHistory } from '@thestralui/ui/runtime/ports/undo-history'
 import * as undoHistoryHost from '@thestralui/native/device/undo-history'
 
 export function installHostBindings() {
+  bindShadow(normalizeShadow)
   installNativeHosts()
   bindControlInputHost(ControlInputHost as Parameters<typeof bindControlInputHost>[0])
   bindSystemLabelHost(SystemLabelHost as Parameters<typeof bindSystemLabelHost>[0])
-  bindSystemComponentsHost(SystemComponentsHost as Parameters<typeof bindSystemComponentsHost>[0])
-  bindAndroidMediaSizeHost(AndroidMediaSizeHost as Parameters<typeof bindAndroidMediaSizeHost>[0])
-  bindUseHighContrastHost(UseHighContrastHost as Parameters<typeof bindUseHighContrastHost>[0])
+  bindSystemComponentsHost(
+    SystemComponentsHost as Parameters<typeof bindSystemComponentsHost>[0]
+  )
+  bindAndroidMediaSizeHost(
+    AndroidMediaSizeHost as Parameters<typeof bindAndroidMediaSizeHost>[0]
+  )
+  bindUseHighContrastHost(
+    UseHighContrastHost as Parameters<typeof bindUseHighContrastHost>[0]
+  )
 
   bindAlerts({ presentAlert: alertsHost.presentAlert })
   bindAnnouncements({ announce: announcementsHost.announce })
@@ -165,9 +173,8 @@ export function installHostBindings() {
     actionToast: toastsHost.actionToast,
   })
   bindUndoHistory({ nativeHistory: undoHistoryHost.nativeHistory })
-  bindContexts({ loadContexts: contextsHost.loadContexts })
+  bindContexts(contextsHost.loadContexts() as Parameters<typeof bindContexts>[0])
   bindListener({ getListener: listenerHost.getListener })
   bindDetector({ wrapGesture: detectorHost.wrapGesture })
   bindSwipe({ swipeGesture: swipeHost.swipeGesture })
-  installSafeAreaContexts()
 }

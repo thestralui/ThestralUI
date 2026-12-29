@@ -290,7 +290,8 @@ export function SectionScrollView({
   // Reader focus uses native rectangle requests, independent of the
   // gesture snap points. Treat a fitting cover and its pager as one row
   // when a reveal would otherwise leave a strip above the floating tabs.
-  const Reader = paged ? getSectionReaderGroup() : undefined
+  const [ReaderGroup] = useState(getSectionReaderGroup)
+  const Reader = paged ? ReaderGroup : undefined
   const cover = (
     <View onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}>
       {typeof hero === 'function'

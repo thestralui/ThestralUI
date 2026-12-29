@@ -44,8 +44,8 @@ export declare const navigation: {
         delayPressIn?: number | null;
         delayPressOut?: number | null;
         disabled?: boolean | null;
-        onHoverIn?: any;
-        onHoverOut?: any;
+        onHoverIn?: import("../input/useHover").HoverEventsConfig['onHoverStart'];
+        onHoverOut?: import("../input/useHover").HoverEventsConfig['onHoverEnd'];
         onLayout?: import("../rendering/View/types").ViewProps['onLayout'];
         onLongPress?: import("./without-animated").PressResponderConfig['onLongPress'];
         onPress?: import("./without-animated").PressResponderConfig['onPress'];
@@ -127,7 +127,7 @@ export declare const navigation: {
         };
     };
     View: import("react").ForwardRefExoticComponent<{
-        children?: any | null;
+        children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
         lang?: string;

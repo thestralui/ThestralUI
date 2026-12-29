@@ -14,7 +14,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import * as ReactDOMServer from 'react-dom/server'
 import { act } from '@testing-library/react'
 
-import { createEventHandle } from '..'
+import { createEventHandle } from '../../../../../input/createEventHandle/index'
 
 describe('create-event-handle', () => {
   let root: Root

@@ -1,3 +1,6 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+const HostSpan = htmlTemplates.span.type
+
 import { supportsRatio } from '../../../runtime/ports/aspect-ratio'
 import { androidMediaSize } from '../../../styling/androidMediaSize'
 import { isWeb } from '../../../runtime/environment'
@@ -29,7 +32,7 @@ function WebSpacer({ ratio }: { ratio: number }) {
   const supported = useSyncExternalStore(subscribe, supportsRatio, serverSupportsRatio)
   // Percentage padding on a child resolves against the frame's own width.
   return supported ? null : (
-    <span
+    <HostSpan
       aria-hidden="true"
       style={{ display: 'block', paddingTop: `${100 / ratio}%` }}
     />

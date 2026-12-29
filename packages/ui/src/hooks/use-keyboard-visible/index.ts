@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { keyboardVisibility } from '../../runtime/hook-ports'
-export { useKeyboardFrame } from '../../runtime/hook-ports'
+export { useKeyboardFrame } from './keyboard-frame'
 
 /**
  * On mobile web the soft keyboard is not an event, it is a shrunken visual
@@ -15,8 +15,10 @@ export { useKeyboardFrame } from '../../runtime/hook-ports'
  */
 const KEYBOARD_MIN_HEIGHT = 150
 
-export const useKeyboardVisible: () => boolean =
-  keyboardVisibility.useKeyboardVisible ?? useViewportVisibility
+export function useKeyboardVisible(): boolean {
+  const useVisibility = keyboardVisibility.useKeyboardVisible ?? useViewportVisibility
+  return useVisibility()
+}
 
 function useViewportVisibility(): boolean {
   const [isKeyboardVisible, setKeyboardVisible] = React.useState(false)

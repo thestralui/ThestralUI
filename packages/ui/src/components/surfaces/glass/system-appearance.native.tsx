@@ -30,19 +30,18 @@ function materialHost() {
 }
 
 function selectionReveal() {
-const frames = createFrameClock(
-  (callback) => renderer.requestFrame(callback),
-  (frame) => renderer.cancelFrame(frame),
-  () => AppState
-)
+  const frames = createFrameClock(
+    (callback) => renderer.requestFrame(callback),
+    (frame) => renderer.cancelFrame(frame),
+    () => AppState
+  )
 
   return createSelectionReveal<ViewInstance>(
-  materialHost,
-  (node) => findNodeHandle(node),
-  frames.requestFrame,
-  frames.cancelFrame
-)
-
+    materialHost,
+    (node) => findNodeHandle(node),
+    frames.requestFrame,
+    frames.cancelFrame
+  )
 }
 let reveal: ReturnType<typeof selectionReveal> | undefined
 /** Attach to the selected choice when changing it can reflow the form. */

@@ -1,5 +1,9 @@
 import type React from 'react'
-import { View, type ViewInstance } from 'react-native'
+import {
+  nativeHost,
+  type GestureResponderEvent,
+  type ViewInstance,
+} from '@thestralui/native/rendering/primitives.native'
 import {
   claimExternalPressOwnership,
   releaseExternalPressOwnership,
@@ -9,8 +13,8 @@ import { createPressBoundary } from '@thestralui/native/input/press-boundary'
 
 export const PressBoundary: (
   props: PressBoundaryProps & { ref?: React.Ref<ViewInstance> }
-) => React.ReactNode = createPressBoundary(
+) => React.ReactNode = createPressBoundary<GestureResponderEvent, ViewInstance>(
   claimExternalPressOwnership,
   releaseExternalPressOwnership,
-  (props) => <View {...props} />
+  (props) => <nativeHost.View {...props} />
 )

@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { createElementWithChildren } from '../rendering/createElement/index'
 import { memo, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { themeScript, type ThemeScriptOptions } from './pre-paint'
 import { MEDIA, colorSchemes } from './constants'
@@ -30,7 +31,7 @@ export const ThemeProvider: React.FunctionComponent<
     themes = colorSchemes,
     defaultTheme = enableSystem ? 'system' : 'light',
     attribute = 'class',
-    renderScript = (source) => <script>{source}</script>,
+    renderScript = (source: string) => createElementWithChildren('script', {}, source),
     onChangeTheme,
     value = {
       dark: 't_dark',
@@ -61,7 +62,7 @@ export const ThemeProvider: React.FunctionComponent<
 
         onChangeTheme?.(name.replace('t_', ''))
 
-        if (updateDOM) {
+        if (updateDOM && typeof document !== 'undefined') {
           const d = document.documentElement
           if (attribute === 'class') {
             d.classList.remove(...attrs)
@@ -87,6 +88,7 @@ export const ThemeProvider: React.FunctionComponent<
     })
 
     useLayoutEffect(() => {
+      if (typeof window === 'undefined' || !window.matchMedia) return
       // Always listen to System preference
       const media = window.matchMedia(MEDIA)
       const change = () => handleMediaQuery(media)
@@ -106,6 +108,7 @@ export const ThemeProvider: React.FunctionComponent<
 
     // localStorage event handling
     useEffect(() => {
+      if (typeof window === 'undefined') return
       const handleStorage = (e: StorageEvent) => {
         if (e.key !== storageKey) {
           return
@@ -148,7 +151,7 @@ export const ThemeProvider: React.FunctionComponent<
       const wePrefer = colorScheme || 'light'
 
       // avoid running this because it causes full page reflow
-      if (userPrefers !== wePrefer) {
+      if (typeof document !== 'undefined' && userPrefers !== wePrefer) {
         document.documentElement.style.setProperty('color-scheme', colorScheme)
       }
     }, [enableColorScheme, theme, resolvedTheme, forcedTheme])

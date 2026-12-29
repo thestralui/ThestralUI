@@ -8,9 +8,9 @@ type Gradient = ReturnType<typeof createGradient>
 let gradient: Gradient | undefined
 export const platformGradient: Gradient = (...args) => {
   gradient ??= createGradient(
-  nativeControlView('Gradient'),
-  () => !!getNativeCapabilities().modules.ThestralComponents?.linearBrush,
-  (color) => processColor(color)
-)
+    nativeControlView('Gradient'),
+    () => !!getNativeCapabilities().modules.ThestralComponents?.linearBrush,
+    (color) => processColor(color)
+  )
   return gradient(...args)
 }

@@ -1,3 +1,7 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+const HostButton = htmlTemplates.button.type
+const HostDiv = htmlTemplates.div.type
+
 import {
   openCrumbMenu,
   restoreCrumbFocus,
@@ -100,10 +104,10 @@ export function Overflow({ items, label, size, dir }: OverflowProps) {
   }
 
   return (
-    <div ref={root} onKeyDown={navigate}>
+    <HostDiv ref={root} onKeyDown={navigate}>
       <SymbolSlot kind="overflow" size={size}>
         <View
-          render={<button type="button" aria-label={label} />}
+          render={<HostButton type="button" aria-label={label} />}
           aria-haspopup="menu"
           aria-controls={open ? id : undefined}
           aria-expanded={open}
@@ -119,7 +123,7 @@ export function Overflow({ items, label, size, dir }: OverflowProps) {
         </View>
       </SymbolSlot>
       {open && (
-        <div style={{ position: 'relative' }}>
+        <HostDiv style={{ position: 'relative' }}>
           <Menu
             role="menu"
             aria-label={label}
@@ -149,8 +153,8 @@ export function Overflow({ items, label, size, dir }: OverflowProps) {
               )
             })}
           </Menu>
-        </div>
+        </HostDiv>
       )}
-    </div>
+    </HostDiv>
   )
 }

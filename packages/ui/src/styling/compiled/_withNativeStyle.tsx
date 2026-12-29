@@ -214,7 +214,9 @@ export const _withNativeStyle = (
     )
   }
 
-  const NativeStyleView = (props: any) => RenderNativeStyle(props)
+  function NativeStyleView(props: any) {
+    return RenderNativeStyle(props)
+  }
   // the compiler emits `View.inline(<View ... />)` where the calling
   // component's theme scope is provably the element's own: the element is
   // only built, never mounted, and its host renders in the caller's place

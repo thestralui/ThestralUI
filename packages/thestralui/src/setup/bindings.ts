@@ -2,7 +2,7 @@ import { normalizeColor } from './platform/core/style/to-css/normalizeColor'
 import { bindFontVariables } from '@thestralui/ui/runtime/ports/fontVariables'
 import * as fontVariablesHost from '@thestralui/web/styling/font-variables'
 import { bindNativeFontFamily } from '@thestralui/ui/runtime/ports/nativeFontFamily'
-import * as fontFamilyHost from '@thestralui/native/styling/font-family'
+import * as fontFamilyHost from '@thestralui/core/typography/font-family'
 import { bindBehaviorsLayeringPortal } from '@thestralui/ui/behaviors/layering/Portal'
 import * as indexHost from './behaviors/portal/index'
 import { bindBehaviorsPositioningFloating } from '@thestralui/ui/behaviors/positioning/floating'
@@ -24,6 +24,8 @@ import { bindIndicatorHost } from '@thestralui/ui/runtime/ports/indicator'
 import * as indicatorHost from '@thestralui/burnt/indicator'
 import { bindIsDevTools } from '@thestralui/ui/runtime/ports/isDevTools'
 import * as isDevToolsHost from './styling/constants/isDevTools'
+import { bindSelectionEvent } from '@thestralui/ui/runtime/ports/menu-events'
+import { selectionEvent } from '@thestralui/web/input/menu'
 import { bindMenuCommon } from '@thestralui/ui/runtime/ports/menu'
 import * as nativeMenuContextHost from '@thestralui/ui/components/overlays/menu/native-menu-context'
 import { bindNativeStyleEngine } from '@thestralui/ui/runtime/ports/nativeStyleEngine'
@@ -62,7 +64,7 @@ import * as registerCSSVariableHost from './styling/helpers/registerCSSVariable'
 import { bindUseWindowStyles } from '@thestralui/ui/runtime/ports/useWindowStyles'
 import * as useWindowStylesHost from './styling/hooks/useWindowStyles'
 import { bindWebEnvironmentComponentHost } from '@thestralui/web/environment/component-host'
-import { bindWebPropsToSkip } from '@thestralui/ui/runtime/ports/webPropsToSkip'
+import { bindWebPropsToSkip } from '@thestralui/ui/styling/skipProps'
 import * as webPropsToSkipHost from './styling/helpers/webPropsToSkip'
 import { bindWebRenderingLayoutBinding } from '@thestralui/web/rendering/layout-binding'
 
@@ -111,6 +113,7 @@ export function installBindings() {
     bindIndicator: indicatorHost.bindIndicator,
   })
   bindIsDevTools({ isDevTools: isDevToolsHost.isDevTools })
+  bindSelectionEvent(selectionEvent)
   bindMenuCommon({ NativeMenuContext: nativeMenuContextHost.NativeMenuContext })
   bindNativeStyleEngine({
     getNativeStyleEngine: nativeStyleEngineHost.getNativeStyleEngine,

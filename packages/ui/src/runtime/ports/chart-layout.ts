@@ -1,5 +1,3 @@
-import type { ComponentRef } from 'react'
-
 export let observeChart: (
   element: unknown,
   setWidth: (width: number) => void,

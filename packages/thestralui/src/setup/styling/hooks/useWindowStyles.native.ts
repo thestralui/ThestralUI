@@ -1,5 +1,5 @@
 import { getSafeArea } from '../../native/index'
-import { Dimensions } from 'react-native'
+import { Dimensions } from '@thestralui/native/rendering/primitives.native'
 import { bindWindowStyles } from '@thestralui/ui/styling/media/windowStyles'
 
 function subscribe(update: () => void) {

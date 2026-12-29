@@ -18,7 +18,7 @@ import type { ViewProps } from '../View/index'
 import { View } from '../View/index'
 
 type ImageBackgroundProps = ImageProps & {
-  imageRef?: any
+  imageRef?: React.ComponentPropsWithRef<typeof Image>['ref']
   imageStyle?: ImageProps['style']
   style?: ViewProps['style']
 }

@@ -10,6 +10,9 @@ export function getWindowSize(): WindowSize {
 
 // Hermes can evaluate this module before the native emitter is initialized.
 export function subscribe(cb: WindowSizeListener): () => void {
-  const subscription = Dimensions.addEventListener('change', ({ window }) => cb(window))
+  const subscription = Dimensions.addEventListener(
+    'change',
+    ({ window }: { window: WindowSize }) => cb(window)
+  )
   return () => subscription.remove()
 }

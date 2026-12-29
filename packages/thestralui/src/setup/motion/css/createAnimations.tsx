@@ -1,5 +1,6 @@
 'use client'
 
+import { installTransitionResolver } from '../installTransitionResolver'
 import {
   entryToCSS,
   forAnimationState,
@@ -11,7 +12,7 @@ import {
   type ResolvedTransition,
 } from '@thestralui/ui/styling/motion/index'
 import { useIsomorphicLayoutEffect } from '../../constants/index'
-import { ResetPresence, usePresence } from '@thestralui/ui/hooks/use-presence/index'
+import { ResetPresence, usePresence } from '@thestralui/ui/behaviors/presence/index'
 import type { AnimationDriver } from '../../styling/index'
 import { transformsToString } from '../../styling/internal-runtime'
 import { createCSSDriver } from '@thestralui/web/motion/css-driver'
@@ -28,6 +29,7 @@ export type {
 export function createAnimations<A extends AnimationsConfig>(
   animations: A
 ): AnimationDriver<A> {
+  installTransitionResolver()
   const driver = createCSSDriver(animations, {
     useIsomorphicLayoutEffect,
     resolve: (transition, state) =>

@@ -1,1 +1,1 @@
-export * from '@thestralui/web/overlay/flushSync'
+export * from '@thestralui/web/overlay/renderer'

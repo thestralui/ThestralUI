@@ -57,7 +57,7 @@ export { NativePortal, NativePortalHost, NativePortalProvider } from './componen
 
 export { controlHost } from './NativeLayer'
 export { nativeControlView } from './nativeControlView'
-export { controlText } from '@thestralui/native/system-ui/control-text'
+export { controlText } from './control-text'
 export { loadGlassModules } from './loadGlassModules'
 
 export { PressBoundary } from './PressBoundary'

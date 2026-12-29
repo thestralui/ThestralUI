@@ -2,7 +2,7 @@ import { getNativeCapabilities } from '../constants/index'
 import { loadGlassModules } from '../native/index'
 import { type ComponentType } from 'react'
 import { bindSystemComponents } from '@thestralui/ui/styling/systemFrames'
-import * as Native from 'react-native'
+import { nativeHost as Native } from '@thestralui/native/rendering/primitives.native'
 import {
   createSystemComponents,
   useRowSize,
@@ -44,7 +44,7 @@ const { renderProgress, renderCard, renderSeparator } = createSystemComponents(
   () => !!getNativeCapabilities().modules.ThestralComponents?.swiftDivider,
   (name) => {
     // PlatformColor is absent in the static evaluation host.
-    const { PlatformColor } = require('react-native') as typeof import('react-native')
+    const { PlatformColor } = Native
     return PlatformColor(name)
   },
   SystemControlFrame,

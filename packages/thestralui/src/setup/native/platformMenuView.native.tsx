@@ -1,7 +1,6 @@
 import { getNativeCapabilities, nativeControlFailure } from '../constants/index'
 import React, { type ComponentType, useLayoutEffect, useRef, useState } from 'react'
 import { createComposeMenu } from './expoComposeMenu.native'
-import { loadComposeMenu } from '@thestralui/expo-ui/compose-menu.native'
 import { PressBoundary } from './PressBoundary'
 import type { ExpoMenuViewProps } from './expoUIMenuAdapter'
 import { nativeControlView } from './nativeControlView'
@@ -22,6 +21,8 @@ export function androidMenuView(
   let Host: ComponentType<ExpoMenuViewProps> | undefined
   return function ExpoFallback(props: ExpoMenuViewProps) {
     try {
+      const { loadComposeMenu } =
+        require('@thestralui/expo-ui/compose-menu.native') as typeof import('@thestralui/expo-ui/compose-menu.native')
       const controls = modules.ThestralMaterialControls
       Host ??=
         modules.ExpoUI && typeof controls?.systemColors === 'function'

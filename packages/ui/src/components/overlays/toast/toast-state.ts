@@ -76,6 +76,7 @@ function createObserver() {
     dismissedToasts.clear()
   }
   const subscribers = new Set<(toast: ToastUpdate) => void>()
+  const snapshot = () => [...subscribers]
   const toasts = new Map<ToastT['id'], ToastT>()
   const dismissedToasts: Set<string | number> = new Set()
 
@@ -111,9 +112,9 @@ function createObserver() {
     // same ID, and that newer publication must win for every later subscriber.
     toasts.set(id, next)
     if (moved) {
-      for (const subscriber of [...subscribers]) subscriber({ id, move: true })
+      for (const subscriber of snapshot()) subscriber({ id, move: true })
     }
-    for (const subscriber of [...subscribers]) {
+    for (const subscriber of snapshot()) {
       if (toasts.get(id) !== next || dismissedToasts.has(id)) break
       subscriber(next)
     }
@@ -128,21 +129,22 @@ function createObserver() {
     return true
   }
 
+  const notifyDismiss = (item: ToastT) => {
+    if (disposed) return
+    for (const subscriber of snapshot()) {
+      if (!dismissedToasts.has(item.id) || toasts.get(item.id) !== item) return
+      subscriber({ id: item.id, dismiss: true })
+    }
+    item.onDismiss?.(item)
+  }
+
   const dismiss = (id?: string | number) => {
     // Object.assign attaches unwrap to a boxed numeric promise handle.
     id = id?.valueOf()
     for (const item of id === undefined ? getToasts() : [toasts.get(id)]) {
       if (!item || !retire(item)) continue
-      const notify = () => {
-        if (disposed) return
-        for (const subscriber of [...subscribers]) {
-          if (!dismissedToasts.has(item.id) || toasts.get(item.id) !== item) return
-          subscriber({ id: item.id, dismiss: true })
-        }
-        item.onDismiss?.(item)
-      }
-      if (id === undefined) notify()
-      else requestFrame(notify)
+      if (id === undefined) notifyDismiss(item)
+      else requestFrame(() => notifyDismiss(item))
     }
     return id
   }

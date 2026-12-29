@@ -1,5 +1,5 @@
 import { unitlessNumberProperties } from '@thestralui/core/style/grammar/runtime'
-import * as Native from 'react-native'
+import { nativeHost as Native } from '@thestralui/native/rendering/primitives.native'
 import { createHTMLHosts } from '@thestralui/native/rendering/html'
 import { createFrames } from '@thestralui/ui/styling/html/frames'
 

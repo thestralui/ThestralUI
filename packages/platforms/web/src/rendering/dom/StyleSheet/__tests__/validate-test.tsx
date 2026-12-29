@@ -6,7 +6,7 @@
  */
 
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
-import { validate } from '../../../../../../tests/web/stylesheet/validate'
+import { validate } from '../../../../../../../../tests/web/stylesheet/validate'
 
 describe('validate', () => {
   beforeAll(() => {

@@ -8,6 +8,7 @@
  */
 import * as React from 'react';
 import type { ImageProps } from '../Image/index';
+import { Image } from '../Image/index';
 import type { ViewProps } from '../View/index';
 /**
  * Very simple drop-in replacement for <Image> which supports nesting views.
@@ -26,7 +27,7 @@ declare const ImageBackground: React.ForwardRefExoticComponent<{
     source?: import("../Image/types").Source;
     style?: import("../types").GenericStyleProp<import("../Image/types").ImageStyle> | undefined;
 } & {
-    children?: any | null;
+    children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
     lang?: string;
@@ -83,7 +84,7 @@ declare const ImageBackground: React.ForwardRefExoticComponent<{
         target?: string | null;
     } | null;
 } & import("../View/types").AccessibilityProps & {
-    imageRef?: any;
+    imageRef?: React.ComponentPropsWithRef<typeof Image>['ref'];
     imageStyle?: ImageProps['style'];
     style?: ViewProps['style'];
 } & React.RefAttributes<HTMLElement & import("../types").PlatformMethods>> & {

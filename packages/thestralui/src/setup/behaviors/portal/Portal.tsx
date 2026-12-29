@@ -13,7 +13,7 @@ import {
 } from '../../styling/index'
 import { useStackedZIndex, ZIndexHardcodedContext } from '../z-index-stack/index'
 import * as React from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal } from '@thestralui/web/overlay/renderer'
 import { getStackedZIndexProps } from '@thestralui/ui/behaviors/layering/portal/helpers'
 import type { PortalProps } from '@thestralui/ui/behaviors/layering/portal/PortalProps'
 import {

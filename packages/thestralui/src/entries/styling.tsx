@@ -79,6 +79,8 @@ export {
 
 // overwrite web versions:
 // putting at the end ensures it overwrites in dist/cjs/index.js
+export type View = ThestralUIElement
+export type Text = ThestralUITextElement
 export const View = WebView as any as RNThestralUIView
 export const Text = WebText as any as RNThestralUIText
 
@@ -95,16 +97,26 @@ export * from '../setup/properties/index'
 export * from '../setup/constants/index'
 export * from '../setup/media/index'
 export * from '@thestralui/ui/styling/typography/typography'
-export * from '@thestralui/ui/styling/motion/index'
 export { htmlTemplates } from '@thestralui/ui/styling/html/htmlHosts'
 
 export * from '@thestralui/ui/styling/tokens/index'
 export * from '@thestralui/ui/styling/typography/size/index'
 export { themed } from '@thestralui/ui/components/media/icon/themed'
-export type { IconProps, IconStyleProps, NonStyleProps } from '@thestralui/ui/components/media/icon/IconProps'
-export { normalizeCSSColor, rgba, isKnownColorName } from '@thestralui/core/color/normalize'
+export type {
+  IconProps,
+  IconStyleProps,
+  NonStyleProps,
+} from '@thestralui/ui/components/media/icon/IconProps'
+export {
+  normalizeCSSColor,
+  rgba,
+  isKnownColorName,
+} from '@thestralui/core/color/normalize'
 export { controlTextSize } from '@thestralui/ui/components/control-text-size'
 export { addFont } from '@thestralui/ui/styling/theme/addFont'
-export { getFontSized, type GetFontSizedInput } from '@thestralui/ui/styling/typography/get-font-sized'
+export {
+  getFontSized,
+  type GetFontSizedInput,
+} from '@thestralui/ui/styling/typography/get-font-sized'
 export * from '@thestralui/ui/styling/theme/index'
 export { createThemeUpdateState } from '@thestralui/ui/styling/theme/inlineTheme'

@@ -6,7 +6,7 @@ import {
   type ControlPlatform,
   type Mobile,
   type Web,
-} from '@thestralui/native/system-ui/controls'
+} from './control-implementations'
 import { readPlatform } from '../platform/web/environment/readPlatform'
 import {
   createViewLookup,
@@ -16,10 +16,7 @@ import {
 } from '@thestralui/expo-modules/registry'
 export { controlImplementations }
 export type { NativeControl } from '@thestralui/core/controls/decide'
-export type {
-  ControlCapabilities,
-  ControlPlatform,
-} from '@thestralui/native/system-ui/controls'
+export type { ControlCapabilities, ControlPlatform } from './control-implementations'
 
 function registeredModules() {
   return [...controlModules, ...Object.values(expoModules)]

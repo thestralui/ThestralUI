@@ -22,7 +22,7 @@ import { createComponent } from '@thestralui/ui/styling/createComponent'
 import { createVariables as createVariablesImpl } from '@thestralui/ui/styling/createVariables'
 import { html } from '@thestralui/ui/styling/html/html'
 import { getBrowserWindow } from '@thestralui/web/environment/browserMedia'
-import { requestFrame, cancelFrame } from '@thestralui/web/environment/component-frames'
+import * as browserFrames from '@thestralui/web/environment/component-frames'
 import { htmlTemplates as domTemplates } from '@thestralui/ui/styling/html/htmlHosts'
 import {
   htmlHostConfig,
@@ -144,6 +144,15 @@ type RuntimeProviderProps = {
   | { config: RuntimeProviderConfig; children?: ReactNode }
   | { config?: undefined; children: ReactNode }
 )
+// The native scheduler is installed on the runtime itself and can change between roots.
+const requestFrame: typeof browserFrames.requestFrame =
+  process.env.THESTRALUI_TARGET === 'native'
+    ? (run) => requestAnimationFrame(run)
+    : browserFrames.requestFrame
+const cancelFrame: typeof browserFrames.cancelFrame =
+  process.env.THESTRALUI_TARGET === 'native'
+    ? (id) => cancelAnimationFrame(id)
+    : browserFrames.cancelFrame
 type ViewHost = {
   view: typeof getBrowserWindow
   requestFrame: typeof requestFrame

@@ -1,3 +1,4 @@
+import { PlatformColor } from '../../../styling/ports/native-host'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { hooks } from '../../../styling/hosts'
 import { isAndroid, isIos } from '../../../runtime/environment'
@@ -17,9 +18,7 @@ const materialBody = getTypography('body', {
 function appearance(dark: boolean, surface: boolean) {
   if (isIos)
     return {
-      color:
-        require('../../../styling/ports/native-host').PlatformColor?.('labelColor') ??
-        (dark ? '#ffffff' : '#000000'),
+      color: PlatformColor?.('labelColor') ?? (dark ? '#ffffff' : '#000000'),
       fontSize: iosBody.size,
     }
   if (!isAndroid) return null

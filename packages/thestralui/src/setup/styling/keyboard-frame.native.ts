@@ -1,6 +1,6 @@
 import { getNativeCapabilities } from '../constants/index'
-import * as ReactNative from 'react-native'
-import type { KeyboardMetrics } from 'react-native'
+import { nativeHost as ReactNative } from '@thestralui/native/rendering/primitives.native'
+import type { KeyboardMetrics } from '@thestralui/native/rendering/primitives.native'
 import { createKeyboardFrame } from '@thestralui/native/environment/keyboard-frame'
 
 export const useKeyboardFrame: (

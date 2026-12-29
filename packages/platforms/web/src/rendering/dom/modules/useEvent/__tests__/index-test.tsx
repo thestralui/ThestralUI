@@ -13,7 +13,7 @@ import * as React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { act } from '@testing-library/react'
 
-import { useEvent } from '..'
+import { useEvent } from '../../../../../input/useEvent/index'
 
 describe('use-event', () => {
   let root: Root

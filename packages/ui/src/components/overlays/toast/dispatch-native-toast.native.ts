@@ -33,7 +33,7 @@ export function createNativeToastQueue(): NativeToastQueue {
   if (ios && (!getBurnt().isEnabled || !getBurnt().state.toast)) {
     nativeControlFailure(
       'Toast',
-      "Missing native module Burnt. Call setupBurnt() and rebuild the app."
+      'Missing native module Burnt. Call setupBurnt() and rebuild the app.'
     )
   } else if (material && (!material.showToast || !material.dismissToast)) {
     nativeControlFailure(

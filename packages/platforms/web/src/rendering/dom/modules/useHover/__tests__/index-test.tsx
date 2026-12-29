@@ -12,7 +12,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { act } from '@testing-library/react'
 
 import { testOnly_resetActiveModality } from '../../../../../input/modality/index'
-import { useHover } from '..'
+import { useHover } from '../../../../../input/useHover/index'
 
 describeWithPointerEvent('useHover', () => {
   let root: Root

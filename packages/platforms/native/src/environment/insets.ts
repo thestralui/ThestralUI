@@ -23,7 +23,7 @@ export function createInsetsReader(read: () => InsetsSource) {
       if (process.env.NODE_ENV !== 'production' && !didWarnMissingSetup) {
         didWarnMissingSetup = true
         console.warn(
-          '[thestralui] safe-area variables on native require importing @thestralui/native/setup-safe-area and wrapping the app in the SafeAreaProvider from react-native-safe-area-context.'
+          '[thestralui] safe-area variables on native require calling setupSafeArea() and wrapping the app in the SafeAreaProvider from react-native-safe-area-context.'
         )
       }
       return 0

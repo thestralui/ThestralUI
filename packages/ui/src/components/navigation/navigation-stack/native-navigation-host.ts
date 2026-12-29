@@ -37,11 +37,16 @@ export function navigationPlatform(required?: NavigationControl) {
 export function navigationHost<Props extends object>(
   component: NavigationControl,
   platform?: 'ios' | 'android'
-): () => ComponentType<Props> | undefined {
+): { readonly Host: ComponentType<Props> | undefined; name: NavigationControl } {
   function NavigationHost(props: Props) {
     if (resolveControl(component).kind !== 'native') return null
     const Host = controlHost<Props>(component)
     return Host ? createElement(Host, props) : null
   }
-  return () => (!platform || Platform.OS === platform ? NavigationHost : undefined)
+  return {
+    name: component,
+    get Host() {
+      return !platform || Platform.OS === platform ? NavigationHost : undefined
+    },
+  }
 }

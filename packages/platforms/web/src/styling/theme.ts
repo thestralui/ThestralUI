@@ -1,6 +1,6 @@
 import { hasDocument, perDocument, writeThemeOverride } from './browserStyles'
 import { registerLiveRules, wrapStyleRules } from './style-output'
-import { getStyleNonce } from '../server/node/request-store'
+import { getStyleNonce } from '@thestralui/web/server/node/request-store'
 
 // A live palette edit can generate a new rule every frame. Scope its CSS to
 // the lifetime of the mounted consumers instead of the permanent atomic cache.

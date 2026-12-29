@@ -44,7 +44,7 @@ type PressProps = Omit<ViewProps, 'children' | 'style' | 'onClickCapture'> & {
   onHoverOut?(): void
 }
 
-export let navigation: {
+export let webNavigation: {
   readonly I18nManager: { readonly isRTL: boolean }
   readonly normalizeColor: (color: number) => string | void
   readonly Platform: {
@@ -65,16 +65,18 @@ export let navigation: {
   readonly useWindowDimensions: () => WindowSize
 }
 
-export let I18nManager: (typeof navigation)['I18nManager']
-export let Platform: (typeof navigation)['Platform']
-export let ScrollView: (typeof navigation)['ScrollView']
-export let StyleSheet: (typeof navigation)['StyleSheet']
-export let TextInput: (typeof navigation)['TextInput']
-export let View: (typeof navigation)['View']
-export let useWindowDimensions: (typeof navigation)['useWindowDimensions']
+export let I18nManager: (typeof webNavigation)['I18nManager']
+export let Platform: (typeof webNavigation)['Platform']
+export let ScrollView: (typeof webNavigation)['ScrollView']
+export let StyleSheet: (typeof webNavigation)['StyleSheet']
+export let TextInput: (typeof webNavigation)['TextInput']
+export let View: (typeof webNavigation)['View']
+export let useWindowDimensions: (typeof webNavigation)['useWindowDimensions']
 
-export function bindStylingPortsWebNavigation(host: { navigation: typeof navigation }) {
-  ;({ navigation } = host)
+export function bindStylingPortsWebNavigation(host: {
+  webNavigation: typeof webNavigation
+}) {
+  ;({ webNavigation } = host)
   ;({
     I18nManager,
     Platform,
@@ -83,5 +85,5 @@ export function bindStylingPortsWebNavigation(host: { navigation: typeof navigat
     TextInput,
     View,
     useWindowDimensions,
-  } = navigation)
+  } = webNavigation)
 }

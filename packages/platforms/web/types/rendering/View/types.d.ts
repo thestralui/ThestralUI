@@ -93,7 +93,7 @@ export type ViewStyle = {
     WebkitOverflowScrolling?: 'auto' | 'touch';
 } & AnimationStyles & BorderStyles & InteractionStyles & LayoutStyles & ShadowStyles & TransformStyles;
 export type ViewProps = {
-    children?: any | null;
+    children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
     lang?: string;

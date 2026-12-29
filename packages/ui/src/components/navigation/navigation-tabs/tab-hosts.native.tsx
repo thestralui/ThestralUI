@@ -18,7 +18,7 @@ export function getTabHosts(screens?: React.ContextType<typeof NavigationScreens
   }
 }
 
-const getScrollRegion = navigationHost<
+const scrollRegion = navigationHost<
   ComponentProps<typeof View> & {
     avoidTabAccessory?: boolean
     onViewportInset?: (event: NativeSyntheticEvent<ViewportInset>) => void
@@ -37,7 +37,7 @@ export function SystemScrollContent({
   minimumBottomInset?: number
 }) {
   const [inset, setInset] = useState<ViewportInset>({ bottom: 0 })
-  const ScrollRegion = getScrollRegion()
+  const ScrollRegion = scrollRegion.Host
   const measured = !!ScrollRegion && (avoidTabAccessory || minimumBottomInset > 0)
   const overlay = Math.max(minimumBottomInset, measured ? inset.bottom : 0)
   const { markerStyle, scrollProps } = scrollViewportForOverlay(

@@ -11,8 +11,9 @@ export function initialize() {
 
   // for SSR
   if (typeof requestAnimationFrame === 'undefined') {
-    globalThis['requestAnimationFrame'] =
-      typeof setImmediate === 'undefined' ? setTimeout : setImmediate
+    globalThis['requestAnimationFrame'] = (typeof setImmediate === 'undefined'
+      ? setTimeout
+      : setImmediate) as unknown as typeof requestAnimationFrame
   }
 
   if (process.env.THESTRALUI_TARGET === 'native' && !getNativeStyleEngine()) {

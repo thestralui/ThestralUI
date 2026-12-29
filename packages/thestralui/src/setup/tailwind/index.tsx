@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Tailwind authoring for ThestralUI.
  *
@@ -31,5 +33,4 @@ export const Text = frontendViews.Text as unknown as TailwindText
 export const html = createFrontendHTML(tailwindStyleFrontend) as unknown as TailwindHTML
 
 export { styled } from './styled'
-export { parseStaticStyle, tailwindStyleFrontend } from '@thestralui/tailwind/frontend'
 export type * from './types'

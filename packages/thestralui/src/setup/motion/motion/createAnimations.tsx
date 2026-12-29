@@ -1,5 +1,6 @@
 'use client'
 
+import { installTransitionResolver } from '../installTransitionResolver'
 import {
   easingToBezier,
   forAnimationState,
@@ -12,7 +13,7 @@ import {
   type ResolvedTransition,
 } from '@thestralui/ui/styling/motion/index'
 import { disableAnimationProps } from './disableAnimationProps'
-import { ResetPresence, usePresence } from '@thestralui/ui/hooks/use-presence/index'
+import { ResetPresence, usePresence } from '@thestralui/ui/behaviors/presence/index'
 import {
   type AnimationDriverWithAnimatedNumbers,
   getConfig,
@@ -52,6 +53,7 @@ export type {
 export function createAnimations<A extends AnimationsConfig>(
   animations: A
 ): AnimationDriverWithAnimatedNumbers<A> {
+  installTransitionResolver()
   let mounted = false
   const hydrating = new Set<() => void>()
   const driver = createMotionDriver(animations, {

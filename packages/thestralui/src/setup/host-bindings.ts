@@ -1,3 +1,7 @@
+import { getCSSStylesAtomic } from '@thestralui/ui/styling/getCSSStylesAtomic'
+import { bindHostStyles } from '@thestralui/web/rendering/host-styles'
+import { useTypography } from '@thestralui/ui/styling/typography/typographyContext'
+import { useDidFinishSSR } from '@thestralui/ui/runtime/hydration/index'
 import { bindAfterPaint } from '@thestralui/ui/runtime/ports/afterPaint'
 import * as afterPaintHost from '@thestralui/web/environment/after-paint'
 import { bindAspectRatio } from '@thestralui/ui/runtime/ports/aspect-ratio'
@@ -105,7 +109,7 @@ import * as portalHost from '@thestralui/web/overlay/portal'
 import { bindRuntimeOverlayRelocate } from '@thestralui/ui/runtime/overlay/relocate'
 import * as relocateHost from '@thestralui/web/overlay/relocate'
 import { bindRuntimeOverlayRenderer } from '@thestralui/ui/runtime/overlay/renderer'
-import * as reactDomHost from 'react-dom'
+import * as reactDomHost from '@thestralui/web/overlay/renderer'
 import { bindRuntimeOverlayRoving } from '@thestralui/ui/runtime/overlay/roving'
 import * as rovingFocusHost from '@thestralui/web/overlay/roving-focus'
 import { bindRuntimeOverlayScrollLock } from '@thestralui/ui/runtime/overlay/scroll-lock'
@@ -168,6 +172,7 @@ import { bindWrapStyleTags } from '@thestralui/ui/runtime/ports/wrapStyleTags'
 import * as styleTagsHost from '@thestralui/web/server/style-tags'
 
 export function installHostBindings() {
+  bindHostStyles({ useTypography, useDidFinishSSR, hostAtomicStyles: getCSSStylesAtomic })
   bindAfterPaint({ afterNextPaint: afterPaintHost.afterNextPaint })
   bindAspectRatio({ supportsRatio: aspectRatioHost.supportsRatio })
   bindBreadcrumbFocus({
@@ -283,7 +288,6 @@ export function installHostBindings() {
     beforeSelection: menuHost.beforeSelection,
     focusFirst: menuHost.focusFirst,
     isVisibleCommand: menuHost.isVisibleCommand,
-    selectionEvent: menuHost.selectionEvent,
     activeMenuItem: menuHost.activeMenuItem,
     commandLabel: menuHost.commandLabel,
     focusCommand: menuHost.focusCommand,
@@ -504,9 +508,9 @@ export function installHostBindings() {
     sheetScrollEvent: sheetViewportHost.sheetScrollEvent,
     sheetContains: sheetViewportHost.sheetContains,
   })
-  bindStylingPortsWebNavigation({ navigation: navigationHost.navigation } as Parameters<
-    typeof bindStylingPortsWebNavigation
-  >[0])
+  bindStylingPortsWebNavigation({
+    webNavigation: navigationHost.navigation,
+  } as Parameters<typeof bindStylingPortsWebNavigation>[0])
   bindSwitch({
     inheritedDirection: switchHost.inheritedDirection,
     trackWidth: switchHost.trackWidth,

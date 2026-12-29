@@ -64,3 +64,11 @@ export function bindNavigation(host: {
   ;({ createNavigationPrimitives, dismissSearchKeyboard, measurePane, measureGroup } =
     host)
 }
+
+export let navigationHintColor = function (ink: string, _surface: string) {
+  return ink
+}
+
+export function bindNavigationHint(host: typeof navigationHintColor) {
+  navigationHintColor = host
+}

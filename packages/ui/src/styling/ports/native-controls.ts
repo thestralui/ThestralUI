@@ -19,9 +19,14 @@ export let controlHost: <Props extends object = Record<string, unknown>>(
 
 export let nativeControlView: <Props extends object = Record<string, unknown>>(
   name: NativeControl
-) => ComponentType<Props> = function deferredControl<Props extends object>(name: NativeControl) {
+) => ComponentType<Props> = function deferredControl<Props extends object>(
+  name: NativeControl
+) {
   let Host: ComponentType<Props> | undefined
   return function NativeControlView(props: Props) {
+    if (nativeControlView === deferredControl) {
+      throw new Error('Call createThestralUI before rendering native controls.')
+    }
     Host ??= nativeControlView<Props>(name)
     return createElement(Host, props)
   }

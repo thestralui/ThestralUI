@@ -31,11 +31,14 @@ import { type ResolvedSizing } from '@thestralui/core/style/expand/sizing'
 import { styled } from '../../../styling/styled'
 import { Theme } from '../../../styling/theme/Theme'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
-import { GlassButton } from './native-button'
+import { GlassButton as DeviceButton } from './glass-button'
 import { type GlassButtonProps } from '../../surfaces/glass/glass.types'
 import { nativeControlTarget } from '../../native-control-target'
 import { textParentInlineProps } from '../../typography/text'
 import { isValidElement } from 'react'
+
+// Only the native skin delegates to the system button.
+const GlassButton = isWeb ? undefined : DeviceButton
 
 export type ButtonSize = ComponentSize | boolean
 

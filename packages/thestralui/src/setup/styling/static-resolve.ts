@@ -330,10 +330,11 @@ export function resolveStaticElement(
 
   // A compiler running in the browser graph may receive a generated host class
   // even when resolving inline styles for a native target.
-  const classNames = target === 'native' ? {} : split.classNames || {}
+  const viewProps = split.viewProps
+  if (target === 'native' && viewProps) delete viewProps.className
+  const classNames = split.classNames || {}
   const classNamesList = Object.values(classNames).filter(Boolean)
-  const fullClassName =
-    target === 'native' ? undefined : (split.viewProps?.className as string) || undefined
+  const fullClassName = (viewProps?.className as string) || undefined
   const className =
     fullClassName || (classNamesList.length > 0 ? classNamesList.join(' ') : undefined)
 
@@ -345,7 +346,7 @@ export function resolveStaticElement(
     rules: rules.length > 0 ? rules : undefined,
     css: css.length > 0 ? css : undefined,
     style: split.style || split.viewProps?.style || null,
-    viewProps: split.viewProps,
+    viewProps,
     hasMedia:
       split.hasMedia instanceof Set
         ? Array.from(split.hasMedia)

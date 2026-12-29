@@ -40,7 +40,7 @@ export declare const Image: {
         source?: import("../rendering/Image/types").Source;
         style?: import("../rendering/types").GenericStyleProp<import("../rendering/Image/types").ImageStyle> | undefined;
     } & {
-        children?: any | null;
+        children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
         lang?: string;
@@ -97,7 +97,7 @@ export declare const Image: {
             target?: string | null;
         } | null;
     } & import("../rendering/View/types").AccessibilityProps & RefAttributes<import("react").ForwardRefExoticComponent<{
-        children?: any | null;
+        children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
         lang?: string;

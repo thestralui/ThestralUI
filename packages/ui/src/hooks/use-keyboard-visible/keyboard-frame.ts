@@ -1,3 +1,5 @@
+'use client'
+
 import { useKeyboardFrame as useFrame } from '../../runtime/hook-ports'
 import type { KeyboardMetrics } from '@thestralui/contracts/environment/insets'
 

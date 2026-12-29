@@ -1,5 +1,8 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+const HostSpan = htmlTemplates.span.type
+
 import { containsLinkSelection } from '../../../runtime/ports/navigation-focus'
-import { navigation as web } from '../../../styling/ports/web-navigation'
+import { webNavigation as web } from '../../../styling/ports/web-navigation'
 export {
   I18nManager,
   Platform,
@@ -32,8 +35,14 @@ export function useVoiceOver() {
   return false
 }
 
-export function PortraitImage({ uri, onError }: { uri: string; onError: () => void }) {
-  return createElement('img', {
+export function PortraitImage({
+  uri,
+  onError,
+}: {
+  uri: string
+  onError: () => void
+}): ReactElement {
+  return createElement(htmlTemplates.img.type, {
     src: uri,
     alt: '',
     'aria-hidden': true,
@@ -93,7 +102,7 @@ export const Pressable: LinkComponent = forwardRef<
     },
   }
   return (
-    <span
+    <HostSpan
       style={{ display: 'contents' }}
       onPointerDownCapture={(event) => {
         primaryMouse.current = event.pointerType === 'mouse' && event.button === 0
@@ -110,7 +119,7 @@ export const Pressable: LinkComponent = forwardRef<
         onPressIn={events.onPressIn}
         ref={ref}
       />
-    </span>
+    </HostSpan>
   )
 })
 type TextProps = ComponentProps<typeof web.Text>
@@ -123,7 +132,7 @@ function Heading(props: TextProps) {
   return createElement(
     web.Text,
     { ...props, style: [headingDirection, props.style] },
-    createElement('bdi', undefined, props.children)
+    createElement(htmlTemplates.bdi.type, undefined, props.children)
   )
 }
 

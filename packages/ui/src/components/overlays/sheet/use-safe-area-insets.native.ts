@@ -3,19 +3,11 @@ import * as React from 'react'
 
 import type { SafeAreaInsets } from './use-safe-area-insets'
 
-import { loadContexts } from '../../../runtime/ports/contexts'
-import type { SafeAreaFrame } from '@thestralui/contracts/environment/insets'
-
-export let SafeAreaInsetsContext = React.createContext<SafeAreaInsets | null>(null)
-export let SafeAreaFrameContext = React.createContext<SafeAreaFrame | null>(null)
-
-export function installSafeAreaContexts() {
-  const contexts = loadContexts()
-  if (contexts) {
-    SafeAreaInsetsContext = contexts.SafeAreaInsetsContext
-    SafeAreaFrameContext = contexts.SafeAreaFrameContext
-  }
-}
+import { SafeAreaInsetsContext } from '../../../styling/ports/contexts'
+export {
+  SafeAreaInsetsContext,
+  SafeAreaFrameContext,
+} from '../../../styling/ports/contexts'
 
 function useContextInsets(): SafeAreaInsets | null {
   return React.useContext(SafeAreaInsetsContext)

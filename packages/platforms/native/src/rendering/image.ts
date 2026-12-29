@@ -1,3 +1,5 @@
+'use client'
+
 import { createElement, useState, type ElementType } from 'react'
 
 type ImageLoad = {

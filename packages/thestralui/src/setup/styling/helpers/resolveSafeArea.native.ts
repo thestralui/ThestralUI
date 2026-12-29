@@ -1,4 +1,4 @@
-import { I18nManager } from 'react-native'
+import { I18nManager } from '@thestralui/native/rendering/primitives.native'
 import type { Edge } from '@thestralui/core/style/expand/safeArea'
 import { expandInsets } from '@thestralui/native/environment/insets'
 import { inset } from './resolveSafeAreaVariable.native'

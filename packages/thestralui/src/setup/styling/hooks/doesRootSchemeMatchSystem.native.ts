@@ -1,4 +1,4 @@
-import { Appearance } from 'react-native'
+import { Appearance } from '@thestralui/native/rendering/primitives.native'
 
 export function doesRootSchemeMatchSystem(scheme: 'light' | 'dark' | undefined) {
   // only used on native for now

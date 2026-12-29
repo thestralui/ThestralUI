@@ -1,17 +1,11 @@
-import * as native from 'react-native';
+import type { Context, ElementType } from 'react';
 export declare function getBaseViews(): {
-    View: (props: Omit<native.ViewProps, "ref"> & {
-        ref?: React.Ref<native.ViewInstance> | undefined;
-    }) => React.ReactNode;
-    Text: (props: Omit<native.TextProps, "ref"> & {
-        ref?: React.Ref<native.TextInstance> | undefined;
-    }) => React.ReactNode;
-    TextAncestor: any;
-    NativeText: any;
-    StyleSheet: typeof native.StyleSheet;
-    Pressable: (props: Omit<native.PressableProps, "ref"> & {
-        ref?: React.Ref<native.PressableInstance> | undefined;
-    }) => React.ReactNode;
+    View: ElementType;
+    Text: ElementType;
+    TextAncestor: Context<boolean> | undefined;
+    NativeText: ElementType | undefined;
+    StyleSheet: object;
+    Pressable: ElementType;
     isRTL: boolean;
-    getPixelRatio: typeof native.PixelRatio.get;
+    getPixelRatio: () => number;
 };

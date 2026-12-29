@@ -1,16 +1,25 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { skins, resolveSkinTokens } from '../../../../devtools/registry/tokens'
+import { skins, resolveSkinTokens } from '../../../devtools/registry/tokens'
 
 test('every registry skin has one manifest and a nonempty description', () => {
   const pkg = JSON.parse(
     readFileSync(new URL('../package.json', import.meta.url), 'utf8')
   )
-  const components = Object.values<{ types?: string }>(pkg.exports)
-    .map((entry) => entry.types?.match(/^\.\/types\/components\/(.+)\.d\.ts$/)?.[1])
-    .filter((name) => name !== undefined)
+  const components = Object.values<{ types?: string }>(pkg.exports).flatMap((entry) => {
+    const name = entry.types?.match(/^\.\/types\/entries\/([a-z-]+)\.d\.ts$/)?.[1]
+    if (!name || name === 'index' || name === 'styling') return []
+    const source = readFileSync(
+      new URL(`../src/entries/${name}.ts`, import.meta.url),
+      'utf8'
+    )
+    return /from ['"][^'"]+\.skin['"]/.test(source) ? [name] : []
+  })
   expect(components).toHaveLength(22)
-  expect(Object.keys(skins).sort()).toEqual(components.sort())
+  const routes = Object.keys(skins).map((name) =>
+    name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
+  )
+  expect(routes.sort()).toEqual(components.sort())
   for (const [name, skin] of Object.entries(skins)) {
     expect(skin.description.trim(), name).not.toBe('')
     for (const list of [skin.categories, skin.tokens, skin.themes, skin.native]) {

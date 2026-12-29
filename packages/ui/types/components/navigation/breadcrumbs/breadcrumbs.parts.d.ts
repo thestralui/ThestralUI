@@ -1,0 +1,5 @@
+import { type SizableTextProps } from '../../typography/text/index.js';
+import type { ComponentType } from 'react';
+import type { BreadcrumbItem, BreadcrumbsProps, OverflowProps } from './breadcrumbs.types.js';
+export declare function createBreadcrumbs(Overflow: ComponentType<OverflowProps>, destinationProps: (item: BreadcrumbItem) => SizableTextProps): import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, keyof BreadcrumbsProps> & BreadcrumbsProps, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, keyof BreadcrumbsProps>, import("../../../styling/types/types.js").StaticConfigPublic>;
+//# sourceMappingURL=breadcrumbs.parts.d.ts.map

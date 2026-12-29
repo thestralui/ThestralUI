@@ -1,3 +1,6 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+const HostSpan = htmlTemplates.span.type
+
 import { appleKeyboard } from '../../../runtime/ports/keyboard-layout'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { type GetProps } from '../../../styling/types/types'
@@ -20,7 +23,7 @@ const KbdFrame = styled(Text, {
   alignSelf: 'flex-start',
   ...keyStyle,
   ...(isWeb && {
-    render: 'kbd',
+    render: htmlTemplates.kbd.type,
     display: 'inline-block',
     whiteSpace: 'nowrap',
     unicodeBidi: 'isolate',
@@ -122,7 +125,7 @@ export const Kbd = createStyledHOC(KbdFrame, function Kbd(options: KeyOptions, r
     <KbdFrame ref={ref} direction={direction} {...props}>
       {label !== undefined && label !== display ? (
         <>
-          <span aria-hidden="true">{display}</span>
+          <HostSpan aria-hidden="true">{display}</HostSpan>
           <VisuallyHidden>{label}</VisuallyHidden>
         </>
       ) : (

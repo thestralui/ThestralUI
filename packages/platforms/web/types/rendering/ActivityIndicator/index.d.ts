@@ -9,7 +9,7 @@
  */
 import * as React from 'react';
 declare const ActivityIndicator: React.ForwardRefExoticComponent<{
-    children?: any | null;
+    children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
     lang?: string;

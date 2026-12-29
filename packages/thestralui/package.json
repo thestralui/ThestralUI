@@ -104,14 +104,14 @@
       "types": "./types/entries/native.d.ts",
       "thestralui-compiler": {
         "import": "./dist/esm/entries/native.mjs",
-        "require": "./dist/cjs/entries/native.cjs",
+        "require": "./dist/native.cjs",
         "default": "./dist/esm/entries/native.mjs"
       },
       "react-native": "./dist/esm/entries/native.native.js",
       "browser": "./dist/esm/entries/native.mjs",
       "module": "./dist/esm/entries/native.mjs",
       "import": "./dist/esm/entries/native.mjs",
-      "require": "./dist/cjs/entries/native.cjs",
+      "require": "./dist/native.cjs",
       "default": "./dist/esm/entries/native.mjs"
     },
     "./react-native-web": {
@@ -162,6 +162,9 @@
     "./styling": {
       "types": "./types/entries/styling.d.ts",
       "thestralui-compiler": {
+        "react-native": {
+          "require": "./dist/styling.native.cjs"
+        },
         "import": "./dist/esm/entries/styling.mjs",
         "require": "./dist/cjs/entries/styling.cjs",
         "default": "./dist/esm/entries/styling.mjs"
@@ -319,10 +322,7 @@
         "require": "./dist/cjs/entries/glass/native-button.cjs",
         "default": "./dist/esm/entries/glass/native-button.mjs"
       },
-      "react-native": {
-        "types": "./types/entries/glass/native-button.native.d.ts",
-        "default": "./dist/esm/entries/glass/native-button.native.js"
-      },
+      "react-native": "./dist/esm/entries/glass/native-button.native.js",
       "types": "./types/entries/glass/native-button.d.ts",
       "browser": "./dist/esm/entries/glass/native-button.mjs",
       "module": "./dist/esm/entries/glass/native-button.mjs",
@@ -1002,15 +1002,16 @@
       "require": "./dist/cjs/entries/surface.cjs",
       "default": "./dist/esm/entries/surface.mjs"
     },
-    "./reset.css": "./reset.css"
+    "./reset.css": { "types": "./reset.css.d.ts", "default": "./reset.css" }
   },
   "publishConfig": {},
   "scripts": {
     "build": "thestralui-build",
     "watch": "thestralui-build --watch",
     "clean:build": "thestralui-build clean:build",
-    "test:registry": "vitest run test/registry.test.ts",
-    "test": "node --test test/native/*.test.cjs && bun run test:registry"
+    "test:registry": "bun test test/registry.test.ts",
+    "test": "node --test test/native/*.test.cjs && bun run test:registry",
+    "afterBuild": "node ../../repo/build/native-bundles.ts"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

@@ -30,7 +30,7 @@ export function dispatchDiscreteCustomEvent<E extends CustomEvent>(
   _event: E
 ) {}
 
-export function debugDismissableLayers(): HTMLElement[] {
+export function debugDismissableLayers(): React.ComponentRef<'article'>[] {
   return []
 }
 
@@ -43,13 +43,13 @@ export function useHasDismissableLayers(): boolean {
 }
 
 export function useIsInsideDismissable(
-  _ref: React.RefObject<HTMLElement | null>
+  _ref: React.RefObject<React.ComponentRef<'article'> | null>
 ): boolean {
   return false
 }
 
 export function useDismissableLayersAbove(
-  _ref: React.RefObject<HTMLElement | null>
+  _ref: React.RefObject<React.ComponentRef<'article'> | null>
 ): number {
   return 0
 }

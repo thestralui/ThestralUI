@@ -1,3 +1,5 @@
+'use client'
+
 import { bindClipboard } from '@thestralui/ui/runtime/ports/clipboard'
 import * as clipboardHost from '@thestralui/web/device/clipboard'
 import { bindEventHandling } from '@thestralui/ui/runtime/ports/eventHandling'

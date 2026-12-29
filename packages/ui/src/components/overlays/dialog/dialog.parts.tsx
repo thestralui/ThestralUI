@@ -241,8 +241,6 @@ export const DialogPortalFrame = styled(YStack, {
   zIndex: 'web:1',
 })
 
-const needsRepropagation = !isWeb && needsPortalRepropagation()
-
 // Android Modal routes Back through its window. A portaled dialog must
 // deliver that request to the same cancelable callback as Dismissable.
 const escapeHandlers = new WeakMap<
@@ -322,7 +320,7 @@ const DialogPortalItem = ({
   let content = <Theme name={themeName}>{children}</Theme>
 
   // not just adapted - both sheet and portal for modal need it
-  if (needsRepropagation) {
+  if (needsPortalRepropagation()) {
     content = (
       <ProvideAdaptContext {...adaptContext}>
         <DialogProvider {...context}>{content}</DialogProvider>
@@ -1204,7 +1202,7 @@ const DialogTitle = createStyledHOC(
     return (
       <DialogTitleFrame
         id={context.titleId}
-        {...(!isWeb && context.native && dialogTitleStyle)}
+        {...(!isWeb && context.native && dialogTitleStyle())}
         {...titleProps}
         ref={isWeb ? forwardedRef : titleRef}
       />

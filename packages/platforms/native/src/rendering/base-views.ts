@@ -1,9 +1,19 @@
+import type { Context, ElementType } from 'react'
 import * as native from 'react-native'
 
 // CommonJS hosts can expose their primitives on the default export.
 const getDefault = () => (native as any).default
 
-export function getBaseViews() {
+export function getBaseViews(): {
+  View: ElementType
+  Text: ElementType
+  TextAncestor: Context<boolean> | undefined
+  NativeText: ElementType | undefined
+  StyleSheet: object
+  Pressable: ElementType
+  isRTL: boolean
+  getPixelRatio: () => number
+} {
   return {
     View: native.View || getDefault()?.View,
     Text: native.Text || getDefault()?.Text,

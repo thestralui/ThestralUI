@@ -9,11 +9,14 @@ export let platformMatches: (name: string) => boolean = (name) =>
 
 export let getPlatformDriver: () => PlatformDriver | null = () => null
 
-export let isAndroid: boolean = process.env.EXPO_OS === 'android'
+// Static descriptors can be evaluated before setup, including in TV builds.
+// The host supplies the actual runtime values in bindRuntimeEnvironment.
+const target = process.env.EXPO_OS || process.env.TEST_NATIVE_PLATFORM
+export let isAndroid: boolean = target === 'android' || target === 'androidtv'
 
 export let isClient: boolean
 
-export let isIos: boolean = process.env.EXPO_OS === 'ios'
+export let isIos: boolean = target === 'ios' || target === 'tvos'
 
 export let isNativeDesktop: boolean
 
@@ -25,7 +28,7 @@ export let isWeb: boolean = process.env.THESTRALUI_TARGET !== 'native'
 
 export let supportsDynamicColorIOS: boolean
 
-export let isTV: boolean
+export let isTV: boolean = target === 'tvos' || target === 'androidtv'
 
 export let normalizeColor = defaultNormalizeColor
 

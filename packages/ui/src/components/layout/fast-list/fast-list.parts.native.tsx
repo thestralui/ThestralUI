@@ -1,3 +1,4 @@
+import { PlatformColor } from '../../../styling/ports/native-host'
 import { ThestralUIProvider as frameClock } from '../../../runtime/ports/component-host'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import type { ListRef } from './fast-list.types'
@@ -342,8 +343,9 @@ export function FastList<Item>(props: FastListProps<Item>) {
     rtl &&
     (!!list.snapToInterval || indexedStart) &&
     !list.onLoad
-  const { getReader, subscribeReader } =
-    readerStore ??= createScreenReaderStore(() => AccessibilityInfo)
+  const { getReader, subscribeReader } = (readerStore ??= createScreenReaderStore(
+    () => AccessibilityInfo
+  ))
   const systemReader = useSyncExternalStore(
     list.horizontal ? subscribeReader : skipReader,
     list.horizontal ? getReader : noReader,
@@ -1070,10 +1072,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
         // below the last row. Horizontal rails inherit the surrounding panel.
         ...(getNativeCapabilities().platform === 'ios' &&
           !list.horizontal && {
-            backgroundColor:
-              require('../../../styling/ports/native-host').PlatformColor?.(
-                'systemBackgroundColor'
-              ),
+            backgroundColor: PlatformColor?.('systemBackgroundColor'),
           }),
         ...list.style,
         direction: list.horizontal ? 'ltr' : direction,

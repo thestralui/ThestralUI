@@ -59,7 +59,8 @@ export const useRepositionOnNative = (
 // reparents its portal host, so collision detection must use that body's
 // bounds and the final position must be relative to its origin.
 export function useFloating(props: UseFloatingProps): UseFloatingReturn {
-  const { keyboardTop, measureOverlay, relativePosition, observeAnchor } = anchorObserver()
+  const { keyboardTop, measureOverlay, relativePosition, observeAnchor } =
+    anchorObserver()
   const { nativeOverlayRoot } = useConfiguration()
   const safe = getSafeArea()
   const insets = React.useSyncExternalStore(
@@ -84,14 +85,22 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
         measureOverlay,
         relativePosition
       ),
-    [props.middleware, nativeOverlayRoot, opening, insets]
+    [
+      props.middleware,
+      nativeOverlayRoot,
+      opening,
+      insets,
+      keyboardTop,
+      measureOverlay,
+      relativePosition,
+    ]
   )
   const result = useBaseFloating({ ...props, middleware })
   const { update } = result
   const reference = result.elements.reference
   React.useEffect(() => {
     if (props.open) return observeAnchor(reference, update)
-  }, [props.open, reference, update])
+  }, [props.open, reference, update, observeAnchor])
   const measurement = result.middlewareData.measurement
   const isPositioned =
     measurement?.opening === opening &&

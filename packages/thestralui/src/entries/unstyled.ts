@@ -55,13 +55,14 @@ export * from '@thestralui/ui/components/navigation/tabs/index'
 export * from '@thestralui/ui/components/typography/text/index'
 export * from '@thestralui/ui/styling/theme/index'
 export * from '@thestralui/ui/components/overlays/toast/index'
+export { requestNotificationPermission } from '../setup/platform-bindings'
 export * from '@thestralui/ui/components/actions/toggle-group/index'
 export * from '@thestralui/ui/components/overlays/tooltip/index'
 export * from '@thestralui/ui/hooks/use-controllable-state/index'
 export * from '@thestralui/ui/hooks/use-debounce/index'
 export * from '../setup/hooks/use-force-update'
-export * from '@thestralui/ui/runtime/element/index'
-export * from '@thestralui/web/rendering/getWebElement'
+export * from '@thestralui/ui/hooks/element/index'
+export * from '../setup/getWebElement'
 export * from '@thestralui/ui/hooks/use-window-dimensions/index'
 export * from '@thestralui/ui/components/typography/visually-hidden/index'
 
@@ -231,8 +232,15 @@ export { RemoveScroll } from '../setup/behaviors/remove-scroll/index'
 export * from '../setup/behaviors/roving-focus/index'
 export * from '../setup/behaviors/z-index-stack/index'
 export * from '@thestralui/ui/components/navigation/tabs/tabs.headless'
-export { useSwitch, type SwitchState } from '@thestralui/ui/components/forms/switch/switch.headless'
-export { useCheckbox, isIndeterminate, type CheckboxExtraProps } from '@thestralui/ui/components/forms/checkbox/checkbox.headless'
+export {
+  useSwitch,
+  type SwitchState,
+} from '@thestralui/ui/components/forms/switch/switch.headless'
+export {
+  useCheckbox,
+  isIndeterminate,
+  type CheckboxExtraProps,
+} from '@thestralui/ui/components/forms/checkbox/checkbox.headless'
 export {
   useRadioGroup,
   useRadioGroupItem,

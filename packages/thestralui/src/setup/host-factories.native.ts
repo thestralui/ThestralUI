@@ -25,7 +25,7 @@ import * as selectionRevealHost from '@thestralui/native/rendering/selection-rev
 import { bindStylingHtmlPrimitives } from '@thestralui/ui/styling/html/primitives'
 import * as primitivesNativeHost from './dom/primitives.native'
 import { bindStylingPortsNativeHost } from '@thestralui/ui/styling/ports/native-host'
-import * as reactNativeHost from 'react-native'
+import { nativeHost as reactNativeHost } from '@thestralui/native/rendering/primitives.native'
 import { bindTransparency } from '@thestralui/ui/runtime/ports/transparency'
 import * as transparencyHost from '@thestralui/native/environment/transparency'
 import { bindOptionalView } from '@thestralui/ui/runtime/ports/optional-view'
@@ -33,63 +33,68 @@ import * as optionalViewHost from '@thestralui/expo-modules/optional-view'
 
 export function installNativeHosts() {
   bindDeviceFrames({ createFrameClock: framesHost.createFrameClock })
-bindDeviceImageRequests({ bindImageRequests: imageRequestsHost.bindImageRequests })
-bindDevicePreferences({ observePreferences: preferencesHost.observePreferences })
-bindDeviceServices({ createSystemServices: servicesHost.createSystemServices })
-bindDeviceShare({ createSharing: shareHost.createSharing })
-bindGradient({ createGradient: gradientHost.createGradient })
-bindImage({
-  fitNativeImage: imageHost.fitNativeImage,
-  createIntrinsicImage: imageHost.createIntrinsicImage,
-})
-bindPresentationHosts({
-  createPresentationHosts: presentationHostsHost.createPresentationHosts,
-  useAnchorTag: presentationHostsHost.useAnchorTag,
-})
-bindRuntimeOverlayPopupAnchor({ createAnchorObserver: anchorHost.createAnchorObserver })
-bindSheetViewportHeight(getStableViewportHeight)
-bindScreenReader({
-  createScreenReaderStore: screenReaderHost.createScreenReaderStore,
-  setReadingOrder: screenReaderHost.setReadingOrder,
-})
-bindSelectionReveal({ createSelectionReveal: selectionRevealHost.createSelectionReveal })
-bindStylingHtmlPrimitives({
-  DOMImage: primitivesNativeHost.DOMImage,
-  DOMText: primitivesNativeHost.DOMText,
-  DOMTextInput: primitivesNativeHost.DOMTextInput,
-  DOMView: primitivesNativeHost.DOMView,
-})
-bindStylingPortsNativeHost({
-  View: reactNativeHost.View,
-  Image: reactNativeHost.Image,
-  Text: reactNativeHost.Text,
-  TextInput: reactNativeHost.TextInput,
-  ScrollView: reactNativeHost.ScrollView,
-  Pressable: reactNativeHost.Pressable,
-  Switch: reactNativeHost.Switch,
-  RefreshControl: reactNativeHost.RefreshControl,
-  ActivityIndicator: reactNativeHost.ActivityIndicator,
-  Platform: reactNativeHost.Platform,
-  I18nManager: reactNativeHost.I18nManager,
-  PixelRatio: reactNativeHost.PixelRatio,
-  findNodeHandle: reactNativeHost.findNodeHandle,
-  StyleSheet: reactNativeHost.StyleSheet,
-  PlatformColor: reactNativeHost.PlatformColor,
-  processColor: reactNativeHost.processColor,
-  useColorScheme: reactNativeHost.useColorScheme,
-  Dimensions: reactNativeHost.Dimensions,
-  useWindowDimensions: reactNativeHost.useWindowDimensions,
-  AccessibilityInfo: reactNativeHost.AccessibilityInfo,
-  Alert: reactNativeHost.Alert,
-  AppState: reactNativeHost.AppState,
-  Animated: reactNativeHost.Animated,
-  DeviceInfo: reactNativeHost.DeviceInfo,
-  Linking: reactNativeHost.Linking,
-  StatusBar: reactNativeHost.StatusBar,
-  UIManager: reactNativeHost.UIManager,
-  Keyboard: reactNativeHost.Keyboard,
-  PanResponder: reactNativeHost.PanResponder,
-} as Parameters<typeof bindStylingPortsNativeHost>[0])
-bindTransparency({ createTransparencySource: transparencyHost.createTransparencySource })
-bindOptionalView({ optionalNativeView: optionalViewHost.optionalNativeView })
+  bindDeviceImageRequests({ bindImageRequests: imageRequestsHost.bindImageRequests })
+  bindDevicePreferences({ observePreferences: preferencesHost.observePreferences })
+  bindDeviceServices({ createSystemServices: servicesHost.createSystemServices })
+  bindDeviceShare({ createSharing: shareHost.createSharing })
+  bindGradient({ createGradient: gradientHost.createGradient })
+  bindImage({
+    fitNativeImage: imageHost.fitNativeImage,
+    createIntrinsicImage: imageHost.createIntrinsicImage,
+  })
+  bindPresentationHosts({
+    createPresentationHosts: presentationHostsHost.createPresentationHosts,
+    useAnchorTag: presentationHostsHost.useAnchorTag,
+  })
+  bindRuntimeOverlayPopupAnchor({ createAnchorObserver: anchorHost.createAnchorObserver })
+  bindSheetViewportHeight(getStableViewportHeight)
+  bindScreenReader({
+    createScreenReaderStore: screenReaderHost.createScreenReaderStore,
+    setReadingOrder: screenReaderHost.setReadingOrder,
+  })
+  bindSelectionReveal({
+    createSelectionReveal: selectionRevealHost.createSelectionReveal,
+  })
+  bindStylingHtmlPrimitives({
+    DOMImage: primitivesNativeHost.DOMImage,
+    DOMText: primitivesNativeHost.DOMText,
+    DOMTextInput: primitivesNativeHost.DOMTextInput,
+    DOMView: primitivesNativeHost.DOMView,
+  })
+  bindStylingPortsNativeHost({
+    View: reactNativeHost.View,
+    Image: reactNativeHost.Image,
+    Text: reactNativeHost.Text,
+    TextInput: reactNativeHost.TextInput,
+    ScrollView: reactNativeHost.ScrollView,
+    Pressable: reactNativeHost.Pressable,
+    Switch: reactNativeHost.Switch,
+    RefreshControl: reactNativeHost.RefreshControl,
+    ActivityIndicator: reactNativeHost.ActivityIndicator,
+    Platform: reactNativeHost.Platform,
+    I18nManager: reactNativeHost.I18nManager,
+    PixelRatio: reactNativeHost.PixelRatio,
+    findNodeHandle: reactNativeHost.findNodeHandle,
+    StyleSheet: reactNativeHost.StyleSheet,
+    Appearance: reactNativeHost.Appearance,
+    PlatformColor: reactNativeHost.PlatformColor,
+    processColor: (color) => reactNativeHost.processColor(color),
+    useColorScheme: reactNativeHost.useColorScheme,
+    Dimensions: reactNativeHost.Dimensions,
+    useWindowDimensions: () => reactNativeHost.useWindowDimensions(),
+    AccessibilityInfo: reactNativeHost.AccessibilityInfo,
+    Alert: reactNativeHost.Alert,
+    AppState: reactNativeHost.AppState,
+    Animated: reactNativeHost.Animated,
+    DeviceInfo: reactNativeHost.DeviceInfo,
+    Linking: reactNativeHost.Linking,
+    StatusBar: reactNativeHost.StatusBar,
+    UIManager: reactNativeHost.UIManager,
+    Keyboard: reactNativeHost.Keyboard,
+    PanResponder: reactNativeHost.PanResponder,
+  } as Parameters<typeof bindStylingPortsNativeHost>[0])
+  bindTransparency({
+    createTransparencySource: transparencyHost.createTransparencySource,
+  })
+  bindOptionalView({ optionalNativeView: optionalViewHost.optionalNativeView })
 }

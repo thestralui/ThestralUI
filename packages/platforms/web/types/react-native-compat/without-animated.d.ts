@@ -50,7 +50,6 @@ export { useColorScheme } from '../environment/useColorScheme/index';
 export { useLocaleContext } from './useLocaleContext/index';
 export { useWindowDimensions } from '../environment/useWindowDimensions/index';
 export * from '../rendering/dom';
-export declare function requireNativeComponent(_name: string): () => null;
 declare class AnimatedValue {
     _value: number;
     _offset: number;
@@ -104,8 +103,8 @@ declare class AnimatedValueXY {
         top: AnimatedValue;
     };
     getTranslateTransform(): ({
-        translateX: AnimatedValue;
         translateY?: undefined;
+        translateX: AnimatedValue;
     } | {
         translateX?: undefined;
         translateY: AnimatedValue;
@@ -113,7 +112,7 @@ declare class AnimatedValueXY {
 }
 export declare const Animated: {
     View: import("react").ForwardRefExoticComponent<{
-        children?: any | null;
+        children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
         lang?: string;
@@ -198,7 +197,7 @@ export declare const Animated: {
         source?: import("../rendering/Image/types").Source;
         style?: import("../rendering/types").GenericStyleProp<import("../rendering/Image/types").ImageStyle> | undefined;
     } & {
-        children?: any | null;
+        children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
         lang?: string;
@@ -255,7 +254,7 @@ export declare const Animated: {
             target?: string | null;
         } | null;
     } & import("../rendering/View/types").AccessibilityProps & import("react").RefAttributes<import("react").ForwardRefExoticComponent<{
-        children?: any | null;
+        children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
         lang?: string;
@@ -325,7 +324,7 @@ export declare const Animated: {
         displayName: string;
     };
     FlatList: import("react").ForwardRefExoticComponent<{
-        children?: any | null;
+        children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
         lang?: string;
@@ -385,7 +384,7 @@ export declare const Animated: {
         displayName: string;
     };
     SectionList: import("react").ForwardRefExoticComponent<{
-        children?: any | null;
+        children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
         lang?: string;
@@ -516,4 +515,4 @@ export declare const Easing: {
 };
 export declare const findNodeHandle: (_component: any) => never;
 export { unstable_batchedUpdates } from 'react-dom';
-export declare const RootTagContext: import("react").Context<null>;
+export { RootTagContext } from './root-tag';

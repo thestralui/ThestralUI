@@ -1,3 +1,4 @@
+import { PlatformColor } from '../../../styling/ports/native-host'
 import { isAndroid } from '../../../runtime/environment'
 import { type ResolvedSizing } from '@thestralui/core/style/expand/sizing'
 import { SystemSymbol, type SystemSymbolProps } from '../../media/icon/control-symbol'
@@ -8,9 +9,8 @@ const detailStyle = { family: 'System', leading: 5 } as const
 const headings: Record<string, number> = { xs: 17, sm: 18, md: 20, lg: 22, xl: 24 }
 const descriptions: Record<string, number> = { xs: 12, sm: 13, md: 14, lg: 15, xl: 17 }
 function labelColor(name: string) {
-  return isAndroid
-    ? undefined
-    : require('../../../styling/ports/native-host').PlatformColor?.(name)
+  const color = !isAndroid && PlatformColor?.(name)
+  return color && typeof color === 'object' ? color : undefined
 }
 
 // A palette with just one foreground explicitly uses that ink for all text.

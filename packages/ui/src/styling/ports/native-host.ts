@@ -108,6 +108,8 @@ export let StyleSheet: {
   absoluteFill: ViewStyle
 }
 
+export let Appearance: { getColorScheme?(): string | null | undefined }
+
 export let PlatformColor: (...names: string[]) => ColorValue
 
 export let processColor: (color?: ColorValue) => number | object | null | undefined
@@ -182,6 +184,7 @@ export function bindStylingPortsNativeHost(host: {
   PixelRatio: typeof PixelRatio
   findNodeHandle: typeof findNodeHandle
   StyleSheet: typeof StyleSheet
+  Appearance: typeof Appearance
   PlatformColor: typeof PlatformColor
   processColor: typeof processColor
   useColorScheme: typeof useColorScheme
@@ -213,6 +216,7 @@ export function bindStylingPortsNativeHost(host: {
     PixelRatio,
     findNodeHandle,
     StyleSheet,
+    Appearance,
     PlatformColor,
     processColor,
     useColorScheme,

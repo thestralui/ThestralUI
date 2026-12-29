@@ -1,6 +1,10 @@
+import { bindNavigationHint } from '@thestralui/ui/runtime/ports/navigation'
+import { navigationHintColor } from '@thestralui/native/styling/navigation-color'
+import { bindDialogBack } from '@thestralui/ui/components/overlays/dialog/use-dialog-back'
+import { useDialogBack } from '@thestralui/native/input/back'
 import { bindBackHandler } from '@thestralui/ui/runtime/overlay/dismissal'
 import { subscribeBack } from '@thestralui/native/input/dismissal'
-import * as ReactNative from 'react-native'
+import { nativeHost as ReactNative } from '@thestralui/native/rendering/primitives.native'
 import { bindSliderResponder } from '@thestralui/ui/components/forms/slider/slider-responder.native'
 import { SliderResponder } from '@thestralui/native/input/slider'
 import { bindTabPress } from '@thestralui/ui/runtime/ports/tab-press'
@@ -39,7 +43,9 @@ import { bindVector } from '@thestralui/ui/runtime/ports/vector'
 import * as indexNativeHost from '@thestralui/react-native-svg/index.native'
 
 export function installPlatformBindings() {
-  bindBackHandler(listener => subscribeBack(ReactNative, listener))
+  bindNavigationHint(navigationHintColor)
+  bindDialogBack(useDialogBack)
+  bindBackHandler((listener) => subscribeBack(ReactNative, listener))
   bindSliderResponder(SliderResponder)
   bindTabPress(tabPress)
   bindClipboard({ copySelection: copySelectionNativeHost.copySelection })
@@ -54,8 +60,6 @@ export function installPlatformBindings() {
   } as Parameters<typeof bindNavigationShortcut>[0])
   bindNotifications({
     createNativeToast: createNativeToastNativeHost.createNativeToast,
-    requestNotificationPermission:
-      createNativeToastNativeHost.requestNotificationPermission,
   })
   bindObserveLargeText({
     initialLargeText: observeLargeTextHost.initialLargeText,
@@ -94,3 +98,5 @@ export function installPlatformBindings() {
     Path: indexNativeHost.Path,
   } as Parameters<typeof bindVector>[0])
 }
+
+export { requestNotificationPermission } from '@thestralui/ui/components/overlays/toast/create-native-toast.native'

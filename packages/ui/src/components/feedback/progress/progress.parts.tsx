@@ -125,9 +125,10 @@ const ProgressIndicator = createStyledHOC(
         {...indicatorProps}
         ref={forwardedRef}
         // only the indicator's slide transitions; `width` is a layout jump
-        transition={
-          resized || (!isWeb && !context.width) ? null : { transform: transition }
-        }
+        {...(transition !== undefined && {
+          transition:
+            resized || (!isWeb && !context.width) ? null : { transform: transition },
+        })}
       />
     )
   }

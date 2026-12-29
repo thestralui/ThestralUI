@@ -1,4 +1,4 @@
-import { defaultConfig } from 'thestralui/entries/presets/v6'
-import { createThestralUI } from 'thestralui/entries/styling'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI } from 'thestralui/styling'
 
 export default createThestralUI(defaultConfig)

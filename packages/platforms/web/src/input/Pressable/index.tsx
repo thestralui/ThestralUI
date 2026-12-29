@@ -20,7 +20,7 @@ import { useHover, useMergeRefs } from '../../rendering/dom'
 import type { ViewProps } from '../../rendering/View/index'
 import { View } from '../../rendering/View/index'
 
-type HoverEventsConfig = any
+import type { HoverEventsConfig } from '../useHover/index'
 
 export type StateCallbackType = {
   focused: boolean

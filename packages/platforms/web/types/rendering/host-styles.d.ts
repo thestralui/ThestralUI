@@ -1,14 +1,15 @@
 import type { RulesToInsert } from '@thestralui/contracts/styling/style-output';
-export type { StyleObject } from '@thestralui/core/style/to-css/types';
-export { getStyleTags } from '../server/style-tags';
-export declare const HostStyleContext: import("react").Context<{
-    body: {
-        style?: object;
-    };
-    clientOnly?: boolean;
-}>;
-export declare function useTypography(role: 'body'): {
+import type { StyleObject } from '@thestralui/core/style/to-css/types';
+export type { StyleObject };
+export { getStyleTags, getCachedStyleTag } from '@thestralui/web/server/style-tags';
+export declare let useTypography: (role: 'body') => {
     style?: object;
 };
-export declare function useDidFinishSSR(): boolean;
+export declare let useDidFinishSSR: () => boolean;
+export declare let hostAtomicStyles: (style: Record<string, unknown>) => StyleObject[];
+export declare function bindHostStyles(host: {
+    useTypography: typeof useTypography;
+    useDidFinishSSR: typeof useDidFinishSSR;
+    hostAtomicStyles: typeof hostAtomicStyles;
+}): void;
 export declare function insertStyleRules(rules: RulesToInsert): void;

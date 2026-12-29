@@ -1,3 +1,8 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+const HostDiv = htmlTemplates.div.type
+const HostInput = htmlTemplates.input.type
+const HostKbd = htmlTemplates.kbd.type
+
 import { navRadius, navSpace } from '../navigation-stack/navigation-stack.model'
 import { useTypography } from '../../../styling/typography/typographyContext'
 import { useEffect, useRef, useState } from 'react'
@@ -63,7 +68,7 @@ function SearchRegion({
     onFocusChange?.(next)
   }
   return (
-    <div
+    <HostDiv
       role="search"
       style={{
         display: 'flex',
@@ -84,7 +89,7 @@ function SearchRegion({
         color: colors.text,
       }}
     >
-      <input
+      <HostInput
         ref={input}
         type="search"
         value={value}
@@ -137,7 +142,7 @@ function SearchRegion({
         </NavigationButton>
       )}
       {!compact && (
-        <kbd
+        <HostKbd
           aria-hidden="true"
           style={{
             paddingBlock: navSpace.pixel,
@@ -150,9 +155,9 @@ function SearchRegion({
           }}
         >
           {searchKey}
-        </kbd>
+        </HostKbd>
       )}
-    </div>
+    </HostDiv>
   )
 }
 
@@ -195,7 +200,7 @@ function CompactSearch({
   }, [dismissOnChange])
 
   return (
-    <div
+    <HostDiv
       ref={group}
       style={{
         display: 'flex',
@@ -223,7 +228,7 @@ function CompactSearch({
         dismiss()
       }}
     >
-      <div
+      <HostDiv
         style={{
           flex: '1 1 min(100%, 12rem)',
           minWidth: 0,
@@ -250,7 +255,7 @@ function CompactSearch({
             }}
           />
         )}
-      </div>
+      </HostDiv>
       {showDismiss && dismissLabel && (
         <NavigationButton
           accessibilityRole="button"
@@ -267,6 +272,6 @@ function CompactSearch({
           </Text>
         </NavigationButton>
       )}
-    </div>
+    </HostDiv>
   )
 }

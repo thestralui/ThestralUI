@@ -27,14 +27,8 @@ export type {
 import { getVariableValue } from '@thestralui/ui/styling/createVariable'
 
 import { createHostDiscovery, hostKey } from '@thestralui/nitro-style-engine/discovery'
-import {
-  normalizeNativeStyle,
-  createViewStateBatch,
-} from '@thestralui/native/styling/mounted-styles'
-export {
-  normalizeNativeStyle,
-  nativeTextInputColorProps,
-} from '@thestralui/native/styling/mounted-styles'
+import { normalizeNativeStyle, createViewStateBatch } from './mounted-styles'
+export { normalizeNativeStyle, nativeTextInputColorProps } from './mounted-styles'
 
 let enabled = true
 let installedEngine: NativeStyleEngine | null = null

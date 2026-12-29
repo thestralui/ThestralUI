@@ -1,3 +1,5 @@
+'use client'
+
 // adopted from https://github.com/franciscop/use-async/blob/master/src/index.js
 
 import { useEffect, useLayoutEffect } from 'react'

@@ -1,8 +1,8 @@
 import type { GetProps } from '../../../styling/types/types'
 import type { ListItemBehaviorProps, ListItemFrame } from './list-item.parts'
 
-export const accessoryRow: typeof import('./native-list-item.native').accessoryRow =
-  undefined
+export const getAccessoryRow: typeof import('./native-list-item.native').getAccessoryRow =
+  () => undefined
 
 export function getNativeListItemProps(
   _props: ListItemBehaviorProps,

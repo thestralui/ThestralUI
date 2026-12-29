@@ -26,13 +26,7 @@ type NativeSize = { width: number; height: number }
 type SizeEvent = { nativeEvent: NativeSize }
 // A missing bar must also suppress its JS layout and any custom controls.
 function materialHost(name: Parameters<typeof navigationHost>[0]) {
-  const getHost = navigationHost<any>(name, 'android')
-  return {
-    get Host() {
-      return getHost()
-    },
-    name,
-  }
+  return navigationHost<any>(name, 'android')
 }
 
 const bars = {
@@ -41,8 +35,8 @@ const bars = {
   toolbar: materialHost('NavigationToolbar'),
 }
 const icons = {
-  circle: navigationHost<any>('NavigationHeaderCircle', 'android'),
-  accessory: navigationHost<any>('NavigationAccessoryButton', 'android'),
+  circle: materialHost('NavigationHeaderCircle'),
+  accessory: materialHost('NavigationAccessoryButton'),
 }
 const searchField = materialHost('NavigationSearchField')
 const tabs = materialHost('NavigationTabs')
@@ -172,7 +166,7 @@ export function MaterialIconButton({
   diameter: number
 }) {
   const { theme } = useNativeNavigationTheme()
-  const Host = icons[kind]()
+  const Host = icons[kind].Host
   const [size, setSize] = useState<NativeSize>()
   if (!Host) return null
   return (

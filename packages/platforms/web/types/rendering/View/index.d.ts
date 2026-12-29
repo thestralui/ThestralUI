@@ -11,7 +11,7 @@ import * as React from 'react';
 import type { PlatformMethods } from '../types';
 import type { ViewProps } from './types';
 declare const View: React.ForwardRefExoticComponent<{
-    children?: any | null;
+    children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
     lang?: string;

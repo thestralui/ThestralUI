@@ -38,6 +38,10 @@ export let selectionEvent: (
   target: unknown
 ) => SyntheticEvent['nativeEvent']
 
+export function bindSelectionEvent(create: typeof selectionEvent) {
+  selectionEvent = create
+}
+
 export let activeMenuItem: (
   host: unknown
 ) => NonNullable<ReturnType<ComponentRef<'span'>['querySelector']>> | null | undefined
@@ -83,7 +87,6 @@ export function bindMenuEvents(host: {
   beforeSelection: typeof beforeSelection
   focusFirst: typeof focusFirst
   isVisibleCommand: typeof isVisibleCommand
-  selectionEvent: typeof selectionEvent
   activeMenuItem: typeof activeMenuItem
   commandLabel: typeof commandLabel
   focusCommand: typeof focusCommand
@@ -106,7 +109,6 @@ export function bindMenuEvents(host: {
     beforeSelection,
     focusFirst,
     isVisibleCommand,
-    selectionEvent,
     activeMenuItem,
     commandLabel,
     focusCommand,

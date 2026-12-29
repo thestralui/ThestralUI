@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, type Dispatch, type SetStateAction } from 'react'
 
 import type { ColorScheme } from './types'

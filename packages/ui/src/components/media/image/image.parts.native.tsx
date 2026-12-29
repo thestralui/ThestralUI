@@ -11,7 +11,7 @@ import { bindImageRequests } from '../../../runtime/ports/device-image-requests'
 function bindRequests() {
   const { Image } = Host
   const requests: Parameters<typeof bindImageRequests>[0] = {
-    prefetch: Image.prefetch.bind(Image),
+    prefetch: (...args) => Reflect.apply(Image.prefetch, Image, args),
     abortPrefetch:
       'abortPrefetch' in Image ? Image.abortPrefetch?.bind(Image) : undefined,
   }

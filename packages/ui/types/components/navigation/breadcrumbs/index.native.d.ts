@@ -1,0 +1,3 @@
+export type { BreadcrumbItem, BreadcrumbsProps } from './breadcrumbs.types.js';
+export declare const Breadcrumbs: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, keyof import("./breadcrumbs.types.js").BreadcrumbsProps> & import("./breadcrumbs.types.js").BreadcrumbsProps, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, keyof import("./breadcrumbs.types.js").BreadcrumbsProps>, import("../../../styling/types/types.js").StaticConfigPublic>;
+//# sourceMappingURL=index.native.d.ts.map

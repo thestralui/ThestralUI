@@ -6,9 +6,11 @@
  */
 
 import { describe, expect, test } from 'vitest'
+import { getCSSStylesAtomic } from 'thestralui/styling'
 import { createDOMProps, stylesFromProps } from '..'
 
-const createProps = (props: Record<string, unknown>) => createDOMProps(null, props)
+const createProps = (props: Record<string, unknown>) =>
+  createDOMProps(null, props, undefined, getCSSStylesAtomic)
 
 describe('modules/createDOMProps', () => {
   describe('focus-related accessibility attributes', () => {

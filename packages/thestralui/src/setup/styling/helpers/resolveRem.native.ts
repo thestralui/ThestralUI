@@ -1,4 +1,4 @@
-import { PixelRatio } from 'react-native'
+import { PixelRatio } from '@thestralui/native/rendering/primitives.native'
 import { getConfig } from '@thestralui/ui/styling/config'
 import { remToPixels } from '@thestralui/core/style/to-native/units'
 export { isRemValue } from '@thestralui/core/style/to-native/units'

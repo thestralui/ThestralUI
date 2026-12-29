@@ -8,7 +8,11 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { createEventTarget, describeWithPointerEvent } from '../../__tests__/domEvents'
 
-import { getActiveModality, getModality, testOnly_resetActiveModality } from '..'
+import {
+  getActiveModality,
+  getModality,
+  testOnly_resetActiveModality,
+} from '../../../../../input/modality/index'
 
 describeWithPointerEvent('modules/modality', (hasPointerEvent) => {
   const pointers = hasPointerEvent

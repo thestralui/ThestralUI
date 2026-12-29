@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps, ComponentType } from 'react'
 import type {
   DocumentHost,

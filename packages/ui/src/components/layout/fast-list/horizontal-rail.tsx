@@ -1,3 +1,8 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+const HostButton = htmlTemplates.button.type
+const HostDiv = htmlTemplates.div.type
+const HostStyle = htmlTemplates.style.type
+
 import type { ScrollHost } from './fast-list.types'
 import type { FastListProps } from './fast-list.shared'
 import { useComposedRefs } from '../../../runtime/refs'
@@ -89,7 +94,7 @@ export function HorizontalRail({
   }
 
   const pageButtons = (['previous', 'next'] as const).map((step) => (
-    <button
+    <HostButton
       key={step}
       type="button"
       className="thestral-rail-control"
@@ -107,10 +112,10 @@ export function HorizontalRail({
 
   return (
     <>
-      <style href="thestral-horizontal-rail" precedence="components">
+      <HostStyle href="thestral-horizontal-rail" precedence="components">
         {rules}
-      </style>
-      <div
+      </HostStyle>
+      <HostDiv
         className="thestral-rail"
         dir={direction}
         data-previous={edges.previous}
@@ -118,11 +123,11 @@ export function HorizontalRail({
       >
         {cloneElement(children, { refScrollView: ref })}
         {controls.placement === 'below' ? (
-          <div className="thestral-rail-actions">{pageButtons}</div>
+          <HostDiv className="thestral-rail-actions">{pageButtons}</HostDiv>
         ) : (
           pageButtons
         )}
-      </div>
+      </HostDiv>
     </>
   )
 }

@@ -1,6 +1,6 @@
 import { getNativeCapabilities } from '../../constants/index'
 import { useEvent } from '@thestralui/ui/runtime/event/index'
-import { findNodeHandle } from 'react-native'
+import { findNodeHandle } from '@thestralui/native/rendering/primitives.native'
 import { useNativeKeyboardTarget } from '@thestralui/native/input/keyboard-target'
 import { bindKeyboardTarget } from '@thestralui/ui/behaviors/focus/keyboardTarget'
 

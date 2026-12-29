@@ -160,8 +160,9 @@ export function prepareConfigRevision(
     mediaQueries,
     resolveCondition,
     tokenCategory: (property) => configuredTokenCategory(config, property),
-    expandSafeArea: expandSafeAreaValue,
-    safeAreaVariable: resolveSafeAreaVariable,
+    // A second evaluator may see the shared config before its own host is installed.
+    expandSafeArea: expandSafeAreaValue ?? previous?.expandSafeArea,
+    safeAreaVariable: resolveSafeAreaVariable ?? previous?.safeAreaVariable,
     parseFlatValue,
     parseNativeTransform,
     get atomicSlots() {

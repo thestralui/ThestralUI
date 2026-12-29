@@ -72,8 +72,6 @@ export let ControlInput = function ControlInput(_props: InputProps): ReactElemen
 
 export type { GestureResponderEvent }
 
-export function bindControlInputHost(hosts: {
-  ControlInput: typeof ControlInput
-}) {
+export function bindControlInputHost(hosts: { ControlInput: typeof ControlInput }) {
   ;({ ControlInput } = hosts)
 }

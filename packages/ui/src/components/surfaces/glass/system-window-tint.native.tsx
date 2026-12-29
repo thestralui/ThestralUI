@@ -2,9 +2,8 @@ import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { useSystemAccent } from '../../../hooks/native-appearance'
 import { loadGlassModules } from '../../../styling/ports/glass-modules'
 
-
 function WindowAccent() {
-    const { NativeWindowTint } = loadGlassModules()
+  const { NativeWindowTint } = loadGlassModules()
   const accent = useSystemAccent()
   if (accent == null) return null
   return (

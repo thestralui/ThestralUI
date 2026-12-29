@@ -9,10 +9,7 @@ import {
 } from '../constants/index'
 import type { ReactNode } from 'react'
 import { createControlHosts, type ControlHosts } from './controlHost'
-import {
-  createNativeLayer,
-  type NativeLayerProps,
-} from '@thestralui/native/rendering/layer'
+import { createNativeLayer, type NativeLayerProps } from './layer'
 
 const hosts = createControlHosts({
   guardDrawnControl,

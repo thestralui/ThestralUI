@@ -25,7 +25,7 @@ export type TouchableProps = ViewProps & {
     rejectResponderTermination?: boolean;
 };
 export declare const TouchableOpacity: React.NamedExoticComponent<{
-    children?: any | null;
+    children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
     lang?: string;

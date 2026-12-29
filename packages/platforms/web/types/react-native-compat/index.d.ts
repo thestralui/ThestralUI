@@ -50,7 +50,6 @@ export { View } from '../rendering/View/index';
 export { useColorScheme } from '../environment/useColorScheme/index';
 export { useLocaleContext } from './useLocaleContext/index';
 export { useWindowDimensions } from '../environment/useWindowDimensions/index';
-export declare function requireNativeComponent(_name: string): () => null;
 export declare const findNodeHandle: (_component: any) => never;
 export { unstable_batchedUpdates } from 'react-dom';
-export declare const RootTagContext: import("react").Context<null>;
+export { RootTagContext } from './root-tag';

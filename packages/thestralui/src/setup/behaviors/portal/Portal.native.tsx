@@ -1,7 +1,7 @@
 import { useDirection } from '@thestralui/ui/hooks/use-direction/index'
 import { ButtonNestingContext } from '@thestralui/ui/components/layout/stack/index'
 import { useContext, useId, useLayoutEffect } from 'react'
-import * as ReactNative from 'react-native'
+import { nativeHost as ReactNative } from '@thestralui/native/rendering/primitives.native'
 import { createPortalWindow } from '@thestralui/native/overlay/modal'
 import { getNativeCapabilities, resolveControl } from '../../constants/index'
 import { useThemeScheme } from '@thestralui/ui/styling/theme/useThemeName'

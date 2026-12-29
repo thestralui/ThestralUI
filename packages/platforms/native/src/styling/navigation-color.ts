@@ -1,8 +1,4 @@
-import { processColor, type ColorValue } from 'react-native'
-
-export function navigationLabelColor(color: ColorValue | null, fallback: string) {
-  return color ?? fallback
-}
+import { processColor } from 'react-native'
 
 // Android's editor paints adjacent glyphs separately. Flatten the hint against
 // its current field once so that Arabic joins cannot accumulate extra alpha.

@@ -6,8 +6,6 @@ import type { Insets, LayoutEvent, ThestralUIComponentStateRef } from './types/t
 export { mergeHitSlop } from '@thestralui/core/geometry/hit-area'
 export { webPressTarget } from '@thestralui/core/style/to-css/webPressTarget'
 
-const nativeTargetSize = isAndroid ? 48 : 44
-
 type PressProps = {
   hitSlop?: number | Insets | null
   pressRetentionOffset?: number | Insets | null
@@ -31,8 +29,8 @@ export function applyNativePressTarget(
     density = hooks.getBaseViews?.().getPixelRatio?.()
   const requested = props.hitSlop
   const measured = state.pressInsets
-  const x = measured?.x ?? insetFor(nativeTargetSize, style?.width, density)
-  const y = measured?.y ?? insetFor(nativeTargetSize, style?.height, density)
+  const x = measured?.x ?? insetFor(isAndroid ? 48 : 44, style?.width, density)
+  const y = measured?.y ?? insetFor(isAndroid ? 48 : 44, style?.height, density)
 
   // Keep the supplied insets until layout has resolved the actual frame.
   if (measured || requested == null) {
@@ -43,8 +41,8 @@ export function applyNativePressTarget(
   props.onLayout = (event) => {
     if (state.layoutDisconnected) return
     const { width, height } = event.nativeEvent.layout
-    const nextX = insetFor(nativeTargetSize, width, density)
-    const nextY = insetFor(nativeTargetSize, height, density)
+    const nextX = insetFor(isAndroid ? 48 : 44, width, density)
+    const nextY = insetFor(isAndroid ? 48 : 44, height, density)
     state.pressInsets = { x: nextX, y: nextY }
     if (nextX !== x || nextY !== y || (!measured && requested != null)) {
       state.setState?.((previous) => ({ ...previous }))

@@ -1,8 +1,5 @@
 import type { NativeControl } from '@thestralui/core/controls/decide'
-import {
-  createControlImplementations,
-  type Table,
-} from '@thestralui/native/system-ui/controls'
+import { createControlImplementations, type Table } from './control-implementations'
 import { expoModules } from '@thestralui/expo-modules/registry'
 
 export type Peer = (typeof expoModules)[keyof typeof expoModules]

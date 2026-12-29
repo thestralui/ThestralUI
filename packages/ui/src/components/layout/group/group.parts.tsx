@@ -105,7 +105,9 @@ function flattenSlots(children: React.ReactNode): React.ReactNode[] {
 // inherited direction when the document or a closer ancestor changes it.
 function useInheritedRowDirection() {
   const [rtl, setRTL] = React.useState(false)
-  const [observe] = React.useState(() => isWeb ? createRowDirectionRef(setRTL) : undefined)
+  const [observe] = React.useState(() =>
+    isWeb ? createRowDirectionRef(setRTL) : undefined
+  )
   return { rtl, observe }
 }
 

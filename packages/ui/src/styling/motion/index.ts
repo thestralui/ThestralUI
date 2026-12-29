@@ -23,14 +23,14 @@ export {
   presetToTiming,
   resolveTransition,
   toCSSTransition,
-} from './resolveTransition'
+} from '@thestralui/core/motion/resolveTransition'
 
 export type {
   DriverTiming,
   ResolvedEntry,
   ResolvedTransition,
   ResolveTransitionOptions,
-} from './resolveTransition'
+} from '@thestralui/core/motion/resolveTransition'
 
 export type {
   AnimationConfig,

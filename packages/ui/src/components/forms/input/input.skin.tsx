@@ -19,7 +19,7 @@ import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { styled } from '../../../styling/styled'
 import { Theme } from '../../../styling/theme/Theme'
 import { nativeControlTarget } from '../../native-control-target'
-import { Input as UiInput, TextArea as UiTextArea } from '@thestralui/ui/components/forms/input/index'
+import { Input as UiInput, TextArea as UiTextArea } from './index'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||

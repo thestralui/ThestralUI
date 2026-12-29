@@ -40,5 +40,6 @@ export let loadGlassModules: () => {
 export function bindStylingPortsGlassModules(host: {
   loadGlassModules: typeof loadGlassModules
 }) {
-  ;({ loadGlassModules } = host)
+  let views: ReturnType<typeof loadGlassModules> | undefined
+  loadGlassModules = () => (views ??= host.loadGlassModules())
 }

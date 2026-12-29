@@ -8,4 +8,4 @@
  */
 import type { StyleObject } from '@thestralui/core/style/to-css/types';
 export declare const stylesFromProps: WeakMap<any, StyleObject[]>;
-export declare function createDOMProps(elementType: unknown, input: object | undefined | null, _options?: unknown, getCSSStylesAtomic?: (flat: Record<string, unknown>) => StyleObject[]): Record<string, any>;
+export declare function createDOMProps(elementType: unknown, input: object | undefined | null, _options?: unknown, getCSSStylesAtomic?: (style: Record<string, unknown>) => StyleObject[]): Record<string, any>;

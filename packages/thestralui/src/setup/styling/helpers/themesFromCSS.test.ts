@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, test } from 'vitest'
-import { createThestralUI } from '../../createThestralUI'
+import { createThestralUI } from '../../../entries/styling'
 import { scanAllSheets } from './insertStyleRule'
 import { getAuthoredThemeScheme } from '@thestralui/ui/styling/theme/themes'
 

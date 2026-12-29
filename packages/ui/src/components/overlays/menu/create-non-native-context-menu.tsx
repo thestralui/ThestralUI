@@ -77,7 +77,7 @@ type ContextMenuItemIconProps = React.ComponentPropsWithoutRef<BaseMenu['ItemIco
 type ContextMenuCheckboxItemProps = React.ComponentPropsWithoutRef<
   BaseMenu['CheckboxItem']
 >
-type ContextMenuRadioGroupElement = React.ComponentRef<BaseMenu['RadioGroup']>
+type ContextMenuRadioGroupElement = ThestralUIElement
 type ContextMenuRadioGroupProps = React.ComponentPropsWithoutRef<BaseMenu['RadioGroup']>
 type ContextMenuRadioItemProps = React.ComponentPropsWithoutRef<BaseMenu['RadioItem']>
 type ContextMenuItemIndicatorProps = React.ComponentPropsWithoutRef<

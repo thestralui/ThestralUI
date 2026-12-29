@@ -1,3 +1,5 @@
+'use client'
+
 import { installBindings } from './bindings'
 import { installPlatformBindings } from './platform-bindings'
 import { installHostBindings } from './host-bindings'

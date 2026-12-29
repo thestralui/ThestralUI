@@ -1,3 +1,5 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
 import { createRefComponent } from '../../../runtime/refs/compose-refs'
 import { getTokens } from '../../../styling/config'
@@ -65,7 +67,7 @@ const Surface = styled(View, {
 
 const Action = styled(View, {
   displayName: 'ChipAction',
-  render: 'button',
+  render: htmlTemplates.button.type,
   role: 'button',
   alignItems: 'center',
   justifyContent: 'center',
@@ -90,7 +92,7 @@ const Label = styled(Text, {
 function DecorativeIcon({ children }: React.PropsWithChildren) {
   return (
     <View
-      render="span"
+      render={htmlTemplates.span.type}
       aria-hidden
       accessible={false}
       importantForAccessibility="no-hide-descendants"

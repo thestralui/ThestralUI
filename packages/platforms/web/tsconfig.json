@@ -2,6 +2,7 @@
   "extends": "../../../tsconfig.json",
   "compilerOptions": {
     "composite": true,
+    "allowJs": true,
     "rootDir": "./src",
     "outDir": "./types",
     "emitDeclarationOnly": true

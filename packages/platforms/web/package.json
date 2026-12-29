@@ -80,34 +80,6 @@
       "require": "./dist/cjs/motion/css-driver.cjs",
       "default": "./dist/esm/motion/css-driver.mjs"
     },
-    "./react-native-web-lite": {
-      "types": "./types/react-native-compat/index.d.ts",
-      "thestralui-compiler": {
-        "import": "./dist/esm/react-native-compat/index.mjs",
-        "require": "./dist/cjs/react-native-compat/index.cjs",
-        "default": "./dist/esm/react-native-compat/index.mjs"
-      },
-      "react-native": "./dist/esm/react-native-compat/index.native.js",
-      "browser": "./dist/esm/react-native-compat/index.mjs",
-      "module": "./dist/esm/react-native-compat/index.mjs",
-      "import": "./dist/esm/react-native-compat/index.mjs",
-      "require": "./dist/cjs/react-native-compat/index.cjs",
-      "default": "./dist/esm/react-native-compat/index.mjs"
-    },
-    "./react-native-web-lite/*": {
-      "types": "./types/react-native-compat/*.d.ts",
-      "thestralui-compiler": {
-        "import": "./dist/esm/react-native-compat/*.mjs",
-        "require": "./dist/cjs/react-native-compat/*.cjs",
-        "default": "./dist/esm/react-native-compat/*.mjs"
-      },
-      "react-native": "./dist/esm/react-native-compat/*.native.js",
-      "browser": "./dist/esm/react-native-compat/*.mjs",
-      "module": "./dist/esm/react-native-compat/*.mjs",
-      "import": "./dist/esm/react-native-compat/*.mjs",
-      "require": "./dist/cjs/react-native-compat/*.cjs",
-      "default": "./dist/esm/react-native-compat/*.mjs"
-    },
     "./react-native-web-internals": {
       "types": "./types/rendering/dom/index.d.ts",
       "thestralui-compiler": {

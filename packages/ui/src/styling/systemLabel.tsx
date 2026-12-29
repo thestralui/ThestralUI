@@ -15,12 +15,12 @@ export type SystemLabelProps = {
   onLayout?: (event: any) => void
 }
 
-export let SystemLabel = function SystemLabel(_props: SystemLabelProps): ReactElement | null {
+export let SystemLabel = function SystemLabel(
+  _props: SystemLabelProps
+): ReactElement | null {
   return null
 }
 
-export function bindSystemLabelHost(hosts: {
-  SystemLabel: typeof SystemLabel
-}) {
+export function bindSystemLabelHost(hosts: { SystemLabel: typeof SystemLabel }) {
   ;({ SystemLabel } = hosts)
 }
