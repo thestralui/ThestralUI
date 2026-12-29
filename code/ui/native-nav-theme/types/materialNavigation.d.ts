@@ -1,7 +1,7 @@
 import { type PropsWithChildren, type ReactNode } from 'react';
 import type { NavigationAction, NavigationBarProps, NavigationSearchFieldProps, NavigationToolbarProps } from './stackTypes.js';
 import type { NavigationTab } from './tabs.js';
-import type { TabBarProps } from './tabRouter.js';
+import type { TabSelection } from './navigationTabTypes.js';
 export declare function MaterialSearchScope({ children }: PropsWithChildren): import("react").JSX.Element;
 export declare function MaterialHeader(props: NavigationBarProps): import("react").JSX.Element;
 export declare function MaterialToolbar({ groups }: NavigationToolbarProps): import("react").JSX.Element;
@@ -11,7 +11,7 @@ export declare function MaterialIconButton({ kind, action, diameter, }: {
     diameter: number;
 }): import("react").JSX.Element | null;
 export declare function MaterialSearchField(props: NavigationSearchFieldProps): import("react").JSX.Element | null;
-export declare function MaterialTabs({ items, accessory, iconOnly, state, emitter, navigateToTab, insets, }: TabBarProps & {
+export declare function MaterialTabs({ items, accessory, iconOnly, selected: isSelected, select, bottomInset, }: TabSelection & {
     items: readonly NavigationTab[];
     accessory?: ReactNode;
     iconOnly?: boolean;

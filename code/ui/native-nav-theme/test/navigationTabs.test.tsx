@@ -1,3 +1,8 @@
+import {
+  createTabRouter,
+  materialSelection,
+} from '../../../../apps/harness/src/adapters/tabRouter'
+import { screenHosts } from '../../../../packages/integrations/system-ui/react-native-screens/src/navigation.native'
 import { Module } from 'node:module'
 import type { ControlPlatform, NativeControl } from '@thestralui/constants'
 import { TypographyProvider } from '@thestralui/web/typography'
@@ -9,6 +14,7 @@ import { SafeAreaInsetsContext } from '../src/navigationSafeArea'
 import { scrollViewportForOverlay } from '../src/navigationScroll'
 import {
   NavigationScrollContent,
+  NavigationScreenProvider,
   NavigationScrollBottomInset,
   NavigationSidebar,
   NavigationSplitView,
@@ -108,7 +114,6 @@ vi.mock('../src/index', () => ({
         inactive: state.dark ? '#a4a1a8' : '#6a6872',
       },
     },
-    tabScreenOptions: { tabBarStyle: { backgroundColor: 'white' } },
   }),
 }))
 const router = {
@@ -124,7 +129,8 @@ const router = {
     }),
   }),
 }
-// tabHosts.native loads these optional hosts lazily with require(), outside
+const tabAdapter = createTabRouter(router)
+// The screen integration loads optional hosts lazily with require(), outside
 // Vitest's ESM mock registry. Restore the worker's original module after the suite.
 beforeAll(() => {
   const path = require.resolve('react-native-screens/experimental')
@@ -138,7 +144,7 @@ beforeAll(() => {
     else delete require.cache[path]
   }
 })
-vi.mock('../src/tabHosts', () => ({
+vi.mock('../src/tabHosts.native', () => ({
   SystemSplitContent: (props: PropsWithChildren) => <summary {...props} />,
   SystemScrollContent: (props: PropsWithChildren) => <figure {...props} />,
   getTabHosts: () =>
@@ -175,7 +181,9 @@ test('a floating notice leaves the iOS scroll marker full-height and releases it
   >('../src/tabHosts.native')
   const scroll = <article />
   const screen = (height: number) => (
-    <SystemScrollContent minimumBottomInset={height}>{scroll}</SystemScrollContent>
+    <NavigationScreenProvider value={screenHosts}>
+      <SystemScrollContent minimumBottomInset={height}>{scroll}</SystemScrollContent>
+    </NavigationScreenProvider>
   )
   const tree = await render(screen(148))
   try {
@@ -237,7 +245,7 @@ test('system tabs preserve native gestures and pass local direction, icons, badg
   state.bottomAccessory = true
   const tree = await render(
     <Native.NavigationTabs
-      router={router}
+      router={tabAdapter}
       items={items}
       direction="rtl"
       minimizeBehavior="onScrollDown"
@@ -275,7 +283,7 @@ test('system tabs preserve native gestures and pass local direction, icons, badg
 
 test('the iOS tab accessory stays inside the native host and is hidden in compatibility mode', async () => {
   const screen = () => (
-    <Native.NavigationTabs router={router} items={items} accessory={<aside />} />
+    <Native.NavigationTabs router={tabAdapter} items={items} accessory={<aside />} />
   )
   const tree = await render(screen())
   expect(tree.root.findAllByType('aside')).toHaveLength(0)
@@ -288,7 +296,11 @@ test('the iOS tab accessory stays inside the native host and is hidden in compat
 
 test('a caller can supply the accent of the system tab capsule', async () => {
   const tree = await render(
-    <Native.NavigationTabs router={router} items={items} selectedTintColor="#ffffff" />
+    <Native.NavigationTabs
+      router={tabAdapter}
+      items={items}
+      selectedTintColor="#ffffff"
+    />
   )
   expect(tree.root.findByType('section').props.tintColor).toBe('#ffffff')
   const [home] = tree.root.findAllByType('article')
@@ -300,7 +312,7 @@ test('a caller can supply the accent of the system tab capsule', async () => {
 test('the icon-only header retains each native destination and its spoken label', async () => {
   const tree = await render(
     <Native.NavigationTabs
-      router={router}
+      router={tabAdapter}
       items={items}
       iconOnly
       minimizeBehavior="never"
@@ -320,7 +332,7 @@ test('iPad delegates its columns to the system and restores tabs at compact widt
   Object.assign(state, { pad: true, width: 1024 })
   const screen = () => (
     <Native.NavigationSplitView sidebar="Sidebar" direction="rtl">
-      <Native.NavigationTabs router={router} items={items} />
+      <Native.NavigationTabs router={tabAdapter} items={items} />
     </Native.NavigationSplitView>
   )
   const tree = await render(screen())
@@ -349,7 +361,7 @@ test('the companion occupies reserved space in the compact drawn tab row', async
   })
   const tree = await render(
     <NavigationTabs
-      router={{ ...router, Tabs }}
+      router={createTabRouter({ ...router, Tabs })}
       items={items}
       direction="rtl"
       accessory={<aside />}
@@ -365,7 +377,7 @@ test('the companion occupies reserved space in the compact drawn tab row', async
 
 test('switching a retained Android tab preserves reader focus and publishes only selection', async () => {
   Object.assign(state, { system: false, os: 'android' })
-  const tree = await render(<NavigationTabs router={router} items={items} />)
+  const tree = await render(<NavigationTabs router={tabAdapter} items={items} />)
   const makeTab = tree.root.findAllByType('address')[0].props.options.tabBarButton
   const host = { focus: vi.fn(), requestAccessibilityFocus: vi.fn() }
   const screen = (active: boolean) =>
@@ -391,7 +403,7 @@ test('switching a retained Android tab preserves reader focus and publishes only
 test('only compact web receives a requested centered capsule and separated peer targets', async () => {
   Object.assign(state, { system: false, os: 'web', width: 393 })
   const renderTabs = () => (
-    <NavigationTabs router={router} items={items} compactWebCapsule />
+    <NavigationTabs router={tabAdapter} items={items} compactWebCapsule />
   )
   const tree = await render(renderTabs())
   const bar = () =>
@@ -427,7 +439,7 @@ test('drawn tabs and sidebar retain labels, badges and route selection', async (
   const sidebar = <NavigationSidebar items={items} selected="home" onSelect={onSelect} />
   const tree = await render(
     <NavigationSplitView sidebar={sidebar}>
-      <NavigationTabs router={router} items={items} />
+      <NavigationTabs router={tabAdapter} items={items} />
     </NavigationSplitView>
   )
   const pressables = tree.root.findAll((node) => (node.type as unknown) === 'pressable')
@@ -550,9 +562,11 @@ test('system detail follows the split column’s horizontal safe areas as the si
     typeof import('../src/tabHosts.native')
   >('../src/tabHosts.native')
   const tree = await render(
-    <SystemSplitContent>
-      <div />
-    </SystemSplitContent>
+    <NavigationScreenProvider value={screenHosts}>
+      <SystemSplitContent>
+        <div />
+      </SystemSplitContent>
+    </NavigationScreenProvider>
   )
   expect(tree.root.findByType('section').props.edges).toEqual({ left: true, right: true })
   expect(tree.root.findByType('section').props.style.direction).toBe('ltr')
@@ -646,7 +660,7 @@ test('tablet web uses navigation above the route while desktop uses a divided si
 test('a compact Android navigation bar includes the gesture inset and a selected icon indicator', async () => {
   Object.assign(state, { system: false, os: 'android' })
   const controls = items.map((item) => ({ ...item, renderIcon: () => <i /> }))
-  const tree = await render(<NavigationTabs router={router} items={controls} />)
+  const tree = await render(<NavigationTabs router={tabAdapter} items={controls} />)
   const options = tree.root.findByType(router.Tabs).props.screenOptions
   expect(options.tabBarStyle.flat()).toContainEqual(
     expect.objectContaining({ height: 104 })
@@ -666,7 +680,7 @@ test('Android reserves the entire indicator and a caption gap for Arabic marks',
   const movies = { name: 'movies', label: 'أفلام', renderIcon: () => <i /> }
   const tree = await render(
     <TypographyProvider platform="android" language="ar">
-      <NavigationTabs router={router} items={[movies]} direction="rtl" />
+      <NavigationTabs router={tabAdapter} items={[movies]} direction="rtl" />
     </TypographyProvider>
   )
   const options = tree.root.findByType(router.Tabs).props.screenOptions
@@ -693,7 +707,7 @@ test.each([false, true])(
     Object.assign(state, { system: false, dark })
     for (const os of ['android', 'web'] as const) {
       state.os = os
-      const tree = await render(<NavigationTabs router={router} items={items} />)
+      const tree = await render(<NavigationTabs router={tabAdapter} items={items} />)
       const options = tree.root.findByType(router.Tabs).props.screenOptions
       expect(options.tabBarActiveTintColor).toBe(ink)
       expect(options.tabBarInactiveTintColor).toBe(
@@ -724,7 +738,7 @@ test('a custom caption role styles only same-style labels and leaves UIKit alone
         bodyFamily="Georgia"
         roles={{ caption: { size: 14, weight: '600', maxFontSizeMultiplier: 1.8 } }}
       >
-        <Tabs router={router} items={items} />
+        <Tabs router={tabAdapter} items={items} />
       </TypographyProvider>
     )
   }
@@ -751,7 +765,7 @@ test('the system tab label stays inside the iPhone bar at an accessibility size'
   state.fontScale = 3.2
   const tree = await render(
     <TypographyProvider platform="ios">
-      <Native.NavigationTabs router={router} items={items} />
+      <Native.NavigationTabs router={tabAdapter} items={items} />
     </TypographyProvider>
   )
   expect(tree.root.findByType(router.NativeTabs).props.labelStyle).toBeUndefined()
@@ -764,7 +778,7 @@ test.each(['android', 'web'] as const)(
     Object.assign(state, { system: false, os: platform })
     const tree = await render(
       <TypographyProvider platform={platform} scale={3.12}>
-        <NavigationTabs router={router} items={items} />
+        <NavigationTabs router={tabAdapter} items={items} />
       </TypographyProvider>
     )
     const options = tree.root.findByType(router.Tabs).props.screenOptions
@@ -784,7 +798,7 @@ test.each(['rtl', 'ltr'] as const)(
     const long = { name: 'events', label: 'Ëxxpëërïëëñççës' }
     const screen = (withAction = false) => (
       <NavigationTabs
-        router={router}
+        router={tabAdapter}
         items={[...items, long]}
         direction={direction}
         accessory={withAction ? <article /> : undefined}
@@ -832,7 +846,7 @@ test('Android reserves the tallest wrapped caption and releases it after resizin
   const long = [{ name: 'events', label: 'Ëxxpëërïëëñççës' }, ...items]
   const screen = (destinations: readonly NavigationTab[]) => (
     <TypographyProvider platform="android" scale={3.12}>
-      <NavigationTabs router={router} items={destinations} />
+      <NavigationTabs router={tabAdapter} items={destinations} />
     </TypographyProvider>
   )
   const tree = await render(screen(long))
@@ -909,7 +923,7 @@ test('constrained browser tabs retain readable captions and horizontal keyboard 
     { ...items[1], name: 'more', label: 'Theatres' },
   ]
   const tree = await render(
-    <NavigationTabs router={router} items={four} compactWebCapsule />
+    <NavigationTabs router={tabAdapter} items={four} compactWebCapsule />
   )
   const options = tree.root.findByType(router.Tabs).props.screenOptions
   const first = tree.root.findAll((node) => (node.type as unknown) === 'address')[0]
@@ -1152,16 +1166,18 @@ test('native Material tabs honor route keys, badges and cancelled tab presses', 
     tree = await render(
       <MaterialTabs
         items={items}
-        state={{
-          index: 0,
-          routes: [
-            { name: 'home', key: 'route-1' },
-            { name: 'search', key: 'route-2' },
-          ],
-        }}
-        insets={{ bottom: 24 }}
-        navigateToTab={navigateToTab}
-        emitter={{ emit }}
+        {...materialSelection({
+          state: {
+            index: 0,
+            routes: [
+              { name: 'home', key: 'route-1' },
+              { name: 'search', key: 'route-2' },
+            ],
+          },
+          insets: { bottom: 24 },
+          navigateToTab,
+          emitter: { emit },
+        })}
       />
     )
     const view = tree.root.findByType('section').props
@@ -1210,7 +1226,7 @@ test('native Android destinations use Material tabs, a navigation rail and a flo
     press = vi.fn()
   const tree = await render(
     <>
-      <navigation.NavigationTabs router={router} items={items} />
+      <navigation.NavigationTabs router={tabAdapter} items={items} />
       <navigation.NavigationSidebar
         title="Destinations"
         items={items}
@@ -1263,7 +1279,7 @@ test.each(['ltr', 'rtl'] as const)(
     const native = await import('../src/tabs.native')
     const destinations = (hidden: boolean) => (
       <native.NavigationTabs
-        router={router}
+        router={tabAdapter}
         direction={direction}
         items={items}
         hidden={hidden}

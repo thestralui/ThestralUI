@@ -1,94 +1,34 @@
-import { type ComponentType, type PropsWithChildren, type ReactElement, type ReactNode } from 'react';
-import type { SearchBarProps } from './screens.native.js';
-import type { SFSymbol } from 'sf-symbols-typescript';
+import { type ComponentType, type ReactElement, type ReactNode } from 'react';
 import type { createNativeNavigationTheme } from './index.js';
-type Host<Props = object> = ComponentType<PropsWithChildren<Props>>;
-type FontStyle = {
-    color?: string;
-};
-type TintStyle = {
-    color?: string;
-    backgroundColor?: string;
-    shadowColor?: 'transparent';
-};
-type Action = {
-    icon?: SFSymbol;
-    disabled?: boolean;
-    onPress?: () => void;
-};
-type ToolbarHost = Host<{
-    placement: 'left' | 'right' | 'bottom';
-    tintColor?: string;
-}> & {
-    Button: Host<Action & {
-        style?: FontStyle;
-        accessibilityLabel: string;
-        selected?: boolean;
-        separateBackground?: boolean;
-        hidesSharedBackground?: boolean;
-    }>;
-    Menu: Host<{
-        disabled?: boolean;
-        style?: FontStyle;
-        title: string;
-        accessibilityLabel: string;
-        icon?: SFSymbol;
-    }>;
-    MenuAction: Host<Action & {
-        isOn?: boolean;
-    }>;
-    Spacer: Host<{
-        sharesBackground: boolean;
-    }>;
-    View?: ComponentType<{
-        hidesSharedBackground: boolean;
-        children: ReactElement;
-    }>;
-};
-type ScreenHost = Host<{
-    name?: string;
-    options?: {
-        title: string;
-    };
-}> & {
-    BackButton: ComponentType<{
-        hidden: boolean;
-        displayMode?: 'minimal';
-        children?: string;
+import type { NavigationAction, NavigationBarProps, NavigationToolbarProps, NavigationSearchFieldProps } from './stackTypes.js';
+type BarContent = {
+    liquidGlassActive: boolean;
+    Portrait: ComponentType<{
+        action: NavigationAction;
+        pinned?: boolean;
     }>;
 };
 export interface NavigationStackHosts {
-    Stack: Host<{
-        activityEnabled: number;
-        screenLayout?: (props: {
+    Navigator: ComponentType<{
+        theme: ReturnType<typeof createNativeNavigationTheme>;
+        screens?: readonly string[];
+        layout?: (props: {
             children: ReactElement;
         }) => ReactElement;
-        screenOptions: {
-            headerShown: boolean;
-            gestureEnabled: boolean;
-            animation: 'none' | 'fade' | 'default';
-        };
-    }> & {
-        Screen: ScreenHost;
-        Header: Host<{
-            style: TintStyle;
-            transparent?: boolean;
-        }>;
-        Title: Host<{
-            style?: FontStyle;
-            largeStyle?: FontStyle;
-            large: boolean;
-            asChild?: boolean;
-        }>;
-        Toolbar: ToolbarHost;
-        SearchBar: ComponentType<SearchBarProps>;
-    };
-    ThemeProvider: ComponentType<{
-        value: ReturnType<typeof createNativeNavigationTheme>;
-        children: ReactNode;
+        transition: 'none' | 'fade' | 'default';
     }>;
-    useIsFirstRoute: () => boolean;
-    useIsFocused: () => boolean;
+    Header: ComponentType<NavigationBarProps & BarContent & {
+        first: boolean;
+        focused: boolean;
+        titleDetail: ReactNode;
+    }>;
+    Toolbar: ComponentType<NavigationToolbarProps & BarContent>;
+    Search: ComponentType<NavigationSearchFieldProps & {
+        routeFocused: boolean;
+        searchFont: ReactNode;
+    }>;
+    useIsFirstRoute(): boolean;
+    useIsFocused(): boolean;
 }
 export declare const NavigationStackProvider: import("react").Provider<NavigationStackHosts | null>;
 export declare function useStackHosts(): NavigationStackHosts;

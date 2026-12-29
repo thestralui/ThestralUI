@@ -27,4 +27,24 @@ export declare const navRadius: {
     readonly action: number;
     readonly capsule: number;
 };
+type Bounds = {
+    top: number;
+    height: number;
+    left?: number;
+    width?: number;
+};
+type ScrollPane = Bounds & {
+    readonly scrollTop?: number;
+};
+export type RowVisibility = {
+    minimumVisibleHeight?: number | 'full';
+    preserveOnExpand?: boolean;
+    clearance: number;
+};
+type MeasuredGroup = RowVisibility & {
+    frame?: Bounds;
+};
+export declare function rowOffsets(pane: ScrollPane, groups: Iterable<MeasuredGroup>, offset: number): number[] | undefined;
+export declare function groupAdjustment(pane: ScrollPane, groups: Iterable<MeasuredGroup>, direction: boolean | 'expand', offset: number): number;
+export {};
 //# sourceMappingURL=navigationMetrics.d.ts.map

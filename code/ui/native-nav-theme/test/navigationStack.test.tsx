@@ -1,3 +1,4 @@
+import { createStackAdapter } from '../../../../apps/harness/src/adapters/stackRouter'
 import type { ControlPlatform, NativeControl } from '@thestralui/constants'
 import { getTypography, TypographyProvider } from '@thestralui/web/typography'
 import {
@@ -21,7 +22,6 @@ import {
   NavigationStackProvider,
   NavigationToolbar,
   useNavigationScrollToTop,
-  type NavigationStackHosts,
 } from '../src/stack.native'
 import {
   DrawnNavigationBar,
@@ -58,7 +58,7 @@ const screenFlags = vi.hoisted(() => ({
   },
 }))
 vi.mock('react-native-screens', () => ({ featureFlags: screenFlags }))
-vi.mock('../src/tabHosts', () => ({ getTabHosts: () => undefined }))
+vi.mock('../src/tabHosts.native', () => ({ getTabHosts: () => undefined }))
 vi.mock('react-native', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-native')>()),
   Platform: platform,
@@ -142,7 +142,7 @@ vi.mock('../src/index', () => ({
 }))
 
 const element = (type: string) => (props: object) => createElement(type, props)
-const hosts = {
+const hosts = createStackAdapter({
   Stack: Object.assign(element('main'), {
     Screen: Object.assign(element('article'), { BackButton: element('nav') }),
     Header: element('header'),
@@ -159,7 +159,7 @@ const hosts = {
   ThemeProvider: element('aside'),
   useIsFirstRoute: () => false,
   useIsFocused: () => true,
-} satisfies NavigationStackHosts
+})
 const action = {
   id: 'save',
   label: 'Save',

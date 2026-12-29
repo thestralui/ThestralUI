@@ -1,9 +1,8 @@
-import type { SFSymbol } from 'sf-symbols-typescript';
 import type { ReactElement } from 'react';
 export interface NavigationAction {
     id: string;
     label: string;
-    systemImage?: SFSymbol;
+    systemImage?: string;
     /** Compact action artwork on drawn platforms. The accessible name remains the full label. */
     icon?: ReactElement;
     /** A portrait URL and initials for its loading or unavailable state. */
@@ -53,7 +52,7 @@ export interface NavigationMenu {
     selected?: boolean;
     id: string;
     label: string;
-    systemImage?: SFSymbol;
+    systemImage?: string;
     /** Show the selected title in a single system glass menu button on iOS. */
     material?: 'glass';
     /** Attach the disclosure to the actionable line in a two-line header. */

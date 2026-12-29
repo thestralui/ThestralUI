@@ -1,8 +1,7 @@
 import { type ReactNode, type SyntheticEvent } from 'react';
-import type { GestureResponderEvent, PressableProps, StyleProp, ViewStyle } from 'react-native';
-import type { NavigationPressEvent } from './tabRouter.js';
-type PressEvent = GestureResponderEvent | SyntheticEvent<HTMLElement>;
-export declare function isTabPress(event: PressEvent): event is NavigationPressEvent;
+import type { ColorValue, TextStyle, GestureResponderEvent, PressableProps, StyleProp, ViewStyle } from 'react-native';
+export type { ColorValue, GestureResponderEvent, StyleProp, TextStyle, ViewStyle };
+export type PressEvent = GestureResponderEvent | SyntheticEvent<React.ComponentRef<'span'>>;
 type Props = Pick<PressableProps, 'accessibilityLabel' | 'accessibilityState' | 'accessibilityRole' | 'disabled' | 'testID'> & {
     children: ReactNode;
     onPress: (event: PressEvent) => void;
@@ -14,6 +13,7 @@ type Props = Pick<PressableProps, 'accessibilityLabel' | 'accessibilityState' | 
     prominent?: boolean;
     selected?: boolean;
     revealInTabStrip?: boolean;
+    onReveal?: (node: unknown) => void;
     circular?: boolean;
     /** Keep the native ripple visible over an opaque inset icon. */
     foregroundRipple?: boolean;
@@ -26,6 +26,5 @@ type Props = Pick<PressableProps, 'accessibilityLabel' | 'accessibilityState' | 
     href?: string;
 };
 /** A shared state layer for the drawn bar, sidebar and tab destinations. */
-export declare function NavigationButton({ children, onPress, onFocusChange, onInsetPressChange, style, prominent, selected, revealInTabStrip, circular, foregroundRipple, clipAction, clipRadius, tonal, foregroundColor, href, ...props }: Props): import("react").JSX.Element;
-export {};
+export declare function NavigationButton({ children, onPress, onFocusChange, onInsetPressChange, style, prominent, selected, revealInTabStrip, onReveal, circular, foregroundRipple, clipAction, clipRadius, tonal, foregroundColor, href, ...props }: Props): import("react").JSX.Element;
 //# sourceMappingURL=NavigationButton.d.ts.map

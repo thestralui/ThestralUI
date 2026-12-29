@@ -4,6 +4,6 @@
     "composite": false,
     "noEmit": true
   },
-  "include": ["navigationOptions.test-d.ts"],
+  "include": ["../../../../tests/consumers/navigation/navigationOptions.test-d.ts"],
   "exclude": []
 }
