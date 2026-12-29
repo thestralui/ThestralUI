@@ -1,2 +1,0 @@
-export declare const EnsureFlexed: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").RNThestralUITextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {}, import("@thestralui/core").StaticConfigPublic>;
-//# sourceMappingURL=EnsureFlexed.d.ts.map

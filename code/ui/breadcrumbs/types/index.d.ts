@@ -1,3 +1,0 @@
-export type { BreadcrumbItem, BreadcrumbsProps } from './types.js';
-export declare const Breadcrumbs: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("@thestralui/web").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof import("./types.js").BreadcrumbsProps> & import("./types.js").BreadcrumbsProps, import("@thestralui/web").StackStyleBase, Omit<{}, keyof import("./types.js").BreadcrumbsProps>, import("@thestralui/web").StaticConfigPublic>;
-//# sourceMappingURL=index.d.ts.map

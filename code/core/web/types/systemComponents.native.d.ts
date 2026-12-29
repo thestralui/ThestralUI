@@ -1,6 +1,0 @@
-import { type ComponentType } from 'react';
-import type { SystemControlFrameProps, SystemEmptyProps, SystemShapeProps, SystemTextPlaceholderProps } from './systemComponents.js';
-export declare const SystemEmpty: ComponentType<SystemEmptyProps>, SystemShape: ComponentType<SystemShapeProps>, SystemTextPlaceholder: ComponentType<SystemTextPlaceholderProps>;
-export declare function SystemControlFrame({ ref, style, ...props }: SystemControlFrameProps): import("react").JSX.Element;
-export declare const SystemProgress: (props: import("./systemComponents.js").SystemProgressProps) => import("react").ReactNode, SystemDisclosure: ({ component, testID, ref, style, onLayout, onPress, ...props }: import("./systemComponents.js").DisclosureProps) => import("react").JSX.Element, SystemCard: (props: import("./systemComponents.js").SystemCardProps) => import("react").ReactNode, SystemListItem: ({ ref, style, onLayout, onPress, ...props }: import("./systemComponents.js").SystemListItemProps) => import("react").JSX.Element, SystemSeparator: (props: import("./systemComponents.js").SystemSeparatorProps) => import("react").ReactNode, SystemTabs: ({ ref, style, onLayout, onValueChange, ...props }: import("./systemComponents.js").SystemTabsProps) => import("react").JSX.Element;
-//# sourceMappingURL=systemComponents.native.d.ts.map

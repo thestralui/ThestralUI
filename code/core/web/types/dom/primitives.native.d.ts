@@ -1,8 +1,0 @@
-export declare const createDOMRefCallback: (ref: import("react").Ref<unknown>, tag: string, viewportScale: number) => (instance: object | null) => void | (() => void);
-export declare const DOMViewportProvider: ({ children, viewportWidth, }: {
-    children?: import("react").ReactNode;
-    viewportWidth: number;
-}) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>, useViewportScale_DO_NOT_USE: () => {
-    scale: number;
-}, DOMView: (props: import("./contract.js").DOMViewProps) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>, DOMText: (props: import("./contract.js").DOMTextProps) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>, DOMImage: (props: import("./contract.js").DOMImageProps) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>, DOMTextInput: (props: import("./contract.js").DOMTextInputProps) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>, DOMRuntimeView: (props: import("./contract.js").DOMViewProps) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>, DOMRuntimeText: (props: import("./contract.js").DOMTextProps) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>, DOMRuntimeImage: (props: import("./contract.js").DOMImageProps) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>, DOMRuntimeTextInput: (props: import("./contract.js").DOMTextInputProps) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>;
-//# sourceMappingURL=primitives.native.d.ts.map

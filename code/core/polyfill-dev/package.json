@@ -1,8 +1,0 @@
-{
-  "name": "@thestralui/polyfill-dev",
-  "version": "4.1.0",
-  "license": "UNLICENSED",
-  "sideEffects": true,
-  "main": "index.js",
-  "publishConfig": {}
-}

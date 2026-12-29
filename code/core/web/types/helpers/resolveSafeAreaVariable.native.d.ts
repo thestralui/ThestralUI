@@ -1,2 +1,0 @@
-export declare const inset: (edge: keyof import("./insets.js").SafeAreaInsets) => number, resolveSafeAreaVariable: (name: string) => number | undefined, subscribeToSafeArea: (listener: () => void) => () => void;
-//# sourceMappingURL=resolveSafeAreaVariable.native.d.ts.map
