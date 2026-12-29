@@ -6,16 +6,16 @@ import type {
   resolveTransition,
   ResolvedEntry,
   ResolvedTransition,
-} from '../../../../core/src/motion/resolveTransition'
-import type { styleKeysForProperty } from '../../../../core/src/motion/propertyNames'
+} from '@thestralui/core/motion/resolveTransition'
+import type { styleKeysForProperty } from '@thestralui/core/motion/propertyNames'
 import type {
   AnimatedNumberStrategy,
   AnimationDriver,
   AnimationSnapshot,
   UniversalAnimatedNumber,
   UseAnimatedNumberReaction,
-} from '../../../../contracts/src/motion/animation-driver'
-import type { Frames } from '../../../../contracts/src/environment/frames'
+} from '@thestralui/contracts/motion/animation-driver'
+import type { Frames } from '@thestralui/contracts/environment/frames'
 import {
   animate as animateMotionValue,
   type AnimationOptions,

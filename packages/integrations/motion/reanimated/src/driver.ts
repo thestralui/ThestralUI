@@ -6,14 +6,14 @@ import type {
   resolveTransition,
   ResolvedEntry,
   ResolvedTransition,
-} from '../../../../core/src/motion/resolveTransition'
+} from '@thestralui/core/motion/resolveTransition'
 import type {
   AnimationDriver,
   AnimationMetrics,
   AnimationText,
   UniversalAnimatedNumber,
   UseAnimatedNumberReaction,
-} from '../../../../contracts/src/motion/animation-driver'
+} from '@thestralui/contracts/motion/animation-driver'
 import { cloneAnimationValue } from './clone'
 import { createAnimatedTextInput } from './textInputHost'
 import normalizeColor from './normalizeColor'

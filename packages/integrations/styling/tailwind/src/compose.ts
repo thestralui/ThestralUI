@@ -9,7 +9,7 @@
 import {
   type FrontendClassPlanEntry,
   type FrontendClassSink,
-} from '../../../../contracts/src/styling/syntax'
+} from '@thestralui/contracts/styling/syntax'
 import { canonicalClauseModifier, splitColorOpacitySuffix } from './grammar'
 import {
   classifyCandidate,

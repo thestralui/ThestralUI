@@ -1,5 +1,5 @@
 import type { Middleware, UseFloatingOptions } from './Floating'
-import type { Rect, Side } from '../../../../contracts/src/overlay/positioning'
+import type { Rect, Side } from '@thestralui/contracts/overlay/positioning'
 
 // The root may have changed since render if the portal moved. Read the ref
 // when Floating UI measures, and keep all coordinates in the same window.

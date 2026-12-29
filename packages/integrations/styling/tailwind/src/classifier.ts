@@ -1,17 +1,17 @@
-import { namedCssColors } from '../../../../core/src/color/namedCssColors'
+import { namedCssColors } from '@thestralui/core/color/namedCssColors'
 import {
   propTokenGroupFallbacks,
   hasName,
   hasTokenDomain,
   hasTokenName,
   type GrammarConfigView,
-} from '../../../../core/src/style/config/view'
+} from '@thestralui/core/style/config/view'
 export {
   hasTokenName,
   resolveTokenName,
   decimalHalfTokenAlias,
   type GrammarConfigView,
-} from '../../../../core/src/style/config/view'
+} from '@thestralui/core/style/config/view'
 import {
   grammarEntries,
   fontWeightNames,
@@ -26,19 +26,19 @@ import {
   wholeClassUtilities,
   type GrammarEntry,
   type TokenCategory,
-} from '../../../../core/src/style/tooling/registry'
-import { canonicalClauseModifier } from './stateModifiers'
+} from '@thestralui/core/style/tooling/registry'
+import { canonicalClauseModifier } from '@thestralui/core/style/grammar/stateModifiers'
 import {
   containerModifierSizeEnd,
   parseGroupModifier,
-} from '../../../../core/src/style/parse/clauseIdentity'
+} from '@thestralui/core/style/parse/clauseIdentity'
 import {
   compileModifierVocabulary,
   modifierKindMedia,
   type CompiledModifierVocabulary,
-} from '../../../../core/src/style/vocabulary/modifiers'
-import { splitColorOpacitySuffix } from '../../../../core/src/style/parse/colorOpacity'
-import { getSafeAreaEdge } from '../../../../core/src/style/expand/safeAreaVariables'
+} from '@thestralui/core/style/vocabulary/modifiers'
+import { splitColorOpacitySuffix } from '@thestralui/core/style/parse/colorOpacity'
+import { getSafeAreaEdge } from '@thestralui/core/style/expand/safeAreaVariables'
 
 type Names = readonly string[] | ReadonlySet<string> | Readonly<Record<string, unknown>>
 

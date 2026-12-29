@@ -22,8 +22,29 @@
   },
   "exports": {
     "./package.json": "./package.json",
-    "./*": {
-      "types": "./types/*.d.ts"
+    "./device/*": {
+      "types": "./types/device/*.d.ts"
+    },
+    "./environment/*": {
+      "types": "./types/environment/*.d.ts"
+    },
+    "./input/*": {
+      "types": "./types/input/*.d.ts"
+    },
+    "./motion/*": {
+      "types": "./types/motion/*.d.ts"
+    },
+    "./overlay/*": {
+      "types": "./types/overlay/*.d.ts"
+    },
+    "./rendering/*": {
+      "types": "./types/rendering/*.d.ts"
+    },
+    "./styling/*": {
+      "types": "./types/styling/*.d.ts"
+    },
+    "./system-ui/*": {
+      "types": "./types/system-ui/*.d.ts"
     }
   },
   "publishConfig": {},

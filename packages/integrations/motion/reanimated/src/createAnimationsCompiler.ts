@@ -1,4 +1,4 @@
-import type { AnimationDriver } from '../../../../contracts/src/motion/animation-driver'
+import type { AnimationDriver } from '@thestralui/contracts/motion/animation-driver'
 import type { TransitionConfig } from './driver'
 
 import { cloneAnimationValue } from './clone'
@@ -7,7 +7,7 @@ import { cloneAnimationValue } from './clone'
 // entry independent of the runtime, even when the native peer is unavailable.
 const unavailable = (name: string) => () => {
   throw new Error(
-    `@thestralui/animations-reanimated: ${name} ran during config evaluation. ` +
+    `thestralui/animations/reanimated: ${name} ran during config evaluation. ` +
       `Only the compiler resolves this build, and it never renders or runs hooks. ` +
       `Reaching it from an app means the "thestralui-compiler" export condition is ` +
       `being applied outside the compiler's evaluation environment.`

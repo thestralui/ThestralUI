@@ -47,18 +47,6 @@
       "import": "./dist/esm/*.mjs",
       "require": "./dist/cjs/*.cjs",
       "default": "./dist/esm/*.mjs"
-    },
-    "./*.native": {
-      "types": "./types/*.native.d.ts",
-      "thestralui-compiler": {
-        "import": "./dist/esm/*.native.js",
-        "require": "./dist/cjs/*.native.cjs",
-        "default": "./dist/esm/*.native.js"
-      },
-      "react-native": "./dist/esm/*.native.js",
-      "import": "./dist/esm/*.native.js",
-      "require": "./dist/cjs/*.native.cjs",
-      "default": "./dist/esm/*.native.js"
     }
   },
   "publishConfig": {},

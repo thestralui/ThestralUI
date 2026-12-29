@@ -56,6 +56,7 @@
         "default": "./dist/esm/*.native.js"
       },
       "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.native.js",
       "import": "./dist/esm/*.native.js",
       "require": "./dist/cjs/*.native.cjs",
       "default": "./dist/esm/*.native.js"

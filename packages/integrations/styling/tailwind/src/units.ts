@@ -1,4 +1,4 @@
-import { createStyleProperties } from '../../../../core/src/style/vocabulary/properties'
+import { createStyleProperties } from '@thestralui/core/style/vocabulary/properties'
 import { isWeb, isAndroid } from './target'
 
 export const { stylePropsUnitless } = createStyleProperties(

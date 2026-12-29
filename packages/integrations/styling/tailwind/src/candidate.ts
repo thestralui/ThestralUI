@@ -1,4 +1,4 @@
-import { mergeFrontendCondition } from '../../../../core/src/style/resolve/conditions'
+import { mergeFrontendCondition } from '@thestralui/core/style/resolve/conditions'
 import { plainValueToPayload } from './values'
 import { isWeb } from './target'
 import { stylePropsUnitless } from './units'
@@ -7,7 +7,7 @@ import {
   type FrontendClassPlanEntry,
   type FrontendClassSink,
   type StyleFrontendConfig,
-} from '../../../../contracts/src/styling/syntax'
+} from '@thestralui/contracts/styling/syntax'
 import { noteBoxShadow, noteTailwindTransform, tryCompose } from './compose'
 import { composedResolver } from './composedResolver'
 import {

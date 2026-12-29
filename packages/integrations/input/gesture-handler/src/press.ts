@@ -2,8 +2,8 @@ import {
   canClaimPress,
   withinPressDistance,
   type PressOwnershipState,
-} from '../../../../core/src/interaction/press'
-import type { PressGestureConfig } from '../../../../contracts/src/input/pointer'
+} from '@thestralui/core/interaction/press'
+import type { PressGestureConfig } from '@thestralui/contracts/input/pointer'
 
 type GesturePoint = {
   absoluteX: number
