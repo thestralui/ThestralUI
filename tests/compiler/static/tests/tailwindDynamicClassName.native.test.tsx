@@ -10,13 +10,13 @@ process.env.THESTRALUI_TARGET = 'native'
 test('a conditional className lowers to a per-branch native style program', async () => {
   const output = await extractForNative(
     [
-      "import { View } from '@thestralui/tailwind'",
+      "import { View } from 'thestralui/tailwind'",
       'export function Test({ seed }: { seed: number }) {',
       "  return <View className={seed % 2 ? 'w-6 bg-[red]' : 'w-6 bg-[blue]'} />",
       '}',
       '',
     ].join('\n'),
-    { options: { components: ['@thestralui/core', '@thestralui/tailwind'] } }
+    { options: { components: ['thestralui/styling', 'thestralui/tailwind'] } }
   )
   expect(output.diagnostics).toEqual([])
   expect(output.code).toContain('_expressions={[seed % 2]}')

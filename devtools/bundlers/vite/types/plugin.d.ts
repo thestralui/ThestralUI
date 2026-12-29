@@ -1,11 +1,11 @@
-import type { ThestralUIOptions } from '@thestralui/static';
+import type { ThestralUIOptions } from '@thestralui/compiler';
 import type { Plugin, PluginOption } from 'vite';
 import type { ViteThestralUILoader } from './loadThestralUI.js';
 import { type ZeroIslandBuildContext } from './zeroRuntime.js';
 type AliasOptions = {
-    /** use @thestralui/react-native-web-lite, 'without-animated' for smaller bundle */
+    /** use @thestralui/web/react-native-web-lite, 'without-animated' for smaller bundle */
     rnwLite?: boolean | 'without-animated';
-    /** alias react-native-svg to @thestralui/react-native-svg's web entry */
+    /** alias both React Native SVG spellings to @thestralui/web/svg */
     svg?: boolean;
 };
 type AliasEntry = {
@@ -24,7 +24,7 @@ export type ThestralUIVitePluginOptions = ThestralUIOptions & {
 export type ThestralUIInternalPluginOptions = ThestralUIVitePluginOptions & {
     /**
      * Wraps compiler-extracted ThestralUI CSS before it is served.
-     * `@thestralui/tailwind/vite` uses it to put those rules in `@layer thestralui`, which is
+     * `@thestralui/vite-plugin/tailwind` uses it to put those rules in `@layer thestralui`, which is
      * what orders them against official Tailwind's `theme`/`utilities` layers.
      */
     wrapExtractedCSS?: (css: string) => string;
@@ -38,7 +38,7 @@ export type ThestralUIInternalPluginOptions = ThestralUIVitePluginOptions & {
 /**
  * The base ThestralUI Vite plugins plus the one config loader they evaluate through.
  *
- * `@thestralui/tailwind/vite` wraps this: it reuses the returned loader for its own
+ * `@thestralui/vite-plugin/tailwind` wraps this: it reuses the returned loader for its own
  * scanner plugin, so the ThestralUI config is evaluated exactly once for both.
  */
 export declare function createThestralUIPlugins({ disableResolveConfig, wrapExtractedCSS, zeroIslandBuild, ...thestraluiOptionsIn }?: ThestralUIInternalPluginOptions): {

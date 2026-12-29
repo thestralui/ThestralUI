@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 
-import { getBundledConfig } from '../../../../devtools/compiler/static/src/node/bundleConfig'
+import { getBundledConfig } from '../../../../devtools/compiler/src/static/node/bundleConfig'
 
 test('the same native config resolves the Glass control target for each device platform', async () => {
   const { root, dispose } = createTestWorkspace('native-config-', {
@@ -14,7 +14,7 @@ test('the same native config resolves the Glass control target for each device p
     // A token-only config exercises native resolution without bundling the full theme preset.
     writeFileSync(
       config,
-      `const { minimumControlSize } = require('@thestralui/glass/native')
+      `const { minimumControlSize } = require('thestralui/glass/native')
 const { Platform } = require('react-native')
 module.exports = {
   tokens: {

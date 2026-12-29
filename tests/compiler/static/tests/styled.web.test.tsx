@@ -17,8 +17,8 @@ describe('styled() tests', () => {
   test('loads dynamic styled() in file and extracts CSS', async () => {
     const output = await extractForWeb(
       dedent`
-      import { MyStack } from '@thestralui/test-design-system'
-      import { styled } from '@thestralui/core'
+      import { MyStack } from '@thestralui/test-system'
+      import { styled } from 'thestralui/styling'
 
       // not exported
       const InlineStyled = styled(MyStack, {
@@ -47,7 +47,7 @@ describe('styled() tests', () => {
   test('extracts styled static strings with runtime precedence', async () => {
     const output = await extractForWeb(
       dedent`
-      import { styled, View } from '@thestralui/tailwind'
+      import { styled, View } from 'thestralui/tailwind'
 
       const InlineStyled = styled(View, 'p-4 rounded-4', {
         variants: {
@@ -63,7 +63,7 @@ describe('styled() tests', () => {
     `,
       {
         options: {
-          components: ['@thestralui/core', '@thestralui/tailwind'],
+          components: ['thestralui/styling', 'thestralui/tailwind'],
         },
       }
     )
@@ -82,7 +82,7 @@ describe('styled() tests', () => {
   test('extracts text color/size, size-*, corner radius, side borders, and axis insets', async () => {
     const output = await extractForWeb(
       dedent`
-      import { styled, View } from '@thestralui/tailwind'
+      import { styled, View } from 'thestralui/tailwind'
 
       const Box = styled(View, 'size-10 inset-x-0 rounded-t-xl border-t-4', {
         variants: {
@@ -98,7 +98,7 @@ describe('styled() tests', () => {
     `,
       {
         options: {
-          components: ['@thestralui/core', '@thestralui/tailwind'],
+          components: ['thestralui/styling', 'thestralui/tailwind'],
         },
       }
     )
@@ -120,7 +120,7 @@ describe('styled() tests', () => {
 
   test('extracts to className at call-site', async () => {
     const output = await extractForWeb(`
-      import { MyStack } from '@thestralui/test-design-system'
+      import { MyStack } from '@thestralui/test-system'
 
       export function Test() {
         return <MyStack />
@@ -159,7 +159,7 @@ describe('styled() tests', () => {
 
   test('extracts core style pieces and replaces their definition calls', async () => {
     const output = await extractForWeb(`
-      import { style, View } from '@thestralui/core'
+      import { style, View } from 'thestralui/styling'
 
       const card = style({ backgroundColor: 'red', padding: 8 })
 
@@ -271,7 +271,7 @@ describe('styled() tests', () => {
       writeFileSync(
         componentFile,
         dedent`
-          import { styled, View } from '@thestralui/core'
+          import { styled, View } from 'thestralui/styling'
 
           export const MyBox = styled(View, {
             backgroundColor: 'red',
@@ -285,7 +285,7 @@ describe('styled() tests', () => {
 
     test('extracts CSS for styled component imported from another file', async () => {
       const componentSource = dedent`
-        import { styled, View } from '@thestralui/core'
+        import { styled, View } from 'thestralui/styling'
 
         export const MyBox = styled(View, {
           backgroundColor: 'red',

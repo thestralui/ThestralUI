@@ -1,5 +1,5 @@
-import Static from '@thestralui/static'
-import type { ThestralUIOptions } from '@thestralui/types'
+import Static from '@thestralui/compiler'
+import type { ThestralUIOptions } from '@thestralui/compiler/config'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
@@ -52,13 +52,13 @@ export class ThestralUIPlugin {
   constructor(
     public options: PluginOptions = {
       platform: 'web',
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     }
   ) {}
 
   /**
    * The compiled-global-CSS tier: ordinary compiled ThestralUI plus an owned
-   * `outputCSS` artifact. `withThestralUI` already inlined
+   * `outputCSS` artifact. `thestraluiWebpackPlugins` already inlined
    * `THESTRALUI_DID_OUTPUT_CSS='1'`, so this proves the artifact that replaces the
    * stripped rules exists, matches this build's config, and is in the client
    * graph. A build that cannot prove all three fails instead of shipping.
@@ -368,7 +368,7 @@ export class ThestralUIPlugin {
     return Object.fromEntries(
       this.resolveModules(
         [
-          ['@thestralui/core/reset.css', '@thestralui/core/reset.css'],
+          ['thestralui/reset.css', 'thestralui/reset.css'],
 
           // fixes https://github.com/kentcdodds/mdx-bundler/issues/143
           // `react/jsx-runtime` and `react/jsx-dev-runtime` will break the build in nextjs 15 + app router
@@ -376,13 +376,19 @@ export class ThestralUIPlugin {
           ['react/jsx-dev-runtime.js', 'react/jsx-dev-runtime'],
 
           ...(this.options.useThestralUISVG
-            ? [['react-native-svg', '@thestralui/react-native-svg'] as [string, string]]
+            ? [
+                ['react-native-svg$', '@thestralui/web/svg'] as [string, string],
+                ['@thestralui/react-native-svg$', '@thestralui/web/svg'] as [
+                  string,
+                  string,
+                ],
+              ]
             : ([] as any)),
 
           ...(this.options.useReactNativeWebLite
             ? [
-                ['react-native$', '@thestralui/react-native-web-lite'],
-                ['react-native-web$', '@thestralui/react-native-web-lite'],
+                ['react-native$', '@thestralui/web/react-native-web-lite'],
+                ['react-native-web$', '@thestralui/web/react-native-web-lite'],
               ]
             : [
                 ['react-native$', 'react-native-web'],
@@ -415,6 +421,31 @@ export class ThestralUIPlugin {
           watcher?.dispose()
         })
       })
+    }
+
+    // Next's Pages router limits global CSS to _app. Extracted rules belong to
+    // their source modules. Reuse the host's global loader for those virtual
+    // resources without changing any rules for authored stylesheets.
+    for (const group of compiler.options.module.rules) {
+      if (!group || typeof group !== 'object' || !group.oneOf) continue
+      for (const rule of group.oneOf) {
+        if (!rule || typeof rule !== 'object' || !rule.use || !rule.issuer) continue
+        if (!(rule.test instanceof RegExp) || !rule.test.test('view.thestralui.css'))
+          continue
+        if (
+          !Array.isArray(rule.use) ||
+          !rule.use.some(
+            (item) => typeof item === 'object' && item?.loader?.includes('/next/dist/')
+          )
+        )
+          continue
+        group.oneOf.unshift({
+          test: /\.thestralui\.css$/,
+          sideEffects: true,
+          use: rule.use,
+        })
+        break
+      }
     }
 
     // mark as side effect
@@ -457,7 +488,7 @@ export class ThestralUIPlugin {
             // Here you create a new instance of the plugin you want to add
             const definePlugin = new webpack.NormalModuleReplacementPlugin(
               regex,
-              requireResolve('@thestralui/proxy-worm')
+              `data:text/javascript,${encodeURIComponent(Static.excludedModuleSource('cjs'))}`
             )
             // Manually apply the plugin to the compiler
             definePlugin.apply(compiler)
@@ -560,4 +591,41 @@ export class ThestralUIPlugin {
 function relativeImportSpecifier(from: string, to: string) {
   const path = relative(from, to).replace(/\\/g, '/')
   return path.startsWith('.') ? path : `./${path}`
+}
+
+/** Build the webpack plugin pair with the host's own DefinePlugin implementation. */
+export function thestraluiWebpackPlugins(
+  {
+    isServer,
+    dev,
+    webpack: host,
+  }: {
+    isServer: boolean
+    dev: boolean
+    webpack: Pick<typeof webpack, 'DefinePlugin'>
+  },
+  options: PluginOptions = {}
+) {
+  const configured = Static.loadThestralUIBuildConfigSync(options)
+  const settings = { platform: 'web' as const, isServer, ...configured }
+  const root = settings.root ?? process.cwd()
+  const zero = Static.resolveZeroRuntimeSync(settings, root).mode === 'enforce'
+  const claimsCSS = !dev && Static.resolveGlobalCSSOwnership(settings, root)
+  return [
+    new host.DefinePlugin({
+      __DEV__: JSON.stringify(dev),
+      'process.env.THESTRALUI_TARGET': JSON.stringify('web'),
+      'process.env.IS_STATIC': JSON.stringify(''),
+      'process.env.THESTRALUI_IS_SERVER': JSON.stringify(isServer ? 'true' : ''),
+      'process.env.THESTRALUI_ENVIRONMENT': JSON.stringify(isServer ? 'ssr' : 'client'),
+      'process.env.THESTRALUI_RUNTIME': JSON.stringify(zero ? 'zero' : 'full'),
+      ...(claimsCSS && { 'process.env.THESTRALUI_DID_OUTPUT_CSS': JSON.stringify('1') }),
+      ...(process.env.THESTRALUI_DOES_SSR_CSS && {
+        'process.env.THESTRALUI_DOES_SSR_CSS': JSON.stringify(
+          process.env.THESTRALUI_DOES_SSR_CSS
+        ),
+      }),
+    }),
+    new ThestralUIPlugin(settings),
+  ]
 }

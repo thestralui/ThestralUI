@@ -8,15 +8,16 @@ import * as ReactNative from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
-import * as NativeDOM from '../../../../code/core/web/src/dom/index.native'
-import configDefault from '../../../../code/core/config-default'
-import * as ThestralUICore from '../../../../code/core/web/src'
-import { ThestralUIProvider, Text, createThestralUI } from '../../../../code/core/web/src'
-import { setupHooks } from '../../../../code/core/web/src/setupHooks'
-// the module a native bundler picks for `html` from @thestralui/core, which is
+import * as NativeDOM from 'thestralui/dom'
+import configDefault from '@thestralui/test-config'
+import * as ThestralUICore from 'thestralui/styling'
+import * as Compiled from 'thestralui/compiled'
+import { ThestralUIProvider, Text, createThestralUI } from 'thestralui/styling'
+import { setupHooks } from 'thestralui/styling'
+// the module a native bundler picks for `html` from thestralui/styling, which is
 // what runs when the compiler did not: the vitest resolver does not do the
 // platform extension swap for this pair
-import { html } from '../../../../code/core/web/src/dom/html.native'
+import { html } from '@thestralui/ui/styling/html/html.native'
 import { extractForNative } from './lib/extract'
 
 vi.mock('react-native', async (importOriginal) => {
@@ -30,6 +31,8 @@ vi.mock('react-native', async (importOriginal) => {
     Platform: { ...original.Platform, OS: 'macos' },
     Pressable: host('Pressable'),
     Text: host('Text'),
+    Switch: host('Switch'),
+    RefreshControl: host('RefreshControl'),
     TextInput: host('TextInput'),
     View: host('View'),
     StyleSheet: {
@@ -40,11 +43,16 @@ vi.mock('react-native', async (importOriginal) => {
   }
 })
 
-vi.mock('@thestralui/constants', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@thestralui/constants')>()),
-  isNativeDesktop: true,
-  isWeb: false,
-}))
+vi.mock(
+  '../../../../packages/thestralui/src/setup/constants',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('../../../../packages/thestralui/src/setup/constants')
+    >()),
+    isNativeDesktop: true,
+    isWeb: false,
+  })
+)
 
 const config = createThestralUI(configDefault.getDefaultThestralUIConfig('native'))
 setupHooks({
@@ -108,9 +116,9 @@ async function executeCompiled(
     }
     // the lowered file keeps its `html` import; every member of it throws, so a
     // tag the compiler failed to replace fails the test rather than rendering
-    if (specifier === '@thestralui/core') return ThestralUICore
-    if (specifier === '@thestralui/core/dom' || specifier === 'thestralui/dom')
-      return NativeDOM
+    if (specifier === 'thestralui/styling') return ThestralUICore
+    if (specifier === 'thestralui/compiled') return Compiled
+    if (specifier === 'thestralui/dom') return NativeDOM
     throw new Error(`Unexpected compiled dependency: ${specifier}`)
   }
   compileFunction(transformed.code, ['require', 'module', 'exports'], {
@@ -125,8 +133,8 @@ test.each([
 ] as const)('compiled text selects the system family on %s', async (os, family) => {
   const compiled = await executeCompiled(
     `
-    import { Text } from '@thestralui/core'
-    import { html, style } from '@thestralui/core/dom'
+    import { Text } from 'thestralui/styling'
+    import { html, style } from 'thestralui/dom'
     const families = ['heading', 'System']
     const heading = style({ fontFamily: 'heading' })
     export const Fixture = ({ system, index }) => <>
@@ -236,7 +244,7 @@ function render(ui: ReactModule.ReactNode) {
 
 test('native runtime tag matches compiled output', async () => {
   const compiled = await executeCompiled(`
-    import { html } from '@thestralui/core'
+    import { html } from 'thestralui/styling'
     export const Fixture = ({ onClick }) => (
       <html.main aria-label="fixture" data-testid="main" dir="rtl" padding={8}>
         <html.h1 color="red" data-testid="heading">Heading</html.h1>
@@ -319,7 +327,7 @@ test('native runtime tag matches compiled output', async () => {
 test('compiled JSX and createElement literals render with inherited text styles', async () => {
   const compiled = await executeCompiled(`
     import { createElement } from 'react'
-    import { html, style } from '@thestralui/core/dom'
+    import { html, style } from 'thestralui/dom'
     const parent = style({ color: 'red', fontSize: 20, lineHeight: 1.5 })
     export const TopLevel = <html.div style={parent}>top-level literal</html.div>
     export const JSXLiteral = () => <html.div style={parent}>jsx literal</html.div>
@@ -362,7 +370,7 @@ test('compiled JSX and createElement literals render with inherited text styles'
 test('a separately compiled Text leaf retains inherited semantic lineHeight', async () => {
   const compiled = await executeCompiled(
     `
-      import { Text } from '@thestralui/core'
+      import { Text } from 'thestralui/styling'
       export const Leaf = () => <Text testID="leaf" fontSize={10}>leaf</Text>
     `,
     ['local/unsupported-target']
@@ -384,7 +392,7 @@ test('a separately compiled Text leaf retains inherited semantic lineHeight', as
 
 test('the compiled native platform fixture renders hosts, styles and interaction', async () => {
   const compiled = await executeCompiled(`
-    import { html, style } from '@thestralui/core/dom'
+    import { html, style } from 'thestralui/dom'
     const root = style({ backgroundColor: 'white', padding: 8 })
     const emphasized = style({ color: 'red', fontWeight: 'bold' })
     const activeStyle = style({ opacity: 0.5 })
@@ -444,7 +452,7 @@ test('the compiled native platform fixture renders hosts, styles and interaction
 
 test('compiled native mouse and scroll handlers coexist with runtime hover state', async () => {
   const compiled = await executeCompiled(`
-    import { html, style } from '@thestralui/core/dom'
+    import { html, style } from 'thestralui/dom'
     const interactive = style({ opacity: '1 hover:0.5' })
     export const NativeEvents = (props) => (
       <html.div
@@ -497,7 +505,7 @@ test('compiled native mouse and scroll handlers coexist with runtime hover state
 
 test('compiled and runtime tags allow positive tabIndex to receive focus', async () => {
   const compiled = await executeCompiled(`
-    import { html } from '@thestralui/core'
+    import { html } from 'thestralui/styling'
     export const Fixture = ({ index }) => <html.div data-testid="row" tabIndex={index} />
   `)
   process.env.THESTRALUI_TARGET = 'native'

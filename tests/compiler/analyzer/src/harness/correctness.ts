@@ -19,7 +19,7 @@ import {
   type LoweringCandidateInput,
   type ProjectInput,
   type ReferenceSite,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping'
 import { assertSpanEditSourceMap } from '../sourceMap'
 
@@ -374,13 +374,13 @@ export function assertCandidateCorrectness(
     'fixture-base'
   )
   assert.deepEqual(styledDefinition.factory, {
-    specifier: '@thestralui/tailwind',
+    specifier: 'thestralui/tailwind',
     importedName: 'styled',
     resolvedId: '/packages/ui/src/index.ts',
     external: false,
   })
   assert.deepEqual(styledDefinition.base.provenance, {
-    specifier: '@thestralui/tailwind',
+    specifier: 'thestralui/tailwind',
     importedName: 'View',
     resolvedId: '/packages/ui/src/index.ts',
     external: false,

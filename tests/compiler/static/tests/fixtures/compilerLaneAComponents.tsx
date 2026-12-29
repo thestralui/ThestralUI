@@ -1,4 +1,4 @@
-import { View, styled } from '@thestralui/core'
+import { View, styled } from 'thestralui/styling'
 
 const DynamicResolverStackBase = styled(View, {
   variants: {

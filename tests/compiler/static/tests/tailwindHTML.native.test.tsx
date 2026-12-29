@@ -8,7 +8,7 @@ test.each(['configured', 'discovered'] as const)(
   'html tags retain their %s frontend when lowering native classes',
   async (registration) => {
     const output = await extractForNative(
-      `import { html, View } from '@thestralui/tailwind'
+      `import { html, View } from 'thestralui/tailwind'
   export function Test() {
     return <>
       <html.div className="flex flex-row items-center gap-2"><html.span className="text-[14px]">a</html.span></html.div>
@@ -16,7 +16,7 @@ test.each(['configured', 'discovered'] as const)(
     </>
   }`,
       registration === 'configured'
-        ? { options: { components: ['@thestralui/core', '@thestralui/tailwind'] } }
+        ? { options: { components: ['thestralui/styling', 'thestralui/tailwind'] } }
         : {}
     )
 
@@ -29,7 +29,7 @@ test.each(['configured', 'discovered'] as const)(
 
 test('styled(html.div, baseClassName) lowers native classes with base layout overriding block defaults', async () => {
   const output = await extractForNative(
-    `import { html, styled } from '@thestralui/tailwind'
+    `import { html, styled } from 'thestralui/tailwind'
 const StyledHtmlRow = styled(html.div, 'flex flex-row items-center gap-2 p-3 rounded-xl', {
   variants: {
     active: {

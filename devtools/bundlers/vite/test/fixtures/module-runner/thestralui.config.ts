@@ -1,10 +1,10 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI } from 'thestralui/styling'
 import {
   modulePath as packageExportPath,
   resolution as packageExportResolution,
 } from '@thestralui/evaluation-fixture/value'
-import { Slider } from '@thestralui/slider'
+import { Slider } from 'thestralui/slider'
 import { resolution as conditionalResolution } from '@fixture/conditional'
 import { Slider as ThestralUIBarrelSlider } from 'thestralui'
 import evaluationPluginNames, {

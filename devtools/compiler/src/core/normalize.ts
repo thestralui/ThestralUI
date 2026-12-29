@@ -619,17 +619,12 @@ function styledDefinitions(
   return definitions.sort((left, right) => left.span.start - right.span.start)
 }
 
-const DOM_STYLE_FRONTENDS = new Set([
-  'thestralui/dom',
-  '@thestralui/core/dom',
-  '@thestralui/tailwind',
-])
+const DOM_STYLE_FRONTENDS = new Set(['thestralui/dom', 'thestralui/tailwind'])
 
 const STYLE_FRONTENDS = new Set([
   ...DOM_STYLE_FRONTENDS,
   'thestralui',
-  '@thestralui/core',
-  '@thestralui/web',
+  'thestralui/styling',
 ])
 
 function domStyleDefinitions(

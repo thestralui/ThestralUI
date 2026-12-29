@@ -4,7 +4,7 @@ import { extractForNative } from './lib/extract'
 
 process.env.THESTRALUI_TARGET = 'native'
 
-const options = { options: { components: ['@thestralui/core'] } }
+const options = { options: { components: ['thestralui/styling'] } }
 
 const hoisted = (code: string) => JSON.parse(code.match(/\._ = (\{.*?\})\); \}/)![1])
 
@@ -12,7 +12,7 @@ const hoisted = (code: string) => JSON.parse(code.match(/\._ = (\{.*?\})\); \}/)
 test('equal sides hoist as one shorthand per family', async () => {
   const output = await extractForNative(
     [
-      "import { View } from '@thestralui/core'",
+      "import { View } from 'thestralui/styling'",
       'export function Card() {',
       "  return <View width={60} padding={4} margin={1} borderWidth={1} borderColor='rgba(0,0,0,0.1)' borderRadius={6} />",
       '}',
@@ -37,7 +37,7 @@ test('equal sides hoist as one shorthand per family', async () => {
 test('unequal sides and other family keys keep the longhands', async () => {
   const output = await extractForNative(
     [
-      "import { View } from '@thestralui/core'",
+      "import { View } from 'thestralui/styling'",
       'export function Card() {',
       '  return <View padding={4} paddingTop={8} margin={1} marginStart={2} />',
       '}',

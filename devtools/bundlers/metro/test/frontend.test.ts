@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, onTestFinished, test } from 'vitest'
 
-import { compilerBuildHash, loadThestralUISync } from '@thestralui/static'
+import { compilerBuildHash, loadThestralUISync } from '@thestralui/compiler'
 
 import { METRO_COMPILER_CACHE_VERSION, MetroCompilerCache } from '../src/compilerCache'
 import { formatMetroCompilerDiagnostic } from '../src/diagnostics'
@@ -99,7 +99,7 @@ function executeNativeOutput(code: string): unknown {
     }
     if (specifier === '~tokens') return { spacing: 12 }
     if (specifier === 'react/jsx-runtime') return { Fragment, jsx, jsxs: jsx }
-    if (specifier === '@thestralui/core') {
+    if (specifier === 'thestralui/compiled') {
       return {
         _withStableStyle:
           (
@@ -156,15 +156,15 @@ export const App = ({ dynamic }) => (
       const loadedProject = loadThestralUISync({
         platform: 'native',
         config: thestraluiConfigPath,
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       })
       const viewInfo = loadedProject.components?.find(
-        ({ moduleName }) => moduleName === '@thestralui/core'
+        ({ moduleName }) => moduleName === 'thestralui/styling'
       )?.nameToInfo.View
       expect(viewInfo).toBeTruthy()
       expect(loadedProject.thestraluiConfig?.shorthands).toHaveProperty('r', 'right')
       expect(viewInfo?.staticConfig.validStyles?.r).toBeUndefined()
-      const nativeCore = requireFromTest('@thestralui/core/native')
+      const nativeCore = requireFromTest('thestralui/native')
       const VariantView = nativeCore.styled(nativeCore.View, {
         variants: {
           color: { true: { marginLeft: 7 } },
@@ -256,7 +256,7 @@ export const App = ({ dynamic }) => (
           },
         })
         const code = outputCode(transformed)
-        expect(code).toContain("require('@thestralui/core')._withStableStyle")
+        expect(code).toContain("require('thestralui/compiled')._withStableStyle")
         expect(code).toContain('_expressions: [dynamic]')
         expect(code).toContain('"width": 20')
         expect(code).toContain('"height": 10')
@@ -316,10 +316,10 @@ export const buildEnvironment = {
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
     // create a fixture view with marker declared as an inline prop (passthrough receiver prop)
@@ -779,10 +779,10 @@ export const buildEnvironment = {
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
     const compilerProject = (cacheStamp: string | null) => ({
@@ -942,10 +942,10 @@ exports.App = function App() {
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
     const reported: string[] = []
@@ -1058,10 +1058,10 @@ export const App = () => <View width={20} height={10} />
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
     const reported: string[] = []
@@ -1137,10 +1137,10 @@ export const App = () => <View width={20} height={10} />
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     const reported: string[] = []
     const frontend = new MetroCompilerFrontend({
@@ -1205,10 +1205,10 @@ export const App = () => <View width={20} height={10} />
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
 

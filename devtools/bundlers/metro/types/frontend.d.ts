@@ -1,6 +1,6 @@
-import { type CompilerTarget } from "@thestralui/compiler-core";
-import Static from "@thestralui/static";
-import type { ThestralUIOptions } from "@thestralui/static";
+import { type CompilerTarget } from "@thestralui/compiler/core";
+import Static from "@thestralui/compiler";
+import type { ThestralUIOptions } from "@thestralui/compiler";
 import { type MetroZeroController } from "./zeroRuntime.js";
 import { type MetroCompilerDiagnostic } from "./diagnostics.js";
 import { type MetroResolverConfig } from "./metroResolver.js";

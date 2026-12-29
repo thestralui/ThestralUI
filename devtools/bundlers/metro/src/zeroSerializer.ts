@@ -4,8 +4,8 @@ import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { gzipSync } from 'node:zlib'
 
-import Static from '@thestralui/static'
-import type { ZeroGraphReceipt } from '@thestralui/static'
+import Static from '@thestralui/compiler'
+import type { ZeroGraphReceipt } from '@thestralui/compiler'
 
 import {
   finalizeMetroZero,

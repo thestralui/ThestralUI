@@ -7,7 +7,7 @@ import {
   resolvedModuleId,
   type HostResolvedProject,
   type ProjectInput,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import { runEvidence } from './harness/run'
 import { hostResolvedProjectFromInput } from './project'
 
@@ -68,7 +68,7 @@ export async function loadFixtureProject(): Promise<ProjectInput> {
     // class-string styled() is the Tailwind frontend's surface, so the fixture carries
     // Tailwind provenance; compiler-core itself stays package-neutral
     [
-      resolutionKey('/src/Styled.tsx', '@thestralui/tailwind'),
+      resolutionKey('/src/Styled.tsx', 'thestralui/tailwind'),
       '/packages/ui/src/index.ts',
     ],
     [resolutionKey('/src/Lower.tsx', '@fixture/ui'), '/packages/ui/src/index.ts'],

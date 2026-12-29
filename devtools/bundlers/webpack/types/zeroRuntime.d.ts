@@ -1,4 +1,4 @@
-import type { IslandThemeBridge, ThestralUIOptions, ZeroCSSArtifact, ZeroIsland, ZeroRuntimeResolved, ZeroViolationSite } from '@thestralui/static';
+import type { IslandThemeBridge, ThestralUIOptions, ZeroCSSArtifact, ZeroIsland, ZeroRuntimeResolved, ZeroViolationSite } from '@thestralui/compiler';
 import type { Compiler, LoaderContext, Module } from 'webpack';
 /**
  * Webpack's half of the zero-runtime mode.

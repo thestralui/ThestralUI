@@ -20,12 +20,12 @@ import {
   type LoweredModulePlan,
   type ModuleClosureNode,
   type ResolvedModuleId,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import {
   compilerProjectStamp,
   loadCompilerProject,
   loadThestralUI,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 import { afterEach, describe, expect, test } from 'vitest'
 
 const temporaryRoots: string[] = []
@@ -212,7 +212,7 @@ describe('compiler project stamp', () => {
   })
 
   test('the stamp reads engine package bytes, not just their version', async () => {
-    // @thestralui/core and @thestralui/web are esbuild-external, so the generated
+    // thestralui/styling keeps the runtime rings external, so the generated
     // bundles carry none of their bytes. Editing the engine in place at the same
     // version is what `bun run watch` and `bun release --into` do all day, and
     // it has to move the stamp or every plan built by the previous engine is
@@ -220,7 +220,7 @@ describe('compiler project stamp', () => {
     const project = await loadThestralUI({
       platform: 'web',
       config: resolve(import.meta.dirname, 'lib/thestralui.config.cjs'),
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const sources = project?.stampSources ?? []
     const engineRoot = dirname(

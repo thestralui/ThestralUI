@@ -1,4 +1,4 @@
-import Static from '@thestralui/static'
+import Static from '@thestralui/compiler'
 import type {
   IslandThemeBridge,
   ThestralUIOptions,
@@ -6,7 +6,7 @@ import type {
   ZeroIsland,
   ZeroRuntimeResolved,
   ZeroViolationSite,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import type { Compiler, LoaderContext, Module } from 'webpack'
@@ -16,8 +16,8 @@ const nodeRequire = createRequire(
 )
 const { finalizeIslandScript } = nodeRequire(
   path.join(
-    path.dirname(nodeRequire.resolve('@thestralui/static/package.json')),
-    'src/node/island-script.cjs'
+    path.dirname(nodeRequire.resolve('@thestralui/compiler/package.json')),
+    'src/static/node/island-script.cjs'
   )
 ) as {
   finalizeIslandScript(

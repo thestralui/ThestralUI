@@ -19,7 +19,7 @@ declare module '#missing' {
 // Styled.tsx is analyzed as source and never executed. Its synthetic host
 // accepts class strings and object variants and returns a JSX component.
 // The resolution stub returns null and only supplies the factory's identity.
-declare module '@thestralui/tailwind' {
+declare module 'thestralui/tailwind' {
   export { View } from '@fixture/ui'
   export function styled(
     view: typeof import('@fixture/ui').View,

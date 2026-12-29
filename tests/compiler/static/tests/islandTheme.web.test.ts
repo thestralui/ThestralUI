@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { generateIslandEntrySource } from '@thestralui/static'
+import { generateIslandEntrySource } from '@thestralui/compiler'
 import { build } from 'esbuild'
 import { expect, test } from 'vitest'
 
@@ -43,8 +43,6 @@ test('the compiled theme bridge replays layers without shipping the live CSS emi
   expect(compiled).toContain('inlineClassName')
   expect(compiled.includes('tvar_')).toBe(false)
 
-  const live = await bundleIsland(
-    "export { ThemeUpdate } from '@thestralui/web/theme-update'"
-  )
+  const live = await bundleIsland("export { ThemeUpdate } from 'thestralui'")
   expect(live.includes('tvar_')).toBe(true)
 })

@@ -5,7 +5,7 @@ import {
   yukuFactory,
   walkAst,
   type AstNode,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import { describe, expect, test } from 'vitest'
 
 describe('compiler AST lookup', () => {

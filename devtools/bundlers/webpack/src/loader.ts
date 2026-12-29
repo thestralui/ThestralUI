@@ -1,5 +1,5 @@
-import Static from '@thestralui/static'
-import type { ThestralUIOptions } from '@thestralui/types'
+import Static from '@thestralui/compiler'
+import type { ThestralUIOptions } from '@thestralui/compiler/config'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'

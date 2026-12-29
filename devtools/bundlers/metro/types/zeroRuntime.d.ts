@@ -1,4 +1,4 @@
-import type { IslandThemeBridge, ThestralUIOptions, ZeroCSSArtifact, ZeroRuntimeResolved, ZeroViolationSite } from "@thestralui/static";
+import type { IslandThemeBridge, ThestralUIOptions, ZeroCSSArtifact, ZeroRuntimeResolved, ZeroViolationSite } from "@thestralui/compiler";
 /**
 * Metro's half of the zero-runtime mode.
 *

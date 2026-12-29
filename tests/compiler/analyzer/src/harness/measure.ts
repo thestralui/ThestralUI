@@ -5,7 +5,7 @@ import {
   ProjectGraph,
   resolvedModuleId,
   type CandidateFactory,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import { createGeneratedProject, hostResolvedProjectFromInput } from '../project'
 
 interface Distribution {

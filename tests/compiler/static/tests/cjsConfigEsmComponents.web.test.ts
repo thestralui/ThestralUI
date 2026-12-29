@@ -2,13 +2,13 @@ import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { loadThestralUI } from '@thestralui/static'
+import { loadThestralUI } from '@thestralui/compiler'
 
 // regression: a cjs config runs createThestralUI on the CJS build of core, while
 // esm component bundles import the ESM build, a separate instance that never
 // got the config: empty module-local state, global config fallback warning.
 
-const probe = globalThis as { __esmComponentsCore?: typeof import('@thestralui/core') }
+const probe = globalThis as { __esmComponentsCore?: typeof import('thestralui/styling') }
 
 let workspace: ReturnType<typeof createTestWorkspace>
 let componentsPath: string
@@ -28,7 +28,7 @@ beforeEach(() => {
   componentsPath = join(componentsDir, 'index.js')
   writeFileSync(
     componentsPath,
-    `import * as core from '@thestralui/core'
+    `import * as core from 'thestralui/styling'
 globalThis.__esmComponentsCore = core
 export const PlainValue = {}
 `

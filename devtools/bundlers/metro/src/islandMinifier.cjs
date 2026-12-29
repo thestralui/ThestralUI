@@ -2,8 +2,8 @@ const path = require('node:path')
 const { createRequire } = require('node:module')
 const { compactIslandScript } = require(
   path.join(
-    path.dirname(require.resolve('@thestralui/static/package.json')),
-    'src/node/island-script.cjs'
+    path.dirname(require.resolve('@thestralui/compiler/package.json')),
+    'src/static/node/island-script.cjs'
   )
 )
 

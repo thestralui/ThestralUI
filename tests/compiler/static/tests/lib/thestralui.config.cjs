@@ -1,7 +1,7 @@
-const { createThestralUI } = require('@thestralui/core')
+const { createThestralUI } = require('thestralui/styling')
 
-const { defaultConfig } = require('@thestralui/config/v6')
-const { animations } = require('@thestralui/config/animations-css')
+const { defaultConfig } = require('thestralui/presets/v6')
+const { animations } = require('thestralui/animations/css')
 
 module.exports = createThestralUI({
   ...defaultConfig,

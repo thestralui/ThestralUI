@@ -4,7 +4,7 @@ exports[`DOM elements lower to literal tags through every normalized element for
 "
     import React, { createElement } from 'react'
     import { jsx, jsxs } from 'react/jsx-runtime'
-    import { html as h } from '@thestralui/core'
+    import { html as h } from 'thestralui/styling'
 
     export const JSXElement = <main className="is_DOM" id="main"><h1 className="is_DOM _fs-1289474947 _fw-375620055">Title</h1></main>
     export const JSXCall = jsx("section", { children: 'jsx' , className: "is_DOM" })

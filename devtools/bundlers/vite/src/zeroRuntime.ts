@@ -1,4 +1,4 @@
-import Static from '@thestralui/static'
+import Static from '@thestralui/compiler'
 import type {
   IslandThemeBridge,
   ThestralUIOptions,
@@ -7,7 +7,7 @@ import type {
   ZeroIsland,
   ZeroRuntimeResolved,
   ZeroViolationSite,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 import { gzipSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -19,8 +19,8 @@ const nodeRequire = createRequire(
 )
 const { finalizeIslandScript } = nodeRequire(
   path.join(
-    path.dirname(nodeRequire.resolve('@thestralui/static/package.json')),
-    'src/node/island-script.cjs'
+    path.dirname(nodeRequire.resolve('@thestralui/compiler/package.json')),
+    'src/static/node/island-script.cjs'
   )
 ) as {
   finalizeIslandScript(

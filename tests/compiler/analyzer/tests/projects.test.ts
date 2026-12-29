@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-import { resolutionKey } from '@thestralui/compiler-core'
+import { resolutionKey } from '@thestralui/compiler/core'
 import { loadFixtureProject, loadHostFixtureProject } from '../src/fixture'
 import { createGeneratedProject, hostResolvedProjectFromInput } from '../src/project'
 

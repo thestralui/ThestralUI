@@ -1,5 +1,5 @@
 import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
-import Static from '@thestralui/static'
+import Static from '@thestralui/compiler'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { beforeEach, expect, test, vi } from 'vitest'

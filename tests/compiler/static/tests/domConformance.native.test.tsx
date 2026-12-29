@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { EVENTS, NATIVE_BACKING, TAGS, TAG_NAMES } from '@thestralui/dom'
+import { NATIVE_BACKING } from '@thestralui/compiler/html/native-backing'
+import { EVENTS, TAGS, TAG_NAMES } from '@thestralui/core/html'
 import { expect, test } from 'vitest'
 
 import { extractForNative } from './lib/extract'
@@ -9,7 +10,7 @@ window['React'] = React
 test('every supported semantic tag lowers to its declared primitive', async () => {
   const supported = TAG_NAMES.filter((tag) => TAGS[tag].native !== 'none')
   const output = await extractForNative(`
-    import { html } from '@thestralui/core'
+    import { html } from 'thestralui/styling'
     export const App = () => <>${supported.map((tag) => `<html.${tag} />`).join('')}</>
   `)
 
@@ -25,7 +26,7 @@ test('every supported semantic tag lowers to its declared primitive', async () =
 
 test('native lowering applies defaults, authored styles, roles and prop mappings', async () => {
   const output = await extractForNative(`
-    import { html } from '@thestralui/core'
+    import { html } from 'thestralui/styling'
     export const App = () => (
       <html.ol
         aria-busy
@@ -87,7 +88,7 @@ test('native text controls lower input semantics and standalone style handles', 
 
 test('native DOM lowering transports semantic text metrics apart from host style', async () => {
   const output = await extractForNative(`
-    import { html } from '@thestralui/core/dom'
+    import { html } from 'thestralui/dom'
     export const App = () => <html.div fontSize={20} lineHeight={1.5}>leading</html.div>
   `)
 
@@ -99,7 +100,7 @@ test('native DOM lowering transports semantic text metrics apart from host style
 
 test('native DOM style() handles transport their semantic text metrics', async () => {
   const output = await extractForNative(`
-    import { html, style } from '@thestralui/core/dom'
+    import { html, style } from 'thestralui/dom'
     const parent = style({ fontSize: 20, lineHeight: 1.5 })
     export const App = () => <html.div style={parent}>leading</html.div>
   `)
@@ -112,7 +113,7 @@ test('native DOM style() handles transport their semantic text metrics', async (
 test('native inline, array and conditional handles become a React Native style array', async () => {
   const output = await extractForNative(`
     import { jsx } from 'react/jsx-runtime'
-    import { html, style } from '@thestralui/core/dom'
+    import { html, style } from 'thestralui/dom'
     const base = style({ color: 'red' })
     declare const active: boolean
     export const App = jsx(html.span, {
@@ -132,7 +133,7 @@ test('native inline, array and conditional handles become a React Native style a
 
 test('native lowering rejects input types without a text-entry equivalent', async () => {
   const output = await extractForNative(`
-    import { html } from '@thestralui/core'
+    import { html } from 'thestralui/styling'
     export const App = () => <html.input type="checkbox" />
   `)
 
@@ -146,7 +147,7 @@ test('native lowering rejects input types without a text-entry equivalent', asyn
 
 test('native lowering rejects a dynamic input type instead of silently dropping it', async () => {
   const output = await extractForNative(`
-    import { html } from '@thestralui/core'
+    import { html } from 'thestralui/styling'
     declare const type: 'text' | 'password'
     export const App = () => <html.input type={type} />
   `)
@@ -199,7 +200,7 @@ test('native initial remains an explicit pinned-upstream limitation', async () =
 test('literal text wrappers consume inherited styles in JSX and createElement', async () => {
   const output = await extractForNative(`
     import { createElement } from 'react'
-    import { html } from '@thestralui/core'
+    import { html } from 'thestralui/styling'
     export const JSX = () => <html.div color="red">literal</html.div>
     export const Runtime = () => createElement(html.div, { color: 'red' }, 'literal')
   `)
@@ -219,7 +220,7 @@ test('every declared event either lowers or produces its documented native diagn
     return { name, row, tag }
   })
   const output = await extractForNative(`
-    import { html } from '@thestralui/core'
+    import { html } from 'thestralui/styling'
     export const App = () => <>
       ${entries.map(({ name, tag }) => `<html.${tag} ${name}={() => {}} />`).join('\n')}
     </>
@@ -246,7 +247,7 @@ test('every declared event either lowers or produces its documented native diagn
 
 test('dynamic hidden stays on the native runtime path', async () => {
   const output = await extractForNative(`
-    import { html } from '@thestralui/core'
+    import { html } from 'thestralui/styling'
     declare const hidden: true | 'hidden' | 'until-found'
     export const App = () => <html.div hidden={hidden} />
   `)

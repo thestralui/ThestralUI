@@ -1,6 +1,6 @@
 import { isAbsolute, relative } from 'node:path'
 
-import type { SourceSpan } from '@thestralui/compiler-core'
+import type { SourceSpan } from '@thestralui/compiler/core'
 
 export type MetroCompilerDiagnosticCode =
   | 'metro/cache-corrupt'

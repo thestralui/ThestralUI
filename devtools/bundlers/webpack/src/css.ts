@@ -1,4 +1,4 @@
-import type { ThestralUIOptions } from '@thestralui/static'
+import type { ThestralUIOptions } from '@thestralui/compiler'
 import type { LoaderContext } from 'webpack'
 import { fileURLToPath } from 'node:url'
 

@@ -1,4 +1,4 @@
-const { getDefaultThestralUIConfig } = require('@thestralui/config-default')
-const { createThestralUI } = require('@thestralui/core')
+const { getDefaultThestralUIConfig } = require('@thestralui/test-config')
+const { createThestralUI } = require('thestralui/styling')
 
 module.exports = createThestralUI(getDefaultThestralUIConfig('native'))

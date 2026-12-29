@@ -6,18 +6,18 @@ import {
   CompilerSession,
   resolvedModuleId,
   type HostModuleInput,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import {
   CompilerFrontend,
   createThestralUICompilerHost,
   loadThestralUISync,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 
 const root = resolve(import.meta.dirname, 'fixtures/compiler')
 const appId = resolve(root, 'App.compiled.jsx')
 const tokensId = resolve(root, 'tokens.ts')
-const coreId = resolve(root, 'node_modules/@thestralui/core/index.mjs')
+const coreId = resolve(root, 'node_modules/thestralui/dist/esm/entries/styling.mjs')
 const runtimeId = resolve(root, 'node_modules/react/jsx-runtime.js')
 const configPath = resolve(
   import.meta.dirname,
@@ -37,7 +37,7 @@ beforeAll(() => {
   projectInfo = loadThestralUISync({
     platform: 'web',
     config: configPath,
-    components: ['@thestralui/core'],
+    components: ['thestralui/styling'],
   })
 })
 
@@ -46,7 +46,7 @@ test('Vite-owned resolver graph lowers compiled JSX and invalidates linked alias
   const source = `
 // π🙂 Vite compiled source-map sentinel
 import { jsx } from 'react/jsx-runtime'
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { space } from '~/tokens'
 export const App = () => jsx(View, { padding: space, 'data-compiled': 'yes' })
 `
@@ -61,13 +61,13 @@ export const App = () => jsx(View, { padding: space, 'data-compiled': 'yes' })
       target: 'web',
       project: {
         projectInfo,
-        componentModules: [{ moduleName: '@thestralui/core', id: coreId }],
+        componentModules: [{ moduleName: 'thestralui/styling', id: coreId }],
         generation,
         cacheStamp: null,
       },
       async resolve(specifier) {
         resolveCalls++
-        if (specifier === '@thestralui/core') return { id: coreId }
+        if (specifier === 'thestralui/styling') return { id: coreId }
         if (specifier === 'react/jsx-runtime') return { id: runtimeId, external: true }
         if (specifier === '~/tokens') return { id: tokensId }
         return null
@@ -105,7 +105,7 @@ export const App = () => jsx(View, { padding: space, 'data-compiled': 'yes' })
     target: 'web',
     project: {
       projectInfo,
-      componentModules: [{ moduleName: '@thestralui/core', id: coreId }],
+      componentModules: [{ moduleName: 'thestralui/styling', id: coreId }],
       generation: 'vite-e3-fixture-v1',
       cacheStamp: null,
     },
@@ -158,7 +158,7 @@ test.each([
     const appId = join(root, 'environment-app.tsx')
     const source = `
 import { jsx } from 'react/jsx-runtime'
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { space } from '~/tokens'
 export const App = () => jsx(View, { padding: space })
 `
@@ -176,12 +176,12 @@ export const App = () => jsx(View, { padding: space })
         environment,
         project: {
           projectInfo,
-          componentModules: [{ moduleName: '@thestralui/core', id: coreId }],
+          componentModules: [{ moduleName: 'thestralui/styling', id: coreId }],
           generation: 'shared-generation',
           cacheStamp: null,
         },
         async resolve(specifier) {
-          if (specifier === '@thestralui/core') return { id: coreId }
+          if (specifier === 'thestralui/styling') return { id: coreId }
           if (specifier === 'react/jsx-runtime') return { id: runtimeId, external: true }
           if (specifier === '~/tokens') return { id: tokenIds[environment] }
           return null
@@ -207,7 +207,7 @@ test('generic compiler session consumes only canonical host-resolved modules', a
     id: resolvedModuleId(appId),
     source: `
 import { jsx } from 'react/jsx-runtime'
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { space } from '~/tokens'
 export const App = () => jsx(View, { padding: space })
 `,
@@ -218,7 +218,7 @@ export const App = () => jsx(View, { padding: space })
         external: true,
       },
       {
-        specifier: '@thestralui/core',
+        specifier: 'thestralui/styling',
         resolvedId: resolvedModuleId(coreId),
         external: true,
       },
@@ -237,7 +237,7 @@ export const App = () => jsx(View, { padding: space })
     target: 'web',
     thestraluiConfig: projectInfo.thestraluiConfig!,
     components: projectInfo.components!,
-    componentModules: [{ moduleName: '@thestralui/core', resolvedId: coreId }],
+    componentModules: [{ moduleName: 'thestralui/styling', resolvedId: coreId }],
   })
   const adapter = {
     target: 'web' as const,
@@ -324,7 +324,7 @@ test('a fresh frontend reuses plans off disk and recompiles what a dependency ed
   const cachedTokensId = join(cacheRoot, 'tokens.ts')
   const source = `
 import { jsx } from 'react/jsx-runtime'
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { space } from '~/tokens'
 export const App = () => jsx(View, { padding: space })
 `
@@ -337,12 +337,12 @@ export const App = () => jsx(View, { padding: space })
       target: 'web',
       project: {
         projectInfo,
-        componentModules: [{ moduleName: '@thestralui/core', id: coreId }],
+        componentModules: [{ moduleName: 'thestralui/styling', id: coreId }],
         generation: 'vite-plan-cache-v1',
         cacheStamp,
       },
       async resolve(specifier) {
-        if (specifier === '@thestralui/core') return { id: coreId }
+        if (specifier === 'thestralui/styling') return { id: coreId }
         if (specifier === 'react/jsx-runtime') return { id: runtimeId, external: true }
         if (specifier === '~/tokens') return { id: cachedTokensId }
         return null

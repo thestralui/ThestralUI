@@ -9,14 +9,14 @@ import {
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, mediaQueryConfig } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, mediaQueryConfig } from 'thestralui/styling'
 import {
   esbundleThestralUIConfig,
   loadCompilerProject,
   loadThestralUIFromModules,
   resolveWebOrNativeSpecificEntry,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 // regression: vite-plugin doesn't set process.env.THESTRALUI_TARGET (vxrn handles
@@ -187,8 +187,8 @@ describe('esbundleThestralUIConfig platform defines', () => {
 describe('loadThestralUIFromModules', () => {
   test('parses an unparsed config without browser CSS discovery', async () => {
     const hostCore = createRequire(import.meta.url)(
-      '@thestralui/core'
-    ) as typeof import('@thestralui/core')
+      'thestralui/styling'
+    ) as typeof import('thestralui/styling')
     const previousHostConfig = hostCore.createThestralUI(defaultConfig)
     const rawConfig = {
       ...defaultConfig,
@@ -217,8 +217,8 @@ describe('loadThestralUIFromModules', () => {
 
   test('installs an already-parsed evaluated config without browser CSS discovery', async () => {
     const hostCore = createRequire(import.meta.url)(
-      '@thestralui/core'
-    ) as typeof import('@thestralui/core')
+      'thestralui/styling'
+    ) as typeof import('thestralui/styling')
     const hostMediaQueryConfig = hostCore.mediaQueryConfig
     const previousHostConfig = hostCore.createThestralUI(defaultConfig)
     const evaluatedConfig = createThestralUI(defaultConfig)
@@ -306,16 +306,16 @@ describe('loadCompilerProject', () => {
       expect(loadedOptions).toMatchObject({
         root: tempDir,
         platform: 'web',
-        components: ['@thestralui/core', 'design-system'],
+        components: ['thestralui/styling', 'design-system'],
         outputCSS: expectedOutputCSS,
       })
-      expect(resolvedNames).toEqual(['@thestralui/core', 'design-system'])
+      expect(resolvedNames).toEqual(['thestralui/styling', 'design-system'])
       expect(project).toMatchObject({
         projectInfo,
         generation: 'test-generation',
         zeroRuntime: zeroRuntime !== undefined,
         componentModules: [
-          { moduleName: '@thestralui/core' },
+          { moduleName: 'thestralui/styling' },
           { moduleName: 'design-system' },
         ],
       })

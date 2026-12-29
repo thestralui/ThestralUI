@@ -5,10 +5,13 @@
   },
   "references": [
     {
-      "path": "../../../code/core/core"
+      "path": "../../../packages/platforms/web"
     },
     {
-      "path": "../../compiler/static"
+      "path": "../../../packages/thestralui"
+    },
+    {
+      "path": "../../compiler"
     }
   ],
   "exclude": [

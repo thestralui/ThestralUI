@@ -28,6 +28,12 @@
       "import": "./dist/esm/internal.mjs",
       "require": "./dist/cjs/internal.cjs",
       "default": "./dist/cjs/internal.cjs"
+    },
+    "./tailwind": {
+      "types": "./types/tailwind.d.ts",
+      "import": "./dist/esm/tailwind.mjs",
+      "require": "./dist/cjs/tailwind.cjs",
+      "default": "./dist/esm/tailwind.mjs"
     }
   },
   "publishConfig": {},
@@ -39,12 +45,13 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/proxy-worm": "workspace:*",
-    "@thestralui/react-native-svg": "workspace:*",
-    "@thestralui/react-native-web-lite": "workspace:*",
-    "@thestralui/static": "workspace:*",
-    "@thestralui/types": "workspace:*",
-    "react-native-web": "~0.21.4"
+    "@tailwindcss/oxide": "4.3.0",
+    "@thestralui/compiler": "workspace:*",
+    "@thestralui/core": "workspace:*",
+    "@thestralui/tailwind": "workspace:*",
+    "@thestralui/web": "workspace:*",
+    "react-native-web": "~0.21.4",
+    "thestralui": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
@@ -52,10 +59,14 @@
     "vitest": "4.1.11"
   },
   "peerDependencies": {
-    "vite": "^8.0.3"
+    "vite": "^8.0.3",
+    "tailwindcss": "4.3.0"
   },
   "peerDependenciesMeta": {
     "vite": {
+      "optional": true
+    },
+    "tailwindcss": {
       "optional": true
     }
   },

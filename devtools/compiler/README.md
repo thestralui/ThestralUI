@@ -1,4 +1,4 @@
-# `@thestralui/compiler-core`
+# `@thestralui/compiler/core`
 
 `CompilerSession` is ThestralUI's bundler-neutral compiler API. It owns parsing,
 the module graph, invalidation, lowering, and source-map-aware output. The host
@@ -10,7 +10,7 @@ import {
   resolvedModuleId,
   type CompilerAdapter,
   type HostModuleInput,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 
 const session = new CompilerSession()
 const entry: HostModuleInput = {
@@ -53,5 +53,4 @@ The maintained adapters are:
 - `@thestralui/metro-plugin` for Metro's main-process graph and worker cache
 - `thestralui build` for explicit precompilation, including Next.js Turbopack
 
-The legacy `@thestralui/next-plugin` and `thestralui-loader` packages only support
-webpack and are outside the v3 compiler path.
+- `thestralui-loader` for webpack, including the Next.js webpack build

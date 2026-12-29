@@ -1,5 +1,6 @@
-import type { ThestralUIOptions } from '@thestralui/types';
+import type { ThestralUIOptions } from '@thestralui/compiler/config';
 import type { Compiler, RuleSetRule } from 'webpack';
+import webpack from 'webpack';
 export type PluginOptions = ThestralUIOptions & {
     isServer?: boolean;
     exclude?: RuleSetRule['exclude'];
@@ -17,7 +18,7 @@ export declare class ThestralUIPlugin {
     constructor(options?: PluginOptions);
     /**
      * The compiled-global-CSS tier: ordinary compiled ThestralUI plus an owned
-     * `outputCSS` artifact. `withThestralUI` already inlined
+     * `outputCSS` artifact. `thestraluiWebpackPlugins` already inlined
      * `THESTRALUI_DID_OUTPUT_CSS='1'`, so this proves the artifact that replaces the
      * stripped rules exists, matches this build's config, and is in the client
      * graph. A build that cannot prove all three fails instead of shipping.
@@ -36,4 +37,10 @@ export declare class ThestralUIPlugin {
     get defaultAliases(): any;
     apply(compiler: Compiler): void;
 }
+/** Build the webpack plugin pair with the host's own DefinePlugin implementation. */
+export declare function thestraluiWebpackPlugins({ isServer, dev, webpack: host, }: {
+    isServer: boolean;
+    dev: boolean;
+    webpack: Pick<typeof webpack, 'DefinePlugin'>;
+}, options?: PluginOptions): (webpack.DefinePlugin | ThestralUIPlugin)[];
 //# sourceMappingURL=ThestralUIPlugin.d.ts.map

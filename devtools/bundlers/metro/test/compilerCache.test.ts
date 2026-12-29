@@ -9,7 +9,7 @@ import {
   contentHash,
   resolvedModuleId,
   sourceContentHash,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 
 import {
   METRO_COMPILER_CACHE_VERSION,

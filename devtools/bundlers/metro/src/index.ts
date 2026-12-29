@@ -1,8 +1,8 @@
 import { createRequire } from 'node:module'
 import { isAbsolute, join } from 'node:path'
 
-import Static from '@thestralui/static'
-import type { ThestralUIOptions } from '@thestralui/static'
+import Static from '@thestralui/compiler'
+import type { ThestralUIOptions } from '@thestralui/compiler'
 
 import { defaultMetroCompilerCacheRoot } from './compilerCache'
 import { applyMetroZeroRuntime } from './zeroSerializer'

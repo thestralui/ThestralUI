@@ -79,7 +79,7 @@ export const ZERO_ANIMATED_NUMBER_HOOKS = new Set([
   'useAnimatedNumberReaction',
 ])
 
-export const ZERO_ANIMATED_NUMBER_MODULE = '@thestralui/animations-css/animated-number'
+export const ZERO_ANIMATED_NUMBER_MODULE = '@thestralui/web/animated-number'
 
 export interface ZeroRuleParams {
   component?: string
@@ -184,7 +184,7 @@ export function zeroViolationsFromPlan(plan: LoweredModulePlan): ZeroViolation[]
 }
 
 // every bundler plugin resolves the zero-forbidden surface through this one
-// predicate. subpaths count: `thestralui/theme-update` is as much runtime surface
+// predicate. subpaths count: `thestralui/compiled` is as much runtime surface
 // as `thestralui` itself, and a plugin that missed them read <ThemeUpdate> as an
 // opaque component and failed rule 4 at every island mount beneath it.
 export function isThestralUISpecifier(specifier: string): boolean {

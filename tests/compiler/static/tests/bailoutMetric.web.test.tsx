@@ -111,7 +111,7 @@ test(
         const source = readFileSync(path, 'utf8')
         const output = await extractForWeb(source, {
           sourcePath: path,
-          options: { platform: 'web', components: ['thestralui', '@thestralui/core'] },
+          options: { platform: 'web', components: ['thestralui', 'thestralui/styling'] },
         })
         const stats = output.stats
         if (!stats) continue

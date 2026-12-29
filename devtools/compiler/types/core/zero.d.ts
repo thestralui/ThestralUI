@@ -35,7 +35,7 @@ export declare const ZERO_PROVIDER_EXPORTS: Set<string>;
  * the config-bound driver resolution in with them.
  */
 export declare const ZERO_ANIMATED_NUMBER_HOOKS: Set<string>;
-export declare const ZERO_ANIMATED_NUMBER_MODULE = "@thestralui/animations-css/animated-number";
+export declare const ZERO_ANIMATED_NUMBER_MODULE = "@thestralui/web/animated-number";
 export interface ZeroRuleParams {
     component?: string;
     expression?: string;

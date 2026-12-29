@@ -9,10 +9,10 @@
   "files": [],
   "references": [
     {
-      "path": "../../../code/core/test-design-system"
+      "path": "../../support/test-design-system"
     },
     {
-      "path": "../../../code/packages/sandbox-ui"
+      "path": "../../support/sandbox-ui"
     }
   ]
 }

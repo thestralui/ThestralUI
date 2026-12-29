@@ -4,7 +4,7 @@ import {
   type HostResolvedProject,
   type ProjectInput,
   type ResolvedModuleId,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 
 export function hostResolvedProjectFromInput(project: ProjectInput): HostResolvedProject {
   const importsById = new Map<

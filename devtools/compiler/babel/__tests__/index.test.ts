@@ -2,7 +2,7 @@ import path from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { type TransformOptions, transform, transformFileSync } from '@babel/core'
 
-import plugin, { type FullySpecifiedOptions } from '../src'
+import plugin, { type FullySpecifiedOptions } from '../../src/babel'
 
 /** A helper function to get the default transform options for the plugin to test. */
 const getTransformOptions = ({

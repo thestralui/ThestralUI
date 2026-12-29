@@ -5,8 +5,9 @@ import * as JSXRuntime from 'react/jsx-runtime'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import configDefault from '../../../../code/core/config-default'
-import * as Core from '../../../../code/core/web/src'
+import configDefault from '@thestralui/test-config'
+import * as Core from 'thestralui/styling'
+import * as Compiled from 'thestralui/compiled'
 import { extractForNative } from './lib/extract'
 
 // imports are hoisted above plain statements; core reads the target while loading
@@ -26,6 +27,8 @@ vi.mock('react-native', async (importOriginal) => {
     Pressable: host('Pressable'),
     ScrollView: host('ScrollView'),
     Text: host('Text'),
+    Switch: host('Switch'),
+    RefreshControl: host('RefreshControl'),
     TextInput: host('TextInput'),
     View: host('View'),
     // RN's registry returns the component NAME for host components, so this is
@@ -40,14 +43,19 @@ vi.mock('react-native', async (importOriginal) => {
   }
 })
 
-vi.mock('@thestralui/constants', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@thestralui/constants')>()),
-  isNativeDesktop: true,
-  isWeb: false,
-}))
+vi.mock(
+  '../../../../packages/thestralui/src/setup/constants',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('../../../../packages/thestralui/src/setup/constants')
+    >()),
+    isNativeDesktop: true,
+    isWeb: false,
+  })
+)
 
 import * as ReactNative from 'react-native'
-import { processStyleColors } from '../../../../code/core/native-registry/src/processStyleColors.native'
+import { processStyleColors } from '../../../../packages/integrations/styling/nitro-style-engine/src/processStyleColors.native'
 
 const {
   ThestralUIProvider,
@@ -158,7 +166,8 @@ async function executeCompiled(
     if (specifier === 'react') return ReactModule
     if (specifier === 'react/jsx-runtime') return JSXRuntime
     if (specifier === 'react-native') return ReactNative
-    if (specifier === '@thestralui/core') return Core
+    if (specifier === 'thestralui/compiled') return Compiled
+    if (specifier === 'thestralui/styling') return Core
     // flattened output leaves the original component imports behind unused
     if (specifier === 'thestralui') {
       return new Proxy({}, { get: () => () => null })
@@ -731,7 +740,7 @@ test('elements in a provable theme scope render inline, without the wrapper', as
     const { exports: compiled, code } = await executeCompiled(
       `
       import { ScrollView } from 'react-native'
-      import { Theme } from '@thestralui/core'
+      import { Theme } from 'thestralui/styling'
       import { Text, YStack } from 'thestralui'
 
       function Row({ header, children }) {
@@ -896,7 +905,8 @@ test('a text with an expression child flattens and gives element children its me
         react: ReactModule,
         'react/jsx-runtime': JSXRuntime,
         'react-native': ReactNative,
-        '@thestralui/core': Core,
+        'thestralui/styling': Core,
+        'thestralui/compiled': Compiled,
         thestralui: Core,
       })[specifier]
     compileFunction(cjs, ['require', 'module', 'exports'], {

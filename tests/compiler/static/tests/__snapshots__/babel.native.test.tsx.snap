@@ -57,7 +57,7 @@ exports[`basic conditional extraction 1`] = `
     import { YStack } from 'thestralui'
 function __ThestralUINativeStyle123() { return __ThestralUINativeStyle123._ ?? (__ThestralUINativeStyle123._ = {"flexDirection":"column"}); } __ThestralUINativeStyle123();
 const __ThestralUINativeView = require('react-native').View;
-const __ThestralUIStableView123 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle123._ ?? __ThestralUINativeStyle123(), expressions[0] ? {"backgroundColor":"red"} : {"backgroundColor":"blue"}], false, false);
+const __ThestralUIStableView123 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle123._ ?? __ThestralUINativeStyle123(), expressions[0] ? {"backgroundColor":"red"} : {"backgroundColor":"blue"}], false, false);
     let x = true
     export function Test() {
       return (
@@ -88,7 +88,7 @@ exports[`conditional font family lowers per-branch with per-family size resoluti
   import { SizableText } from 'thestralui'
 function __ThestralUINativeStyle101() { return __ThestralUINativeStyle101._ ?? (__ThestralUINativeStyle101._ = {"fontFamily":(require('react-native').Platform.OS === 'android' ? 'sans-serif' : 'System'),"fontSize":21,"fontWeight":400,"letterSpacing":0,"lineHeight":31}); } __ThestralUINativeStyle101();
 const __ThestralUINativeText = require('react-native').Text;
-const __ThestralUIStableText101 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle101._ ?? __ThestralUINativeStyle101(), { "color": _theme["color"]?.get() }, expressions[0] ? {} : {"fontWeight":700,"lineHeight":29}], true, false);
+const __ThestralUIStableText101 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle101._ ?? __ThestralUINativeStyle101(), { "color": _theme["color"]?.get() }, expressions[0] ? {} : {"fontWeight":700,"lineHeight":29}], true, false);
   export function Test({ compact }) {
     return (
       <__ThestralUIStableText101 _expressions={[compact]} >
@@ -137,7 +137,7 @@ exports[`dynamic ternary lowers per-branch, only the test survives 1`] = `
   import { View } from 'thestralui'
 function __ThestralUINativeStyle88() { return __ThestralUINativeStyle88._ ?? (__ThestralUINativeStyle88._ = {}); } __ThestralUINativeStyle88();
 const __ThestralUINativeView = require('react-native').View;
-const __ThestralUIStableView88 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle88._ ?? __ThestralUINativeStyle88(), expressions[0] ? {"marginBottom":12} : {"marginBottom":0}], false, false);
+const __ThestralUIStableView88 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle88._ ?? __ThestralUINativeStyle88(), expressions[0] ? {"marginBottom":12} : {"marginBottom":0}], false, false);
   export function Test(props) {
     return (
       <__ThestralUIStableView88 _expressions={[props !== 123]} />
@@ -151,7 +151,7 @@ exports[`flat transform props 1`] = `
     import { YStack } from 'thestralui'
 function __ThestralUINativeStyle102() { return __ThestralUINativeStyle102._ ?? (__ThestralUINativeStyle102._ = {"flexDirection":"column","transform":[{"translateX":10},{"translateY":20},{"rotate":"10deg"}]}); } __ThestralUINativeStyle102();
 const __ThestralUINativeView = require('react-native').View;
-const __ThestralUIStableView102 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle102._ ?? __ThestralUINativeStyle102(), expressions[0] ? {"transform":[{"scale":1},{"translateX":10},{"translateY":20},{"rotate":"10deg"}]} : {"transform":[{"scale":2},{"translateX":10},{"translateY":20},{"rotate":"10deg"}]}], false, false);
+const __ThestralUIStableView102 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle102._ ?? __ThestralUINativeStyle102(), expressions[0] ? {"transform":[{"scale":1},{"translateX":10},{"translateY":20},{"rotate":"10deg"}]} : {"transform":[{"scale":2},{"translateX":10},{"translateY":20},{"rotate":"10deg"}]}], false, false);
     export function Test(isLoading) {
       return (
         <__ThestralUIStableView102
@@ -198,7 +198,7 @@ exports[`normalize dynamic values with theme access only 1`] = `
     import { YStack } from 'thestralui'
 function __ThestralUINativeStyle98() { return __ThestralUINativeStyle98._ ?? (__ThestralUINativeStyle98._ = {"flexDirection":"column"}); } __ThestralUINativeStyle98();
 const __ThestralUINativeView = require('react-native').View;
-const __ThestralUIStableView98 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle98._ ?? __ThestralUINativeStyle98(), { "backgroundColor": _theme["color"]?.get() }], true, false);
+const __ThestralUIStableView98 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle98._ ?? __ThestralUINativeStyle98(), { "backgroundColor": _theme["color"]?.get() }], true, false);
     export function Test(props) {
       return (
         <__ThestralUIStableView98 />
@@ -267,7 +267,7 @@ exports[`theme value extraction should work when theme variables used 1`] = `
     import { Paragraph } from 'thestralui'
 function __ThestralUINativeStyle96() { return __ThestralUINativeStyle96._ ?? (__ThestralUINativeStyle96._ = {"fontFamily":(require('react-native').Platform.OS === 'android' ? 'sans-serif' : 'System'),"fontSize":14,"lineHeight":20}); } __ThestralUINativeStyle96();
 const __ThestralUINativeText = require('react-native').Text;
-const __ThestralUIStableText96 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle96._ ?? __ThestralUINativeStyle96(), { "color": _theme["color"]?.get() }], true, false);
+const __ThestralUIStableText96 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle96._ ?? __ThestralUINativeStyle96(), { "color": _theme["color"]?.get() }], true, false);
     export function Test() {
       return (
         <__ThestralUIStableText96 selectable={true}>hello world</__ThestralUIStableText96>

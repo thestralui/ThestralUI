@@ -3,7 +3,7 @@ import {
   resolvedModuleId,
   type LoweredModulePlan,
   type LoweredModuleStats,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import {
   GREATEST_LOWER_BOUND,
   TraceMap,

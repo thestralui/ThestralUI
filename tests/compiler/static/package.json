@@ -12,7 +12,7 @@
     "test": "bun run test:web",
     "test:all": "bun run test:native && bun run test:web",
     "test:update": "bun run test:extract:web -- --update && bun run test:babel:native -- --update && bun run test:babel:web -- --update && bun run test:styled:web -- --update && bun run test:flatten:native -- --update && bun run test:webpack -- --update",
-    "test:run": "INCLUDE_CSS_COLOR_NAMES=1 vitest --config ../../../code/packages/vite-plugin-internal/src/vite.config.cjs.ts --run --dangerouslyIgnoreUnhandledErrors",
+    "test:run": "INCLUDE_CSS_COLOR_NAMES=1 vitest --config ../../support/vite-plugin-internal/src/vite.config.cjs.ts --run --dangerouslyIgnoreUnhandledErrors",
     "test:run:web": "DISABLE_NATIVE_TEST=1 bun run test:run --",
     "test:bailout-metric": "BAILOUT_METRIC=1 TEST_ENVIRONMENT=./tests/lib/happyDomSsrEnvironment.ts NODE_ENV=production bun run test:run:web -- tests/bailoutMetric.web.test.tsx --reporter=verbose",
     "test:concatClassName": "bun run test:run -- tests/concatClassName.web.test.tsx",
@@ -27,10 +27,10 @@
     "test:native": "bun run test:run -- tests/*.native.test.tsx"
   },
   "devDependencies": {
-    "@thestralui/sandbox-ui": "workspace:*",
-    "@thestralui/static": "workspace:*",
-    "@thestralui/test-design-system": "workspace:*",
     "@testing-library/react": "^16.1.0",
+    "@thestralui/compiler": "workspace:*",
+    "@thestralui/sandbox-ui": "workspace:*",
+    "@thestralui/test-system": "workspace:*",
     "@types/node": "^22.1.0",
     "@types/webpack": "^4.41.26",
     "css-loader": "^6.7.4",

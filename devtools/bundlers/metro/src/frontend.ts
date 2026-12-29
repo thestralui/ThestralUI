@@ -29,17 +29,17 @@ import {
   type LoweredModulePlan,
   type ModuleClosureNode,
   type ResolvedModuleId,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import Static, {
   ComponentDiscovery,
   createComponentRegistry,
   createThestralUICompilerHost,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 import type {
   IslandThemeBridge,
   ThestralUIOptions,
   ThestralUIProjectInfo,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 
 import {
   compileWithUserBabel,
@@ -133,7 +133,7 @@ const requireFromFrontend = createRequire(
 // upgrading the compiler must invalidate published plans even when the ThestralUI
 // config output is unchanged
 const compilerImplementationVersions = (
-  ['@thestralui/metro-plugin', '@thestralui/static', '@thestralui/compiler-core'] as const
+  ['@thestralui/metro-plugin', '@thestralui/compiler'] as const
 ).map((packageName) => {
   const { version } = requireFromFrontend(`${packageName}/package.json`) as {
     version: string

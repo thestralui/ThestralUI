@@ -3,8 +3,8 @@ import {
   loadThestralUISync,
   type CompilerInput,
   type CompilerProject,
-} from '@thestralui/static'
-import type { ThestralUIOptions } from '@thestralui/types'
+} from '@thestralui/compiler'
+import type { ThestralUIOptions } from '@thestralui/compiler/config'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -83,8 +83,8 @@ function projectFor(target: 'web' | 'native', opts: ExtractOptions): CompilerPro
   const options = opts.options ?? {}
   const components = options.components ?? [
     'thestralui',
-    '@thestralui/core',
-    '@thestralui/test-design-system',
+    'thestralui/styling',
+    '@thestralui/test-system',
   ]
   const config = options.config ?? './tests/lib/thestralui.config.cjs'
   const key = JSON.stringify({
@@ -103,7 +103,7 @@ function projectFor(target: 'web' | 'native', opts: ExtractOptions): CompilerPro
     config,
     components,
   })
-  const componentModules = [...new Set(['@thestralui/core', ...components])].map(
+  const componentModules = [...new Set(['thestralui/styling', ...components])].map(
     (moduleName) => {
       const id = resolveFile(moduleName, resolve(root, '__compiler-entry__.tsx'))
       if (!id) throw new Error(`Unable to resolve compiler component ${moduleName}`)

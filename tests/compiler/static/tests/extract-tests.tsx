@@ -5,10 +5,10 @@ import {
   StyleObjectRules,
   StyleObjectProperty,
   StyleObjectValue,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../../../../code/core/config-default'
+import config from '@thestralui/test-config'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig())

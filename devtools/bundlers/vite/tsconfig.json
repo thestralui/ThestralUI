@@ -7,12 +7,28 @@
   },
   "references": [
     {
-      "path": "../../../code/packages/react-native-svg"
+      "path": "../../../packages/core"
     },
     {
-      "path": "../../compiler/static"
+      "path": "../../../packages/integrations/styling/tailwind"
+    },
+    {
+      "path": "../../../packages/platforms/web"
+    },
+    {
+      "path": "../../../packages/thestralui"
+    },
+    {
+      "path": "../../compiler"
     }
   ],
-  "include": ["src"],
-  "exclude": ["types", "dist", "**/__tests__", "src/**/*.test.ts"]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "types",
+    "dist",
+    "**/__tests__",
+    "src/**/*.test.ts"
+  ]
 }

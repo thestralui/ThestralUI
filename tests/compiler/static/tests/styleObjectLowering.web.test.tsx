@@ -2,12 +2,12 @@ import { expect, test } from 'vitest'
 
 import { extractForWeb } from './lib/extract'
 
-const options = { options: { components: ['@thestralui/core'] } }
+const options = { options: { components: ['thestralui/styling'] } }
 
 async function compile(jsx: string) {
   const output = await extractForWeb(
     [
-      "import { View } from '@thestralui/core'",
+      "import { View } from 'thestralui/styling'",
       'export function Test({ seed, w, extra }: { seed: number; w: number; extra: any }) {',
       `  return ${jsx}`,
       '}',
