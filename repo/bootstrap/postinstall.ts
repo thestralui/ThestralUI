@@ -2,9 +2,6 @@ import { existsSync, lstatSync, symlinkSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import { join } from 'node:path'
 import { discoverWorkspaces } from '../build/workspaces'
-import { preparePackageSources } from '../build/package-sources'
-
-preparePackageSources()
 
 // check if critical packages are built by looking for dist folder
 // using vite-plugin as it's commonly needed and fails loudly if missing

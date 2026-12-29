@@ -8,12 +8,12 @@ import { sleep } from 'bun'
 // spread across the dependency graph so a partial publish cannot look complete.
 const PROBE = [
   'thestralui',
-  '@thestralui/core',
-  '@thestralui/web',
-  '@thestralui/config',
+  'thestralui/styling',
+  'thestralui/styling',
+  'thestralui/presets/v6',
   '@thestralui/themes',
   '@thestralui/cli',
-  '@thestralui/style-grammar',
+  '@thestralui/core/style-grammar',
 ]
 
 const args = process.argv.slice(2)

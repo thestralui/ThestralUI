@@ -32,8 +32,8 @@ replaces the local packages under the app's `node_modules`.
 ### Rebuild before package tests
 
 Test files often run from source while their workspace dependencies resolve
-through built package exports. Native core tests also alias `@thestralui/core` to
-the built `@thestralui/core/native-test` entry. After changing a package, run
+through built package exports. Native core tests also alias `thestralui/styling` to
+the built `@thestralui/test-native/styling` entry. After changing a package, run
 `bun run build` in that package before trusting a dependent suite, or keep
 `bun run watch` running at the repository root while you work. Otherwise the
 test can exercise stale `dist` output instead of the source you just changed.
@@ -90,7 +90,7 @@ The Expo Go companion exercises shadow tokens, sheet opening and toast dismissal
 
 ### Package tests and repository checks
 
-Core regression tests live in [core-test](./code/core/core-test/).
+Core regression tests live in [core-test](./tests/core/).
 Compiler and CSS generation tests live in [static-tests](./tests/compiler/static/).
 
 Run the whole-repository checks from the root.
