@@ -1,0 +1,74 @@
+{
+  "name": "@thestralui/motion",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "integrations/motion/motion"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "main": "./dist/cjs/driver.cjs",
+  "module": "./dist/esm/driver.mjs",
+  "types": "./types/driver.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/driver.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/driver.mjs",
+        "require": "./dist/cjs/driver.cjs",
+        "default": "./dist/esm/driver.mjs"
+      },
+      "react-native": "./dist/esm/driver.native.js",
+      "browser": "./dist/esm/driver.mjs",
+      "module": "./dist/esm/driver.mjs",
+      "import": "./dist/esm/driver.mjs",
+      "require": "./dist/cjs/driver.cjs",
+      "default": "./dist/esm/driver.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*",
+    "@thestralui/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "motion": "*"
+  },
+  "peerDependenciesMeta": {
+    "motion": {
+      "optional": true
+    }
+  }
+}

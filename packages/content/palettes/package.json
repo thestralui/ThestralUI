@@ -1,8 +1,10 @@
 {
-  "name": "@thestralui/colors",
+  "name": "@thestralui/palettes",
   "version": "4.1.0",
   "license": "UNLICENSED",
-  "thestralui": { "ring": "content/palettes" },
+  "thestralui": {
+    "ring": "content/palettes"
+  },
   "source": "src/index.ts",
   "type": "module",
   "sideEffects": false,
@@ -18,6 +20,11 @@
     "./package.json": "./package.json",
     ".": {
       "types": "./types/index.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/index.mjs",
+        "require": "./dist/cjs/index.cjs",
+        "default": "./dist/esm/index.mjs"
+      },
       "react-native": "./dist/esm/index.native.js",
       "browser": "./dist/esm/index.mjs",
       "module": "./dist/esm/index.mjs",

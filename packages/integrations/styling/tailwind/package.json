@@ -1,0 +1,73 @@
+{
+  "name": "@thestralui/tailwind",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "integrations/styling/tailwind"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "main": "./dist/cjs/frontend.cjs",
+  "module": "./dist/esm/frontend.mjs",
+  "types": "./types/frontend.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/frontend.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/frontend.mjs",
+        "require": "./dist/cjs/frontend.cjs",
+        "default": "./dist/esm/frontend.mjs"
+      },
+      "react-native": "./dist/esm/frontend.native.js",
+      "browser": "./dist/esm/frontend.mjs",
+      "module": "./dist/esm/frontend.mjs",
+      "import": "./dist/esm/frontend.mjs",
+      "require": "./dist/cjs/frontend.cjs",
+      "default": "./dist/esm/frontend.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*",
+    "@thestralui/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react-native": ">=0.81.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  }
+}

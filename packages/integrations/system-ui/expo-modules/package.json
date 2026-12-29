@@ -1,0 +1,87 @@
+{
+  "name": "@thestralui/expo-modules",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "integrations/system-ui/expo-modules"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*",
+    "expo-module.config.json",
+    "plugin",
+    "ios",
+    "android"
+  ],
+  "main": "./dist/cjs/registry.cjs",
+  "module": "./dist/esm/registry.mjs",
+  "types": "./types/registry.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/registry.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/registry.mjs",
+        "require": "./dist/cjs/registry.cjs",
+        "default": "./dist/esm/registry.mjs"
+      },
+      "react-native": "./dist/esm/registry.native.js",
+      "browser": "./dist/esm/registry.mjs",
+      "module": "./dist/esm/registry.mjs",
+      "import": "./dist/esm/registry.mjs",
+      "require": "./dist/cjs/registry.cjs",
+      "default": "./dist/esm/registry.mjs"
+    },
+    "./android-typography": "./plugin/android-typography.cjs",
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*",
+    "@thestralui/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "expo-modules-core": "*",
+    "expo-glass-effect": "*",
+    "expo": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo-modules-core": {
+      "optional": true
+    },
+    "expo-glass-effect": {
+      "optional": true
+    },
+    "expo": {
+      "optional": true
+    }
+  }
+}

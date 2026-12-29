@@ -26,6 +26,11 @@
     "./package.json": "./package.json",
     "./animations": {
       "types": "./types/motion/animated-driver.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/motion/animated-driver.mjs",
+        "require": "./dist/cjs/motion/animated-driver.cjs",
+        "default": "./dist/esm/motion/animated-driver.mjs"
+      },
       "react-native": "./dist/esm/motion/animated-driver.native.js",
       "browser": "./dist/esm/motion/animated-driver.mjs",
       "module": "./dist/esm/motion/animated-driver.mjs",
@@ -35,6 +40,11 @@
     },
     "./*": {
       "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
       "react-native": "./dist/esm/*.native.js",
       "browser": "./dist/esm/*.mjs",
       "module": "./dist/esm/*.mjs",
@@ -44,6 +54,11 @@
     },
     "./*.native": {
       "types": "./types/*.native.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.native.js",
+        "require": "./dist/cjs/*.native.cjs",
+        "default": "./dist/esm/*.native.js"
+      },
       "react-native": "./dist/esm/*.native.js",
       "import": "./dist/esm/*.native.js",
       "require": "./dist/cjs/*.native.cjs",

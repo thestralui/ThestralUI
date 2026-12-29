@@ -1,0 +1,73 @@
+{
+  "name": "@thestralui/burnt",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "integrations/system-ui/burnt"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "main": "./dist/cjs/peer.cjs",
+  "module": "./dist/esm/peer.mjs",
+  "types": "./types/peer.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/peer.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/peer.mjs",
+        "require": "./dist/cjs/peer.cjs",
+        "default": "./dist/esm/peer.mjs"
+      },
+      "react-native": "./dist/esm/peer.native.js",
+      "browser": "./dist/esm/peer.mjs",
+      "module": "./dist/esm/peer.mjs",
+      "import": "./dist/esm/peer.mjs",
+      "require": "./dist/cjs/peer.cjs",
+      "default": "./dist/esm/peer.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "burnt": "^0.13.0"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "burnt": "*"
+  },
+  "peerDependenciesMeta": {
+    "burnt": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "name": "@thestralui/presets",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "content/presets"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "main": "./dist/cjs/v6.cjs",
+  "module": "./dist/esm/v6.mjs",
+  "types": "./types/v6.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/v6.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/v6.mjs",
+        "require": "./dist/cjs/v6.cjs",
+        "default": "./dist/esm/v6.mjs"
+      },
+      "react-native": "./dist/esm/v6.native.js",
+      "browser": "./dist/esm/v6.mjs",
+      "module": "./dist/esm/v6.mjs",
+      "import": "./dist/esm/v6.mjs",
+      "require": "./dist/cjs/v6.cjs",
+      "default": "./dist/esm/v6.mjs"
+    },
+    "./v6-base": {
+      "types": "./types/create-v6.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/create-v6.mjs",
+        "require": "./dist/cjs/create-v6.cjs",
+        "default": "./dist/esm/create-v6.mjs"
+      },
+      "react-native": "./dist/esm/create-v6.native.js",
+      "browser": "./dist/esm/create-v6.mjs",
+      "module": "./dist/esm/create-v6.mjs",
+      "import": "./dist/esm/create-v6.mjs",
+      "require": "./dist/cjs/create-v6.cjs",
+      "default": "./dist/esm/create-v6.mjs"
+    },
+    "./shorthands": {
+      "types": "./types/shorthands/index.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/shorthands/index.mjs",
+        "require": "./dist/cjs/shorthands/index.cjs",
+        "default": "./dist/esm/shorthands/index.mjs"
+      },
+      "react-native": "./dist/esm/shorthands/index.native.js",
+      "browser": "./dist/esm/shorthands/index.mjs",
+      "module": "./dist/esm/shorthands/index.mjs",
+      "import": "./dist/esm/shorthands/index.mjs",
+      "require": "./dist/cjs/shorthands/index.cjs",
+      "default": "./dist/esm/shorthands/index.mjs"
+    },
+    "./shorthands/v4": {
+      "types": "./types/shorthands/v5.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/shorthands/v5.mjs",
+        "require": "./dist/cjs/shorthands/v5.cjs",
+        "default": "./dist/esm/shorthands/v5.mjs"
+      },
+      "react-native": "./dist/esm/shorthands/v5.native.js",
+      "browser": "./dist/esm/shorthands/v5.mjs",
+      "module": "./dist/esm/shorthands/v5.mjs",
+      "import": "./dist/esm/shorthands/v5.mjs",
+      "require": "./dist/cjs/shorthands/v5.cjs",
+      "default": "./dist/esm/shorthands/v5.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  },
+  "dependencies": {
+    "@thestralui/core": "workspace:*",
+    "@thestralui/themes": "workspace:*"
+  }
+}
