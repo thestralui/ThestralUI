@@ -6,10 +6,11 @@ import type {
   UseAnimatedNumberReaction,
   UseAnimatedNumberStyle,
   UseAnimatedNumbersStyle,
-} from '@thestralui/web'
+} from '../../../../contracts/src/motion/animation-driver'
+import { requestFrame, cancelFrame } from '../environment/frames'
 import React from 'react'
 
-/**
+/*
  * The optional animated-number leaf.
  *
  * Zero-runtime mode rewrites the four public animated-number imports here, so
@@ -19,10 +20,6 @@ import React from 'react'
  * linked-style render. The `/extras` factory composes these functions onto the
  * core transition driver.
  */
-
-// rAF-driven animated number is browser-only. read (don't call) at module scope
-// so ssr never touches requestAnimationFrame.
-const hasRAF = typeof requestAnimationFrame !== 'undefined'
 
 type CSSAnimatedNumberInstance = {
   current: number
@@ -148,16 +145,13 @@ function springSampler(
     const elapsed = milliseconds / 1000
     let offset: number
     let velocity: number
-    if (decay < natural) {
+    if (decay <= natural) {
       const angle = frequency * elapsed
       const envelope = displacement * Math.exp(-decay * elapsed)
-      const sine = Math.sin(angle) / frequency
+      // At critical damping the limit of sin(f * t) / f is t.
+      const sine = decay === natural ? elapsed : Math.sin(angle) / frequency
       offset = envelope * (Math.cos(angle) + decay * sine)
       velocity = -envelope * natural ** 2 * sine
-    } else if (decay === natural) {
-      const envelope = displacement * Math.exp(-decay * elapsed)
-      offset = envelope * (1 + decay * elapsed)
-      velocity = -envelope * decay ** 2 * elapsed
     } else {
       const amplitude = displacement / (slow - fast)
       const slowTerm = -fast * amplitude * Math.exp(slow * elapsed)
@@ -202,7 +196,7 @@ function createAnimatedNumber(
     finish: null,
     renderTarget,
     cancel() {
-      if (this.raf !== null) cancelAnimationFrame(this.raf)
+      if (this.raf !== null) cancelFrame(this.raf)
       this.raf = null
       this.finish = null
     },
@@ -226,7 +220,7 @@ function createAnimatedNumber(
       }
 
       if (
-        !hasRAF ||
+        typeof requestAnimationFrame !== 'function' ||
         config.type === 'direct' ||
         (config.type === 'timing' && config.duration === 0) ||
         from === next
@@ -264,9 +258,9 @@ function createAnimatedNumber(
         const value = sample(performance.now() - startedAt)
         if (value === undefined) return settle()
         notifyAnimatedNumber(instance, value)
-        instance.raf = requestAnimationFrame(tick)
+        instance.raf = requestFrame(tick)
       }
-      instance.raf = requestAnimationFrame(tick)
+      instance.raf = requestFrame(tick)
     },
     stop() {
       instance.cancel()

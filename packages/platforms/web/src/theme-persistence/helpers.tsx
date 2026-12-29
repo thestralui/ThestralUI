@@ -1,7 +1,6 @@
 import { MEDIA } from './constants'
 
 export const helpers = {}
-// Helpers
 
 export const getTheme = (key: string, fallback?: string): any => {
   if (typeof window === 'undefined') return undefined

@@ -1,4 +1,3 @@
-import "./polyfill.js";
-export * from "./createAnimations.native.js";
+export { AnimatedText, AnimatedView, createAnimations, useAnimatedNumber, useAnimatedNumberReaction, useAnimatedNumberStyle, useAnimatedNumbersStyle } from "./createAnimations.native.js";
 
 //# sourceMappingURL=index.native.d.ts.map

@@ -22,6 +22,9 @@
     "platforms/native/src/environment/viewport.ts": {
       "../../../../contracts/src/environment/viewport": "./types"
     },
+    "platforms/native/src/motion/animated-driver.tsx": {
+      "../../../../core/src/motion/resolveTransition": "./createAnimations.native"
+    },
     "platforms/native/src/rendering/androidMediaSize.ts": {
       "../environment/constants": "@thestralui/constants"
     },
@@ -78,6 +81,12 @@
     },
     "platforms/web/src/input/pan/types.ts": {
       "./gesture": "@thestralui/react-native-types"
+    },
+    "platforms/web/src/motion/animated-number.tsx": {
+      "../../../../contracts/src/motion/animation-driver": "@thestralui/web"
+    },
+    "platforms/web/src/motion/css-driver.tsx": {
+      "../../../../core/src/motion/resolveTransition": "./createAnimations"
     },
     "platforms/web/src/overlay/focus-registry.ts": {
       "../../../../contracts/src/overlay/focus": "./focusable"
@@ -265,6 +274,7 @@
       "ui/react-native-web/src/pressability.ts"
     ],
     "native/src/input/responders.ts": "ui/react-native-web/src/nativeResponders.ts",
+    "native/src/motion/animated-driver.tsx": "core/animations-react-native/src/animated-driver.native.tsx",
     "native/src/overlay/focus-registry.ts": "ui/focusable/src/focusRegistry.native.ts",
     "native/src/overlay/reader-focus.ts": "ui/glass/src/readerFocus.ts",
     "native/src/overlay/relay.tsx": "ui/portal/src/relay.tsx",
@@ -322,6 +332,7 @@
       "packages/react-native-web-lite/src/Dimensions/dimensionsApi.ts",
       "ui/react-native-web/src/dimensionsApi.ts"
     ],
+    "web/src/environment/frames.ts": "core/animations-css/src/frames.ts",
     "web/src/environment/keyboard-frame.ts": "core/web/src/keyboard-frame.ts",
     "web/src/environment/keyboard-visible.ts": "core/use-keyboard-visible/src/useKeyboardVisible.ts",
     "web/src/environment/matchMedia.ts": "core/web/src/helpers/matchMedia.ts",
@@ -372,6 +383,8 @@
     "web/src/input/useEvent/index.tsx": "core/react-native-web-internals/src/modules/useEvent/index.tsx",
     "web/src/input/useHover/index.tsx": "core/react-native-web-internals/src/modules/useHover/index.tsx",
     "web/src/input/webPressKeys.ts": "core/web/src/helpers/webPressKeys.ts",
+    "web/src/motion/animated-number.tsx": "core/animations-css/src/animated-number.tsx",
+    "web/src/motion/css-driver.tsx": "core/animations-css/src/css-driver.tsx",
     "web/src/overlay/dismissal-order.ts": [
       "ui/dismissable/src/dismissalOrder.ts",
       "ui/sheet/src/dismissalOrder.ts"
@@ -597,6 +610,15 @@
     "web/src/styling/variables.ts": "core/web/src/helpers/cssVariables.ts",
     "web/src/system-ui/choiceInput.tsx": "core/web/src/helpers/choiceInput.tsx",
     "web/src/system-ui/controls.tsx": "ui/react-native-web/src/Controls.tsx",
-    "web/src/system-ui/effects.ts": "ui/glass/src/glassEffects.ts"
+    "web/src/system-ui/effects.ts": "ui/glass/src/glassEffects.ts",
+    "web/src/theme-persistence/ThemeSettingContext.tsx": "packages/next-theme/src/ThemeSettingContext.tsx",
+    "web/src/theme-persistence/UseThemeProps.tsx": "packages/next-theme/src/UseThemeProps.tsx",
+    "web/src/theme-persistence/constants.tsx": "packages/next-theme/src/constants.tsx",
+    "web/src/theme-persistence/helpers.tsx": "packages/next-theme/src/helpers.tsx",
+    "web/src/theme-persistence/pre-paint.ts": "packages/next-theme/src/pre-paint.ts",
+    "web/src/theme-persistence/provider.tsx": "packages/next-theme/src/provider.tsx",
+    "web/src/theme-persistence/types.tsx": "packages/next-theme/src/types.tsx",
+    "web/src/theme-persistence/useRootTheme.tsx": "packages/next-theme/src/useRootTheme.tsx",
+    "web/src/theme-persistence/useTheme.tsx": "packages/next-theme/src/useTheme.tsx"
   }
 }
