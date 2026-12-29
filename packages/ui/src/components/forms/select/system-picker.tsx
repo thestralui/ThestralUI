@@ -1,8 +1,7 @@
 'use client'
-import { html } from '../../../styling/html/html'
 import { RadioOptions } from '../segmented-control/system-segmented-control'
 import { fieldValue } from '../../../runtime/ports/input-controls'
-import { Frame, common } from '../input/input-controls'
+import { controlElements as html, Frame, common } from '../input/input-controls'
 import type { SystemPickerProps } from './system-picker.types'
 
 export function SystemPicker(props: SystemPickerProps) {

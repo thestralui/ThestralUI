@@ -1,11 +1,11 @@
-import { getBrowserWindow } from './browserMedia'
+import { getDocumentWindow } from '../rendering/document/response'
 import type {
   SystemPreferences,
   PreferenceUpdate,
 } from '../../../../contracts/src/environment/preferences'
 
 export function observePreferences(receive: PreferenceUpdate) {
-  const browser = getBrowserWindow()
+  const browser = getDocumentWindow()
   if (!browser?.matchMedia) return () => {}
   const queries: Partial<Record<keyof SystemPreferences, string>> = {
     reduceMotion: '(prefers-reduced-motion: reduce)',

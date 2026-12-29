@@ -11,8 +11,26 @@ import { getStyleTags } from '../../../runtime/ports/wrapStyleTags'
 import { html } from '../../../styling/html/html'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { useDirection } from '../../../hooks/use-direction'
-import type { ReactNode } from 'react'
+import type { FunctionComponent, JSX, ReactNode } from 'react'
 import type { SystemPickerProps } from '../select/system-picker.types'
+
+// The system controls share the same styled elements as their frame.
+type ControlTag =
+  | 'button'
+  | 'div'
+  | 'input'
+  | 'label'
+  | 'option'
+  | 'select'
+  | 'span'
+  | 'strong'
+type ControlData = {
+  [key: `data-${string}`]: string | number | boolean | undefined
+}
+type ControlElements = {
+  [K in ControlTag]: FunctionComponent<JSX.IntrinsicElements[K] & ControlData>
+}
+export const controlElements = html as ControlElements
 
 const styles = `
 .t-input-control { display:flex; align-items:center; flex-wrap:wrap; gap:.5em; min-width:0; max-width:100%; color:CanvasText; --control-line:color-mix(in srgb, CanvasText 32%, Canvas); --control-bg:color-mix(in srgb, CanvasText 6%, Canvas); }

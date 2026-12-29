@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import {
   observeSelectArrows,
   scrollSelectList,
@@ -73,7 +73,7 @@ function createScrollButton(dir: 'up' | 'down', displayName: string) {
         React.ComponentRef<'span'> | ThestralUIElement | null
       >(forwardedRef, refs.setFloating, arrowRef)
 
-      const stopScroll = () => cancelFrame(frameRef.current)
+      const stopScroll = () => renderer.cancelFrame(frameRef.current)
       React.useEffect(() => stopScroll, [isVisible])
 
       return (
@@ -101,13 +101,13 @@ function createScrollButton(dir: 'up' | 'down', displayName: string) {
                 prevNow = currentNow
 
                 if (scrollSelectList(element, pixelsToScroll, scrollUp)) {
-                  frameRef.current = requestFrame(frame)
+                  frameRef.current = renderer.requestFrame(frame)
                 }
               }
             }
 
             stopScroll()
-            frameRef.current = requestFrame(frame)
+            frameRef.current = renderer.requestFrame(frame)
           })}
           onPointerLeave={composeEventHandlers(onPointerLeave as any, stopScroll)}
         />

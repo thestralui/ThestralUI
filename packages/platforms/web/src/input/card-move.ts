@@ -1,4 +1,4 @@
-import { getBrowserWindow } from '../environment/browserMedia'
+import { getDocumentWindow } from '../rendering/document/response'
 const moveChanged = 'thestralui:card-move'
 export const cardMoveHost = {
   ownerOf: (
@@ -24,7 +24,7 @@ export const cardMoveHost = {
 }
 
 export function observeCommands(dispatch: (key: string, event: KeyboardEvent) => void) {
-  const host = getBrowserWindow()!
+  const host = getDocumentWindow()!
   function onKey(event: KeyboardEvent) {
     if (
       event.defaultPrevented ||

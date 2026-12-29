@@ -1,9 +1,9 @@
 'use client'
-import { requestFrame } from '../../../runtime/ports/frames'
-import { html } from '../../../styling/html/html'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { useState, type KeyboardEvent } from 'react'
 import { fieldValue, calendarFocus } from '../../../runtime/ports/input-controls'
 import {
+  controlElements as html,
   Frame,
   common,
   controlSymbol,
@@ -95,7 +95,7 @@ function Calendar(props: SystemDatePickerProps) {
     )
       setMonth(monthStart(target))
     setFocusDay(target.getDate())
-    requestFrame(() => focus(key))
+    renderer.requestFrame(() => focus(key))
   }
   return (
     <html.div

@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { halfExtent, navRadius, navSpace } from './navigation-stack.model'
 import { normalizeColor } from '../../../../../core/src/style/to-css/normalizeColor'
 import { Path, Svg } from '../../../runtime/ports/vector'
@@ -974,8 +974,8 @@ export function DrawnSearchField({
     // visit after leaving the field can begin editing without a press.
     if (owner === 'input') restoring.current = false
     // The input blurs before the native focus event for its adjacent Close action.
-    if (pendingBlur.current !== undefined) cancelFrame(pendingBlur.current)
-    pendingBlur.current = requestFrame(() => {
+    if (pendingBlur.current !== undefined) renderer.cancelFrame(pendingBlur.current)
+    pendingBlur.current = renderer.requestFrame(() => {
       pendingBlur.current = undefined
       if (focusOwner.current) return
       if (active.current && searchRow.current) hideSearchKeyboard?.(searchRow.current)
@@ -1006,7 +1006,7 @@ export function DrawnSearchField({
   }
   useEffect(
     () => () => {
-      if (pendingBlur.current !== undefined) cancelFrame(pendingBlur.current)
+      if (pendingBlur.current !== undefined) renderer.cancelFrame(pendingBlur.current)
     },
     []
   )

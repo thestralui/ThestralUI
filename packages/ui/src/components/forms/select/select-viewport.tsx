@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { selectLabelledBy, focusActiveOption } from '../../../runtime/ports/select-events'
 import { isWeb } from './select.constants'
 import {
@@ -85,7 +85,7 @@ export const SelectViewport = createStyledHOC(
 
     React.useEffect(() => {
       if (!isAdapted || !context.open) return
-      const frame = requestFrame(() => {
+      const frame = renderer.requestFrame(() => {
         const index =
           context.activeIndexRef.current ?? itemContext.registry.firstEnabledIndex()
         focusActiveOption(
@@ -93,7 +93,7 @@ export const SelectViewport = createStyledHOC(
           index >= 0 ? itemContext.listRef?.current[index] : null
         )
       })
-      return () => cancelFrame(frame)
+      return () => renderer.cancelFrame(frame)
     }, [
       context.open,
       context.activeIndexRef,
@@ -119,8 +119,8 @@ export const SelectViewport = createStyledHOC(
     // against the selected one once the registry has settled
     React.useEffect(() => {
       if (context.lazyMount && context.open && context.update) {
-        const frame = requestFrame(context.update)
-        return () => cancelFrame(frame)
+        const frame = renderer.requestFrame(context.update)
+        return () => renderer.cancelFrame(frame)
       }
     }, [context.lazyMount, context.open, context.update, registeredItemCount])
 

@@ -1,4 +1,4 @@
-import { getBrowserWindow } from '../environment/browserMedia'
+import { getDocumentWindow } from '../rendering/document/response'
 import type { Backdrop } from '../../../../contracts/src/system-ui/effects'
 
 // Two passes preserve backdrop alpha in Firefox with the same total blur variance.
@@ -9,10 +9,8 @@ const regularQuery = `(backdrop-filter: ${regularBlur}) or (-webkit-backdrop-fil
 
 const reduceQuery = '(prefers-reduced-transparency: reduce)'
 export function glassEffects(): Backdrop {
-  const read = () => getBrowserWindow()
-
   function subscribe(listener: () => void) {
-    const host = read()
+    const host = getDocumentWindow()
     if (!host?.matchMedia) return () => {}
     const query = host.matchMedia(reduceQuery)
     query.addEventListener?.('change', listener)
@@ -21,7 +19,7 @@ export function glassEffects(): Backdrop {
 
   function getMode() {
     if (
-      read()?.matchMedia?.(reduceQuery).matches ||
+      getDocumentWindow()?.matchMedia?.(reduceQuery).matches ||
       typeof CSS === 'undefined' ||
       !CSS.supports
     ) {

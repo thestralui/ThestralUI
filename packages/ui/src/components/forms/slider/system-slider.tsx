@@ -1,8 +1,7 @@
 'use client'
-import { html } from '../../../styling/html/html'
 import { inputRange } from '../../../../../core/src/controls/range'
 import { fieldValue } from '../../../runtime/ports/input-controls'
-import { Frame, common } from '../input/input-controls'
+import { controlElements as html, Frame, common } from '../input/input-controls'
 import type { SystemSliderProps } from './system-slider.types'
 
 export function SystemSlider(props: SystemSliderProps) {

@@ -1,4 +1,4 @@
-import { getBrowserWindow } from '../environment/browserMedia'
+import { DocumentMarker } from './document-marker'
 
 type Host = NonNullable<React.ComponentRef<'div'>['parentElement']>
 type TreeNode = ReturnType<React.ComponentRef<'div'>['getRootNode']>
@@ -18,7 +18,7 @@ export function selectOverflow(list: Host, up: boolean) {
 
 export function observeSelectPosition(reference: unknown, update: () => void) {
   const trigger = reference as Host | null
-  const doc = trigger?.ownerDocument ?? getBrowserWindow()!.document
+  const doc = trigger?.ownerDocument ?? DocumentMarker.owner()!
   const win = doc.defaultView
   function onScroll(event: Event) {
     if (

@@ -1,7 +1,6 @@
 'use client'
-import { html } from '../../../styling/html/html'
 import { fieldValue } from '../../../runtime/ports/input-controls'
-import { Frame, common } from '../input/input-controls'
+import { controlElements as html, Frame, common } from '../input/input-controls'
 import type { SystemColorWellProps } from './system-color-well.types'
 
 export function SystemColorWell(props: SystemColorWellProps) {

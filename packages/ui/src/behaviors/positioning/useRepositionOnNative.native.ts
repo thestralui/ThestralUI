@@ -1,7 +1,7 @@
+import { ThestralUIProvider as renderer } from '../../runtime/ports/component-host'
 import { useIsomorphicLayoutEffect } from '../../runtime/environment'
 import { useConfiguration } from '../../styling/ComponentContext'
 import { type ViewProps } from '../../styling/types/native-view'
-import { requestFrame, cancelFrame } from '../../runtime/ports/frames'
 import {
   useFloating as useBaseFloating,
   arrow,
@@ -23,7 +23,11 @@ import { overlayMiddleware } from './middleware'
 export { arrow, flip, hide, offset, shift, size }
 
 const { watchKeyboard, keyboardTop, measureOverlay, relativePosition, observeAnchor } =
-  createAnchorObserver(Native, requestFrame, cancelFrame)
+  createAnchorObserver(
+    Native,
+    (run) => renderer.requestFrame(run),
+    (frame) => renderer.cancelFrame(frame)
+  )
 
 /**
  * Native has no autoupdate, so the floating position is recomputed by hand

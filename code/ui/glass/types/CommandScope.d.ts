@@ -24,9 +24,5 @@ type CommandsHost = ComponentType<PropsWithChildren<{
 export declare function createCommandScope(Commands: CommandsHost, isAndroid: boolean): ({ children, commands, }: PropsWithChildren<{
     commands: readonly AppCommand[];
 }>) => import("react").JSX.Element;
-export declare function dispatchShortcut(commands: readonly AppCommand[], key: string, event: {
-    shiftKey: boolean;
-    preventDefault(): void;
-}): void;
 export {};
 //# sourceMappingURL=CommandScope.d.ts.map

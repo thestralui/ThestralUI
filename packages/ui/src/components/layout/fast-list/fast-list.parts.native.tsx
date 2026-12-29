@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as frameClock } from '../../../runtime/ports/component-host'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import type { ListRef } from './fast-list.types'
 import { useDirection } from '../../../hooks/use-direction'
@@ -135,7 +135,7 @@ function useNativeRowHeights(fitPage: boolean, recyclerKey?: string) {
     active.current = true
     return () => {
       active.current = false
-      if (frame.current !== null) cancelFrame(frame.current)
+      if (frame.current !== null) frameClock.cancelFrame(frame.current)
       frame.current = null
     }
   }, [flush])
@@ -146,7 +146,7 @@ function useNativeRowHeights(fitPage: boolean, recyclerKey?: string) {
       latest.current = next
       if (!active.current) return
       // Let all first-layout events participate in the initial paint.
-      if (hasHeight.current) frame.current ??= requestFrame(flush)
+      if (hasHeight.current) frame.current ??= frameClock.requestFrame(flush)
       else flush()
     },
     [flush, fitPage]
@@ -453,7 +453,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   const orderFrame = useRef<number | null>(null)
   const placed = useRef(false)
   const afterPlacement = useCallback(() => {
-    orderFrame.current ??= requestFrame(() => {
+    orderFrame.current ??= frameClock.requestFrame(() => {
       orderFrame.current = null
       placed.current = true
       orderChildren()
@@ -461,7 +461,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   }, [orderChildren])
   useLayoutEffect(
     () => () => {
-      if (orderFrame.current != null) cancelFrame(orderFrame.current)
+      if (orderFrame.current != null) frameClock.cancelFrame(orderFrame.current)
       orderFrame.current = null
       placed.current = false
     },
@@ -512,7 +512,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   const tabWidth = useRef(0)
   const tabFrame = useRef<number | null>(null)
   const cancelResize = useCallback(() => {
-    if (tabFrame.current != null) cancelFrame(tabFrame.current)
+    if (tabFrame.current != null) frameClock.cancelFrame(tabFrame.current)
     tabFrame.current = null
   }, [])
   useLayoutEffect(() => cancelResize, [cancelResize, listKey, selectedTab, tabOffset])
@@ -530,7 +530,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
       if (!previous) return
       cancelResize()
       if (selectedTab == null || !usesDefaultPosition) return
-      tabFrame.current = requestFrame(() => {
+      tabFrame.current = frameClock.requestFrame(() => {
         tabFrame.current = null
         const handle = listRef.current
         if (!handle) return
@@ -674,7 +674,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
         (!measured || awaitingCommit || (current !== 0 && (!atTarget || !matched)))
       ) {
         matched = atTarget
-        frame.current = requestFrame(check)
+        frame.current = frameClock.requestFrame(check)
         return
       }
       // A pager mounted behind a dialog can remain too small for the whole
@@ -689,11 +689,11 @@ export function FastList<Item>(props: FastListProps<Item>) {
         view.scrollTo({ x, animated: false })
         if ((mirroredPage || mirroredStart) && !corrected) {
           corrected = true
-          frame.current = requestFrame(check)
+          frame.current = frameClock.requestFrame(check)
         }
       }
     }
-    frame.current = requestFrame(check)
+    frame.current = frameClock.requestFrame(check)
   }, [placement, rtl, mirroredPage, alignInitialPage])
   const resumePage = useCallback(() => {
     if (requested.current?.placement === placement) confirmOffset()
@@ -719,7 +719,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
         requested.current = null
         if (verifyOffset && offset != null) {
           // Replace any queued scrollToEnd, including its frame callback.
-          if (frame.current != null) cancelFrame(frame.current)
+          if (frame.current != null) frameClock.cancelFrame(frame.current)
           frame.current = null
           pending.current = null
           requested.current = { placement, offset }
@@ -768,7 +768,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
           // Keep the earlier width until Android confirms which one it used.
           if (initialRail) {
             scroller.scrollToEnd({ animated: false })
-            frame.current = requestFrame(place)
+            frame.current = frameClock.requestFrame(place)
             return
           }
           // Fabric can report the fitted width before the previous end command
@@ -781,7 +781,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
           // scrollToEnd immediately after this frame. Wait for its actual
           // offset. Zero alone never proves the reader is at the old edge.
           if (current === 0 && edge > 1 && endChecks-- > 0) {
-            frame.current = requestFrame(place)
+            frame.current = frameClock.requestFrame(place)
             return
           }
           rail.previousWidth = undefined
@@ -802,7 +802,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
       }
       pending.current = null
     }
-    frame.current = requestFrame(place)
+    frame.current = frameClock.requestFrame(place)
   }, [alignHeader, alignInitialPage, placement, verifyOffset, confirmOffset])
   useLayoutEffect(() => {
     connected.current = placement
@@ -810,7 +810,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
     if (pending.current === placement) schedulePlacement()
     return () => {
       connected.current = null
-      if (frame.current != null) cancelFrame(frame.current)
+      if (frame.current != null) frameClock.cancelFrame(frame.current)
       frame.current = null
     }
   }, [placement, schedulePlacement, confirmOffset])
@@ -883,7 +883,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
         // The native child can still be the width of the unmeasured strip
         // on the first frame. Wait for its committed bounds before scrolling.
         if (!viewport || (view.scrollWidth ?? width) + 1 < width) {
-          if (remaining-- > 0) tabFrame.current = requestFrame(align)
+          if (remaining-- > 0) tabFrame.current = frameClock.requestFrame(align)
           return
         }
         // Keep subpixel spacing until Android rounds the final command.
@@ -900,14 +900,14 @@ export function FastList<Item>(props: FastListProps<Item>) {
           if (Math.abs(current - x) <= 1) {
             if (!matched && x > 1) {
               matched = true
-              tabFrame.current = requestFrame(align)
+              tabFrame.current = frameClock.requestFrame(align)
             }
             return
           }
         }
         view.scrollTo({ x, animated: false })
       }
-      tabFrame.current = requestFrame(align)
+      tabFrame.current = frameClock.requestFrame(align)
     },
     [selectedTab, tabOffset, cancelResize]
   )

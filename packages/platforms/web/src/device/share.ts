@@ -1,4 +1,4 @@
-import { getBrowserWindow } from '../environment/browserMedia'
+import { getDocumentWindow } from '../rendering/document/response'
 import type {
   ShareRequest,
   ShareOption,
@@ -21,7 +21,7 @@ function localImage(uri: string, name: string) {
 export function shareOptions(
   request: ShareRequest & Required<Pick<ShareRequest, 'shareLabel' | 'copyLabel'>>
 ): ShareOption[] {
-  const browser = getBrowserWindow()!.navigator
+  const browser = getDocumentWindow()!.navigator
   const options: ShareOption[] = []
   if (typeof browser.share === 'function')
     options.push({

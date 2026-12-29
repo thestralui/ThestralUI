@@ -360,6 +360,7 @@
 /glass/src/ReaderRevealGroup.tsx
 /glass/src/SelectableText.native.tsx
 /glass/src/SelectableText.tsx
+/glass/src/ShortcutScope.tsx
 /glass/src/SwipeActionRow.tsx
 /glass/src/SystemAppearance.native.tsx
 /glass/src/SystemAppearance.tsx

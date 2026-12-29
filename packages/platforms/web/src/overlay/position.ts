@@ -1,16 +1,16 @@
-import { getBrowserWindow } from '../environment/browserMedia'
+import { ThestralUIProvider as renderer } from '../environment/component-host'
 
 // A portaled trigger and its floating content may belong to different windows.
 type PopupAnchor = NonNullable<ReturnType<PopupSize['frame']['querySelector']>>
 export function isPopupAnchor(node: unknown): node is PopupAnchor {
-  const host = getBrowserWindow()
+  const host = renderer.view()
   if (!host?.Element) return false
   const owner = (node as PopupAnchor | null)?.ownerDocument?.defaultView
   return node instanceof (owner?.Element ?? host.Element)
 }
 
 export function isPopupFrame(node: unknown): node is PopupSize['frame'] {
-  const host = getBrowserWindow()
+  const host = renderer.view()
   if (!host?.HTMLElement) return false
   const owner = (node as PopupAnchor | null)?.ownerDocument?.defaultView
   return node instanceof (owner?.HTMLElement ?? host.HTMLElement)

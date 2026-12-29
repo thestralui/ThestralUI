@@ -1,8 +1,7 @@
 'use client'
-import { html } from '../../../styling/html/html'
 import { useId } from 'react'
 import { moveSegment } from '../../../runtime/ports/input-controls'
-import { Frame } from '../input/input-controls'
+import { controlElements as html, Frame } from '../input/input-controls'
 import type { SystemSegmentedControlProps } from './system-segmented-control.types'
 
 export function RadioOptions({

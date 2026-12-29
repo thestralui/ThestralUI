@@ -67,7 +67,7 @@ function useAndroidSectionScroll(
   const bodyScroll = useRef({ active: false, manual: false, anchorHeight: 0 })
   // In a width-capped Android dialog, moving accessibility focus can scroll
   // past the heading and into a row. For larger offsets, restore the start
-  // only if the previously visible content will still fit. NonNullable<React.ComponentRef<'span'>['ownerDocument']['defaultView']> managers
+  // only if the previously visible content will still fit. Window managers
   // can report that extra height over several frames.
   useLayoutEffect(() => {
     if (!viewport.width || !viewport.height) return

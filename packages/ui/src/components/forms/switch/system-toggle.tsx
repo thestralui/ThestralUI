@@ -1,6 +1,5 @@
 'use client'
-import { html } from '../../../styling/html/html'
-import { Frame, common } from '../input/input-controls'
+import { controlElements as html, Frame, common } from '../input/input-controls'
 import type { SystemToggleProps } from './system-toggle.types'
 
 export function SystemToggle(props: SystemToggleProps) {

@@ -1,38 +1,32 @@
 {
   "bindings": {
-    "platforms/web/src/device/share.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
-    },
     "platforms/web/src/environment/direction.ts": {
-      "./browserMedia": "@thestralui/web/internal-runtime"
+      "../rendering/document-marker": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/environment/keyboard-layout.ts": {
-      "./browserMedia": "@thestralui/web/internal-runtime"
-    },
-    "platforms/web/src/environment/preferences.ts": {
-      "./browserMedia": "@thestralui/web/internal-runtime"
+      "./component-host": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/environment/sheet-viewport.ts": {
       "../rendering/document-marker": "@thestralui/web/internal-runtime",
-      "./browserMedia": "@thestralui/web/internal-runtime"
+      "./component-host": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/environment/symbol-metrics.ts": {
-      "./browserMedia": "@thestralui/web/internal-runtime"
+      "./component-host": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/environment/toast-viewport.ts": {
       "../rendering/document-marker": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/input/card-move.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+      "../rendering/document/response": "./webViewResponse"
     },
     "platforms/web/src/input/menu.ts": {
       "../rendering/document-marker": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/input/navigation-shortcut.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+      "../environment/component-host": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/input/select-events.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+      "../rendering/document-marker": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/overlay/context-menu.ts": {
       "../rendering/document-marker": "@thestralui/web/internal-runtime"
@@ -44,32 +38,26 @@
       "../rendering/document-marker": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/overlay/position.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+      "../environment/component-host": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/overlay/tooltip.ts": {
       "../rendering/document-marker": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/rendering/button-label.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
-    },
-    "platforms/web/src/rendering/document/links.ts": {
-      "../../environment/browserMedia": "@thestralui/web/internal-runtime"
+      "./document-marker": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/rendering/gradient-color.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+      "./document-marker": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/rendering/image-requests.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime",
+      "../environment/component-host": "@thestralui/web/internal-runtime",
       "./dom": "@thestralui/react-native-web-internals"
     },
     "platforms/web/src/rendering/select-layout.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+      "./document-marker": "@thestralui/web/internal-runtime"
     },
-    "platforms/web/src/system-ui/effects.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
-    },
-    "platforms/web/src/system-ui/input-controls.ts": {
-      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+    "ui/src/behaviors/commands/ShortcutScope.tsx": {
+      "../../runtime/ports/card-move": "./cardMoveHost"
     },
     "ui/src/behaviors/gestures/toast-gesture.native.ts": {
       "../../runtime/ports/detector": "./gestureDetector",
@@ -91,7 +79,7 @@
       "../../runtime/hook-ports": "@thestralui/core",
       "../../runtime/overlay/commit": "./flushSync",
       "../../runtime/overlay/popup-layout": "./positionObserver",
-      "../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../runtime/refs": "@thestralui/compose-refs",
       "../../runtime/refs/compose-refs": "@thestralui/core",
       "../../runtime/start-transition": "@thestralui/start-transition",
@@ -107,7 +95,7 @@
     "ui/src/behaviors/positioning/useRepositionOnNative.native.ts": {
       "../../runtime/environment": "@thestralui/constants",
       "../../runtime/overlay/popup-anchor": "./nativeAnchor",
-      "../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../runtime/start-transition": "@thestralui/start-transition",
       "../../styling/ComponentContext": "@thestralui/core",
       "../../styling/ports/native-controls": "@thestralui/native",
@@ -320,8 +308,8 @@
       "../../../hooks/use-direction": "@thestralui/use-direction",
       "../../../runtime/environment": "@thestralui/constants",
       "../../../runtime/overlay/keyboard": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/control-mode": "@thestralui/core",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/trigger": "./triggerHost",
       "../../../runtime/refs": "@thestralui/compose-refs",
       "../../../runtime/refs/compose-refs": "@thestralui/core",
@@ -644,13 +632,11 @@
       "../../typography/label": "@thestralui/label"
     },
     "ui/src/components/forms/color-well/system-color-well.tsx": {
-      "../../../runtime/ports/input-controls": "./inputControlsHost",
-      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+      "../../../runtime/ports/input-controls": "./inputControlsHost"
     },
     "ui/src/components/forms/date-picker/system-date-picker.tsx": {
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
-      "../../../runtime/ports/input-controls": "./inputControlsHost",
-      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/input-controls": "./inputControlsHost"
     },
     "ui/src/components/forms/field/field-context.tsx": {
       "../../../styling/createStyledContext": "@thestralui/core"
@@ -879,8 +865,7 @@
       "../../../styling/typography/useControlTypography": "./useControlTypography"
     },
     "ui/src/components/forms/segmented-control/system-segmented-control.tsx": {
-      "../../../runtime/ports/input-controls": "./inputControlsHost",
-      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+      "../../../runtime/ports/input-controls": "./inputControlsHost"
     },
     "ui/src/components/forms/select/native-select-parts.tsx": {
       "../../../runtime/environment": "@thestralui/constants"
@@ -933,7 +918,7 @@
     "ui/src/components/forms/select/select-item.tsx": {
       "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
       "../../../runtime/environment": "@thestralui/constants",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/refs": "@thestralui/compose-refs",
       "../../../styling/composeEventHandlers": "@thestralui/helpers",
       "../../../styling/createStyledContext": "@thestralui/core",
@@ -951,7 +936,7 @@
     "ui/src/components/forms/select/select-scroll-button.tsx": {
       "../../../runtime/hook-ports": "@thestralui/core",
       "../../../runtime/overlay/positioning": "@thestralui/floating",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/select-layout": "./selectLayout",
       "../../../runtime/refs": "@thestralui/compose-refs",
       "../../../styling/composeEventHandlers": "@thestralui/helpers",
@@ -988,7 +973,7 @@
       "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
       "../../../behaviors/presence/AnimatePresence": "@thestralui/animate-presence",
       "../../../runtime/environment": "@thestralui/constants",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/select-events": "./selectEvents",
       "../../../runtime/refs": "@thestralui/compose-refs",
       "../../../styling/createStyledHOC": "@thestralui/core",
@@ -1009,8 +994,8 @@
       "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
       "../../../runtime/environment": "@thestralui/constants",
       "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/control-mode": "@thestralui/core",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/frontend": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/select-field": "./selectField",
       "../../../runtime/ports/select-layout": "./selectLayout",
@@ -1051,8 +1036,7 @@
       "../../../runtime/ports/option-order": "./optionOrder"
     },
     "ui/src/components/forms/select/system-picker.tsx": {
-      "../../../runtime/ports/input-controls": "./inputControlsHost",
-      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+      "../../../runtime/ports/input-controls": "./inputControlsHost"
     },
     "ui/src/components/forms/select/use-select-focus-return.native.ts": {
       "../../../styling/ports/native-host": "react-native",
@@ -1139,15 +1123,13 @@
     },
     "ui/src/components/forms/slider/system-slider.tsx": {
       "../../../../../core/src/controls/range": "./inputControlModel",
-      "../../../runtime/ports/input-controls": "./inputControlsHost",
-      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+      "../../../runtime/ports/input-controls": "./inputControlsHost"
     },
     "ui/src/components/forms/stepper/system-stepper.ios.tsx": {
       "../../../../../core/src/controls/range": "./inputControlModel"
     },
     "ui/src/components/forms/stepper/system-stepper.tsx": {
-      "../../../../../core/src/controls/range": "./inputControlModel",
-      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+      "../../../../../core/src/controls/range": "./inputControlModel"
     },
     "ui/src/components/forms/switch/styled-context.tsx": {
       "../../../styling/createStyledContext": "@thestralui/core"
@@ -1186,9 +1168,6 @@
       "../../../styling/types/native-view": "@thestralui/core",
       "../../../styling/types/types": "@thestralui/core",
       "./switch.headless": "@thestralui/switch-headless"
-    },
-    "ui/src/components/forms/switch/system-toggle.tsx": {
-      "../../../styling/html/html": "@thestralui/web/internal-runtime"
     },
     "ui/src/components/forms/switch/use-switch-native.native.tsx": {
       "../../../hooks/use-direction": "@thestralui/use-direction",
@@ -1237,8 +1216,8 @@
     },
     "ui/src/components/layout/fast-list/fast-list.parts.native.tsx": {
       "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/control-mode": "@thestralui/core",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/screen-reader": "./screenReader.native",
       "../../../styling/ports/native-host": "react-native"
     },
@@ -1694,7 +1673,7 @@
       "../../../runtime/ports/navigation": "./navigationHosts"
     },
     "ui/src/components/navigation/navigation-stack/navigation-scroll.ts": {
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../styling/ports/native-host": "react-native"
     },
     "ui/src/components/navigation/navigation-stack/navigation-stack.parts.tsx": {
@@ -1710,7 +1689,7 @@
     },
     "ui/src/components/navigation/navigation-stack/stack-fallback.tsx": {
       "../../../../../core/src/style/to-css/normalizeColor": "@thestralui/web",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/vector": "@thestralui/react-native-svg",
       "../../../styling/ports/native-host": "react-native",
       "../../../styling/typography/typographyContext": "@thestralui/web/typography",
@@ -1840,8 +1819,8 @@
       "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
       "../../../runtime/control-mode": "@thestralui/constants",
       "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/dialog-labels": "./dialogLabels",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
       "../../../runtime/refs": "@thestralui/compose-refs",
       "../../../styling/Slot": "@thestralui/core",
       "../../../styling/composeEventHandlers": "@thestralui/helpers",
@@ -1938,8 +1917,8 @@
     "ui/src/components/overlays/dialog/use-native-focus-return.native.ts": {
       "../../../behaviors/focus/scope/types": "@thestralui/focus-scope",
       "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/control-mode": "@thestralui/core",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
       "../../../styling/eventDetails": "@thestralui/core",
       "../../../styling/ports/native-host": "react-native",
       "../../../styling/types/types": "@thestralui/core"
@@ -1969,7 +1948,7 @@
       "../../../hooks/use-callback-ref": "@thestralui/use-callback-ref",
       "../../../hooks/use-direction": "@thestralui/use-direction",
       "../../../runtime/environment": "@thestralui/web",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/menu-events": "./menuEvents",
       "../../../runtime/refs": "@thestralui/core",
       "../../../runtime/refs/compose-refs": "@thestralui/web",
@@ -2014,8 +1993,8 @@
       "../../../behaviors/messages/MessageProvider": "@thestralui/core",
       "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
       "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/context-menu": "./contextHost",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
       "../../../runtime/refs": "@thestralui/compose-refs",
       "../../../runtime/refs/compose-refs": "@thestralui/web",
       "../../../styling/Slot": "@thestralui/web",
@@ -2034,7 +2013,7 @@
       "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
       "../../../runtime/environment": "@thestralui/web",
       "../../../runtime/event": "@thestralui/web",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/menu-focus": "./menuHost",
       "../../../runtime/refs": "@thestralui/web",
       "../../../runtime/refs/compose-refs": "@thestralui/web",
@@ -2165,11 +2144,11 @@
       "../../../runtime/environment": "@thestralui/constants",
       "../../../runtime/event": "@thestralui/core",
       "../../../runtime/overlay/positioning": "@thestralui/floating",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/control-mode": "@thestralui/core",
       "../../../runtime/ports/placement": "./placement",
       "../../../runtime/refs": "@thestralui/compose-refs",
       "../../../runtime/refs/compose-refs": "@thestralui/core",
-      "../../../runtime/runtime": "@thestralui/web/internal-runtime",
       "../../../styling/composeEventHandlers": "@thestralui/helpers",
       "../../../styling/createStyledContext": "@thestralui/core",
       "../../../styling/createStyledHOC": "@thestralui/core",
@@ -2220,7 +2199,7 @@
       "../../../styling/ports/native-host": "react-native"
     },
     "ui/src/components/overlays/presentation/presentation-context.ts": {
-      "../../../runtime/runtime": "@thestralui/web/internal-runtime"
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime"
     },
     "ui/src/components/overlays/presentation/presentation-host.native.ts": {
       "../../../runtime/ports/control-mode": "@thestralui/constants",
@@ -2324,9 +2303,9 @@
     "ui/src/components/overlays/sheet/material-sheet.native.tsx": {
       "../../../behaviors/layering/portal/PortalRegistry": "@thestralui/portal",
       "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/control-mode": "@thestralui/core",
       "../../../runtime/ports/form-sheet.native": "./formSheet.native",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/sheet-window": "./sheetWindow",
       "../../../runtime/refs": "@thestralui/core",
       "../../../styling/ports/native-controls": "@thestralui/native",
@@ -2391,7 +2370,7 @@
     "ui/src/components/overlays/sheet/sheet-scroll-view.tsx": {
       "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
       "../../../runtime/environment": "@thestralui/core",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/refs/compose-refs": "@thestralui/core",
       "../../../styling/createStyledHOC": "@thestralui/core",
       "../../../styling/ports/sheet-viewport": "./webViewport",
@@ -2592,8 +2571,7 @@
       "../../../styling/types/types": "@thestralui/core"
     },
     "ui/src/components/overlays/toast/toast-state.ts": {
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
-      "../../../runtime/runtime": "@thestralui/web/internal-runtime"
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime"
     },
     "ui/src/components/overlays/toast/toast.skin.tsx": {
       "../../../runtime/refs/compose-refs": "@thestralui/core",
@@ -2628,9 +2606,9 @@
       "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
       "../../../runtime/event": "@thestralui/core",
       "../../../runtime/overlay/positioning": "@thestralui/floating",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/tooltip": "./tooltipHost",
       "../../../runtime/refs/compose-refs": "@thestralui/core",
-      "../../../runtime/runtime": "@thestralui/web/internal-runtime",
       "../../../styling/createStyledHOC": "@thestralui/core",
       "../../../styling/styled": "@thestralui/core",
       "../../../styling/types/types": "@thestralui/core",
@@ -2730,7 +2708,7 @@
     "ui/src/components/surfaces/glass/material-frame.native.tsx": {
       "../../../hooks/use-direction": "@thestralui/use-direction",
       "../../../runtime/event": "@thestralui/core",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/refs": "@thestralui/core",
       "../../../runtime/refs/compose-refs": "@thestralui/core",
       "../../../styling/config": "@thestralui/core",
@@ -2781,10 +2759,10 @@
       "../../../styling/types/types": "@thestralui/core"
     },
     "ui/src/components/surfaces/glass/system-appearance.native.tsx": {
+      "../../../runtime/ports/component-host": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/control-mode": "@thestralui/constants",
       "../../../runtime/ports/device-frames": "./frames.native",
       "../../../runtime/ports/device-preferences": "./devicePreferences",
-      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
       "../../../runtime/ports/haptics": "./haptics",
       "../../../runtime/ports/reader-focus": "./readerFocus",
       "../../../runtime/ports/selection-reveal": "./selectionReveal",
@@ -2947,6 +2925,7 @@
     "messages.ts": "ui/glass/src/formatControlMessage.ts"
   },
   "modules": {
+    "behaviors/commands/ShortcutScope.tsx": "ui/glass/src/ShortcutScope.tsx",
     "behaviors/gestures/swipe-direction.ts": "ui/toast/src/swipeDirection.ts",
     "behaviors/gestures/toast-gesture.native.ts": "ui/toast/src/toastGesture.native.ts",
     "behaviors/gestures/toast-gesture.ts": "ui/toast/src/toastGesture.ts",

@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { resolveNativeRadii } from '../../../styling/nativeRadii'
 import { styled } from '../../../styling/styled'
@@ -47,7 +47,7 @@ let refitFrame: number | undefined
 
 function scheduleRefit(refit: () => void) {
   pendingRefits.add(refit)
-  refitFrame ??= requestFrame(() => {
+  refitFrame ??= renderer.requestFrame(() => {
     refitFrame = undefined
     const batch = Array.from(pendingRefits)
     pendingRefits.clear()
@@ -58,7 +58,7 @@ function scheduleRefit(refit: () => void) {
 function cancelRefit(refit: () => void) {
   pendingRefits.delete(refit)
   if (!pendingRefits.size && refitFrame !== undefined) {
-    cancelFrame(refitFrame)
+    renderer.cancelFrame(refitFrame)
     refitFrame = undefined
   }
 }

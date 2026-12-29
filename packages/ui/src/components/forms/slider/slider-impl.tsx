@@ -75,7 +75,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
         // Prevent browser focus behaviour because we focus a thumb manually when values change.
         // Touch devices have a delay before focusing so won't focus if touch immediately moves
         // away from target (sliding). We want thumb to focus regardless.
-        // An iframe thumb belongs to a different window's React.ComponentRef<'span'> class.
+        // An iframe thumb belongs to a different window's HTMLElement class.
         if (isWeb && isStartingOnThumb && typeof target.focus === 'function')
           target.focus()
 

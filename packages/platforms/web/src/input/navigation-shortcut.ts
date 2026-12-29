@@ -1,11 +1,11 @@
-import { getBrowserWindow } from '../environment/browserMedia'
+import { ThestralUIProvider as renderer } from '../environment/component-host'
 
 export function listenForSearchShortcut(
   open: () => void | false,
   searchKey: string,
   field = false
 ) {
-  const view = getBrowserWindow()
+  const view = renderer.view()
   if (!view) return
   const shortcut = (event: KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey)

@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { sheetWindow } from '../../../runtime/ports/sheet-window'
 import { controlHost, nativeControlView } from '../../../styling/ports/native-controls'
 import { PortalProvider } from '../../../behaviors/layering/portal/PortalRegistry'
@@ -168,13 +168,13 @@ export function MaterialSheet({
         // Fabric can combine consecutive JS commits before applying the
         // view props. Leave a complete frame for Screens to observe closed
         // before issuing the distinct reopen that shows its dialog again.
-        let frame = requestFrame(() => {
-          frame = requestFrame(() => {
+        let frame = renderer.requestFrame(() => {
+          frame = renderer.requestFrame(() => {
             nativeDismissal.current = null
             setFrameState('mounted')
           })
         })
-        return () => cancelFrame(frame)
+        return () => renderer.cancelFrame(frame)
       }
       nativeDismissal.current = null
       notifyDismiss()

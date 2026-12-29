@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { WebViewFrame, type DocumentAction } from './web-view-frame'
 import {
   needsDocumentRequest,
-  documentFrameSource,
   followDocumentLinks,
   hasDocumentError,
 } from '../../../runtime/ports/response'
@@ -19,6 +18,7 @@ import {
 
 import {
   documentRequest,
+  documentFrameSource,
   resolveDocumentLink,
   isDocumentHost,
 } from '../../../runtime/ports/document-links'

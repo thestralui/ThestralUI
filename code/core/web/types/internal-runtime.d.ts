@@ -9,12 +9,10 @@
  */
 import type { ComponentPropsWithRef, FunctionComponent, ReactElement, ReactNode } from 'react';
 export { getStyleNonce } from './helpers/requestStore.js';
-export { checkedRuntime } from './runtime.js';
+import { checkedRuntime } from './runtime.js';
 import type { TagName } from '@thestralui/dom';
-import { html } from './dom/html.js';
-export { html };
-export { getBrowserWindow } from './helpers/browserMedia.js';
-export { requestFrame, cancelFrame } from './helpers/componentFrames.js';
+import { getBrowserWindow } from './helpers/browserMedia.js';
+import { requestFrame, cancelFrame } from './helpers/componentFrames.js';
 import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend.js';
 export declare const createCompiledThemeUpdateState: (values: {
     values: Record<string, string | number>;
@@ -51,7 +49,7 @@ export declare const styleToCSS: (style: Record<string, any>) => void;
 export declare const useThemeWithState: (props: any, isRoot?: boolean, forThemeView?: boolean) => [any, any];
 export declare const plainValueToPayload: (value: unknown, property: string) => string | null;
 export declare const createThestralUI: (config: any) => any;
-export declare const setupHooks: (hooks: Record<string, any>) => void;
+export { setupHooks } from './helpers/rendererHooks.js';
 type RuntimeProviderConfig = {
     parsed: boolean;
     themes: Record<string, object>;
@@ -80,6 +78,10 @@ type RuntimeProviderProps = {
 });
 export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & {
     getSheetGestures(): object;
+    getOverlayRuntime(): Pick<ReturnType<typeof checkedRuntime>, 'overlay' | 'systemUi' | 'presentationContext'>;
+    view: typeof getBrowserWindow;
+    requestFrame: typeof requestFrame;
+    cancelFrame: typeof cancelFrame;
 };
 export declare function createFrontendStyled(frontend: StyleFrontend): (ComponentIn: any, optionsOrBaseClassName?: any, configOrOptions?: any, maybeConfig?: any) => FrontendComponent;
 type SelectHosts = {

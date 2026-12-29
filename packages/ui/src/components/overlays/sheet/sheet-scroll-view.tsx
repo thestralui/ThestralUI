@@ -1,6 +1,6 @@
 'use client'
 
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { composeRefs, createRefComponent } from '../../../runtime/refs/compose-refs'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { isWeb as runtimeIsWeb } from '../../../runtime/environment'
@@ -158,10 +158,12 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
         scrollBridge.y = nextScrollTop
         if (nextScrollTop > 0) scrollBridge.scrollStartY = -1
       }
-      cancelFrame(focusedInputScrollFrame.current)
-      focusedInputScrollFrame.current = requestFrame(() => {
+      renderer.cancelFrame(focusedInputScrollFrame.current)
+      focusedInputScrollFrame.current = renderer.requestFrame(() => {
         scrollFocusedInputClearOfKeyboard()
-        focusedInputScrollFrame.current = requestFrame(scrollFocusedInputClearOfKeyboard)
+        focusedInputScrollFrame.current = renderer.requestFrame(
+          scrollFocusedInputClearOfKeyboard
+        )
       })
     }, [hasFit, isKeyboardVisible, keyboardOccludedHeight, scrollBridge])
 
@@ -170,7 +172,7 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
       scheduleFocusedInputScroll()
       const release = observeFocusedInput(scheduleFocusedInputScroll)
       return () => {
-        cancelFrame(focusedInputScrollFrame.current)
+        renderer.cancelFrame(focusedInputScrollFrame.current)
         release()
       }
     }, [hasFit, scheduleFocusedInputScroll])

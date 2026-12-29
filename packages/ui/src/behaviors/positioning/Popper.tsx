@@ -1,3 +1,4 @@
+import { ThestralUIProvider as renderer } from '../../runtime/ports/component-host'
 import {
   isPopupAnchor,
   isPopupFrame,
@@ -28,7 +29,6 @@ import { createRefComponent } from '../../runtime/refs/compose-refs'
 import { createStyledContext } from '../../styling/createStyledContext'
 import { styled } from '../../styling/styled'
 import { useEvent } from '../../runtime/event'
-import { requestFrame, cancelFrame } from '../../runtime/ports/frames'
 import { popupMiddleware } from './middleware'
 import type { Placement, Strategy } from '../../../../contracts/src/overlay/positioning'
 import type { PopupTriggerMap } from './floating'
@@ -511,8 +511,8 @@ export const PopperContentFrame = styled(ThestralUIView, {
 })
 
 function scheduleLayout(callback: () => void) {
-  const frame = requestFrame(callback)
-  return () => cancelFrame(frame)
+  const frame = renderer.requestFrame(callback)
+  return () => renderer.cancelFrame(frame)
 }
 
 export const PopperContent = createRefComponent<PopperContentElement, PopperContentProps>(

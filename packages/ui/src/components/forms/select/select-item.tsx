@@ -1,4 +1,4 @@
-import { requestFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { useComposedRefs } from '../../../runtime/refs'
 import { useAdaptIsActive } from '../../../behaviors/layering/adapt/Adapt'
 import { isAndroid, useIsomorphicLayoutEffect } from '../../../runtime/environment'
@@ -139,7 +139,7 @@ export const SelectItem = createStyledHOC(
         if (next && isWeb) {
           // use rAF to focus after browser's click handling completes
           // this prevents the trigger from stealing focus after we set it
-          requestFrame(() => {
+          renderer.requestFrame(() => {
             // Another key can activate the next item before this frame. Focusing
             // the old item would activate it again through its focus handler.
             if (isActiveRef.current) itemNodeRef.current?.focus?.()

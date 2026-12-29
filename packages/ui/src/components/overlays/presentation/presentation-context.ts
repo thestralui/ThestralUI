@@ -1,10 +1,13 @@
-import { checkedRuntime } from '../../../runtime/runtime'
+import {
+  ThestralUIProvider as renderer,
+  setupHooks,
+} from '../../../runtime/ports/component-host'
 import { createContext, useContext, type Context } from 'react'
 import type { AlertRequest, PresentationActions } from './presentation-types'
 
 // Providers and hooks can enter through different module formats in the same app.
 export function getPresentationContext() {
-  const runtime = checkedRuntime()
+  const runtime = renderer.getOverlayRuntime()
   return (runtime.presentationContext ??= createContext<PresentationActions | null>(
     null
   )) as Context<PresentationActions | null>
@@ -23,8 +26,12 @@ export function checkDialog(request: AlertRequest) {
     throw new Error('Alert field IDs must be unique.')
 }
 
+const missingProvider = 'Wrap your application in ActionPresentationProvider.'
+
 export function useActionPresentation(): PresentationActions {
-  const actions = useContext(getPresentationContext())
-  if (!actions) throw new Error('Wrap your application in ActionPresentationProvider.')
+  const context = setupHooks()?.presentationContext
+  if (!context) throw new Error(missingProvider)
+  const actions = useContext(context as Context<PresentationActions | null>)
+  if (!actions) throw new Error(missingProvider)
   return actions
 }

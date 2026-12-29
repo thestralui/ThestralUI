@@ -1,7 +1,11 @@
 'use client'
-import { html } from '../../../styling/html/html'
 import { inputRange } from '../../../../../core/src/controls/range'
-import { Frame, controlSymbol, useStepperLabels } from '../input/input-controls'
+import {
+  controlElements as html,
+  Frame,
+  controlSymbol,
+  useStepperLabels,
+} from '../input/input-controls'
 import type { SystemStepperProps } from './system-stepper.types'
 
 export function SystemStepper(props: SystemStepperProps) {

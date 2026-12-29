@@ -1,6 +1,6 @@
-import { getBrowserWindow } from './browserMedia'
+import { ThestralUIProvider as renderer } from './component-host'
 export function appleKeyboard() {
-  const browser = getBrowserWindow()?.navigator as
+  const browser = renderer.view()?.navigator as
     | (Navigator & { userAgentData?: { platform?: string } })
     | undefined
   if (!browser) return false

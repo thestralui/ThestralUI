@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 export { SystemSymbol } from '../../media/icon/control-symbol'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { createFrameClock } from '../../../runtime/ports/device-frames'
@@ -30,8 +30,8 @@ function materialHost() {
 }
 
 const frames = createFrameClock(
-  (callback) => requestFrame(callback),
-  (frame) => cancelFrame(frame),
+  (callback) => renderer.requestFrame(callback),
+  (frame) => renderer.cancelFrame(frame),
   () => AppState
 )
 

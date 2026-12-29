@@ -1,6 +1,6 @@
-import { getBrowserWindow } from '../environment/browserMedia'
+import { DocumentMarker } from './document-marker'
 export function hasButtonLabel(id: string | undefined) {
-  const button = id ? getBrowserWindow()?.document.getElementById(id) : null
+  const button = id ? DocumentMarker.owner()?.getElementById(id) : null
   return (
     button?.tagName === 'BUTTON' &&
     Array.from((button as HTMLButtonElement).labels).some(

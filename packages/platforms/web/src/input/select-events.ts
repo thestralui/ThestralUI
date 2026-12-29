@@ -1,4 +1,4 @@
-import { getBrowserWindow } from '../environment/browserMedia'
+import { DocumentMarker } from '../rendering/document-marker'
 
 type Host = NonNullable<React.ComponentRef<'div'>['parentElement']>
 type Target = NonNullable<React.ComponentRef<'div'>['ownerDocument']['activeElement']>
@@ -7,7 +7,7 @@ export function observeSelectPointer(
   trackOpening: (event: MouseEvent) => void,
   mouseUp: (event: MouseEvent) => void
 ) {
-  const doc = getBrowserWindow()!.document
+  const doc = DocumentMarker.owner()!
   const events = ['mousedown', 'mousemove', 'mouseup'] as const
   for (const type of events) doc.addEventListener(type, trackOpening, true)
   doc.addEventListener('mouseup', mouseUp)
@@ -49,7 +49,7 @@ export function restoreTriggerFocus(trigger: unknown) {
 export function selectLabelledBy(reference: unknown, id: string | undefined) {
   const trigger =
     (reference as Host | null | undefined) ??
-    (id && getBrowserWindow()?.document.getElementById(id))
+    (id && DocumentMarker.owner()?.getElementById(id))
   return trigger ? trigger.getAttribute('aria-labelledby') || trigger.id : undefined
 }
 

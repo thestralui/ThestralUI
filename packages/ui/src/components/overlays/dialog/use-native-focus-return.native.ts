@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { createChangeEventDetails } from '../../../styling/eventDetails'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { useEvent } from '../../../runtime/event'
@@ -76,12 +76,12 @@ export function useNativeFocusReturn(
         } else if (platform === 'ios' && !connected && 'isConnected' in node) {
           // Fabric can restore focus before VoiceOver sees the trigger collapse.
           // Wait for that commit to reach UIKit and recheck the opening's owner.
-          const frame = requestFrame(() => {
+          const frame = renderer.requestFrame(() => {
             if (trigger.current === target && node.isConnected) {
               AccessibilityInfo?.sendAccessibilityEvent?.(node, 'focus')
             }
           })
-          return () => cancelFrame(frame)
+          return () => renderer.cancelFrame(frame)
         } else {
           AccessibilityInfo?.sendAccessibilityEvent?.(node, 'focus')
         }

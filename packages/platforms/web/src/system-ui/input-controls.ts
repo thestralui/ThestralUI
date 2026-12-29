@@ -1,4 +1,4 @@
-import { getBrowserWindow } from '../environment/browserMedia'
+import { getDocumentWindow } from '../rendering/document/response'
 
 type Target = NonNullable<React.ComponentRef<'div'>['ownerDocument']['activeElement']>
 
@@ -25,7 +25,7 @@ export function moveSegment(target: Target) {
 }
 
 export function pageLanguage() {
-  return getBrowserWindow()?.document.documentElement.lang || undefined
+  return getDocumentWindow()?.document.documentElement.lang || undefined
 }
 
 export function calendarFocus(target: Target) {

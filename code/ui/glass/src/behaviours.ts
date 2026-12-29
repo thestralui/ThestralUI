@@ -4,10 +4,10 @@ export {
   CardInteraction,
   ReaderRevealGroup,
   SwipeActionRow,
-  CommandScope,
   useUndoHistory,
   usePullToRefresh,
 } from './PlatformBehaviours'
+export { CommandScope } from './ShortcutScope'
 export type { AppCommand, RowAction } from './behaviourTypes'
 export function SystemWindowTint() {
   return null

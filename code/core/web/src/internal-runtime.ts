@@ -15,16 +15,14 @@ import type {
 } from 'react'
 import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 export { getStyleNonce } from './helpers/requestStore'
-import { getGestures } from './runtime'
-export { checkedRuntime } from './runtime'
+import { checkedRuntime, getGestures } from './runtime'
 import { plainValueToPayload as toPayload } from './helpers/payload'
 import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'
 import { createVariables as createVariablesImpl } from './createVariables'
 import { html } from './dom/html'
-export { html }
-export { getBrowserWindow } from './helpers/browserMedia'
-export { requestFrame, cancelFrame } from './helpers/componentFrames'
+import { getBrowserWindow } from './helpers/browserMedia'
+import { requestFrame, cancelFrame } from './helpers/componentFrames'
 import { htmlTemplates as domTemplates } from './dom/htmlHosts'
 import {
   htmlHostConfig,
@@ -47,7 +45,6 @@ import {
   registerFontVariables as registerFontVariablesImpl,
 } from './insertFont'
 import { createThestralUI as createThestralUIImpl } from './createThestralUI'
-import { setupHooks as setupHooksImpl } from './setupHooks'
 import { createFrontendStyled as createFrontendStyledImpl } from './styled'
 import { useThemeWithState as useThemeWithStateImpl } from './hooks/useTheme'
 import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUIProvider'
@@ -121,7 +118,7 @@ export const plainValueToPayload = (value: unknown, property: string): string | 
 // explicitly typed here rather than reexported from their source modules, so the
 // private declaration entry does not reconnect those modules' public type graph.
 export const createThestralUI: (config: any) => any = createThestralUIImpl
-export const setupHooks: (hooks: Record<string, any>) => void = setupHooksImpl
+export { setupHooks } from './helpers/rendererHooks'
 
 // Frontends pass the initialized config through unchanged. Describe the provider's
 // inputs here so importing the private entry doesn't load the full style graph.
@@ -145,9 +142,22 @@ type RuntimeProviderProps = {
 // on every render, including an injected scroll host on the web.
 export const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & {
   getSheetGestures(): object
+  getOverlayRuntime(): Pick<
+    ReturnType<typeof checkedRuntime>,
+    'overlay' | 'systemUi' | 'presentationContext'
+  >
+  view: typeof getBrowserWindow
+  requestFrame: typeof requestFrame
+  cancelFrame: typeof cancelFrame
 } = /* @__PURE__ */ withStaticProperties(
-  ThestralUIProviderImpl as FunctionComponent<RuntimeProviderProps>,
+  /* @__PURE__ */ ThestralUIProviderImpl.bind(
+    null
+  ) as FunctionComponent<RuntimeProviderProps>,
   {
+    view: getBrowserWindow,
+    requestFrame,
+    cancelFrame,
+    getOverlayRuntime: checkedRuntime,
     getSheetGestures() {
       const { sheet, press } = getGestures()
       return sheet ?? press

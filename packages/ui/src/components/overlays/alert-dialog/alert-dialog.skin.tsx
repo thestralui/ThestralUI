@@ -29,14 +29,23 @@ const AlertDialogRoot: React.FC<AlertDialogRootProps> = createRefComponent<
   return <UiAlertDialog {...props} />
 })
 
-export const AlertDialog = withStaticProperties(AlertDialogRoot, {
-  Trigger: UiAlertDialog.Trigger,
-  Portal: UiAlertDialog.Portal,
-  Title: UiAlertDialog.Title,
-  Description: UiAlertDialog.Description,
-  Action: UiAlertDialog.Action,
-  Cancel: UiAlertDialog.Cancel,
-  Destructive: UiAlertDialog.Destructive,
-  Overlay: AlertDialogOverlay,
-  Content: AlertDialogContent,
-})
+type AlertDialogParts = Pick<
+  typeof UiAlertDialog,
+  'Trigger' | 'Portal' | 'Title' | 'Description' | 'Action' | 'Cancel' | 'Destructive'
+> & {
+  Overlay: typeof AlertDialogOverlay
+  Content: typeof AlertDialogContent
+}
+
+export const AlertDialog: typeof AlertDialogRoot & AlertDialogParts =
+  withStaticProperties(AlertDialogRoot, {
+    Trigger: UiAlertDialog.Trigger,
+    Portal: UiAlertDialog.Portal,
+    Title: UiAlertDialog.Title,
+    Description: UiAlertDialog.Description,
+    Action: UiAlertDialog.Action,
+    Cancel: UiAlertDialog.Cancel,
+    Destructive: UiAlertDialog.Destructive,
+    Overlay: AlertDialogOverlay,
+    Content: AlertDialogContent,
+  })

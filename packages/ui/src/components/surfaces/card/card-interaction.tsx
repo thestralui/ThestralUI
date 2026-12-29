@@ -1,14 +1,10 @@
-import { cardMoveHost, observeCommands } from '../../../runtime/ports/card-move'
-import { useCallback, useEffect, useId, useState, type PropsWithChildren } from 'react'
+import { cardMoveHost } from '../../../runtime/ports/card-move'
+import { useCallback, useId, useState } from 'react'
 import { Text } from '../../../styling/types/native-view'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { View } from '../../../styling/types/native-view'
 import { type ThestralUIElement } from '../../../styling/types/types'
 import { ButtonFrame } from '../../actions/button'
-import {
-  dispatchShortcut,
-  type AppCommand,
-} from '../../../behaviors/commands/CommandScope'
 import type { CardInteractionProps } from './card-interaction.types'
 import type { ReaderRevealGroupProps } from '../../../behaviors/accessibility/ReaderRevealGroup'
 import type { SwipeActionProps } from '../../../behaviors/gestures/behaviourTypes'
@@ -113,16 +109,6 @@ export function CardInteraction({
       {children}
     </View>
   )
-}
-
-export function CommandScope({
-  children,
-  commands,
-}: PropsWithChildren<{ commands: readonly AppCommand[] }>) {
-  useEffect(() => {
-    return observeCommands((key, event) => dispatchShortcut(commands, key, event))
-  }, [commands])
-  return <>{children}</>
 }
 
 export function useUndoHistory() {

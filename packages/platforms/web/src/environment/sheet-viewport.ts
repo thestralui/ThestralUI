@@ -1,4 +1,4 @@
-import { getBrowserWindow as sheetView } from './browserMedia'
+import { ThestralUIProvider as renderer } from './component-host'
 import { DocumentMarker } from '../rendering/document-marker'
 import { viewport } from './viewport'
 
@@ -39,7 +39,7 @@ export function isEditableElement(el: Element | null): boolean {
  * visualViewport), so it stays constant while the keyboard animates in/out.
  */
 export function getStableLayoutViewportHeight(): number {
-  const view = sheetView()
+  const view = renderer.view()
   if (!view) return 0
   const ch = DocumentMarker.owner()?.documentElement?.clientHeight || 0
   if (ch > 0) return ch
@@ -63,7 +63,7 @@ export function getStableLayoutViewportHeight(): number {
  * fully past the maximum the viewport could ever expose.
  */
 export function trackSheetViewport(report?: (height: number) => void) {
-  const owner = sheetView()
+  const owner = renderer.view()
   if (!owner) return () => {}
   const root = owner.document?.documentElement ?? DocumentMarker.owner()?.documentElement
   const state = viewport(owner)
@@ -91,7 +91,7 @@ export function trackSheetViewport(report?: (height: number) => void) {
 }
 
 export function getMaxViewportHeight(): number {
-  const view = sheetView()
+  const view = renderer.view()
   if (!view) return 0
   const sheet = viewport(view).sheet
   return sheet.mounted
@@ -106,12 +106,12 @@ export function getMaxViewportHeight(): number {
 
 // Closed sheets can read the last resize without forcing layout.
 export function getVisibleViewportHeight(): number {
-  const view = sheetView()
+  const view = renderer.view()
   return view ? viewport(view).sheet.visible : 0
 }
 
 function getViewportInset(offsetTop: number): number {
-  const viewport = sheetView()?.visualViewport
+  const viewport = renderer.view()?.visualViewport
   return viewport
     ? Math.max(
         0,
@@ -125,7 +125,7 @@ export function getWebKeyboardResizeHeight(): number {
 }
 
 export function getWebVisualViewportOffsetTop(): number {
-  return Math.max(0, Math.round(sheetView()?.visualViewport?.offsetTop || 0))
+  return Math.max(0, Math.round(renderer.view()?.visualViewport?.offsetTop || 0))
 }
 
 /**
@@ -144,7 +144,7 @@ export function dismissEditable() {
 }
 
 export function observeSheetKeyboard(update: (editable: boolean) => void) {
-  const view = sheetView()
+  const view = renderer.view()
   const vv = view?.visualViewport
   if (!view || !vv) return
   const notify = () => update(isEditableElement(DocumentMarker.owner()!.activeElement))
@@ -163,7 +163,7 @@ export function observeSheetKeyboard(update: (editable: boolean) => void) {
 }
 
 export function observeFocusedInput(schedule: () => void) {
-  const view = sheetView()
+  const view = renderer.view()
   view?.addEventListener('focusin', schedule)
   view?.visualViewport?.addEventListener('resize', schedule)
   return () => {

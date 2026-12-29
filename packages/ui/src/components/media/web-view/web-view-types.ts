@@ -11,7 +11,7 @@ import type { ReactNode } from 'react'
 export type WebViewProps = {
   /** Accessible name for the document. */
   title: string
-  /** Static HTML or an absolute HTTP(S) address. React.ComponentRef<'span'>['ownerDocument'] scripts are disabled. */
+  /** Static HTML or an absolute HTTP(S) address. Document scripts are disabled. */
   source: WebViewSource
   /** Enable scripts only for remote native documents. */
   allowRemoteJavaScript?: boolean

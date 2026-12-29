@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { wrapChildrenInText } from '../../typography/text'
 import { guardDrawnControl } from '../../../runtime/control-mode'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
@@ -10,7 +10,7 @@ import { useControllableState } from '../../../hooks/use-controllable-state'
 
 import { useComposedRefs } from '../../../runtime/refs'
 import { isWeb as runtimeIsWeb } from '../../../runtime/environment'
-import type { ThestralUIElement } from '../../../styling/types/types'
+import type { StaticConfigPublic, ThestralUIElement } from '../../../styling/types/types'
 import { Slottable } from '../../../styling/Slot'
 import { Text } from '../../../styling/types/native-view'
 import { View } from '../../../styling/types/native-view'
@@ -44,7 +44,7 @@ import { composeEventHandlers } from '../../../styling/composeEventHandlers'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import * as React from 'react'
 
-import { ALERT_DIALOG_PART } from './alert-dialog-part'
+import { ALERT_DIALOG_PART, type AlertDialogPartStaticConfig } from './alert-dialog-part'
 import { descriptionPresent } from '../../../runtime/ports/dialog-labels'
 import { useNativeAlertDialog } from './use-native-alert-dialog'
 
@@ -93,7 +93,9 @@ const NativeAlertDialogTriggerFrame = styled(
   {
     displayName: TRIGGER_NAME,
   },
-  { [ALERT_DIALOG_PART]: 'trigger' } as {}
+  {
+    [ALERT_DIALOG_PART]: 'trigger',
+  } satisfies AlertDialogPartStaticConfig as StaticConfigPublic
 )
 
 const AlertDialogTrigger = createStyledHOC(
@@ -265,7 +267,9 @@ const AlertDialogTitleFrame = styled(
   {
     displayName: TITLE_NAME,
   },
-  { [ALERT_DIALOG_PART]: 'title' } as {}
+  {
+    [ALERT_DIALOG_PART]: 'title',
+  } satisfies AlertDialogPartStaticConfig as StaticConfigPublic
 )
 
 const AlertDialogTitle = createStyledHOC(
@@ -301,7 +305,9 @@ const AlertDialogDescriptionFrame = styled(
   {
     displayName: DESCRIPTION_NAME,
   },
-  { [ALERT_DIALOG_PART]: 'description' } as {}
+  {
+    [ALERT_DIALOG_PART]: 'description',
+  } satisfies AlertDialogPartStaticConfig as StaticConfigPublic
 )
 
 const AlertDialogDescription = createStyledHOC(
@@ -336,7 +342,9 @@ const AlertDialogActionFrame = styled(
   {
     displayName: ACTION_NAME,
   },
-  { [ALERT_DIALOG_PART]: 'action' } as {}
+  {
+    [ALERT_DIALOG_PART]: 'action',
+  } satisfies AlertDialogPartStaticConfig as StaticConfigPublic
 )
 
 const AlertDialogAction = createStyledHOC(
@@ -371,7 +379,9 @@ const AlertDialogCancelFrame = styled(
   {
     displayName: CANCEL_NAME,
   },
-  { [ALERT_DIALOG_PART]: 'cancel' } as {}
+  {
+    [ALERT_DIALOG_PART]: 'cancel',
+  } satisfies AlertDialogPartStaticConfig as StaticConfigPublic
 )
 
 const AlertDialogCancel = createStyledHOC(
@@ -408,7 +418,9 @@ const AlertDialogDestructiveFrame = styled(
   {
     displayName: DESTRUCTIVE_NAME,
   },
-  { [ALERT_DIALOG_PART]: 'destructive' } as {}
+  {
+    [ALERT_DIALOG_PART]: 'destructive',
+  } satisfies AlertDialogPartStaticConfig as StaticConfigPublic
 )
 
 const AlertDialogDestructive = createStyledHOC(
@@ -444,8 +456,8 @@ function RegisteredDescriptionWarning({ contentRef }: DescriptionWarningProps) {
   const [ready, setReady] = React.useState(false)
   React.useEffect(() => {
     if (!isWeb) return
-    const frame = requestFrame(() => setReady(true))
-    return () => cancelFrame(frame)
+    const frame = renderer.requestFrame(() => setReady(true))
+    return () => renderer.cancelFrame(frame)
   }, [])
   return ready ? <DescriptionWarning contentRef={contentRef} /> : null
 }

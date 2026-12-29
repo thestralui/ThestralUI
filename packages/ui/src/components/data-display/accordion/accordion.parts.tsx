@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { canFocusTrigger } from '../../../runtime/ports/trigger'
 import { controlLabel } from '../../../behaviors/accessibility/controlLabel'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
@@ -815,8 +815,8 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
       setPinnedHeight(null)
       return
     }
-    const frame = requestFrame(() => setPinnedHeight(null))
-    return () => cancelFrame(frame)
+    const frame = renderer.requestFrame(() => setPinnedHeight(null))
+    return () => renderer.cancelFrame(frame)
   }, [pinned])
 
   React.useEffect(() => () => clearTimeout(settleTimerRef.current), [])

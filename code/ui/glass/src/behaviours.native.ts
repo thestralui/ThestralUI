@@ -7,7 +7,7 @@ export {
   CommandScope,
   useUndoHistory,
   usePullToRefresh,
-} from './PlatformBehaviours'
+} from './PlatformBehaviours.native'
 export type { AppCommand, RowAction } from './behaviourTypes'
 export { SystemWindowTint } from './SystemWindowTint.native'
 export {

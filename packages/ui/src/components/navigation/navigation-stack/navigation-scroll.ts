@@ -1,4 +1,4 @@
-import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Platform } from './navigation-primitives'
 import {
@@ -70,7 +70,7 @@ export function createNavigationScrollHook(systemHeader: boolean) {
     const offset = useRef(0)
     const insetFrame = useRef<number | undefined>(undefined)
     function cancelInset() {
-      if (insetFrame.current !== undefined) cancelFrame(insetFrame.current)
+      if (insetFrame.current !== undefined) renderer.cancelFrame(insetFrame.current)
       insetFrame.current = undefined
     }
     useLayoutEffect(() => cancelInset, [scrollGroups, scrollRef])
@@ -91,14 +91,14 @@ export function createNavigationScrollHook(systemHeader: boolean) {
         const y = offset.current
         if (previous !== y) {
           previous = y
-          insetFrame.current = requestFrame(settle)
+          insetFrame.current = renderer.requestFrame(settle)
           return
         }
         if (y <= 0) return
         const delta = scrollGroupAdjustment(host, groups, direction, y)
         if (delta) host.scrollTo({ y: Math.max(0, y + delta), animated: false })
       }
-      insetFrame.current = requestFrame(settle)
+      insetFrame.current = renderer.requestFrame(settle)
     }
 
     function cancelDrag() {
