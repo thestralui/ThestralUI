@@ -1,3 +1,4 @@
+import { getConfigMaybe } from '../../../styling/config'
 import {
   getNativeCapabilities,
   nativeControlFailure,
@@ -60,7 +61,9 @@ export const { getDirectShare, shareOptions } = createSharing(
   (request) => {
     const { shareImages } =
       require('../../../runtime/ports/share-images.android') as typeof import('../../../runtime/ports/share-images.android')
-    return shareImages(request)
+    return shareImages(request, getConfigMaybe()?.shareImageFiles ?? (() => {
+      throw new Error('Pass shareImageFiles to createThestralUI to share Android image attachments.')
+    }))
   },
   nativeControlFailure
 )

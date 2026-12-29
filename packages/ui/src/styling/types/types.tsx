@@ -1479,6 +1479,10 @@ export type CreateThestralUIProps = StyleConfig<
   NativeColorValue | OpaqueColorValue
 > & {
   reactNative?: any
+  /** Called immediately after native keyboard dismissal, when supplied by the app. */
+  afterKeyboardDismiss?: () => void | Promise<void>
+  /** Opens an Android chooser for validated local files and image data URLs. */
+  shareImageFiles?: import('../../../../contracts/src/device/share').OpenAttachments
   /**
    * Animation driver(s) configuration.
    * Can be a single driver or an object of named drivers (must include 'default').

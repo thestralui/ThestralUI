@@ -40,6 +40,4 @@ export interface ThemeProviderProps {
   value?: ValueObject
   onChangeTheme?: (name: string) => void
 
-  // avoids warning
-  skipNextHead?: boolean
 }

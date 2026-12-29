@@ -19,7 +19,7 @@ function useCallbackRef<Args extends unknown[]>(callback: (...args: Args) => voi
 }
 
 export const ThemeProvider: React.FunctionComponent<
-  ThemeProviderProps & { renderScript: RenderScript }
+  ThemeProviderProps & { renderScript?: RenderScript }
 > = memo(
   ({
     forcedTheme,
@@ -30,7 +30,7 @@ export const ThemeProvider: React.FunctionComponent<
     themes = colorSchemes,
     defaultTheme = enableSystem ? 'system' : 'light',
     attribute = 'class',
-    renderScript,
+    renderScript = (source) => <script>{source}</script>,
     onChangeTheme,
     value = {
       dark: 't_dark',

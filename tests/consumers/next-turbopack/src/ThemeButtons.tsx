@@ -1,7 +1,7 @@
 'use client'
 
 import { View, Text, styled } from '@thestralui/core'
-import { useThemeSetting } from '@thestralui/next-theme'
+import { useThemeSetting } from 'thestralui/theme-persistence'
 import { useDidFinishSSR } from '@thestralui/core'
 
 const XStack = styled(View, { flexDirection: 'row' })

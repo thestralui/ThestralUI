@@ -46,3 +46,18 @@ export interface Sharing {
     isMounted?: () => boolean
   ): (() => Promise<ShareResult>) | undefined
 }
+
+export type AttachmentRequest = {
+  title?: string
+  message?: string
+  urls: string[]
+  type: string
+  useInternalStorage: boolean
+  failOnCancel: boolean
+  excludedActivityTypes?: string[]
+}
+
+export type OpenAttachments = (options: AttachmentRequest) => Promise<{
+  success: boolean
+  dismissedAction?: boolean
+}>

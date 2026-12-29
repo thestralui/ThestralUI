@@ -1,4 +1,5 @@
-import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
+import { checkedRuntime } from '../../../runtime/runtime'
+import { requestFrame } from '../../../runtime/frames'
 import type React from 'react'
 import type { CreateNativeToastOptions, NativeToastRef } from './toast.types'
 
@@ -162,6 +163,7 @@ class Observer {
     for (const item of targets) {
       if (!this.retire(item)) continue
       const notify = () => {
+        if (this.disposed) return
         for (const subscriber of this.subscribers.slice()) {
           if (!this.dismissedToasts.has(item.id) || !this.toasts.includes(item)) return
           subscriber({ id: item.id, dismiss: true })
@@ -169,7 +171,7 @@ class Observer {
         item.onDismiss?.(item)
       }
       if (id === undefined) notify()
-      else renderer.requestFrame(notify)
+      else requestFrame(notify)
     }
     return id
   }
@@ -287,7 +289,7 @@ function isHttpResponse(data: any): data is { ok: boolean; status: number } {
 }
 
 function queue() {
-  const runtime = renderer.getOverlayRuntime()
+  const runtime = checkedRuntime()
   runtime.systemUi ??= {}
   return (runtime.systemUi.toasts ??= new Observer()) as Observer
 }

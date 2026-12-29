@@ -133,3 +133,17 @@ test('an empty custom ID is normalized before rendering and can dismiss its own 
   toast.dismiss(id)
   expect(toast.getToasts()).toHaveLength(0)
 })
+
+test('publication before the first provider survives its subscription', () => {
+  const id = toast('before mount')
+  const listener = vi.fn()
+  const unsubscribe = ToastState.subscribe(listener)
+  try {
+    expect(toast.getToasts()).toContainEqual(expect.objectContaining({ id, title: 'before mount' }))
+    toast('after mount', { id })
+    expect(listener).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id, title: 'after mount' }))
+    expect(toast.getToasts().filter((item) => item.id === id)).toHaveLength(1)
+  } finally {
+    unsubscribe()
+  }
+})

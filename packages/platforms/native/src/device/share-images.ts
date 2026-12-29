@@ -1,19 +1,4 @@
-import type { ShareOption, ShareRequest } from '../../../../contracts/src/device/share'
-
-export type AttachmentRequest = {
-  title?: string
-  message?: string
-  urls: string[]
-  type: string
-  useInternalStorage: boolean
-  failOnCancel: boolean
-  excludedActivityTypes?: string[]
-}
-
-export type OpenAttachments = (options: AttachmentRequest) => Promise<{
-  success: boolean
-  dismissedAction?: boolean
-}>
+import type { ShareOption, ShareRequest, OpenAttachments } from '../../../../contracts/src/device/share'
 
 export function shareImages(request: ShareRequest, open: OpenAttachments): ShareOption[] {
   const images = request.items.flatMap((item) =>

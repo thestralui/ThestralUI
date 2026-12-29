@@ -51,10 +51,6 @@ export function getGestureHandler(): {
   readonly isEnabled: boolean
   readonly state: GestureState
 }
-export function isKeyboardControllerEnabled(): boolean
-export function getKeyboardControllerState(): {
-  KeyboardController?: { dismiss?(): void | Promise<void> }
-}
 export function getBurnt(): {
   readonly isEnabled: boolean
   readonly state: {

@@ -1,3 +1,4 @@
+import { deviceOptions } from './adapters/device-options'
 import { createAnimations as createAnimationsCSS } from '@thestralui/animations-css/extras'
 import { createAnimations as createAnimationsMotion } from '@thestralui/animations-motion'
 import { createAnimations as createAnimationsNative } from '@thestralui/animations-react-native'
@@ -342,6 +343,7 @@ type TestConfigInput = Omit<
 
 const config: InferThestralUIConfig<TestConfigInput> = createThestralUI<TestConfigInput>({
   ...defaultConfig,
+  ...deviceOptions,
   fonts,
   themes,
   settings: {

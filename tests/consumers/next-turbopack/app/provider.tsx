@@ -1,7 +1,7 @@
 'use client'
 
 import { ThestralUIProvider as Provider } from '@thestralui/core'
-import { NextThemeProvider, useRootTheme } from '@thestralui/next-theme'
+import { ThemeProvider, useRootTheme } from 'thestralui/theme-persistence'
 import { useServerInsertedHTML } from 'next/navigation'
 import { StyleSheet } from 'react-native'
 import config from '../thestralui.config'
@@ -38,8 +38,7 @@ export function ThestralUIProvider({ children }: { children: React.ReactNode }) 
   })
 
   return (
-    <NextThemeProvider
-      skipNextHead
+    <ThemeProvider
       defaultTheme="light"
       onChangeTheme={(next) => {
         setTheme(next as any)
@@ -48,6 +47,6 @@ export function ThestralUIProvider({ children }: { children: React.ReactNode }) 
       <Provider config={config} defaultTheme={theme || 'light'}>
         {children}
       </Provider>
-    </NextThemeProvider>
+    </ThemeProvider>
   )
 }

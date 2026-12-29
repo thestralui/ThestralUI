@@ -1,3 +1,3 @@
-import type { ShareOption, ShareRequest } from '../../../../contracts/src/device/share'
+import type { ShareOption, ShareRequest, OpenAttachments } from '../../../../contracts/src/device/share'
 
-export function shareImages(request: ShareRequest): ShareOption[]
+export function shareImages(request: ShareRequest, open: OpenAttachments): ShareOption[]

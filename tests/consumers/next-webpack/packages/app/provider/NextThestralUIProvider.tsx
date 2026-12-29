@@ -7,7 +7,7 @@ import '@thestralui/polyfill-dev'
 
 import type { ReactNode } from 'react'
 import { useServerInsertedHTML } from 'next/navigation'
-import { NextThemeProvider, useRootTheme } from '@thestralui/next-theme'
+import { ThemeProvider, useRootTheme } from 'thestralui/theme-persistence'
 import { config } from '@my/ui'
 import { Provider } from 'app/provider'
 import { StyleSheet } from 'react-native'
@@ -54,14 +54,13 @@ export const NextThestralUIProvider = ({ children }: { children: ReactNode }) =>
   })
 
   return (
-    <NextThemeProvider
-      skipNextHead
+    <ThemeProvider
       defaultTheme="light"
       onChangeTheme={(next) => {
         setTheme(next as any)
       }}
     >
       <Provider defaultTheme={theme || 'light'}>{children}</Provider>
-    </NextThemeProvider>
+    </ThemeProvider>
   )
 }

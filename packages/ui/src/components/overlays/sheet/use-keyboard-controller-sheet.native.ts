@@ -17,10 +17,7 @@ import type {
   KeyboardControllerSheetResult,
 } from './sheet.types'
 
-import {
-  isKeyboardControllerEnabled,
-  getKeyboardControllerState,
-} from '../../../styling/ports/native-controls'
+import { getConfigMaybe } from '../../../styling/config'
 
 const { observeKeyboard, dismiss } = createSheetKeyboard(Native)
 
@@ -31,7 +28,8 @@ export function useKeyboardControllerSheet(
 
   const [keyboardHeight, setKeyboardHeight] = useState(0)
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false)
-  const keyboardControllerEnabled = isKeyboardControllerEnabled()
+  const afterDismiss = getConfigMaybe()?.afterKeyboardDismiss
+  const keyboardControllerEnabled = !!afterDismiss
 
   // action-sheet pattern: pause keyboard hide events during drag
   // when true, keyboard hide events are ignored so isKeyboardVisible stays true
@@ -42,18 +40,14 @@ export function useKeyboardControllerSheet(
 
   // dismiss keyboard helper
   const dismissKeyboard = useCallback(() => {
-    dismiss(
-      keyboardControllerEnabled
-        ? () => {
-            try {
-              getKeyboardControllerState().KeyboardController?.dismiss?.()
-            } catch {
-              // A missing optional controller does not prevent native dismissal.
-            }
-          }
-        : undefined
-    )
-  }, [keyboardControllerEnabled])
+    dismiss(() => {
+      try {
+        void afterDismiss?.()
+      } catch {
+        // The native keyboard is already dismissed if the optional host is unavailable.
+      }
+    })
+  }, [afterDismiss])
 
   // flush any keyboard hide that was suppressed during drag.
   // called when drag ends to reconcile actual keyboard state.

@@ -5,6 +5,7 @@ const key = Symbol.for('thestralui.runtime')
  */
 export interface Runtime<Config> {
   version: 1
+  requestFrame?: (run: () => void) => number
   config?: Config
   evaluationConfig?: Config
   warned?: boolean
