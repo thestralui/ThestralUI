@@ -1,13 +1,15 @@
+import type { Anchor } from './interaction-types'
+
 // tracks trigger elements for multi-trigger tooltip/popover patterns.
 // when multiple triggers share a single floating element (scoped pattern),
 // this lets useHover check if the cursor moved to a sibling trigger
 // and suppress the close.
 
 export class PopupTriggerMap {
-  private map = new Map<string, Element>()
-  private elements = new Set<Element>()
+  private map = new Map<string, Anchor>()
+  private elements = new Set<Anchor>()
 
-  add(id: string, element: Element) {
+  add(id: string, element: Anchor) {
     const prev = this.map.get(id)
     if (prev) {
       this.elements.delete(prev)
@@ -24,7 +26,7 @@ export class PopupTriggerMap {
     }
   }
 
-  hasElement(element: Element): boolean {
+  hasElement(element: Anchor): boolean {
     return this.elements.has(element)
   }
 }

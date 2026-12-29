@@ -1,8 +1,8 @@
 'use client'
 
 import * as React from 'react'
-import { useEvent } from '@thestralui/ui/runtime/event/index'
-import type { Delay, FloatingInteractionContext } from './types'
+import { useEvent } from '../event/index'
+import type { Delay, FloatingInteractionContext } from './interaction-types'
 
 type DelayGroupContextValue = {
   currentId: string | null | undefined

@@ -1,6 +1,6 @@
 import React from 'react';
 import * as Floating from '@thestralui/floating-ui/Floating';
-import type { PopupTriggerMap } from './interactions/PopupTriggerMap.js';
+import type { PopupTriggerMap } from '@thestralui/ui/runtime/overlay/PopupTriggerMap';
 import type { FloatingInteractionContext } from './interactions/types.js';
 export type UseFloatingFn = typeof Floating.useFloating;
 type InferFloatingProps = UseFloatingFn extends (props: infer Props) => any ? Props : never;

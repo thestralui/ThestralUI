@@ -1,8 +1,5 @@
 import type { MenuAction, MenuViewProps } from '@thestralui/contracts/system-ui/menus'
-import type { Context } from 'react'
 import type { getNativeCapabilities } from './control-mode'
-
-export let NativeMenuContext: Context<boolean>
 
 export type ExpoMenuAction = Omit<MenuAction, 'image' | 'subactions'> & {
   image?: unknown
@@ -26,10 +23,6 @@ export let resolveMenuRequest: (
 ) => Promise<void> | undefined
 
 export let prepareMenuReturn: (host: MenuHost, anchorID: string) => void
-
-export function bindMenuCommon(host: { NativeMenuContext: typeof NativeMenuContext }) {
-  ;({ NativeMenuContext } = host)
-}
 
 export function bindMenuNative(host: {
   encodeMenuItems: typeof encodeMenuItems

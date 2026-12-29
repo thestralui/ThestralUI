@@ -2,7 +2,7 @@
 
 import { useInsertionEffect, useMemo } from 'react'
 import type { HTMLProps } from 'react'
-import type { ElementProps } from './types'
+import type { Anchor, ElementProps, Host } from './interaction-types'
 
 type PropGetter = (userProps?: Record<string, any>) => Record<string, any>
 
@@ -56,14 +56,12 @@ export function useInteractions(propsList: Array<ElementProps | void>) {
   return useMemo(
     () => ({
       getReferenceProps: getReferenceProps as (
-        userProps?: HTMLProps<Element>
+        userProps?: HTMLProps<Anchor>
       ) => Record<string, any>,
       getFloatingProps: getFloatingProps as (
-        userProps?: HTMLProps<HTMLElement>
+        userProps?: HTMLProps<Host>
       ) => Record<string, any>,
-      getItemProps: getItemProps as (
-        userProps?: HTMLProps<HTMLElement>
-      ) => Record<string, any>,
+      getItemProps: getItemProps as (userProps?: HTMLProps<Host>) => Record<string, any>,
     }),
     [getReferenceProps, getFloatingProps, getItemProps]
   )

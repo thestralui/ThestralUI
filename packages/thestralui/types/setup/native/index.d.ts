@@ -11,7 +11,7 @@ export type { SafeAreaAccessor } from './safeAreaState.js';
 export { getNativeMenuAdapter, registerNativeMenuAdapter, usesNativeMenus, requireNativeMenu, } from './nativeMenuState.js';
 export { createExpoUIMenuAdapter } from './expoUIMenuAdapter.js';
 export type { ExpoUIMenuAdapterOptions } from './expoUIMenuAdapter.js';
-export { NativeMenuContext } from '@thestralui/ui/components/overlays/menu/native-menu-context';
+export { NativeMenuContext } from '@thestralui/ui/runtime/overlay/native-menu-context';
 export { getBurnt } from './burntState.js';
 export type { BurntAccessor } from './burntState.js';
 export { NativePortal, NativePortalHost, NativePortalProvider } from './components.js';

@@ -4,7 +4,7 @@ import React from 'react'
 
 import * as Floating from '@thestralui/floating-ui/Floating'
 import { rounded } from '@thestralui/floating-ui/rounded'
-import type { PopupTriggerMap } from './interactions/PopupTriggerMap'
+import type { PopupTriggerMap } from '@thestralui/ui/runtime/overlay/PopupTriggerMap'
 import type { FloatingInteractionContext } from './interactions/types'
 
 export type UseFloatingFn = typeof Floating.useFloating

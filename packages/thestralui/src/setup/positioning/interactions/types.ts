@@ -1,60 +1,14 @@
-import type { HTMLProps, RefObject } from 'react'
-import type { FloatingEvents } from './createFloatingEvents'
-import type { PopupTriggerMap } from './PopupTriggerMap'
+import type { RefObject } from 'react'
+import type { Delay } from '@thestralui/ui/runtime/overlay/interaction-types'
 
-export type { FloatingEvents }
-
-export type ElementProps = {
-  reference?: HTMLProps<Element>
-  floating?: HTMLProps<HTMLElement>
-  item?:
-    | HTMLProps<HTMLElement>
-    | ((props: { active?: boolean; selected?: boolean }) => HTMLProps<HTMLElement>)
-}
-
-export type OpenChangeReason =
-  | 'hover'
-  | 'focus'
-  | 'click'
-  | 'dismiss'
-  | 'list-navigation'
-  | 'escape-key'
-  | 'reference-press'
-  | 'safe-polygon'
-
-export interface FloatingInteractionContext {
-  open: boolean
-  onOpenChange: (open: boolean, event?: Event, reason?: OpenChangeReason) => void
-  refs: {
-    reference: RefObject<Element | null>
-    floating: RefObject<HTMLElement | null>
-    domReference: RefObject<Element | null>
-  }
-  elements: {
-    reference: Element | null
-    floating: HTMLElement | null
-    domReference: Element | null
-  }
-  dataRef: RefObject<{
-    openEvent?: Event
-    // placement from the floating positioning — needed for safePolygon
-    placement?: string
-    // whether the user is currently typing (typeahead)
-    typing?: boolean
-  }>
-  events?: FloatingEvents
-  triggerElements?: PopupTriggerMap
-  // set by useHover when safePolygon's document mousemove handler is active.
-  // checked by onLeaveReference fallback timer to avoid racing safePolygon.
-  handleCloseActiveRef?: RefObject<boolean>
-}
-
-export type Delay =
-  | number
-  | Partial<{
-      open: number
-      close: number
-    }>
+export type { FloatingEvents } from '@thestralui/ui/runtime/overlay/createFloatingEvents'
+export type {
+  Delay,
+  ElementProps,
+  FloatingInteractionContext,
+  OpenChangeReason,
+  UseRoleProps,
+} from '@thestralui/ui/runtime/overlay/interaction-types'
 
 export interface UseHoverProps {
   enabled?: boolean
@@ -97,21 +51,6 @@ export interface SafePolygonOptions {
 export interface UseFocusProps {
   enabled?: boolean
   visibleOnly?: boolean
-}
-
-export interface UseRoleProps {
-  enabled?: boolean
-  role?:
-    | 'dialog'
-    | 'tooltip'
-    | 'alertdialog'
-    | 'menu'
-    | 'listbox'
-    | 'grid'
-    | 'tree'
-    | 'select'
-    | 'combobox'
-    | 'label'
 }
 
 export interface UseClickProps {

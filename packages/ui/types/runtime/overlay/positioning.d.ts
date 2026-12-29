@@ -1,13 +1,14 @@
-import type { ComponentRef, ComponentType, Context, HTMLProps, MouseEvent, ReactNode, RefObject, SyntheticEvent } from 'react';
+import type { Context, HTMLProps, MouseEvent, RefObject, SyntheticEvent } from 'react';
 import type { PositionOptions, OffsetOptions, ShiftOptions, Rect, Side, Positioning } from '@thestralui/contracts/overlay/positioning';
-type Host = ComponentRef<'span'>;
-type Anchor = NonNullable<ReturnType<Host['querySelector']>>;
-type NativeEvent = SyntheticEvent['nativeEvent'];
-export type OpenChangeReason = 'hover' | 'focus' | 'click' | 'dismiss' | 'list-navigation' | 'escape-key' | 'reference-press' | 'safe-polygon';
-export type Delay = number | {
-    open?: number;
-    close?: number;
-};
+import { PopupTriggerMap as TriggerMap } from './PopupTriggerMap.js';
+import type { Anchor, Delay, FloatingInteractionContext, Host, Targets } from './interaction-types.js';
+export type { Delay, FloatingInteractionContext, OpenChangeReason, } from './interaction-types.js';
+export { createFloatingEvents } from './createFloatingEvents.js';
+export type PopupTriggerMap = Pick<TriggerMap, keyof TriggerMap>;
+export declare const PopupTriggerMap: new () => PopupTriggerMap;
+export { useRole } from './useRole.js';
+export { useInteractions } from './useInteractions.js';
+export { useDelayGroup, useDelayGroupContext, FloatingDelayGroup } from './useDelayGroup.js';
 export interface UseHoverProps {
     enabled?: boolean;
     delay?: Delay;
@@ -15,39 +16,6 @@ export interface UseHoverProps {
     move?: boolean;
     handleClose?: ReturnType<typeof safePolygon> | null;
     mouseOnly?: boolean;
-}
-export interface PopupTriggerMap {
-    add(id: string, element: Anchor): void;
-    delete(id: string): void;
-    hasElement(element: Anchor): boolean;
-}
-export declare let createFloatingEvents: () => {
-    emit(event: string, data?: unknown): void;
-    on(event: string, listen: (data?: unknown) => void): void;
-    off(event: string, listen: (data?: unknown) => void): void;
-};
-type Targets = {
-    reference: Anchor;
-    floating: Host;
-    domReference: Anchor;
-};
-export interface FloatingInteractionContext {
-    open: boolean;
-    onOpenChange(open: boolean, event?: NativeEvent, reason?: OpenChangeReason): void;
-    refs: {
-        [K in keyof Targets]: RefObject<Targets[K] | null>;
-    };
-    elements: {
-        [K in keyof Targets]: Targets[K] | null;
-    };
-    dataRef: RefObject<{
-        openEvent?: NativeEvent;
-        placement?: string;
-        typing?: boolean;
-    }>;
-    events?: ReturnType<typeof createFloatingEvents>;
-    triggerElements?: PopupTriggerMap;
-    handleCloseActiveRef?: RefObject<boolean>;
 }
 export type ReferenceType = Anchor | {
     getBoundingClientRect(): Rect;
@@ -92,28 +60,6 @@ export declare let useFocus: (context: FloatingInteractionContext, props?: {
     enabled?: boolean;
     visibleOnly?: boolean;
 }) => InteractionProps;
-export declare let useRole: (context: FloatingInteractionContext, props?: {
-    role?: 'tooltip' | 'dialog';
-}) => InteractionProps;
-export declare let useInteractions: (interactions: Array<InteractionProps | void>) => {
-    getReferenceProps(props?: HTMLProps<Anchor>): HTMLProps<Anchor>;
-    getFloatingProps(props?: HTMLProps<Host>): HTMLProps<Host>;
-};
-type DelayGroup = {
-    currentId: string | null | undefined;
-    setCurrentId(id: string | null | undefined): void;
-    isGrouped?: boolean;
-    delay: Delay;
-};
-export declare let useDelayGroupContext: () => DelayGroup;
-export declare let useDelayGroup: (context: FloatingInteractionContext, options?: {
-    id?: string;
-}) => Pick<DelayGroup, 'currentId' | 'delay'>;
-export declare let FloatingDelayGroup: ComponentType<{
-    children: ReactNode;
-    delay: Delay;
-    timeoutMs?: number;
-}>;
 export type SideObject = Record<Side, number>;
 type MiddlewareResult = {
     x?: number;
@@ -157,25 +103,16 @@ export declare let useTypeahead: (context: Pick<FloatingInteractionContext, 'ope
     selectedIndex?: number | null;
     onMatch?(index: number): void;
 }) => InteractionProps;
-export declare let PopupTriggerMap: new () => PopupTriggerMap;
 export declare function bindRuntimeOverlayPositioning(host: {
-    createFloatingEvents: typeof createFloatingEvents;
     useFloatingRaw: typeof useFloatingRaw;
     FloatingOverrideContext: typeof FloatingOverrideContext;
     safePolygon: typeof safePolygon;
     useHover: typeof useHover;
     useFocus: typeof useFocus;
-    useRole: typeof useRole;
-    useInteractions: typeof useInteractions;
-    useDelayGroupContext: typeof useDelayGroupContext;
-    useDelayGroup: typeof useDelayGroup;
-    FloatingDelayGroup: typeof FloatingDelayGroup;
     inner: typeof inner;
     offset: typeof offset;
     shift: typeof shift;
     getOverflowAncestors: typeof getOverflowAncestors;
     useTypeahead: typeof useTypeahead;
-    PopupTriggerMap: typeof PopupTriggerMap;
 }): void;
-export {};
 //# sourceMappingURL=positioning.d.ts.map

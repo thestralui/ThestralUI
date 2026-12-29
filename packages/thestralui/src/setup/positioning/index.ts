@@ -73,17 +73,17 @@ export {
 export { useFloating as useFloatingRaw } from '@thestralui/floating-ui/Floating'
 
 // event emitter for hook coordination
-export { createFloatingEvents } from './interactions/createFloatingEvents'
+export { createFloatingEvents } from '@thestralui/ui/runtime/overlay/createFloatingEvents'
 
 // multi-trigger coordination
-export { PopupTriggerMap } from './interactions/PopupTriggerMap'
+export { PopupTriggerMap } from '@thestralui/ui/runtime/overlay/PopupTriggerMap'
 
 // interaction hooks
-export { useInteractions } from './interactions/useInteractions'
+export { useInteractions } from '@thestralui/ui/runtime/overlay/useInteractions'
 export { useHover } from './interactions/useHover'
 export { safePolygon } from './interactions/safePolygon'
 export { useFocus } from './interactions/useFocus'
-export { useRole } from './interactions/useRole'
+export { useRole } from '@thestralui/ui/runtime/overlay/useRole'
 export { useClick } from './interactions/useClick'
 export { useListNavigation } from './interactions/useListNavigation'
 export { useTypeahead } from './interactions/useTypeahead'
@@ -92,7 +92,7 @@ export {
   FloatingDelayGroup,
   useDelayGroup,
   useDelayGroupContext,
-} from './interactions/useDelayGroup'
+} from '@thestralui/ui/runtime/overlay/useDelayGroup'
 
 // middleware
 export { inner } from './middleware/inner'

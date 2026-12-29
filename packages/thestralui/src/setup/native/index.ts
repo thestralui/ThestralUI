@@ -46,7 +46,7 @@ export {
 } from './nativeMenuState'
 export { createExpoUIMenuAdapter } from './expoUIMenuAdapter'
 export type { ExpoUIMenuAdapterOptions } from './expoUIMenuAdapter'
-export { NativeMenuContext } from '@thestralui/ui/components/overlays/menu/native-menu-context'
+export { NativeMenuContext } from '@thestralui/ui/runtime/overlay/native-menu-context'
 
 // burnt (native toasts)
 export { getBurnt } from './burntState'

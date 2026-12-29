@@ -1,13 +1,4 @@
-import type {
-  ComponentRef,
-  ComponentType,
-  Context,
-  HTMLProps,
-  MouseEvent,
-  ReactNode,
-  RefObject,
-  SyntheticEvent,
-} from 'react'
+import type { Context, HTMLProps, MouseEvent, RefObject, SyntheticEvent } from 'react'
 import type {
   PositionOptions,
   OffsetOptions,
@@ -17,19 +8,28 @@ import type {
   Positioning,
 } from '@thestralui/contracts/overlay/positioning'
 
-type Host = ComponentRef<'span'>
-type Anchor = NonNullable<ReturnType<Host['querySelector']>>
-type NativeEvent = SyntheticEvent['nativeEvent']
-export type OpenChangeReason =
-  | 'hover'
-  | 'focus'
-  | 'click'
-  | 'dismiss'
-  | 'list-navigation'
-  | 'escape-key'
-  | 'reference-press'
-  | 'safe-polygon'
-export type Delay = number | { open?: number; close?: number }
+import { PopupTriggerMap as TriggerMap } from './PopupTriggerMap'
+import type {
+  Anchor,
+  Delay,
+  FloatingInteractionContext,
+  Host,
+  Targets,
+} from './interaction-types'
+
+export type {
+  Delay,
+  FloatingInteractionContext,
+  OpenChangeReason,
+} from './interaction-types'
+export { createFloatingEvents } from './createFloatingEvents'
+// A caller can supply any trigger collection implementing these operations.
+export type PopupTriggerMap = Pick<TriggerMap, keyof TriggerMap>
+export const PopupTriggerMap: new () => PopupTriggerMap = TriggerMap
+export { useRole } from './useRole'
+export { useInteractions } from './useInteractions'
+export { useDelayGroup, useDelayGroupContext, FloatingDelayGroup } from './useDelayGroup'
+
 export interface UseHoverProps {
   enabled?: boolean
   delay?: Delay
@@ -37,29 +37,6 @@ export interface UseHoverProps {
   move?: boolean
   handleClose?: ReturnType<typeof safePolygon> | null
   mouseOnly?: boolean
-}
-export interface PopupTriggerMap {
-  add(id: string, element: Anchor): void
-  delete(id: string): void
-  hasElement(element: Anchor): boolean
-}
-
-export let createFloatingEvents: () => {
-  emit(event: string, data?: unknown): void
-  on(event: string, listen: (data?: unknown) => void): void
-  off(event: string, listen: (data?: unknown) => void): void
-}
-
-type Targets = { reference: Anchor; floating: Host; domReference: Anchor }
-export interface FloatingInteractionContext {
-  open: boolean
-  onOpenChange(open: boolean, event?: NativeEvent, reason?: OpenChangeReason): void
-  refs: { [K in keyof Targets]: RefObject<Targets[K] | null> }
-  elements: { [K in keyof Targets]: Targets[K] | null }
-  dataRef: RefObject<{ openEvent?: NativeEvent; placement?: string; typing?: boolean }>
-  events?: ReturnType<typeof createFloatingEvents>
-  triggerElements?: PopupTriggerMap
-  handleCloseActiveRef?: RefObject<boolean>
 }
 export type ReferenceType =
   | Anchor
@@ -110,36 +87,6 @@ export let useFocus: (
   props?: { enabled?: boolean; visibleOnly?: boolean }
 ) => InteractionProps
 
-export let useRole: (
-  context: FloatingInteractionContext,
-  props?: { role?: 'tooltip' | 'dialog' }
-) => InteractionProps
-
-export let useInteractions: (interactions: Array<InteractionProps | void>) => {
-  getReferenceProps(props?: HTMLProps<Anchor>): HTMLProps<Anchor>
-  getFloatingProps(props?: HTMLProps<Host>): HTMLProps<Host>
-}
-
-type DelayGroup = {
-  currentId: string | null | undefined
-  setCurrentId(id: string | null | undefined): void
-  isGrouped?: boolean
-  delay: Delay
-}
-
-export let useDelayGroupContext: () => DelayGroup
-
-export let useDelayGroup: (
-  context: FloatingInteractionContext,
-  options?: { id?: string }
-) => Pick<DelayGroup, 'currentId' | 'delay'>
-
-export let FloatingDelayGroup: ComponentType<{
-  children: ReactNode
-  delay: Delay
-  timeoutMs?: number
-}>
-
 export type SideObject = Record<Side, number>
 type MiddlewareResult = { x?: number; y?: number; reset?: boolean | { rects: boolean } }
 export type Middleware = {
@@ -178,44 +125,28 @@ export let useTypeahead: (
   }
 ) => InteractionProps
 
-export let PopupTriggerMap: new () => PopupTriggerMap
-
 export function bindRuntimeOverlayPositioning(host: {
-  createFloatingEvents: typeof createFloatingEvents
   useFloatingRaw: typeof useFloatingRaw
   FloatingOverrideContext: typeof FloatingOverrideContext
   safePolygon: typeof safePolygon
   useHover: typeof useHover
   useFocus: typeof useFocus
-  useRole: typeof useRole
-  useInteractions: typeof useInteractions
-  useDelayGroupContext: typeof useDelayGroupContext
-  useDelayGroup: typeof useDelayGroup
-  FloatingDelayGroup: typeof FloatingDelayGroup
   inner: typeof inner
   offset: typeof offset
   shift: typeof shift
   getOverflowAncestors: typeof getOverflowAncestors
   useTypeahead: typeof useTypeahead
-  PopupTriggerMap: typeof PopupTriggerMap
 }) {
   ;({
-    createFloatingEvents,
     useFloatingRaw,
     FloatingOverrideContext,
     safePolygon,
     useHover,
     useFocus,
-    useRole,
-    useInteractions,
-    useDelayGroupContext,
-    useDelayGroup,
-    FloatingDelayGroup,
     inner,
     offset,
     shift,
     getOverflowAncestors,
     useTypeahead,
-    PopupTriggerMap,
   } = host)
 }

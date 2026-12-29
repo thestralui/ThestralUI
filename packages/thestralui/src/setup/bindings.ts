@@ -3,8 +3,6 @@
 import { normalizeColor } from './platform/core/style/to-css/normalizeColor'
 import { bindFontVariables } from '@thestralui/ui/runtime/ports/fontVariables'
 import * as fontVariablesHost from '@thestralui/web/styling/font-variables'
-import { bindNativeFontFamily } from '@thestralui/ui/runtime/ports/nativeFontFamily'
-import * as fontFamilyHost from '@thestralui/core/typography/font-family'
 import { bindBehaviorsLayeringPortal } from '@thestralui/ui/behaviors/layering/Portal'
 import * as indexHost from './behaviors/portal/index'
 import { bindBehaviorsPositioningFloating } from '@thestralui/ui/behaviors/positioning/floating'
@@ -24,8 +22,6 @@ import { bindIsDevTools } from '@thestralui/ui/runtime/ports/isDevTools'
 import * as isDevToolsHost from './styling/constants/isDevTools'
 import { bindSelectionEvent } from '@thestralui/ui/runtime/ports/menu-events'
 import { selectionEvent } from '@thestralui/web/input/menu'
-import { bindMenuCommon } from '@thestralui/ui/runtime/ports/menu'
-import * as nativeMenuContextHost from '@thestralui/ui/components/overlays/menu/native-menu-context'
 import { bindNativeStyleEngine } from '@thestralui/ui/runtime/ports/nativeStyleEngine'
 import * as nativeStyleEngineHost from './styling/helpers/nativeStyleEngine'
 import { bindResolveNativeUnits } from '@thestralui/ui/runtime/ports/resolveNativeUnits'
@@ -64,8 +60,6 @@ import * as webPropsToSkipHost from './styling/helpers/webPropsToSkip'
 import { bindWebRenderingLayoutBinding } from '@thestralui/web/rendering/layout-binding'
 
 export function installBindings() {
-  bindNativeFontFamily({ nativeFontFamily: fontFamilyHost.nativeFontFamily })
-
   bindBehaviorsLayeringPortal({ Portal: indexHost.Portal })
   bindBehaviorsPositioningFloating({
     arrow: PositioningindexHost.arrow,
@@ -110,7 +104,6 @@ export function installBindings() {
   if (process.env.NODE_ENV === 'development')
     bindIsDevTools({ isDevTools: isDevToolsHost.isDevTools })
   bindSelectionEvent(selectionEvent)
-  bindMenuCommon({ NativeMenuContext: nativeMenuContextHost.NativeMenuContext })
   bindNativeStyleEngine({
     getNativeStyleEngine: nativeStyleEngineHost.getNativeStyleEngine,
     nativeStyleMountMode: nativeStyleEngineHost.nativeStyleMountMode,
@@ -161,23 +154,16 @@ export function installBindings() {
   >[0])
   bindRuntimeOverlayKeyboard({ useKeyboardTarget: internalRuntimeHost.useKeyboardTarget })
   bindRuntimeOverlayPositioning({
-    createFloatingEvents: PositioningindexHost.createFloatingEvents,
     useFloatingRaw: PositioningindexHost.useFloatingRaw,
     FloatingOverrideContext: PositioningindexHost.FloatingOverrideContext,
     safePolygon: PositioningindexHost.safePolygon,
     useHover: PositioningindexHost.useHover,
     useFocus: PositioningindexHost.useFocus,
-    useRole: PositioningindexHost.useRole,
-    useInteractions: PositioningindexHost.useInteractions,
-    useDelayGroupContext: PositioningindexHost.useDelayGroupContext,
-    useDelayGroup: PositioningindexHost.useDelayGroup,
-    FloatingDelayGroup: PositioningindexHost.FloatingDelayGroup,
     inner: PositioningindexHost.inner,
     offset: PositioningindexHost.offset,
     shift: PositioningindexHost.shift,
     getOverflowAncestors: PositioningindexHost.getOverflowAncestors,
     useTypeahead: PositioningindexHost.useTypeahead,
-    PopupTriggerMap: PositioningindexHost.PopupTriggerMap,
   } as Parameters<typeof bindRuntimeOverlayPositioning>[0])
   bindRuntimeOverlayProvider({
     portalBinding: portalRelayHost.portalBinding,
