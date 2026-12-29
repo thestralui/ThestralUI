@@ -19,7 +19,6 @@ import {
 } from 'react'
 import { usePortal } from './PortalRegistry'
 import {
-  hasPortalRelay,
   PortalRelay,
   type PortalRelayProps,
   portalBinding,
@@ -29,9 +28,18 @@ import {
   PortalRendererContext,
   usePortalHostName,
 } from './portalRoot'
-import type { PortalItemProps } from './types'
+import type { PortalItemProps, PortalPlacement } from './types'
 
-export const PortalItem = (props: PortalItemProps) => {
+function getPlacement(): PortalPlacement {
+  if (portalBinding?.enabled && portalBinding.preservesContext) {
+    return portalBinding.ready ? 'linked' : 'replay'
+  }
+  return portalBinding?.hasRelay ? 'relay' : 'replay'
+}
+
+export const PortalItem = Object.assign(NativePortalItem, { getPlacement })
+
+function NativePortalItem(props: PortalItemProps) {
   const {
     name: _providedName,
     hostName: requestedHost,
@@ -46,7 +54,7 @@ export const PortalItem = (props: PortalItemProps) => {
   const teleport = useContext(PortalRendererContext) ?? !!portalBinding?.preservesContext
   const hosts = useContext(ManagedHostsContext)
   const managed = hosts?.owners.get(hostName)?.at(-1)?.managed
-  if (!teleport && !hosts && hasPortalRelay()) {
+  if (!teleport && !hosts && portalBinding?.hasRelay) {
     return (
       <RelaySource portalName={hostName} passThrough={passThrough}>
         {children}
@@ -108,7 +116,7 @@ const ManagedItem = (props: PortalItemProps) => {
   const layerKey = JSON.stringify(layers.map((layer) => layer.key))
   const messages = useMessages()
   const direction = useDirection()
-  const relay = hasPortalRelay()
+  const relay = portalBinding?.hasRelay
   const fill = hostName === usePortalHostName()
   const [forwarded, setForwarded] = useState<Record<string, unknown>>({})
   const relayProps = { portalName: id, passThrough: !!passThrough, fill }

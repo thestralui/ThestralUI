@@ -21,9 +21,11 @@ import { createPortal } from '../../../runtime/overlay/renderer'
 import { renderPortalItem } from '../../../runtime/overlay/portal'
 import { ManagedHostsContext, WebPortalContext } from './portalRoot'
 import { usePortal } from './PortalRegistry'
-import type { PortalItemProps } from './types'
+import type { PortalItemProps, PortalPlacement } from './types'
 
-export const PortalItem = (props: PortalItemProps) => {
+export const PortalItem: ((props: PortalItemProps) => React.ReactNode) & {
+  getPlacement?: () => PortalPlacement
+} = (props) => {
   const { rootHostName } = useContext(WebPortalContext)
   const hosts = useContext(ManagedHostsContext)
   const hostName = props.hostName ?? rootHostName

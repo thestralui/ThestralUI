@@ -1,4 +1,4 @@
-import type { PortalBinding } from './contracts/portal.js';
+import type { SelectedPortalBinding } from './contracts/portal.js';
 export declare const PortalRelay: ({ portalName, destination, passThrough, fill, children, }: {
     portalName: string;
     destination?: boolean;
@@ -6,8 +6,5 @@ export declare const PortalRelay: ({ portalName, destination, passThrough, fill,
     fill?: boolean;
     children?: import("react").ReactNode;
 }) => import("react").JSX.Element;
-export declare function hasPortalRelay(): boolean;
-export declare const portalBinding: PortalBinding & {
-    enabled: boolean;
-};
+export declare const portalBinding: SelectedPortalBinding;
 //# sourceMappingURL=PortalRelay.native.d.ts.map

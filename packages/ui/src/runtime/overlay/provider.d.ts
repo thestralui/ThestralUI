@@ -1,7 +1,6 @@
-import type { PortalBinding } from '../../../../contracts/src/overlay/portal'
+import type { SelectedPortalBinding } from '../../../../contracts/src/overlay/portal'
 import type { ComponentType, ReactNode } from 'react'
-export const portalBinding: (PortalBinding & { enabled: boolean }) | undefined
-export function hasPortalRelay(): boolean
+export const portalBinding: SelectedPortalBinding | undefined
 export type PortalRelayProps = {
   portalName: string
   destination?: boolean

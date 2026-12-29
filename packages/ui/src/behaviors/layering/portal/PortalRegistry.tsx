@@ -4,11 +4,7 @@
 
 import { View } from '../../../styling/View'
 import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
-import {
-  hasPortalRelay,
-  PortalRelay,
-  portalBinding,
-} from '../../../runtime/overlay/provider'
+import { PortalRelay, portalBinding } from '../../../runtime/overlay/provider'
 
 import { StackZIndexRoot } from '../z-index/StackZIndex'
 import type { ReactNode } from 'react'
@@ -383,7 +379,7 @@ function PortalHostNative(props: PortalHostProps) {
   // destination is a full-window sibling that isolates modal content.
   if (teleport && portalBinding && !hosts)
     return <portalBinding.PortalHost name={props.name} fill={props.name === root} />
-  if (!hosts && hasPortalRelay())
+  if (!hosts && portalBinding?.hasRelay)
     return <PortalRelay destination portalName={props.name} />
   // Imperative items and lifecycle callbacks produce React nodes. Give
   // them a destination even when ordinary children use native teleport.

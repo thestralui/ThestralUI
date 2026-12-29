@@ -15,7 +15,7 @@ import { nativeControlView } from '@thestralui/native'
 import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-stack'
 import { PortalItem } from './GorhomPortalItem'
 import { PortalProvider } from './GorhomPortal'
-import { hasPortalRelay, portalBinding } from './PortalRelay'
+import { portalBinding } from './PortalRelay'
 import { getStackedZIndexProps } from './helpers'
 import {
   ManagedHostsContext,
@@ -140,7 +140,7 @@ export const Portal = (propsIn: PortalProps) => {
     dismiss,
   })
   // A linked relay moves its existing child inline. Teleport needs a bypass.
-  if (passThrough && (teleport || !hasPortalRelay())) return <>{children}</>
+  if (passThrough && (teleport || !portalBinding?.hasRelay)) return <>{children}</>
   if (renderWindow) {
     return renderWindow(
       <PortalProvider rootHostName={`modal-${windowId}`}>{contents}</PortalProvider>,
