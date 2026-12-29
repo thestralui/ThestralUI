@@ -47,19 +47,38 @@
     "environment/frames.ts": [
       "core/animations-motion/src/frameClock.ts"
     ],
+    "environment/insets.ts": "ui/native-nav-theme/src/contracts/insets.ts",
+    "input/pointer.ts": "core/native/src/contracts/pointer.ts",
     "motion/animation-driver.ts": [
       "core/animations-reanimated/src/animation-driver.ts",
       "core/animations-motion/src/animation-driver.ts"
     ],
     "styling/mounted-styles.ts": "core/native-registry/src/contracts/mounted-styles.ts"
   },
-  "core": {},
+  "core": {
+    "style/expand/payload.ts": "core/web/src/helpers/payload.ts"
+  },
   "devtools": {
     "bundlers/vite/tailwind.ts": "core/tailwind/src/vite.ts",
     "bundlers/vite/tailwind/audit.ts": "core/tailwind/scripts/auditDesignSystem.ts",
     "bundlers/vite/tailwind/state.ts": "core/tailwind/src/vite/state.ts"
   },
   "integrations": {
+    "environment/safe-area-context/src/contexts.ts": "ui/sheet/src/safeAreaContexts.ts",
+    "environment/safe-area-context/src/index.ts": "core/native/src/safeAreaContext.ts",
+    "environment/safe-area-context/src/index.web.ts": "core/native/src/setup-safe-area.web.ts",
+    "environment/safe-area-context/src/listener.ts": "ui/toast/src/safeAreaListener.ts",
+    "environment/safe-area-context/src/navigation.native.ts": "ui/native-nav-theme/src/navigationSafeArea.native.ts",
+    "input/gesture-handler/src/detector.ts": [
+      "core/web/src/gestureDetector.ts",
+      "ui/toast/src/gestureDetector.ts",
+      "ui/sheet/src/gestureDetector.ts"
+    ],
+    "input/gesture-handler/src/index.ts": "core/native/src/gestureHandler.ts",
+    "input/gesture-handler/src/manual.ts": "core/web/src/manualGesture.ts",
+    "input/gesture-handler/src/press.ts": "core/native/src/pressGesture.ts",
+    "input/gesture-handler/src/sheet.ts": "ui/sheet/src/panGesture.ts",
+    "input/gesture-handler/src/swipe.ts": "ui/toast/src/swipeGesture.ts",
     "motion/motion/src/driver.ts": "core/animations-motion/src/driver.ts",
     "motion/reanimated/src/clone.ts": "core/animations-reanimated/src/clone.ts",
     "motion/reanimated/src/createAnimationsCompiler.ts": "core/animations-reanimated/src/createAnimationsCompiler.ts",
@@ -76,6 +95,8 @@
     "overlay/floating-ui/src/overlay.native.ts": "ui/popper/src/overlayMiddleware.native.ts",
     "overlay/floating-ui/src/popup.ts": "ui/popper/src/popupMiddleware.ts",
     "overlay/floating-ui/src/rounded.ts": "core/floating/src/middleware/rounded.ts",
+    "overlay/one-portal/src/index.tsx": "core/native/src/onePortal.tsx",
+    "overlay/teleport/src/index.tsx": "core/native/src/teleport.tsx",
     "rendering/react-native-svg/src/index.native.ts": [
       "packages/react-native-svg/src/index.native.ts",
       "packages/local-icons/src/vector.ts"

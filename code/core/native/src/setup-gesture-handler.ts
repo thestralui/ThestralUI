@@ -18,13 +18,9 @@
  */
 
 import { canChangeGestureHandlerEnabled, getGestureHandler } from './gestureState'
+import { createGestureHandler, type GestureHandlerConfig } from './gestureHandler'
 
-export interface GestureHandlerConfig {
-  /** use RNGH for press events on ThestralUI components (default: true) */
-  pressEvents?: boolean
-  /** use RNGH for Sheet drag gestures (default: true) */
-  sheet?: boolean
-}
+export type { GestureHandlerConfig } from './gestureHandler'
 
 let currentConfig: GestureHandlerConfig = {
   pressEvents: true,
@@ -36,8 +32,6 @@ export function getGestureHandlerConfig(): GestureHandlerConfig {
 }
 
 export function setupGestureHandler(config?: GestureHandlerConfig): void {
-  const g = globalThis as any
-
   // override config if provided
   if (config) {
     currentConfig = config
@@ -56,46 +50,11 @@ export function setupGestureHandler(config?: GestureHandlerConfig): void {
     }
   }
 
-  // allow re-running setup to change config
-
-  g.__thestralui_native_gesture_setup_complete = true
-
-  try {
-    // dynamically require RNGH - it should already be imported by the app
-    const rngh = require('react-native-gesture-handler')
-    const {
-      Gesture,
-      GestureDetector,
-      ScrollView,
-      LegacyScrollView,
-      GestureHandlerRootView,
-    } = rngh
-
-    if (Gesture && GestureDetector) {
-      // only enable if pressEvents is true
-      getGestureHandler().set({
-        enabled: currentConfig.pressEvents !== false,
-        Gesture,
-        GestureDetector,
-        ScrollView: ScrollView || null,
-        RootView: GestureHandlerRootView || null,
-      })
-
-      // sheet state - only enable if sheet is true
-      g.__thestralui_sheet_gesture_state__ = {
-        enabled: currentConfig.sheet !== false,
-        Gesture,
-        GestureDetector,
-        // legacy scroll relationships match the sheet's Gesture.Pan handler.
-        // rngh 3 names that component LegacyScrollView; rngh 2's ScrollView is it.
-        ScrollView: LegacyScrollView || ScrollView || null,
-        RootView: GestureHandlerRootView || null,
-      }
-    }
-  } catch {
-    // RNGH not available, that's fine
+  const binding = createGestureHandler(currentConfig)
+  if (binding) {
+    getGestureHandler().set(binding.press)
+    ;(globalThis as any).__thestralui_sheet_gesture_state__ = binding.sheet
   }
 }
 
-// run setup immediately on import (can be overridden by calling setupGestureHandler)
 setupGestureHandler()

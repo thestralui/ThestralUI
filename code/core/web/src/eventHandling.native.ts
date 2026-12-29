@@ -11,6 +11,8 @@ import { useMainThreadPressEvents } from './helpers/mainThreadPressEvents.native
 import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponentEvents'
 import type { StaticConfig, ThestralUIComponentStateRef } from './types'
 
+import { observeMenuPress, observePress } from './manualGesture'
+import { wrapGesture } from './gestureDetector'
 import { renderer } from './helpers/renderer'
 
 // Android (new arch + RNGH 2.30) freezes the JS thread when many press clauses
@@ -39,77 +41,6 @@ const getIsNativeDesktop = () => {
     isNativeDesktopCache = Platform?.OS === 'macos' || Platform?.OS === 'windows'
   }
   return isNativeDesktopCache
-}
-
-type MenuPointer = {
-  id: number
-  absoluteX: number
-  absoluteY: number
-  x?: number
-  y?: number
-}
-type MenuTouch = { numberOfTouches: number; changedTouches?: MenuPointer[] }
-
-// Registration must not read the current gesture or start a hold during render.
-class MenuPressObserver {
-  begin!: (event?: unknown) => void
-  end!: (event?: unknown, fire?: boolean) => void
-
-  private origin?: MenuPointer
-
-  private pressEvent(event: MenuTouch) {
-    const point = event?.changedTouches?.[0] ?? this.origin
-    if (!point) return
-    return {
-      nativeEvent: {
-        identifier: point.id,
-        pageX: point.absoluteX,
-        pageY: point.absoluteY,
-        locationX: point.x,
-        locationY: point.y,
-        timestamp: Date.now(),
-      },
-    }
-  }
-
-  // This observer never activates, so it does not receive a tap recognizer's
-  // movement or pointer checks. Use Android's 10 dp hold limit in window
-  // coordinates, including when the first displaced sample arrives on UP.
-  private accepts(event: MenuTouch) {
-    const from = this.origin
-    const to = event?.changedTouches?.[0]
-    return (
-      !from ||
-      (to &&
-        from.id === to.id &&
-        Math.hypot(to.absoluteX - from.absoluteX, to.absoluteY - from.absoluteY) <= 10)
-    )
-  }
-
-  down = (event: MenuTouch) => {
-    // A fresh DOWN can follow an interrupted stream with no final event.
-    this.cancel()
-    if (event?.numberOfTouches > 1) return
-    this.origin = event?.changedTouches?.[0]
-    this.begin(this.pressEvent(event))
-  }
-
-  move = (event: MenuTouch) => {
-    if (event?.numberOfTouches > 1 || !this.accepts(event)) this.cancel()
-  }
-
-  up = (event: MenuTouch) => {
-    // Android reports how many contacts remain after this release.
-    const fire = !event?.numberOfTouches && this.accepts(event)
-    const release = this.pressEvent(event)
-    this.origin = undefined
-    this.end(release, fire)
-  }
-
-  cancel = () => {
-    this.origin = undefined
-    this.end()
-  }
 }
 
 // TextInput owns its responder and reports successful taps separately
@@ -267,18 +198,7 @@ function createManualPress(isInsideNativeMenu: boolean) {
       // Inside native menus on Android: use Manual gesture with manualActivation
       // so it never goes ACTIVE (which would send ACTION_CANCEL to MenuView).
       // Press callbacks fire via onTouchesDown/Up instead.
-      const press = new MenuPressObserver()
-      const manual = Gesture.Manual()
-        .runOnJS(true)
-        .manualActivation(true)
-        .onTouchesDown(press.down)
-        .onTouchesMove(press.move)
-        .onTouchesUp(press.up)
-        .onTouchesCancelled(press.cancel)
-        .onFinalize(press.cancel)
-      press.begin = beginPress
-      press.end = endPress
-      return manual
+      return observeMenuPress(Gesture, beginPress, endPress)
     } else if (!getIsAndroid()) {
       // press-clause-only (events.onPress was synthesized to drive press state
       // visuals, no user handler): use Manual + manualActivation. Touch
@@ -295,15 +215,7 @@ function createManualPress(isInsideNativeMenu: boolean) {
       // onFinalize is the safety net for a release RNGH never delivers as a
       // touch event (handler cancelled/failed without a touch-cancel): it
       // fires on the gesture's own end/cancel and clears the latch.
-      return Gesture.Manual()
-        .runOnJS(true)
-        .manualActivation(true)
-        .onTouchesDown((e: any) => beginPress(e))
-        .onTouchesUp((e: any) => {
-          endPress(e, true)
-        })
-        .onTouchesCancelled((e: any) => endPress(e))
-        .onFinalize(() => endPress())
+      return observePress(Gesture, beginPress, endPress)
     }
 
     return null
@@ -445,7 +357,7 @@ export function wrapWithGestureDetector(
   // has only press clauses). The Manual gesture observes touches on the UI thread
   // for fast press-clause visuals without participating in arbitration.
   if (!hasRealPressEvents) {
-    return React.createElement(GestureDetector, { gesture }, content)
+    return wrapGesture(GestureDetector, gesture, content)
   }
 
   if (renderer(globalThis).fabric) {
@@ -466,7 +378,7 @@ export function wrapWithGestureDetector(
     const claimed = React.cloneElement(content, {
       onStartShouldSetResponder: responderClaim,
     })
-    return React.createElement(GestureDetector, { gesture }, claimed)
+    return wrapGesture(GestureDetector, gesture, claimed)
   }
 
   // Paper: keep the hoisted display:contents wrapper. claiming on the gesture
@@ -481,6 +393,6 @@ export function wrapWithGestureDetector(
       style: responderWrapperStyle,
       onStartShouldSetResponder: responderClaim,
     },
-    React.createElement(GestureDetector, { gesture }, content)
+    wrapGesture(GestureDetector, gesture, content)
   )
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { getPortal } from './portalState'
+import { getPortal, portalBinding } from './portalState'
 import type {
   NativePortalProps,
   NativePortalHostProps,
@@ -17,7 +17,7 @@ export function NativePortal({
   const state = getPortal().state
   if (state.type !== 'teleport') return null
 
-  const { Portal } = (globalThis as any).__thestralui_teleport
+  const { Portal } = portalBinding() ?? (globalThis as any).__thestralui_teleport
   return <Portal hostName={hostName}>{children}</Portal>
 }
 
@@ -33,6 +33,8 @@ export function NativePortalHost({ name, fill }: NativePortalHostProps): ReactNo
   const state = getPortal().state
   if (state.type !== 'teleport') return null
 
+  const binding = portalBinding()
+  if (binding) return <binding.PortalHost name={name} fill={fill} />
   const { PortalHost, hostStyle } = (globalThis as any).__thestralui_teleport
   return <PortalHost name={name} style={hostStyle ?? (fill ? fillHost : undefined)} />
 }
@@ -45,7 +47,7 @@ export function NativePortalProvider({ children }: NativePortalProviderProps): R
   const state = getPortal().state
   if (state.type !== 'teleport') return <>{children}</>
 
-  const { PortalProvider } = (globalThis as any).__thestralui_teleport
+  const { PortalProvider } = portalBinding() ?? (globalThis as any).__thestralui_teleport
   if (!PortalProvider) return <>{children}</>
   return <PortalProvider>{children}</PortalProvider>
 }

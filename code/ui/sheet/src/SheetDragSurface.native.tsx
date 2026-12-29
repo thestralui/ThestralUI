@@ -1,6 +1,8 @@
 import * as React from 'react'
 import { PanResponder, View } from 'react-native'
 
+import { wrapGesture } from './gestureDetector'
+import { useIdlePan } from './panGesture'
 import { getGestureHandlerState } from './gestureState'
 import type { SheetDragSurfaceProps } from './types'
 
@@ -26,15 +28,15 @@ export function SheetDragSurface({
 
   // a disabled placeholder keeps the same parent while dragging is off, so the
   // sheet content is not remounted when the real gesture comes and goes
-  const idleGesture = React.useMemo(() => Gesture?.Pan().enabled(false), [Gesture])
+  const idleGesture = useIdlePan(Gesture)
 
   if (gestureHandlerEnabled && GestureDetector && (panGesture || idleGesture)) {
-    return (
-      <GestureDetector gesture={panGesture ?? idleGesture}>
-        <View style={{ flex: 1 }} collapsable={false}>
-          {children}
-        </View>
-      </GestureDetector>
+    return wrapGesture(
+      GestureDetector,
+      panGesture ?? idleGesture,
+      <View style={{ flex: 1 }} collapsable={false}>
+        {children}
+      </View>
     )
   }
 

@@ -1,4 +1,4 @@
-export function createGlobalState<T extends { enabled: boolean }>(
+export function createGlobalState<T extends object>(
   key: string,
   defaultValue: T
 ): {
@@ -14,8 +14,6 @@ export function createGlobalState<T extends { enabled: boolean }>(
   function getGlobalState(): T {
     const g = globalThis as ThestralUIGlobal
     if (!g[GLOBAL_KEY]) {
-      // reset on module load so reloadReactNative gets a clean state
-      // (globalThis persists across reloads but module scope re-evaluates)
       g[GLOBAL_KEY] = defaultValue
     }
     return g[GLOBAL_KEY]!

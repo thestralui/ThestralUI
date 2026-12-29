@@ -1,20 +1,7 @@
+import type { PressGestureConfig as PressConfig } from "./contracts/pointer.js";
 import type { GestureState } from "./types.js";
 export declare function canChangeGestureHandlerEnabled(nextEnabled: boolean, source: string): boolean;
-interface Insets {
-	top?: number;
-	left?: number;
-	bottom?: number;
-	right?: number;
-}
-export type PressGestureConfig = {
-	debugName?: string | null;
-	onPressIn?: (e: any) => void;
-	onPressOut?: (e: any) => void;
-	onPress?: (e: any) => void;
-	onLongPress?: (e: any) => void;
-	delayLongPress?: number;
-	hitSlop?: number | Insets | null;
-};
+export type PressGestureConfig = PressConfig<any>;
 export interface GestureHandlerAccessor {
 	readonly isEnabled: boolean;
 	readonly state: GestureState;
@@ -27,6 +14,5 @@ export declare function claimExternalPressOwnership(_debugName?: string | null):
 export declare function releaseExternalPressOwnership(token: ExternalPressOwnershipToken | null | undefined, debugName?: string | null): void;
 export declare function hasExternalPressOwnership(): boolean;
 export declare function getGestureHandler(): GestureHandlerAccessor;
-export {};
 
 //# sourceMappingURL=gestureState.d.ts.map

@@ -76,9 +76,11 @@
 /label/src/labelHost.ts
 /linear-gradient/src/contracts/host.ts
 /linear-gradient/src/gradientHost.tsx
+/native-nav-theme/src/contracts/insets.ts
 /native-nav-theme/src/nativeStackTheme.ts
 /native-nav-theme/src/navigationHosts.ts
 /native-nav-theme/src/navigationLabelColor.native.ts
+/native-nav-theme/src/navigationSafeArea.native.ts
 /native-nav-theme/src/scrollFocus.ts
 /native-nav-theme/src/toolbarPortal.ts
 /popover/src/placement.ts
@@ -109,10 +111,13 @@
 /sheet/src/contracts/presentations.ts
 /sheet/src/contracts/viewport.ts
 /sheet/src/dismissalOrder.ts
+/sheet/src/gestureDetector.ts
 /sheet/src/keyboardLayout.ts
 /sheet/src/observeSheetRows.native.ts
 /sheet/src/observeSheetRows.ts
+/sheet/src/panGesture.ts
 /sheet/src/presentationHosts.ts
+/sheet/src/safeAreaContexts.ts
 /sheet/src/sheetKeyboard.ts
 /sheet/src/sheetRestorationHost.ts
 /sheet/src/sheetWindow.ts
@@ -128,8 +133,11 @@
 /toast/src/contracts/presentations.ts
 /toast/src/contracts/toasts.ts
 /toast/src/createNativeToast.tsx
+/toast/src/gestureDetector.ts
 /toast/src/materialToast.ts
 /toast/src/notificationHost.ts
 /toast/src/pointerCapture.ts
+/toast/src/safeAreaListener.ts
+/toast/src/swipeGesture.ts
 /toast/src/toastInsets.ts
 /toast/src/toastViewport.ts

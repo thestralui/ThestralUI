@@ -1,11 +1,6 @@
 import * as React from 'react';
 import type { SafeAreaInsets } from './useSafeAreaInsets.js';
-type SafeAreaFrame = {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-};
+import type { SafeAreaFrame } from './contracts/insets.js';
 export declare const SafeAreaInsetsContext: React.Context<SafeAreaInsets | null>;
 export declare const SafeAreaFrameContext: React.Context<SafeAreaFrame | null>;
 /**
@@ -16,5 +11,4 @@ export declare const SafeAreaFrameContext: React.Context<SafeAreaFrame | null>;
  * lets Sheet work independently.
  */
 export declare function useSafeAreaInsets(): SafeAreaInsets | null;
-export {};
 //# sourceMappingURL=useSafeAreaInsets.native.d.ts.map

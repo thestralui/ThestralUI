@@ -109,15 +109,22 @@
 /native-registry/src/types.ts
 /native/src/commandMenu.tsx
 /native/src/contracts/insets.ts
+/native/src/contracts/pointer.ts
 /native/src/contracts/portal.ts
 /native/src/controlText.ts
 /native/src/createControlView.ts
 /native/src/createNativeLayer.tsx
 /native/src/createPressBoundary.tsx
+/native/src/gestureHandler.ts
 /native/src/glassHosts.ts
 /native/src/menuTypes.ts
+/native/src/onePortal.tsx
+/native/src/pressGesture.ts
 /native/src/pressOwnership.ts
 /native/src/resolveMenuAsset.native.ts
+/native/src/safeAreaContext.ts
+/native/src/setup-safe-area.web.ts
+/native/src/teleport.tsx
 /normalize-css-color/src/index.native.ts
 /normalize-css-color/src/index.ts
 /normalize-css-color/src/rgba.ts
@@ -277,6 +284,7 @@
 /web/src/dom/adapters.ts
 /web/src/dom/nativeHosts.tsx
 /web/src/eventHandling.ts
+/web/src/gestureDetector.ts
 /web/src/helpers/afterPaint.ts
 /web/src/helpers/androidMediaSize.native.ts
 /web/src/helpers/atomicRules.ts
@@ -332,6 +340,7 @@
 /web/src/helpers/parseNativeStyle.ts
 /web/src/helpers/parseNativeTransform.ts
 /web/src/helpers/parseOutlineShorthand.ts
+/web/src/helpers/payload.ts
 /web/src/helpers/pointerCapture.ts
 /web/src/helpers/pointerEvents.ts
 /web/src/helpers/precedence.ts
@@ -377,5 +386,6 @@
 /web/src/interfaces/CSSColorNames.tsx
 /web/src/keyboard-frame.ts
 /web/src/keyboardFrameStore.ts
+/web/src/manualGesture.ts
 /web/src/nativeComponents.tsx
 /web/src/views/ThemeDebug.tsx

@@ -2,6 +2,7 @@ import { isWeb } from '@thestralui/constants'
 import { useGet } from '@thestralui/core'
 import { createRef, useCallback, useEffect, useMemo, type RefObject } from 'react'
 import { useConstant } from '@thestralui/use-constant'
+import { sheetPan } from './panGesture'
 import { getGestureHandlerState } from './gestureState'
 import { getSheetReleasePosition } from './keyboardAvoidance'
 import type { ScrollBridge, SnapPointsMode } from './types'
@@ -227,17 +228,8 @@ function createSheetPanGesture({
   const minY = positions[0]
   const { panGestureRef, state: gs } = session
 
-  // simultaneousHandlers pattern from react-native-actions-sheet
-  // both gestures run simultaneously, we use blockPan to decide who handles
-  const gesture = Gesture.Pan()
-    .withRef(panGestureRef)
-    // NO manualActivation - let both gestures run via simultaneousHandlers
-    // activeOffsetY: activate pan when user moves 10px vertically (required on Android)
-    .activeOffsetY([-10, 10])
-    // failOffsetX: cancel pan if user moves 20px horizontally (horizontal scroll takes over)
-    .failOffsetX([-20, 20])
-    .shouldCancelWhenOutside(false)
-    .onBegin(() => {
+  return sheetPan(Gesture, panGestureRef, {
+    begin() {
       // onBegin fires on ANY touch (including taps to focus inputs).
       // We do NOT set isDragging here — that would block keyboard animation.
       // Instead, isDragging is set in onStart (actual pan gesture recognized).
@@ -269,16 +261,16 @@ function createSheetPanGesture({
       if (!atTop) {
         scrollBridge.setScrollEnabled?.(false, 0)
       }
-    })
-    .onStart(() => {
+    },
+    start() {
       // onStart fires only when pan gesture is recognized (finger moved enough).
       // Safe to set isDragging here — this won't fire for taps to focus inputs.
       setIsDragging(true)
 
       scrollBridge.initialPosition = gs.startY
       stopSpring()
-    })
-    .onChange((event: { translationY: number; velocityY: number }) => {
+    },
+    change(event) {
       const { translationY } = event
 
       // determine direction by comparing translations (like react-native-actions-sheet)
@@ -340,8 +332,8 @@ function createSheetPanGesture({
         scrollBridge.setParentDragging(false)
         // don't accumulate offset when scroll is handling
       }
-    })
-    .onEnd((event: { velocityY: number }) => {
+    },
+    end(event) {
       const { velocityY } = event
       const currentPos = gs.startY + gs.accumulatedOffset
       const keepScrollLockedAfterEnd = gs.startedBelowTop && !gs.scrollUnlockedAfterTop
@@ -382,15 +374,14 @@ function createSheetPanGesture({
       })
 
       onEnd(closestPoint, keepScrollLockedAfterEnd)
-    })
-    .onFinalize(() => {
+    },
+    finalize() {
       // clear scroll lock on finalize too (safety)
       scrollBridge.lockScrollAtTop = false
       scrollBridge.scrollLockY = gs.keepScrollLockedAfterEnd ? 0 : undefined
       // A tap can dismiss the keyboard before the pan fails. Flush that
       // pending hide just as we do when an active drag ends.
       setIsDragging(false)
-    })
-    .runOnJS(true)
-  return gesture
+    },
+  })
 }

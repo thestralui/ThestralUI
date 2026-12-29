@@ -14,6 +14,7 @@ import { getGestureHandler } from '@thestralui/native'
 import * as React from 'react'
 import type { PanResponderGestureState } from 'react-native'
 import { PanResponder } from 'react-native'
+import { swipeGesture } from './swipeGesture'
 import type { SwipeDirection } from './types'
 
 export interface UseAnimatedDragGestureOptions {
@@ -146,30 +147,20 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
     const { Gesture } = getGestureHandler().state
     if (!Gesture) return null
 
-    const pan = Gesture.Pan().shouldCancelWhenOutside(false).runOnJS(true)
-
-    if (isHorizontal) {
-      pan.activeOffsetX([-activation, activation])
-      pan.failOffsetY([-20, 20])
-    } else {
-      pan.activeOffsetY([-activation, activation])
-      pan.failOffsetX([-20, 20])
-    }
-
-    pan
-      .onStart(() => {
+    return swipeGesture(Gesture, isHorizontal, activation, {
+      start() {
         setIsDragging(true)
         onDragStart?.()
-      })
-      .onChange((event: any) => {
+      },
+      change(event) {
         const { offsetX, offsetY } = computeOffset(
           direction,
           event.translationX,
           event.translationY
         )
         onDragMove(offsetX, offsetY)
-      })
-      .onEnd((event: any, success: boolean) => {
+      },
+      end(event, success) {
         if (success === false) {
           setIsDragging(false)
           onCancel()
@@ -194,12 +185,11 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
         } else {
           onCancel()
         }
-      })
-      .onFinalize(() => {
+      },
+      finalize() {
         setIsDragging(false)
-      })
-
-    return pan
+      },
+    })
   }, [
     disabled,
     direction,
