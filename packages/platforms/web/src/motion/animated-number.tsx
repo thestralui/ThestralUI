@@ -7,15 +7,14 @@ import type {
   UseAnimatedNumberStyle,
   UseAnimatedNumbersStyle,
 } from '../../../../contracts/src/motion/animation-driver'
-import { requestFrame, cancelFrame } from '../environment/frames'
 import React from 'react'
 
 /*
  * The optional animated-number leaf.
  *
  * Zero-runtime mode rewrites the four public animated-number imports here, so
- * this module must reach the config, the provider and the component runtime
- * through nothing but types. It owns the CSS driver's rAF timing and spring
+ * this must be the only ThestralUI module in its graph. Use the browser clock
+ * directly here. It owns the CSS driver's rAF timing and spring
  * engine, cancellation, completion callbacks, listener notification and the
  * linked-style render. The `/extras` factory composes these functions onto the
  * core transition driver.
@@ -196,7 +195,7 @@ function createAnimatedNumber(
     finish: null,
     renderTarget,
     cancel() {
-      if (this.raf !== null) cancelFrame(this.raf)
+      if (this.raf !== null) cancelAnimationFrame(this.raf)
       this.raf = null
       this.finish = null
     },
@@ -258,9 +257,9 @@ function createAnimatedNumber(
         const value = sample(performance.now() - startedAt)
         if (value === undefined) return settle()
         notifyAnimatedNumber(instance, value)
-        instance.raf = requestFrame(tick)
+        instance.raf = requestAnimationFrame(tick)
       }
-      instance.raf = requestFrame(tick)
+      instance.raf = requestAnimationFrame(tick)
     },
     stop() {
       instance.cancel()

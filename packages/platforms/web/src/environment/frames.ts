@@ -1,12 +1,8 @@
 import type { Frames } from '../../../../contracts/src/environment/frames'
 
-export const requestFrame: Frames['requestFrame'] = (callback) =>
-  requestAnimationFrame(callback)
-export const cancelFrame: Frames['cancelFrame'] = (handle) => cancelAnimationFrame(handle)
-
 export const frames: Frames = {
-  requestFrame,
-  cancelFrame,
+  requestFrame: (callback) => requestAnimationFrame(callback),
+  cancelFrame: (handle) => cancelAnimationFrame(handle),
   isVisible: () => typeof document === 'undefined' || !document.hidden,
   subscribeVisibility(listener) {
     if (typeof document === 'undefined') return () => {}
