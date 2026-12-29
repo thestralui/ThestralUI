@@ -2,8 +2,17 @@
 
 import { FONT_DATA_ATTRIBUTE_NAME, THEME_CLASSNAME_PREFIX } from './attributes'
 
-export const currentDocument = (): HTMLTemplateElement['ownerDocument'] | undefined =>
+const currentDocument = (): HTMLTemplateElement['ownerDocument'] | undefined =>
   typeof document === 'undefined' ? undefined : document
+
+// Keep the live owner lookup with the browser host. The marker can be
+// imported without capturing a document during server rendering.
+export function withDocumentOwner<T extends object>(
+  marker: T & { owner?: typeof currentDocument }
+): T & { owner: typeof currentDocument } {
+  marker.owner = currentDocument
+  return marker as T & { owner: typeof currentDocument }
+}
 
 export const hasDocument = () => !!currentDocument()
 
