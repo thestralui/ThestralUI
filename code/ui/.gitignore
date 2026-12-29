@@ -51,6 +51,7 @@
 /breadcrumbs/src/destination.native.ts
 /breadcrumbs/src/destination.ts
 /breadcrumbs/src/index.ts
+/breadcrumbs/src/menuItems.ts
 /breadcrumbs/src/nativeLinks.ts
 /breadcrumbs/src/symbolMetrics.ts
 /breadcrumbs/src/types.ts
@@ -95,6 +96,7 @@
 /create-menu/src/createNativeMenu/materialContextMenu.native.tsx
 /create-menu/src/createNativeMenu/menuActions.ts
 /create-menu/src/createNativeMenu/menuConventions.ts
+/create-menu/src/createNativeMenu/menuItems.ts
 /create-menu/src/createNativeMenu/nativeMenuComponents.ts
 /create-menu/src/createNativeMenu/uiKitMenu.native.tsx
 /create-menu/src/createNativeMenu/withNativeMenu.native.tsx
@@ -426,7 +428,9 @@
 /glass/src/materialTextPreview.ts
 /glass/src/materialTransparency.native.ts
 /glass/src/menuButtonParts.tsx
+/glass/src/menuItems.ts
 /glass/src/menuModel.ts
+/glass/src/menuRequests.ts
 /glass/src/nativeAppearance.ts
 /glass/src/nativeClipboard.ts
 /glass/src/nativeDocument.tsx

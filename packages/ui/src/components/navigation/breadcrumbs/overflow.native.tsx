@@ -1,3 +1,4 @@
+import { encodeMenuItems } from '../../../runtime/ports/menu'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { nativeControlView } from '../../../styling/ports/native-controls'
 import { useColorScheme, type ViewProps } from '../../../styling/ports/native-host'
@@ -29,7 +30,8 @@ const Host = nativeControlView<
 >('Breadcrumbs')
 
 export function Overflow({ items, label }: OverflowProps) {
-  const android = getNativeCapabilities().platform === 'android'
+  const { platform } = getNativeCapabilities()
+  const android = platform === 'android'
   const dark = useColorScheme() === 'dark'
   const owner = useId()
   const size = android ? 48 : 44
@@ -67,7 +69,7 @@ export function Overflow({ items, label }: OverflowProps) {
             buttonVariant: 'plain',
           })}
       style={{ width: size, height: size }}
-      menuItems={android ? JSON.stringify(menuItems) : menuItems}
+      menuItems={encodeMenuItems(platform, menuItems)}
       onMenuAction={({ nativeEvent }) =>
         commands.find((item) => item.id === nativeEvent.id)?.onPress?.()
       }

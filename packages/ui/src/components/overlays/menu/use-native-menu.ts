@@ -1,3 +1,4 @@
+import { encodeMenuItems, resolveMenuRequest } from '../../../runtime/ports/menu'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { createMenuModel, type MenuItem, type MenuWireItem } from './menu.model'
@@ -48,10 +49,7 @@ export function useNativeMenu(
         if (mounted.current) onCommit()
       },
     }),
-    menuItems:
-      getNativeCapabilities().platform === 'android'
-        ? JSON.stringify(model.items)
-        : model.items,
+    menuItems: encodeMenuItems(getNativeCapabilities().platform, model.items),
     onMenuDisplay: ({ nativeEvent: { id } }: MenuEvent) => {
       if (id.startsWith(current.current.snapshot + '/')) dismissed.current = undefined
       presented.current = owner(id)
@@ -76,13 +74,7 @@ export function useNativeMenu(
         }
       }
       try {
-        const modules = getNativeCapabilities().modules
-        if (getNativeCapabilities().platform === 'android')
-          await modules.ThestralMaterialControls?.resolveMenuItems(
-            request,
-            JSON.stringify(children)
-          )
-        else await modules?.ThestralGlass?.resolveMenuItems(request, children)
+        await resolveMenuRequest(getNativeCapabilities(), request, children)
       } catch {
         // The presenter may have dismissed and retired this completion.
         // Native events have no caller to handle a rejected promise.

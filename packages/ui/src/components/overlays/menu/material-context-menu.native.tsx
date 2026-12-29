@@ -1,3 +1,4 @@
+import { encodeMenuItems } from '../../../runtime/ports/menu'
 import { usesSystemMenuView } from '../../../runtime/ports/conventions'
 import {
   createExpoUIMenuAdapter,
@@ -49,7 +50,7 @@ function MaterialContextMenu({
       })}
       menuOpen={command && expanded}
       style={{ maxWidth: '100%', flexShrink: 1, direction: dir }}
-      menuItems={JSON.stringify(entries)}
+      menuItems={encodeMenuItems('android', entries)}
       onMenuRequest={() => {
         setInternal(true)
         onOpenMenu?.()

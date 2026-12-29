@@ -1,3 +1,4 @@
+import { prepareMenuReturn } from '../../../runtime/ports/menu'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -147,8 +148,7 @@ function MenuFallbackContent({
             // The chosen action can immediately open another Material sheet.
             // Register before dispatch so its first attachment owns the return.
             if (process.env.THESTRALUI_TARGET !== 'web' && isAndroid && selected) {
-              const host = getNativeCapabilities().modules.ThestralMaterial
-              void host?.prepareMenuReturn?.(anchorID).catch(() => {})
+              prepareMenuReturn(getNativeCapabilities(), anchorID)
             }
             setOpen(false)
           }}

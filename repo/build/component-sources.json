@@ -1620,6 +1620,7 @@
     },
     "ui/src/components/navigation/breadcrumbs/overflow.native.tsx": {
       "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/menu": "./menuItems",
       "../../../styling/ports/native-controls": "@thestralui/native",
       "../../../styling/ports/native-host": "react-native"
     },
@@ -2087,6 +2088,7 @@
     "ui/src/components/overlays/menu/material-context-menu.native.tsx": {
       "../../../runtime/ports/control-mode": "@thestralui/web",
       "../../../runtime/ports/conventions": "./menuConventions",
+      "../../../runtime/ports/menu": "./menuItems",
       "../../../styling/ports/native-controls": "@thestralui/native"
     },
     "ui/src/components/overlays/menu/menu-dismiss-layer.native.tsx": {
@@ -2096,6 +2098,7 @@
     "ui/src/components/overlays/menu/menu-fallback.tsx": {
       "../../../runtime/environment": "@thestralui/core",
       "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/menu": "./menuRequests",
       "../../../styling/ports/native-host": "react-native"
     },
     "ui/src/components/overlays/menu/menu-viewport.native.tsx": {
@@ -2134,7 +2137,8 @@
       "../../../styling/ports/native-host": "react-native"
     },
     "ui/src/components/overlays/menu/use-native-menu.ts": {
-      "../../../runtime/ports/control-mode": "@thestralui/constants"
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/menu": "./menuRequests"
     },
     "ui/src/components/overlays/menu/with-native-menu.native.tsx": {
       "../../../runtime/ports/control-mode": "@thestralui/web",
@@ -3540,6 +3544,12 @@
   "platforms": {
     "native/src/input/navigation-shortcut.native.ts": "ui/native-nav-theme/src/searchShortcut.native.ts",
     "native/src/rendering/tab-bounds.ts": "ui/tabs/src/tabBounds.ts",
+    "native/src/system-ui/menu-items.ts": [
+      "ui/breadcrumbs/src/menuItems.ts",
+      "ui/create-menu/src/createNativeMenu/menuItems.ts",
+      "ui/glass/src/menuItems.ts"
+    ],
+    "native/src/system-ui/menu-requests.ts": "ui/glass/src/menuRequests.ts",
     "web/src/environment/component-frames.ts": "core/web/src/helpers/componentFrames.ts",
     "web/src/environment/keyboard-layout.ts": "ui/kbd/src/keyboardLayout.ts",
     "web/src/input/card-move.ts": "ui/glass/src/cardMoveHost.ts",
