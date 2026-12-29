@@ -18,7 +18,7 @@ import {
   ExpandedSplit,
   NativeScrollRegistration,
 } from '../navigation-stack/navigation-layout'
-import { Platform, StyleSheet, View } from '../navigation-stack/navigation-primitives'
+import { Platform, StyleSheet } from '../navigation-stack/navigation-primitives'
 import {
   SafeAreaProvider,
   SafeAreaView,

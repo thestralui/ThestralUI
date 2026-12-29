@@ -30,7 +30,7 @@ const [LabelProvider, useLabelContextImpl] = createContext<LabelContextValue>(NA
 // Unstyled Label frame: structural layout (label element, flex alignment,
 // selection/cursor resets) + the size mechanism (size-derived font) only. The
 // theme text color + the press color feedback live in the thestralui skin
-// (code/ui/thestralui/src/components/Label.tsx).
+// (label.skin.tsx).
 export const LabelFrame = /* @__PURE__ */ styled(SizableText, {
   displayName: 'Label',
   render: 'label',

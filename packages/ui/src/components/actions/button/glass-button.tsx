@@ -1,4 +1,4 @@
-import { Text } from '../../../styling/Text'
+import { Text } from '../../../styling/types/native-view'
 import { Theme } from '../../../styling/theme/Theme'
 import { ControlSymbol } from '../../media/icon/control-symbol'
 import { ButtonFrame } from './index'

@@ -1252,9 +1252,7 @@ const ToastItemInner = createStyledHOC(
       animatedStyle,
       AnimatedView,
       dragRef,
-    } = useToastAnimations({
-      reducedMotion: ctx.reducedMotion,
-    })
+    } = useToastAnimations(ctx.reducedMotion)
 
     const scrolling = React.useContext(ScrollableToastContext)
     const swipeDisabled = scrolling || !dismissible || toastType === 'loading'

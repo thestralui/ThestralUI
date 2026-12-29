@@ -6,7 +6,7 @@
  */
 export const ALERT_DIALOG_PART = Symbol('AlertDialogPart')
 
-export type AlertDialogPart =
+type AlertDialogPart =
   | 'trigger'
   | 'title'
   | 'description'

@@ -9,7 +9,7 @@ import {
   getSystemPresentation,
   getWindowAlert,
 } from './presentation-host.native'
-import { checkDialog, PresentationContext } from './presentation-context'
+import { checkDialog, getPresentationContext } from './presentation-context'
 import type {
   AlertRequest,
   DialogResult,
@@ -83,6 +83,7 @@ export function ActionPresentationProvider({ children }: PropsWithChildren) {
       },
     }
   }, [dark, messages])
+  const PresentationContext = getPresentationContext()
   return (
     <PresentationContext.Provider value={actions}>
       {children}

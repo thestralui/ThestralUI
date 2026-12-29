@@ -1,3 +1,4 @@
+import { usesSystemMenuView } from '../../../runtime/ports/conventions'
 import {
   createExpoUIMenuAdapter,
   getNativeMenuAdapter,
@@ -96,7 +97,7 @@ export function uiKitMenu(
   longPress: boolean
 ): NativeMenuModule | undefined {
   const { modules } = getNativeCapabilities()
-  if (getNativeMenuAdapter()?.name !== 'expo-ui') return
+  if (!usesSystemMenuView(getNativeMenuAdapter()?.name)) return
   if (longPress) {
     if (modules.ThestralInteraction?.contextMenuEvents) return systemAdapter().ContextMenu
     return

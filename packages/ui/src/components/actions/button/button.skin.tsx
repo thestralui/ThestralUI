@@ -31,7 +31,7 @@ import { type ResolvedSizing } from '../../../../../core/src/style/expand/sizing
 import { styled } from '../../../styling/styled'
 import { Theme } from '../../../styling/theme/Theme'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
-import { GlassButton } from './glass-button'
+import { GlassButton } from './native-button'
 import { type GlassButtonProps } from '../../surfaces/glass/glass.types'
 import { nativeControlTarget } from '../../native-control-target'
 import { textParentInlineProps } from '../../typography/text'

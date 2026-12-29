@@ -208,7 +208,7 @@ const getProgressSize = styled.dynamic<ProgressSize>((val) => {
 
 // Unstyled Progress frame: the clip (overflow hidden) + the size mechanism
 // (size-derived track height) only. The pill radius and theme background live in
-// the thestralui skin (code/ui/thestralui/src/components/Progress.tsx).
+// the thestralui skin (progress.skin.tsx).
 export const ProgressFrame = styled(YStack, {
   displayName: 'Progress',
   overflow: 'hidden',
@@ -219,7 +219,7 @@ export const ProgressFrame = styled(YStack, {
 })
 
 export interface ProgressExtraProps {
-  native?: import('../../../styling/types/types').NativeValue<
+  native?: import('../../../../../core/src/controls/platform').NativeValue<
     'mobile' | 'ios' | 'android'
   >
   tintColor?: ColorTokens | string

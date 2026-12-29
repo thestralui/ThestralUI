@@ -1,4 +1,4 @@
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import { useComposedRefs } from '../../../runtime/refs'
 import { type ThestralUIElement } from '../../../styling/types/types'
 import {
@@ -15,7 +15,7 @@ import {
   StyleSheet,
   View as NativeView,
   type ViewProps,
-} from '../../../runtime/ports/native-host'
+} from '../../../styling/ports/native-host'
 import { fitVisibleItems } from './grid.model'
 import type { ResponsiveGridProps } from './grid-props'
 import { YStack } from '../stack/stack.parts'

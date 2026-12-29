@@ -145,9 +145,6 @@ export const SelectInlineImpl = (
   } = useFloatingDom({
     open,
     placement: 'bottom-start',
-    // The removed alternate stack was the logic from floating-ui,
-    // but it causes issues (open, drag select, close, then re-open its not positioned "over")
-    // https://github.com/floating-ui/floating-ui/blob/master/packages/react/test/visual/components/MacSelect.tsx
     middleware: [matchTriggerWidth, alignSelected, offset({ crossAxis: -4 }), shift()],
   } as any)
 
@@ -159,9 +156,8 @@ export const SelectInlineImpl = (
   const updateScrollArrows = React.useCallback(() => {
     const el = floatingRef.current
     if (!el) return
-    const { above, below } = selectOverflow(el)
-    setCanScrollUp(above > SCROLL_ARROW_THRESHOLD)
-    setCanScrollDown(below > SCROLL_ARROW_THRESHOLD)
+    setCanScrollUp(selectOverflow(el, true) > SCROLL_ARROW_THRESHOLD)
+    setCanScrollDown(selectOverflow(el, false) > SCROLL_ARROW_THRESHOLD)
   }, [floatingRef])
 
   // Page scrolling moves both absolute coordinates together. An inner

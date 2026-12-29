@@ -1,7 +1,7 @@
 'use client'
 
 import { createStyledHOC } from '../../../styling/createStyledHOC'
-import { Text } from '../../../styling/Text'
+import { Text } from '../../../styling/types/native-view'
 import { styled } from '../../../styling/styled'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { isWeb } from '../../../runtime/environment'

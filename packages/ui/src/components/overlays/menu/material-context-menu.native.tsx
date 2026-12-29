@@ -1,3 +1,4 @@
+import { usesSystemMenuView } from '../../../runtime/ports/conventions'
 import {
   createExpoUIMenuAdapter,
   getNativeMenuAdapter,
@@ -75,7 +76,7 @@ export function materialContextMenu(): NativeMenuModule | undefined {
   if (
     platform === 'android' &&
     modules.ThestralMaterialControls?.commandMenus === true &&
-    getNativeMenuAdapter()?.name === 'expo-ui' &&
+    usesSystemMenuView(getNativeMenuAdapter()?.name) &&
     modules.ExpoUI == null
   ) {
     return createExpoUIMenuAdapter({ MenuView: MaterialContextMenu }).ContextMenu

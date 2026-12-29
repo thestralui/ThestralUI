@@ -7,7 +7,7 @@ import { SystemEmpty } from '../../../styling/systemComponents'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { SystemSymbol } from '../../media/icon/control-symbol'
 import { Children, isValidElement, useState, type ReactNode, type Ref } from 'react'
-import type { GestureResponderEvent } from '../../../runtime/ports/native-host'
+import type { GestureResponderEvent } from '../../../styling/ports/native-host'
 import type { EmptyProps } from './empty.parts'
 
 type Action = {

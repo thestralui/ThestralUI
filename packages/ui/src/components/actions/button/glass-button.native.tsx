@@ -3,23 +3,23 @@ import { styled } from '../../../styling/styled'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { useTheme } from '../../../styling/theme/useTheme'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import { SystemSymbol } from '../../media/icon/control-symbol'
 import { YStack } from '../../layout/stack'
 import { useState } from 'react'
-import { StyleSheet, type NativeSyntheticEvent } from '../../../runtime/ports/native-host'
+import { StyleSheet, type NativeSyntheticEvent } from '../../../styling/ports/native-host'
 import { useNativeMenu } from '../../overlays/menu/use-native-menu'
 import { useButtonTypography } from './use-button-typography'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { isAndroid } from '../../../runtime/environment'
-import { controlText, nativeControlView } from '../../../runtime/ports/native-controls'
+import { controlText, nativeControlView } from '../../../styling/ports/native-controls'
 import { isGlassEnabled } from '../../surfaces/glass/material'
 import {
   materialARGB,
   nativeGlassLayout,
   useMaterialColor,
 } from '../../../hooks/native-appearance'
-import { loadGlassModules } from '../../../runtime/ports/glass-modules'
+import { loadGlassModules } from '../../../styling/ports/glass-modules'
 import type { GlassButtonProps } from '../../surfaces/glass/glass.types'
 
 const { NativeButton } = loadGlassModules()

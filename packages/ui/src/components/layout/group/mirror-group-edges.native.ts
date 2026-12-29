@@ -1,4 +1,4 @@
-import * as ReactNative from '../../../runtime/ports/native-host'
+import * as ReactNative from '../../../styling/ports/native-host'
 
 export function mirrorGroupEdges(direction?: 'ltr' | 'rtl') {
   const manager = 'I18nManager' in ReactNative ? ReactNative.I18nManager : undefined

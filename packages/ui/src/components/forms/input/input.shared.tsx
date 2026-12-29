@@ -23,7 +23,7 @@ export const textAreaDefaults = {
 
 // Textarea height from `rows`: lines times the font's line height for the
 // explicit fontSize/lineHeight when given, else the font's default size.
-export const resolveTextAreaSize = (
+export const resolveMultilineInputSize = (
   props: Record<string, any>,
   env: {
     font?: { size: Record<string, any>; lineHeight?: Record<string, any> }
@@ -31,6 +31,7 @@ export const resolveTextAreaSize = (
   },
   fontScale: number
 ) => {
+  if (!(props.rows > 1 || props.multiline || props.numberOfLines > 1)) return
   if (
     props.multiline === false ||
     props.secureTextEntry ||
@@ -112,14 +113,6 @@ export const resolveTextAreaSize = (
   }
 }
 
-export const resolveMultilineInputSize = (
-  props: Record<string, any>,
-  env: Parameters<typeof resolveTextAreaSize>[1],
-  fontScale: number
-) => {
-  if (!(props.rows > 1 || props.multiline || props.numberOfLines > 1)) return
-  return resolveTextAreaSize(props, env, fontScale)
-}
 const INPUT_NAME = 'Input'
 
 export const styledBody = [

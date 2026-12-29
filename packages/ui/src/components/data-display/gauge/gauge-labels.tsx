@@ -1,6 +1,5 @@
 import { useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
-import { Text } from '../../../styling/Text'
-import { View } from '../../../styling/View'
+import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 
 export function GaugeLabels(props: Parameters<typeof GaugeLabelsContent>[0]) {

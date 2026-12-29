@@ -1,6 +1,6 @@
 'use client'
 
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { useDirection } from '../../../hooks/use-direction'
 import { useState } from 'react'
@@ -8,8 +8,8 @@ import {
   I18nManager,
   processColor,
   type NativeSyntheticEvent,
-} from '../../../runtime/ports/native-host'
-import { nativeControlView } from '../../../runtime/ports/native-controls'
+} from '../../../styling/ports/native-host'
+import { nativeControlView } from '../../../styling/ports/native-controls'
 import {
   getNativeCapabilities,
   resolveControl,

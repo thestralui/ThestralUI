@@ -501,10 +501,10 @@ const PopoverTriggerComponent = createRefComponent<
       onPressIn={composeEventHandlers(rest.onPressIn as any, activateSelf)}
       onFocus={composeEventHandlers(rest.onFocus as any, (event) => {
         activateSelf()
-        popperContext.getReferenceProps?.({ ref: triggerElRef }).onFocus?.(event)
+        popperContext.getReferenceProps?.({ ref: triggerElRef })?.onFocus?.(event)
       })}
       onBlur={composeEventHandlers(rest.onBlur as any, (event) => {
-        popperContext.getReferenceProps?.({ ref: triggerElRef }).onBlur?.(event)
+        popperContext.getReferenceProps?.({ ref: triggerElRef })?.onBlur?.(event)
       })}
     />
   )

@@ -1,7 +1,7 @@
 'use client'
 
 import { isWeb } from '../../../runtime/environment'
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import { styled } from '../../../styling/styled'
 import { type NativeValue } from '../../../../../core/src/controls/platform'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
@@ -9,7 +9,7 @@ import { SystemSeparator } from '../../../styling/systemComponents'
 
 // Unstyled Separator: orientation + layout + the collapsed 1px rule only (an
 // invisible line, transparent by default). The theme line color lives in the
-// thestralui skin (code/ui/thestralui/src/components/Separator.tsx).
+// thestralui skin (separator.skin.tsx).
 export const Separator = styled(
   View,
   {

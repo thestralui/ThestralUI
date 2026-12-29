@@ -14,7 +14,7 @@ import {
   PixelRatio,
   StyleSheet,
   type ViewStyle,
-} from '../../../runtime/ports/native-host'
+} from '../../../styling/ports/native-host'
 
 type SpinnerExtraProps = {
   size?: 'small' | 'large'

@@ -14,7 +14,7 @@ import { isThestralUIComponent } from '../../../styling/isThestralUIComponent'
 import { styled } from '../../../styling/styled'
 import { stylePieceSymbol } from '../../../styling/types/types'
 import { useStyle } from '../../../styling/useStyle'
-import { controlHost } from '../../../runtime/ports/native-controls'
+import { controlHost } from '../../../styling/ports/native-controls'
 import React from 'react'
 import {
   Platform,
@@ -22,7 +22,7 @@ import {
   View,
   type ScrollViewInstance,
   type ScrollViewProps as ReactNativeScrollViewProps,
-} from '../../../runtime/ports/native-host'
+} from '../../../styling/ports/native-host'
 
 type NativeScrollViewProps = Omit<ReactNativeScrollViewProps, 'contentContainerStyle'> & {
   contentContainerStyle?: StylePiece | ReactNativeScrollViewProps['contentContainerStyle']

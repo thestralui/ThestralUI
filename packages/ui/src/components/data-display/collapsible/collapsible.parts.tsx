@@ -8,7 +8,7 @@ import {
 } from '../../../runtime/ports/control-mode'
 import { type NativeValue } from '../../../../../core/src/controls/platform'
 import { SystemControlFrame, SystemDisclosure } from '../../../styling/systemComponents'
-import { Text } from '../../../styling/Text'
+import { Text } from '../../../styling/types/native-view'
 import type { AnimatePresenceProps } from '../../../behaviors/presence/types'
 import { AnimatePresence } from '../../../behaviors/presence/AnimatePresence'
 import { ResetPresence } from '../../../behaviors/presence/PresenceContext'

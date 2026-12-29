@@ -1,7 +1,7 @@
 import { createRefComponent } from '../../../runtime/refs/compose-refs'
 import { isWeb } from '../../../runtime/environment'
 import { styled } from '../../../styling/styled'
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import {
   type ComponentSize,
   type GetProps,

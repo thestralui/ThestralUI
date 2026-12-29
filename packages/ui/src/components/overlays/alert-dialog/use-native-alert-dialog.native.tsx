@@ -332,12 +332,10 @@ function forEachChildDeep(
   onChild: (el: React.ReactElement) => boolean
 ) {
   for (const child of children) {
-    if (!React.isValidElement(child)) continue
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) continue
     if (!onChild(child)) continue
-    // TODO react 19 doesn't like child.props
-    const childProps = child.props as unknown as any
-    if (childProps.children) {
-      forEachChildDeep(React.Children.toArray(childProps.children), onChild)
+    if (child.props.children) {
+      forEachChildDeep(React.Children.toArray(child.props.children), onChild)
     }
   }
 }

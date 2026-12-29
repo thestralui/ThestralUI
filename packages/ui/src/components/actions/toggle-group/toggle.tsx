@@ -21,7 +21,7 @@ const NAME = 'Toggle'
 
 // Unstyled Toggle behavior frame: structural layout, the native button
 // render, and focus reset only. Hit-target dimensions live in the thestralui skin
-// (code/ui/thestralui/src/components/ToggleGroup.tsx). All theme decoration
+// (toggle-group.skin.tsx). All theme decoration
 // (palette, border, hover/press/focus color styling) and the default "active"
 // appearance live there too. The frame still emits the discrete state
 // (aria-pressed / data-state) via the Toggle component below; the skins can

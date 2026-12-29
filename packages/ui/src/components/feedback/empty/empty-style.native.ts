@@ -10,7 +10,7 @@ const descriptions: Record<string, number> = { xs: 12, sm: 13, md: 14, lg: 15, x
 function labelColor(name: string) {
   return isAndroid
     ? undefined
-    : require('../../../runtime/ports/native-host').PlatformColor?.(name)
+    : require('../../../styling/ports/native-host').PlatformColor?.(name)
 }
 
 // A palette with just one foreground explicitly uses that ink for all text.

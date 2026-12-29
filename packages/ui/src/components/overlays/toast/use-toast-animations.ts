@@ -24,30 +24,13 @@ import { useEvent } from '../../../runtime/event'
 import { View as ThestralUIView } from '../../../styling/types/native-view'
 import * as React from 'react'
 
-export interface UseToastAnimationsOptions {
-  /**
-   * Called when exit animation completes
-   */
-  onExitComplete?: () => void
-  /**
-   * When true, animations complete instantly (accessibility)
-   */
-  reducedMotion?: boolean
-}
-
-export interface ToastAnimationValues {
+interface ToastAnimationValues {
   /** set drag offset directly (no animation, for gesture moves) */
   setDragOffset: (x: number, y: number) => void
   /** spring back to origin after cancelled drag */
   springBack: (onComplete?: () => void) => void
   /** animate out in a direction after successful swipe, with optional velocity for smooth continuation */
-  animateOut: (
-    direction: 'left' | 'right' | 'up' | 'down',
-    velocity?: number,
-    onComplete?: () => void
-  ) => void
-  /** stop any running animations */
-  stop: () => void
+  animateOut: (direction: 'left' | 'right' | 'up' | 'down', velocity?: number) => void
   /** the animated style to spread on the AnimatedView (for motion/reanimated drivers) */
   animatedStyle: any
   /** the animated view component from the driver, whose props are driver-specific */
@@ -82,11 +65,7 @@ const useDragValues = isWeb
   ? () => ({ translateX: undefined, translateY: undefined, animatedStyle: undefined })
   : useNativeDragValues
 
-export function useToastAnimations(
-  options: UseToastAnimationsOptions = {}
-): ToastAnimationValues {
-  const { onExitComplete, reducedMotion } = options
-
+export function useToastAnimations(reducedMotion: boolean): ToastAnimationValues {
   const animationDriver = useAnimationDriver()
   const AnimatedView = (animationDriver.View ??
     ThestralUIView) as React.ComponentType<any>
@@ -164,11 +143,7 @@ export function useToastAnimations(
   // animate out in a direction after successful swipe
   // velocity is in px/ms from gesture, used for smooth momentum continuation
   const animateOut = useEvent(
-    (
-      direction: 'left' | 'right' | 'up' | 'down',
-      velocity?: number,
-      onComplete?: () => void
-    ) => {
+    (direction: 'left' | 'right' | 'up' | 'down', velocity?: number) => {
       // cancel any running animation
       cancelAnimationRef.current?.()
 
@@ -194,8 +169,6 @@ export function useToastAnimations(
           translateX?.setValue(exitX, { type: 'direct' })
           translateY?.setValue(exitY, { type: 'direct' })
         }
-        onComplete?.()
-        onExitComplete?.()
         return
       }
 
@@ -226,11 +199,7 @@ export function useToastAnimations(
           y,
           exitX,
           exitY,
-          exitConfig,
-          () => {
-            onComplete?.()
-            onExitComplete?.()
-          }
+          exitConfig
         )
       } else {
         // animation driver path (reanimated/RN)
@@ -241,19 +210,10 @@ export function useToastAnimations(
           mass: 0.4,
         }
         translateX?.setValue(exitX, springConfig)
-        translateY?.setValue(exitY, springConfig, () => {
-          onComplete?.()
-          onExitComplete?.()
-        })
+        translateY?.setValue(exitY, springConfig)
       }
     }
   )
-
-  const stop = useEvent(() => {
-    cancelAnimationRef.current?.()
-    translateX?.stop()
-    translateY?.stop()
-  })
 
   // cleanup on unmount
   React.useEffect(() => {
@@ -266,7 +226,6 @@ export function useToastAnimations(
     setDragOffset,
     springBack,
     animateOut,
-    stop,
     animatedStyle,
     AnimatedView,
     dragRef,

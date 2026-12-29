@@ -17,7 +17,7 @@ import {
 } from '../../../runtime/environment'
 import type { GetProps, ThestralUIElement } from '../../../styling/types/types'
 import type { GetRef } from '../../../styling/types/GetRef'
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import { createStyledContext } from '../../../styling/createStyledContext'
 import { styled } from '../../../styling/styled'
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
@@ -605,7 +605,7 @@ function createAccordionHeader() {
 
 // Unstyled trigger frame: the Collapsible.Trigger behavior only. Theme
 // decoration (cursor, background, padding, hover/focus/press color styling)
-// lives in the thestralui skin (code/ui/thestralui/src/components/Accordion.tsx).
+// lives in the thestralui skin (accordion.skin.tsx).
 const AccordionTriggerFrame = styled(Collapsible.Trigger, {
   displayName: 'AccordionTrigger',
 })

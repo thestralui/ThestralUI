@@ -196,14 +196,4 @@ export const SelectViewport = createStyledHOC(
   { disableTheme: isWeb }
 )
 
-const selectViewportCSS = `
-[data-select-viewport] {
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: none;
-}
-
-[data-select-viewport]::-webkit-scrollbar{
-  display:none
-}
-`
+const selectViewportCSS = `[data-select-viewport]{scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:none;}[data-select-viewport]::-webkit-scrollbar{display:none}`

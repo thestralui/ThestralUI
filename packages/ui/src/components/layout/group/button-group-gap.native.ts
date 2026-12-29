@@ -1,7 +1,7 @@
 import { isThestralUIElement } from '../../../styling/isThestralUIElement'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { isValidElement, type ReactNode } from 'react'
-import { PixelRatio, Platform } from '../../../runtime/ports/native-host'
+import { PixelRatio, Platform } from '../../../styling/ports/native-host'
 
 // MaterialButtonGroup's standard style leaves space between independently
 // rounded buttons. A connected group of drawn items keeps its shared edges.

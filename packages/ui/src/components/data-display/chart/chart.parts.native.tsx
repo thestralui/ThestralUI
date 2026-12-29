@@ -1,9 +1,9 @@
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { useDirection } from '../../../hooks/use-direction'
-import { I18nManager, PixelRatio, processColor } from '../../../runtime/ports/native-host'
+import { I18nManager, PixelRatio, processColor } from '../../../styling/ports/native-host'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
-import { nativeControlView } from '../../../runtime/ports/native-controls'
+import { nativeControlView } from '../../../styling/ports/native-controls'
 import { chartHeight, chartModel, type ChartProps } from './chart.model'
 import { formatControlMessage } from '../../../../../core/src/messages'
 

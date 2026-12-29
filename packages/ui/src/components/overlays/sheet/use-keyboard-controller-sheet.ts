@@ -48,7 +48,7 @@ export function useKeyboardControllerSheet(
     isVisibleRef.current = isKeyboardVisible
   }, [isKeyboardVisible])
 
-  const dismissKeyboard = useCallback(dismissEditable, [])
+  const dismissKeyboard = dismissEditable
 
   const flushPendingHide = useCallback(() => {
     if (pendingHide.current) {

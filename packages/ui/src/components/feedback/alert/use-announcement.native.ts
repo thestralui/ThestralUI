@@ -1,7 +1,7 @@
 import { announce } from '../../../runtime/ports/announcements'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { useEffect, useRef } from 'react'
-import { AccessibilityInfo } from '../../../runtime/ports/native-host'
+import { AccessibilityInfo } from '../../../styling/ports/native-host'
 
 export function useAnnouncement(message: string, live: 'assertive' | 'polite') {
   const last = useRef('')

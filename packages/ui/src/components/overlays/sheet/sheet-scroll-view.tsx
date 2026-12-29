@@ -16,9 +16,7 @@ import { useSheetContext } from './sheet-context'
 import type { SheetScopedProps } from './sheet.types'
 import { useSheetScrollViewGestures } from './use-sheet-scroll-view-gestures'
 import {
-  getStableLayoutViewportHeight,
-  getWebKeyboardBottomInset,
-  measureFocusedInput,
+  revealFocusedInput,
   observeFocusedInput,
   sheetScrollEvent,
 } from '../../../styling/ports/sheet-viewport'
@@ -147,46 +145,25 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
       [onScroll, scrollBridge]
     )
 
-    const scrollFocusedInputClearOfKeyboard = React.useCallback(() => {
-      if (!isWeb || !hasFit || !isKeyboardVisible || keyboardOccludedHeight <= 0) {
-        return
-      }
-      const layout = measureFocusedInput(scrollRef.current?.getScrollableNode())
-      if (!layout) return
-
-      const keyboardHeight = Math.max(keyboardOccludedHeight, getWebKeyboardBottomInset())
-      if (keyboardHeight <= 0) return
-
-      const { activeRect, nodeRect } = layout
-      const margin = 12
-      const keyboardTop = getStableLayoutViewportHeight() - keyboardHeight
-      const visibleTop = nodeRect.top + margin
-      const visibleBottom = Math.min(nodeRect.bottom, keyboardTop) - margin
-      let nextScrollTop = layout.top
-
-      if (activeRect.bottom > visibleBottom) {
-        nextScrollTop += Math.ceil(activeRect.bottom - visibleBottom)
-      } else if (activeRect.top < visibleTop) {
-        nextScrollTop -= Math.ceil(visibleTop - activeRect.top)
-      }
-
-      nextScrollTop = Math.max(0, Math.min(layout.max, nextScrollTop))
-      if (nextScrollTop === layout.top) return
-
-      layout.scroll(nextScrollTop)
-      currentScrollOffset.current = nextScrollTop
-      scrollBridge.y = nextScrollTop
-      if (nextScrollTop > 0) scrollBridge.scrollStartY = -1
-    }, [hasFit, isKeyboardVisible, keyboardOccludedHeight, scrollBridge])
-
     const scheduleFocusedInputScroll = React.useCallback(() => {
       if (!isWeb || !hasFit) return
+      const scrollFocusedInputClearOfKeyboard = () => {
+        if (!isKeyboardVisible || keyboardOccludedHeight <= 0) return
+        const nextScrollTop = revealFocusedInput(
+          scrollRef.current?.getScrollableNode(),
+          keyboardOccludedHeight
+        )
+        if (nextScrollTop === undefined) return
+        currentScrollOffset.current = nextScrollTop
+        scrollBridge.y = nextScrollTop
+        if (nextScrollTop > 0) scrollBridge.scrollStartY = -1
+      }
       cancelFrame(focusedInputScrollFrame.current)
       focusedInputScrollFrame.current = requestFrame(() => {
         scrollFocusedInputClearOfKeyboard()
         focusedInputScrollFrame.current = requestFrame(scrollFocusedInputClearOfKeyboard)
       })
-    }, [hasFit, scrollFocusedInputClearOfKeyboard])
+    }, [hasFit, isKeyboardVisible, keyboardOccludedHeight, scrollBridge])
 
     useEffect(() => {
       if (!isWeb || !hasFit) return

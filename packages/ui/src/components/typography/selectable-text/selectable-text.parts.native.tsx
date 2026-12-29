@@ -1,14 +1,14 @@
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
-import { Text } from '../../../styling/Text'
+import { Text } from '../../../styling/types/native-view'
 import { Input, type InputProps } from '../../forms/input'
-import { nativeControlView } from '../../../runtime/ports/native-controls'
+import { nativeControlView } from '../../../styling/ports/native-controls'
 import { useState } from 'react'
 import {
   processColor,
   StyleSheet,
   type NativeSyntheticEvent,
   type TextProps,
-} from '../../../runtime/ports/native-host'
+} from '../../../styling/ports/native-host'
 import type { SelectableTextProps } from './selectable-text.types'
 
 const Label = nativeControlView('SelectableText')

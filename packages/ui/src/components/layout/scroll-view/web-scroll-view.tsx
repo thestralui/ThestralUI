@@ -1,4 +1,4 @@
-import { useScrollHost, observeScrollPages } from '../../../runtime/ports/scroll-host'
+import { useScrollHost, observeScrollPages } from '../../../styling/ports/scroll-host'
 import { View as ThestralUIView, type ViewProps } from '../../../styling/View'
 import { useEvent } from '../../../runtime/event'
 import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
@@ -84,46 +84,46 @@ function resolveStyles(...inputs: any[]) {
   return inputs.flat(Infinity).filter(Boolean)
 }
 
-function joinClassNames(...parts: (string | undefined | false)[]): string | undefined {
-  const joined = parts.filter(Boolean).join(' ').trim()
-  return joined || undefined
-}
+const baseVertical = {
+  flexDirection: 'column',
+  overflowX: 'hidden',
+  overflowY: 'auto',
+} as const
 
-const styles = {
-  baseVertical: {
-    flexDirection: 'column',
-    overflowX: 'hidden',
-    overflowY: 'auto',
-  },
-  baseHorizontal: {
-    flexDirection: 'row',
-    overflowX: 'auto',
-    overflowY: 'hidden',
-  },
-  contentContainerHorizontal: {
-    flexDirection: 'row',
-  },
-  contentContainerCenterContent: {
-    justifyContent: 'center',
-    flexGrow: 1,
-  },
-  stickyHeader: {
-    position: 'sticky',
-    top: 0,
-    zIndex: 10,
-  },
-  pagingEnabledHorizontal: {
-    position: 'relative',
-    scrollSnapType: 'x mandatory',
-  },
-  pagingEnabledVertical: {
-    position: 'relative',
-    scrollSnapType: 'y mandatory',
-  },
-  scrollDisabled: {
-    overflowX: 'hidden',
-    overflowY: 'hidden',
-  },
+const baseHorizontal = {
+  flexDirection: 'row',
+  overflowX: 'auto',
+  overflowY: 'hidden',
+} as const
+
+const contentContainerHorizontal = {
+  flexDirection: 'row',
+} as const
+
+const contentContainerCenterContent = {
+  justifyContent: 'center',
+  flexGrow: 1,
+} as const
+
+const stickyHeader = {
+  position: 'sticky',
+  top: 0,
+  zIndex: 10,
+} as const
+
+const pagingEnabledHorizontal = {
+  position: 'relative',
+  scrollSnapType: 'x mandatory',
+} as const
+
+const pagingEnabledVertical = {
+  position: 'relative',
+  scrollSnapType: 'y mandatory',
+} as const
+
+const scrollDisabled = {
+  overflowX: 'hidden',
+  overflowY: 'hidden',
 } as const
 
 // These native options have no corresponding DOM attribute or browser event.
@@ -249,21 +249,21 @@ function createWebScrollView() {
           }
         : undefined
 
-      const hasStickyHeaderIndices = !horizontal && Array.isArray(stickyHeaderIndices)
-      const renderedChildren = hasStickyHeaderIndices
-        ? React.Children.toArray(children).map((child, i) =>
-            stickyHeaderIndices.includes(i) ? (
-              <View
-                key={React.isValidElement(child) ? child.key : i}
-                style={styles.stickyHeader}
-              >
-                {child}
-              </View>
-            ) : (
-              child
+      const renderedChildren =
+        !horizontal && Array.isArray(stickyHeaderIndices)
+          ? React.Children.toArray(children).map((child, i) =>
+              stickyHeaderIndices.includes(i) ? (
+                <View
+                  key={React.isValidElement(child) ? child.key : i}
+                  style={stickyHeader}
+                >
+                  {child}
+                </View>
+              ) : (
+                child
+              )
             )
-          )
-        : children
+          : children
 
       // CSS scroll snapping needs one anchor per viewport, independent of the
       // number, size or identity of the rows. Keep the anchors out of layout.
@@ -286,8 +286,8 @@ function createWebScrollView() {
         ))
 
       const contentStyle = resolveStyles(
-        horizontal && styles.contentContainerHorizontal,
-        centerContent && styles.contentContainerCenterContent,
+        horizontal && contentContainerHorizontal,
+        centerContent && contentContainerCenterContent,
         contentContainerStyle
       )
       const contentContainer = (
@@ -296,28 +296,26 @@ function createWebScrollView() {
         </View>
       )
 
-      const baseStyle = horizontal ? styles.baseHorizontal : styles.baseVertical
-      const pagingEnabledStyle = horizontal
-        ? styles.pagingEnabledHorizontal
-        : styles.pagingEnabledVertical
-
-      const hideHorizontalScrollbar = showsHorizontalScrollIndicator === false
-      const hideVerticalScrollbar = showsVerticalScrollIndicator === false
-      const extraClassName =
-        (hideHorizontalScrollbar ? ' _hsb-x' : '') +
-        (hideVerticalScrollbar ? ' _hsb-y' : '')
-
       const scrollStyle = resolveStyles(
-        baseStyle,
-        pagingEnabled && pagingEnabledStyle,
+        horizontal ? baseHorizontal : baseVertical,
+        pagingEnabled && (horizontal ? pagingEnabledHorizontal : pagingEnabledVertical),
         style,
-        !scrollEnabled && styles.scrollDisabled
+        !scrollEnabled && scrollDisabled
       )
       return (
         <View
           {...rest}
           tabIndex={rest.tabIndex ?? (scrollEnabled ? 0 : -1)}
-          className={joinClassNames(rest.className, extraClassName)}
+          className={
+            [
+              rest.className,
+              showsHorizontalScrollIndicator === false && '_hsb-x',
+              showsVerticalScrollIndicator === false && '_hsb-y',
+            ]
+              .filter(Boolean)
+              .join(' ')
+              .trim() || undefined
+          }
           ref={setScrollNodeRef}
           onScroll={handleScroll}
           style={scrollStyle}

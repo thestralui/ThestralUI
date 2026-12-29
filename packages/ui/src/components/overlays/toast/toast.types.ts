@@ -1,6 +1,5 @@
 import type { NativeToastRef } from '../../../../../contracts/src/system-ui/toasts'
 export type { NativeToastRef } from '../../../../../contracts/src/system-ui/toasts'
-import type { SwipeDirection } from '../../../behaviors/gestures/swipe-direction'
 export type { SwipeDirection } from '../../../behaviors/gestures/swipe-direction'
 // from `burnt`
 type BurntLayout = {

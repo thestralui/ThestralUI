@@ -50,14 +50,10 @@ const TooltipContentFrame = styled(PopperContentFrame, {
 
 const TooltipInstantContext = React.createContext(false)
 
-// warning: setting to createStyledHOC causes issues with themes across portal roots
-
 // performance: avoid 2 components we never use
 const ALWAYS_DISABLE_TOOLTIP = {
   focus: true,
   'remove-scroll': true,
-  // it's nice to hit escape to hide a tooltip
-  // dismiss: true
 } as const
 
 const TooltipContent = createStyledHOC(

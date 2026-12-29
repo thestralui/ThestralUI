@@ -1527,7 +1527,6 @@ export function createBaseMenu() {
    * MenuArrow
    * -----------------------------------------------------------------------------------------------*/
 
-  // TODO this wrapped a styled component but it cant flatten anyways so likely fine just need to check
   const MenuArrow = createRefComponent<ThestralUIElement, MenuArrowProps>(
     function MenuArrow(props, forwardedRef) {
       const { scope = MENU_CONTEXT, className, ...rest } = props

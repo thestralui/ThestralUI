@@ -1061,8 +1061,6 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
       onOpenAutoFocus
     )
 
-    // TODO this will re-parent, ideally we would not change tree structure
-
     if (isAdapted) {
       if (
         !context.open &&

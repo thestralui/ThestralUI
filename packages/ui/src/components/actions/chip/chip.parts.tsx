@@ -4,9 +4,9 @@ import { getTokens } from '../../../styling/config'
 import { isWeb } from '../../../runtime/environment'
 import { resolveSizing } from '../../../styling/resolveSizing'
 import { styled } from '../../../styling/styled'
-import { Text } from '../../../styling/Text'
+import { Text } from '../../../styling/types/native-view'
 import { useComposedRefs } from '../../../runtime/refs'
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import {
   type ComponentSize,
   type GetProps,

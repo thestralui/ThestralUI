@@ -7,7 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import type { TextProps } from '../../../runtime/ports/native-host'
+import type { TextProps } from '../../../styling/ports/native-host'
 import { ScrollView } from '../../layout/scroll-view'
 
 type TitleProps = TextProps & { textAlign?: string; ellipsis?: boolean }

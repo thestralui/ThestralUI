@@ -6,15 +6,6 @@ import { type ThestralUIElement } from '../../../styling/types/types'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { useTheme } from '../../../styling/theme/useTheme'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
-import {
-  Circle,
-  G,
-  Line,
-  Polygon,
-  Polyline,
-  Rect,
-  Svg,
-} from '../../../runtime/ports/vector'
 import * as Vector from '../../../runtime/ports/vector'
 import { useDirection } from '../../../hooks/use-direction'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -108,7 +99,7 @@ export function Chart(props: ChartProps) {
           {props.summary}
         </html.span>
       )}
-      <Svg
+      <Vector.Svg
         viewBox={`0 0 ${width} ${height}`}
         height={height}
         aria-hidden
@@ -122,8 +113,8 @@ export function Chart(props: ChartProps) {
         }}
       >
         {ticks.map((tick) => (
-          <G key={tick.value}>
-            <Line
+          <Vector.G key={tick.value}>
+            <Vector.Line
               x1={left}
               x2={left + plotWidth}
               y1={y(tick.value)}
@@ -140,11 +131,11 @@ export function Chart(props: ChartProps) {
             >
               {tick.label}
             </Vector.Text>
-          </G>
+          </Vector.G>
         ))}
         {props.mark === 'bar' &&
           points.map((p, i) => (
-            <Rect
+            <Vector.Rect
               key={i}
               x={x(i) - barWidth / 2}
               y={Math.min(y(p.value), baseline)}
@@ -155,14 +146,14 @@ export function Chart(props: ChartProps) {
             />
           ))}
         {props.mark === 'area' && points.length > 1 && (
-          <Polygon
+          <Vector.Polygon
             points={`${x(0)},${baseline} ${line} ${x(points.length - 1)},${baseline}`}
             fill={ink}
             fillOpacity={0.22}
           />
         )}
         {(props.mark === 'line' || props.mark === 'area') && (
-          <Polyline
+          <Vector.Polyline
             points={line}
             fill="none"
             stroke={ink}
@@ -173,7 +164,7 @@ export function Chart(props: ChartProps) {
         )}
         {(props.mark === 'point' || (props.mark !== 'bar' && points.length === 1)) &&
           points.map((p, i) => (
-            <Circle key={i} cx={x(i)} cy={y(p.value)} r={4} fill={ink} />
+            <Vector.Circle key={i} cx={x(i)} cy={y(p.value)} r={4} fill={ink} />
           ))}
         {points.map((p, i) =>
           i % stride === 0 ? (
@@ -189,7 +180,7 @@ export function Chart(props: ChartProps) {
           ) : null
         )}
         {active && activeIndex != null && (
-          <Circle
+          <Vector.Circle
             cx={x(activeIndex)}
             cy={y(active.value)}
             r={4}
@@ -197,7 +188,7 @@ export function Chart(props: ChartProps) {
             stroke="CanvasText"
           />
         )}
-      </Svg>
+      </Vector.Svg>
       {active && (
         <html.span role="status">
           {formatControlMessage(messages['chart.dataPoint'], {

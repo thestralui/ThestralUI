@@ -6,8 +6,8 @@ import {
   minimumControlSize,
   presentationCorners,
 } from '../../overlays/presentation/presentation-metrics'
-import { Text } from '../../../styling/Text'
-import { View } from '../../../styling/View'
+import { Text } from '../../../styling/types/native-view'
+import { View } from '../../../styling/types/native-view'
 import { getToken, getTokenValue } from '../../../styling/config'
 import { isAndroid, isWeb } from '../../../runtime/environment'
 import { useTheme } from '../../../styling/theme/useTheme'

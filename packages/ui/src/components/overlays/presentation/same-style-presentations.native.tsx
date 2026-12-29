@@ -11,7 +11,7 @@ import type {
   ShareResult,
 } from './presentation-types'
 
-import { checkDialog, PresentationContext } from './presentation-context'
+import { checkDialog, getPresentationContext } from './presentation-context'
 
 export function ActionPresentationProvider({ children }: PropsWithChildren) {
   const [visible, setVisible] = useState<{ id: number; surface: Presentation } | null>(
@@ -92,6 +92,7 @@ export function ActionPresentationProvider({ children }: PropsWithChildren) {
       else current?.finish({ action: null, values: {} })
     }
   }, [])
+  const PresentationContext = getPresentationContext()
   return (
     <PresentationContext.Provider value={actions}>
       {children}

@@ -58,7 +58,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
     [hydrated, reducedMotion]
   )
 
-  const { diameter: px } = spinnerSize(size)
+  const px = spinnerSize[size]
 
   return (
     <YStack

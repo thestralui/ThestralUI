@@ -2,8 +2,8 @@
 
 import { isWeb } from '../../../runtime/environment'
 import { styled } from '../../../styling/styled'
+import { type RNThestralUIViewNonStyleProps } from '../../../styling/types/native-view'
 import {
-  type RNThestralUIViewNonStyleProps,
   type StackStyleBase,
   type StaticConfigPublic,
   type TamaDefer,

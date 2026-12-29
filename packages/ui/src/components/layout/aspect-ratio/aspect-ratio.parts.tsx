@@ -3,7 +3,7 @@ import { androidMediaSize } from '../../../styling/androidMediaSize'
 import { isWeb } from '../../../runtime/environment'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { styled } from '../../../styling/styled'
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import { type GetProps, type SizeTokens } from '../../../styling/types/types'
 import { useSyncExternalStore } from 'react'
 

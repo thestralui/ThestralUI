@@ -17,14 +17,8 @@ import {
   RovingFocusGroup,
   type RovingFocusGroupProps,
 } from '../../../behaviors/focus/RovingFocusGroup'
-import {
-  makeContentId,
-  makeTriggerId,
-  useTab,
-  useTabContent,
-  useTabs,
-  useTabsList,
-} from './tabs.headless'
+import { makeContentId, makeTriggerId, useTabActivation, tabContent } from './tab-trigger'
+import { useTabs, useTabsList } from './tabs.headless'
 import { wrapChildrenInText } from '../../typography/text'
 import type {
   GetProps,
@@ -144,6 +138,15 @@ type TabsContentExtraProps = TabsScopeProps & {
 export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps
 
 type Choice = { value: string; disabled: boolean; labelId?: string; panelId?: string }
+
+function choiceId(
+  choices: Choice[],
+  value: string | undefined,
+  key: 'labelId' | 'panelId'
+) {
+  return choices.find((choice) => choice.value === value && choice[key])?.[key]
+}
+
 const RegisterChoices = React.createContext<
   ((choices: Choice[]) => () => void) | undefined
 >(undefined)
@@ -398,11 +401,7 @@ function linkTabs(children: React.ReactNode, baseId: string, selected?: string) 
   const linked = visit(children)
   // A wrapper can hide a panel from the root. Use the headless pair's
   // default until the mounted hosts supply their actual IDs.
-  if (
-    composed &&
-    selected !== undefined &&
-    !choices.some((choice) => choice.value === selected && choice.panelId)
-  ) {
+  if (composed && selected !== undefined && !choiceId(choices, selected, 'panelId')) {
     choices.push({
       value: selected,
       disabled: false,
@@ -448,11 +447,10 @@ export const TabsTab = createStyledHOC(
     // the list is a Group, so this drops the connecting border and the interior
     // corners on every tab but the first
     const groupItemProps = useGroupItem({ disabled }, undefined, groupScope)
-    const { isSelected, tabProps } = useTab({
+    const { isSelected, tabProps } = useTabActivation(isWeb, {
       ...context,
       value,
       selectedValue: context.value,
-      keyboardNavigation: false,
       disabled,
     })
     const [layout, setLayout] = React.useState<TabLayout | null>(null)
@@ -483,15 +481,22 @@ export const TabsTab = createStyledHOC(
       }
     }, [emitInteraction])
 
+    function interaction(type: 'focus' | 'hover', show: boolean) {
+      return () => {
+        active.current[type] = show
+        if (!show || layout) emitInteraction(type, show ? layout : null)
+      }
+    }
+
     const register = React.useContext(RegisterChoices)
     const choices = React.useContext(MountedChoices)
     const instanceId = React.useId()
     const labelId =
       authoredId(triggerProps) ??
-      (isWeb && !choices.some((choice) => choice.value === value && choice.labelId)
+      (isWeb && !choiceId(choices, value, 'labelId')
         ? tabProps.id
         : makeTriggerId(instanceId, value))
-    const panelId = choices.find((item) => item.value === value && item.panelId)?.panelId
+    const panelId = choiceId(choices, value, 'panelId')
     React.useLayoutEffect(
       () => register?.([{ value, disabled, labelId }]),
       [register, value, disabled, labelId]
@@ -542,16 +547,8 @@ export const TabsTab = createStyledHOC(
                   )
                 })
           }
-          onMouseEnter={composeEventHandlers(onMouseEnter, () => {
-            active.current.hover = true
-            if (layout) {
-              emitInteraction('hover', layout)
-            }
-          })}
-          onMouseLeave={composeEventHandlers(onMouseLeave, () => {
-            active.current.hover = false
-            emitInteraction('hover', null)
-          })}
+          onMouseEnter={composeEventHandlers(onMouseEnter, interaction('hover', true))}
+          onMouseLeave={composeEventHandlers(onMouseLeave, interaction('hover', false))}
           {...tabProps}
           theme={isSelected ? (activeTheme ?? null) : null}
           {...groupItemProps}
@@ -569,17 +566,9 @@ export const TabsTab = createStyledHOC(
           // the indicator animations were built against
           onFocus={composeEventHandlers(
             onFocus,
-            composeEventHandlers(() => {
-              active.current.focus = true
-              if (layout) {
-                emitInteraction('focus', layout)
-              }
-            }, tabProps.onFocus)
+            composeEventHandlers(interaction('focus', true), tabProps.onFocus)
           )}
-          onBlur={composeEventHandlers(onBlur, () => {
-            active.current.focus = false
-            emitInteraction('focus', null)
-          })}
+          onBlur={composeEventHandlers(onBlur, interaction('focus', false))}
         >
           {isWeb || triggerProps.asChild
             ? triggerProps.children
@@ -597,14 +586,12 @@ export const TabsContent = createStyledHOC(
     const { __scopeTabs, value, forceMount, ...contentProps } = props
     const context = useTabsContext(__scopeTabs)
     const choices = React.useContext(MountedChoices)
-    const labelId = choices.find(
-      (choice) => choice.value === value && choice.labelId
-    )?.labelId
+    const labelId = choiceId(choices, value, 'labelId')
     const {
       isSelected,
       shouldMount,
       contentProps: headlessContentProps,
-    } = useTabContent({
+    } = tabContent(isWeb, {
       ...context,
       value,
       selectedValue: context.value,
@@ -616,9 +603,7 @@ export const TabsContent = createStyledHOC(
     React.useLayoutEffect(() => {
       if (isWeb && shouldMount) return register?.([{ value, disabled: false, panelId }])
     }, [value, register, shouldMount, panelId])
-    const selectedTriggerId = choices.find(
-      (item) => item.value === context.value && item.labelId
-    )?.labelId
+    const selectedTriggerId = choiceId(choices, context.value, 'labelId')
     const restoreFocus = React.useRef<((id: string) => void) | null>(null)
     React.useLayoutEffect(() => {
       const restore = restoreFocus.current

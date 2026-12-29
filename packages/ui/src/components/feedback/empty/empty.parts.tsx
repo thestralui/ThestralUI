@@ -14,8 +14,8 @@ import { createStyledContext } from '../../../styling/createStyledContext'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { resolveSizing } from '../../../styling/resolveSizing'
 import { styled } from '../../../styling/styled'
-import { Text } from '../../../styling/Text'
-import { View } from '../../../styling/View'
+import { Text } from '../../../styling/types/native-view'
+import { View } from '../../../styling/types/native-view'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 
 export type EmptySize = ComponentSize | boolean

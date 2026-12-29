@@ -18,7 +18,7 @@ function appearance(dark: boolean, surface: boolean) {
   if (isIos)
     return {
       color:
-        require('../../../runtime/ports/native-host').PlatformColor?.('labelColor') ??
+        require('../../../styling/ports/native-host').PlatformColor?.('labelColor') ??
         (dark ? '#ffffff' : '#000000'),
       fontSize: iosBody.size,
     }

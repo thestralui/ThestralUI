@@ -23,7 +23,7 @@ export const labelText = isAndroid
   : ({
       get color() {
         return (
-          require('../../../runtime/ports/native-host').PlatformColor?.('labelColor') ??
+          require('../../../styling/ports/native-host').PlatformColor?.('labelColor') ??
           'color'
         )
       },

@@ -3,13 +3,12 @@ import { createContext, useContext, type Context } from 'react'
 import type { AlertRequest, PresentationActions } from './presentation-types'
 
 // Providers and hooks can enter through different module formats in the same app.
-function presentationContext() {
+export function getPresentationContext() {
   const runtime = checkedRuntime()
   return (runtime.presentationContext ??= createContext<PresentationActions | null>(
     null
   )) as Context<PresentationActions | null>
 }
-export const PresentationContext = presentationContext()
 
 export function checkDialog(request: AlertRequest) {
   if (!request.actions.length) throw new Error('A dialog needs at least one action.')
@@ -25,7 +24,7 @@ export function checkDialog(request: AlertRequest) {
 }
 
 export function useActionPresentation(): PresentationActions {
-  const actions = useContext(PresentationContext)
+  const actions = useContext(getPresentationContext())
   if (!actions) throw new Error('Wrap your application in ActionPresentationProvider.')
   return actions
 }

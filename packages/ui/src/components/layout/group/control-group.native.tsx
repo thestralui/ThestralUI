@@ -3,9 +3,9 @@ import {
   shouldRenderNativePlatform,
 } from '../../../runtime/ports/control-mode'
 import { isThestralUIElement } from '../../../styling/isThestralUIElement'
-import { nativeControlView } from '../../../runtime/ports/native-controls'
+import { nativeControlView } from '../../../styling/ports/native-controls'
 import { isValidElement, useState, type ReactNode } from 'react'
-import type { GestureResponderEvent } from '../../../runtime/ports/native-host'
+import type { GestureResponderEvent } from '../../../styling/ports/native-host'
 
 type Action = {
   title: string

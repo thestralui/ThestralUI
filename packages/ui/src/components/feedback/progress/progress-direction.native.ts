@@ -3,7 +3,7 @@ import {
   StyleSheet,
   type StyleProp,
   type ViewStyle,
-} from '../../../runtime/ports/native-host'
+} from '../../../styling/ports/native-host'
 
 export function useProgressDirection<T>(direction: unknown, style: unknown, trackRef: T) {
   const layout = StyleSheet.flatten(style as StyleProp<ViewStyle>)

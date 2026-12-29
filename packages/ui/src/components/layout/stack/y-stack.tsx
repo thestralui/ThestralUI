@@ -1,4 +1,4 @@
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import { styled } from '../../../styling/styled'
 
 /**

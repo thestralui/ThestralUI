@@ -1,5 +1,5 @@
 import { createElement, useState, type ReactNode } from 'react'
-import { Dimensions } from '../../../runtime/ports/native-host'
+import { Dimensions } from '../../../styling/ports/native-host'
 import { ScrollView } from '../../layout/scroll-view'
 import {
   getNativeCapabilities,
@@ -23,7 +23,7 @@ export const accessoryRow = isIos
       },
       labelColor:
         (
-          require('../../../runtime/ports/native-host') as typeof import('../../../runtime/ports/native-host')
+          require('../../../styling/ports/native-host') as typeof import('../../../styling/ports/native-host')
         ).PlatformColor?.('labelColor') ?? 'color',
     }
   : undefined
@@ -52,7 +52,7 @@ export function getNativeListItemProps(
         platform === 'ios' ? 'ThestralComponents' : 'ThestralMaterialControls'
       ]
     : undefined
-  const missingImage = symbols?.hasSymbol?.(systemImage) === false
+  const missingImage = systemImage != null && symbols?.hasSymbol?.(systemImage) === false
   if (missingImage && process.env.NODE_ENV !== 'production')
     console.warn(
       `[ThestralUI] ListItem native has no system image "${systemImage}" on ${platform}. Using a text row without the image.`

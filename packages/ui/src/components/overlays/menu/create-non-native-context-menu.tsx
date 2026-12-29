@@ -228,29 +228,49 @@ export function createNonNativeContextMenu() {
         },
         [context.triggerRef]
       )
-      const virtualRef = React.useMemo(
-        () => ({
-          current: {
-            get contextElement() {
-              return isWeb
-                ? ((context.triggerRef.current as React.ComponentRef<'span'> | null) ??
-                    undefined)
-                : undefined
-            },
-            getBoundingClientRect: () => {
-              if (isWeb)
-                return contextAnchor(context.triggerRef.current, pointRef.current)
-              return { width: 0, height: 0, top: 0, left: 0, ...pointRef.current }
-            },
-            ...(!isWeb && {
-              nativeTrigger: context.triggerRef,
-              measure: measureAnchor,
-              measureInWindow: measureAnchor,
-            }),
+      // A second long press can move an open menu. Invalidate the reference
+      // for that point while the host continues to measure live coordinates.
+      const anchorX = pointRef.current?.x
+      const anchorY = pointRef.current?.y
+      const createReference = () => ({
+        current: {
+          get contextElement() {
+            return isWeb
+              ? ((context.triggerRef.current as React.ComponentRef<'span'> | null) ??
+                  undefined)
+              : undefined
           },
-        }),
-        [measureAnchor, context.triggerRef, pointRef.current?.x, pointRef.current?.y]
-      )
+          getBoundingClientRect: () => {
+            if (isWeb) return contextAnchor(context.triggerRef.current, pointRef.current)
+            return { width: 0, height: 0, top: 0, left: 0, ...pointRef.current }
+          },
+          ...(!isWeb && {
+            nativeTrigger: context.triggerRef,
+            measure: measureAnchor,
+            measureInWindow: measureAnchor,
+          }),
+        },
+      })
+      const anchor = React.useRef<{
+        x?: number
+        y?: number
+        measure: typeof measureAnchor
+        reference: ReturnType<typeof createReference>
+      } | null>(null)
+      if (
+        !anchor.current ||
+        anchor.current.measure !== measureAnchor ||
+        anchor.current.x !== anchorX ||
+        anchor.current.y !== anchorY
+      ) {
+        anchor.current = {
+          x: anchorX,
+          y: anchorY,
+          measure: measureAnchor,
+          reference: createReference(),
+        }
+      }
+      const virtualRef = anchor.current.reference
       const longPressTimerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(
         undefined
       )
