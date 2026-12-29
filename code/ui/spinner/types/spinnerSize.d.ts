@@ -1,10 +1,5 @@
-declare const sizes: {
-    small: number;
-    large: number;
+export declare const spinnerSize: {
+    readonly small: 20;
+    readonly large: 36;
 };
-export declare function spinnerSize(size?: keyof typeof sizes): {
-    diameter: number;
-    radius: number;
-};
-export {};
 //# sourceMappingURL=spinnerSize.d.ts.map

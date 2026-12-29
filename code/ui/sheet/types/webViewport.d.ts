@@ -49,4 +49,33 @@ export declare function getWebVisualViewportOffsetTop(): number;
  * visual viewport during focus, offsetTop reduces the bottom-hidden area.
  */
 export declare function getWebKeyboardBottomInset(): number;
+export declare function dismissEditable(): void;
+export declare function observeSheetKeyboard(update: (editable: boolean) => void): (() => void) | undefined;
+export declare function observeFocusedInput(schedule: () => void): () => void;
+export declare function revealFocusedInput(host: unknown, occludedHeight: number): number | undefined;
+export declare function suspendSheetSelection(): () => void;
+export declare function sheetEscapeTarget(host: unknown): {
+    doc: React.ComponentRef<'span'>['ownerDocument'];
+    listen(escape: (event: KeyboardEvent) => void): () => void;
+};
+type SheetScroller = NonNullable<ParentNode['parentElement']>;
+export declare function sheetScrollEvent(node: SheetScroller, y: number): {
+    nativeEvent: {
+        contentOffset: {
+            x: number;
+            y: number;
+        };
+        contentSize: {
+            height: number;
+            width: number;
+        };
+        layoutMeasurement: {
+            height: number;
+            width: number;
+        };
+    };
+    timeStamp: number;
+};
+export declare function sheetContains(host: SheetScroller, target: unknown): boolean;
+export {};
 //# sourceMappingURL=webViewport.d.ts.map

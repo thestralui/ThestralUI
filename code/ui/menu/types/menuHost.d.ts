@@ -1,6 +1,6 @@
 type Host = NonNullable<ParentNode['parentElement']>;
 export declare function menuDirection(node: unknown): "ltr" | "rtl" | undefined;
-export declare function menuOpener(): Element | null;
+export declare function menuOpener(): Host['ownerDocument']['activeElement'];
 export declare function observePendingMenu(node: unknown, dismiss: (event: KeyboardEvent | PointerEvent) => void): () => void;
 export declare function isMenuAnchor(node: unknown): node is Host;
 export declare function focusMenuCommand(node: unknown): void;

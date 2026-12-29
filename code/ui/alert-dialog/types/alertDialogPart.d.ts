@@ -5,8 +5,9 @@
  * it without importing back into `AlertDialog`.
  */
 export declare const ALERT_DIALOG_PART: unique symbol;
-export type AlertDialogPart = 'trigger' | 'title' | 'description' | 'action' | 'cancel' | 'destructive';
+type AlertDialogPart = 'trigger' | 'title' | 'description' | 'action' | 'cancel' | 'destructive';
 export type AlertDialogPartStaticConfig = {
     [ALERT_DIALOG_PART]?: AlertDialogPart;
 };
+export {};
 //# sourceMappingURL=alertDialogPart.d.ts.map

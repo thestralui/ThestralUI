@@ -1,10 +1,7 @@
 type Host = NonNullable<React.ComponentRef<'div'>['parentElement']>;
 export declare function sizeSelectList(list: Host, width: number): void;
 export declare function arrowHeight(arrow: Host | null): number;
-export declare function selectOverflow(list: Host): {
-    above: number;
-    below: number;
-};
+export declare function selectOverflow(list: Host, up: boolean): number;
 export declare function observeSelectPosition(reference: unknown, update: () => void): () => void;
 export declare function revealSelectOption(host: Host | null | undefined): void;
 export declare function clearSelectHeight(host: Host): void;

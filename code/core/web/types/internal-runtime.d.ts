@@ -9,7 +9,12 @@
  */
 import type { ComponentPropsWithRef, FunctionComponent, ReactElement, ReactNode } from 'react';
 export { getStyleNonce } from './helpers/requestStore.js';
+export { checkedRuntime } from './runtime.js';
 import type { TagName } from '@thestralui/dom';
+import { html } from './dom/html.js';
+export { html };
+export { getBrowserWindow } from './helpers/browserMedia.js';
+export { requestFrame, cancelFrame } from './helpers/componentFrames.js';
 import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend.js';
 export declare const createCompiledThemeUpdateState: (values: {
     values: Record<string, string | number>;

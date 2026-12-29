@@ -18,7 +18,7 @@ declare function normalizeScrollEvent(e: React.UIEvent<ScrollNode>): {
     timeStamp: number;
     persist(): void;
 };
-declare function compatScrollEvent(e: React.UIEvent<ScrollNode>): {
+export declare function compatScrollEvent(e: React.UIEvent<ScrollNode>): {
     nativeEvent: {
         contentOffset: {
             readonly x: number;
@@ -35,12 +35,12 @@ declare function compatScrollEvent(e: React.UIEvent<ScrollNode>): {
     };
     timeStamp: number;
 };
-export declare function useScrollHost(forwardedRef: React.ForwardedRef<any>, horizontal: boolean | undefined, scrollEventThrottle: number, emitScroll: ((event: ReturnType<typeof normalizeScrollEvent> | ReturnType<typeof compatScrollEvent>) => void) | undefined, compat?: boolean): {
+export declare function useScrollHost(forwardedRef: React.ForwardedRef<any>, horizontal: boolean | undefined, scrollEventThrottle: number, emitScroll: ((event: ReturnType<typeof normalizeScrollEvent> | ReturnType<typeof compatScrollEvent>) => void) | undefined, compat?: typeof compatScrollEvent): {
     scrollNodeRef: React.RefObject<any>;
     innerViewRef: React.RefObject<any>;
     setScrollNodeRef: (node: any) => void;
     handleScroll: (e: React.UIEvent<ScrollNode>) => void;
 };
-export declare function observeScrollPages(node: HTMLElement, content: HTMLElement, trackFocus: boolean, horizontal: boolean | undefined, pagingEnabled: boolean | undefined, setPageCount: (pages: number) => void): (() => void) | undefined;
+export declare function observeScrollPages(node: React.ComponentRef<'span'>, content: React.ComponentRef<'span'>, trackFocus: boolean, horizontal: boolean | undefined, pagingEnabled: boolean | undefined, setPageCount: (pages: number) => void): (() => void) | undefined;
 export {};
 //# sourceMappingURL=scrollHost.d.ts.map
