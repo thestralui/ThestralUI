@@ -1,22 +1,22 @@
 # popper public props
 
-## `@thestralui/popper:Popper`, `@thestralui/ui:Popper`, `thestralui:Popper`
+## `thestralui/native:Popper`, `thestralui/unstyled:Popper`, `thestralui/web:Popper`, `thestralui:Popper`
 
 | Property | Type |
 | --- | --- |
-| `allowFlip?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `allowFlip?` | `boolean \| FlipOptions \| undefined` |
 | `children?` | `ReactNode` |
 | `disableRTL?` | `boolean \| undefined` |
 | `offset?` | `OffsetOptions \| undefined` |
 | `open?` | `boolean \| undefined` |
 | `passThrough?` | `boolean \| undefined` |
 | `placement?` | `Placement \| undefined` |
-| `resize?` | `boolean \| Omit<{ padding?: Padding \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; apply?: ((args: { x: number; y: number; platform: { detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions \| Derivable<DetectOverflowOptions> \| undefined) => Promise<SideObject>; } & Platform; placement: Placement; strategy: Strategy; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; } & { availableWidth: number; availableHeight: number; }) => Promisable<void>) \| undefined; }, "apply"> \| undefined` |
+| `resize?` | `boolean \| Omit<SizeOptions, "apply"> \| undefined` |
 | `scope?` | `string \| undefined` |
-| `stayInFrame?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `stayInFrame?` | `boolean \| ShiftOptions \| undefined` |
 | `strategy?` | `Strategy \| undefined` |
 
-## `@thestralui/popper:PopperAnchor`, `@thestralui/ui:PopperAnchor`, `thestralui:PopperAnchor`
+## `thestralui/native:PopperAnchor`, `thestralui/unstyled:PopperAnchor`, `thestralui/web:PopperAnchor`, `thestralui:PopperAnchor`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -25,24 +25,24 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | `virtualRef?` | `RefObject<any> \| undefined` |
 
-## `@thestralui/popper:PopperArrow`, `@thestralui/ui:PopperArrow`, `thestralui:PopperArrow`
+## `thestralui/native:PopperArrow`, `thestralui/unstyled:PopperArrow`, `thestralui/web:PopperArrow`, `thestralui:PopperArrow`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
 | `animatePosition?` | `boolean \| undefined` |
-| `offset?` | `number \| ({ default?: UnionableString \| Offset<string \| number> \| undefined; } & { [x: string]: UnionableString \| Offset<string \| number> \| undefined; } & number) \| undefined` |
+| `offset?` | `number \| ({ default?: string \| number \| UnionableString \| (string & {}) \| undefined; } & { [x: string]: string \| number \| UnionableString \| (string & {}) \| undefined; } & number) \| undefined` |
 | `scope?` | `string \| undefined` |
 | `size?` | `number \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/popper:PopperArrowFrame`, `@thestralui/popper:PopperContentFrame`, `@thestralui/ui:PopperArrowFrame`, `@thestralui/ui:PopperContentFrame`, `thestralui:PopperArrowFrame`, `thestralui:PopperContentFrame`
+## `thestralui/native:PopperArrowFrame`, `thestralui/native:PopperContentFrame`, `thestralui/unstyled:PopperArrowFrame`, `thestralui/unstyled:PopperContentFrame`, `thestralui/web:PopperArrowFrame`, `thestralui/web:PopperContentFrame`, `thestralui:PopperArrowFrame`, `thestralui:PopperContentFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
-## `@thestralui/popper:PopperContent`, `@thestralui/ui:PopperContent`, `thestralui:PopperContent`
+## `thestralui/native:PopperContent`, `thestralui/unstyled:PopperContent`, `thestralui/web:PopperContent`, `thestralui:PopperContent`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -52,34 +52,34 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/popper:PopperContextFast`, `@thestralui/ui:PopperContextFast`, `thestralui:PopperContextFast`
+## `thestralui/native:PopperContextFast`, `thestralui/unstyled:PopperContextFast`, `thestralui/web:PopperContextFast`, `thestralui:PopperContextFast`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `PopperContextValue` |
 
-## `@thestralui/popper:PopperContextFast.Provider`, `@thestralui/popper:PopperProviderFast`, `@thestralui/ui:PopperContextFast.Provider`, `@thestralui/ui:PopperProviderFast`, `thestralui:PopperContextFast.Provider`, `thestralui:PopperProviderFast`
+## `thestralui/native:PopperContextFast.Provider`, `thestralui/native:PopperProviderFast`, `thestralui/unstyled:PopperContextFast.Provider`, `thestralui/unstyled:PopperProviderFast`, `thestralui/web:PopperContextFast.Provider`, `thestralui/web:PopperProviderFast`, `thestralui:PopperContextFast.Provider`, `thestralui:PopperProviderFast`
 
 | Property | Type |
 | --- | --- |
+| `arrow?` | `{ x?: number \| undefined; y?: number \| undefined; centerOffset: number; } \| undefined` |
 | `arrowRef?` | `Ref<ThestralUIElement> \| undefined` |
 | `arrowStyle?` | `(Partial<Coords> & { centerOffset: number; }) \| undefined` |
 | `children?` | `ReactNode` |
 | `context?` | `FloatingInteractionContext \| undefined` |
-| `elements?` | `{ reference: ReferenceType \| null; floating: HTMLElement \| null; } \| undefined` |
-| `floatingStyles?` | `CSSProperties \| undefined` |
-| `getFloatingProps?` | `((props: { [key: string]: any; ref: any; }) => any) \| undefined` |
-| `getReferenceProps?` | `((props: { [key: string]: any; ref: any; }) => any) \| undefined` |
+| `elements?` | `{ reference: ThestralUIElement \| ReferenceType \| null; floating: ThestralUIElement \| null; } \| undefined` |
+| `getFloatingProps?` | `((props: { ref: unknown; }) => Pick<ViewProps, "role" \| "aria-modal" \| "aria-label" \| "aria-labelledby"> & Pick<AriaAttributes, "aria-describedby"> & { style?: object \| undefined; }) \| undefined` |
+| `getReferenceProps?` | `((props: { ref: unknown; }) => AnchorProps \| undefined) \| undefined` |
 | `hasFloating?` | `boolean \| undefined` |
 | `isPositioned?` | `boolean \| undefined` |
-| `middlewareData?` | `MiddlewareData \| undefined` |
+| `middlewareData?` | `{ arrow?: (Partial<Coords> & { centerOffset: number; }) \| undefined; checkFloating?: { hasFloating: boolean; } \| undefined; transformOrigin?: { x: string; y: string; } \| undefined; hide?: { referenceHidden?: boolean \| undefined; } \| undefined; viewportBounds?: { maxWidth?: number \| undefined; maxHeight?: number \| undefined; } \| undefined; measurement?: { opening: symbol; reference: unknown; floating: unknown; } \| undefined; } \| undefined` |
 | `onArrowSize?` | `((val: number) => void) \| undefined` |
-| `onHoverReference?` | `((event: any) => void) \| undefined` |
+| `onHoverReference?` | `((event: unknown) => void) \| undefined` |
 | `onLeaveReference?` | `(() => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
 | `placement?` | `"top" \| "bottom" \| "left" \| "right" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| undefined` |
-| `refs?` | `{ reference: MutableRefObject<ReferenceType \| null>; floating: MutableRefObject<HTMLElement \| null>; setReference: (node: ReferenceType \| null) => void; setFloating: (node: HTMLElement \| null) => void; } \| undefined` |
+| `refs?` | `{ setReference(host: ThestralUIElement \| ReferenceType \| null): void; setFloating(host: ThestralUIElement \| null): void; reference: RefObject<ThestralUIElement \| ReferenceType \| null>; floating: RefObject<ThestralUIElement \| null>; } \| undefined` |
 | `scope?` | `string \| undefined` |
 | `strategy?` | `Strategy \| undefined` |
 | `transformOrigin?` | `{ x: string; y: string; } \| undefined` |
@@ -89,63 +89,63 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `y?` | `number \| undefined` |
 | `value` | `PopperContextValue` |
 
-## `@thestralui/popper:PopperContextFast.Consumer`, `@thestralui/ui:PopperContextFast.Consumer`, `thestralui:PopperContextFast.Consumer`
+## `thestralui/native:PopperContextFast.Consumer`, `thestralui/unstyled:PopperContextFast.Consumer`, `thestralui/web:PopperContextFast.Consumer`, `thestralui:PopperContextFast.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: PopperContextValue) => ReactNode` |
 
-## `@thestralui/popper:PopperContextSlow`, `@thestralui/ui:PopperContextSlow`, `thestralui:PopperContextSlow`
+## `thestralui/native:PopperContextSlow`, `thestralui/unstyled:PopperContextSlow`, `thestralui/web:PopperContextSlow`, `thestralui:PopperContextSlow`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `PopperContextSlowValue` |
 
-## `@thestralui/popper:PopperContextSlow.Provider`, `@thestralui/popper:PopperProviderSlow`, `@thestralui/ui:PopperContextSlow.Provider`, `@thestralui/ui:PopperProviderSlow`, `thestralui:PopperContextSlow.Provider`, `thestralui:PopperProviderSlow`
+## `thestralui/native:PopperContextSlow.Provider`, `thestralui/native:PopperProviderSlow`, `thestralui/unstyled:PopperContextSlow.Provider`, `thestralui/unstyled:PopperProviderSlow`, `thestralui/web:PopperContextSlow.Provider`, `thestralui/web:PopperProviderSlow`, `thestralui:PopperContextSlow.Provider`, `thestralui:PopperProviderSlow`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
-| `getReferenceProps?` | `((props: { [key: string]: any; ref: any; }) => any) \| undefined` |
+| `getReferenceProps?` | `((props: { ref: unknown; }) => AnchorProps \| undefined) \| undefined` |
 | `onHoverReference?` | `((event: any) => void) \| undefined` |
 | `onLeaveReference?` | `(() => void) \| undefined` |
-| `refs?` | `{ reference: MutableRefObject<ReferenceType \| null>; floating: MutableRefObject<HTMLElement \| null>; setReference: (node: ReferenceType \| null) => void; setFloating: (node: HTMLElement \| null) => void; } \| undefined` |
+| `refs?` | `{ setReference(host: ThestralUIElement \| ReferenceType \| null): void; setFloating(host: ThestralUIElement \| null): void; reference: RefObject<ThestralUIElement \| ReferenceType \| null>; floating: RefObject<ThestralUIElement \| null>; } \| undefined` |
 | `scope?` | `string \| undefined` |
 | `triggerElements?` | `PopupTriggerMap \| undefined` |
 | `update?` | `(() => void) \| undefined` |
 | `value` | `PopperContextSlowValue` |
 
-## `@thestralui/popper:PopperContextSlow.Consumer`, `@thestralui/ui:PopperContextSlow.Consumer`, `thestralui:PopperContextSlow.Consumer`
+## `thestralui/native:PopperContextSlow.Consumer`, `thestralui/unstyled:PopperContextSlow.Consumer`, `thestralui/web:PopperContextSlow.Consumer`, `thestralui:PopperContextSlow.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: PopperContextSlowValue) => ReactNode` |
 
-## `@thestralui/popper:PopperProvider`, `@thestralui/ui:PopperProvider`, `thestralui:PopperProvider`
+## `thestralui/native:PopperProvider`, `thestralui/unstyled:PopperProvider`, `thestralui/web:PopperProvider`, `thestralui:PopperProvider`
 
 | Property | Type |
 | --- | --- |
+| `arrow?` | `{ x?: number \| undefined; y?: number \| undefined; centerOffset: number; } \| undefined` |
 | `arrowStyle?` | `(Partial<Coords> & { centerOffset: number; }) \| undefined` |
 | `children?` | `ReactNode` |
 | `context?` | `FloatingInteractionContext \| undefined` |
-| `getFloatingProps?` | `((props: { [key: string]: any; ref: any; }) => any) \| undefined` |
-| `getReferenceProps?` | `((props: { [key: string]: any; ref: any; }) => any) \| undefined` |
+| `getFloatingProps?` | `((props: { ref: unknown; }) => Pick<ViewProps, "role" \| "aria-modal" \| "aria-label" \| "aria-labelledby"> & Pick<AriaAttributes, "aria-describedby"> & { style?: object \| undefined; }) \| undefined` |
+| `getReferenceProps?` | `((props: { ref: unknown; }) => AnchorProps \| undefined) \| undefined` |
 | `onArrowSize?` | `((val: number) => void) \| undefined` |
-| `onHoverReference?` | `((event: any) => void) \| undefined` |
+| `onHoverReference?` | `((event: unknown) => void) \| undefined` |
 | `onLeaveReference?` | `(() => void) \| undefined` |
 | `scope?` | `string \| undefined` |
 | `transformOrigin?` | `{ x: string; y: string; } \| undefined` |
 | `triggerElements?` | `PopupTriggerMap \| undefined` |
 | `arrowRef` | `Ref<ThestralUIElement>` |
-| `elements` | `{ reference: ReferenceType \| null; floating: HTMLElement \| null; }` |
-| `floatingStyles` | `CSSProperties` |
+| `elements` | `{ reference: ThestralUIElement \| ReferenceType \| null; floating: ThestralUIElement \| null; }` |
 | `hasFloating` | `boolean` |
 | `isPositioned` | `boolean` |
-| `middlewareData` | `MiddlewareData` |
+| `middlewareData` | `{ arrow?: (Partial<Coords> & { centerOffset: number; }) \| undefined; checkFloating?: { hasFloating: boolean; } \| undefined; transformOrigin?: { x: string; y: string; } \| undefined; hide?: { referenceHidden?: boolean \| undefined; } \| undefined; viewportBounds?: { maxWidth?: number \| undefined; maxHeight?: number \| undefined; } \| undefined; measurement?: { opening: symbol; reference: unknown; floating: unknown; } \| undefined; }` |
 | `open` | `boolean` |
 | `placement` | `"top" \| "bottom" \| "left" \| "right" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end" \| "left-start" \| "left-end" \| "right-start" \| "right-end"` |
-| `refs` | `{ reference: MutableRefObject<ReferenceType \| null>; floating: MutableRefObject<HTMLElement \| null>; setReference: (node: ReferenceType \| null) => void; setFloating: (node: HTMLElement \| null) => void; }` |
+| `refs` | `{ setReference(host: ThestralUIElement \| ReferenceType \| null): void; setFloating(host: ThestralUIElement \| null): void; reference: RefObject<ThestralUIElement \| ReferenceType \| null>; floating: RefObject<ThestralUIElement \| null>; }` |
 | `strategy` | `Strategy` |
 | `update` | `() => void` |
 | `x` | `number` |

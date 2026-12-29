@@ -22,11 +22,11 @@ Portal is included in `thestralui` and is used by [Sheet](/docs/components/sheet
 
 `ThestralUIProvider` from `thestralui` already wraps your app in a `PortalProvider`
 with a root `PortalHost`, so most apps need no setup. Add one yourself only when
-you render the bare `ThestralUIProvider` from `@thestralui/core`:
+you render the bare `ThestralUIProvider` from `thestralui/styling`:
 
 ```tsx
-import { ThestralUIProvider } from '@thestralui/core'
-import { PortalProvider } from '@thestralui/portal'
+import { ThestralUIProvider } from 'thestralui/styling'
+import { PortalProvider } from 'thestralui/unstyled'
 
 export function App() {
   return (
@@ -62,10 +62,11 @@ npm install react-native-teleport
 
 ### Step 2: import the setup module
 
-In your app's entry file (index.js or App.tsx), before any ThestralUI imports:
+In your app's entry file (index.js or App.tsx), before rendering the app:
 
 ```tsx
-import '@thestralui/native/setup-teleport'
+import { setupTeleport } from 'thestralui/native'
+setupTeleport()
 ```
 
 That's it! All portal-using components will now preserve context automatically

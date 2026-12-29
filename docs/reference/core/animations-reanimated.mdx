@@ -27,14 +27,14 @@ development build when the versions differ. See the
 and [Expo's setup guide](https://docs.expo.dev/versions/latest/sdk/reanimated/).
 
 To import `createAnimations` for custom presets, also install
-`@thestralui/animations-reanimated` in the application package.
+`thestralui/animations/reanimated` in the application package.
 
 ## Configuration
 
 Add your animations to your [ThestralUI config](/docs/core/configuration):
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-reanimated'
+import { createAnimations } from 'thestralui/animations/reanimated'
 import { createThestralUI } from 'thestralui'
 
 export default createThestralUI({
@@ -115,7 +115,7 @@ You can use Reanimated on native and a lighter driver on web:
 
 ```tsx
 // animations.native.ts
-import { createAnimations } from '@thestralui/animations-reanimated'
+import { createAnimations } from 'thestralui/animations/reanimated'
 
 export const animations = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },
@@ -124,7 +124,7 @@ export const animations = createAnimations({
 
 ```tsx
 // animations.ts (web)
-import { createAnimations } from '@thestralui/animations-motion'
+import { createAnimations } from 'thestralui/animations/motion'
 
 export const animations = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },
@@ -140,7 +140,7 @@ import { animations } from './animations'
 ## Example
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-reanimated'
+import { createAnimations } from 'thestralui/animations/reanimated'
 import { YStack, createThestralUI } from 'thestralui'
 
 const animations = createAnimations({

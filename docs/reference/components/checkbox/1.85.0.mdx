@@ -37,32 +37,24 @@ features={[
 ## Installation
 
 <Tabs.Content value="styled">
-Checkbox is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/checkbox
-```
+Checkbox is included in `thestralui`.
 
 </Tabs.Content>
 
 <Tabs.Content value="unstyled">
-Checkbox is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/checkbox
-```
+Checkbox is included in `thestralui`.
 
 </Tabs.Content>
 
 <Tabs.Content value="headless">
 
 To use the headless switch, you want to import it from the
-`@thestralui/switch-headless` package. This package has no dependency on
-`@thestralui/core`, but still works off the react-native APIs.
+`thestralui/checkbox` package. This package has no dependency on
+`thestralui/styling`, but still works off the react-native APIs.
 This means can bring your own style library.
 
 ```bash
-npm install @thestralui/switch-headless
+npm install thestralui
 ```
 
 </Tabs.Content>
@@ -72,7 +64,7 @@ npm install @thestralui/switch-headless
 <Tabs.Content value="styled">
 
 ```tsx
-import { Check } from '@thestralui/lucide-icons-2'
+import { Check } from 'thestralui/icons'
 import { Checkbox } from 'thestralui'
 
 export default () => (

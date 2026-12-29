@@ -14,7 +14,7 @@ and web.
 
 ## Native runtime
 
-The native `thestralui` entry automatically installs `@thestralui/native-registry`
+The native `thestralui` entry automatically installs `@thestralui/nitro-style-engine`
 when its Nitro module is available. The C++ registry commits theme updates to
 eligible Fabric views without re-rendering those components. Expo Go, tests,
 and binaries missing the module use the ordinary React theme path.
@@ -25,13 +25,13 @@ package so the native autolinker sees them. Run `npx pod-install` for iOS and
 rebuild the app on both platforms.
 
 ```bash
-npm install @thestralui/native-registry react-native-nitro-modules@0.37.1
+npm install @thestralui/nitro-style-engine react-native-nitro-modules@0.37.1
 ```
 
 To render every theme change through React, set the flag at configuration time.
 
 ```tsx
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI({
@@ -48,12 +48,12 @@ For the Android press and scroll measurements, see the
 
 ## Integrations
 
-`@thestralui/native` connects ThestralUI to popular React Native libraries. Each
+`thestralui/native` connects ThestralUI to popular React Native libraries. Each
 integration is opt-in: install the library, then import its setup module at your
-app entry point, before any ThestralUI imports.
+app entry point, before rendering the app.
 
 ```bash
-npm install @thestralui/native
+npm install thestralui
 ```
 
 | Integration                                   | Library                             | What you get                                             |
@@ -70,9 +70,12 @@ A typical entry file with several integrations looks like this:
 
 ```tsx
 // index.js, before any thestralui imports
-import '@thestralui/native/setup-gesture-handler'
-import '@thestralui/native/setup-teleport'
-import '@thestralui/native/setup-safe-area'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
+setupGestureHandler()
+import { setupTeleport } from 'thestralui/native'
+setupTeleport()
+import { setupSafeArea } from 'thestralui/native'
+setupSafeArea()
 ```
 
 In a monorepo, install the native libraries in the app package, since native
@@ -90,7 +93,8 @@ npm install react-native-gesture-handler
 ```
 
 ```tsx
-import '@thestralui/native/setup-gesture-handler'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
+setupGestureHandler()
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 export default function App() {
@@ -103,7 +107,7 @@ export default function App() {
 To use it for only one of the two, call `setupGestureHandler` instead:
 
 ```tsx
-import { setupGestureHandler } from '@thestralui/native/setup-gesture-handler'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
 
 // presses only, Sheet keeps its default gestures
 setupGestureHandler({ pressEvents: true, sheet: false })
@@ -120,7 +124,7 @@ ThestralUI pressables coordinate with each other automatically. A React Native
 also fire a ThestralUI pressable around it. Wrap it in `PressBoundary` to stop that:
 
 ```tsx
-import { PressBoundary } from '@thestralui/native/gesture-handler'
+import { PressBoundary } from 'thestralui/gesture-handler'
 import { Pressable } from 'react-native'
 
 export function AvatarLink() {
@@ -148,14 +152,16 @@ npm install react-native-teleport
 ```
 
 ```tsx
-import '@thestralui/native/setup-teleport'
+import { setupTeleport } from 'thestralui/native'
+setupTeleport()
 ```
 
 In a [One](https://onestack.dev) app, One's native portals do the same job without
 another native library:
 
 ```tsx
-import '@thestralui/native/setup-one-portal'
+import { setupOnePortal } from 'thestralui/native'
+setupOnePortal()
 ```
 
 Use one of the two setups, not both.
@@ -207,7 +213,8 @@ npm install react-native-safe-area-context
 ```
 
 ```tsx
-import '@thestralui/native/setup-safe-area'
+import { setupSafeArea } from 'thestralui/native'
+setupSafeArea()
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ThestralUIProvider } from 'thestralui'
 
@@ -240,7 +247,8 @@ npm install @expo/ui
 ```
 
 ```tsx
-import '@thestralui/native/setup-expo-ui-menu'
+import { setupExpoUIMenu } from 'thestralui/native'
+setupExpoUIMenu()
 ```
 
 ```tsx
@@ -255,7 +263,8 @@ npm install zeego @react-native-menu/menu react-native-ios-context-menu react-na
 ```
 
 ```tsx
-import '@thestralui/native/setup-zeego'
+import { setupZeego } from 'thestralui/native'
+setupZeego()
 ```
 
 See [Menu](/docs/components/menu) and [ContextMenu](/docs/components/context-menu).
@@ -274,7 +283,8 @@ npm install burnt
 ```
 
 ```tsx
-import '@thestralui/native/setup-burnt'
+import { setupBurnt } from 'thestralui/native'
+setupBurnt()
 ```
 
 ```tsx

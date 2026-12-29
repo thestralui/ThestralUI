@@ -1,6 +1,6 @@
 # focus-guard public props
 
-## `@thestralui/focus-guard:FocusGuards`, `@thestralui/focus-guard:Root`
+## `thestralui/unstyled:FocusGuards`, `thestralui/unstyled:Root`
 
 | Property | Type |
 | --- | --- |

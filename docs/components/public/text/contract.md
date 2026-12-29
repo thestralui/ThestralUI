@@ -52,3 +52,6 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [StyledContextColor.test.tsx](../../../../tests/web/StyledContextColor.test.tsx)
 - Fixture — [TextDemoFixture.tsx](../../../../apps/harness/src/families/TextDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)
+- Fixture — [TailwindViewTextFixture.tsx](../../../../apps/harness/src/families/TailwindViewTextFixture.tsx)
+- Test — [PublicSubpaths.test.tsx](../../../../tests/web/PublicSubpaths.test.tsx)
+- Fixture — [NativeViewTextFixture.tsx](../../../../apps/harness/src/families/NativeViewTextFixture.tsx)

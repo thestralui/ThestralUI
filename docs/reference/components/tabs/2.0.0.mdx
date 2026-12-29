@@ -17,11 +17,7 @@ package: tabs
 
 ## Installation
 
-Tabs is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/tabs
-```
+Tabs is included in `thestralui`.
 
 ## Usage
 
@@ -51,16 +47,16 @@ export default () => (
 
 ### Headless Usage
 
-To use headless tabs without `@thestralui/core`, install `@thestralui/tabs-headless`:
+The headless hooks are available from `thestralui/tabs`.
 
 ```bash
-npm install @thestralui/tabs-headless
+npm install thestralui
 ```
 
 The `useTabs` hook provides all the state and accessibility props needed to build custom tabs with any styling solution:
 
 ```tsx
-import { useTabs } from '@thestralui/tabs-headless'
+import { useTabs } from 'thestralui/tabs'
 
 function MyTabs() {
   const { tabsProps, listProps, getTabProps, getContentProps, value } = useTabs({

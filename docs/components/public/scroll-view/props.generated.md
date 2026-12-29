@@ -1,6 +1,6 @@
 # scroll-view public props
 
-## `@thestralui/scroll-view:ScrollView`, `@thestralui/ui:ScrollView`, `thestralui:ScrollView`
+## `thestralui/native:ScrollView`, `thestralui/scroll-view:ScrollView`, `thestralui/unstyled:ScrollView`, `thestralui/web:ScrollView`, `thestralui:ScrollView`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -29,7 +29,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `fadingEdgeLength?` | `number \| { start: number; end: number; } \| undefined` |
 | `focusable?` | `boolean \| undefined` |
 | `horizontal?` | `boolean \| undefined` |
-| `indicatorStyle?` | `"default" \| "black" \| "white" \| undefined` |
+| `indicatorStyle?` | `"black" \| "white" \| "default" \| undefined` |
 | `innerViewRef?` | `Ref<InnerViewInstance> \| undefined` |
 | `invertStickyHeaders?` | `boolean \| undefined` |
 | `key?` | `Key \| null \| undefined` |
@@ -66,7 +66,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scrollsToTop?` | `boolean \| undefined` |
 | `showsHorizontalScrollIndicator?` | `boolean \| undefined` |
 | `showsVerticalScrollIndicator?` | `boolean \| undefined` |
-| `snapToAlignment?` | `"start" \| "end" \| "center" \| undefined` |
+| `snapToAlignment?` | `"center" \| "start" \| "end" \| undefined` |
 | `snapToEnd?` | `boolean \| undefined` |
 | `snapToInterval?` | `number \| undefined` |
 | `snapToOffsets?` | `readonly number[] \| undefined` |

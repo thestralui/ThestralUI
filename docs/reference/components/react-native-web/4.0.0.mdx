@@ -11,7 +11,7 @@ and a named size for a portable indicator. Provide a label that tells users
 what is loading.
 
 ```tsx
-import { ActivityIndicator } from '@thestralui/react-native-web'
+import { ActivityIndicator } from 'thestralui/react-native-web'
 
 export function Loading() {
   return <ActivityIndicator accessibilityLabel="Loading results" size="small" />
@@ -27,8 +27,14 @@ on both platforms. The native entry also accepts React Native View props.
 ## ActivityIndicator
 
 <PropsTable
-  inherits="accessibility events native"
   data={[
+    { name: 'accessibilityLabel', type: 'string | null', description: 'Say what is loading.' },
+    { name: 'id', type: 'string', description: 'Identify the host in the document.' },
+    { name: 'key', type: 'Key | null', description: 'Give siblings a stable React identity.' },
+    { name: 'nativeID', type: 'string | null', description: 'Identify the native host.' },
+    { name: 'onLayout', type: '(e: LayoutEvent) => void', description: 'Observe changes to the indicator bounds.' },
+    { name: 'style', type: 'GenericStyleProp<ViewStyle>', description: 'Style the outer view.' },
+    { name: 'testID', type: 'string | null', description: 'Select the indicator in tests.' },
     {
       name: 'animating',
       type: 'boolean',
@@ -36,12 +42,12 @@ on both platforms. The native entry also accepts React Native View props.
     },
     {
       name: 'color',
-      type: 'ColorValue',
+      type: 'string',
       description: 'Choose the indicator color. Use a CSS color string on web.',
     },
     {
       name: 'size',
-      type: 'IndicatorSize',
+      type: 'number | "small" | "large"',
       description: 'Use "small" or "large". Android and web also accept a number.',
     },
     {
@@ -51,7 +57,7 @@ on both platforms. The native entry also accepts React Native View props.
     },
     {
       name: 'ref',
-      type: 'Ref<ReactNativeElement>',
+      type: 'Ref<HTMLElement>',
       description: 'Receives the native instance. On web the ref points to an HTML element.',
     },
   ]}

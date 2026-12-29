@@ -19,15 +19,15 @@ We recommend starting with our default config which gives you media queries and
 other nice things:
 
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI } from 'thestralui' // or '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI } from 'thestralui' // or 'thestralui/styling'
 
 const appConfig = createThestralUI(defaultConfig)
 
 export type AppConfig = typeof appConfig
 
 declare module 'thestralui' {
-  // or '@thestralui/core'
+  // or 'thestralui/styling'
   // overrides ThestralUICustomConfig so your custom types
   // work everywhere you import `thestralui`
   interface ThestralUICustomConfig extends AppConfig {}
@@ -50,10 +50,10 @@ yarn add -D @thestralui/cli
 Create `thestralui.build.ts`:
 
 ```ts fileName="thestralui.build.ts"
-import type { ThestralUIBuildOptions } from '@thestralui/core'
+import type { ThestralUIBuildOptions } from 'thestralui/styling'
 
 export default {
-  components: ['@thestralui/core'], // or ['thestralui']
+  components: ['thestralui/styling'], // or ['thestralui']
   config: './thestralui.config.ts',
   outputCSS: './public/thestralui.generated.css',
 } satisfies ThestralUIBuildOptions
@@ -118,7 +118,7 @@ it in your layout:
 
 ```tsx fileName="app/layout.tsx"
 import '../public/thestralui.generated.css'
-import { ThestralUIProvider } from '@thestralui/core'
+import { ThestralUIProvider } from 'thestralui/styling'
 import config from '../thestralui.config'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -354,7 +354,7 @@ This outputs CSS to `.thestralui/thestralui.generated.css`. Copy it to your publ
 configure `outputCSS` in your `thestralui.build.ts`:
 
 ```ts fileName="thestralui.build.ts"
-import type { ThestralUIBuildOptions } from '@thestralui/core'
+import type { ThestralUIBuildOptions } from 'thestralui/styling'
 
 export default {
   components: ['thestralui'],
@@ -379,38 +379,21 @@ Note that `"use client"` components do render on the server, and since ThestralU
 extracts to CSS statically and uses inline `<style />` tags for non-static
 styling, you get excellent performance out of the box.
 
-### next.config.js
+### next.config.mjs
 
-The ThestralUI plugin is optional but helps with compatibility with the rest of the
-React Native ecosystem. It requires CommonJS for now because the optimizing
-compiler uses various resolving features that haven't been ported to ESM yet.
-Rename your `next.config.mjs` to `next.config.js` before adding it:
+Install `thestralui-loader` as a development dependency and extend the webpack
+configuration in `next.config.mjs`. Preserve any plugins the app already uses.
 
-```js fileName="next.config.js"
-const { withThestralUI } = require('@thestralui/next-plugin')
+```js
+import { thestraluiWebpackPlugins } from 'thestralui-loader'
 
-module.exports = function (name, { defaultConfig }) {
-  let config = {
-    ...defaultConfig,
-    // ...your configuration
-  }
-
-  const thestraluiPlugin = withThestralUI({
-    config: './thestralui.config.ts',
-    components: ['thestralui'],
-    appDir: true,
-  })
-
-  return {
-    ...config,
-    ...thestraluiPlugin(config),
-  }
+export default {
+  webpack(config, { isServer, dev, webpack }) {
+    config.plugins.push(...thestraluiWebpackPlugins({ isServer, dev, webpack }))
+    return config
+  },
 }
 ```
-
-<Notice theme="blue">
-  You need to pass the `appDir` boolean to `@thestralui/next-plugin`.
-</Notice>
 
 ### app/layout.tsx
 
@@ -432,18 +415,7 @@ export default function Home() {
 
 ### Static CSS Output (App Router Webpack)
 
-You can generate a static CSS file for your themes and tokens. Use either the
-CLI or the Next.js plugin:
-
-```js fileName="next.config.js"
-const thestraluiPlugin = withThestralUI({
-  config: './thestralui.config.ts',
-  components: ['thestralui'],
-  outputCSS: process.env.NODE_ENV === 'production' ? './public/thestralui.generated.css' : null,
-  // faster dev mode, keeps debugging helpers:
-  disableExtraction: process.env.NODE_ENV === 'development',
-})
-```
+Configure `outputCSS` in `thestralui.build.ts` as shown in [CSS setup](#css-setup). Run the CLI build before building Next.js.
 
 Then link the generated CSS file in your `app/layout.tsx`:
 

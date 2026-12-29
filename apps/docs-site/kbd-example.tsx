@@ -1,4 +1,4 @@
-import { Kbd } from '@thestralui/kbd'
+import { Kbd } from '@thestralui/private-ui/kbd'
 import { Text, XStack, YStack } from 'thestralui'
 import { mount } from './mount'
 

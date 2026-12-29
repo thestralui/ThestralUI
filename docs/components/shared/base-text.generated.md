@@ -4,32 +4,32 @@
 | --- | --- |
 | `KhtmlBoxAlign?` | `FlatStyleValue<BoxAlign \| undefined>` |
 | `KhtmlBoxDirection?` | `FlatStyleValue<BoxDirection \| undefined>` |
-| `KhtmlBoxFlex?` | `FlatStyleValue<BoxFlex \| undefined>` |
-| `KhtmlBoxFlexGroup?` | `FlatStyleValue<BoxFlexGroup \| undefined>` |
+| `KhtmlBoxFlex?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `KhtmlBoxFlexGroup?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `KhtmlBoxLines?` | `FlatStyleValue<BoxLines \| undefined>` |
-| `KhtmlBoxOrdinalGroup?` | `FlatStyleValue<BoxOrdinalGroup \| undefined>` |
+| `KhtmlBoxOrdinalGroup?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `KhtmlBoxOrient?` | `FlatStyleValue<BoxOrient \| undefined>` |
 | `KhtmlBoxPack?` | `FlatStyleValue<BoxPack \| undefined>` |
 | `KhtmlLineBreak?` | `FlatStyleValue<LineBreak \| undefined>` |
-| `KhtmlOpacity?` | `FlatStyleValue<Opacity \| undefined>` |
+| `KhtmlOpacity?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `KhtmlUserSelect?` | `FlatStyleValue<UserSelect \| undefined>` |
-| `OAnimation?` | `FlatStyleValue<Animation<string & {}> \| undefined>` |
+| `OAnimation?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `OAnimationDelay?` | `FlatStyleValue<AnimationDelay<string & {}> \| undefined>` |
 | `OAnimationDirection?` | `FlatStyleValue<AnimationDirection \| undefined>` |
 | `OAnimationDuration?` | `FlatStyleValue<AnimationDuration<string & {}> \| undefined>` |
 | `OAnimationFillMode?` | `FlatStyleValue<AnimationFillMode \| undefined>` |
-| `OAnimationIterationCount?` | `FlatStyleValue<AnimationIterationCount \| undefined>` |
+| `OAnimationIterationCount?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `OAnimationName?` | `FlatStyleValue<AnimationName \| undefined>` |
 | `OAnimationPlayState?` | `FlatStyleValue<AnimationPlayState \| undefined>` |
 | `OAnimationTimingFunction?` | `FlatStyleValue<AnimationTimingFunction \| undefined>` |
-| `OBackgroundSize?` | `FlatStyleValue<BackgroundSize<string \| number> \| undefined>` |
-| `OBorderImage?` | `FlatStyleValue<BorderImage \| undefined>` |
+| `OBackgroundSize?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `OBorderImage?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `OObjectFit?` | `FlatStyleValue<ObjectFit \| undefined>` |
-| `OObjectPosition?` | `FlatStyleValue<ObjectPosition<string \| number> \| undefined>` |
-| `OTabSize?` | `FlatStyleValue<TabSize<string \| number> \| undefined>` |
+| `OObjectPosition?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `OTabSize?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `OTextOverflow?` | `FlatStyleValue<TextOverflow \| undefined>` |
 | `OTransform?` | `FlatStyleValue<Transform \| undefined>` |
-| `OTransformOrigin?` | `FlatStyleValue<TransformOrigin<string \| number> \| undefined>` |
+| `OTransformOrigin?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `OTransition?` | `FlatStyleValue<Transition<string & {}> \| undefined>` |
 | `OTransitionDelay?` | `FlatStyleValue<TransitionDelay<string & {}> \| undefined>` |
 | `OTransitionDuration?` | `FlatStyleValue<TransitionDuration<string & {}> \| undefined>` |
@@ -53,30 +53,30 @@
 | `accessibilityViewIsModal?` | `boolean \| undefined` |
 | `accessible?` | `boolean \| undefined` |
 | `adjustsFontSizeToFit?` | `boolean \| undefined` |
-| `alignContent?` | `FlatStyleValue<"unset" \| "space-around" \| "space-between" \| "space-evenly" \| "stretch" \| "center" \| "flex-end" \| "flex-start" \| undefined>` |
-| `alignItems?` | `FlatStyleValue<"unset" \| "stretch" \| "center" \| "flex-end" \| "flex-start" \| "baseline" \| undefined>` |
-| `alignSelf?` | `FlatStyleValue<"unset" \| "stretch" \| "center" \| "flex-end" \| "flex-start" \| "baseline" \| "auto" \| undefined>` |
+| `alignContent?` | `FlatStyleValue<"center" \| "unset" \| "space-around" \| "space-between" \| "space-evenly" \| "stretch" \| "flex-end" \| "flex-start" \| undefined>` |
+| `alignItems?` | `FlatStyleValue<"center" \| "unset" \| "stretch" \| "flex-end" \| "flex-start" \| "baseline" \| undefined>` |
+| `alignSelf?` | `FlatStyleValue<"center" \| "unset" \| "stretch" \| "flex-end" \| "flex-start" \| "baseline" \| "auto" \| undefined>` |
 | `alignTracks?` | `FlatStyleValue<AlignTracks \| undefined>` |
 | `alignmentBaseline?` | `FlatStyleValue<AlignmentBaseline \| undefined>` |
 | `all?` | `FlatStyleValue<Globals \| undefined>` |
 | `allowFontScaling?` | `boolean \| undefined` |
 | `anchorName?` | `FlatStyleValue<AnchorName \| undefined>` |
 | `anchorScope?` | `FlatStyleValue<AnchorScope \| undefined>` |
-| `android_hyphenationFrequency?` | `"none" \| "normal" \| "full" \| undefined` |
+| `android_hyphenationFrequency?` | `"normal" \| "none" \| "full" \| undefined` |
 | `animatePresence?` | `boolean \| undefined` |
 | `animatedBy?` | `string \| null \| undefined` |
-| `animation?` | `FlatStyleValue<Animation<string & {}> \| undefined>` |
+| `animation?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `animationComposition?` | `FlatStyleValue<AnimationComposition \| undefined>` |
 | `animationDelay?` | `FlatStyleValue<AnimationDelay<string & {}> \| undefined>` |
 | `animationDirection?` | `FlatStyleValue<AnimationDirection \| undefined>` |
 | `animationDuration?` | `FlatStyleValue<AnimationDuration<string & {}> \| undefined>` |
 | `animationFillMode?` | `FlatStyleValue<AnimationFillMode \| undefined>` |
-| `animationIterationCount?` | `FlatStyleValue<AnimationIterationCount \| undefined>` |
+| `animationIterationCount?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `animationName?` | `FlatStyleValue<AnimationName \| undefined>` |
 | `animationPlayState?` | `FlatStyleValue<AnimationPlayState \| undefined>` |
-| `animationRange?` | `FlatStyleValue<AnimationRange<string \| number> \| undefined>` |
-| `animationRangeEnd?` | `FlatStyleValue<AnimationRangeEnd<string \| number> \| undefined>` |
-| `animationRangeStart?` | `FlatStyleValue<AnimationRangeStart<string \| number> \| undefined>` |
+| `animationRange?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `animationRangeEnd?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `animationRangeStart?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `animationTimeline?` | `FlatStyleValue<AnimationTimeline \| undefined>` |
 | `animationTimingFunction?` | `FlatStyleValue<AnimationTimingFunction \| undefined>` |
 | `appearance?` | `FlatStyleValue<Appearance \| undefined>` |
@@ -105,27 +105,27 @@
 | `backgroundColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"backgroundColor"> \| null \| undefined>` |
 | `backgroundImage?` | `FlatStyleValue<BackgroundImage \| undefined>` |
 | `backgroundOrigin?` | `FlatStyleValue<BackgroundOrigin \| undefined>` |
-| `backgroundPosition?` | `FlatStyleValue<BackgroundPosition<0 \| (string & {})> \| undefined>` |
-| `backgroundPositionX?` | `FlatStyleValue<BackgroundPositionX<string \| number> \| undefined>` |
-| `backgroundPositionY?` | `FlatStyleValue<BackgroundPositionY<string \| number> \| undefined>` |
+| `backgroundPosition?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `backgroundPositionX?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `backgroundPositionY?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `backgroundRepeat?` | `FlatStyleValue<BackgroundRepeat \| undefined>` |
-| `backgroundSize?` | `FlatStyleValue<BackgroundSize<0 \| (string & {})> \| undefined>` |
-| `baselineShift?` | `FlatStyleValue<BaselineShift<string \| number> \| undefined>` |
+| `backgroundSize?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `baselineShift?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `blockSize?` | `FlatStyleValue<number \| "unset" \| Size \| undefined>` |
 | `border?` | `FlatStyleValue<"unset" \| BorderValue \| undefined>` |
 | `borderBlock?` | `FlatStyleValue<"unset" \| BorderValue \| undefined>` |
 | `borderBlockColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"borderBlockColor"> \| null \| undefined>` |
-| `borderBlockEnd?` | `FlatStyleValue<BorderBlockEnd<string \| number> \| undefined>` |
+| `borderBlockEnd?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderBlockEndColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"borderBlockEndColor"> \| null \| undefined>` |
 | `borderBlockEndStyle?` | `FlatStyleValue<"unset" \| "dashed" \| "dotted" \| "solid" \| undefined>` |
 | `borderBlockEndWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderBlockEndWidth"> \| undefined>` |
-| `borderBlockStart?` | `FlatStyleValue<BorderBlockStart<string \| number> \| undefined>` |
+| `borderBlockStart?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderBlockStartColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"borderBlockStartColor"> \| null \| undefined>` |
 | `borderBlockStartStyle?` | `FlatStyleValue<"unset" \| "dashed" \| "dotted" \| "solid" \| undefined>` |
 | `borderBlockStartWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderBlockStartWidth"> \| undefined>` |
 | `borderBlockStyle?` | `FlatStyleValue<"unset" \| "dashed" \| "dotted" \| "solid" \| undefined>` |
 | `borderBlockWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderBlockWidth"> \| undefined>` |
-| `borderBottom?` | `FlatStyleValue<BorderBottom<string \| number> \| undefined>` |
+| `borderBottom?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderBottomColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"borderBottomColor"> \| null \| undefined>` |
 | `borderBottomEndRadius?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"borderBottomEndRadius"> \| undefined>` |
 | `borderBottomLeftRadius?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"borderBottomLeftRadius"> \| undefined>` |
@@ -140,40 +140,40 @@
 | `borderEndEndRadius?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"borderEndEndRadius"> \| undefined>` |
 | `borderEndStartRadius?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"borderEndStartRadius"> \| undefined>` |
 | `borderEndWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderEndWidth"> \| undefined>` |
-| `borderImage?` | `FlatStyleValue<BorderImage \| undefined>` |
-| `borderImageOutset?` | `FlatStyleValue<BorderImageOutset<string \| number> \| undefined>` |
+| `borderImage?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `borderImageOutset?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderImageRepeat?` | `FlatStyleValue<BorderImageRepeat \| undefined>` |
-| `borderImageSlice?` | `FlatStyleValue<BorderImageSlice \| undefined>` |
+| `borderImageSlice?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderImageSource?` | `FlatStyleValue<BorderImageSource \| undefined>` |
-| `borderImageWidth?` | `FlatStyleValue<BorderImageWidth<string \| number> \| undefined>` |
+| `borderImageWidth?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderInline?` | `FlatStyleValue<"unset" \| BorderValue \| undefined>` |
 | `borderInlineColor?` | `FlatStyleValue<GetThemeValueForKey<"borderInlineColor"> \| undefined>` |
-| `borderInlineEnd?` | `FlatStyleValue<BorderInlineEnd<string \| number> \| undefined>` |
+| `borderInlineEnd?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderInlineEndColor?` | `FlatStyleValue<GetThemeValueForKey<"borderInlineEndColor"> \| undefined>` |
 | `borderInlineEndStyle?` | `FlatStyleValue<"unset" \| "dashed" \| "dotted" \| "solid" \| undefined>` |
 | `borderInlineEndWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderInlineEndWidth"> \| undefined>` |
-| `borderInlineStart?` | `FlatStyleValue<BorderInlineStart<string \| number> \| undefined>` |
+| `borderInlineStart?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderInlineStartColor?` | `FlatStyleValue<GetThemeValueForKey<"borderInlineStartColor"> \| undefined>` |
 | `borderInlineStartStyle?` | `FlatStyleValue<"unset" \| "dashed" \| "dotted" \| "solid" \| undefined>` |
 | `borderInlineStartWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderInlineStartWidth"> \| undefined>` |
 | `borderInlineStyle?` | `FlatStyleValue<"unset" \| "dashed" \| "dotted" \| "solid" \| undefined>` |
 | `borderInlineWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderInlineWidth"> \| undefined>` |
-| `borderLeft?` | `FlatStyleValue<BorderLeft<string \| number> \| undefined>` |
+| `borderLeft?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderLeftColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"borderLeftColor"> \| null \| undefined>` |
 | `borderLeftStyle?` | `FlatStyleValue<BorderLeftStyle \| undefined>` |
 | `borderLeftWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderLeftWidth"> \| undefined>` |
 | `borderRadius?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"borderRadius"> \| undefined>` |
-| `borderRight?` | `FlatStyleValue<BorderRight<string \| number> \| undefined>` |
+| `borderRight?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderRightColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"borderRightColor"> \| null \| undefined>` |
 | `borderRightStyle?` | `FlatStyleValue<BorderRightStyle \| undefined>` |
 | `borderRightWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderRightWidth"> \| undefined>` |
-| `borderSpacing?` | `FlatStyleValue<BorderSpacing<string \| number> \| undefined>` |
+| `borderSpacing?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderStartColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"borderStartColor"> \| null \| undefined>` |
 | `borderStartEndRadius?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"borderStartEndRadius"> \| undefined>` |
 | `borderStartStartRadius?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"borderStartStartRadius"> \| undefined>` |
 | `borderStartWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"borderStartWidth"> \| undefined>` |
 | `borderStyle?` | `FlatStyleValue<"none" \| "unset" \| "hidden" \| "dashed" \| "dotted" \| "solid" \| undefined>` |
-| `borderTop?` | `FlatStyleValue<BorderTop<string \| number> \| undefined>` |
+| `borderTop?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `borderTopColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"borderTopColor"> \| null \| undefined>` |
 | `borderTopEndRadius?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"borderTopEndRadius"> \| undefined>` |
 | `borderTopLeftRadius?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"borderTopLeftRadius"> \| undefined>` |
@@ -186,10 +186,10 @@
 | `boxAlign?` | `FlatStyleValue<BoxAlign \| undefined>` |
 | `boxDecorationBreak?` | `FlatStyleValue<BoxDecorationBreak \| undefined>` |
 | `boxDirection?` | `FlatStyleValue<BoxDirection \| undefined>` |
-| `boxFlex?` | `FlatStyleValue<BoxFlex \| undefined>` |
-| `boxFlexGroup?` | `FlatStyleValue<BoxFlexGroup \| undefined>` |
+| `boxFlex?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `boxFlexGroup?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `boxLines?` | `FlatStyleValue<BoxLines \| undefined>` |
-| `boxOrdinalGroup?` | `FlatStyleValue<BoxOrdinalGroup \| undefined>` |
+| `boxOrdinalGroup?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `boxOrient?` | `FlatStyleValue<BoxOrient \| undefined>` |
 | `boxPack?` | `FlatStyleValue<BoxPack \| undefined>` |
 | `boxShadow?` | `FlatStyleValue<"unset" \| BoxShadowValue \| undefined>` |
@@ -213,22 +213,22 @@
 | `colorInterpolationFilters?` | `FlatStyleValue<ColorInterpolationFilters \| undefined>` |
 | `colorRendering?` | `FlatStyleValue<ColorRendering \| undefined>` |
 | `colorScheme?` | `FlatStyleValue<ColorScheme \| undefined>` |
-| `columnCount?` | `FlatStyleValue<ColumnCount \| undefined>` |
+| `columnCount?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `columnFill?` | `FlatStyleValue<ColumnFill \| undefined>` |
 | `columnGap?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"columnGap"> \| undefined>` |
-| `columnRule?` | `FlatStyleValue<ColumnRule<string \| number> \| undefined>` |
+| `columnRule?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `columnRuleColor?` | `FlatStyleValue<ColumnRuleColor \| undefined>` |
 | `columnRuleStyle?` | `FlatStyleValue<ColumnRuleStyle \| undefined>` |
-| `columnRuleWidth?` | `FlatStyleValue<ColumnRuleWidth<string \| number> \| undefined>` |
+| `columnRuleWidth?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `columnSpan?` | `FlatStyleValue<ColumnSpan \| undefined>` |
-| `columnWidth?` | `FlatStyleValue<ColumnWidth<string \| number> \| undefined>` |
-| `columns?` | `FlatStyleValue<Columns<string \| number> \| undefined>` |
+| `columnWidth?` | `FlatStyleValue<string \| number \| undefined>` |
+| `columns?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `contain?` | `FlatStyleValue<Contain \| undefined>` |
-| `containIntrinsicBlockSize?` | `FlatStyleValue<ContainIntrinsicBlockSize<string \| number> \| undefined>` |
-| `containIntrinsicHeight?` | `FlatStyleValue<ContainIntrinsicHeight<string \| number> \| undefined>` |
-| `containIntrinsicInlineSize?` | `FlatStyleValue<ContainIntrinsicInlineSize<string \| number> \| undefined>` |
-| `containIntrinsicSize?` | `FlatStyleValue<ContainIntrinsicSize<string \| number> \| undefined>` |
-| `containIntrinsicWidth?` | `FlatStyleValue<ContainIntrinsicWidth<string \| number> \| undefined>` |
+| `containIntrinsicBlockSize?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `containIntrinsicHeight?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `containIntrinsicInlineSize?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `containIntrinsicSize?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `containIntrinsicWidth?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `container?` | `boolean \| (string & {}) \| undefined` |
 | `containerName?` | `FlatStyleValue<string \| undefined>` |
 | `containerType?` | `FlatStyleValue<ContainerType \| undefined>` |
@@ -238,11 +238,11 @@
 | `counterReset?` | `FlatStyleValue<CounterReset \| undefined>` |
 | `counterSet?` | `FlatStyleValue<CounterSet \| undefined>` |
 | `cursor?` | `FlatStyleValue<Cursor \| undefined>` |
-| `cx?` | `FlatStyleValue<Cx<string \| number> \| undefined>` |
-| `cy?` | `FlatStyleValue<Cy<string \| number> \| undefined>` |
+| `cx?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `cy?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `d?` | `FlatStyleValue<D \| undefined>` |
 | `dangerouslySetInnerHTML?` | `{ __html: string; } \| undefined` |
-| `dataDetectorType?` | `"all" \| "link" \| "none" \| "phoneNumber" \| "email" \| undefined` |
+| `dataDetectorType?` | `"link" \| "none" \| "all" \| "phoneNumber" \| "email" \| undefined` |
 | `debug?` | `DebugProp \| undefined` |
 | `delayLongPress?` | `number \| undefined` |
 | `delayPressIn?` | `number \| undefined` |
@@ -253,12 +253,12 @@
 | `disableNativeStyle?` | `boolean \| undefined` |
 | `disableOptimization?` | `boolean \| undefined` |
 | `disabled?` | `boolean \| undefined` |
-| `display?` | `FlatStyleValue<"flex" \| "grid" \| "none" \| "inherit" \| "unset" \| "block" \| "inline" \| "inline-block" \| "inline-flex" \| "inline-grid" \| "contents" \| undefined>` |
+| `display?` | `FlatStyleValue<"none" \| "flex" \| "grid" \| "inherit" \| "unset" \| "block" \| "inline" \| "inline-block" \| "inline-flex" \| "inline-grid" \| "contents" \| undefined>` |
 | `dominantBaseline?` | `FlatStyleValue<DominantBaseline \| undefined>` |
 | `dynamicTypeRamp?` | `"body" \| "caption2" \| "caption1" \| "footnote" \| "subheadline" \| "callout" \| "headline" \| "title3" \| "title2" \| "title1" \| "largeTitle" \| undefined` |
 | `elevation?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `ellipsis?` | `FlatStyleValue<boolean \| "unset" \| undefined>` |
-| `ellipsizeMode?` | `"clip" \| "head" \| "middle" \| "tail" \| undefined` |
+| `ellipsizeMode?` | `"head" \| "clip" \| "middle" \| "tail" \| undefined` |
 | `emptyCells?` | `FlatStyleValue<EmptyCells \| undefined>` |
 | `end?` | `FlatStyleValue<DimensionValue \| undefined>` |
 | `experimental_backgroundImage?` | `FlatStyleValue<string \| readonly BackgroundImageValue[] \| undefined>` |
@@ -267,19 +267,19 @@
 | `experimental_backgroundSize?` | `FlatStyleValue<string \| readonly BackgroundSizeValue[] \| undefined>` |
 | `fieldSizing?` | `FlatStyleValue<FieldSizing \| undefined>` |
 | `fill?` | `FlatStyleValue<Fill \| undefined>` |
-| `fillOpacity?` | `FlatStyleValue<FillOpacity \| undefined>` |
+| `fillOpacity?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `fillRule?` | `FlatStyleValue<FillRule \| undefined>` |
 | `filter?` | `FlatStyleValue<"unset" \| FilterValue \| undefined>` |
 | `flex?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `flexBasis?` | `FlatStyleValue<string \| number \| undefined>` |
-| `flexDirection?` | `FlatStyleValue<"row" \| "unset" \| "column" \| "column-reverse" \| "row-reverse" \| undefined>` |
+| `flexDirection?` | `FlatStyleValue<"unset" \| "column" \| "column-reverse" \| "row" \| "row-reverse" \| undefined>` |
 | `flexFlow?` | `FlatStyleValue<FlexFlow \| undefined>` |
 | `flexGrow?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `flexShrink?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `flexWrap?` | `FlatStyleValue<"unset" \| "nowrap" \| "wrap" \| "wrap-reverse" \| undefined>` |
 | `float?` | `FlatStyleValue<Float \| undefined>` |
 | `floodColor?` | `FlatStyleValue<FloodColor \| undefined>` |
-| `floodOpacity?` | `FlatStyleValue<FloodOpacity \| undefined>` |
+| `floodOpacity?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `font?` | `FlatStyleValue<string \| undefined>` |
 | `fontFamily?` | `FlatStyleValue<GetThemeValueForKey<"fontFamily"> \| undefined>` |
 | `fontFeatureSettings?` | `FlatStyleValue<FontFeatureSettings \| undefined>` |
@@ -288,10 +288,10 @@
 | `fontOpticalSizing?` | `FlatStyleValue<FontOpticalSizing \| undefined>` |
 | `fontPalette?` | `FlatStyleValue<FontPalette \| undefined>` |
 | `fontSize?` | `FlatStyleValue<GetThemeValueForKey<"fontSize"> \| undefined>` |
-| `fontSizeAdjust?` | `FlatStyleValue<FontSizeAdjust \| undefined>` |
-| `fontSmooth?` | `FlatStyleValue<FontSmooth<string \| number> \| undefined>` |
+| `fontSizeAdjust?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `fontSmooth?` | `FlatStyleValue<string \| number \| undefined>` |
 | `fontStretch?` | `FlatStyleValue<FontStretch \| undefined>` |
-| `fontStyle?` | `FlatStyleValue<"unset" \| "normal" \| "italic" \| undefined>` |
+| `fontStyle?` | `FlatStyleValue<"normal" \| "italic" \| "unset" \| undefined>` |
 | `fontSynthesis?` | `FlatStyleValue<FontSynthesis \| undefined>` |
 | `fontSynthesisPosition?` | `FlatStyleValue<FontSynthesisPosition \| undefined>` |
 | `fontSynthesisSmallCaps?` | `FlatStyleValue<FontSynthesisSmallCaps \| undefined>` |
@@ -311,32 +311,32 @@
 | `forceStyle?` | `"hover" \| "press" \| "focus" \| "focusVisible" \| "focusWithin" \| undefined` |
 | `forcedColorAdjust?` | `FlatStyleValue<ForcedColorAdjust \| undefined>` |
 | `gap?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"gap"> \| undefined>` |
-| `glyphOrientationVertical?` | `FlatStyleValue<GlyphOrientationVertical \| undefined>` |
+| `glyphOrientationVertical?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `grid?` | `FlatStyleValue<Grid \| undefined>` |
-| `gridArea?` | `FlatStyleValue<GridArea \| undefined>` |
-| `gridAutoColumns?` | `FlatStyleValue<GridAutoColumns<string \| number> \| undefined>` |
+| `gridArea?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridAutoColumns?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `gridAutoFlow?` | `FlatStyleValue<GridAutoFlow \| undefined>` |
-| `gridAutoRows?` | `FlatStyleValue<GridAutoRows<string \| number> \| undefined>` |
-| `gridColumn?` | `FlatStyleValue<GridColumn \| undefined>` |
-| `gridColumnEnd?` | `FlatStyleValue<GridColumnEnd \| undefined>` |
-| `gridColumnGap?` | `FlatStyleValue<GridColumnGap<0 \| (string & {})> \| undefined>` |
-| `gridColumnStart?` | `FlatStyleValue<GridColumnStart \| undefined>` |
-| `gridGap?` | `FlatStyleValue<GridGap<string \| number> \| undefined>` |
-| `gridRow?` | `FlatStyleValue<GridRow \| undefined>` |
-| `gridRowEnd?` | `FlatStyleValue<GridRowEnd \| undefined>` |
-| `gridRowGap?` | `FlatStyleValue<GridRowGap<0 \| (string & {})> \| undefined>` |
-| `gridRowStart?` | `FlatStyleValue<GridRowStart \| undefined>` |
+| `gridAutoRows?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridColumn?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridColumnEnd?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridColumnGap?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridColumnStart?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridGap?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridRow?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridRowEnd?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridRowGap?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridRowStart?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `gridTemplate?` | `FlatStyleValue<GridTemplate \| undefined>` |
 | `gridTemplateAreas?` | `FlatStyleValue<GridTemplateAreas \| undefined>` |
-| `gridTemplateColumns?` | `FlatStyleValue<GridTemplateColumns<0 \| (string & {})> \| undefined>` |
-| `gridTemplateRows?` | `FlatStyleValue<GridTemplateRows<string \| number> \| undefined>` |
+| `gridTemplateColumns?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `gridTemplateRows?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `group?` | `boolean \| (string & {}) \| undefined` |
 | `hangingPunctuation?` | `FlatStyleValue<HangingPunctuation \| undefined>` |
 | `height?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"height"> \| null \| undefined>` |
 | `hitSlop?` | `number \| Insets \| null \| undefined` |
 | `htmlFor?` | `string \| undefined` |
 | `hyphenateCharacter?` | `FlatStyleValue<HyphenateCharacter \| undefined>` |
-| `hyphenateLimitChars?` | `FlatStyleValue<HyphenateLimitChars \| undefined>` |
+| `hyphenateLimitChars?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `hyphens?` | `FlatStyleValue<Hyphens \| undefined>` |
 | `id?` | `string \| undefined` |
 | `imageOrientation?` | `FlatStyleValue<ImageOrientation \| undefined>` |
@@ -344,7 +344,7 @@
 | `imageResolution?` | `FlatStyleValue<ImageResolution \| undefined>` |
 | `imeMode?` | `FlatStyleValue<ImeMode \| undefined>` |
 | `importantForAccessibility?` | `"auto" \| "yes" \| "no" \| "no-hide-descendants" \| undefined` |
-| `initialLetter?` | `FlatStyleValue<InitialLetter \| undefined>` |
+| `initialLetter?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `initialLetterAlign?` | `FlatStyleValue<InitialLetterAlign \| undefined>` |
 | `inlineSize?` | `FlatStyleValue<number \| "unset" \| Size \| undefined>` |
 | `inset?` | `"safe" \| FlatStyleValue<number \| "unset" \| Space \| undefined>` |
@@ -357,7 +357,7 @@
 | `insetInlineStart?` | `FlatStyleValue<number \| "unset" \| Space \| undefined>` |
 | `interpolateSize?` | `FlatStyleValue<InterpolateSize \| undefined>` |
 | `isolation?` | `FlatStyleValue<"unset" \| "auto" \| "isolate" \| undefined>` |
-| `justifyContent?` | `FlatStyleValue<"unset" \| "space-around" \| "space-between" \| "space-evenly" \| "center" \| "flex-end" \| "flex-start" \| undefined>` |
+| `justifyContent?` | `FlatStyleValue<"center" \| "unset" \| "space-around" \| "space-between" \| "space-evenly" \| "flex-end" \| "flex-start" \| undefined>` |
 | `justifyItems?` | `FlatStyleValue<JustifyItems \| undefined>` |
 | `justifySelf?` | `FlatStyleValue<JustifySelf \| undefined>` |
 | `justifyTracks?` | `FlatStyleValue<JustifyTracks \| undefined>` |
@@ -366,9 +366,9 @@
 | `lightingColor?` | `FlatStyleValue<LightingColor \| undefined>` |
 | `lineBreak?` | `FlatStyleValue<LineBreak \| undefined>` |
 | `lineBreakStrategyIOS?` | `"none" \| "standard" \| "hangul-word" \| "push-out" \| undefined` |
-| `lineClamp?` | `FlatStyleValue<LineClamp \| undefined>` |
+| `lineClamp?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `lineHeight?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"lineHeight"> \| undefined>` |
-| `lineHeightStep?` | `FlatStyleValue<LineHeightStep<string \| number> \| undefined>` |
+| `lineHeightStep?` | `FlatStyleValue<string \| number \| undefined>` |
 | `listStyle?` | `FlatStyleValue<ListStyle \| undefined>` |
 | `listStyleImage?` | `FlatStyleValue<ListStyleImage \| undefined>` |
 | `listStylePosition?` | `FlatStyleValue<ListStylePosition \| undefined>` |
@@ -393,25 +393,25 @@
 | `markerEnd?` | `FlatStyleValue<MarkerEnd \| undefined>` |
 | `markerMid?` | `FlatStyleValue<MarkerMid \| undefined>` |
 | `markerStart?` | `FlatStyleValue<MarkerStart \| undefined>` |
-| `mask?` | `FlatStyleValue<Mask<0 \| (string & {})> \| undefined>` |
-| `maskBorder?` | `FlatStyleValue<MaskBorder \| undefined>` |
+| `mask?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `maskBorder?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `maskBorderMode?` | `FlatStyleValue<MaskBorderMode \| undefined>` |
-| `maskBorderOutset?` | `FlatStyleValue<MaskBorderOutset<0 \| (string & {})> \| undefined>` |
+| `maskBorderOutset?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `maskBorderRepeat?` | `FlatStyleValue<MaskBorderRepeat \| undefined>` |
-| `maskBorderSlice?` | `FlatStyleValue<MaskBorderSlice \| undefined>` |
+| `maskBorderSlice?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `maskBorderSource?` | `FlatStyleValue<MaskBorderSource \| undefined>` |
-| `maskBorderWidth?` | `FlatStyleValue<MaskBorderWidth<0 \| (string & {})> \| undefined>` |
+| `maskBorderWidth?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `maskClip?` | `FlatStyleValue<MaskClip \| undefined>` |
 | `maskComposite?` | `FlatStyleValue<MaskComposite \| undefined>` |
 | `maskImage?` | `FlatStyleValue<MaskImage \| undefined>` |
 | `maskMode?` | `FlatStyleValue<MaskMode \| undefined>` |
 | `maskOrigin?` | `FlatStyleValue<MaskOrigin \| undefined>` |
-| `maskPosition?` | `FlatStyleValue<MaskPosition<0 \| (string & {})> \| undefined>` |
+| `maskPosition?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `maskRepeat?` | `FlatStyleValue<MaskRepeat \| undefined>` |
-| `maskSize?` | `FlatStyleValue<MaskSize<0 \| (string & {})> \| undefined>` |
+| `maskSize?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `maskType?` | `FlatStyleValue<MaskType \| undefined>` |
 | `masonryAutoFlow?` | `FlatStyleValue<MasonryAutoFlow \| undefined>` |
-| `mathDepth?` | `FlatStyleValue<MathDepth \| undefined>` |
+| `mathDepth?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `mathShift?` | `FlatStyleValue<MathShift \| undefined>` |
 | `mathStyle?` | `FlatStyleValue<MathStyle \| undefined>` |
 | `matrix?` | `FlatStyleValue<"unset" \| number[] \| undefined>` |
@@ -419,7 +419,7 @@
 | `maxFontSizeMultiplier?` | `number \| undefined` |
 | `maxHeight?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"maxHeight"> \| null \| undefined>` |
 | `maxInlineSize?` | `FlatStyleValue<number \| "unset" \| Size \| undefined>` |
-| `maxLines?` | `FlatStyleValue<MaxLines \| undefined>` |
+| `maxLines?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `maxWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"maxWidth"> \| null \| undefined>` |
 | `minBlockSize?` | `FlatStyleValue<number \| "unset" \| Size \| undefined>` |
 | `minHeight?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"minHeight"> \| null \| undefined>` |
@@ -427,27 +427,27 @@
 | `minWidth?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"minWidth"> \| null \| undefined>` |
 | `minimumFontScale?` | `number \| undefined` |
 | `mixBlendMode?` | `FlatStyleValue<"unset" \| ____BlendMode_Internal \| undefined>` |
-| `motion?` | `FlatStyleValue<Offset<string \| number> \| undefined>` |
-| `motionDistance?` | `FlatStyleValue<OffsetDistance<string \| number> \| undefined>` |
+| `motion?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `motionDistance?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `motionPath?` | `FlatStyleValue<OffsetPath \| undefined>` |
 | `motionRotation?` | `FlatStyleValue<OffsetRotate \| undefined>` |
 | `name?` | `string \| undefined` |
 | `nativeID?` | `string \| undefined` |
 | `numberOfLines?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `objectFit?` | `FlatStyleValue<ObjectFit \| undefined>` |
-| `objectPosition?` | `FlatStyleValue<ObjectPosition<string \| number> \| undefined>` |
+| `objectPosition?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `objectViewBox?` | `FlatStyleValue<ObjectViewBox \| undefined>` |
-| `offset?` | `FlatStyleValue<Offset<string \| number> \| undefined>` |
-| `offsetAnchor?` | `FlatStyleValue<OffsetAnchor<string \| number> \| undefined>` |
-| `offsetBlock?` | `FlatStyleValue<InsetBlock<string \| number> \| undefined>` |
-| `offsetBlockEnd?` | `FlatStyleValue<InsetBlockEnd<string \| number> \| undefined>` |
-| `offsetBlockStart?` | `FlatStyleValue<InsetBlockStart<string \| number> \| undefined>` |
-| `offsetDistance?` | `FlatStyleValue<OffsetDistance<string \| number> \| undefined>` |
-| `offsetInline?` | `FlatStyleValue<InsetInline<string \| number> \| undefined>` |
-| `offsetInlineEnd?` | `FlatStyleValue<InsetInlineEnd<string \| number> \| undefined>` |
-| `offsetInlineStart?` | `FlatStyleValue<InsetInlineStart<string \| number> \| undefined>` |
+| `offset?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `offsetAnchor?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `offsetBlock?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `offsetBlockEnd?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `offsetBlockStart?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `offsetDistance?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `offsetInline?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `offsetInlineEnd?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `offsetInlineStart?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `offsetPath?` | `FlatStyleValue<OffsetPath \| undefined>` |
-| `offsetPosition?` | `FlatStyleValue<OffsetPosition<string \| number> \| undefined>` |
+| `offsetPosition?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `offsetRotate?` | `FlatStyleValue<OffsetRotate \| undefined>` |
 | `offsetRotation?` | `FlatStyleValue<OffsetRotate \| undefined>` |
 | `onAccessibilityAction?` | `((event: Readonly<{ bubbles: boolean \| undefined; cancelable: boolean \| undefined; currentTarget: number \| ReactNativeElement; defaultPrevented: boolean \| undefined; dispatchConfig: Readonly<{ registrationName: string; }>; eventPhase: number \| undefined; preventDefault: () => void; isDefaultPrevented: () => boolean; stopPropagation: () => void; isPropagationStopped: () => boolean; isTrusted: boolean \| undefined; nativeEvent: Readonly<{ actionName: string; }>; persist: () => void; target: number \| ReactNativeElement \| undefined; timeStamp: number; type: string \| undefined; }>) => unknown) \| undefined` |
@@ -500,8 +500,8 @@
 | `onTransition?` | `OnTransition \| undefined` |
 | `onWheel?` | `WheelEventHandler<HTMLDivElement> \| undefined` |
 | `opacity?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"opacity"> \| undefined>` |
-| `order?` | `FlatStyleValue<Order \| undefined>` |
-| `orphans?` | `FlatStyleValue<Orphans \| undefined>` |
+| `order?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `orphans?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `outline?` | `FlatStyleValue<"unset" \| OutlineValue \| undefined>` |
 | `outlineColor?` | `FlatStyleValue<GetThemeValueForKey<"outlineColor"> \| undefined>` |
 | `outlineOffset?` | `FlatStyleValue<"unset" \| SpaceValue \| undefined>` |
@@ -511,7 +511,7 @@
 | `overflowAnchor?` | `FlatStyleValue<OverflowAnchor \| undefined>` |
 | `overflowBlock?` | `FlatStyleValue<OverflowBlock \| undefined>` |
 | `overflowClipBox?` | `FlatStyleValue<OverflowClipBox \| undefined>` |
-| `overflowClipMargin?` | `FlatStyleValue<OverflowClipMargin<string \| number> \| undefined>` |
+| `overflowClipMargin?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `overflowInline?` | `FlatStyleValue<OverflowInline \| undefined>` |
 | `overflowWrap?` | `FlatStyleValue<OverflowWrap \| undefined>` |
 | `overflowX?` | `FlatStyleValue<OverflowX \| undefined>` |
@@ -544,7 +544,7 @@
 | `paintOrder?` | `FlatStyleValue<PaintOrder \| undefined>` |
 | `passThrough?` | `boolean \| undefined` |
 | `perspective?` | `FlatStyleValue<number \| "unset" \| undefined>` |
-| `perspectiveOrigin?` | `FlatStyleValue<PerspectiveOrigin<string \| number> \| undefined>` |
+| `perspectiveOrigin?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `placeContent?` | `FlatStyleValue<PlaceContent \| undefined>` |
 | `placeItems?` | `FlatStyleValue<PlaceItems \| undefined>` |
 | `placeSelf?` | `FlatStyleValue<PlaceSelf \| undefined>` |
@@ -560,7 +560,7 @@
 | `pressRetentionOffset?` | `number \| Insets \| null \| undefined` |
 | `printColorAdjust?` | `FlatStyleValue<PrintColorAdjust \| undefined>` |
 | `quotes?` | `FlatStyleValue<Quotes \| undefined>` |
-| `r?` | `FlatStyleValue<R<string \| number> \| undefined>` |
+| `r?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `ref?` | `Ref<ThestralUITextElement> \| undefined` |
 | `render?` | `(string & {}) \| keyof HTMLElementTagNameMap \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| ((props: Record<string, any> & { ref?: Ref<any> \| undefined; }, state: ThestralUIComponentState) => ReactElement<unknown, string \| JSXElementConstructor<any>>) \| undefined` |
 | `resize?` | `FlatStyleValue<Resize \| undefined>` |
@@ -575,44 +575,44 @@
 | `rubyMerge?` | `FlatStyleValue<RubyMerge \| undefined>` |
 | `rubyOverhang?` | `FlatStyleValue<RubyOverhang \| undefined>` |
 | `rubyPosition?` | `FlatStyleValue<RubyPosition \| undefined>` |
-| `rx?` | `FlatStyleValue<Rx<string \| number> \| undefined>` |
-| `ry?` | `FlatStyleValue<Ry<string \| number> \| undefined>` |
+| `rx?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `ry?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `scale?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"scale"> \| undefined>` |
 | `scaleX?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"scaleX"> \| undefined>` |
 | `scaleY?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"scaleY"> \| undefined>` |
 | `screenReaderFocusable?` | `boolean \| undefined` |
 | `scrollBehavior?` | `FlatStyleValue<ScrollBehavior \| undefined>` |
 | `scrollInitialTarget?` | `FlatStyleValue<ScrollInitialTarget \| undefined>` |
-| `scrollMargin?` | `FlatStyleValue<ScrollMargin<string \| number> \| undefined>` |
-| `scrollMarginBlock?` | `FlatStyleValue<ScrollMarginBlock<string \| number> \| undefined>` |
-| `scrollMarginBlockEnd?` | `FlatStyleValue<ScrollMarginBlockEnd<string \| number> \| undefined>` |
-| `scrollMarginBlockStart?` | `FlatStyleValue<ScrollMarginBlockStart<string \| number> \| undefined>` |
-| `scrollMarginBottom?` | `FlatStyleValue<ScrollMarginBottom<string \| number> \| undefined>` |
-| `scrollMarginInline?` | `FlatStyleValue<ScrollMarginInline<string \| number> \| undefined>` |
-| `scrollMarginInlineEnd?` | `FlatStyleValue<ScrollMarginInlineEnd<string \| number> \| undefined>` |
-| `scrollMarginInlineStart?` | `FlatStyleValue<ScrollMarginInlineStart<string \| number> \| undefined>` |
-| `scrollMarginLeft?` | `FlatStyleValue<ScrollMarginLeft<string \| number> \| undefined>` |
-| `scrollMarginRight?` | `FlatStyleValue<ScrollMarginRight<string \| number> \| undefined>` |
-| `scrollMarginTop?` | `FlatStyleValue<ScrollMarginTop<string \| number> \| undefined>` |
-| `scrollPadding?` | `FlatStyleValue<ScrollPadding<string \| number> \| undefined>` |
-| `scrollPaddingBlock?` | `FlatStyleValue<ScrollPaddingBlock<string \| number> \| undefined>` |
-| `scrollPaddingBlockEnd?` | `FlatStyleValue<ScrollPaddingBlockEnd<string \| number> \| undefined>` |
-| `scrollPaddingBlockStart?` | `FlatStyleValue<ScrollPaddingBlockStart<string \| number> \| undefined>` |
-| `scrollPaddingBottom?` | `FlatStyleValue<ScrollPaddingBottom<string \| number> \| undefined>` |
-| `scrollPaddingInline?` | `FlatStyleValue<ScrollPaddingInline<string \| number> \| undefined>` |
-| `scrollPaddingInlineEnd?` | `FlatStyleValue<ScrollPaddingInlineEnd<string \| number> \| undefined>` |
-| `scrollPaddingInlineStart?` | `FlatStyleValue<ScrollPaddingInlineStart<string \| number> \| undefined>` |
-| `scrollPaddingLeft?` | `FlatStyleValue<ScrollPaddingLeft<string \| number> \| undefined>` |
-| `scrollPaddingRight?` | `FlatStyleValue<ScrollPaddingRight<string \| number> \| undefined>` |
-| `scrollPaddingTop?` | `FlatStyleValue<ScrollPaddingTop<string \| number> \| undefined>` |
+| `scrollMargin?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollMarginBlock?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollMarginBlockEnd?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollMarginBlockStart?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollMarginBottom?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollMarginInline?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollMarginInlineEnd?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollMarginInlineStart?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollMarginLeft?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollMarginRight?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollMarginTop?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollPadding?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingBlock?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingBlockEnd?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingBlockStart?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingBottom?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingInline?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingInlineEnd?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingInlineStart?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingLeft?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingRight?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollPaddingTop?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `scrollSnapAlign?` | `FlatStyleValue<ScrollSnapAlign \| undefined>` |
-| `scrollSnapCoordinate?` | `FlatStyleValue<ScrollSnapCoordinate<string \| number> \| undefined>` |
-| `scrollSnapDestination?` | `FlatStyleValue<ScrollSnapDestination<string \| number> \| undefined>` |
-| `scrollSnapMargin?` | `FlatStyleValue<ScrollMargin<string \| number> \| undefined>` |
-| `scrollSnapMarginBottom?` | `FlatStyleValue<ScrollMarginBottom<string \| number> \| undefined>` |
-| `scrollSnapMarginLeft?` | `FlatStyleValue<ScrollMarginLeft<string \| number> \| undefined>` |
-| `scrollSnapMarginRight?` | `FlatStyleValue<ScrollMarginRight<string \| number> \| undefined>` |
-| `scrollSnapMarginTop?` | `FlatStyleValue<ScrollMarginTop<string \| number> \| undefined>` |
+| `scrollSnapCoordinate?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollSnapDestination?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollSnapMargin?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `scrollSnapMarginBottom?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollSnapMarginLeft?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollSnapMarginRight?` | `FlatStyleValue<string \| number \| undefined>` |
+| `scrollSnapMarginTop?` | `FlatStyleValue<string \| number \| undefined>` |
 | `scrollSnapPointsX?` | `FlatStyleValue<ScrollSnapPointsX \| undefined>` |
 | `scrollSnapPointsY?` | `FlatStyleValue<ScrollSnapPointsY \| undefined>` |
 | `scrollSnapStop?` | `FlatStyleValue<ScrollSnapStop \| undefined>` |
@@ -630,8 +630,8 @@
 | `shadowOffset?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"shadowOffset"> \| Readonly<{ width?: number \| undefined; height?: number \| undefined; }> \| undefined>` |
 | `shadowOpacity?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `shadowRadius?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"shadowRadius"> \| undefined>` |
-| `shapeImageThreshold?` | `FlatStyleValue<ShapeImageThreshold \| undefined>` |
-| `shapeMargin?` | `FlatStyleValue<ShapeMargin<string \| number> \| undefined>` |
+| `shapeImageThreshold?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `shapeMargin?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `shapeOutside?` | `FlatStyleValue<ShapeOutside \| undefined>` |
 | `shapeRendering?` | `FlatStyleValue<ShapeRendering \| undefined>` |
 | `skewX?` | `FlatStyleValue<string \| undefined>` |
@@ -639,26 +639,26 @@
 | `speakAs?` | `FlatStyleValue<SpeakAs \| undefined>` |
 | `start?` | `FlatStyleValue<DimensionValue \| undefined>` |
 | `stopColor?` | `FlatStyleValue<StopColor \| undefined>` |
-| `stopOpacity?` | `FlatStyleValue<StopOpacity \| undefined>` |
+| `stopOpacity?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `stroke?` | `FlatStyleValue<Stroke \| undefined>` |
 | `strokeColor?` | `FlatStyleValue<StrokeColor \| undefined>` |
-| `strokeDasharray?` | `FlatStyleValue<StrokeDasharray<string \| number> \| undefined>` |
-| `strokeDashoffset?` | `FlatStyleValue<StrokeDashoffset<string \| number> \| undefined>` |
+| `strokeDasharray?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `strokeDashoffset?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `strokeLinecap?` | `FlatStyleValue<StrokeLinecap \| undefined>` |
 | `strokeLinejoin?` | `FlatStyleValue<StrokeLinejoin \| undefined>` |
-| `strokeMiterlimit?` | `FlatStyleValue<StrokeMiterlimit \| undefined>` |
-| `strokeOpacity?` | `FlatStyleValue<StrokeOpacity \| undefined>` |
-| `strokeWidth?` | `FlatStyleValue<StrokeWidth<string \| number> \| undefined>` |
+| `strokeMiterlimit?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `strokeOpacity?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
+| `strokeWidth?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `style?` | `StyleProp<LooseCombinedObjects<CSSProperties, TextStyle>>` |
 | `suppressHighlighting?` | `boolean \| undefined` |
 | `tabIndex?` | `string \| number \| undefined` |
-| `tabSize?` | `FlatStyleValue<TabSize<string \| number> \| undefined>` |
+| `tabSize?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `tableLayout?` | `FlatStyleValue<TableLayout \| undefined>` |
 | `target?` | `string \| undefined` |
 | `testID?` | `string \| undefined` |
-| `textAlign?` | `FlatStyleValue<"left" \| "right" \| "start" \| "end" \| "unset" \| "center" \| "auto" \| "justify" \| undefined>` |
+| `textAlign?` | `FlatStyleValue<"center" \| "left" \| "right" \| "start" \| "end" \| "unset" \| "auto" \| "justify" \| undefined>` |
 | `textAlignLast?` | `FlatStyleValue<TextAlignLast \| undefined>` |
-| `textAlignVertical?` | `FlatStyleValue<"top" \| "bottom" \| "unset" \| "center" \| "auto" \| undefined>` |
+| `textAlignVertical?` | `FlatStyleValue<"center" \| "top" \| "bottom" \| "unset" \| "auto" \| undefined>` |
 | `textAnchor?` | `FlatStyleValue<TextAnchor \| undefined>` |
 | `textAutospace?` | `FlatStyleValue<TextAutospace \| undefined>` |
 | `textBox?` | `FlatStyleValue<TextBox \| undefined>` |
@@ -673,12 +673,12 @@
 | `textDecorationSkip?` | `FlatStyleValue<TextDecorationSkip \| undefined>` |
 | `textDecorationSkipInk?` | `FlatStyleValue<TextDecorationSkipInk \| undefined>` |
 | `textDecorationStyle?` | `FlatStyleValue<"unset" \| "dashed" \| "dotted" \| "double" \| "solid" \| "wavy" \| undefined>` |
-| `textDecorationThickness?` | `FlatStyleValue<TextDecorationThickness<string \| number> \| undefined>` |
+| `textDecorationThickness?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `textEmphasis?` | `FlatStyleValue<TextEmphasis \| undefined>` |
 | `textEmphasisColor?` | `FlatStyleValue<TextEmphasisColor \| undefined>` |
 | `textEmphasisPosition?` | `FlatStyleValue<TextEmphasisPosition \| undefined>` |
 | `textEmphasisStyle?` | `FlatStyleValue<TextEmphasisStyle \| undefined>` |
-| `textIndent?` | `FlatStyleValue<TextIndent<string \| number> \| undefined>` |
+| `textIndent?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `textJustify?` | `FlatStyleValue<TextJustify \| undefined>` |
 | `textOrientation?` | `FlatStyleValue<TextOrientation \| undefined>` |
 | `textOverflow?` | `FlatStyleValue<TextOverflow \| undefined>` |
@@ -689,8 +689,8 @@
 | `textShadowRadius?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `textSizeAdjust?` | `FlatStyleValue<TextSizeAdjust \| undefined>` |
 | `textSpacingTrim?` | `FlatStyleValue<TextSpacingTrim \| undefined>` |
-| `textTransform?` | `FlatStyleValue<"none" \| "unset" \| "capitalize" \| "lowercase" \| "uppercase" \| undefined>` |
-| `textUnderlineOffset?` | `FlatStyleValue<TextUnderlineOffset<string \| number> \| undefined>` |
+| `textTransform?` | `FlatStyleValue<"none" \| "capitalize" \| "uppercase" \| "lowercase" \| "unset" \| undefined>` |
+| `textUnderlineOffset?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `textUnderlinePosition?` | `FlatStyleValue<TextUnderlinePosition \| undefined>` |
 | `textWrap?` | `FlatStyleValue<TextWrap \| undefined>` |
 | `textWrapMode?` | `FlatStyleValue<TextWrapMode \| undefined>` |
@@ -702,7 +702,7 @@
 | `touchAction?` | `FlatStyleValue<TouchAction \| undefined>` |
 | `transform?` | `FlatStyleValue<string \| readonly Readonly<MaximumOneOf<MergeUnion<{ readonly perspective: number \| AnimatedNode; } \| { readonly rotate: string \| AnimatedNode; } \| { readonly rotateX: string \| AnimatedNode; } \| { readonly rotateY: string \| AnimatedNode; } \| { readonly rotateZ: string \| AnimatedNode; } \| { readonly scale: number \| AnimatedNode; } \| { readonly scaleX: number \| AnimatedNode; } \| { readonly scaleY: number \| AnimatedNode; } \| { readonly translateX: string \| number \| AnimatedNode; } \| { readonly translateY: string \| number \| AnimatedNode; } \| { readonly translate: AnimatedNode \| [string \| number \| AnimatedNode, string \| number \| AnimatedNode]; } \| { readonly skewX: string \| AnimatedNode; } \| { readonly skewY: string \| AnimatedNode; } \| { readonly matrix: AnimatedNode \| readonly (number \| AnimatedNode)[]; }>>>[] \| undefined>` |
 | `transformBox?` | `FlatStyleValue<TransformBox \| undefined>` |
-| `transformOrigin?` | `` FlatStyleValue<"top" \| "bottom" \| "left" \| "right" \| "unset" \| "center" \| PxOrPct \| "left top" \| "left bottom" \| "left center" \| `left ${string}%` \| `left ${number}px` \| `left ${number}%` \| `left ${string}px` \| "right top" \| "right bottom" \| "right center" \| `right ${string}%` \| `right ${number}px` \| `right ${number}%` \| `right ${string}px` \| "center top" \| "center bottom" \| "center center" \| `center ${string}%` \| `center ${number}px` \| `center ${number}%` \| `center ${string}px` \| `${string}% top` \| `${string}% bottom` \| `${string}% center` \| `${string}% ${string}%` \| `${string}% ${number}px` \| `${string}% ${number}%` \| `${string}% ${string}px` \| `${number}px top` \| `${number}px bottom` \| `${number}px center` \| `${number}px ${string}%` \| `${number}px ${number}px` \| `${number}px ${number}%` \| `${number}px ${string}px` \| `${number}% top` \| `${number}% bottom` \| `${number}% center` \| `${number}% ${string}%` \| `${number}% ${number}px` \| `${number}% ${number}%` \| `${number}% ${string}px` \| `${string}px top` \| `${string}px bottom` \| `${string}px center` \| `${string}px ${string}%` \| `${string}px ${number}px` \| `${string}px ${number}%` \| `${string}px ${string}px` \| `left top ${number}px` \| `left top ${string}px` \| `left bottom ${number}px` \| `left bottom ${string}px` \| `left center ${number}px` \| `left center ${string}px` \| `left ${string}% ${number}px` \| `left ${string}% ${string}px` \| `left ${number}px ${number}px` \| `left ${number}px ${string}px` \| `left ${number}% ${number}px` \| `left ${number}% ${string}px` \| `left ${string}px ${number}px` \| `left ${string}px ${string}px` \| `right top ${number}px` \| `right top ${string}px` \| `right bottom ${number}px` \| `right bottom ${string}px` \| `right center ${number}px` \| `right center ${string}px` \| `right ${string}% ${number}px` \| `right ${string}% ${string}px` \| `right ${number}px ${number}px` \| `right ${number}px ${string}px` \| `right ${number}% ${number}px` \| `right ${number}% ${string}px` \| `right ${string}px ${number}px` \| `right ${string}px ${string}px` \| `center top ${number}px` \| `center top ${string}px` \| `center bottom ${number}px` \| `center bottom ${string}px` \| `center center ${number}px` \| `center center ${string}px` \| `center ${string}% ${number}px` \| `center ${string}% ${string}px` \| `center ${number}px ${number}px` \| `center ${number}px ${string}px` \| `center ${number}% ${number}px` \| `center ${number}% ${string}px` \| `center ${string}px ${number}px` \| `center ${string}px ${string}px` \| `${string}% top ${number}px` \| `${string}% top ${string}px` \| `${string}% bottom ${number}px` \| `${string}% bottom ${string}px` \| `${string}% center ${number}px` \| `${string}% center ${string}px` \| `${string}% ${string}% ${number}px` \| `${string}% ${string}% ${string}px` \| `${string}% ${number}px ${number}px` \| `${string}% ${number}px ${string}px` \| `${string}% ${number}% ${number}px` \| `${string}% ${number}% ${string}px` \| `${string}% ${string}px ${number}px` \| `${string}% ${string}px ${string}px` \| `${number}px top ${number}px` \| `${number}px top ${string}px` \| `${number}px bottom ${number}px` \| `${number}px bottom ${string}px` \| `${number}px center ${number}px` \| `${number}px center ${string}px` \| `${number}px ${string}% ${number}px` \| `${number}px ${string}% ${string}px` \| `${number}px ${number}px ${number}px` \| `${number}px ${number}px ${string}px` \| `${number}px ${number}% ${number}px` \| `${number}px ${number}% ${string}px` \| `${number}px ${string}px ${number}px` \| `${number}px ${string}px ${string}px` \| `${number}% top ${number}px` \| `${number}% top ${string}px` \| `${number}% bottom ${number}px` \| `${number}% bottom ${string}px` \| `${number}% center ${number}px` \| `${number}% center ${string}px` \| `${number}% ${string}% ${number}px` \| `${number}% ${string}% ${string}px` \| `${number}% ${number}px ${number}px` \| `${number}% ${number}px ${string}px` \| `${number}% ${number}% ${number}px` \| `${number}% ${number}% ${string}px` \| `${number}% ${string}px ${number}px` \| `${number}% ${string}px ${string}px` \| `${string}px top ${number}px` \| `${string}px top ${string}px` \| `${string}px bottom ${number}px` \| `${string}px bottom ${string}px` \| `${string}px center ${number}px` \| `${string}px center ${string}px` \| `${string}px ${string}% ${number}px` \| `${string}px ${string}% ${string}px` \| `${string}px ${number}px ${number}px` \| `${string}px ${number}px ${string}px` \| `${string}px ${number}% ${number}px` \| `${string}px ${number}% ${string}px` \| `${string}px ${string}px ${number}px` \| `${string}px ${string}px ${string}px` \| undefined> `` |
+| `transformOrigin?` | `` FlatStyleValue<"center" \| "top" \| "bottom" \| "left" \| "right" \| "unset" \| PxOrPct \| "center center" \| "center top" \| "center bottom" \| `center ${string}%` \| `center ${number}px` \| `center ${number}%` \| `center ${string}px` \| "left center" \| "left top" \| "left bottom" \| `left ${string}%` \| `left ${number}px` \| `left ${number}%` \| `left ${string}px` \| "right center" \| "right top" \| "right bottom" \| `right ${string}%` \| `right ${number}px` \| `right ${number}%` \| `right ${string}px` \| `${string}% center` \| `${string}% top` \| `${string}% bottom` \| `${string}% ${string}%` \| `${string}% ${number}px` \| `${string}% ${number}%` \| `${string}% ${string}px` \| `${number}px center` \| `${number}px top` \| `${number}px bottom` \| `${number}px ${string}%` \| `${number}px ${number}px` \| `${number}px ${number}%` \| `${number}px ${string}px` \| `${number}% center` \| `${number}% top` \| `${number}% bottom` \| `${number}% ${string}%` \| `${number}% ${number}px` \| `${number}% ${number}%` \| `${number}% ${string}px` \| `${string}px center` \| `${string}px top` \| `${string}px bottom` \| `${string}px ${string}%` \| `${string}px ${number}px` \| `${string}px ${number}%` \| `${string}px ${string}px` \| `center center ${number}px` \| `center center ${string}px` \| `center top ${number}px` \| `center top ${string}px` \| `center bottom ${number}px` \| `center bottom ${string}px` \| `center ${string}% ${number}px` \| `center ${string}% ${string}px` \| `center ${number}px ${number}px` \| `center ${number}px ${string}px` \| `center ${number}% ${number}px` \| `center ${number}% ${string}px` \| `center ${string}px ${number}px` \| `center ${string}px ${string}px` \| `left center ${number}px` \| `left center ${string}px` \| `left top ${number}px` \| `left top ${string}px` \| `left bottom ${number}px` \| `left bottom ${string}px` \| `left ${string}% ${number}px` \| `left ${string}% ${string}px` \| `left ${number}px ${number}px` \| `left ${number}px ${string}px` \| `left ${number}% ${number}px` \| `left ${number}% ${string}px` \| `left ${string}px ${number}px` \| `left ${string}px ${string}px` \| `right center ${number}px` \| `right center ${string}px` \| `right top ${number}px` \| `right top ${string}px` \| `right bottom ${number}px` \| `right bottom ${string}px` \| `right ${string}% ${number}px` \| `right ${string}% ${string}px` \| `right ${number}px ${number}px` \| `right ${number}px ${string}px` \| `right ${number}% ${number}px` \| `right ${number}% ${string}px` \| `right ${string}px ${number}px` \| `right ${string}px ${string}px` \| `${string}% center ${number}px` \| `${string}% center ${string}px` \| `${string}% top ${number}px` \| `${string}% top ${string}px` \| `${string}% bottom ${number}px` \| `${string}% bottom ${string}px` \| `${string}% ${string}% ${number}px` \| `${string}% ${string}% ${string}px` \| `${string}% ${number}px ${number}px` \| `${string}% ${number}px ${string}px` \| `${string}% ${number}% ${number}px` \| `${string}% ${number}% ${string}px` \| `${string}% ${string}px ${number}px` \| `${string}% ${string}px ${string}px` \| `${number}px center ${number}px` \| `${number}px center ${string}px` \| `${number}px top ${number}px` \| `${number}px top ${string}px` \| `${number}px bottom ${number}px` \| `${number}px bottom ${string}px` \| `${number}px ${string}% ${number}px` \| `${number}px ${string}% ${string}px` \| `${number}px ${number}px ${number}px` \| `${number}px ${number}px ${string}px` \| `${number}px ${number}% ${number}px` \| `${number}px ${number}% ${string}px` \| `${number}px ${string}px ${number}px` \| `${number}px ${string}px ${string}px` \| `${number}% center ${number}px` \| `${number}% center ${string}px` \| `${number}% top ${number}px` \| `${number}% top ${string}px` \| `${number}% bottom ${number}px` \| `${number}% bottom ${string}px` \| `${number}% ${string}% ${number}px` \| `${number}% ${string}% ${string}px` \| `${number}% ${number}px ${number}px` \| `${number}% ${number}px ${string}px` \| `${number}% ${number}% ${number}px` \| `${number}% ${number}% ${string}px` \| `${number}% ${string}px ${number}px` \| `${number}% ${string}px ${string}px` \| `${string}px center ${number}px` \| `${string}px center ${string}px` \| `${string}px top ${number}px` \| `${string}px top ${string}px` \| `${string}px bottom ${number}px` \| `${string}px bottom ${string}px` \| `${string}px ${string}% ${number}px` \| `${string}px ${string}% ${string}px` \| `${string}px ${number}px ${number}px` \| `${string}px ${number}px ${string}px` \| `${string}px ${number}% ${number}px` \| `${string}px ${number}% ${string}px` \| `${string}px ${string}px ${number}px` \| `${string}px ${string}px ${string}px` \| undefined> `` |
 | `transformStyle?` | `FlatStyleValue<TransformStyle \| undefined>` |
 | `transition?` | `TransitionProp \| null \| undefined` |
 | `transitionBehavior?` | `FlatStyleValue<TransitionBehavior \| undefined>` |
@@ -710,30 +710,30 @@
 | `transitionDuration?` | `FlatStyleValue<TransitionDuration<string & {}> \| undefined>` |
 | `transitionProperty?` | `FlatStyleValue<TransitionProperty \| undefined>` |
 | `transitionTimingFunction?` | `FlatStyleValue<TransitionTimingFunction \| undefined>` |
-| `translate?` | `FlatStyleValue<Translate<string \| number> \| undefined>` |
+| `translate?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `unicodeBidi?` | `FlatStyleValue<UnicodeBidi \| undefined>` |
 | `untilMeasured?` | `"hide" \| "show" \| undefined` |
 | `userSelect?` | `FlatStyleValue<UserSelect \| undefined>` |
 | `vectorEffect?` | `FlatStyleValue<VectorEffect \| undefined>` |
-| `verticalAlign?` | `FlatStyleValue<VerticalAlign<0 \| (string & {})> \| undefined>` |
+| `verticalAlign?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `viewTimeline?` | `FlatStyleValue<ViewTimeline \| undefined>` |
 | `viewTimelineAxis?` | `FlatStyleValue<ViewTimelineAxis \| undefined>` |
-| `viewTimelineInset?` | `FlatStyleValue<ViewTimelineInset<string \| number> \| undefined>` |
+| `viewTimelineInset?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `viewTimelineName?` | `FlatStyleValue<ViewTimelineName \| undefined>` |
 | `viewTransitionClass?` | `FlatStyleValue<ViewTransitionClass \| undefined>` |
 | `viewTransitionName?` | `FlatStyleValue<ViewTransitionName \| undefined>` |
 | `visibility?` | `FlatStyleValue<Visibility \| undefined>` |
 | `whiteSpace?` | `FlatStyleValue<WhiteSpace \| undefined>` |
 | `whiteSpaceCollapse?` | `FlatStyleValue<WhiteSpaceCollapse \| undefined>` |
-| `widows?` | `FlatStyleValue<Widows \| undefined>` |
+| `widows?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |
 | `width?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"width"> \| null \| undefined>` |
 | `willChange?` | `FlatStyleValue<WillChange \| undefined>` |
 | `wordBreak?` | `FlatStyleValue<WordBreak \| undefined>` |
-| `wordSpacing?` | `FlatStyleValue<WordSpacing<string \| number> \| undefined>` |
+| `wordSpacing?` | `FlatStyleValue<string \| number \| undefined>` |
 | `wordWrap?` | `FlatStyleValue<WordWrap \| undefined>` |
 | `writingDirection?` | `FlatStyleValue<"ltr" \| "rtl" \| "unset" \| "auto" \| undefined>` |
 | `writingMode?` | `FlatStyleValue<WritingMode \| undefined>` |
 | `x?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"x"> \| undefined>` |
 | `y?` | `FlatStyleValue<number \| "unset" \| GetThemeValueForKey<"y"> \| undefined>` |
 | `zIndex?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"zIndex"> \| undefined>` |
-| `zoom?` | `FlatStyleValue<Zoom \| undefined>` |
+| `zoom?` | `FlatStyleValue<string \| number \| (string & {}) \| undefined>` |

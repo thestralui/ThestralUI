@@ -187,8 +187,8 @@ export function Fade({ visible }: { visible: boolean }) {
 ## 9. Packages to Import
 
 - `thestralui`: styled components with skins (Button, Input, Dialog, Sheet, etc.)
-- `thestralui/unstyled` (`@thestralui/ui`): unstyled primitives with structural styles only
-- `@thestralui/core`: core styling runtime (`View`, `Text`, `styled`)
+- `thestralui/unstyled` (`thestralui/unstyled`): unstyled primitives with structural styles only
+- `thestralui/styling`: core styling runtime (`View`, `Text`, `styled`)
 - `html.*`: DOM elements with ThestralUI flat value support (`html.div`, `html.span`)
 
 ## 10. Verification

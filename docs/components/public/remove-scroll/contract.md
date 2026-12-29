@@ -19,7 +19,7 @@
 
 ## Purpose
 
-On web, `RemoveScroll` from `@thestralui/remove-scroll` locks body scrolling while `enabled` is true. On iOS and Android it renders its children unchanged. Control scrolling on the native scroll view itself.
+On web, `RemoveScroll` from `thestralui/unstyled` locks body scrolling while `enabled` is true. On iOS and Android it renders its children unchanged. Control scrolling on the native scroll view itself.
 
 ## Slots
 

@@ -21,7 +21,7 @@ Scroll through 64 checkpoints, or switch to the horizontal route and scroll left
 
 ## Workspace setup
 
-Declare `@thestralui/fast-list` as `workspace:*` in the consuming app and install its optional recycler peer. Pass the workspace renderer as `renderList`. The import below is relative to the example in `apps/docs-site`.
+Declare `@thestralui/private-ui` as `workspace:*` in the consuming app and install its optional recycler peer. Pass the workspace renderer as `renderList`.
 
 ```sh
 bun add @legendapp/list@3.9.2
@@ -30,8 +30,8 @@ bun add @legendapp/list@3.9.2
 ## Usage
 
 ```tsx
-import { FastList } from '@thestralui/fast-list'
-import * as renderList from '../../packages/integrations/rendering/legend-list/src/list'
+import { FastList } from '@thestralui/private-ui/fast-list'
+import * as renderList from '@thestralui/private-ui/legend-list'
 import { Text, YStack } from 'thestralui'
 
 const checkpoints = Array.from({ length: 64 }, (_, index) => `Checkpoint ${index + 1}`)

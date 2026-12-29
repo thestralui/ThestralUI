@@ -1,5 +1,5 @@
-import * as renderList from '../../packages/integrations/rendering/legend-list/src/list'
-import { FastList } from '@thestralui/fast-list'
+import * as renderList from '@thestralui/private-ui/legend-list'
+import { FastList } from '@thestralui/private-ui/fast-list'
 import { useState } from 'react'
 import { Button, Text, View, YStack } from 'thestralui'
 import { mount } from './mount'

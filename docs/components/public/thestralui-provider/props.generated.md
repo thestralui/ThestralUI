@@ -1,6 +1,6 @@
 # thestralui-provider public props
 
-## `thestralui:ThestralUIProvider`
+## `thestralui/native:ThestralUIProvider`, `thestralui/provider:ThestralUIProvider`, `thestralui/web:ThestralUIProvider`, `thestralui:ThestralUIProvider`
 
 | Property | Type |
 | --- | --- |

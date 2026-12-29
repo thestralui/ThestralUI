@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert } from '@thestralui/alert'
+import { Alert } from '@thestralui/private-ui/alert'
 import { Button } from 'thestralui'
 
 export const summary = 'Give an update inline while the reader continues their task.'

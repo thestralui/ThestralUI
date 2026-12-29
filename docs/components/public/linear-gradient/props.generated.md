@@ -1,6 +1,6 @@
 # linear-gradient public props
 
-## `@thestralui/linear-gradient:LinearGradient`
+## `thestralui/gradient:LinearGradient`, `thestralui/linear-gradient:LinearGradient`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

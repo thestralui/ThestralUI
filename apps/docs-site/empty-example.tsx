@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Button, Text, YStack } from 'thestralui'
-import { Empty } from '@thestralui/empty'
+import { Empty } from '@thestralui/private-ui/empty'
 import { mount } from './mount'
 
 function EmptyExample() {

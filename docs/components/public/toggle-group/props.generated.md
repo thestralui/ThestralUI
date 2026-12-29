@@ -1,6 +1,6 @@
 # toggle-group public props
 
-## `@thestralui/toggle-group:ToggleGroup`, `@thestralui/ui:ToggleGroup`, `thestralui:ToggleGroup`
+## `thestralui/native:ToggleGroup`, `thestralui/toggle-group:ToggleGroup`, `thestralui/unstyled:ToggleGroup`, `thestralui/web:ToggleGroup`, `thestralui:ToggleGroup`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -20,21 +20,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `type` | `"multiple" or "multiple" \| "single" or "single"` |
 | Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/toggle-group:ToggleGroup.Item`, `@thestralui/ui:ToggleGroup.Item`
-
-Inherits [thestralui:View](../../shared/base-view.generated.md).
-
-| Property | Type |
-| --- | --- |
-| `__scopeToggleGroup?` | `string \| undefined` |
-| `active?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| `activeStyle?` | `StylePiece \| null \| undefined` |
-| `activeTheme?` | `string \| null \| undefined` |
-| `defaultActiveStyle?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| `value` | `string` |
-| Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
-
-## `thestralui:ToggleGroup.Item`
+## `thestralui/native:ToggleGroup.Item`, `thestralui/toggle-group:ToggleGroup.Item`, `thestralui/toggle-group:ToggleGroupItem`, `thestralui/web:ToggleGroup.Item`, `thestralui:ToggleGroup.Item`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -46,5 +32,19 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `activeTheme?` | `string \| null \| undefined` |
 | `defaultActiveStyle?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<ToggleGroupSize \| undefined>> \| undefined` |
+| `value` | `string` |
+| Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
+
+## `thestralui/unstyled:ToggleGroup.Item`
+
+Inherits [thestralui:View](../../shared/base-view.generated.md).
+
+| Property | Type |
+| --- | --- |
+| `__scopeToggleGroup?` | `string \| undefined` |
+| `active?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
+| `activeStyle?` | `StylePiece \| null \| undefined` |
+| `activeTheme?` | `string \| null \| undefined` |
+| `defaultActiveStyle?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `value` | `string` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |

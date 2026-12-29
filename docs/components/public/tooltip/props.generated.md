@@ -1,10 +1,10 @@
 # tooltip public props
 
-## `@thestralui/tooltip:Tooltip`, `@thestralui/ui:Tooltip`, `thestralui:Tooltip`
+## `thestralui/native:Tooltip`, `thestralui/tooltip:Tooltip`, `thestralui/unstyled:Tooltip`, `thestralui/web:Tooltip`, `thestralui:Tooltip`
 
 | Property | Type |
 | --- | --- |
-| `allowFlip?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `allowFlip?` | `boolean \| FlipOptions \| undefined` |
 | `children?` | `ReactNode` |
 | `delay?` | `number \| { open?: number \| undefined; close?: number \| undefined; } \| undefined` |
 | `disableAutoCloseOnScroll?` | `boolean \| undefined` |
@@ -17,14 +17,14 @@
 | `open?` | `boolean \| undefined` |
 | `passThrough?` | `boolean \| undefined` |
 | `placement?` | `Placement \| undefined` |
-| `resize?` | `boolean \| Omit<{ padding?: Padding \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; apply?: ((args: { x: number; y: number; platform: { detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions \| Derivable<DetectOverflowOptions> \| undefined) => Promise<SideObject>; } & Platform; placement: Placement; strategy: Strategy; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; } & { availableWidth: number; availableHeight: number; }) => Promisable<void>) \| undefined; }, "apply"> \| undefined` |
+| `resize?` | `boolean \| Omit<SizeOptions, "apply"> \| undefined` |
 | `restMs?` | `number \| undefined` |
 | `scope?` | `string \| undefined` |
-| `stayInFrame?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `stayInFrame?` | `boolean \| ShiftOptions \| undefined` |
 | `strategy?` | `Strategy \| undefined` |
 | `zIndex?` | `number \| undefined` |
 
-## `@thestralui/tooltip:Tooltip.Anchor`, `@thestralui/ui:Tooltip.Anchor`, `thestralui:Tooltip.Anchor`
+## `thestralui/native:Tooltip.Anchor`, `thestralui/tooltip:Tooltip.Anchor`, `thestralui/unstyled:Tooltip.Anchor`, `thestralui/web:Tooltip.Anchor`, `thestralui:Tooltip.Anchor`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -33,19 +33,19 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `ref?` | `Ref<unknown> \| undefined` |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/tooltip:Tooltip.Arrow`, `@thestralui/ui:Tooltip.Arrow`, `thestralui:Tooltip.Arrow`
+## `thestralui/native:Tooltip.Arrow`, `thestralui/tooltip:Tooltip.Arrow`, `thestralui/unstyled:Tooltip.Arrow`, `thestralui/web:Tooltip.Arrow`, `thestralui:Tooltip.Arrow`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
 | `animatePosition?` | `boolean \| undefined` |
-| `offset?` | `number \| ({ default?: UnionableString \| Offset<string \| number> \| undefined; } & { [x: string]: UnionableString \| Offset<string \| number> \| undefined; } & number) \| undefined` |
+| `offset?` | `number \| ({ default?: string \| number \| UnionableString \| (string & {}) \| undefined; } & { [x: string]: string \| number \| UnionableString \| (string & {}) \| undefined; } & number) \| undefined` |
 | `scope?` | `string \| undefined` |
 | `size?` | `number \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/tooltip:Tooltip.Content`, `@thestralui/ui:Tooltip.Content`, `thestralui:Tooltip.Content`
+## `thestralui/native:Tooltip.Content`, `thestralui/tooltip:Tooltip.Content`, `thestralui/unstyled:Tooltip.Content`, `thestralui/web:Tooltip.Content`, `thestralui:Tooltip.Content`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -69,7 +69,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | `trapFocus?` | `boolean \| undefined` |
 
-## `@thestralui/tooltip:Tooltip.Trigger`, `@thestralui/ui:Tooltip.Trigger`, `thestralui:Tooltip.Trigger`
+## `thestralui/native:Tooltip.Trigger`, `thestralui/tooltip:Tooltip.Trigger`, `thestralui/unstyled:Tooltip.Trigger`, `thestralui/web:Tooltip.Trigger`, `thestralui:Tooltip.Trigger`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -80,7 +80,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/tooltip:TooltipGroup`, `@thestralui/ui:TooltipGroup`, `thestralui:TooltipGroup`
+## `thestralui/native:TooltipGroup`, `thestralui/tooltip:TooltipGroup`, `thestralui/unstyled:TooltipGroup`, `thestralui/web:TooltipGroup`, `thestralui:TooltipGroup`
 
 | Property | Type |
 | --- | --- |
@@ -89,11 +89,11 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `preventAnimation?` | `boolean \| undefined` |
 | `timeoutMs?` | `number \| undefined` |
 
-## `@thestralui/tooltip:TooltipSimple`, `@thestralui/ui:TooltipSimple`, `thestralui:TooltipSimple`
+## `thestralui/native:TooltipSimple`, `thestralui/tooltip:TooltipSimple`, `thestralui/unstyled:TooltipSimple`, `thestralui/web:TooltipSimple`, `thestralui:TooltipSimple`
 
 | Property | Type |
 | --- | --- |
-| `allowFlip?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `allowFlip?` | `boolean \| FlipOptions \| undefined` |
 | `children?` | `ReactNode` |
 | `contentProps?` | `GetFinalProps<RNThestralUIViewNonStyleProps, StackStyleBase, {}> \| undefined` |
 | `delay?` | `number \| { open?: number \| undefined; close?: number \| undefined; } \| undefined` |
@@ -109,10 +109,10 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `open?` | `boolean \| undefined` |
 | `passThrough?` | `boolean \| undefined` |
 | `placement?` | `Placement \| undefined` |
-| `resize?` | `boolean \| Omit<{ padding?: Padding \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; apply?: ((args: { x: number; y: number; platform: { detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions \| Derivable<DetectOverflowOptions> \| undefined) => Promise<SideObject>; } & Platform; placement: Placement; strategy: Strategy; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; } & { availableWidth: number; availableHeight: number; }) => Promisable<void>) \| undefined; }, "apply"> \| undefined` |
+| `resize?` | `boolean \| Omit<SizeOptions, "apply"> \| undefined` |
 | `restMs?` | `number \| undefined` |
 | `scope?` | `string \| undefined` |
 | `size?` | `number \| undefined` |
-| `stayInFrame?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `stayInFrame?` | `boolean \| ShiftOptions \| undefined` |
 | `strategy?` | `Strategy \| undefined` |
 | `zIndex?` | `number \| undefined` |

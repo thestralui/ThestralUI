@@ -24,12 +24,12 @@ package: glass
 
 ## Installation
 
-Import `Glass` and `GlassButton` from `thestralui`. The standalone package exports
-`Glass` and `Glass.Group` at its root, and `GlassButton` from `@thestralui/glass/action`. Until the first release containing Glass, use the workspace version.
-To install the standalone package after release, run the following command.
+Import `Glass` and `GlassButton` from `thestralui`. The dedicated entry exports
+`Glass` and `Glass.Group` at its root, and `GlassButton` from `thestralui/glass/action`. Until the first release containing Glass, use the workspace version.
+To install the dedicated entry after release, run the following command.
 
 ```bash
-npm install @thestralui/glass
+npm install thestralui
 ```
 
 Install the Expo modules for native surfaces and the blur fallback.
@@ -39,14 +39,14 @@ npx expo install expo-glass-effect expo-blur
 ```
 
 Build the iOS app after installation. Expo autolinks the `ThestralGlass` pod
-from the installed `@thestralui/glass-runtime` dependency, which supplies the UIKit button. Expo Go includes
+from the installed `thestralui/glass` dependency, which supplies the UIKit button. Expo Go includes
 the system effect for surfaces. Use a development build for the ThestralUI
 button module. Custom Metro configs need `transformer.allowOptionalDependencies`
 enabled to support optional modules.
 
 ## Usage
 
-Import buttons, menus and presentations from `@thestralui/glass/action`. The other native controls use `@thestralui/glass/native`.
+Import buttons, menus and presentations from `thestralui/glass/action`. The other native controls use `thestralui/glass/native`.
 
 | Control family | Includes |
 | --- | --- |
@@ -133,14 +133,14 @@ Glass picks the first material the platform can draw.
 
 ### Media behind Android controls
 
-Import `GlassBackdrop` from `@thestralui/glass/native`. Pass the photo or video as
+Import `GlassBackdrop` from `thestralui/glass/native`. Pass the photo or video as
 `content` and position the controls over it as children. The default Android
 `Glass` card does not sample or blur this backdrop. The backdrop and the card
 render as separate layers.
 
 ### Carousel page selection
 
-Import `PageIndicator` from `@thestralui/glass/native`. Supply `count`, zero-based
+Import `PageIndicator` from `thestralui/glass/native`. Supply `count`, zero-based
 `page`, `onPageChange` and a localized `accessibilityLabel`. Pass `valueText` for
 a localized position and `direction` for a locally mirrored carousel.
 UIKit provides a single UIPageControl with its own platter. Android and web
@@ -149,7 +149,7 @@ Drag horizontally to scrub through pages. The web control also supports arrow ke
 
 ### System inputs
 
-Import the following controlled components from `@thestralui/glass/native`. Supply a localized
+Import the following controlled components from `thestralui/glass/native`. Supply a localized
 `label`, the current `value` and an `onValueChange` handler. Each accepts `disabled`,
 `direction`, `style` and `testID`. Rebuild the native app after installing the package.
 
@@ -191,7 +191,7 @@ opaque accent when needed so UIKit can draw legible numerals for both Today
 and another selected day. Time fields and wheels inherit the theme tint.
 
 ```tsx
-import { SystemWindowTint } from '@thestralui/glass/native'
+import { SystemWindowTint } from 'thestralui/glass/native'
 
 function AppContent() {
   return <>
@@ -248,7 +248,7 @@ accessibility label for an icon-only action. Pass `onPress`, `disabled` and
 ### Button menus
 
 Import `GlassButton`, `PullDownButton`, `PopUpButton` and the `MenuItem` type from
-`@thestralui/glass/action`. On iOS 26 the button owns its UIMenu and the transition
+`thestralui/glass/action`. On iOS 26 the button owns its UIMenu and the transition
 into it. Web, Android and earlier iOS show the same actions in a drawn menu.
 
 ```tsx
@@ -300,7 +300,7 @@ progress updates don’t start another request.
 
 ### Context and edit menus
 
-Wrap any view in `ContextMenu` from `@thestralui/glass/action`, including the contents
+Wrap any view in `ContextMenu` from `thestralui/glass/action`, including the contents
 of a list row. Its `items` use the same menu model as a glass button. UIKit
 lifts the source view on a long press. Supply `preview` to show custom content
 and `onCommit` to handle a tap on the preview.
@@ -326,7 +326,7 @@ commands. An editable ThestralUI input already has its own edit menu.
 ### Share sheets, action sheets and alerts
 
 Import `ActionPresentationProvider` and `useActionPresentation` from
-`@thestralui/glass/action`. Mount the provider around the app. Descendants call
+`thestralui/glass/action`. Mount the provider around the app. Descendants call
 `useActionPresentation()` to open one presentation at a time. For an iPad
 popover, give the source control a unique `testID` and pass it as `anchorID`.
 
@@ -359,7 +359,7 @@ Dismissing without choosing an action returns a null action ID.
 
 ### Documents, charts and gauges
 
-Import `WebView`, `Chart` and `Gauge` from `@thestralui/glass/native`. Rebuild the native application to install their Expo views.
+Import `WebView`, `Chart` and `Gauge` from `thestralui/glass/native`. Rebuild the native application to install their Expo views.
 
 `WebView` accepts a `title` and either `source={{ html }}` or `source={{ uri }}` for an HTTP or HTTPS document. WKWebView on iOS, Android WebView and the browser iframe display the document with scripts disabled. Supply localized `loading`, `error`, `retry`, `back` and `forward` strings through `labels`. The `height` includes document navigation. `onNavigationStateChange` receives the status, URL and available history directions. The browser can inspect HTTP responses and link navigation for same-origin pages. Cross-origin frames restrict that information.
 

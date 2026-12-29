@@ -30,7 +30,7 @@ Button is already installed in `thestralui`:
 import { Button } from 'thestralui'
 ```
 
-`@thestralui/button` holds the unstyled half: `useButton` and the parts, with no
+`thestralui/button` holds the unstyled half: `useButton` and the parts, with no
 styled `Button` of its own. Import from it when you are building your own button
 rather than using ours; see [Build your own](#build-your-own).
 
@@ -102,7 +102,7 @@ construction.
 Use `outlined` for a transparent button with a border and `quiet` for a text-only
 action. Use `soft` for a full-width bar with a tinted theme surface, a one-unit
 border and a regular-weight label. The border stays visible when disabled.
-The `ButtonFrame` from `@thestralui/button` provides the full-width layout and
+The `ButtonFrame` from `thestralui/button` provides the full-width layout and
 hairline for `soft`. The default Button skin supplies the themed fill, stroke
 color and label weight.
 
@@ -241,7 +241,7 @@ per interaction state.
 
 ## Build your own
 
-No two buttons are alike, so `@thestralui/button` ships the behavior and the parts
+No two buttons are alike, so `thestralui/button` ships the behavior and the parts
 rather than a finished component. `useButton` themes the icon props, wraps bare
 children in a text, and handles the html nesting rules; the skin is yours. This is
 how `thestralui`'s own Button is built:
@@ -255,7 +255,7 @@ import {
   styled,
   useButton,
   withStaticProperties,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 
 const ButtonContext = createStyledContext<{ size?: 'sm' | 'md' | 'lg' }>({
   size: 'md',

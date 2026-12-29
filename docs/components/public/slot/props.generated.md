@@ -1,6 +1,6 @@
 # slot public props
 
-## `@thestralui/core:Slot`
+## `thestralui/styling:Slot`
 
 | Property | Type |
 | --- | --- |
@@ -156,7 +156,7 @@
 | `untilMeasured?` | `"hide" \| "show" \| undefined` |
 | `children` | `ReactNode` |
 
-## `@thestralui/core:Slottable`
+## `thestralui/styling:Slottable`
 
 | Property | Type |
 | --- | --- |

@@ -1,6 +1,6 @@
 # badge public props
 
-## `@thestralui/badge:Badge`
+## `@thestralui/private-ui/badge:Badge`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

@@ -25,24 +25,20 @@ Popovers are a great way to show content that's only visible when trigger is pre
 
 ## Installation
 
-Popover is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/popover
-```
+Popover is included in `thestralui`.
 
 ### PortalProvider
 
-When rendering into root of app instead of inline, you'll first need to install the `@thestralui/portal` package:
+Import the portal primitives from `thestralui/unstyled`.
 
 ```bash
-npm install @thestralui/portal
+npm install thestralui
 ```
 
 Then add `PortalProvider` to the root of your app:
 
 ```tsx fileName="App.tsx"
-import { PortalProvider } from '@thestralui/portal'
+import { PortalProvider } from 'thestralui/unstyled'
 import YourApp from './components/YourApp'
 
 function App() {
@@ -70,7 +66,7 @@ export default App
 ## Anatomy
 
 ```tsx
-import { Popover, Adapt } from 'thestralui' // or '@thestralui/popover'
+import { Popover, Adapt } from 'thestralui' // or 'thestralui/popover'
 
 export default () => (
   <Popover>

@@ -1,6 +1,6 @@
 # adapt public props
 
-## `@thestralui/adapt:Adapt`, `@thestralui/ui:Adapt`, `thestralui:Adapt`
+## `thestralui/adapt:Adapt`, `thestralui/native:Adapt`, `thestralui/unstyled:Adapt`, `thestralui/web:Adapt`, `thestralui:Adapt`
 
 | Property | Type |
 | --- | --- |
@@ -9,13 +9,13 @@
 | `when?` | `AdaptWhen \| undefined` |
 | `children` | `Element \| ((contents: ReactNode, adapt: AdaptRenderState<unknown>) => ReactNode)` |
 
-## `@thestralui/adapt:Adapt.Contents`, `@thestralui/adapt:AdaptContents`, `@thestralui/ui:Adapt.Contents`, `@thestralui/ui:AdaptContents`, `thestralui:Adapt.Contents`, `thestralui:AdaptContents`
+## `thestralui/adapt:Adapt.Contents`, `thestralui/adapt:AdaptContents`, `thestralui/native:Adapt.Contents`, `thestralui/native:AdaptContents`, `thestralui/unstyled:Adapt.Contents`, `thestralui/unstyled:AdaptContents`, `thestralui/web:Adapt.Contents`, `thestralui/web:AdaptContents`, `thestralui:Adapt.Contents`, `thestralui:AdaptContents`
 
 | Property | Type |
 | --- | --- |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/adapt:AdaptCapabilities`, `@thestralui/ui:AdaptCapabilities`, `thestralui:AdaptCapabilities`
+## `thestralui/adapt:AdaptCapabilities`, `thestralui/native:AdaptCapabilities`, `thestralui/unstyled:AdaptCapabilities`, `thestralui/web:AdaptCapabilities`, `thestralui:AdaptCapabilities`
 
 | Property | Type |
 | --- | --- |
@@ -24,14 +24,14 @@
 | `overlay?` | `boolean \| undefined` |
 | `scroll?` | `boolean \| undefined` |
 
-## `@thestralui/adapt:AdaptContext`, `@thestralui/ui:AdaptContext`, `thestralui:AdaptContext`
+## `thestralui/adapt:AdaptContext`, `thestralui/native:AdaptContext`, `thestralui/unstyled:AdaptContext`, `thestralui/web:AdaptContext`, `thestralui:AdaptContext`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `AdaptParentContextI` |
 
-## `@thestralui/adapt:AdaptContext.Provider`, `@thestralui/ui:AdaptContext.Provider`, `thestralui:AdaptContext.Provider`
+## `thestralui/adapt:AdaptContext.Provider`, `thestralui/native:AdaptContext.Provider`, `thestralui/unstyled:AdaptContext.Provider`, `thestralui/web:AdaptContext.Provider`, `thestralui:AdaptContext.Provider`
 
 | Property | Type |
 | --- | --- |
@@ -57,13 +57,13 @@
 | `unregisterTarget?` | `(() => void) \| undefined` |
 | `value` | `AdaptParentContextI` |
 
-## `@thestralui/adapt:AdaptContext.Consumer`, `@thestralui/ui:AdaptContext.Consumer`, `thestralui:AdaptContext.Consumer`
+## `thestralui/adapt:AdaptContext.Consumer`, `thestralui/native:AdaptContext.Consumer`, `thestralui/unstyled:AdaptContext.Consumer`, `thestralui/web:AdaptContext.Consumer`, `thestralui:AdaptContext.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: AdaptParentContextI) => ReactNode` |
 
-## `@thestralui/adapt:AdaptParent`, `@thestralui/ui:AdaptParent`, `thestralui:AdaptParent`
+## `thestralui/adapt:AdaptParent`, `thestralui/native:AdaptParent`, `thestralui/unstyled:AdaptParent`, `thestralui/web:AdaptParent`, `thestralui:AdaptParent`
 
 | Property | Type |
 | --- | --- |
@@ -75,14 +75,14 @@
 | `state?` | `unknown` |
 | `scope` | `string` |
 
-## `@thestralui/adapt:AdaptPortalContents`, `@thestralui/ui:AdaptPortalContents`, `thestralui:AdaptPortalContents`
+## `thestralui/adapt:AdaptPortalContents`, `thestralui/native:AdaptPortalContents`, `thestralui/unstyled:AdaptPortalContents`, `thestralui/web:AdaptPortalContents`, `thestralui:AdaptPortalContents`
 
 | Property | Type |
 | --- | --- |
 | `scope?` | `string \| undefined` |
 | `children` | `ReactNode` |
 
-## `@thestralui/adapt:ProvideAdaptContext`, `@thestralui/ui:ProvideAdaptContext`, `thestralui:ProvideAdaptContext`
+## `thestralui/adapt:ProvideAdaptContext`, `thestralui/native:ProvideAdaptContext`, `thestralui/unstyled:ProvideAdaptContext`, `thestralui/web:ProvideAdaptContext`, `thestralui:ProvideAdaptContext`
 
 | Property | Type |
 | --- | --- |

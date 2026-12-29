@@ -1,6 +1,6 @@
 # collapsible public props
 
-## `@thestralui/collapsible:Collapsible`, `@thestralui/ui:Collapsible`, `thestralui:Collapsible`
+## `thestralui/collapsible:Collapsible`, `thestralui/native:Collapsible`, `thestralui/unstyled:Collapsible`, `thestralui/web:Collapsible`, `thestralui:Collapsible`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -15,7 +15,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `open?` | `boolean \| undefined` |
 | Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/collapsible:Collapsible.Trigger`, `@thestralui/collapsible:CollapsibleTrigger`, `@thestralui/ui:Collapsible.Trigger`, `@thestralui/ui:CollapsibleTrigger`, `thestralui:Collapsible.Trigger`, `thestralui:CollapsibleTrigger`
+## `thestralui/collapsible:Collapsible.Trigger`, `thestralui/collapsible:CollapsibleTrigger`, `thestralui/native:Collapsible.Trigger`, `thestralui/native:CollapsibleTrigger`, `thestralui/unstyled:Collapsible.Trigger`, `thestralui/unstyled:CollapsibleTrigger`, `thestralui/web:Collapsible.Trigger`, `thestralui/web:CollapsibleTrigger`, `thestralui:Collapsible.Trigger`, `thestralui:CollapsibleTrigger`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -25,7 +25,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `children?` | `ReactNode \| ((state: { open: boolean; }) => ReactNode)` |
 | Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/collapsible:Collapsible.Content`, `@thestralui/collapsible:CollapsibleContent`, `@thestralui/ui:Collapsible.Content`, `@thestralui/ui:CollapsibleContent`, `thestralui:Collapsible.Content`, `thestralui:CollapsibleContent`
+## `thestralui/collapsible:Collapsible.Content`, `thestralui/collapsible:CollapsibleContent`, `thestralui/native:Collapsible.Content`, `thestralui/native:CollapsibleContent`, `thestralui/unstyled:Collapsible.Content`, `thestralui/unstyled:CollapsibleContent`, `thestralui/web:Collapsible.Content`, `thestralui/web:CollapsibleContent`, `thestralui:Collapsible.Content`, `thestralui:CollapsibleContent`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -39,7 +39,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `presenceAffectsLayout?` | `boolean \| undefined` |
 | `present?` | `boolean \| undefined` |
 
-## `@thestralui/collapsible:CollapsibleContentFrame`, `@thestralui/collapsible:CollapsibleTriggerFrame`, `@thestralui/ui:CollapsibleContentFrame`, `@thestralui/ui:CollapsibleTriggerFrame`, `thestralui:CollapsibleContentFrame`, `thestralui:CollapsibleTriggerFrame`
+## `thestralui/collapsible:CollapsibleContentFrame`, `thestralui/collapsible:CollapsibleTriggerFrame`, `thestralui/native:CollapsibleContentFrame`, `thestralui/native:CollapsibleTriggerFrame`, `thestralui/unstyled:CollapsibleContentFrame`, `thestralui/unstyled:CollapsibleTriggerFrame`, `thestralui/web:CollapsibleContentFrame`, `thestralui/web:CollapsibleTriggerFrame`, `thestralui:CollapsibleContentFrame`, `thestralui:CollapsibleTriggerFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

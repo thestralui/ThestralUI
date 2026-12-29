@@ -99,7 +99,9 @@ test('the AspectRatio reference changes the live frame from landscape to square'
   await expect(label).toHaveText('1:1')
   await expect.poll(ratio).toBeCloseTo(1, 2)
   await page.getByRole('link', { name: 'View the example source and prop types' }).click()
-  await expect(page.locator('#example-source')).toContainText('@thestralui/aspect-ratio')
+  await expect(page.locator('#example-source')).toContainText(
+    '@thestralui/private-ui/aspect-ratio'
+  )
   await expect(page.locator('#live-example').getByRole('status')).toHaveText('16:9')
 })
 
@@ -195,7 +197,9 @@ test('breadcrumbs reference opens its overflow and links to the catalog example'
   await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'View the example source' }).click()
   await expect(page).toHaveURL(/\/components\/breadcrumbs\/#usage$/)
-  await expect(page.locator('#example-source')).toContainText('@thestralui/breadcrumbs')
+  await expect(page.locator('#example-source')).toContainText(
+    '@thestralui/private-ui/breadcrumbs'
+  )
   await expect(trail).toBeVisible()
 })
 
@@ -252,7 +256,9 @@ test('alert reference lets the reader retry and dismiss a sync warning', async (
   await preview.getByRole('button', { name: 'Show sync warning' }).click()
   await expect(preview.getByRole('alert')).toContainText('Sync paused')
   await page.getByRole('link', { name: 'View the sync warning example source' }).click()
-  await expect(page.locator('#example-source')).toContainText("from '@thestralui/alert'")
+  await expect(page.locator('#example-source')).toContainText(
+    "from '@thestralui/private-ui/alert'"
+  )
   await expect(preview.getByRole('alert')).toContainText('Sync paused')
 })
 

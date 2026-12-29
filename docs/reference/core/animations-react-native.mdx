@@ -13,7 +13,7 @@ Web applications should use the CSS, Motion, or Reanimated driver.
 ## Installation
 
 ```bash
-yarn add @thestralui/animations-react-native
+yarn add thestralui
 ```
 
 ## Configuration
@@ -21,7 +21,7 @@ yarn add @thestralui/animations-react-native
 Add it to your [ThestralUI config](/docs/core/configuration):
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-react-native'
+import { createAnimations } from 'thestralui/animations/rn'
 import { createThestralUI } from 'thestralui'
 
 export default createThestralUI({
@@ -86,7 +86,7 @@ extensions:
 
 ```tsx
 // animations.ts (web)
-import { createAnimations } from '@thestralui/animations-css'
+import { createAnimations } from 'thestralui/animations/css'
 
 export const animations = createAnimations({
   quick: { duration: 220, bounce: 0.3 },
@@ -95,7 +95,7 @@ export const animations = createAnimations({
 
 ```tsx
 // animations.native.ts (native)
-import { createAnimations } from '@thestralui/animations-react-native'
+import { createAnimations } from 'thestralui/animations/rn'
 
 export const animations = createAnimations({
   quick: { duration: 220, bounce: 0.3 },
@@ -113,7 +113,7 @@ Your bundler will automatically pick the right file based on the platform.
 ## Example
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-react-native'
+import { createAnimations } from 'thestralui/animations/rn'
 import { YStack, createThestralUI } from 'thestralui'
 
 const animations = createAnimations({

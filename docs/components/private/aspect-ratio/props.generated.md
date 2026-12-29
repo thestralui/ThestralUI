@@ -1,6 +1,6 @@
 # aspect-ratio public props
 
-## `@thestralui/aspect-ratio:AspectRatio`
+## `@thestralui/private-ui/aspect-ratio:AspectRatio`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

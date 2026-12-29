@@ -18,7 +18,7 @@ so a layout looks the same on web and native. On web they render a `div` and a
 You can use them directly:
 
 ```tsx
-import { View, Text } from 'thestralui' // or '@thestralui/core'
+import { View, Text } from 'thestralui' // or 'thestralui/styling'
 
 export default () => (
   <View margin={10}>
@@ -30,7 +30,7 @@ export default () => (
 Inline styles and [shorthands](/docs/core/shorthands) compile away, so prefer them for one-off styles:
 
 ```tsx
-import { View, Text } from 'thestralui' // or '@thestralui/core'
+import { View, Text } from 'thestralui' // or 'thestralui/styling'
 
 export default () => (
   <View mx="4" scale={1.2}>
@@ -44,7 +44,7 @@ export default () => (
 You can also use them [with styled](/docs/core/styled) to create your own lower level views that are meant to be re-usable:
 
 ```tsx
-import { type SizeTokens, View, styled } from 'thestralui' // or '@thestralui/core'
+import { type SizeTokens, View, styled } from 'thestralui' // or 'thestralui/styling'
 
 export const Circle = styled(View, {
   borderRadius: 100_000_000,

@@ -27,7 +27,7 @@ Reserve space for media using its width divided by its height. The frame follows
 | --- | --- |
 | AspectRatio resizes the image in RTL using CSS | [Browser layout](../../../../tests/web/AspectRatio.test.tsx) |
 | AspectRatio resizes the image in RTL using padding fallback | [Browser fallback](../../../../tests/web/AspectRatio.test.tsx) |
-| uses square geometry for missing and invalid ratios | [Native layout](../../../../code/ui/components-test/AspectRatio.native.test.tsx) |
+| uses square geometry for missing and invalid ratios | [Native layout](../../../../tests/components/AspectRatio.native.test.tsx) |
 
 ## Tokens
 
@@ -40,8 +40,8 @@ The size variant resolves a width from the configured size scale. The frame uses
 ## Evidence
 
 - [Live example](../../../../apps/docs-site/examples/aspect-ratio.tsx)
-- [Web accessibility](../../../../code/ui/components-test/AspectRatio.web.test.tsx)
-- [Native layout and accessibility](../../../../code/ui/components-test/AspectRatio.native.test.tsx)
+- [Web accessibility](../../../../tests/components/AspectRatio.web.test.tsx)
+- [Native layout and accessibility](../../../../tests/components/AspectRatio.native.test.tsx)
 - [Visual fixture](../../../../apps/harness/src/families/AspectRatioFixture.tsx)
 - [Browser layout](../../../../tests/web/AspectRatio.test.tsx)
 - [Packed size measurement](../../../../tests/perf/web/private-size-bands.json)

@@ -1,6 +1,6 @@
 # skeleton public props
 
-## `@thestralui/skeleton:Skeleton`
+## `@thestralui/private-ui/skeleton:Skeleton`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

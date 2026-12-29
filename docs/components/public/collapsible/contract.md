@@ -38,7 +38,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 
 | State | Scenario |
 | --- | --- |
-| points at the rendered content and is dropped while closed | [CollapsibleAria.web.test.tsx](../../../../code/ui/components-test/CollapsibleAria.web.test.tsx) |
+| points at the rendered content and is dropped while closed | [CollapsibleAria.web.test.tsx](../../../../tests/components/CollapsibleAria.web.test.tsx) |
 | Collapsible hides delivery instructions | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
@@ -51,6 +51,6 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-- Test — [CollapsibleAria.web.test.tsx](../../../../code/ui/components-test/CollapsibleAria.web.test.tsx)
+- Test — [CollapsibleAria.web.test.tsx](../../../../tests/components/CollapsibleAria.web.test.tsx)
 - Fixture — [CollapsibleDemoFixture.tsx](../../../../apps/harness/src/families/CollapsibleDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

@@ -1,10 +1,10 @@
 # popover public props
 
-## `@thestralui/popover:Popover`, `@thestralui/ui:Popover`, `thestralui:Popover`
+## `thestralui/native:Popover`, `thestralui/popover:Popover`, `thestralui/unstyled:Popover`, `thestralui/web:Popover`, `thestralui:Popover`
 
 | Property | Type |
 | --- | --- |
-| `allowFlip?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `allowFlip?` | `boolean \| FlipOptions \| undefined` |
 | `anchorID?` | `string \| undefined` |
 | `children?` | `ReactNode` |
 | `defaultOpen?` | `boolean \| undefined` |
@@ -20,13 +20,13 @@
 | `passThrough?` | `boolean \| undefined` |
 | `placement?` | `Placement \| undefined` |
 | `ref?` | `Ref<Popover> \| undefined` |
-| `resize?` | `boolean \| Omit<{ padding?: Padding \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; apply?: ((args: { x: number; y: number; platform: { detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions \| Derivable<DetectOverflowOptions> \| undefined) => Promise<SideObject>; } & Platform; placement: Placement; strategy: Strategy; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; } & { availableWidth: number; availableHeight: number; }) => Promisable<void>) \| undefined; }, "apply"> \| undefined` |
+| `resize?` | `boolean \| Omit<SizeOptions, "apply"> \| undefined` |
 | `scope?` | `string \| undefined` |
-| `stayInFrame?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `stayInFrame?` | `boolean \| ShiftOptions \| undefined` |
 | `strategy?` | `Strategy \| undefined` |
 | `zIndex?` | `number \| undefined` |
 
-## `@thestralui/popover:Popover.Anchor`, `@thestralui/popover:Popover.Close`, `@thestralui/popover:PopoverAnchor`, `@thestralui/popover:PopoverClose`, `@thestralui/ui:Popover.Anchor`, `@thestralui/ui:Popover.Close`, `@thestralui/ui:PopoverAnchor`, `@thestralui/ui:PopoverClose`, `thestralui:Popover.Anchor`, `thestralui:Popover.Close`, `thestralui:PopoverAnchor`, `thestralui:PopoverClose`
+## `thestralui/native:Popover.Anchor`, `thestralui/native:Popover.Close`, `thestralui/native:PopoverAnchor`, `thestralui/native:PopoverClose`, `thestralui/popover:Popover.Anchor`, `thestralui/popover:Popover.Close`, `thestralui/unstyled:Popover.Anchor`, `thestralui/unstyled:Popover.Close`, `thestralui/unstyled:PopoverAnchor`, `thestralui/unstyled:PopoverClose`, `thestralui/web:Popover.Anchor`, `thestralui/web:Popover.Close`, `thestralui/web:PopoverAnchor`, `thestralui/web:PopoverClose`, `thestralui:Popover.Anchor`, `thestralui:Popover.Close`, `thestralui:PopoverAnchor`, `thestralui:PopoverClose`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -34,7 +34,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | --- | --- |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/popover:Popover.Arrow`, `@thestralui/popover:PopoverArrow`, `@thestralui/ui:Popover.Arrow`, `@thestralui/ui:PopoverArrow`, `thestralui:Popover.Arrow`, `thestralui:PopoverArrow`
+## `thestralui/native:Popover.Arrow`, `thestralui/native:PopoverArrow`, `thestralui/popover:Popover.Arrow`, `thestralui/popover:PopoverArrow`, `thestralui/unstyled:Popover.Arrow`, `thestralui/unstyled:PopoverArrow`, `thestralui/web:Popover.Arrow`, `thestralui/web:PopoverArrow`, `thestralui:Popover.Arrow`, `thestralui:PopoverArrow`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -45,7 +45,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | `size?` | `number \| undefined` |
 
-## `@thestralui/popover:Popover.Trigger`, `@thestralui/popover:PopoverTrigger`, `@thestralui/ui:Popover.Trigger`, `@thestralui/ui:PopoverTrigger`, `thestralui:Popover.Trigger`, `thestralui:PopoverTrigger`
+## `thestralui/native:Popover.Trigger`, `thestralui/native:PopoverTrigger`, `thestralui/popover:Popover.Trigger`, `thestralui/unstyled:Popover.Trigger`, `thestralui/unstyled:PopoverTrigger`, `thestralui/web:Popover.Trigger`, `thestralui/web:PopoverTrigger`, `thestralui:Popover.Trigger`, `thestralui:PopoverTrigger`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -55,7 +55,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/popover:Popover.Content`, `@thestralui/popover:PopoverContent`, `@thestralui/ui:Popover.Content`, `@thestralui/ui:PopoverContent`, `thestralui:Popover.Content`, `thestralui:PopoverContent`
+## `thestralui/native:Popover.Content`, `thestralui/native:PopoverContent`, `thestralui/popover:Popover.Content`, `thestralui/popover:PopoverContent`, `thestralui/unstyled:Popover.Content`, `thestralui/unstyled:PopoverContent`, `thestralui/web:Popover.Content`, `thestralui/web:PopoverContent`, `thestralui:Popover.Content`, `thestralui:PopoverContent`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -79,7 +79,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | `trapFocus?` | `boolean \| undefined` |
 
-## `@thestralui/popover:Popover.Adapt`, `@thestralui/ui:Popover.Adapt`, `thestralui:Popover.Adapt`
+## `thestralui/native:Popover.Adapt`, `thestralui/popover:Popover.Adapt`, `thestralui/unstyled:Popover.Adapt`, `thestralui/web:Popover.Adapt`, `thestralui:Popover.Adapt`
 
 | Property | Type |
 | --- | --- |
@@ -88,7 +88,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `when?` | `AdaptWhen \| undefined` |
 | `children` | `Element \| ((contents: ReactNode, adapt: AdaptRenderState<unknown>) => ReactNode)` |
 
-## `@thestralui/popover:Popover.ScrollView`, `@thestralui/ui:Popover.ScrollView`, `thestralui:Popover.ScrollView`
+## `thestralui/native:Popover.ScrollView`, `thestralui/popover:Popover.ScrollView`, `thestralui/unstyled:Popover.ScrollView`, `thestralui/web:Popover.ScrollView`, `thestralui:Popover.ScrollView`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -117,7 +117,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `fadingEdgeLength?` | `number \| { start: number; end: number; } \| undefined` |
 | `focusable?` | `boolean \| undefined` |
 | `horizontal?` | `boolean \| undefined` |
-| `indicatorStyle?` | `"default" \| "black" \| "white" \| undefined` |
+| `indicatorStyle?` | `"black" \| "white" \| "default" \| undefined` |
 | `innerViewRef?` | `Ref<InnerViewInstance> \| undefined` |
 | `invertStickyHeaders?` | `boolean \| undefined` |
 | `key?` | `Key \| null \| undefined` |
@@ -155,7 +155,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scrollsToTop?` | `boolean \| undefined` |
 | `showsHorizontalScrollIndicator?` | `boolean \| undefined` |
 | `showsVerticalScrollIndicator?` | `boolean \| undefined` |
-| `snapToAlignment?` | `"start" \| "end" \| "center" \| undefined` |
+| `snapToAlignment?` | `"center" \| "start" \| "end" \| undefined` |
 | `snapToEnd?` | `boolean \| undefined` |
 | `snapToInterval?` | `number \| undefined` |
 | `snapToOffsets?` | `readonly number[] \| undefined` |
@@ -164,7 +164,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `stickyHeaderIndices?` | `readonly number[] \| undefined` |
 | `zoomScale?` | `number \| undefined` |
 
-## `@thestralui/popover:Popover.FocusScope`, `@thestralui/ui:Popover.FocusScope`, `thestralui:Popover.FocusScope`
+## `thestralui/native:Popover.FocusScope`, `thestralui/popover:Popover.FocusScope`, `thestralui/unstyled:Popover.FocusScope`, `thestralui/web:Popover.FocusScope`, `thestralui:Popover.FocusScope`
 
 | Property | Type |
 | --- | --- |
@@ -179,21 +179,21 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `onUnmountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
 | `trapped?` | `boolean \| undefined` |
 
-## `@thestralui/popover:PopoverContext`, `@thestralui/ui:PopoverContext`, `thestralui:PopoverContext`
+## `thestralui/native:PopoverContext`, `thestralui/unstyled:PopoverContext`, `thestralui/web:PopoverContext`, `thestralui:PopoverContext`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `PopoverContextValue` |
 
-## `@thestralui/popover:PopoverContext.Provider`, `@thestralui/ui:PopoverContext.Provider`, `thestralui:PopoverContext.Provider`
+## `thestralui/native:PopoverContext.Provider`, `thestralui/unstyled:PopoverContext.Provider`, `thestralui/web:PopoverContext.Provider`, `thestralui:PopoverContext.Provider`
 
 | Property | Type |
 | --- | --- |
 | `adaptScope?` | `string \| undefined` |
 | `anchorID?` | `string \| undefined` |
 | `anchorTo?` | `Rect \| undefined` |
-| `branches?` | `Set<HTMLElement> \| undefined` |
+| `branches?` | `Set<HTMLSpanElement> \| undefined` |
 | `breakpointActive?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `closeReasonRef?` | `RefObject<OpenChangeReason \| undefined> \| undefined` |
@@ -215,13 +215,13 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `triggerRef?` | `RefObject<any> \| undefined` |
 | `value` | `PopoverContextValue` |
 
-## `@thestralui/popover:PopoverContext.Consumer`, `@thestralui/ui:PopoverContext.Consumer`, `thestralui:PopoverContext.Consumer`
+## `thestralui/native:PopoverContext.Consumer`, `thestralui/unstyled:PopoverContext.Consumer`, `thestralui/web:PopoverContext.Consumer`, `thestralui:PopoverContext.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: PopoverContextValue) => ReactNode` |
 
-## `@thestralui/popover:PopoverContextProvider`, `@thestralui/ui:PopoverContextProvider`, `thestralui:PopoverContextProvider`
+## `thestralui/native:PopoverContextProvider`, `thestralui/unstyled:PopoverContextProvider`, `thestralui/web:PopoverContextProvider`, `thestralui:PopoverContextProvider`
 
 | Property | Type |
 | --- | --- |
@@ -246,19 +246,19 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope` | `string` |
 | `triggerRef` | `RefObject<any>` |
 
-## `@thestralui/popover:PopoverTriggerContext`, `@thestralui/ui:PopoverTriggerContext`, `thestralui:PopoverTriggerContext`
+## `thestralui/native:PopoverTriggerContext`, `thestralui/unstyled:PopoverTriggerContext`, `thestralui/web:PopoverTriggerContext`, `thestralui:PopoverTriggerContext`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `PopoverTriggerContextValue` |
 
-## `@thestralui/popover:PopoverTriggerContext.Provider`, `@thestralui/ui:PopoverTriggerContext.Provider`, `thestralui:PopoverTriggerContext.Provider`
+## `thestralui/native:PopoverTriggerContext.Provider`, `thestralui/unstyled:PopoverTriggerContext.Provider`, `thestralui/web:PopoverTriggerContext.Provider`, `thestralui:PopoverTriggerContext.Provider`
 
 | Property | Type |
 | --- | --- |
 | `anchorTo?` | `Rect \| undefined` |
-| `branches?` | `Set<HTMLElement> \| undefined` |
+| `branches?` | `Set<HTMLSpanElement> \| undefined` |
 | `children?` | `ReactNode` |
 | `hasCustomAnchor?` | `boolean \| undefined` |
 | `onOpenToggle?` | `(() => void) \| undefined` |
@@ -269,20 +269,20 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `unregisterTrigger?` | `((id: string) => void) \| undefined` |
 | `value` | `PopoverTriggerContextValue` |
 
-## `@thestralui/popover:PopoverTriggerContext.Consumer`, `@thestralui/ui:PopoverTriggerContext.Consumer`, `thestralui:PopoverTriggerContext.Consumer`
+## `thestralui/native:PopoverTriggerContext.Consumer`, `thestralui/unstyled:PopoverTriggerContext.Consumer`, `thestralui/web:PopoverTriggerContext.Consumer`, `thestralui:PopoverTriggerContext.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: PopoverTriggerContextValue) => ReactNode` |
 
-## `@thestralui/popover:PopoverZIndexContext`, `@thestralui/popover:PopoverZIndexContext.Provider`, `@thestralui/ui:PopoverZIndexContext`, `@thestralui/ui:PopoverZIndexContext.Provider`, `thestralui:PopoverZIndexContext`, `thestralui:PopoverZIndexContext.Provider`
+## `thestralui/native:PopoverZIndexContext`, `thestralui/native:PopoverZIndexContext.Provider`, `thestralui/unstyled:PopoverZIndexContext`, `thestralui/unstyled:PopoverZIndexContext.Provider`, `thestralui/web:PopoverZIndexContext`, `thestralui/web:PopoverZIndexContext.Provider`, `thestralui:PopoverZIndexContext`, `thestralui:PopoverZIndexContext.Provider`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `number \| undefined` |
 
-## `@thestralui/popover:PopoverZIndexContext.Consumer`, `@thestralui/ui:PopoverZIndexContext.Consumer`, `thestralui:PopoverZIndexContext.Consumer`
+## `thestralui/native:PopoverZIndexContext.Consumer`, `thestralui/unstyled:PopoverZIndexContext.Consumer`, `thestralui/web:PopoverZIndexContext.Consumer`, `thestralui:PopoverZIndexContext.Consumer`
 
 | Property | Type |
 | --- | --- |

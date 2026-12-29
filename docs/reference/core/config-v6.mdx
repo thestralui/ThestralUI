@@ -10,11 +10,11 @@ description: The v3 default config with Tailwind-aligned scales and recipe-tree 
 </IntroParagraph>
 
 ```bash
-npm install @thestralui/config
+npm install thestralui
 ```
 
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI(defaultConfig)
@@ -54,10 +54,10 @@ absolute length. No value changes meaning based on its magnitude.
 
 ## Package entries
 
-- `@thestralui/config/v6` contains the complete static default config.
-- `@thestralui/config/v6-base` exports the color-independent scales, fonts, media,
+- `thestralui/presets/v6` contains the complete static default config.
+- `@thestralui/presets/v6-base` exports the color-independent scales, fonts, media,
   settings, and `createV6Config(colors)`.
-- `@thestralui/config/v6-builder` re-exports the recipe authoring API from
+- `@thestralui/presets/v6-builder` re-exports the recipe authoring API from
   `@thestralui/themes/builder`.
 
 The static `v6` entry imports generated themes. It does not run theme generation
@@ -75,8 +75,8 @@ compose the v6 base with the published themes in your native config. Install
 `@thestralui/themes` in the app for the direct import.
 
 ```tsx fileName="thestralui.config.native.ts"
-import { animations } from '@thestralui/config/animations-rn'
-import { createV6Config } from '@thestralui/config/v6-base'
+import { animations } from 'thestralui/animations/rn'
+import { createV6Config } from '@thestralui/presets/v6-base'
 import { themes, tokens } from '@thestralui/themes'
 import { createThestralUI } from 'thestralui'
 
@@ -94,7 +94,7 @@ Use the separate Tailwind component frontend when you want `className`
 authoring:
 
 ```tsx
-import { Text, View, styled } from '@thestralui/tailwind'
+import { Text, View, styled } from 'thestralui/tailwind'
 
 export function Notice() {
   return <View className="rounded-lg bg-blue-500 p-4" />

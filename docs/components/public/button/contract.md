@@ -43,7 +43,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../../reference/componen
 
 | Slot | Requirement | Omission |
 | --- | --- | --- |
-| Children | Optional | Required by `thestralui:ButtonIcon`, `@thestralui/button:ButtonIcon`, `@thestralui/ui:ButtonIcon`. Other bindings accept an empty child list. |
+| Children | Optional | Required by `thestralui:ButtonIcon`, `thestralui/button:ButtonIcon`, `thestralui/unstyled:ButtonIcon`. Other bindings accept an empty child list. |
 | `Frame` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Frame element. |
 | `Icon` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Icon element. |
 | `Text` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Text element. |
@@ -68,7 +68,7 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Fixture — [ButtonFixture.tsx](../../../../apps/harness/src/families/ButtonFixture.tsx)
-- Test — [button-soft.native.test.tsx](../../../../code/ui/components-test/button-soft.native.test.tsx)
+- Test — [button-soft.native.test.tsx](../../../../tests/components/button-soft.native.test.tsx)
 - Test — [ButtonCustom.test.tsx](../../../../tests/web/ButtonCustom.test.tsx)
 - Test — [ButtonSkin.test.tsx](../../../../tests/web/ButtonSkin.test.tsx)
 - Test — [ThemeLevels.test.ts](../../../../tests/e2e/native/ThemeLevels.test.ts)

@@ -21,24 +21,20 @@ package: sheet
 
 ## Installation
 
-Sheet is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/sheet
-```
+Sheet is included in `thestralui`.
 
 ### PortalProvider
 
-When rendering into root of app instead of inline, you'll first need to install the `@thestralui/portal` package:
+Import the portal primitives from `thestralui/unstyled`.
 
 ```bash
-npm install @thestralui/portal
+npm install thestralui
 ```
 
 Then add `PortalProvider` to the root of your app:
 
 ```tsx fileName="App.tsx"
-import { PortalProvider } from '@thestralui/portal'
+import { PortalProvider } from 'thestralui/unstyled'
 import YourApp from './components/YourApp'
 
 function App() {
@@ -66,7 +62,7 @@ export default App
 ## Anatomy
 
 ```tsx
-import { Sheet } from 'thestralui' // or '@thestralui/sheet'
+import { Sheet } from 'thestralui' // or 'thestralui/sheet'
 
 export default () => (
   <Sheet>
@@ -105,8 +101,8 @@ Using the `createSheet` export, you can create a fully custom sheet without usin
 Here's an example:
 
 ```tsx
-import { View, styled } from '@thestralui/core'
-import { createSheet } from '@thestralui/sheet'
+import { View, styled } from 'thestralui/styling'
+import { createSheet } from 'thestralui/sheet'
 
 const Handle = styled(View, {
   variants: {
@@ -163,7 +159,7 @@ pod install
 And set it up as follows:
 
 ```tsx
-import { Sheet, setupNativeSheet } from '@thestralui/sheet'
+import { Sheet, setupNativeSheet } from 'thestralui/unstyled'
 import { ModalView } from 'react-native-ios-modal'
 
 setupNativeSheet('ios', ModalView)

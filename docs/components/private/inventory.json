@@ -3,30 +3,30 @@
     "id": "badge",
     "owner": "thestral-ui",
     "exports": [
-      "@thestralui/badge:Badge"
+      "@thestralui/private-ui/badge:Badge"
     ],
     "doc": "docs/reference/components/badge/1.0.0.mdx",
     "stories": [
       "apps/harness/src/families/BadgeFixture.tsx"
     ],
     "tests": [
-      "code/ui/components-test/Badge.web.test.tsx",
-      "code/ui/components-test/Badge.native.test.tsx"
+      "tests/components/Badge.web.test.tsx",
+      "tests/components/Badge.native.test.tsx"
     ]
   },
   {
     "id": "empty",
     "owner": "thestral-ui",
     "exports": [
-      "@thestralui/empty:Empty"
+      "@thestralui/private-ui/empty:Empty"
     ],
     "doc": "docs/reference/components/empty/1.0.0.mdx",
     "stories": [
       "apps/harness/src/families/EmptyFixture.tsx"
     ],
     "tests": [
-      "code/ui/components-test/Empty.web.test.tsx",
-      "code/ui/components-test/Empty.native.test.tsx"
+      "tests/components/Empty.web.test.tsx",
+      "tests/components/Empty.native.test.tsx"
     ]
   }
 ]

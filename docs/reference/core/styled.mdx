@@ -15,7 +15,7 @@ Start from `View` or `Text` for new components. `styled()` adds base styles and
 typed variants, and the compiler still optimizes the result:
 
 ```tsx
-import { GetProps, styled, View } from '@thestralui/core'
+import { GetProps, styled, View } from 'thestralui/styling'
 
 export const RoundedSquare = styled(View, {
   borderRadius: 20,
@@ -41,7 +41,7 @@ You can pass any prop that is supported by the component you are wrapping in sty
 With variants:
 
 ```tsx
-import { type SizeTokens, View, styled } from '@thestralui/core'
+import { type SizeTokens, View, styled } from 'thestralui/styling'
 
 export const RoundedSquare = styled(View, {
   borderRadius: 20,
@@ -94,7 +94,7 @@ If it does accept `className`, you can opt-in to className, CSS media queries, a
 
 ```tsx
 import { SomeCustomComponent } from 'some-library'
-import { styled } from 'thestralui' // or '@thestralui/core'
+import { styled } from 'thestralui' // or 'thestralui/styling'
 
 export const ThestralUICustomComponent = styled(SomeCustomComponent, {
   acceptsClassName: true,
@@ -153,7 +153,7 @@ The JSX element's props are merged with ThestralUI's computed styles, classNames
 For full control, pass a render function that receives props and component state:
 
 ```tsx
-import { ThestralUIComponentState } from '@thestralui/core'
+import { ThestralUIComponentState } from 'thestralui/styling'
 
 <View
   render={(props, state: ThestralUIComponentState) => (
@@ -239,7 +239,7 @@ Pass all ThestralUI style props given to `HigherOrderStyledText` down to a singl
 And if you'd like to add new props on top of the existing props, annotate the render function's props parameter. The annotated props merge over the wrapped component's props:
 
 ```tsx
-import { createStyledHOC, View, ViewProps } from '@thestralui/core'
+import { createStyledHOC, View, ViewProps } from 'thestralui/styling'
 
 type ExtraProps = {
   someCustomProp: boolean
@@ -260,7 +260,7 @@ const Custom = createStyledHOC(View, (props: ExtraProps) => {
 The `.resolve` method attaches a dynamic style resolver to a styled component. It receives the component's complete resolved props and the style environment:
 
 ```tsx
-import { View, styled } from 'thestralui' // or '@thestralui/core'
+import { View, styled } from 'thestralui' // or 'thestralui/styling'
 
 export const AlertBox = styled(View, {
   backgroundColor: 'background',

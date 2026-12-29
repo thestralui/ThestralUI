@@ -39,7 +39,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../../reference/componen
 
 | State | Scenario |
 | --- | --- |
-| animates in even when the driver drops completion callbacks | [SheetFirstOpen.native.test.tsx](../../../../code/ui/components-test/SheetFirstOpen.native.test.tsx) |
+| animates in even when the driver drops completion callbacks | [SheetFirstOpen.native.test.tsx](../../../../tests/components/SheetFirstOpen.native.test.tsx) |
 | live-publishes adapted Dialog prop updates without remounting content | [DialogSheetAdaptHandoff.test.ts](../../../../tests/e2e/native/DialogSheetAdaptHandoff.test.ts) |
 | Sheet opens the itinerary | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
@@ -54,9 +54,11 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Fixture — [SheetFixture.tsx](../../../../apps/harness/src/families/SheetFixture.tsx)
-- Test — [SheetFirstOpen.native.test.tsx](../../../../code/ui/components-test/SheetFirstOpen.native.test.tsx)
+- Test — [SheetFirstOpen.native.test.tsx](../../../../tests/components/SheetFirstOpen.native.test.tsx)
 - Test — [DialogSheetAdaptHandoff.test.ts](../../../../tests/e2e/native/DialogSheetAdaptHandoff.test.ts)
 - Fixture — [SheetSectionRailFixture.tsx](../../../../apps/harness/src/families/SheetSectionRailFixture.tsx)
-- Test — [SheetSectionRail.native.test.tsx](../../../../code/ui/components-test/SheetSectionRail.native.test.tsx)
+- Test — [SheetSectionRail.native.test.tsx](../../../../tests/components/SheetSectionRail.native.test.tsx)
 - Fixture — [SheetDemoFixture.tsx](../../../../apps/harness/src/families/SheetDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)
+- Fixture — [SheetPresentationFixture.tsx](../../../../apps/harness/src/families/SheetPresentationFixture.tsx)
+- Test — [PublicSubpaths.test.tsx](../../../../tests/web/PublicSubpaths.test.tsx)

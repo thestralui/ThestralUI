@@ -28,14 +28,14 @@ package: toast
 Toast is included by default in `thestralui`. If you're using it standalone:
 
 ```bash
-yarn add @thestralui/toast
+yarn add thestralui
 ```
 
 ### Native Toast Setup
 
 By default Toast renders its in-app list. Set `native` on the root to use platform messages, or pass a platform name or array such as `native={['android']}`. A plain title uses Android Toast. A duration from 1 through 2000 ms selects the short interval (about 2 seconds). All other values, including `Infinity`, select the long interval (about 3.5 seconds). Android controls the exact timing. Development builds warn when you request a duration other than 2000 or 3500 ms. `onAutoClose` runs when the toast disappears. If Android silently drops a queued toast, it runs after the queue timeout.
 
-An action, cancel action, description or loading state uses a Material Snackbar. Loading messages stay open until updated or dismissed unless you set a duration. Android uses the text in custom content and warns in development. Provide a title or description for content without readable text. Android supports one action, so `action` takes precedence over `cancel` and development builds warn if both are supplied. The OS positions messages independently of the width of their React parent. On iOS, UIKit has no toast. The declared Burnt adapter displays transient notices and a system alert presents actions. Import `@thestralui/native/setup-burnt` for iOS. On web, notification requests that cannot be shown use the in-app list.
+An action, cancel action, description or loading state uses a Material Snackbar. Loading messages stay open until updated or dismissed unless you set a duration. Android uses the text in custom content and warns in development. Provide a title or description for content without readable text. Android supports one action, so `action` takes precedence over `cancel` and development builds warn if both are supplied. The OS positions messages independently of the width of their React parent. On iOS, UIKit has no toast. The declared Burnt adapter displays transient notices and a system alert presents actions. Import `setupBurnt()` from `thestralui/native` for iOS. On web, notification requests that cannot be shown use the in-app list.
 
 For iOS, add the optional dependency and load its setup module before rendering the native root.
 
@@ -44,8 +44,9 @@ yarn add burnt
 ```
 
 ```tsx
-// App.tsx - before any ThestralUI imports
-import '@thestralui/native/setup-burnt'
+// App.tsx - before rendering the app
+import { setupBurnt } from 'thestralui/native'
+setupBurnt()
 ```
 
 Rebuild the native app after linking the adapter. Missing native hosts produce a diagnostic when the root is used.
@@ -456,7 +457,7 @@ toastState.myPreset // or toastState.customData.myPreset
 To add TypeScript auto-completion for your custom fields, you can use TS module augmentation:
 
 ```ts
-declare module '@thestralui/toast' {
+declare module 'thestralui/toast' {
   interface CustomData {
     myPreset: 'error' | 'success' | 'warning'
   }

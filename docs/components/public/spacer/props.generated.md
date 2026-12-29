@@ -1,6 +1,6 @@
 # spacer public props
 
-## `@thestralui/spacer:Spacer`, `@thestralui/ui:Spacer`, `thestralui:Spacer`
+## `thestralui/native:Spacer`, `thestralui/spacer:Spacer`, `thestralui/unstyled:Spacer`, `thestralui/web:Spacer`, `thestralui:Spacer`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

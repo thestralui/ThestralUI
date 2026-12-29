@@ -24,11 +24,7 @@ package: checkbox
 
 ## Installation
 
-Checkbox is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/checkbox
-```
+Checkbox is included in `thestralui`.
 
 ## Usage
 
@@ -50,11 +46,11 @@ export default () => (
 The `useCheckbox` hook provides all the state and accessibility props needed to build a custom checkbox with any styling solution:
 
 ```bash
-npm install @thestralui/checkbox-headless
+npm install thestralui
 ```
 
 ```tsx
-import { useCheckbox, type CheckedState } from '@thestralui/checkbox-headless'
+import { useCheckbox, type CheckedState } from 'thestralui/checkbox'
 import { useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 

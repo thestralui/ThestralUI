@@ -3,7 +3,7 @@ title: Measuring ThestralUI in production
 description: Sample React render work, style-resolution cost and missed frame budgets in client apps.
 ---
 
-Import probes from `@thestralui/helpers-thestralui/performance` in the client
+Import probes from `thestralui/performance` in the client
 entry you want to measure. The normal ThestralUI entries never import them.
 Each probe delivers a small typed sample to a callback. The application owns
 sampling, aggregation and export.
@@ -75,8 +75,8 @@ import {
   logPerformance,
   onRenderTiming,
   useMeasuredStyle,
-} from '@thestralui/helpers-thestralui/performance'
-import { style } from '@thestralui/web'
+} from 'thestralui/performance'
+import { style } from 'thestralui/styling'
 
 const onRender = onRenderTiming(logPerformance)
 const badgeStyle = style({ opacity: 0.8 })
@@ -114,7 +114,7 @@ once and preserves its result and exceptions. This example times a measured
 screen's row resolver.
 
 ```tsx
-import { measureStyle } from '@thestralui/helpers-thestralui/performance'
+import { measureStyle } from 'thestralui/performance'
 
 const MeasuredRow = Row.resolve((props, env) =>
   measureStyle('results.row', recordSample, () => resolveRowStyle(props, env))
@@ -133,7 +133,7 @@ cancellation or unmount. If an app has a dedicated animation-active state,
 an effect can own the observer lifetime.
 
 ```tsx
-import { startFrameObserver } from '@thestralui/helpers-thestralui/performance'
+import { startFrameObserver } from 'thestralui/performance'
 import { useEffect } from 'react'
 
 useEffect(() => {
@@ -160,7 +160,7 @@ with an OpenTelemetry-style meter supplied by your application, record a
 histogram for durations and a counter for missed frames.
 
 ```ts
-import type { PerformanceSample } from '@thestralui/helpers-thestralui/performance'
+import type { PerformanceSample } from 'thestralui/performance'
 
 const timing = meter.createHistogram('thestralui.duration', { unit: 'ms' })
 const missed = meter.createCounter('thestralui.frame.missed', { unit: '{frame}' })

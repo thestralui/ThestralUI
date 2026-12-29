@@ -1,6 +1,6 @@
 # tabs public props
 
-## `@thestralui/tabs:Tabs`, `@thestralui/ui:Tabs`
+## `thestralui/native:Tabs`, `thestralui/native:TabsFrame`, `thestralui/tabs:Tabs`, `thestralui/tabs:TabsFrame`, `thestralui/web:Tabs`, `thestralui/web:TabsFrame`, `thestralui:Tabs`, `thestralui:TabsFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -13,14 +13,15 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onValueChange?` | `((value: string) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
+| `size?` | `FlatStyleValue<NonNullable<TabsSize \| undefined>> \| undefined` |
 | `value?` | `string \| undefined` |
 
-## `@thestralui/tabs:Tabs.Frame`, `@thestralui/tabs:TabsContentFrame`, `@thestralui/tabs:TabsFrame`, `@thestralui/ui:Tabs.Frame`, `@thestralui/ui:TabsContentFrame`, `@thestralui/ui:TabsFrame`, `thestralui:Tabs.Frame`, `thestralui:TabsContentFrame`
+## `thestralui/native:Tabs.Frame`, `thestralui/native:TabsContentFrame`, `thestralui/tabs:Tabs.Frame`, `thestralui/unstyled:Tabs.Frame`, `thestralui/unstyled:TabsContentFrame`, `thestralui/unstyled:TabsFrame`, `thestralui/web:Tabs.Frame`, `thestralui/web:TabsContentFrame`, `thestralui:Tabs.Frame`, `thestralui:TabsContentFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
-## `@thestralui/tabs:Tabs.List`, `@thestralui/tabs:TabsList`, `@thestralui/ui:Tabs.List`, `@thestralui/ui:TabsList`, `thestralui:Tabs.List`, `thestralui:TabsList`
+## `thestralui/native:Tabs.List`, `thestralui/native:TabsList`, `thestralui/tabs:Tabs.List`, `thestralui/tabs:TabsList`, `thestralui/unstyled:Tabs.List`, `thestralui/unstyled:TabsList`, `thestralui/web:Tabs.List`, `thestralui/web:TabsList`, `thestralui:Tabs.List`, `thestralui:TabsList`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -31,7 +32,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `loop?` | `boolean \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 
-## `@thestralui/tabs:Tabs.Tab`, `@thestralui/tabs:TabsTab`, `@thestralui/ui:Tabs.Tab`, `@thestralui/ui:TabsTab`
+## `thestralui/native:Tabs.Tab`, `thestralui/native:TabsTab`, `thestralui/tabs:Tabs.Tab`, `thestralui/tabs:TabsTab`, `thestralui/web:Tabs.Tab`, `thestralui/web:TabsTab`, `thestralui:Tabs.Tab`, `thestralui:TabsTab`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -42,9 +43,11 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `activeTheme?` | `string \| null \| undefined` |
 | `disabled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `onInteraction?` | `((type: InteractionType, layout: Readonly<{ x: number; y: number; width: number; height: number; }> \| null) => void) \| undefined` |
+| `size?` | `FlatStyleValue<NonNullable<TabsSize \| undefined>> \| undefined` |
+| `unstyled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `value` | `string` |
 
-## `@thestralui/tabs:Tabs.Content`, `@thestralui/tabs:TabsContent`, `@thestralui/ui:Tabs.Content`, `@thestralui/ui:TabsContent`, `thestralui:Tabs.Content`, `thestralui:TabsContent`
+## `thestralui/native:Tabs.Content`, `thestralui/native:TabsContent`, `thestralui/tabs:Tabs.Content`, `thestralui/tabs:TabsContent`, `thestralui/unstyled:Tabs.Content`, `thestralui/unstyled:TabsContent`, `thestralui/web:Tabs.Content`, `thestralui/web:TabsContent`, `thestralui:Tabs.Content`, `thestralui:TabsContent`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -54,7 +57,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `forceMount?` | `boolean \| undefined` |
 | `value` | `string` |
 
-## `@thestralui/tabs:TabsListFrame`, `@thestralui/ui:TabsListFrame`, `thestralui:TabsListFrame`
+## `thestralui/native:TabsListFrame`, `thestralui/unstyled:TabsListFrame`, `thestralui/web:TabsListFrame`, `thestralui:TabsListFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -63,7 +66,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `__scopeGroup?` | `Scope<any>` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 
-## `@thestralui/tabs:TabsProvider`, `@thestralui/ui:TabsProvider`, `thestralui:TabsProvider`
+## `thestralui/native:TabsProvider`, `thestralui/unstyled:TabsProvider`, `thestralui/web:TabsProvider`, `thestralui:TabsProvider`
 
 | Property | Type |
 | --- | --- |
@@ -82,7 +85,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `value?` | `string \| undefined` |
 | `value` | `TabsContextValue` |
 
-## `@thestralui/tabs:TabsTabFrame`, `@thestralui/ui:TabsTabFrame`, `thestralui:TabsTabFrame`
+## `thestralui/native:TabsTabFrame`, `thestralui/unstyled:TabsTabFrame`, `thestralui/web:TabsTabFrame`, `thestralui:TabsTabFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -90,7 +93,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | --- | --- |
 | `disabled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 
-## `thestralui:Tabs`, `thestralui:TabsFrame`
+## `thestralui/unstyled:Tabs`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -103,10 +106,9 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onValueChange?` | `((value: string) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
-| `size?` | `FlatStyleValue<NonNullable<TabsSize \| undefined>> \| undefined` |
 | `value?` | `string \| undefined` |
 
-## `thestralui:Tabs.Tab`, `thestralui:TabsTab`
+## `thestralui/unstyled:Tabs.Tab`, `thestralui/unstyled:TabsTab`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -117,6 +119,4 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `activeTheme?` | `string \| null \| undefined` |
 | `disabled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `onInteraction?` | `((type: InteractionType, layout: Readonly<{ x: number; y: number; width: number; height: number; }> \| null) => void) \| undefined` |
-| `size?` | `FlatStyleValue<NonNullable<TabsSize \| undefined>> \| undefined` |
-| `unstyled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `value` | `string` |

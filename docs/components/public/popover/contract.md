@@ -39,7 +39,7 @@ dismissal requests or omit `native` to use the web event handlers.
 
 | Slot | Requirement | Omission |
 | --- | --- | --- |
-| Children | Optional | Required by `thestralui:PopoverContextProvider`, `@thestralui/popover:PopoverContextProvider`, `@thestralui/ui:PopoverContextProvider`. Other bindings accept an empty child list. |
+| Children | Optional | Required by `thestralui:PopoverContextProvider`, `thestralui/popover:PopoverContextProvider`, `thestralui/unstyled:PopoverContextProvider`. Other bindings accept an empty child list. |
 | `Adapt` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Adapt element. |
 | `Anchor` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Anchor element. |
 | `Arrow` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Arrow element. |

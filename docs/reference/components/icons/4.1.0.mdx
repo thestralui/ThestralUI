@@ -1,0 +1,48 @@
+---
+title: Icons
+description: Use the built-in themed SVG drawings on web and native.
+name: icons
+component: Activity
+package: thestralui
+---
+
+Import a named icon to let the bundler keep only the drawings you use. Give the
+action a visible label so it remains clear when the icon is hard to see.
+
+```tsx
+import { Activity } from 'thestralui/icons'
+import { Paragraph, XStack } from 'thestralui'
+
+export function Recording() {
+  return (
+    <XStack items="center" gap="2">
+      <Activity size={24} />
+      <Paragraph>Recording activity</Paragraph>
+    </XStack>
+  )
+}
+```
+
+[See the example](/components/icons/). If you need to choose icons by name at
+runtime, dynamically import `allIcons` from `thestralui/icons/all`. It includes
+the complete set. For custom drawings, see the [icon generator](/docs/components/lucide-icons/).
+
+## Activity
+
+The named icons share this prop contract.
+
+<PropsTable
+  inherits="style view events"
+  data={[
+    { name: 'accessibilityLabel', type: 'string', description: 'Describe a stand-alone symbol.' },
+    { name: 'children', type: 'ReactNode', description: 'Reserved for the built-in paths.' },
+    { name: 'color', type: 'FlatStyleValue<GetThemeValueForKey<"color"> | undefined>', description: 'Choose a theme color or literal paint.' },
+    { name: 'disableTheme', type: 'boolean', description: 'Opt out of the theme fallback.' },
+    { name: 'id', type: 'string', description: 'Set an identifier on the drawing.' },
+    { name: 'size', type: 'FlatStyleValue<FontSize | undefined>', description: 'Use a font size token or a numeric width and height.' },
+    { name: 'strokeWidth', type: 'FlatStyleValue<number | "unset" | Size | undefined>', description: 'Control line thickness with a size token or number.' },
+    { name: 'style', type: 'CSSProperties', description: 'Apply CSS to the outer SVG on web.' },
+    { name: 'testID', type: 'string', description: 'Select the rendered SVG in a test.' },
+    { name: 'viewBox', type: 'string', description: 'Override the default drawing bounds.' },
+  ]}
+/>

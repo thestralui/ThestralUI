@@ -47,7 +47,7 @@ re-implement:
   before/after.
   That prompt is the checklist of record. This skill tells you how to sequence
   it, what the codemod cannot do, and how to prove the result.
-- `npx @thestralui/codemod-flat-values` converts `$` tokens and condition objects
+- `npx thestralui codemod-flat-values` converts `$` tokens and condition objects
   transactionally and reports everything it cannot prove safe.
 
 Real-corpus measurement across two apps: 80% of sites converted cleanly on the
@@ -83,7 +83,7 @@ configs too; an unsupported old import is not permission to substitute v6 values
 Check the theme-generation imports before editing:
 
 ```bash
-rg "createV5Theme|subtleChildrenThemes|@thestralui/theme-builder|themes/v5-builder|v5-subtle-builder"
+rg "createV5Theme|subtleChildrenThemes|@thestralui/themes/v5-builder|themes/v5-builder|v5-subtle-builder"
 ```
 
 V3 keeps the v5 output packs as frozen static themes. The old dynamic generation
@@ -99,7 +99,7 @@ Three ways out, cheapest first:
    This decouples the theme question from the v3 upgrade entirely, and it is the
    right first move whenever the palette is settled or, especially, when its
    values were measured or tuned against a visual reference.
-2. **`@thestralui/config-v5`**, if it is available in your version: the dynamic
+2. **`@thestralui/themes/v5-builder`**, if it is available in your version: the dynamic
    builders published as a separate opt-in package so they stay out of the
    default install.
 3. **Rebuild on the v6 recipe API** (`createThemes`, `levels`, scales,
@@ -155,7 +155,7 @@ migration.
 
 **Upgrading to v3 and moving from config v5 to v6 are two migrations. Do the
 first one only.** For any mature app the recommendation is to stay on
-`@thestralui/config/v5`, which v3 supports as a frozen static pack.
+`thestralui/presets/v5`, which v3 supports as a frozen static pack.
 
 The reasoning is that they cost differently. The v3 upgrade is a large but
 mechanical syntax change with a codemod, a report, and a finish line you can
@@ -173,7 +173,7 @@ property of v6 is that it can be adopted piece by piece afterwards.
 
 If the web config uses the CSS animation driver and the app renders Sheet or
 uses animated-number hooks, import `createAnimations` from
-`@thestralui/animations-css/extras`. The root entry intentionally omits those
+`thestralui/animations/css`. The root entry intentionally omits those
 hooks, and Sheet throws when it tries to animate its position.
 
 ## Phase 1: order the work by ownership
@@ -202,10 +202,10 @@ From the root of the app you are migrating, which is where its paths and its
 
 ```bash
 # 1. report only; read it before writing anything
-npx @thestralui/codemod-flat-values --report /tmp/flat-report.md --json /tmp/flat-report.json ./src
+npx thestralui codemod-flat-values --report /tmp/flat-report.md --json /tmp/flat-report.json ./src
 
 # 2. after reading: apply the statically safe conversions
-npx @thestralui/codemod-flat-values --write --report /tmp/flat-write-report.md ./src
+npx thestralui codemod-flat-values --write --report /tmp/flat-write-report.md ./src
 ```
 
 Facts about the codemod that shape how you work with it:
@@ -314,8 +314,8 @@ The same drift applies to `size` and `radius`. Generate the comparison for
   # tokens are raw numbers on a pre-createThestralUI config and Variables after it,
   # so read through both shapes.
   bun -e 'const raw=v=>v?.val ?? v;
-    const v5=(await import("@thestralui/config/v5")).defaultConfig.tokens.space;
-    const v6=(await import("@thestralui/config/v6-base")).tokens.space;
+    const v5=(await import("thestralui/presets/v5")).defaultConfig.tokens.space;
+    const v6=(await import("@thestralui/presets/v6-base")).tokens.space;
     for (const k of Object.keys(v6)) {
       const a=raw(v5["$"+k]), b=raw(v6[k]);
       if (a !== undefined && a !== b) console.log(k, a, "->", b);
@@ -378,7 +378,7 @@ the second object. A filter callback receives
 `(key, value, originalKey, isStyleProp)` for dynamic selection.
 
 If a configured shorthand is allowed for one property, use
-`getExpandedShorthand(key, props)` from `@thestralui/core`. Neither helper resolves
+`getExpandedShorthand(key, props)` from `thestralui/styling`. Neither helper resolves
 tokens or selects an active conditional clause. Use `useMedia()` or `useTheme()`
 when behavior itself needs active responsive or theme state.
 
@@ -424,7 +424,7 @@ runtime styles and real interaction. Minimum matrix, drawn from real apps:
 7. If the running app logs
    `<Theme ${key}=...> no longer accepts inline values. Wrap the subtree in
    <ThemeUpdate ${key}=...> instead.`, do not patch `node_modules`. `<Theme>`
-   only owns the reserved keys in `@thestralui/helpers` `reservedThemeProps`
+   only owns the reserved keys in `thestralui/styling` `reservedThemeProps`
    (`name`, `className`, `disable`, ...). Style values belong on
    `<ThemeUpdate>`. The flat-values codemod and `thestralui check --styles-only`
    only see authored JSX; a green report does not prove the warning is gone.

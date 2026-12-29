@@ -30,10 +30,10 @@ See the [component reference](../../../reference/components/chip/1.0.0.mdx).
 
 | State | Scenario |
 | --- | --- |
-| tracks multiple choices and respects a controlled single value | [Web selection](../../../../code/ui/components-test/Chip.web.test.tsx) |
-| roves in reading order across enabled chips in RTL | [Web navigation](../../../../code/ui/components-test/Chip.web.test.tsx) |
-| keeps focus on a remaining chip after Delete and Backspace | [Web removal](../../../../code/ui/components-test/Chip.web.test.tsx) |
-| exposes separate accessible native controls for selection and removal | [Native selection and removal](../../../../code/ui/components-test/Chip.native.test.tsx) |
+| tracks multiple choices and respects a controlled single value | [Web selection](../../../../tests/components/Chip.web.test.tsx) |
+| roves in reading order across enabled chips in RTL | [Web navigation](../../../../tests/components/Chip.web.test.tsx) |
+| keeps focus on a remaining chip after Delete and Backspace | [Web removal](../../../../tests/components/Chip.web.test.tsx) |
+| exposes separate accessible native controls for selection and removal | [Native selection and removal](../../../../tests/components/Chip.native.test.tsx) |
 
 ## Tokens
 
@@ -52,5 +52,5 @@ with the empty string representing an empty selection.
 ## Evidence
 
 - [Interactive topic filters](../../../../apps/docs-site/chip-example.tsx)
-- [Web interactions](../../../../code/ui/components-test/Chip.web.test.tsx)
-- [Native interactions](../../../../code/ui/components-test/Chip.native.test.tsx)
+- [Web interactions](../../../../tests/components/Chip.web.test.tsx)
+- [Native interactions](../../../../tests/components/Chip.native.test.tsx)

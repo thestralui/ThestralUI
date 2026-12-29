@@ -1,39 +1,39 @@
 # z-index-stack public props
 
-## `@thestralui/z-index-stack:StackZIndexContext`
+## `thestralui/unstyled:StackZIndexContext`
 
 | Property | Type |
 | --- | --- |
 | `zIndex?` | `number \| undefined` |
 | `children` | `ReactNode` |
 
-## `@thestralui/z-index-stack:StackZIndexRoot`
+## `thestralui/unstyled:StackZIndexRoot`
 
 | Property | Type |
 | --- | --- |
 | `children` | `ReactNode` |
 
-## `@thestralui/z-index-stack:ZIndexHardcodedContext`, `@thestralui/z-index-stack:ZIndexHardcodedContext.Provider`
+## `thestralui/unstyled:ZIndexHardcodedContext`, `thestralui/unstyled:ZIndexHardcodedContext.Provider`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `number \| undefined` |
 
-## `@thestralui/z-index-stack:ZIndexHardcodedContext.Consumer`
+## `thestralui/unstyled:ZIndexHardcodedContext.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: number \| undefined) => ReactNode` |
 
-## `@thestralui/z-index-stack:ZIndexStackContext`, `@thestralui/z-index-stack:ZIndexStackContext.Provider`
+## `thestralui/unstyled:ZIndexStackContext`, `thestralui/unstyled:ZIndexStackContext.Provider`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `number` |
 
-## `@thestralui/z-index-stack:ZIndexStackContext.Consumer`
+## `thestralui/unstyled:ZIndexStackContext.Consumer`
 
 | Property | Type |
 | --- | --- |

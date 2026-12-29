@@ -44,7 +44,7 @@ the outer frame or use `onOpenChange` for dismissal requests.
 
 | Slot | Requirement | Omission |
 | --- | --- | --- |
-| Children | Optional | Required by `thestralui:DialogWarningProvider`, `@thestralui/dialog:DialogWarningProvider`, `@thestralui/ui:DialogWarningProvider`. Other bindings accept an empty child list. |
+| Children | Optional | Required by `thestralui:DialogWarningProvider`, `thestralui/dialog:DialogWarningProvider`, `thestralui/unstyled:DialogWarningProvider`. Other bindings accept an empty child list. |
 | `Adapt` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Adapt element. |
 | `Close` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Close element. |
 | `Consumer` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Consumer element. |

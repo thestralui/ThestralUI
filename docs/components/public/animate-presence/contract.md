@@ -22,7 +22,7 @@ Public AnimatePresence bindings for thestralui.
 
 | Slot | Requirement | Omission |
 | --- | --- | --- |
-| Children | Optional | Required by `thestralui:PresenceChild`, `@thestralui/animate-presence:PresenceChild`, `@thestralui/ui:PresenceChild`. Other bindings accept an empty child list. |
+| Children | Optional | Required by `thestralui:PresenceChild`, `thestralui/unstyled:PresenceChild`, `thestralui/unstyled:PresenceChild`. Other bindings accept an empty child list. |
 
 ## States
 

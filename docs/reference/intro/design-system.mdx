@@ -9,12 +9,12 @@ description: Tokens, themes, fonts, media queries, and how they reach your style
   every screen and every platform.
 </IntroParagraph>
 
-Most apps start from the `@thestralui/config/v6` preset and customize from there.
+Most apps start from the `thestralui/presets/v6` preset and customize from there.
 It ships Tailwind's spacing scale, the full Tailwind palette, adaptive light
 and dark themes, and Tailwind-aligned shorthands:
 
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI(defaultConfig)

@@ -25,25 +25,21 @@ above for a copy-paste implementation.
 
 ## Installation
 
-Popover is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/popover
-```
+Popover is included in `thestralui`.
 
 ### PortalProvider
 
 _Only_ if you are not using `thestralui` and installing popover independently -
-you'll need to set up the portal for it with the `@thestralui/portal` package:
+you'll need to set up the portal for it with the `thestralui/unstyled` package:
 
 ```bash
-npm install @thestralui/portal
+npm install thestralui
 ```
 
 Then add `PortalProvider` to the root of your app:
 
 ```tsx fileName="App.tsx"
-import { PortalProvider } from '@thestralui/portal'
+import { PortalProvider } from 'thestralui/unstyled'
 import YourApp from './components/YourApp'
 
 function App() {
@@ -71,7 +67,7 @@ export default App
 ## Anatomy
 
 ```tsx
-import { Popover, Adapt } from 'thestralui' // or '@thestralui/popover'
+import { Popover, Adapt } from 'thestralui' // or 'thestralui/popover'
 
 export default () => (
   <Popover>

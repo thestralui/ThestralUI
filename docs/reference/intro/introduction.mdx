@@ -30,7 +30,7 @@ export const Card = () => (
 think in utilities:
 
 ```tsx
-import { Text, View } from '@thestralui/tailwind'
+import { Text, View } from 'thestralui/tailwind'
 
 export const Card = () => (
   <View className="p-4 rounded-lg bg-background">
@@ -48,7 +48,7 @@ The choice is per import path, so one app can use both. Read
 
 Cross-platform development often involves trade-offs between native feel, code reuse, and performance. React Native shares logic across platforms, but on web, styling in JavaScript can mean heavy runtime overhead and larger bundles.
 
-ThestralUI resolves this with `@thestralui/static`, an optimizing compiler that:
+ThestralUI resolves this with `@thestralui/compiler`, an optimizing compiler that:
 
 - Extracts style props, media queries, and theme values into atomic CSS.
 - Removes inline styles through partial evaluation and hoisting.

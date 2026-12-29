@@ -1,10 +1,10 @@
 # context-menu public props
 
-## `@thestralui/context-menu:ContextMenu`, `@thestralui/ui:ContextMenu`, `thestralui:ContextMenu`
+## `thestralui/menu:ContextMenu`, `thestralui/native:ContextMenu`, `thestralui/unstyled:ContextMenu`, `thestralui/web:ContextMenu`, `thestralui:ContextMenu`
 
 | Property | Type |
 | --- | --- |
-| `allowFlip?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `allowFlip?` | `boolean \| FlipOptions \| undefined` |
 | `children?` | `ReactNode` |
 | `defaultOpen?` | `boolean \| undefined` |
 | `dir?` | `Direction \| undefined` |
@@ -17,12 +17,12 @@
 | `open?` | `boolean \| undefined` |
 | `passThrough?` | `boolean \| undefined` |
 | `placement?` | `Placement \| undefined` |
-| `resize?` | `boolean \| Omit<{ padding?: Padding \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; apply?: ((args: { x: number; y: number; platform: { detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions \| Derivable<DetectOverflowOptions> \| undefined) => Promise<SideObject>; } & Platform; placement: Placement; strategy: Strategy; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; } & { availableWidth: number; availableHeight: number; }) => Promisable<void>) \| undefined; }, "apply"> \| undefined` |
+| `resize?` | `boolean \| Omit<SizeOptions, "apply"> \| undefined` |
 | `scope?` | `string \| undefined` |
-| `stayInFrame?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `stayInFrame?` | `boolean \| ShiftOptions \| undefined` |
 | `strategy?` | `Strategy \| undefined` |
 
-## `@thestralui/context-menu:ContextMenu.Trigger`, `@thestralui/ui:ContextMenu.Trigger`, `thestralui:ContextMenu.Trigger`
+## `thestralui/menu:ContextMenu.Trigger`, `thestralui/native:ContextMenu.Trigger`, `thestralui/unstyled:ContextMenu.Trigger`, `thestralui/web:ContextMenu.Trigger`, `thestralui:ContextMenu.Trigger`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -32,7 +32,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.Portal`, `@thestralui/ui:ContextMenu.Portal`, `thestralui:ContextMenu.Portal`
+## `thestralui/menu:ContextMenu.Portal`, `thestralui/native:ContextMenu.Portal`, `thestralui/unstyled:ContextMenu.Portal`, `thestralui/web:ContextMenu.Portal`, `thestralui:ContextMenu.Portal`
 
 | Property | Type |
 | --- | --- |
@@ -42,7 +42,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | `zIndex?` | `number \| undefined` |
 
-## `@thestralui/context-menu:ContextMenu.Content`, `@thestralui/ui:ContextMenu.Content`, `thestralui:ContextMenu.Content`
+## `thestralui/menu:ContextMenu.Content`, `thestralui/native:ContextMenu.Content`, `thestralui/unstyled:ContextMenu.Content`, `thestralui/web:ContextMenu.Content`, `thestralui:ContextMenu.Content`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -60,7 +60,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `onPointerDownOutside?` | `((details: PointerDownOutsideDetails) => void) \| undefined` |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/context-menu:ContextMenu.Group`, `@thestralui/context-menu:ContextMenu.Separator`, `@thestralui/ui:ContextMenu.Group`, `@thestralui/ui:ContextMenu.Separator`, `thestralui:ContextMenu.Group`, `thestralui:ContextMenu.Separator`
+## `thestralui/menu:ContextMenu.Group`, `thestralui/menu:ContextMenu.Separator`, `thestralui/native:ContextMenu.Group`, `thestralui/native:ContextMenu.Separator`, `thestralui/unstyled:ContextMenu.Group`, `thestralui/unstyled:ContextMenu.Separator`, `thestralui/web:ContextMenu.Group`, `thestralui/web:ContextMenu.Separator`, `thestralui:ContextMenu.Group`, `thestralui:ContextMenu.Separator`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -68,7 +68,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | --- | --- |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.Label`, `@thestralui/ui:ContextMenu.Label`, `thestralui:ContextMenu.Label`
+## `thestralui/menu:ContextMenu.Label`, `thestralui/native:ContextMenu.Label`, `thestralui/unstyled:ContextMenu.Label`, `thestralui/web:ContextMenu.Label`, `thestralui:ContextMenu.Label`
 
 Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
@@ -77,7 +77,7 @@ Inherits [thestralui:Text](../../shared/base-text.generated.md).
 | `textValue?` | `string \| undefined` |
 | Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
-## `@thestralui/context-menu:ContextMenu.Item`, `@thestralui/ui:ContextMenu.Item`, `thestralui:ContextMenu.Item`
+## `thestralui/menu:ContextMenu.Item`, `thestralui/native:ContextMenu.Item`, `thestralui/unstyled:ContextMenu.Item`, `thestralui/web:ContextMenu.Item`, `thestralui:ContextMenu.Item`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -92,7 +92,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `textValue?` | `string \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.CheckboxItem`, `@thestralui/ui:ContextMenu.CheckboxItem`, `thestralui:ContextMenu.CheckboxItem`
+## `thestralui/menu:ContextMenu.CheckboxItem`, `thestralui/native:ContextMenu.CheckboxItem`, `thestralui/unstyled:ContextMenu.CheckboxItem`, `thestralui/web:ContextMenu.CheckboxItem`, `thestralui:ContextMenu.CheckboxItem`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -111,7 +111,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `value?` | `boolean \| "mixed" \| "off" \| "on" \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.RadioGroup`, `@thestralui/ui:ContextMenu.RadioGroup`, `thestralui:ContextMenu.RadioGroup`
+## `thestralui/menu:ContextMenu.RadioGroup`, `thestralui/native:ContextMenu.RadioGroup`, `thestralui/unstyled:ContextMenu.RadioGroup`, `thestralui/web:ContextMenu.RadioGroup`, `thestralui:ContextMenu.RadioGroup`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -123,7 +123,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `value?` | `string \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.RadioItem`, `@thestralui/ui:ContextMenu.RadioItem`, `thestralui:ContextMenu.RadioItem`
+## `thestralui/menu:ContextMenu.RadioItem`, `thestralui/native:ContextMenu.RadioItem`, `thestralui/unstyled:ContextMenu.RadioItem`, `thestralui/web:ContextMenu.RadioItem`, `thestralui:ContextMenu.RadioItem`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -138,7 +138,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `value` | `string` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.ItemIndicator`, `@thestralui/ui:ContextMenu.ItemIndicator`, `thestralui:ContextMenu.ItemIndicator`
+## `thestralui/menu:ContextMenu.ItemIndicator`, `thestralui/native:ContextMenu.ItemIndicator`, `thestralui/unstyled:ContextMenu.ItemIndicator`, `thestralui/web:ContextMenu.ItemIndicator`, `thestralui:ContextMenu.ItemIndicator`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -148,23 +148,23 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.Arrow`, `@thestralui/ui:ContextMenu.Arrow`, `thestralui:ContextMenu.Arrow`
+## `thestralui/menu:ContextMenu.Arrow`, `thestralui/native:ContextMenu.Arrow`, `thestralui/unstyled:ContextMenu.Arrow`, `thestralui/web:ContextMenu.Arrow`, `thestralui:ContextMenu.Arrow`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
 | `animatePosition?` | `boolean \| undefined` |
-| `offset?` | `number \| ({ default?: UnionableString \| Offset<string \| number> \| undefined; } & { [x: string]: UnionableString \| Offset<string \| number> \| undefined; } & number) \| undefined` |
+| `offset?` | `number \| ({ default?: string \| number \| UnionableString \| (string & {}) \| undefined; } & { [x: string]: string \| number \| UnionableString \| (string & {}) \| undefined; } & number) \| undefined` |
 | `scope?` | `string \| undefined` |
 | `size?` | `number \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.Sub`, `@thestralui/ui:ContextMenu.Sub`, `thestralui:ContextMenu.Sub`
+## `thestralui/menu:ContextMenu.Sub`, `thestralui/native:ContextMenu.Sub`, `thestralui/unstyled:ContextMenu.Sub`, `thestralui/web:ContextMenu.Sub`, `thestralui:ContextMenu.Sub`
 
 | Property | Type |
 | --- | --- |
-| `allowFlip?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `allowFlip?` | `boolean \| FlipOptions \| undefined` |
 | `children?` | `ReactNode` |
 | `defaultOpen?` | `boolean \| undefined` |
 | `disableRTL?` | `boolean \| undefined` |
@@ -173,12 +173,12 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `open?` | `boolean \| undefined` |
 | `passThrough?` | `boolean \| undefined` |
 | `placement?` | `Placement \| undefined` |
-| `resize?` | `boolean \| Omit<{ padding?: Padding \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; apply?: ((args: { x: number; y: number; platform: { detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions \| Derivable<DetectOverflowOptions> \| undefined) => Promise<SideObject>; } & Platform; placement: Placement; strategy: Strategy; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; } & { availableWidth: number; availableHeight: number; }) => Promisable<void>) \| undefined; }, "apply"> \| undefined` |
+| `resize?` | `boolean \| Omit<SizeOptions, "apply"> \| undefined` |
 | `scope?` | `string \| undefined` |
-| `stayInFrame?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `stayInFrame?` | `boolean \| ShiftOptions \| undefined` |
 | `strategy?` | `Strategy \| undefined` |
 
-## `@thestralui/context-menu:ContextMenu.SubTrigger`, `@thestralui/ui:ContextMenu.SubTrigger`, `thestralui:ContextMenu.SubTrigger`
+## `thestralui/menu:ContextMenu.SubTrigger`, `thestralui/native:ContextMenu.SubTrigger`, `thestralui/unstyled:ContextMenu.SubTrigger`, `thestralui/web:ContextMenu.SubTrigger`, `thestralui:ContextMenu.SubTrigger`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -193,7 +193,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `key` | `string` |
 | Excluded inherited properties | `children`, `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `ref`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.SubContent`, `@thestralui/ui:ContextMenu.SubContent`, `thestralui:ContextMenu.SubContent`
+## `thestralui/menu:ContextMenu.SubContent`, `thestralui/native:ContextMenu.SubContent`, `thestralui/unstyled:ContextMenu.SubContent`, `thestralui/web:ContextMenu.SubContent`, `thestralui:ContextMenu.SubContent`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -209,7 +209,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `onPointerDownOutside?` | `((details: PointerDownOutsideDetails) => void) \| undefined` |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/context-menu:ContextMenu.ItemTitle`, `@thestralui/context-menu:ContextMenu.ItemSubtitle`, `@thestralui/ui:ContextMenu.ItemTitle`, `@thestralui/ui:ContextMenu.ItemSubtitle`, `thestralui:ContextMenu.ItemTitle`, `thestralui:ContextMenu.ItemSubtitle`
+## `thestralui/menu:ContextMenu.ItemTitle`, `thestralui/menu:ContextMenu.ItemSubtitle`, `thestralui/native:ContextMenu.ItemTitle`, `thestralui/native:ContextMenu.ItemSubtitle`, `thestralui/unstyled:ContextMenu.ItemTitle`, `thestralui/unstyled:ContextMenu.ItemSubtitle`, `thestralui/web:ContextMenu.ItemTitle`, `thestralui/web:ContextMenu.ItemSubtitle`, `thestralui:ContextMenu.ItemTitle`, `thestralui:ContextMenu.ItemSubtitle`
 
 Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
@@ -217,17 +217,17 @@ Inherits [thestralui:Text](../../shared/base-text.generated.md).
 | --- | --- |
 | Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
-## `@thestralui/context-menu:ContextMenu.ItemIcon`, `@thestralui/ui:ContextMenu.ItemIcon`, `thestralui:ContextMenu.ItemIcon`
+## `thestralui/menu:ContextMenu.ItemIcon`, `thestralui/native:ContextMenu.ItemIcon`, `thestralui/unstyled:ContextMenu.ItemIcon`, `thestralui/web:ContextMenu.ItemIcon`, `thestralui:ContextMenu.ItemIcon`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
 | `androidIconName?` | `string \| undefined` |
-| `ios?` | `{ name: SFSymbols7_0; weight?: "black" \| "medium" \| "thin" \| "light" \| "bold" \| "regular" \| "semibold" \| "heavy" \| "ultraLight" \| undefined; scale?: "small" \| "medium" \| "large" \| undefined; hierarchicalColor?: string \| undefined; paletteColors?: string[] \| undefined; } \| undefined` |
+| `ios?` | `{ name: string; weight?: "black" \| "medium" \| "thin" \| "light" \| "bold" \| "regular" \| "semibold" \| "heavy" \| "ultraLight" \| undefined; scale?: "small" \| "medium" \| "large" \| undefined; hierarchicalColor?: string \| undefined; paletteColors?: string[] \| undefined; } \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `ref`, `rel` |
 
-## `@thestralui/context-menu:ContextMenu.ItemImage`, `@thestralui/ui:ContextMenu.ItemImage`, `thestralui:ContextMenu.ItemImage`
+## `thestralui/menu:ContextMenu.ItemImage`, `thestralui/native:ContextMenu.ItemImage`, `thestralui/unstyled:ContextMenu.ItemImage`, `thestralui/web:ContextMenu.ItemImage`, `thestralui:ContextMenu.ItemImage`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -239,7 +239,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `androidIconName?` | `string \| undefined` |
 | `aria-activedescendant?` | `string \| undefined` |
 | `aria-atomic?` | `Booleanish \| undefined` |
-| `aria-autocomplete?` | `"list" \| "none" \| "inline" \| "both" \| undefined` |
+| `aria-autocomplete?` | `"none" \| "inline" \| "list" \| "both" \| undefined` |
 | `aria-braillelabel?` | `string \| undefined` |
 | `aria-brailleroledescription?` | `string \| undefined` |
 | `aria-colcount?` | `number \| undefined` |
@@ -247,7 +247,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `aria-colindextext?` | `string \| undefined` |
 | `aria-colspan?` | `number \| undefined` |
 | `aria-controls?` | `string \| undefined` |
-| `aria-current?` | `boolean \| "page" \| "time" \| "true" \| "false" \| "step" \| "location" \| "date" \| undefined` |
+| `aria-current?` | `boolean \| "time" \| "page" \| "true" \| "false" \| "step" \| "location" \| "date" \| undefined` |
 | `aria-describedby?` | `string \| undefined` |
 | `aria-description?` | `string \| undefined` |
 | `aria-details?` | `string \| undefined` |
@@ -255,7 +255,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `aria-errormessage?` | `string \| undefined` |
 | `aria-flowto?` | `string \| undefined` |
 | `aria-grabbed?` | `Booleanish \| undefined` |
-| `aria-haspopup?` | `boolean \| "grid" \| "dialog" \| "menu" \| "tree" \| "listbox" \| "true" \| "false" \| undefined` |
+| `aria-haspopup?` | `boolean \| "dialog" \| "menu" \| "grid" \| "tree" \| "listbox" \| "true" \| "false" \| undefined` |
 | `aria-invalid?` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` |
 | `aria-keyshortcuts?` | `string \| undefined` |
 | `aria-level?` | `number \| undefined` |
@@ -267,7 +267,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `aria-posinset?` | `number \| undefined` |
 | `aria-pressed?` | `boolean \| "mixed" \| "true" \| "false" \| undefined` |
 | `aria-readonly?` | `Booleanish \| undefined` |
-| `aria-relevant?` | `"all" \| "text" \| "additions" \| "additions removals" \| "additions text" \| "removals" \| "removals additions" \| "removals text" \| "text additions" \| "text removals" \| undefined` |
+| `aria-relevant?` | `"text" \| "all" \| "additions" \| "additions removals" \| "additions text" \| "removals" \| "removals additions" \| "removals text" \| "text additions" \| "text removals" \| undefined` |
 | `aria-required?` | `Booleanish \| undefined` |
 | `aria-roledescription?` | `string \| undefined` |
 | `aria-rowcount?` | `number \| undefined` |
@@ -276,7 +276,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `aria-rowspan?` | `number \| undefined` |
 | `aria-setsize?` | `number \| undefined` |
 | `aria-sort?` | `"none" \| "ascending" \| "descending" \| "other" \| undefined` |
-| `autoCapitalize?` | `(string & {}) \| "none" \| "off" \| "on" \| "sentences" \| "words" \| "characters" \| undefined` |
+| `autoCapitalize?` | `"none" \| (string & {}) \| "off" \| "on" \| "sentences" \| "words" \| "characters" \| undefined` |
 | `autoCorrect?` | `string \| undefined` |
 | `autoFocus?` | `boolean \| undefined` |
 | `autoSave?` | `string \| undefined` |
@@ -292,7 +292,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `defaultValue?` | `string \| number \| readonly string[] \| undefined` |
 | `dir?` | `string \| undefined` |
 | `draggable?` | `Booleanish \| undefined` |
-| `enterKeyHint?` | `"enter" \| "search" \| "next" \| "done" \| "go" \| "previous" \| "send" \| undefined` |
+| `enterKeyHint?` | `"search" \| "enter" \| "next" \| "done" \| "go" \| "previous" \| "send" \| undefined` |
 | `exportparts?` | `string \| undefined` |
 | `fadeDuration?` | `number \| undefined` |
 | `fetchPriority?` | `"auto" \| "high" \| "low" \| undefined` |
@@ -300,7 +300,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `hidden?` | `boolean \| undefined` |
 | `inert?` | `boolean \| undefined` |
 | `inlist?` | `string \| undefined` |
-| `inputMode?` | `"search" \| "none" \| "text" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
+| `inputMode?` | `"search" \| "text" \| "none" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
 | `internal_analyticTag?` | `string \| undefined` |
 | `ios?` | `{ style?: { tint?: string \| undefined; } \| undefined; lazy?: boolean \| undefined; } \| undefined` |
 | `is?` | `string \| undefined` |
@@ -313,7 +313,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `loading?` | `"eager" \| "lazy" \| undefined` |
 | `loadingIndicatorSource?` | `number \| Readonly<ImageURISource> \| undefined` |
 | `nonce?` | `string \| undefined` |
-| `objectPosition?` | `((UnionableString \| ObjectPosition<string \| number> \| FlatStyleObject<ObjectPosition<string \| number> \| undefined>) & ObjectPosition<string \| number>) \| undefined` |
+| `objectPosition?` | `((string \| number \| UnionableString \| (string & {}) \| FlatStyleObject<string \| number \| (string & {}) \| undefined>) & ObjectPosition<string \| number>) \| undefined` |
 | `onAbort?` | `ReactEventHandler<HTMLImageElement> \| undefined` |
 | `onAbortCapture?` | `ReactEventHandler<HTMLImageElement> \| undefined` |
 | `onAnimationEnd?` | `AnimationEventHandler<HTMLImageElement> \| undefined` |
@@ -434,7 +434,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `property?` | `string \| undefined` |
 | `radioGroup?` | `string \| undefined` |
 | `referrerPolicy?` | `"no-referrer" \| "no-referrer-when-downgrade" \| "origin" \| "origin-when-cross-origin" \| "same-origin" \| "strict-origin" \| "strict-origin-when-cross-origin" \| "unsafe-url" \| undefined` |
-| `resizeMethod?` | `"scale" \| "resize" \| "none" \| "auto" \| undefined` |
+| `resizeMethod?` | `"none" \| "scale" \| "resize" \| "auto" \| undefined` |
 | `resizeMode?` | `ImageResizeMode \| undefined` |
 | `resizeMultiplier?` | `number \| undefined` |
 | `resource?` | `string \| undefined` |
@@ -447,7 +447,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `spellCheck?` | `Booleanish \| undefined` |
 | `src?` | `string \| number \| undefined` |
 | `srcSet?` | `string \| undefined` |
-| `style?` | `false \| void \| "" \| ViewStyle \| StylePiece \| CSSProperties \| (CSSProperties & ViewStyle) \| RegisteredStyle<LooseCombinedObjects<CSSProperties, ViewStyle>> \| readonly StyleProp<LooseCombinedObjects<CSSProperties, ViewStyle>>[] \| Readonly<Partial<ImageStyle>> \| readonly StyleProp<Readonly<Partial<ImageStyle>>>[] \| null \| undefined` |
+| `style?` | `false \| void \| "" \| ViewStyle \| CSSProperties \| StylePiece \| (CSSProperties & ViewStyle) \| RegisteredStyle<LooseCombinedObjects<CSSProperties, ViewStyle>> \| readonly StyleProp<LooseCombinedObjects<CSSProperties, ViewStyle>>[] \| Readonly<Partial<ImageStyle>> \| readonly StyleProp<Readonly<Partial<ImageStyle>>>[] \| null \| undefined` |
 | `suppressContentEditableWarning?` | `boolean \| undefined` |
 | `suppressHydrationWarning?` | `boolean \| undefined` |
 | `tintColor?` | `____ColorValue_Internal \| undefined` |
@@ -458,7 +458,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `vocab?` | `string \| undefined` |
 | Excluded inherited properties | `download`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
-## `@thestralui/context-menu:ContextMenu.Preview`, `@thestralui/ui:ContextMenu.Preview`, `thestralui:ContextMenu.Preview`
+## `thestralui/menu:ContextMenu.Preview`, `thestralui/native:ContextMenu.Preview`, `thestralui/unstyled:ContextMenu.Preview`, `thestralui/web:ContextMenu.Preview`, `thestralui:ContextMenu.Preview`
 
 | Property | Type |
 | --- | --- |

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Badge } from '@thestralui/badge'
+import { Badge } from '@thestralui/private-ui/badge'
 import { Button, Paragraph, XStack, YStack } from 'thestralui'
 
 export const summary = 'Show how many messages are waiting in an inbox.'

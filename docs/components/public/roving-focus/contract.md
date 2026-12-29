@@ -16,7 +16,7 @@
 
 ## Purpose
 
-Public RovingFocusGroup bindings for @thestralui/roving-focus.
+Public RovingFocusGroup bindings for thestralui/unstyled.
 
 ## Slots
 

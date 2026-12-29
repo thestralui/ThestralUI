@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AspectRatio } from '@thestralui/aspect-ratio'
+import { AspectRatio } from '@thestralui/private-ui/aspect-ratio'
 import { Button, Text, YStack } from 'thestralui'
 
 export const summary = 'Keep a preview at the same proportions as its width changes.'

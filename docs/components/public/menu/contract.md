@@ -67,3 +67,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [MenuRadioGroup.test.ts](../../../../tests/e2e/native/MenuRadioGroup.test.ts)
 - Fixture — [MenuDemoFixture.tsx](../../../../apps/harness/src/families/MenuDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)
+- Fixture — [NativePortalMenuFixture.tsx](../../../../apps/harness/src/families/NativePortalMenuFixture.tsx)
+- Test — [PublicSubpaths.test.tsx](../../../../tests/web/PublicSubpaths.test.tsx)

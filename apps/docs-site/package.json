@@ -10,16 +10,7 @@
   },
   "dependencies": {
     "@legendapp/list": "3.9.2",
-    "@thestralui/alert": "workspace:*",
-    "@thestralui/aspect-ratio": "workspace:*",
-    "@thestralui/badge": "workspace:*",
-    "@thestralui/breadcrumbs": "workspace:*",
-    "@thestralui/chip": "workspace:*",
-    "@thestralui/config": "workspace:*",
-    "@thestralui/empty": "workspace:*",
-    "@thestralui/fast-list": "workspace:*",
-    "@thestralui/kbd": "workspace:*",
-    "@thestralui/skeleton": "workspace:*",
+    "@thestralui/private-ui": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "thestralui": "workspace:*"

@@ -29,9 +29,9 @@ Show an inline message about the current task. Use the [live example](../../../r
 
 | State | Scenario |
 | --- | --- |
-| updates the live message and lets the caller choose its urgency | [Alert.web.test.tsx](../../../../code/ui/components-test/Alert.web.test.tsx) |
-| exposes the native announcement separately from the action and dismiss control | [Alert.native.test.tsx](../../../../code/ui/components-test/Alert.native.test.tsx) |
-| keeps the action independent and dismisses without submitting the surrounding form | [Alert.web.test.tsx](../../../../code/ui/components-test/Alert.web.test.tsx) |
+| updates the live message and lets the caller choose its urgency | [Alert.web.test.tsx](../../../../tests/components/Alert.web.test.tsx) |
+| exposes the native announcement separately from the action and dismiss control | [Alert.native.test.tsx](../../../../tests/components/Alert.native.test.tsx) |
+| keeps the action independent and dismisses without submitting the surrounding form | [Alert.web.test.tsx](../../../../tests/components/Alert.web.test.tsx) |
 
 ## Tokens
 
@@ -45,6 +45,6 @@ The active light or dark theme supplies the severity palette. The message and di
 
 - [Visual fixture](../../../../apps/harness/src/families/AlertFixture.tsx)
 - [Interactive example](../../../../apps/docs-site/examples/alert.tsx)
-- [Web roles and interaction](../../../../code/ui/components-test/Alert.web.test.tsx)
-- [Native accessibility, contrast and layout](../../../../code/ui/components-test/Alert.native.test.tsx)
-- [Android live region](../../../../code/ui/components-test/Alert.android.test.tsx)
+- [Web roles and interaction](../../../../tests/components/Alert.web.test.tsx)
+- [Native accessibility, contrast and layout](../../../../tests/components/Alert.native.test.tsx)
+- [Android live region](../../../../tests/components/Alert.android.test.tsx)

@@ -93,18 +93,20 @@ export function declarationTable(id: string, directory?: string) {
 }
 
 function privatePackage(id: string) {
-  const expected = '@thestralui/' + id
+  const expected = '@thestralui/private-ui'
+  const route = expected + '/' + id
   const manifest = JSON.parse(
-    readFileSync(join(docs, '../../code/ui', id, 'package.json'), 'utf8')
+    readFileSync(require.resolve('@thestralui/private-ui/package.json'), 'utf8')
   )
   if (
     manifest.name !== expected ||
     manifest.private !== true ||
-    dependencies[expected] !== 'workspace:*'
+    dependencies[expected] !== 'workspace:*' ||
+    !existsSync(require.resolve(route))
   ) {
     throw Error(`Private example ${id} requires a matching private workspace dependency`)
   }
-  return expected
+  return route
 }
 
 export function readCatalog() {

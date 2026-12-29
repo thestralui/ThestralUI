@@ -1,6 +1,6 @@
 # remove-scroll public props
 
-## `@thestralui/remove-scroll:RemoveScroll`
+## `thestralui/unstyled:RemoveScroll`
 
 | Property | Type |
 | --- | --- |

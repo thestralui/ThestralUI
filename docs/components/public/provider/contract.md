@@ -22,7 +22,7 @@ Public ClientOnly bindings for thestralui.
 
 | Slot | Requirement | Omission |
 | --- | --- | --- |
-| Children | Optional | Required by `thestralui:ClientOnly`, `thestralui:Configuration`, `@thestralui/core:ClientOnly`, `@thestralui/core:Configuration`, `@thestralui/core:ThestralUIRoot`, `@thestralui/ui:ClientOnly`, `@thestralui/ui:Configuration`. Other bindings accept an empty child list. |
+| Children | Optional | Required by `thestralui:ClientOnly`, `thestralui:Configuration`, `thestralui/styling:ClientOnly`, `thestralui/styling:Configuration`, `thestralui/styling:ThestralUIRoot`, `thestralui/unstyled:ClientOnly`, `thestralui/unstyled:Configuration`. Other bindings accept an empty child list. |
 | `Consumer` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Consumer element. |
 | `Provider` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Provider element. |
 
@@ -44,3 +44,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [ProviderDemoFixture.tsx](../../../../apps/harness/src/families/ProviderDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)
+- Fixture — [CoreProviderFixture.tsx](../../../../apps/harness/src/families/CoreProviderFixture.tsx)
+- Test — [PublicSubpaths.test.tsx](../../../../tests/web/PublicSubpaths.test.tsx)

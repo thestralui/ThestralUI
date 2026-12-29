@@ -41,8 +41,8 @@ driver, pass an animation entry to your config. For the built-in React Native
 Animated driver, see [Config v6](/docs/core/config-v6#animations).
 
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig } from '@thestralui/config/v6'
-import { animations } from '@thestralui/config/animations-motion' // web override
+import { defaultConfig } from 'thestralui/presets/v6'
+import { animations } from 'thestralui/animations/motion' // web override
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI({
@@ -66,13 +66,13 @@ simple web-only apps.
 ### Installation
 
 ```bash
-yarn add @thestralui/animations-css
+yarn add thestralui
 ```
 
 ### Configuration
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-css'
+import { createAnimations } from 'thestralui/animations/css'
 import { createThestralUI } from 'thestralui'
 
 export default createThestralUI({
@@ -100,13 +100,13 @@ Use CSS, Motion, or Reanimated on web.
 ### Installation
 
 ```bash
-yarn add @thestralui/animations-react-native
+yarn add thestralui
 ```
 
 ### Configuration
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-react-native'
+import { createAnimations } from 'thestralui/animations/rn'
 import { createThestralUI } from 'thestralui'
 
 export default createThestralUI({
@@ -135,7 +135,7 @@ Supports both native and web with advanced features, but has a larger bundle siz
 ### Installation
 
 ```bash
-yarn add @thestralui/animations-reanimated react-native-reanimated@4.7.1 react-native-worklets@0.13.0
+yarn add thestralui react-native-reanimated@4.7.1 react-native-worklets@0.13.0
 ```
 
 Configure the Worklets Babel plugin and rebuild the app. See [Reanimated setup](/docs/core/animations-reanimated#installation).
@@ -143,7 +143,7 @@ Configure the Worklets Babel plugin and rebuild the app. See [Reanimated setup](
 ### Configuration
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-reanimated'
+import { createAnimations } from 'thestralui/animations/reanimated'
 import { createThestralUI } from 'thestralui'
 
 export default createThestralUI({
@@ -166,13 +166,13 @@ Off-thread performance via WAAPI with excellent spring physics and a medium bund
 ### Installation
 
 ```bash
-yarn add @thestralui/animations-motion motion
+yarn add thestralui motion
 ```
 
 ### Configuration
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-motion'
+import { createAnimations } from 'thestralui/animations/motion'
 import { createThestralUI } from 'thestralui'
 
 export default createThestralUI({
@@ -198,7 +198,7 @@ Use `.native.ts` and `.ts` file extensions to bundle different drivers per platf
 
 ```tsx fileName="animations.ts"
 // web
-import { createAnimations } from '@thestralui/animations-motion'
+import { createAnimations } from 'thestralui/animations/motion'
 
 export const animations = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },
@@ -207,7 +207,7 @@ export const animations = createAnimations({
 
 ```tsx fileName="animations.native.ts"
 // native
-import { createAnimations } from '@thestralui/animations-reanimated'
+import { createAnimations } from 'thestralui/animations/reanimated'
 
 export const animations = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },
@@ -229,7 +229,7 @@ Use the `<Configuration>` component to swap the animation driver for a subtree. 
 
 ```tsx fileName="app/_layout.tsx"
 import { Configuration, Slot } from 'thestralui'
-import { createAnimations } from '@thestralui/animations-motion'
+import { createAnimations } from 'thestralui/animations/motion'
 
 const motionDriver = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },
@@ -251,8 +251,8 @@ This pattern works well with route-based code splitting, because the Motion driv
 Configure multiple drivers at the root and select per-component:
 
 ```tsx fileName="thestralui.config.ts"
-import { createAnimations as createCSS } from '@thestralui/animations-css'
-import { createAnimations as createSpring } from '@thestralui/animations-motion'
+import { createAnimations as createCSS } from 'thestralui/animations/css'
+import { createAnimations as createSpring } from 'thestralui/animations/motion'
 
 export default createThestralUI({
   animations: {
@@ -273,7 +273,7 @@ Add drivers at runtime after app initialization:
 
 ```tsx
 import { loadAnimationDriver } from 'thestralui'
-import { createAnimations } from '@thestralui/animations-motion'
+import { createAnimations } from 'thestralui/animations/motion'
 
 // call this after some condition (user auth, route change, etc.)
 const driver = createAnimations({ bouncy: { duration: 400, bounce: 0.5 } })

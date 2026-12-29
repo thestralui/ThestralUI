@@ -19,8 +19,8 @@ The v5 entry preserves the familiar independent size and space scales, the
 shorthands:
 
 ```tsx fileName="thestralui.config.ts"
-import { animationsCSS } from '@thestralui/config/animations-css'
-import { defaultConfig } from '@thestralui/config/v5'
+import { animationsCSS } from 'thestralui/animations/css'
+import { defaultConfig } from 'thestralui/presets/v5'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI({
@@ -33,8 +33,8 @@ The subtle pack exports its muted generated themes separately, matching its v2
 API:
 
 ```tsx fileName="thestralui.config.ts"
-import { animationsCSS } from '@thestralui/config/animations-css'
-import { defaultConfig, themes } from '@thestralui/config/v5-subtle'
+import { animationsCSS } from 'thestralui/animations/css'
+import { defaultConfig, themes } from 'thestralui/presets/v5-subtle'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI({
@@ -44,15 +44,12 @@ export const config = createThestralUI({
 })
 ```
 
-The static theme data is also available from `@thestralui/themes/v5`,
-`@thestralui/themes/v5-subtle`, and `@thestralui/themes/v5-tokens`. Legacy animation
-imports at `@thestralui/config/v5-css`, `/v5-rn`, `/v5-reanimated`, and `/v5-motion`
-remain aliases to their maintained unversioned entries.
+Static theme data is available from `@thestralui/themes/v5`,
+`@thestralui/themes/v5-subtle` and `@thestralui/themes/v5-tokens`. Use
+`thestralui/animations/css`, `thestralui/animations/rn`,
+`thestralui/animations/reanimated` or `thestralui/animations/motion`
+for the driver. Existing custom v5 themes can use `@thestralui/themes/v5-builder`.
+For new themes, see the [theme builder](/docs/guides/theme-builder).
 
-The compatibility lane does not restore `@thestralui/theme-builder`,
-`@thestralui/themes/v5-builder`, or `@thestralui/themes/v5-subtle-builder`. Those
-builders carried a second theme-generation architecture. New custom themes
-should use [`@thestralui/themes/builder`](/docs/guides/theme-builder).
-
-Read the [v3 upgrade guide](/docs/guides/how-to-upgrade#theme-migration) when
-you are ready to move to the v6 11-step color ramp and level-based surfaces.
+Read the [v3 upgrade guide](/docs/guides/how-to-upgrade#theme-migration)
+when you are ready to move to the v6 11-step color ramp and level-based surfaces.

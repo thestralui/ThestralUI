@@ -44,8 +44,8 @@ state reports the selected action's zero-based index to `onActivate`.
 | State | Scenario |
 | --- | --- |
 | ControlInput leaves the web checkbox as the sole control when measurement is disabled | [CoreInput.test.tsx](../../../../tests/web/CoreInput.test.tsx) |
-| core system controls preserve a nested checklist and forward native actions | [CoreSystemControls.native.test.tsx](../../../../code/ui/components-test/CoreSystemControls.native.test.tsx) |
-| core system hosts forward label, shape, placeholder and empty state configuration | [CoreSystemControls.native.test.tsx](../../../../code/ui/components-test/CoreSystemControls.native.test.tsx) |
+| core system controls preserve a nested checklist and forward native actions | [CoreSystemControls.native.test.tsx](../../../../tests/components/CoreSystemControls.native.test.tsx) |
+| core system hosts forward label, shape, placeholder and empty state configuration | [CoreSystemControls.native.test.tsx](../../../../tests/components/CoreSystemControls.native.test.tsx) |
 
 ## Tokens
 
@@ -60,4 +60,6 @@ Token values come from the consumer’s ThestralUI configuration.
 - Fixture — [CoreInputFixture.tsx](../../../../apps/harness/src/families/CoreInputFixture.tsx)
 - Test — [CoreInput.test.tsx](../../../../tests/web/CoreInput.test.tsx)
 - Fixture — [CoreSystemControlsFixture.tsx](../../../../apps/harness/src/families/CoreSystemControlsFixture.tsx)
-- Test — [CoreSystemControls.native.test.tsx](../../../../code/ui/components-test/CoreSystemControls.native.test.tsx)
+- Test — [CoreSystemControls.native.test.tsx](../../../../tests/components/CoreSystemControls.native.test.tsx)
+- Fixture — [CoreProviderFixture.tsx](../../../../apps/harness/src/families/CoreProviderFixture.tsx)
+- Test — [PublicSubpaths.test.tsx](../../../../tests/web/PublicSubpaths.test.tsx)

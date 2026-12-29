@@ -1,6 +1,6 @@
 # dialog public props
 
-## `@thestralui/dialog:Dialog`, `@thestralui/ui:Dialog`, `thestralui:Dialog`
+## `thestralui/dialog:Dialog`, `thestralui/native:Dialog`, `thestralui/unstyled:Dialog`, `thestralui/web:Dialog`, `thestralui:Dialog`
 
 | Property | Type |
 | --- | --- |
@@ -16,7 +16,7 @@
 | `open?` | `boolean \| undefined` |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/dialog:Dialog.Trigger`, `@thestralui/dialog:DialogTrigger`, `@thestralui/ui:Dialog.Trigger`, `@thestralui/ui:DialogTrigger`, `thestralui:Dialog.Trigger`, `thestralui:DialogTrigger`
+## `thestralui/dialog:Dialog.Trigger`, `thestralui/native:Dialog.Trigger`, `thestralui/native:DialogTrigger`, `thestralui/unstyled:Dialog.Trigger`, `thestralui/unstyled:DialogTrigger`, `thestralui/web:Dialog.Trigger`, `thestralui/web:DialogTrigger`, `thestralui:Dialog.Trigger`, `thestralui:DialogTrigger`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -24,7 +24,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | --- | --- |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/dialog:Dialog.Portal`, `@thestralui/dialog:DialogPortal`, `@thestralui/ui:Dialog.Portal`, `@thestralui/ui:DialogPortal`, `thestralui:Dialog.Portal`, `thestralui:DialogPortal`
+## `thestralui/dialog:Dialog.Portal`, `thestralui/native:Dialog.Portal`, `thestralui/native:DialogPortal`, `thestralui/unstyled:Dialog.Portal`, `thestralui/unstyled:DialogPortal`, `thestralui/web:Dialog.Portal`, `thestralui/web:DialogPortal`, `thestralui:Dialog.Portal`, `thestralui:DialogPortal`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -33,7 +33,61 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `forceMount?` | `boolean \| undefined` |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/dialog:Dialog.Overlay`, `@thestralui/dialog:DialogOverlay`, `@thestralui/ui:Dialog.Overlay`, `@thestralui/ui:DialogOverlay`, `thestralui:Dialog.Overlay`, `thestralui:DialogOverlay`
+## `thestralui/dialog:Dialog.Title`, `thestralui/native:Dialog.Title`, `thestralui/native:DialogTitle`, `thestralui/unstyled:Dialog.Title`, `thestralui/unstyled:DialogTitle`, `thestralui/web:Dialog.Title`, `thestralui/web:DialogTitle`, `thestralui:Dialog.Title`, `thestralui:DialogTitle`
+
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
+
+| Property | Type |
+| --- | --- |
+| `scope?` | `string \| undefined` |
+| `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
+| `unstyled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
+
+## `thestralui/dialog:Dialog.Description`, `thestralui/native:Dialog.Description`, `thestralui/native:DialogDescription`, `thestralui/unstyled:Dialog.Description`, `thestralui/unstyled:DialogDescription`, `thestralui/web:Dialog.Description`, `thestralui/web:DialogDescription`, `thestralui:Dialog.Description`, `thestralui:DialogDescription`
+
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
+
+| Property | Type |
+| --- | --- |
+| `scope?` | `string \| undefined` |
+| `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
+
+## `thestralui/dialog:Dialog.Close`, `thestralui/native:Dialog.Close`, `thestralui/native:DialogClose`, `thestralui/unstyled:Dialog.Close`, `thestralui/unstyled:DialogClose`, `thestralui/web:Dialog.Close`, `thestralui/web:DialogClose`, `thestralui:Dialog.Close`, `thestralui:DialogClose`
+
+Inherits [thestralui:View](../../shared/base-view.generated.md).
+
+| Property | Type |
+| --- | --- |
+| `displayWhenAdapted?` | `boolean \| undefined` |
+| `scope?` | `string \| undefined` |
+
+## `thestralui/dialog:Dialog.FocusScope`, `thestralui/native:Dialog.FocusScope`, `thestralui/unstyled:Dialog.FocusScope`, `thestralui/web:Dialog.FocusScope`, `thestralui:Dialog.FocusScope`
+
+| Property | Type |
+| --- | --- |
+| `__scopeFocusScope?` | `Scope` |
+| `children?` | `ReactNode` |
+| `enabled?` | `boolean \| undefined` |
+| `focusOnIdle?` | `number \| boolean \| { min?: number \| undefined; max?: number \| undefined; } \| undefined` |
+| `forceUnmount?` | `boolean \| undefined` |
+| `loop?` | `boolean \| undefined` |
+| `noFocus?` | `boolean \| undefined` |
+| `onMountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
+| `onUnmountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
+| `trapped?` | `boolean \| undefined` |
+
+## `thestralui/dialog:Dialog.Adapt`, `thestralui/native:Dialog.Adapt`, `thestralui/unstyled:Dialog.Adapt`, `thestralui/web:Dialog.Adapt`, `thestralui:Dialog.Adapt`
+
+| Property | Type |
+| --- | --- |
+| `platform?` | `AdaptPlatform \| undefined` |
+| `scope?` | `string \| undefined` |
+| `when?` | `AdaptWhen \| undefined` |
+| `children` | `Element \| ((contents: ReactNode, adapt: AdaptRenderState<unknown>) => ReactNode)` |
+
+## `thestralui/dialog:Dialog.Overlay`, `thestralui/dialog:DialogOverlay`, `thestralui/native:Dialog.Overlay`, `thestralui/native:DialogOverlay`, `thestralui/unstyled:Dialog.Overlay`, `thestralui/unstyled:DialogOverlay`, `thestralui/web:Dialog.Overlay`, `thestralui/web:DialogOverlay`, `thestralui:Dialog.Overlay`, `thestralui:DialogOverlay`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -43,7 +97,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `open?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/dialog:Dialog.Content`, `@thestralui/dialog:DialogContent`, `@thestralui/ui:Dialog.Content`, `@thestralui/ui:DialogContent`, `thestralui:Dialog.Content`, `thestralui:DialogContent`
+## `thestralui/dialog:Dialog.Content`, `thestralui/dialog:DialogContent`, `thestralui/native:Dialog.Content`, `thestralui/native:DialogContent`, `thestralui/unstyled:Dialog.Content`, `thestralui/unstyled:DialogContent`, `thestralui/web:Dialog.Content`, `thestralui/web:DialogContent`, `thestralui:Dialog.Content`, `thestralui:DialogContent`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -62,61 +116,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `onPointerDownOutside?` | `((details: PointerDownOutsideDetails) => void) \| undefined` |
 | `scope?` | `string \| undefined` |
 
-## `@thestralui/dialog:Dialog.Title`, `@thestralui/dialog:DialogTitle`, `@thestralui/ui:Dialog.Title`, `@thestralui/ui:DialogTitle`, `thestralui:Dialog.Title`, `thestralui:DialogTitle`
-
-Inherits [thestralui:Text](../../shared/base-text.generated.md).
-
-| Property | Type |
-| --- | --- |
-| `scope?` | `string \| undefined` |
-| `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
-| `unstyled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
-
-## `@thestralui/dialog:Dialog.Description`, `@thestralui/dialog:DialogDescription`, `@thestralui/ui:Dialog.Description`, `@thestralui/ui:DialogDescription`, `thestralui:Dialog.Description`, `thestralui:DialogDescription`
-
-Inherits [thestralui:Text](../../shared/base-text.generated.md).
-
-| Property | Type |
-| --- | --- |
-| `scope?` | `string \| undefined` |
-| `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
-| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
-
-## `@thestralui/dialog:Dialog.Close`, `@thestralui/dialog:DialogClose`, `@thestralui/ui:Dialog.Close`, `@thestralui/ui:DialogClose`, `thestralui:Dialog.Close`, `thestralui:DialogClose`
-
-Inherits [thestralui:View](../../shared/base-view.generated.md).
-
-| Property | Type |
-| --- | --- |
-| `displayWhenAdapted?` | `boolean \| undefined` |
-| `scope?` | `string \| undefined` |
-
-## `@thestralui/dialog:Dialog.FocusScope`, `@thestralui/ui:Dialog.FocusScope`, `thestralui:Dialog.FocusScope`
-
-| Property | Type |
-| --- | --- |
-| `__scopeFocusScope?` | `Scope` |
-| `children?` | `ReactNode` |
-| `enabled?` | `boolean \| undefined` |
-| `focusOnIdle?` | `number \| boolean \| { min?: number \| undefined; max?: number \| undefined; } \| undefined` |
-| `forceUnmount?` | `boolean \| undefined` |
-| `loop?` | `boolean \| undefined` |
-| `noFocus?` | `boolean \| undefined` |
-| `onMountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
-| `onUnmountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
-| `trapped?` | `boolean \| undefined` |
-
-## `@thestralui/dialog:Dialog.Adapt`, `@thestralui/ui:Dialog.Adapt`, `thestralui:Dialog.Adapt`
-
-| Property | Type |
-| --- | --- |
-| `platform?` | `AdaptPlatform \| undefined` |
-| `scope?` | `string \| undefined` |
-| `when?` | `AdaptWhen \| undefined` |
-| `children` | `Element \| ((contents: ReactNode, adapt: AdaptRenderState<unknown>) => ReactNode)` |
-
-## `@thestralui/dialog:DialogContentFrame`, `@thestralui/ui:DialogContentFrame`, `thestralui:DialogContentFrame`
+## `thestralui/native:DialogContentFrame`, `thestralui/unstyled:DialogContentFrame`, `thestralui/web:DialogContentFrame`, `thestralui:DialogContentFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -125,14 +125,14 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `bordered?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `elevate?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 
-## `@thestralui/dialog:DialogContext`, `@thestralui/ui:DialogContext`, `thestralui:DialogContext`
+## `thestralui/native:DialogContext`, `thestralui/unstyled:DialogContext`, `thestralui/web:DialogContext`, `thestralui:DialogContext`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `DialogContextValue` |
 
-## `@thestralui/dialog:DialogContext.Provider`, `@thestralui/dialog:DialogProvider`, `@thestralui/ui:DialogContext.Provider`, `@thestralui/ui:DialogProvider`, `thestralui:DialogContext.Provider`, `thestralui:DialogProvider`
+## `thestralui/native:DialogContext.Provider`, `thestralui/native:DialogProvider`, `thestralui/unstyled:DialogContext.Provider`, `thestralui/unstyled:DialogProvider`, `thestralui/web:DialogContext.Provider`, `thestralui/web:DialogProvider`, `thestralui:DialogContext.Provider`, `thestralui:DialogProvider`
 
 | Property | Type |
 | --- | --- |
@@ -163,13 +163,13 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `triggerRef?` | `RefObject<ThestralUIElement \| null> \| undefined` |
 | `value` | `DialogContextValue` |
 
-## `@thestralui/dialog:DialogContext.Consumer`, `@thestralui/ui:DialogContext.Consumer`, `thestralui:DialogContext.Consumer`
+## `thestralui/native:DialogContext.Consumer`, `thestralui/unstyled:DialogContext.Consumer`, `thestralui/web:DialogContext.Consumer`, `thestralui:DialogContext.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: DialogContextValue) => ReactNode` |
 
-## `@thestralui/dialog:DialogOverlayFrame`, `@thestralui/ui:DialogOverlayFrame`, `thestralui:DialogOverlayFrame`
+## `thestralui/native:DialogOverlayFrame`, `thestralui/unstyled:DialogOverlayFrame`, `thestralui/web:DialogOverlayFrame`, `thestralui:DialogOverlayFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -177,12 +177,12 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | --- | --- |
 | `open?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 
-## `@thestralui/dialog:DialogPortalFrame`, `@thestralui/ui:DialogPortalFrame`, `thestralui:DialogPortalFrame`
+## `thestralui/native:DialogPortalFrame`, `thestralui/unstyled:DialogPortalFrame`, `thestralui/web:DialogPortalFrame`, `thestralui:DialogPortalFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
-## `@thestralui/dialog:DialogWarningProvider`, `@thestralui/ui:DialogWarningProvider`, `thestralui:DialogWarningProvider`
+## `thestralui/native:DialogWarningProvider`, `thestralui/unstyled:DialogWarningProvider`, `thestralui/web:DialogWarningProvider`, `thestralui:DialogWarningProvider`
 
 | Property | Type |
 | --- | --- |

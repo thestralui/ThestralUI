@@ -24,11 +24,7 @@ pressed, floating above the current content. They [automatically stack](/ui/z-in
 
 ## Installation
 
-Popover is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/popover
-```
+Popover is included in `thestralui`.
 
 <Notice theme="blue">
   For native apps, we recommend [setting up native
@@ -39,7 +35,7 @@ npm install @thestralui/popover
 ## Anatomy
 
 ```tsx
-import { Popover, Adapt, Sheet } from 'thestralui' // or '@thestralui/popover'
+import { Popover, Adapt, Sheet } from 'thestralui' // or 'thestralui/popover'
 
 export default () => (
   <Popover>
@@ -326,7 +322,7 @@ Trigger will open it.
 ### Sheet (with Adapt)
 
 When used with `Adapt`, you can render a Sheet when that breakpoint is
-active. Import `Sheet` directly from `thestralui` or `@thestralui/sheet`.
+active. Import `Sheet` directly from `thestralui` or `thestralui/sheet`.
 
 See [Sheet](/docs/components/sheet) for more props.
 
@@ -393,7 +389,7 @@ import {
   closeOpenPopovers,
   closeLastOpenedPopover,
   hasOpenPopovers,
-} from '@thestralui/popover'
+} from 'thestralui/unstyled'
 ```
 
 ### closeOpenPopovers

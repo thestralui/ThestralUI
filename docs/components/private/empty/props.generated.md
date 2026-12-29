@@ -1,6 +1,6 @@
 # empty public props
 
-## `@thestralui/empty:Empty`, `@thestralui/empty:Empty.Icon`, `@thestralui/empty:Empty.Actions`
+## `@thestralui/private-ui/empty:Empty`, `@thestralui/private-ui/empty:Empty.Icon`, `@thestralui/private-ui/empty:Empty.Actions`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -8,7 +8,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | --- | --- |
 | `size?` | `FlatStyleValue<NonNullable<EmptySize \| undefined>> \| undefined` |
 
-## `@thestralui/empty:Empty.Title`, `@thestralui/empty:Empty.Description`
+## `@thestralui/private-ui/empty:Empty.Title`, `@thestralui/private-ui/empty:Empty.Description`
 
 Inherits [thestralui:Text](../../shared/base-text.generated.md).
 

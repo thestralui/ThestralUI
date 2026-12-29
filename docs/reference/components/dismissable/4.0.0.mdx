@@ -11,7 +11,7 @@ cancel a specific outside interaction by calling `details.cancel()`. Keep an
 explicit close button reachable as well.
 
 ```tsx
-import { Dismissable } from '@thestralui/dismissable'
+import { Dismissable } from 'thestralui/unstyled'
 import { Button } from 'thestralui'
 
 export function Preview({ close }: { close: () => void }) {
@@ -71,7 +71,7 @@ Outside pointer and focus handling use the DOM on web.
     },
     {
       name: 'branches',
-      type: 'Set<HTMLElement>',
+      type: 'Set<HTMLSpanElement>',
       description:
         'Share this set with DismissableBranch to treat separate elements as part of the layer.',
     },
@@ -87,22 +87,22 @@ Outside pointer and focus handling use the DOM on web.
     },
     {
       name: 'ref',
-      type: 'Ref<HTMLElement>',
+      type: 'Ref<HTMLSpanElement>',
       description: 'Receives the layer element on web.',
     },
     {
       name: 'onFocusCapture',
-      type: 'FocusEventHandler<HTMLElement>',
+      type: 'FocusEventHandler<HTMLSpanElement>',
       description: 'Observe focus entering a descendant during capture.',
     },
     {
       name: 'onBlurCapture',
-      type: 'FocusEventHandler<HTMLElement>',
+      type: 'FocusEventHandler<HTMLSpanElement>',
       description: 'Observe a descendant losing focus during capture.',
     },
     {
       name: 'onPointerDownCapture',
-      type: 'PointerEventHandler<HTMLElement>',
+      type: 'PointerEventHandler<HTMLSpanElement>',
       description: 'Observe pointer presses inside the layer during capture.',
     },
   ]}
@@ -120,7 +120,7 @@ Outside pointer and focus handling use the DOM on web.
     },
     {
       name: 'branches',
-      type: 'Set<HTMLElement>',
+      type: 'Set<HTMLSpanElement>',
       description: 'Pass the same set as the owner to register the branch with that layer.',
     },
     {

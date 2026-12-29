@@ -19,11 +19,7 @@ Sheet is a bottom panel that slides up from the bottom of the screen, commonly u
 
 ## Installation
 
-Sheet is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/sheet
-```
+Sheet is included in `thestralui`.
 
 <Notice theme="blue">
   For native apps, we recommend [setting up native
@@ -34,7 +30,7 @@ npm install @thestralui/sheet
 ## Anatomy
 
 ```tsx
-import { Sheet } from 'thestralui' // or '@thestralui/sheet'
+import { Sheet } from 'thestralui' // or 'thestralui/sheet'
 
 export default () => (
   <Sheet>
@@ -194,11 +190,12 @@ For the best gesture experience on iOS and Android, Sheet supports optional inte
 npm install react-native-gesture-handler
 ```
 
-2. Add the setup import to your app entry point (before any ThestralUI imports):
+2. Add the setup import to your app entry point (before rendering the app):
 
 ```tsx
 // App.tsx or index.js
-import '@thestralui/native/setup-gesture-handler'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
+setupGestureHandler()
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 export default function App() {

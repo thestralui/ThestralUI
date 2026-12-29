@@ -25,10 +25,10 @@ Reserve the shape of pending content and identify the loading region to assistiv
 
 | State | Scenario |
 | --- | --- |
-| a multiline placeholder exposes one named, busy loading indicator | [Web accessibility test](../../../../code/ui/components-test/Skeleton.web.test.tsx) |
-| native text placeholders form a single accessible, busy progress indicator | [Native accessibility test](../../../../code/ui/components-test/Skeleton.native.test.tsx) |
-| native shimmer travel follows the measured width and reading direction in points | [Native direction test](../../../../code/ui/components-test/Skeleton.native.test.tsx) |
-| native Reduce Motion removes the shimmer and preserves the loading surface | [Native motion test](../../../../code/ui/components-test/Skeleton.native.test.tsx) |
+| a multiline placeholder exposes one named, busy loading indicator | [Web accessibility test](../../../../tests/components/Skeleton.web.test.tsx) |
+| native text placeholders form a single accessible, busy progress indicator | [Native accessibility test](../../../../tests/components/Skeleton.native.test.tsx) |
+| native shimmer travel follows the measured width and reading direction in points | [Native direction test](../../../../tests/components/Skeleton.native.test.tsx) |
+| native Reduce Motion removes the shimmer and preserves the loading surface | [Native motion test](../../../../tests/components/Skeleton.native.test.tsx) |
 | text lines sweep across the surface and follow live motion preferences | [Browser motion test](../../../../tests/web/Skeleton.animated.test.tsx) |
 
 ## Tokens
@@ -43,6 +43,6 @@ The active theme provides the surface and highlight colors. Size tokens control 
 ## Evidence
 
 - [Article summary demo](../../../../apps/docs-site/skeleton-demo.tsx)
-- [Web tests](../../../../code/ui/components-test/Skeleton.web.test.tsx)
-- [Native tests](../../../../code/ui/components-test/Skeleton.native.test.tsx)
+- [Web tests](../../../../tests/components/Skeleton.web.test.tsx)
+- [Native tests](../../../../tests/components/Skeleton.native.test.tsx)
 - [Animated browser test](../../../../tests/web/Skeleton.animated.test.tsx)

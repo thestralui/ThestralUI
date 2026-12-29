@@ -28,11 +28,11 @@ Show the route from the first ancestor to the current page. The caller supplies 
 
 | State | Scenario |
 | --- | --- |
-| renders ordered ancestors and marks exactly one current page | [Breadcrumbs.web.test.tsx](../../../../code/ui/components-test/Breadcrumbs.web.test.tsx) |
-| reveals hidden pages in order and restores focus when dismissed | [Breadcrumbs.web.test.tsx](../../../../code/ui/components-test/Breadcrumbs.web.test.tsx) |
-| mirrors decorative separators while preserving link order in RTL | [Breadcrumbs.web.test.tsx](../../../../code/ui/components-test/Breadcrumbs.web.test.tsx) |
-| opens the native overflow and activates a hidden destination once | [Breadcrumbs.native.test.tsx](../../../../code/ui/components-test/Breadcrumbs.native.test.tsx) |
-| resolves text sizes and colors from the active native theme | [Breadcrumbs.native.test.tsx](../../../../code/ui/components-test/Breadcrumbs.native.test.tsx) |
+| renders ordered ancestors and marks exactly one current page | [Breadcrumbs.web.test.tsx](../../../../tests/components/Breadcrumbs.web.test.tsx) |
+| reveals hidden pages in order and restores focus when dismissed | [Breadcrumbs.web.test.tsx](../../../../tests/components/Breadcrumbs.web.test.tsx) |
+| mirrors decorative separators while preserving link order in RTL | [Breadcrumbs.web.test.tsx](../../../../tests/components/Breadcrumbs.web.test.tsx) |
+| opens the native overflow and activates a hidden destination once | [Breadcrumbs.native.test.tsx](../../../../tests/components/Breadcrumbs.native.test.tsx) |
+| resolves text sizes and colors from the active native theme | [Breadcrumbs.native.test.tsx](../../../../tests/components/Breadcrumbs.native.test.tsx) |
 
 ## Tokens
 
@@ -46,5 +46,5 @@ Trail text uses the active theme, including nested themes. The size prop selects
 
 - [Visual fixture](../../../../apps/harness/src/families/BreadcrumbsFixture.tsx)
 - [Live example](../../../../apps/docs-site/examples/breadcrumbs.tsx)
-- [Web semantics and keyboard interaction](../../../../code/ui/components-test/Breadcrumbs.web.test.tsx)
-- [Native accessibility, interaction and theming](../../../../code/ui/components-test/Breadcrumbs.native.test.tsx)
+- [Web semantics and keyboard interaction](../../../../tests/components/Breadcrumbs.web.test.tsx)
+- [Native accessibility, interaction and theming](../../../../tests/components/Breadcrumbs.native.test.tsx)

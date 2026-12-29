@@ -11,11 +11,11 @@ description: Use the default Tailwind colors or generate v3 themes from your own
 
 ## Default colors
 
-`@thestralui/config/v6` includes Tailwind's `50` through `950` shades as absolute
+`thestralui/presets/v6` includes Tailwind's `50` through `950` shades as absolute
 tokens and recipe-generated adaptive themes:
 
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI(defaultConfig)
@@ -46,7 +46,7 @@ type V6Colors = {
 ```
 
 ```tsx fileName="thestralui.config.ts"
-import { createV6Config } from '@thestralui/config/v6-base'
+import { createV6Config } from '@thestralui/presets/v6-base'
 import { createThestralUI } from 'thestralui'
 import { themes, tokens } from './themes'
 
@@ -67,7 +67,7 @@ Subthemes reach them through parent fallback.
 `black`, `white`), so keeping the old colors while moving to v6 is two lines:
 
 ```tsx fileName="thestralui.config.ts"
-import { colors, createV6Config } from '@thestralui/config/v6'
+import { colors, createV6Config } from 'thestralui/presets/v6'
 import { v5ColorScales } from '@thestralui/themes/v5-color-scales'
 import { createThestralUI } from 'thestralui'
 

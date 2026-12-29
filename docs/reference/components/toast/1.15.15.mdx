@@ -25,7 +25,7 @@ package: toast
 Run the following command:
 
 ```bash
-yarn add @thestralui/toast burnt
+yarn add thestralui burnt
 ```
 
 Then, if targeting native, rebuild your React Native app. React Native requires sub-dependencies with native dependencies always be hoisted to your apps package.json and Toast relies on the amazing [Burnt](https://github.com/nandorojo/burnt) library by Fernando Rojo to provide its native functionality.
@@ -430,7 +430,7 @@ toastState.myPreset // or toastState.customData.myPreset
 To add TypeScript auto-completion for your custom fields, you can use TS module augmentation:
 
 ```ts
-declare module '@thestralui/toast' {
+declare module 'thestralui/toast' {
   interface CustomData {
     myPreset: 'error' | 'success' | 'warning'
   }

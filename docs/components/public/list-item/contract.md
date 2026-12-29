@@ -46,7 +46,7 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 
 | State | Scenario |
 | --- | --- |
-| passes root text styles and shorthands to wrapped text | [ListItem.native.test.tsx](../../../../code/ui/components-test/ListItem.native.test.tsx) |
+| passes root text styles and shorthands to wrapped text | [ListItem.native.test.tsx](../../../../tests/components/ListItem.native.test.tsx) |
 | ListItem pairs each departure with its platform and time | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
@@ -60,6 +60,8 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Fixture — [ListItemFixture.tsx](../../../../apps/harness/src/families/ListItemFixture.tsx)
-- Test — [ListItem.native.test.tsx](../../../../code/ui/components-test/ListItem.native.test.tsx)
+- Test — [ListItem.native.test.tsx](../../../../tests/components/ListItem.native.test.tsx)
 - Fixture — [ListItemDemoFixture.tsx](../../../../apps/harness/src/families/ListItemDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)
+- Fixture — [ListItemSurfaceFixture.tsx](../../../../apps/harness/src/families/ListItemSurfaceFixture.tsx)
+- Test — [PublicSubpaths.test.tsx](../../../../tests/web/PublicSubpaths.test.tsx)

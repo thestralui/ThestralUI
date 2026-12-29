@@ -21,52 +21,24 @@ package: linear-gradient
 
 ## Installation
 
-LinearGradient is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/linear-gradient
-```
+LinearGradient is included in `thestralui`.
 
 ### Native setup
 
-On native, LinearGradient uses `expo-linear-gradient` for rendering. This works with vanilla React Native or Expo.
-
-#### Step 1: install expo-linear-gradient
-
-```bash
-npm install expo-linear-gradient
-```
-
-#### Step 2: import the setup module
-
-In your app's entry file (index.js or App.tsx), before any ThestralUI imports:
-
-```tsx
-import '@thestralui/native/setup-expo-linear-gradient'
-```
-
-That's it! LinearGradient will automatically detect and use expo-linear-gradient when available.
-
-#### Without expo-linear-gradient
-
-If you don't set up expo-linear-gradient, LinearGradient will log a warning on native. On web, LinearGradient uses CSS gradients and doesn't require any additional setup.
+Native gradients use `backgroundImage` on React Native 0.76 or newer with the new architecture.
+Web uses CSS gradients. Both platforms work without a setup import.
 
 ## Usage
 
-Because LinearGradient requires a native package, it is not included in the main `thestralui` export. Import it either separately or using the path `/linear-gradient`:
-
 ```tsx
-import { LinearGradient } from '@thestralui/linear-gradient'
-import { LinearGradient } from 'thestralui/linear-gradient'
+import { LinearGradient } from 'thestralui/gradient'
 ```
 
-LinearGradient is a YStack that accepts all ThestralUI style props as well as theme colors. On native it renders `expo-linear-gradient` inside an `absoluteFill` wrapper.
+LinearGradient accepts YStack style props and theme colors.
 
 ## API reference
 
 ### LinearGradient
-
-See the [expo docs](https://docs.expo.dev/versions/latest/sdk/linear-gradient/) for more complete information.
 
 #### Alternative: backgroundImage style prop
 

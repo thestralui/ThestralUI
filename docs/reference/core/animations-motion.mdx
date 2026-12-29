@@ -11,7 +11,7 @@ description: High-performance web animations with WAAPI
 ## Installation
 
 ```bash
-yarn add @thestralui/animations-motion motion
+yarn add thestralui motion
 ```
 
 ## Configuration
@@ -19,7 +19,7 @@ yarn add @thestralui/animations-motion motion
 Add your animations to your [ThestralUI config](/docs/core/configuration):
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-motion'
+import { createAnimations } from 'thestralui/animations/motion'
 import { createThestralUI } from 'thestralui'
 
 export default createThestralUI({
@@ -97,7 +97,7 @@ For cross-platform apps, use Motion on web and Reanimated on native:
 
 ```tsx
 // animations.ts (web)
-import { createAnimations } from '@thestralui/animations-motion'
+import { createAnimations } from 'thestralui/animations/motion'
 
 export const animations = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },
@@ -106,7 +106,7 @@ export const animations = createAnimations({
 
 ```tsx
 // animations.native.ts
-import { createAnimations } from '@thestralui/animations-reanimated'
+import { createAnimations } from 'thestralui/animations/reanimated'
 
 export const animations = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },

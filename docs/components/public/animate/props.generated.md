@@ -1,6 +1,6 @@
 # animate public props
 
-## `@thestralui/animate:Animate`, `@thestralui/ui:Animate`, `thestralui:Animate`
+## `thestralui/native:Animate`, `thestralui/unstyled:Animate`, `thestralui/web:Animate`, `thestralui:Animate`
 
 | Property | Type |
 | --- | --- |

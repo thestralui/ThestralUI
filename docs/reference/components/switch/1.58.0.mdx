@@ -21,16 +21,12 @@ package: switch
 
 ## Installation
 
-Switch is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/switch
-```
+Switch is included in `thestralui`.
 
 ## Usage
 
 ```tsx
-import { Switch } from 'thestralui' // or '@thestralui/switch'
+import { Switch } from 'thestralui' // or 'thestralui/switch'
 
 export default () => (
   <Switch aria-label="Notifications" size="4">
@@ -50,8 +46,8 @@ If you define a `checked` variant, it will apply those styles.
 Here's an example:
 
 ```tsx
-import { View, styled } from '@thestralui/core'
-import { createSwitch } from '@thestralui/switch'
+import { View, styled } from 'thestralui/styling'
+import { createSwitch } from 'thestralui/unstyled'
 
 const Frame = styled(View, {
   variants: {

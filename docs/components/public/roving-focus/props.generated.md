@@ -1,6 +1,6 @@
 # roving-focus public props
 
-## `@thestralui/roving-focus:RovingFocusGroup`
+## `thestralui/unstyled:RovingFocusGroup`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -14,8 +14,9 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `onCurrentTabStopIdChange?` | `((tabStopId: string \| null, details: RovingFocusChangeDetails) => void) \| undefined` |
 | `onEntryFocus?` | `((details: RovingFocusEntryDetails) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
+| Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
-## `@thestralui/roving-focus:RovingFocusGroup.Item`, `@thestralui/roving-focus:RovingFocusGroupItem`
+## `thestralui/unstyled:RovingFocusGroup.Item`, `thestralui/unstyled:RovingFocusGroupItem`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -24,3 +25,4 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `__scopeRovingFocusGroup?` | `string \| undefined` |
 | `active?` | `boolean \| undefined` |
 | `tabStopId?` | `string \| undefined` |
+| Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |

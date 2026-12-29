@@ -1,6 +1,6 @@
 # breadcrumbs public props
 
-## `@thestralui/breadcrumbs:Breadcrumbs`
+## `@thestralui/private-ui/breadcrumbs:Breadcrumbs`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

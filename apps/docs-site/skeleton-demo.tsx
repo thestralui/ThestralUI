@@ -1,4 +1,4 @@
-import { Skeleton } from '@thestralui/skeleton'
+import { Skeleton } from '@thestralui/private-ui/skeleton'
 import { useState } from 'react'
 import { Button, Paragraph, YStack } from 'thestralui'
 import { mount } from './mount'

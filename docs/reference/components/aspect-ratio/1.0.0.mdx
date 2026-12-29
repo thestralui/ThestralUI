@@ -17,13 +17,13 @@ The default is a square.
 ## Usage with Image
 
 In a ThestralUI workspace, import `AspectRatio` from the private
-`@thestralui/aspect-ratio` package. Give the image the width and height of the
+`@thestralui/private-ui/aspect-ratio` package. Give the image the width and height of the
 frame. Use `objectFit="cover"` to crop its edges or `objectFit="contain"` to keep
 the whole image visible.
 
 ```tsx
-import { AspectRatio } from '@thestralui/aspect-ratio'
-import { Image } from '@thestralui/image'
+import { AspectRatio } from '@thestralui/private-ui/aspect-ratio'
+import { Image } from 'thestralui/image'
 
 export function TrailPhoto({ uri }: { uri: string }) {
   return (
