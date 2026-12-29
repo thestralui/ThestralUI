@@ -11,11 +11,7 @@ import type {
 import {
   activeElement,
   enqueueFocus,
-  findNonDisabledListIndex,
-  getMinListIndex,
-  getMaxListIndex,
   isHTMLElement,
-  isIndexOutOfListBounds,
   isTypeableCombobox,
   isVirtualClick,
   isVirtualPointerEvent,
@@ -585,4 +581,71 @@ export function useListNavigation(
     () => (enabled ? { reference, floating, item } : {}),
     [enabled, reference, floating, item]
   )
+}
+
+type DisabledIndices = Array<number> | ((index: number) => boolean)
+
+function isListIndexDisabled(
+  listRef: { current: Array<HTMLElement | null> },
+  index: number,
+  disabledIndices?: DisabledIndices
+): boolean {
+  if (typeof disabledIndices === 'function') return disabledIndices(index)
+  if (disabledIndices) return disabledIndices.includes(index)
+  const element = listRef.current[index]
+  return (
+    element == null ||
+    element.hasAttribute('disabled') ||
+    element.getAttribute('aria-disabled') === 'true'
+  )
+}
+
+function findNonDisabledListIndex(
+  listRef: { current: Array<HTMLElement | null> },
+  {
+    startingIndex = -1,
+    decrement = false,
+    disabledIndices,
+    amount = 1,
+  }: {
+    startingIndex?: number
+    decrement?: boolean
+    disabledIndices?: DisabledIndices
+    amount?: number
+  } = {}
+): number {
+  let index = startingIndex
+  do {
+    index += decrement ? -amount : amount
+  } while (
+    index >= 0 &&
+    index <= listRef.current.length - 1 &&
+    isListIndexDisabled(listRef, index, disabledIndices)
+  )
+  return index
+}
+
+function getMinListIndex(
+  listRef: { current: Array<HTMLElement | null> },
+  disabledIndices: DisabledIndices | undefined
+): number {
+  return findNonDisabledListIndex(listRef, { disabledIndices })
+}
+
+function getMaxListIndex(
+  listRef: { current: Array<HTMLElement | null> },
+  disabledIndices: DisabledIndices | undefined
+): number {
+  return findNonDisabledListIndex(listRef, {
+    decrement: true,
+    startingIndex: listRef.current.length,
+    disabledIndices,
+  })
+}
+
+function isIndexOutOfListBounds(
+  listRef: { current: Array<HTMLElement | null> },
+  index: number
+): boolean {
+  return index < 0 || index >= listRef.current.length
 }

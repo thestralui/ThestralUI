@@ -1,3 +1,4 @@
+import type { Layers } from '../../../../contracts/src/overlay/layers'
 import { useEffect, useRef, type RefObject } from 'react'
 
 type ScrollLock = {
@@ -52,6 +53,18 @@ function pinnedHeader(doc: Document, view: Window) {
   }
 }
 
+function applyLockStyles(
+  style: CSSStyleDeclaration,
+  changes: Partial<CSSStyleDeclaration>
+) {
+  const previous: Partial<CSSStyleDeclaration> = {}
+  for (const key in changes) {
+    previous[key] = style[key]
+    style[key] = changes[key]!
+  }
+  return () => Object.assign(style, previous)
+}
+
 function lock(doc: Document, view: Window): ScrollLock {
   const { documentElement: html, body } = doc
   const { navigator, scrollX, scrollY, innerWidth } = view
@@ -62,34 +75,25 @@ function lock(doc: Document, view: Window): ScrollLock {
   const anchor = isIOS && scrollY > 0 ? visibleAnchor(doc, view) : undefined
   const correctHeader = isIOS && scrollY > 0 ? pinnedHeader(doc, view) : undefined
   const previousFocus = doc.activeElement
-  const htmlStyles = {
-    overflow: html.style.overflow,
-    scrollbarGutter: html.style.scrollbarGutter,
-    overscrollBehavior: html.style.overscrollBehavior,
-  }
-  const bodyStyles = {
-    overscrollBehavior: body.style.overscrollBehavior,
-    position: body.style.position,
-    top: body.style.top,
-    left: body.style.left,
-    right: body.style.right,
-    overflow: body.style.overflow,
-  }
-
-  // iOS overlay scrollbars need no reserved gutter or clientWidth layout read.
-  if (!isIOS && innerWidth > html.clientWidth) html.style.scrollbarGutter = 'stable'
-  html.style.overflow = 'hidden'
-  html.style.overscrollBehavior = 'none'
-  body.style.overscrollBehavior = 'none'
-  if (isIOS) {
-    body.style.position = 'fixed'
-    body.style.top = -scrollY + 'px'
-    // Opposing insets preserve the original content box, including margins.
-    body.style.left = -scrollX + 'px'
-    body.style.right = scrollX + 'px'
-    // A hidden overflow would create a new scrollport for sticky descendants.
-    body.style.overflow = 'clip'
-  }
+  // Reserve a gutter only when the scrollbar consumed layout space.
+  const restorePage = applyLockStyles(html.style, {
+    scrollbarGutter:
+      !isIOS && innerWidth > html.clientWidth ? 'stable' : html.style.scrollbarGutter,
+    overflow: 'hidden',
+    overscrollBehavior: 'none',
+  })
+  const restoreBody = applyLockStyles(body.style, {
+    overscrollBehavior: 'none',
+    ...(isIOS && {
+      position: 'fixed',
+      top: -scrollY + 'px',
+      // Opposing insets preserve the content box, including margins.
+      left: -scrollX + 'px',
+      right: scrollX + 'px',
+      // Hidden overflow creates a second scrollport for sticky descendants.
+      overflow: 'clip',
+    }),
+  })
 
   const restoreHeader = correctHeader?.()
   const ranges = new Set<Range>()
@@ -111,9 +115,8 @@ function lock(doc: Document, view: Window): ScrollLock {
       doc.removeEventListener('touchmove', preventBackgroundScroll, true)
       doc.removeEventListener('wheel', preventBackgroundScroll, true)
       restoreHeader?.()
-      Object.assign(html.style, htmlStyles)
-      if (isIOS) Object.assign(body.style, bodyStyles)
-      else body.style.overscrollBehavior = bodyStyles.overscrollBehavior
+      restorePage()
+      restoreBody()
 
       const behavior = html.style.scrollBehavior
       html.style.scrollBehavior = 'auto'
@@ -139,6 +142,23 @@ function lock(doc: Document, view: Window): ScrollLock {
   }
 }
 
+export const lockScroll: Layers<HTMLTemplateElement>['lockScroll'] = (start, end) => {
+  const doc: LockDocument = start.ownerDocument
+  if (!doc.defaultView) return
+  // A document can host several independent React roots and package copies.
+  const state = (doc[lockKey] ??= lock(doc, doc.defaultView))
+  const range = doc.createRange()
+  range.setStartAfter(start)
+  range.setEndBefore(end)
+  state.ranges.add(range)
+  return () => {
+    state.ranges.delete(range)
+    if (state.ranges.size) return
+    delete doc[lockKey]
+    state.release()
+  }
+}
+
 export function useDisableBodyScroll(enabled: boolean): {
   start: RefObject<HTMLTemplateElement | null>
   end: RefObject<HTMLTemplateElement | null>
@@ -147,20 +167,7 @@ export function useDisableBodyScroll(enabled: boolean): {
   const end = useRef<HTMLTemplateElement>(null)
   useEffect(() => {
     if (!enabled || !start.current || !end.current) return
-    const doc: LockDocument = start.current.ownerDocument
-    if (!doc.defaultView) return
-    // A document can host several independent React roots and package copies.
-    const state = (doc[lockKey] ??= lock(doc, doc.defaultView))
-    const range = doc.createRange()
-    range.setStartAfter(start.current)
-    range.setEndBefore(end.current)
-    state.ranges.add(range)
-    return () => {
-      state.ranges.delete(range)
-      if (state.ranges.size) return
-      delete doc[lockKey]
-      state.release()
-    }
+    return lockScroll(start.current, end.current)
   }, [enabled])
   return { start, end }
 }

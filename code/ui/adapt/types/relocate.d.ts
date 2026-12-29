@@ -1,0 +1,2 @@
+export declare function createRelocator<Host extends ParentNode & ChildNode & HTMLOrSVGElement>(isHost: (node: unknown) => node is Host): (source: unknown, destination: unknown) => void | (() => void);
+//# sourceMappingURL=relocate.d.ts.map

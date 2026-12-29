@@ -33,7 +33,9 @@
 /dom/src/tables/tags.ts
 /dom/src/tables/types.ts
 /dom/src/typography.ts
+/floating/src/flushSync.ts
 /floating/src/interactions/placement.ts
+/floating/src/interactions/utils.ts
 /font-size/src/size.ts
 /font/src/fontRules.ts
 /font/src/insertFontStyle.ts
@@ -192,6 +194,7 @@
 /theme/src/updateStyle.ts
 /use-element-layout/src/contracts/layout.ts
 /use-element-layout/src/index.tsx
+/use-escape-keydown/src/escape.ts
 /use-keyboard-visible/src/useKeyboardVisible.ts
 /use-window-dimensions/src/contracts/viewport.ts
 /use-window-dimensions/src/helpers.native.ts

@@ -4,6 +4,7 @@ import { createChangeEventDetails } from '@thestralui/core'
 import { idle, useAsyncEffect } from '@thestralui/use-async'
 import { useEvent } from '@thestralui/use-event'
 import * as React from 'react'
+import { trapFocus, suppressFocus } from './trapFocus'
 import { useFocusScopeControllerContext } from './FocusScopeController'
 import type { FocusScopeProps, ScopedProps } from './types'
 
@@ -87,23 +88,21 @@ function getFocusScopeStyle(style?: React.CSSProperties) {
   }
 }
 
-/** Recover after the browser has finished a focus transition, including removal
- * of the active control. Pointer selection inside the panel must not be interrupted. */
 function setupFocusTrap(
   container: HTMLElement,
   lastFocused: React.MutableRefObject<HTMLElement | null>,
   recoverOnEnable: boolean
 ) {
   const doc = container.ownerDocument
-  const view = doc.defaultView!
-  let frame: number | undefined
-  let selecting = false
-
-  function recover() {
-    if (frame !== undefined || selecting) return
-    frame = view.requestAnimationFrame(() => {
-      frame = undefined
-      if (selecting || !isActiveScope(container, true)) return
+  return trapFocus(
+    container,
+    lastFocused,
+    recoverOnEnable,
+    ownsFocus,
+    () => activeElement(doc),
+    isHidden,
+    () => {
+      if (!isActiveScope(container, true)) return
       const current = activeElement(doc)
       if (ownsFocus(container, current) && !isHidden(current)) return
 
@@ -113,59 +112,8 @@ function setupFocusTrap(
         if (ownsFocus(container, activeElement(doc))) return
       }
       focusFirst(container)
-    })
-  }
-
-  function handleFocusIn() {
-    const target = activeElement(doc)
-    if (ownsFocus(container, target)) lastFocused.current = target
-    else recover()
-  }
-
-  function handleFocusOut(event: FocusEvent) {
-    if (!ownsFocus(container, event.relatedTarget as HTMLElement | null)) recover()
-  }
-
-  function startSelection(event: PointerEvent) {
-    selecting = event.composedPath().includes(container)
-  }
-
-  function endSelection() {
-    selecting = false
-  }
-
-  const observer = new MutationObserver((records) => {
-    const previous = lastFocused.current
-    if (!previous) return
-    // Ignore style churn in unrelated parts of an animating panel.
-    if (
-      !ownsFocus(container, previous) ||
-      (records.some((record) => record.target.contains(previous)) && isHidden(previous))
-    )
-      recover()
-  })
-  observer.observe(container, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['disabled', 'hidden', 'inert', 'style', 'class'],
-  })
-  doc.addEventListener('pointerdown', startSelection, true)
-  doc.addEventListener('pointerup', endSelection, true)
-  doc.addEventListener('pointercancel', endSelection, true)
-  doc.addEventListener('focusin', handleFocusIn)
-  doc.addEventListener('focusout', handleFocusOut)
-  if (recoverOnEnable) recover()
-
-  return () => {
-    if (frame !== undefined) view.cancelAnimationFrame(frame)
-    observer.disconnect()
-    doc.removeEventListener('pointerdown', startSelection, true)
-    doc.removeEventListener('pointerup', endSelection, true)
-    doc.removeEventListener('pointercancel', endSelection, true)
-    doc.removeEventListener('focusin', handleFocusIn)
-    doc.removeEventListener('focusout', handleFocusOut)
-  }
+    }
+  )
 }
 
 export function useFocusScope(
@@ -232,16 +180,8 @@ export function useFocusScope(
 
   useIsomorphicLayoutEffect(() => {
     if (!active || !container) return
-    if (noFocus) {
-      const doc = container.ownerDocument
-      const blur = () => {
-        const current = activeElement(doc)
-        if (current && current !== doc.body) current.blur?.()
-      }
-      blur()
-      doc.addEventListener('focusin', blur, true)
-      return () => doc.removeEventListener('focusin', blur, true)
-    }
+    if (noFocus)
+      return suppressFocus(container, () => activeElement(container.ownerDocument))
 
     const entry = { container, trapped, ancestors }
     // Child layout effects run before their parent on a simultaneous mount.

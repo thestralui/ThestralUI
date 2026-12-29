@@ -1,5 +1,7 @@
 'use client'
 
+import { observeWheel } from './utils'
+
 import * as React from 'react'
 import { flushSync } from '../flushSync'
 import { useEvent } from '@thestralui/use-event'
@@ -57,11 +59,8 @@ export function useInnerOffset(
     const el = scrollRef?.current || elements.floating
 
     if (open && el) {
-      el.addEventListener('wheel', onWheel)
-
-      // wait for the position to be ready
-      requestAnimationFrame(() => {
-        prevScrollTopRef.current = el.scrollTop
+      const release = observeWheel(el, onWheel, (top) => {
+        prevScrollTopRef.current = top
 
         if (overflowRef.current != null) {
           initialOverflowRef.current = { ...overflowRef.current }
@@ -71,7 +70,7 @@ export function useInnerOffset(
       return () => {
         prevScrollTopRef.current = null
         initialOverflowRef.current = null
-        el.removeEventListener('wheel', onWheel)
+        release()
       }
     }
   }, [enabled, open, elements.floating, overflowRef, scrollRef, onChange])

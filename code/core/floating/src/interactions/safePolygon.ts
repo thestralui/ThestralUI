@@ -1,7 +1,7 @@
 'use client'
 
 import type { HandleCloseFn, SafePolygonOptions } from './types'
-import { contains, getTarget } from './utils'
+import { contains, getTarget, measurePopup, debugDrawPolygon, debugClear } from './utils'
 
 import {
   isInside,
@@ -22,78 +22,6 @@ import {
 //
 // unlike @floating-ui/react, we do NOT add a documentElement mouseleave
 // listener, which fixes the window-blur-closing-popover bug.
-// debug overlay — renders polygon + trough as SVG on top of everything
-let debugSvg: SVGSVGElement | null = null
-function debugDrawPolygon(
-  polygon: Point[],
-  trough: Point[],
-  cursor: Point,
-  anchor: Point
-) {
-  if (typeof document === 'undefined') return
-  if (!debugSvg) {
-    debugSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    debugSvg.id = '__safe-polygon-debug'
-    Object.assign(debugSvg.style, {
-      position: 'fixed',
-      inset: '0',
-      width: '100vw',
-      height: '100vh',
-      pointerEvents: 'none',
-      zIndex: '999999',
-    })
-    document.body.appendChild(debugSvg)
-  }
-  debugSvg.replaceChildren()
-
-  // trough rectangle (blue)
-  if (trough.length) {
-    const troughEl = document.createElementNS('http://www.w3.org/2000/svg', 'polygon')
-    troughEl.setAttribute('points', trough.map((p) => p.join(',')).join(' '))
-    troughEl.setAttribute('fill', 'rgba(0,100,255,0.15)')
-    troughEl.setAttribute('stroke', 'rgba(0,100,255,0.6)')
-    troughEl.setAttribute('stroke-width', '1')
-    debugSvg.appendChild(troughEl)
-  }
-
-  // safe polygon (red)
-  if (polygon.length) {
-    const polyEl = document.createElementNS('http://www.w3.org/2000/svg', 'polygon')
-    polyEl.setAttribute('points', polygon.map((p) => p.join(',')).join(' '))
-    polyEl.setAttribute('fill', 'rgba(255,50,50,0.2)')
-    polyEl.setAttribute('stroke', 'rgba(255,50,50,0.8)')
-    polyEl.setAttribute('stroke-width', '1.5')
-    debugSvg.appendChild(polyEl)
-  }
-
-  // anchor point (green circle)
-  const anchorCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-  anchorCircle.setAttribute('cx', String(anchor[0]))
-  anchorCircle.setAttribute('cy', String(anchor[1]))
-  anchorCircle.setAttribute('r', '5')
-  anchorCircle.setAttribute('fill', 'lime')
-  anchorCircle.setAttribute('stroke', 'darkgreen')
-  anchorCircle.setAttribute('stroke-width', '1.5')
-  debugSvg.appendChild(anchorCircle)
-
-  // cursor point (yellow circle)
-  const cursorCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-  cursorCircle.setAttribute('cx', String(cursor[0]))
-  cursorCircle.setAttribute('cy', String(cursor[1]))
-  cursorCircle.setAttribute('r', '4')
-  cursorCircle.setAttribute('fill', 'yellow')
-  cursorCircle.setAttribute('stroke', 'orange')
-  cursorCircle.setAttribute('stroke-width', '1.5')
-  debugSvg.appendChild(cursorCircle)
-}
-
-function debugClear() {
-  if (debugSvg) {
-    debugSvg.remove()
-    debugSvg = null
-  }
-}
-
 export function safePolygon(options: SafePolygonOptions = {}): HandleCloseFn {
   const { buffer = 0.5, blockPointerEvents = false, __debug = false } = options
 
@@ -125,8 +53,7 @@ export function safePolygon(options: SafePolygonOptions = {}): HandleCloseFn {
       const isLeave = event.type === 'mouseleave'
       const isOverFloatingEl = contains(elements.floating, target)
       const isOverReferenceEl = contains(domReference, target)
-      const refRect = domReference.getBoundingClientRect()
-      const rect = elements.floating.getBoundingClientRect()
+      const { refRect, rect } = measurePopup(domReference, elements.floating)
       const side = placement.split('-')[0] as Side
 
       const isOverReferenceRect = isInside(clientPoint, refRect)
@@ -168,7 +95,10 @@ export function safePolygon(options: SafePolygonOptions = {}): HandleCloseFn {
       const { poly, rectPoly } = polygons
 
       if (__debug) {
-        debugDrawPolygon(poly, rectPoly, clientPoint, [x, y])
+        debugDrawPolygon(elements.floating.ownerDocument, poly, rectPoly, clientPoint, [
+          x,
+          y,
+        ])
       }
 
       if (isPointInPolygon(clientPoint, rectPoly)) {
@@ -176,7 +106,7 @@ export function safePolygon(options: SafePolygonOptions = {}): HandleCloseFn {
       }
 
       if (hasLanded && !isOverReferenceRect) {
-        if (__debug) debugClear()
+        if (__debug) debugClear(elements.floating.ownerDocument)
         return onClose()
       }
 
@@ -191,7 +121,7 @@ export function safePolygon(options: SafePolygonOptions = {}): HandleCloseFn {
       }
 
       // outside polygon — close
-      if (__debug) debugClear()
+      if (__debug) debugClear(elements.floating.ownerDocument)
       onClose()
     }
   }

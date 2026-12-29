@@ -1,3 +1,4 @@
+import { createPresentationHosts, useAnchorTag } from './presentationHosts'
 import { controlHost, nativeControlView } from '@thestralui/native'
 import {
   ComponentContext,
@@ -40,13 +41,9 @@ export function hasSystemPresentation(control: 'Sheet' | 'Popover' = 'Sheet') {
   return getNativeCapabilities().platform === 'ios' && !!controlHost(control)
 }
 
-function presentation(name: 'Sheet' | 'Popover' | 'Dialog') {
-  return { Host: nativeControlView(name), name }
-}
-const presentations = {
-  sheet: presentation('Sheet'),
-  popover: presentation('Popover'),
-  dialog: presentation('Dialog'),
+const presentations = createPresentationHosts((name) => nativeControlView(name))
+function readTag(source: unknown) {
+  return findNodeHandle(source as Parameters<typeof findNodeHandle>[0])
 }
 
 export function SystemPresentation(props: SystemPresentationProps) {
@@ -171,18 +168,8 @@ function MountedPresentation({
     fitHeight == null &&
     measuredHeight == null
   const [revision, acknowledge] = useReducer((value: number) => value + 1, 0)
-  const [anchorTag, setAnchorTag] = useState<number | null>()
   const needsAnchor = !anchorID && !anchorRect && !!anchorRef
-  // Refs can point to a replacement trigger after any React commit without
-  // changing identity. Read the mounted native tag after refs are attached.
-  useLayoutEffect(() => {
-    if (open && needsAnchor) {
-      const source = anchorRef.current as Parameters<typeof findNodeHandle>[0]
-      setAnchorTag(source ? findNodeHandle(source) : null)
-    } else {
-      setAnchorTag(undefined)
-    }
-  }, [anchorRef, needsAnchor, open, children])
+  const anchorTag = useAnchorTag(open, needsAnchor, anchorRef, children, readTag)
   const removed = useRef(false)
   const closed = useRef(false)
   const appeared = useRef(false)

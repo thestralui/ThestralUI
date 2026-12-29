@@ -1,7 +1,8 @@
 import type { ThestralUIElement, ViewProps } from '@thestralui/core';
 import { createStyledContext } from '@thestralui/core';
+import type { Placement, Strategy } from './contracts/positioning.js';
 import type { PopupTriggerMap } from '@thestralui/floating';
-import type { Coords, OffsetOptions, Placement, SizeOptions, Strategy, UseFloatingReturn } from '@thestralui/floating';
+import type { Coords, OffsetOptions, SizeOptions, UseFloatingReturn } from '@thestralui/floating';
 import { flip, shift } from '@thestralui/floating';
 import * as React from 'react';
 type ShiftProps = typeof shift extends (options: infer Opts) => void ? Opts : never;

@@ -136,3 +136,6 @@
 /react-native-web-lite/src/vendor/react-native/emitter/_EventSubscription.js
 /react-native-web-lite/src/vendor/react-native/emitter/_EventSubscriptionVendor.js
 /react-native-web-lite/src/without-animated.tsx
+/use-async/src/errors.ts
+/use-async/src/idle.ts
+/use-async/src/sleep.ts

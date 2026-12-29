@@ -15,6 +15,7 @@ import {
   styled,
   useEvent,
 } from '@thestralui/core'
+import type { Placement, Side, Strategy } from './contracts/positioning'
 import type { PopupTriggerMap } from '@thestralui/floating'
 import { FloatingOverrideContext } from '@thestralui/floating'
 import type {
@@ -23,11 +24,8 @@ import type {
   Middleware,
   MiddlewareState,
   OffsetOptions,
-  Placement,
   ReferenceType,
-  Side,
   SizeOptions,
-  Strategy,
   UseFloatingReturn,
 } from '@thestralui/floating'
 import {

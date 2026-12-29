@@ -79,6 +79,9 @@
     "platforms/web/src/input/pan/types.ts": {
       "./gesture": "@thestralui/react-native-types"
     },
+    "platforms/web/src/overlay/focus-registry.ts": {
+      "../../../../contracts/src/overlay/focus": "./focusable"
+    },
     "platforms/web/src/react-native-compat/DeviceInfo/index.tsx": {
       "../../environment/Dimensions": "../Dimensions/index"
     },
@@ -248,6 +251,7 @@
       "core/web/src/helpers/renderer.ts",
       "core/animations-react-native/src/renderer.ts"
     ],
+    "native/src/environment/screen-height.ts": "ui/sheet/src/stableViewportHeight.native.ts",
     "native/src/environment/setup-media.ts": "core/core/src/registerMedia.ts",
     "native/src/environment/transparency.ts": "ui/glass/src/transparency.ts",
     "native/src/environment/viewport.ts": "core/use-window-dimensions/src/helpers.native.ts",
@@ -261,13 +265,16 @@
       "ui/react-native-web/src/pressability.ts"
     ],
     "native/src/input/responders.ts": "ui/react-native-web/src/nativeResponders.ts",
+    "native/src/overlay/focus-registry.ts": "ui/focusable/src/focusRegistry.native.ts",
     "native/src/overlay/reader-focus.ts": "ui/glass/src/readerFocus.ts",
+    "native/src/overlay/relay.tsx": "ui/portal/src/relay.tsx",
     "native/src/overlay/scroll-focus.ts": "ui/native-nav-theme/src/scrollFocus.ts",
     "native/src/rendering/androidMediaSize.ts": "core/web/src/helpers/androidMediaSize.native.ts",
     "native/src/rendering/base-views.ts": "core/core/src/getBaseViews.native.ts",
     "native/src/rendering/control-view.ts": "core/native/src/createControlView.ts",
     "native/src/rendering/html-events.ts": "core/web/src/dom/adapters.ts",
     "native/src/rendering/html.tsx": "core/web/src/dom/nativeHosts.tsx",
+    "native/src/rendering/keyboard-layout.ts": "ui/sheet/src/keyboardLayout.ts",
     "native/src/rendering/layer.tsx": "core/native/src/createNativeLayer.tsx",
     "native/src/rendering/mobile-control.ts": "ui/react-native-web/src/mobileControl.ts",
     "native/src/rendering/optimized-view.tsx": "core/core/src/createOptimizedView.native.tsx",
@@ -275,6 +282,7 @@
     "native/src/rendering/scroll-region.ts": "ui/scroll-view/src/scrollRegion.ts",
     "native/src/rendering/selection-reveal.ts": "ui/glass/src/selectionReveal.ts",
     "native/src/rendering/setElementProps.tsx": "core/web/src/helpers/setElementProps.native.tsx",
+    "native/src/rendering/sheet-rows.ts": "ui/sheet/src/observeSheetRows.native.ts",
     "native/src/styling/color.ts": "core/normalize-css-color/src/index.native.ts",
     "native/src/styling/font-family.ts": "core/web/src/helpers/nativeFontFamily.ts",
     "native/src/styling/mounted-styles.ts": "core/web/src/helpers/mountedStyles.ts",
@@ -292,7 +300,9 @@
     "native/src/system-ui/menu-asset.ts": "core/native/src/resolveMenuAsset.native.ts",
     "native/src/system-ui/menus.tsx": "core/native/src/commandMenu.tsx",
     "native/src/system-ui/navigation.ts": "ui/native-nav-theme/src/navigationHosts.ts",
+    "native/src/system-ui/presentation-hosts.ts": "ui/sheet/src/presentationHosts.ts",
     "native/src/system-ui/presentations.ts": "ui/glass/src/windowAlert.ts",
+    "native/src/system-ui/sheet-window.ts": "ui/sheet/src/sheetWindow.ts",
     "web/src/device/AccessibilityInfo/index.tsx": "packages/react-native-web-lite/src/AccessibilityInfo/index.tsx",
     "web/src/device/Clipboard/index.tsx": "packages/react-native-web-lite/src/Clipboard/index.tsx",
     "web/src/device/Linking/index.tsx": "packages/react-native-web-lite/src/Linking/index.tsx",
@@ -341,6 +351,7 @@
     "web/src/input/TouchableWithoutFeedback.tsx": "packages/react-native-web-lite/src/TouchableWithoutFeedback.tsx",
     "web/src/input/createEventHandle/index.tsx": "core/react-native-web-internals/src/modules/createEventHandle/index.tsx",
     "web/src/input/drag-transfer.ts": "ui/glass/src/dragTransfer.ts",
+    "web/src/input/escape.ts": "core/use-escape-keydown/src/escape.ts",
     "web/src/input/eventHandling.ts": "core/web/src/eventHandling.ts",
     "web/src/input/keyboardTarget.ts": "core/web/src/helpers/keyboardTarget.ts",
     "web/src/input/modality/index.tsx": "core/react-native-web-internals/src/modules/modality/index.tsx",
@@ -361,6 +372,25 @@
     "web/src/input/useEvent/index.tsx": "core/react-native-web-internals/src/modules/useEvent/index.tsx",
     "web/src/input/useHover/index.tsx": "core/react-native-web-internals/src/modules/useHover/index.tsx",
     "web/src/input/webPressKeys.ts": "core/web/src/helpers/webPressKeys.ts",
+    "web/src/overlay/dismissal-order.ts": [
+      "ui/dismissable/src/dismissalOrder.ts",
+      "ui/sheet/src/dismissalOrder.ts"
+    ],
+    "web/src/overlay/floating.ts": "core/floating/src/interactions/utils.ts",
+    "web/src/overlay/flushSync.ts": [
+      "core/floating/src/flushSync.ts",
+      "ui/popper/src/flushSync.ts"
+    ],
+    "web/src/overlay/focus-guards.ts": "ui/focus-guard/src/retainGuards.ts",
+    "web/src/overlay/focus-registry.ts": "ui/focusable/src/registerFocusable.ts",
+    "web/src/overlay/focus-trap.ts": "ui/focus-scope/src/trapFocus.ts",
+    "web/src/overlay/idle/errors.ts": "packages/use-async/src/errors.ts",
+    "web/src/overlay/idle/idle.ts": "packages/use-async/src/idle.ts",
+    "web/src/overlay/idle/sleep.ts": "packages/use-async/src/sleep.ts",
+    "web/src/overlay/portal.ts": "ui/portal/src/modalAccessibility.ts",
+    "web/src/overlay/relocate.ts": "ui/adapt/src/relocate.ts",
+    "web/src/overlay/roving-focus.ts": "ui/roving-focus/src/rovingFocus.ts",
+    "web/src/overlay/scroll-lock.ts": "ui/remove-scroll/src/useDisableScroll.ts",
     "web/src/react-native-compat/Alert/index.tsx": "packages/react-native-web-lite/src/Alert/index.tsx",
     "web/src/react-native-compat/AppState/index.tsx": "packages/react-native-web-lite/src/AppState/index.tsx",
     "web/src/react-native-compat/BackHandler/index.tsx": "packages/react-native-web-lite/src/BackHandler/index.tsx",
@@ -525,6 +555,7 @@
     "web/src/rendering/layout/group-direction.ts": "ui/group/src/rowDirection.ts",
     "web/src/rendering/preprocess.ts": "packages/react-native-web-lite/src/preprocess.ts",
     "web/src/rendering/render/index.tsx": "packages/react-native-web-lite/src/render/index.tsx",
+    "web/src/rendering/sheet-rows.ts": "ui/sheet/src/observeSheetRows.ts",
     "web/src/rendering/styleTypes.ts": "packages/react-native-web-lite/src/styleTypes.ts",
     "web/src/rendering/types.ts": "packages/react-native-web-lite/src/types.ts",
     "web/src/rendering/vector.ts": "packages/react-native-svg/src/index.ts",

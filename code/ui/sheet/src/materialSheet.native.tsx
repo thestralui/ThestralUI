@@ -1,3 +1,4 @@
+import { sheetWindow } from './sheetWindow'
 import { controlHost, nativeControlView } from '@thestralui/native'
 import { PortalProvider } from '@thestralui/portal'
 import {
@@ -91,37 +92,20 @@ export function MaterialSheet({
   const dragHandleHeight = showsGrabber ? MATERIAL_TOUCH_TARGET : 0
   const frame = useContext(SafeAreaFrameContext)
   const insets = useSafeAreaInsets()
-  // Screens measures every stop against the dialog decor, which can occupy
-  // only part of a display in split screen. Legacy windows exclude the bars.
-  const bars = (insets?.top ?? 0) + (insets?.bottom ?? 0)
-  const screenHeight = Dimensions.get('screen').height
-  let dialogHeight = height
-  if (height < screenHeight && bars > 0) {
-    if (!DeviceInfo.getConstants().isEdgeToEdge) {
-      dialogHeight = Math.min(screenHeight, height + bars)
-    } else if (
-      frame &&
-      frame.x === 0 &&
-      frame.y === 0 &&
-      Math.abs(frame.width - width) * scale <= 1 &&
-      frame.height > height &&
-      [insets?.top, insets?.bottom, bars].some(
-        (inset) => inset && Math.abs(frame.height - height - inset) * scale <= 1
-      )
-    ) {
-      // Before the Activity is attached, RN can report app bounds without
-      // a system bar even for edge-to-edge windows. Only restore a measured
-      // bar difference, never a stale full-screen frame during a resize.
-      dialogHeight = frame.height
-    }
-  }
+  const { bars, dialogHeight: initialHeight } = sheetWindow(
+    { height, width, scale },
+    frame,
+    insets,
+    Dimensions.get('screen').height,
+    () => DeviceInfo.getConstants().isEdgeToEdge
+  )
   // The activity can miss a split-screen resize while the open dialog
   // already uses its new decor height. Screens derives its stops from that
   // decor. Keep the measurement local to the current presentation and stop.
   const visit = useMemo(() => ({ open, position }), [open, position])
   const [peekWindow, setPeekWindow] = useState<{ visit: typeof visit; height: number }>()
   const measuredHeight = peekWindow?.visit === visit ? peekWindow.height : undefined
-  if (measuredHeight) dialogHeight = measuredHeight
+  const dialogHeight = measuredHeight || initialHeight
   const maxFitHeight = Math.max(0, dialogHeight - bars)
   const [generation, setGeneration] = useState(0)
   // Screens opens the dialog while applying host props, before Fabric inserts
