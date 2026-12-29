@@ -41,6 +41,9 @@
     },
     "integrations/styling/tailwind/src/frontend.ts": {
       "../../../../contracts/src/styling/syntax": "@thestralui/core/internal-runtime"
+    },
+    "integrations/system-ui/expo-modules/src/resolve-host.ts": {
+      "../../../../core/src/controls/decide": "@thestralui/constants"
     }
   },
   "contracts": {
@@ -97,6 +100,8 @@
     "overlay/floating-ui/src/rounded.ts": "core/floating/src/middleware/rounded.ts",
     "overlay/one-portal/src/index.tsx": "core/native/src/onePortal.tsx",
     "overlay/teleport/src/index.tsx": "core/native/src/teleport.tsx",
+    "rendering/legend-list/src/list.native.ts": "ui/fast-list/src/legend.native.ts",
+    "rendering/legend-list/src/list.ts": "ui/fast-list/src/legend.ts",
     "rendering/react-native-svg/src/index.native.ts": [
       "packages/react-native-svg/src/index.native.ts",
       "packages/local-icons/src/vector.ts"
@@ -140,6 +145,9 @@
     "styling/tailwind/src/stateModifiers.ts": "core/style-grammar/src/runtime/stateModifiers.ts",
     "styling/tailwind/src/states.ts": "core/style-grammar/src/runtime/states.ts",
     "styling/tailwind/src/toolingRegistry.ts": "core/style-grammar/src/tooling/toolingRegistry.ts",
+    "system-ui/burnt/src/indicator.ts": "ui/toast/src/indicator.ts",
+    "system-ui/burnt/src/peer.ts": "core/native/src/burntPeer.ts",
+    "system-ui/expo-blur/src/blur.native.ts": "ui/glass/src/expoBlur.native.ts",
     "system-ui/expo-modules/android/build.gradle": "ui/glass/android/build.gradle",
     "system-ui/expo-modules/android/src/main/AndroidManifest.xml": "ui/glass/android/src/main/AndroidManifest.xml",
     "system-ui/expo-modules/android/src/main/java/ui/thestral/presentation/CommandScopeViewShell.kt": "ui/glass/android/src/main/java/ui/thestral/presentation/CommandScopeView.kt",
@@ -300,7 +308,20 @@
     "system-ui/expo-modules/ios/navigation/ThestralNavigationTypography.podspec": "ui/native-nav-theme/ios/ThestralNavigationTypography.podspec",
     "system-ui/expo-modules/ios/navigation/ThestralNavigationTypographyModule.swift": "ui/native-nav-theme/ios/ThestralNavigationTypographyModule.swift",
     "system-ui/expo-modules/ios/navigation/expo-module.config.json": "ui/native-nav-theme/expo-module.config.json",
-    "system-ui/expo-modules/plugin/android-typography.cjs": "core/native/android-typography.cjs"
+    "system-ui/expo-modules/plugin/android-typography.cjs": "core/native/android-typography.cjs",
+    "system-ui/expo-modules/src/optional-view.ts": "ui/glass/src/optionalNativeView.ts",
+    "system-ui/expo-modules/src/registry.ts": "core/constants/src/registry.ts",
+    "system-ui/expo-modules/src/resolve-host.ts": "core/native/src/controlHost.native.ts",
+    "system-ui/expo-ui/src/badge.ts": "ui/badge/src/swiftUIBadge.ts",
+    "system-ui/expo-ui/src/compose-menu.native.tsx": "core/native/src/composeMenu.native.tsx",
+    "system-ui/expo-ui/src/load-badge.ts": "ui/badge/src/loadSwiftUI.ts",
+    "system-ui/expo-ui/src/load-menu.ts": "core/native/src/loadExpoMenu.ts",
+    "system-ui/expo-ui/src/menu.tsx": "core/native/src/expoMenu.tsx",
+    "system-ui/expo-ui/src/swift-menu.tsx": "core/native/src/swiftMenu.tsx",
+    "system-ui/react-native-screens/src/form-sheet.native.ts": "ui/sheet/src/formSheet.native.ts",
+    "system-ui/react-native-screens/src/navigation.native.ts": "ui/native-nav-theme/src/screens.native.ts",
+    "system-ui/zeego/src/conventions.ts": "ui/create-menu/src/createNativeMenu/menuConventions.ts",
+    "system-ui/zeego/src/menu.ts": "core/native/src/zeegoMenu.ts"
   },
   "platforms": {
     "web/src/environment/frames.ts": [

@@ -1,7 +1,7 @@
-import type { LegendListProps } from '@legendapp/list/react';
+import type { ListProps } from './legend.js';
 import { type ReactElement } from 'react';
 import type { FastListProps } from './shared.js';
-type ScrollRef = NonNullable<LegendListProps<unknown>['refScrollView']>;
+type ScrollRef = NonNullable<ListProps<unknown>['refScrollView']>;
 export declare function HorizontalRail({ children, controls, direction, }: {
     children: ReactElement<{
         refScrollView?: ScrollRef;

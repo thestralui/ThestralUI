@@ -5,16 +5,21 @@
 /alert-dialog/src/contracts/presentations.ts
 /alert/src/announcements.ts
 /alert/src/contracts/announcements.ts
+/badge/src/loadSwiftUI.ts
+/badge/src/swiftUIBadge.ts
 /breadcrumbs/src/contracts/links.ts
 /breadcrumbs/src/nativeLinks.ts
 /breadcrumbs/src/symbolMetrics.ts
 /card/src/materialSurface.ts
+/create-menu/src/createNativeMenu/menuConventions.ts
 /create-menu/src/menuEvents.ts
 /dialog/src/textFeatures.ts
 /dialog/src/useDialogBack.native.ts
 /dismissable/src/dismissableHost.ts
 /dismissable/src/dismissalOrder.ts
 /dismissable/src/nativeDismissal.ts
+/fast-list/src/legend.native.ts
+/fast-list/src/legend.ts
 /fast-list/src/railLayout.ts
 /fast-list/src/reducedMotion.ts
 /fast-list/src/screenReader.native.ts
@@ -200,6 +205,7 @@
 /glass/src/deviceShare.native.ts
 /glass/src/dragHost.ts
 /glass/src/dragTransfer.ts
+/glass/src/expoBlur.native.ts
 /glass/src/frameClock.ts
 /glass/src/frames.native.ts
 /glass/src/glassEffects.ts
@@ -211,6 +217,7 @@
 /glass/src/nativeDocument.tsx
 /glass/src/nativeHistory.ts
 /glass/src/nativeLinks.ts
+/glass/src/optionalNativeView.ts
 /glass/src/readerFocus.ts
 /glass/src/refreshHost.tsx
 /glass/src/resolveDocumentBase.ts
@@ -241,6 +248,7 @@
 /native-nav-theme/src/navigationHosts.ts
 /native-nav-theme/src/navigationLabelColor.native.ts
 /native-nav-theme/src/navigationSafeArea.native.ts
+/native-nav-theme/src/screens.native.ts
 /native-nav-theme/src/scrollFocus.ts
 /native-nav-theme/src/toolbarPortal.ts
 /popover/src/placement.ts
@@ -271,6 +279,7 @@
 /sheet/src/contracts/presentations.ts
 /sheet/src/contracts/viewport.ts
 /sheet/src/dismissalOrder.ts
+/sheet/src/formSheet.native.ts
 /sheet/src/gestureDetector.ts
 /sheet/src/keyboardLayout.ts
 /sheet/src/observeSheetRows.native.ts
@@ -294,6 +303,7 @@
 /toast/src/contracts/toasts.ts
 /toast/src/createNativeToast.tsx
 /toast/src/gestureDetector.ts
+/toast/src/indicator.ts
 /toast/src/materialToast.ts
 /toast/src/notificationHost.ts
 /toast/src/pointerCapture.ts

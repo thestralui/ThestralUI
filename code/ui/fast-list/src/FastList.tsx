@@ -1,4 +1,4 @@
-import { LegendList, type LegendListProps, useIsLastItem } from '@legendapp/list/react'
+import { List, type ListProps, useIsLastItem } from './legend'
 import { HorizontalRail } from './HorizontalRail'
 import { createCellObserver, atScrollStart } from './railLayout'
 import { useDirection } from '@thestralui/use-direction'
@@ -90,7 +90,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   const start = useRef<React.Touch | undefined>(undefined)
   const canPull = !list.horizontal && !!onRefresh && !refreshing
   const scroller = (
-    <LegendList
+    <List
       {...list}
       ListHeaderComponentStyle={list.horizontal ? horizontalSupplementStyle : undefined}
       ListFooterComponentStyle={list.horizontal ? horizontalSupplementStyle : undefined}
@@ -113,8 +113,8 @@ export function FastList<Item>(props: FastListProps<Item>) {
             }
           : undefined
       }
-      onLoad={list.onLoad as LegendListProps<Item>['onLoad']}
-      refScrollView={list.refScrollView as LegendListProps<Item>['refScrollView']}
+      onLoad={list.onLoad as ListProps<Item>['onLoad']}
+      refScrollView={list.refScrollView as ListProps<Item>['refScrollView']}
       key={list.horizontal ? direction : 'vertical'}
       {...renderer}
       ItemSeparatorComponent={list.horizontal ? undefined : Separator}

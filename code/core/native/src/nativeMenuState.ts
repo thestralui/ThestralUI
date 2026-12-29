@@ -3,36 +3,10 @@ import type { ComponentType } from 'react'
 
 import { createGlobalState } from './globalState'
 
-export type NativeMenuModule = {
-  Root: ComponentType<any>
-  Trigger: ComponentType<any>
-  Content: ComponentType<any>
-  Item: ComponentType<any>
-  ItemTitle: ComponentType<any>
-  ItemSubtitle: ComponentType<any>
-  ItemIcon: ComponentType<any>
-  ItemImage: ComponentType<any>
-  ItemIndicator: ComponentType<any>
-  Group: ComponentType<any>
-  Label: ComponentType<any>
-  Separator: ComponentType<any>
-  Sub: ComponentType<any>
-  SubTrigger: ComponentType<any>
-  SubContent: ComponentType<any>
-  CheckboxItem: ComponentType<any>
-  Preview?: ComponentType<any>
-  Auxiliary?: ComponentType<any>
-}
-
-/**
- * A native implementation for ThestralUI Menu and ContextMenu compound components.
- * Register one adapter before the first native menu renders.
- */
-export type NativeMenuAdapter = {
-  name: string
-  Menu: NativeMenuModule
-  ContextMenu: NativeMenuModule
-}
+export type NativeMenuModule = import('./menuTypes').NativeMenuModule<ComponentType<any>>
+export type NativeMenuAdapter = import('./menuTypes').NativeMenuAdapter<
+  ComponentType<any>
+>
 
 type NativeMenuState = {
   enabled: boolean

@@ -5,12 +5,7 @@ import { navigationHost } from './nativeNavigationHost'
 import { View } from './navigationPrimitives'
 import type { TabHosts } from './tabHosts'
 import { scrollViewportForOverlay } from './navigationScroll'
-
-// Optional screen hosts can initialize native modules on import. Resolve
-// the package only when a mounted tab actually requests its platform view.
-function screenHosts() {
-  return require('react-native-screens/experimental') as typeof import('react-native-screens/experimental')
-}
+import { screenHosts } from './screens.native'
 
 export function getTabHosts(): TabHosts | undefined {
   if (getNativeCapabilities().platform === 'ios') {

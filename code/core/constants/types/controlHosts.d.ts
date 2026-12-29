@@ -1,16 +1,11 @@
+import type { ControlSnapshot } from "./contracts/controls.js";
 import { type NativeControl } from "./controlDecisions.js";
-export type ControlPlatform = "ios" | "android" | "web";
-export type ControlCapabilities = Readonly<{
-	platform: ControlPlatform;
-	version: number;
-	isPad?: boolean;
-	liquidGlassActive: boolean;
-	modules: Readonly<Record<string, any>>;
-}>;
-export declare const registered: readonly ["ThestralGlass", "ExpoUI", "ExpoGlassEffect", "ExpoBlur", "ThestralMaterial", "ThestralMaterialControls", "ThestralPresentation", "ThestralInteraction", "ThestralPlaces", "ThestralChart", "ThestralAppearance", "ThestralComponents", "ThestralBehaviours", "ThestralWebView", "ThestralNavigationTypography"];
-type NativeImplementation = {
+export type ControlCapabilities = ControlSnapshot<any>;
+export type ControlPlatform = ControlCapabilities["platform"];
+export declare const controlModules: readonly ["ThestralGlass", "ThestralMaterial", "ThestralMaterialControls", "ThestralPresentation", "ThestralInteraction", "ThestralPlaces", "ThestralChart", "ThestralAppearance", "ThestralComponents", "ThestralBehaviours", "ThestralWebView", "ThestralNavigationTypography"];
+type NativeImplementation<Peer extends string> = {
 	readonly kind: "native";
-	readonly module: (typeof registered)[number] | "react-native" | "react-native-screens" | "Burnt" | "NativeMenuAdapter";
+	readonly module: (typeof controlModules)[number] | Peer | "react-native" | "react-native-screens" | "Burnt" | "NativeMenuAdapter";
 	readonly view?: string;
 	readonly method?: string;
 	readonly usesSystemMaterial?: boolean;
@@ -19,21 +14,21 @@ type Unavailable = {
 	readonly kind: "unavailable";
 	readonly reason: string;
 };
-type DrawnImplementation = Omit<NativeImplementation, "kind"> & {
+type DrawnImplementation<Peer extends string> = Omit<NativeImplementation<Peer>, "kind"> & {
 	readonly kind: "drawn";
 	readonly reason: string;
 };
-export type Mobile = NativeImplementation | DrawnImplementation | Unavailable;
+export type Mobile<Peer extends string> = NativeImplementation<Peer> | DrawnImplementation<Peer> | Unavailable;
 export type Web = {
 	readonly kind: "web";
 };
-type PlatformEntry = Mobile | ((capabilities: ControlCapabilities) => Mobile);
-type Table = {
-	readonly ios: PlatformEntry;
-	readonly android: PlatformEntry;
+type PlatformEntry<Peer extends string> = Mobile<Peer> | ((capabilities: ControlCapabilities) => Mobile<Peer>);
+export type Table<Peer extends string> = {
+	readonly ios: PlatformEntry<Peer>;
+	readonly android: PlatformEntry<Peer>;
 	readonly web: Web;
 };
-export declare const controlImplementations: Readonly<Record<NativeControl, Table>>;
+export declare function createControlImplementations<Peer extends string>(glassModule: Peer): Readonly<Record<NativeControl, Table<Peer>>>;
 export {};
 
 //# sourceMappingURL=controlHosts.d.ts.map

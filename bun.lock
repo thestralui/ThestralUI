@@ -1873,10 +1873,8 @@
         "@thestralui/dismissable": "workspace:*",
         "@thestralui/focus-guard": "workspace:*",
         "@thestralui/focus-scope": "workspace:*",
-        "@thestralui/get-token": "workspace:*",
         "@thestralui/image": "workspace:*",
         "@thestralui/native": "workspace:*",
-        "@thestralui/popover": "workspace:*",
         "@thestralui/popper": "workspace:*",
         "@thestralui/portal": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
@@ -1886,7 +1884,6 @@
         "@thestralui/use-callback-ref": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
         "@thestralui/web": "workspace:*",
-        "sf-symbols-typescript": "^2.2.0",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

@@ -1,11 +1,9 @@
+import { showIndicator } from './indicator'
 import { nativeControlFailure } from '@thestralui/constants'
 import { getBurnt } from '@thestralui/native'
 import type { CreateNativeToastsFn } from './types'
 
-export const createNativeToast: CreateNativeToastsFn = (
-  title,
-  { message, duration, burntOptions }
-) => {
+export const createNativeToast: CreateNativeToastsFn = (title, options) => {
   const burnt = getBurnt()
   if (!burnt.isEnabled || !burnt.state.toast) {
     nativeControlFailure(
@@ -15,13 +13,7 @@ export const createNativeToast: CreateNativeToastsFn = (
     return false
   }
 
-  const result: unknown = burnt.state.toast({
-    title,
-    message,
-    duration: duration ? duration / 1000 : undefined,
-    ...burntOptions,
-  })
-  return result instanceof Promise ? result : true
+  return showIndicator((request) => burnt.state.toast!(request), title, options)
 }
 
 export async function requestNotificationPermission(): Promise<null> {

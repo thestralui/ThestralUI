@@ -1,3 +1,4 @@
+import { bindIndicator } from './indicator'
 import {
   getNativeCapabilities,
   guardDrawnControl,
@@ -148,13 +149,13 @@ export function createNativeToastQueue(): NativeToastQueue {
           )
         } else {
           const presentationID = `toast-${++nextToast}`
-          const burnt = getNativeCapabilities().modules.Burnt
-          current.drag = burnt?.addListener?.(
-            'onToastDragDismiss',
-            (event: { presentationID: string }) => {
-              if (event.presentationID === presentationID) complete()
-            }
+          const indicator = bindIndicator(
+            getNativeCapabilities().modules.Burnt,
+            presentationID,
+            () => complete(),
+            () => getBurnt().state.dismissAllAlerts?.()
           )
+          current.drag = indicator.drag
           const burntOptions: CreateNativeToastOptions['burntOptions'] & {
             presentationID: string
           } = {
@@ -185,11 +186,7 @@ export function createNativeToastQueue(): NativeToastQueue {
           current.close = () => {
             if (burntOwner !== current) return
             burntOwner = undefined
-            // Burnt's dismissAllAlerts closes SPAlert dialogs, not the
-            // SPIndicatorView created by toastAsync. A custom adapter may
-            // supply its own close callback without a native Burnt module.
-            if (burnt?.dismissToastAsync) void burnt.dismissToastAsync(presentationID)
-            else if (!burnt?.toastAsync) getBurnt().state.dismissAllAlerts?.()
+            indicator.close()
           }
           const shown = () => {
             if (active.get(id) === current && Number.isFinite(duration)) {

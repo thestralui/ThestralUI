@@ -15,6 +15,7 @@ import { isWeb, withStaticProperties, isIos, useThemeScheme } from '@thestralui/
 import { useDirection } from '@thestralui/use-direction'
 import type { FC } from 'react'
 import React from 'react'
+import { menuConventions } from './menuConventions'
 import { materialContextMenu } from './materialContextMenu.native'
 import { uiKitMenu } from './uiKitMenu.native'
 import type {
@@ -248,10 +249,13 @@ export const createNativeMenu = (
   // cached after first successful resolve
   let resolved: { menu: NativeMenuModule; componentMap: ComponentMap } | null = null
 
+  let conventions: ReturnType<typeof menuConventions>
+
   function resolve(): typeof resolved {
     if (resolved) return resolved
     const registered = requireNativeMenu(isContextMenu ? 'ContextMenuRoot' : 'Menu')
     if (!registered) return null
+    conventions = menuConventions(getNativeMenuAdapter()?.name)
     const menu = ((isContextMenu && materialContextMenu()) ||
       registered) as NativeMenuModule
     resolved = {
@@ -283,23 +287,12 @@ export const createNativeMenu = (
     onValueChange?: (value: string) => void
   }
 
-  // Zeego dispatches only one of onSelect and onValueChange. Normalize that
-  // single callback at the adapter boundary so controlled choices still update.
   function choiceProps(
     props: Record<string, any>,
     value: unknown,
     change?: (next: string, previous: string) => void
   ) {
-    if (getNativeMenuAdapter()?.name !== 'zeego') return { value, onValueChange: change }
-    const current = value === true ? 'on' : value === false ? 'off' : String(value)
-    return {
-      value,
-      shouldDismissMenuOnSelect: !props.preventCloseOnSelect,
-      onSelect: () => {
-        props.onSelect?.(new Event('menu.itemSelect', { cancelable: true }))
-        change?.(current === 'on' ? 'off' : 'on', current)
-      },
-    }
+    return conventions?.choice(props, value, change) ?? { value, onValueChange: change }
   }
 
   // transform ThestralUI menu children into the registered adapter's components
@@ -368,25 +361,7 @@ export const createNativeMenu = (
           onPressIn: composeHandlers(claim, props.onPressIn),
           onPressOut: composeHandlers(props.onPressOut, release),
         }
-        if (
-          getNativeMenuAdapter()?.name === 'zeego' &&
-          props.asChild &&
-          React.isValidElement<Record<string, any>>(triggerChildren)
-        ) {
-          const own = triggerChildren.props
-          // Zeego passes these props to cloneElement, which replaces the
-          // child's props. Merge the two layers before handing them off.
-          forwarded.style = [own.style, props.style]
-          for (const key of Object.keys(forwarded)) {
-            if (
-              /^on[A-Z]/.test(key) &&
-              typeof own[key] === 'function' &&
-              typeof forwarded[key] === 'function'
-            ) {
-              forwarded[key] = composeHandlers(forwarded[key], own[key])
-            }
-          }
-        }
+        conventions?.trigger(forwarded, triggerChildren)
         result.push(
           React.createElement(
             menu.Trigger,
@@ -449,7 +424,7 @@ export const createNativeMenu = (
             {
               ...rest,
               key: child.key,
-              ...(getNativeMenuAdapter()?.name !== 'zeego' && { radio: true }),
+              ...(conventions?.radio !== false && { radio: true }),
               ...choiceProps(rest, itemValue === radioContext.value ? 'on' : 'off', () =>
                 radioContext.onValueChange?.(itemValue)
               ),
@@ -561,14 +536,7 @@ export const createNativeMenu = (
       result.push(child)
     })
 
-    // Legacy DropdownMenu adapters enumerate bottom-up. Expo's SwiftUI and
-    // UIKit menus both expect the actions in declaration order.
-    if (
-      isIos &&
-      shouldReverseOnIos &&
-      !isContextMenu &&
-      getNativeMenuAdapter()?.name === 'zeego'
-    ) {
+    if (isIos && shouldReverseOnIos && !isContextMenu && conventions?.reverseDropdown) {
       result.reverse()
     }
 
@@ -703,10 +671,7 @@ export const createNativeMenu = (
       open,
       defaultOpen,
       dir: direction,
-      ...(isAndroid &&
-        getNativeMenuAdapter()?.name === 'zeego' && {
-          style: { direction },
-        }),
+      ...(isAndroid && conventions?.root(direction)),
       ...(colorScheme && { colorScheme, themeVariant: colorScheme }),
       onOpenChange: onOpenChange ? handleOpenChange : undefined,
     }

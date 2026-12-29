@@ -13,13 +13,6 @@ export interface GestureState {
 	ScrollView: any;
 	RootView: any;
 }
-export interface WorkletsState {
-	enabled: boolean;
-	Worklets: any;
-	useRunOnJS: any;
-	useWorklet: any;
-	createWorkletContextValue: any;
-}
 export interface SafeAreaState {
 	didSetup: boolean;
 	enabled: boolean;

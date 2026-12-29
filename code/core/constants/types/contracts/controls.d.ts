@@ -1,6 +1,13 @@
 import type { ComponentType, ReactNode } from "react";
 import type { ControlHost, NativeControl } from "../controlDecisions.js";
 export type HostCatalogue<Value> = Readonly<Record<ControlHost, Value>>;
+export type ControlSnapshot<Module> = Readonly<{
+	platform: "ios" | "android" | "web";
+	version: number;
+	isPad?: boolean;
+	liquidGlassActive: boolean;
+	modules: Readonly<Record<string, Module>>;
+}>;
 export type ControlEvent<Payload> = {
 	nativeEvent: Payload;
 };

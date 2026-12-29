@@ -169,6 +169,19 @@ The default config runs animations on the UI thread through Reanimated. Web
 uses CSS with the same presets. Install the two native libraries and configure
 the Worklets Babel plugin as described in [Reanimated setup](/docs/core/animations-reanimated#installation).
 
+### Migrating from the Worklets setup
+
+Remove the side-effect import of `@thestralui/native/setup-worklets`. Sheet and
+press handling use Gesture Handler directly. If your app called
+`getWorklets()`, import the values you use from `react-native-worklets-core`
+in the app instead.
+
+```tsx
+import { Worklets, useRunOnJS } from 'react-native-worklets-core'
+```
+
+This change leaves Reanimated's separate `react-native-worklets` dependency in place.
+
 ### Keyboard Controller
 
 With `react-native-keyboard-controller`, Sheet follows the keyboard frame by frame

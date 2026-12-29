@@ -6,7 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import type { SearchBarProps } from 'react-native-screens'
+import type { SearchBarProps } from './screens.native'
 import type { SFSymbol } from 'sf-symbols-typescript'
 import type { createNativeNavigationTheme } from './index'
 

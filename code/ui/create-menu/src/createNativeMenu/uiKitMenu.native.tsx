@@ -2,6 +2,7 @@ import {
   createExpoUIMenuAdapter,
   getNativeMenuAdapter,
   nativeControlView,
+  type NativeMenuModule,
   PressBoundary,
 } from '@thestralui/native'
 import {
@@ -90,7 +91,10 @@ function systemAdapter() {
 
 // Let the actual UIButton own its pull-down menu. A SwiftUI Menu around a
 // hosted UIButton anchors to the surrounding touch area instead of its face.
-export function uiKitMenu(trigger: ReactNode, longPress: boolean) {
+export function uiKitMenu(
+  trigger: ReactNode,
+  longPress: boolean
+): NativeMenuModule | undefined {
   const { modules } = getNativeCapabilities()
   if (getNativeMenuAdapter()?.name !== 'expo-ui') return
   if (longPress) {
