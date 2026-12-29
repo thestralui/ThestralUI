@@ -74,7 +74,6 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   const { htmlFor: explicitTarget, id: idProp, ...labelProps } = props
   const controlRef = React.useRef<HTMLElement | null>(null)
   const ref = React.useRef<any>(null)
-  const composedRefs = useComposedRefs(outerRef, ref)
   const backupId = React.useId()
   const externalId = idProp ?? (!isWeb ? props.nativeID : undefined)
   const id = externalId ?? backupId
@@ -106,22 +105,30 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   }
   const setRendered = useCaption(props, htmlFor, externalId)
 
-  useIsomorphicLayoutEffect(() => {
-    if (!isWeb || !htmlFor) return
-    return observeLabel(ref, controlRef, htmlFor, id)
-  }, [id, htmlFor, props.asChild, props.render])
-
   const disabled =
     props.disabled ||
     props.accessibilityState?.disabled ||
     props['aria-disabled'] === true
-  useIsomorphicLayoutEffect(() => {
-    // Disabled styled hosts can omit their press handler. The HTML label
-    // still has a default action, including for programmatic activation.
-    const caption = ref.current as HTMLElement | null
-    if (!isWeb || !disabled || !caption) return
-    return disableLabel(caption)
-  }, [disabled, props.asChild, props.render])
+  // A slotted caption may attach or disappear without rendering Label again.
+  const releaseCaption = React.useRef<(() => void) | undefined>(undefined)
+  const attachCaption = React.useCallback(
+    (node: unknown) => {
+      releaseCaption.current?.()
+      releaseCaption.current = undefined
+      if (!node) return
+      const caption = node as HTMLLabelElement
+      const detach = htmlFor ? observeLabel(caption, controlRef, htmlFor, id) : undefined
+      // Disabled labels still have a native default action on programmatic clicks.
+      const enable = disabled ? disableLabel(caption) : undefined
+      if (!detach && !enable) return
+      releaseCaption.current = () => {
+        detach?.()
+        enable?.()
+      }
+    },
+    [id, htmlFor, disabled]
+  )
+  const composedRefs = useComposedRefs(outerRef, ref, isWeb ? attachCaption : undefined)
 
   return (
     <LabelProvider id={id} controlRef={controlRef}>

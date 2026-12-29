@@ -1,16 +1,13 @@
 type Control = NonNullable<HTMLLabelElement['parentElement']>
 export function observeLabel(
-  ref: { readonly current: HTMLLabelElement | null },
+  caption: HTMLLabelElement,
   controlRef: { current: Control | null },
   htmlFor: string,
   id: string
 ) {
-  const captionElement = ref.current
-  const view = captionElement?.ownerDocument.defaultView
-  if (!captionElement || !view) return
-  const root = captionElement.getRootNode() as
-    | HTMLLabelElement['ownerDocument']
-    | ShadowRoot
+  const view = caption.ownerDocument.defaultView
+  if (!view) return
+  const root = caption.getRootNode() as HTMLLabelElement['ownerDocument'] | ShadowRoot
   let owned: Control | null = null
   function detach() {
     if (!owned) return
@@ -23,15 +20,14 @@ export function observeLabel(
     owned = null
   }
   function associate() {
-    const caption = ref.current
-    const forId = caption?.getAttribute('for') ?? htmlFor
-    const owner = caption ? root.getElementById(forId) : null
+    const forId = caption.getAttribute('for') ?? htmlFor
+    const owner = root.getElementById(forId)
     const target = owner?.hasAttribute('data-slider-root')
       ? owner.querySelector<Control>('[role="slider"]:not([aria-disabled="true"])')
       : owner
     if (target !== owned) detach()
     controlRef.current = target
-    if (!target || !caption) return
+    if (!target) return
     // The platform already joins native labels. An injected IDREF would
     // silence a second label or override the control's own aria-label.
     if (

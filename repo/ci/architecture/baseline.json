@@ -5831,7 +5831,7 @@
   "code/ui/kbd/src/Kbd.tsx | legacy | @thestralui/visually-hidden": 1,
   "code/ui/kbd/types/Kbd.d.ts | legacy | @thestralui/core": 13,
   "code/ui/label/src/Label.tsx | host-global | Element": 2,
-  "code/ui/label/src/Label.tsx | host-global | HTMLElement": 4,
+  "code/ui/label/src/Label.tsx | host-global | HTMLElement": 3,
   "code/ui/label/src/Label.tsx | legacy | @thestralui/compose-refs": 1,
   "code/ui/label/src/Label.tsx | legacy | @thestralui/constants": 1,
   "code/ui/label/src/Label.tsx | legacy | @thestralui/create-context": 1,
