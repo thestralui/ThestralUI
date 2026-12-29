@@ -5,7 +5,7 @@ import {
   type ModifierKind,
   type ModifierRegistryView,
   type ParsedValue,
-} from '../tooling'
+} from '@thestralui/tailwind/tooling'
 
 const modifierKinds: Readonly<Record<string, ModifierKind>> = {
   hover: 'state',

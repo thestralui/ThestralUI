@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest'
 
-import { mergeFlatValues } from '../runtime/mergeFlatValues'
-import { formatParsedValue } from '../tooling/toolingFormat'
-import { parseValue } from '../ast/valueParser'
-import type { ModifierRegistryView } from '../ast/valueTypes'
+import { mergeFlatValues } from '../../resolve/mergeFlatValues'
+import { formatParsedValue } from '../../tooling/toolingFormat'
+import { parseValue } from '../../parse/valueParser'
+import type { ModifierRegistryView } from '../../parse/valueTypes'
 
 const registry: ModifierRegistryView = { get: () => 'state' }
 const parse = (input: string) => {

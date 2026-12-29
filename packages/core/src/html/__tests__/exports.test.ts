@@ -1,11 +1,6 @@
-// The published boundary of the demoted DOM surfaces.
-//
-// V3 stops naming `@thestralui/dom`, `thestralui/dom` and `@thestralui/core/dom` as
-// products, but every one of them stays published and compatible: the same
-// specifiers resolve under the same conditions, the entries behave exactly as
-// they did, and the only thing that changed is a TypeScript deprecation hint
-// pointing new code at regular `html.*`. A hint is a suggestion, never an
-// error, so a project that ignores it keeps building.
+/// <reference types="node" />
+// Tables belong to the core ring. The standalone public DOM entry retains
+// its compile-only runtime and editor deprecation hints across conditions.
 
 import { createTestWorkspace } from '../../../../../repo/ci/lib/test-workspace'
 import { execFile } from 'node:child_process'
@@ -23,16 +18,7 @@ const execFileAsync = promisify(execFile)
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const requireFromTest = createRequire(import.meta.url)
 
-/** every import path the demotion promises to keep working */
-const domSpecifiers = [
-  '@thestralui/dom',
-  '@thestralui/web/dom',
-  '@thestralui/core/dom',
-  'thestralui/dom',
-] as const
-
-/** the three that carry the standalone `html`/`style()` frontend */
-const standaloneSpecifiers = domSpecifiers.filter((name) => name !== '@thestralui/dom')
+const domSpecifiers = ['@thestralui/core/html', 'thestralui/dom'] as const
 
 async function resolveUnderConditions(
   conditions: readonly string[]
@@ -79,8 +65,14 @@ describe('demoted DOM surfaces stay published and compatible', () => {
   })
 
   test('the standalone entries still export one compile-only frontend', async () => {
+    const standaloneSpecifiers = ['default', 'browser', 'thestralui-compiler']
     const loaded = await Promise.all(
-      standaloneSpecifiers.map((specifier) => import(specifier))
+      standaloneSpecifiers.map(async (condition) => {
+        const paths = await resolveUnderConditions(
+          condition === 'default' ? [] : [condition]
+        )
+        return import(paths['thestralui/dom'])
+      })
     )
 
     for (const [index, entry] of loaded.entries()) {
@@ -92,13 +84,13 @@ describe('demoted DOM surfaces stay published and compatible', () => {
       expect(Object.keys(entry.html).length).toBeGreaterThan(40)
     }
 
-    // the aliases are the same surface, so their export names match exactly
+    // the conditions expose the same surface, so their export names match exactly
     const names = loaded.map((entry) => Object.keys(entry).sort().join(','))
     expect(new Set(names).size).toBe(1)
   })
 
   test('the tables the compiler and runtime read are still populated', async () => {
-    const dom = await import('@thestralui/dom')
+    const dom = await import('@thestralui/core/html')
     expect(dom.TAG_NAMES.length).toBeGreaterThan(40)
     expect(Object.keys(dom.EVENTS).length).toBeGreaterThan(0)
     expect(Object.keys(dom.ATTRIBUTES).length).toBeGreaterThan(0)
@@ -116,7 +108,7 @@ describe('the deprecation is a hint, not an error', () => {
       fixture,
       `
 import { html as regularHtml } from 'thestralui'
-import { html as coreDomHtml, style as coreDomStyle } from '@thestralui/core/dom'
+import { html as coreDomHtml, style as coreDomStyle } from 'thestralui/dom'
 import { html as domHtml, style as domStyle } from 'thestralui/dom'
 import type { CompiledStyle } from 'thestralui/dom'
 
@@ -174,7 +166,7 @@ export const Regular = () => <regularHtml.div />
           .map((diagnostic) => source.text.slice(diagnostic.pos, diagnostic.end))
       )
 
-      // the demoted frontend, through both of its aliases
+      // the demoted frontend, through both local bindings
       expect(deprecated).toContain('domHtml')
       expect(deprecated).toContain('domStyle')
       expect(deprecated).toContain('coreDomHtml')

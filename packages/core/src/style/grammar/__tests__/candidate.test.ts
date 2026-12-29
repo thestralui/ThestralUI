@@ -11,7 +11,7 @@ import {
   wholeClassUtilities,
   type GrammarConfigView,
   type TokenCategory,
-} from '../tooling'
+} from '@thestralui/tailwind/tooling'
 
 const tokenNames: Record<TokenCategory, readonly string[]> = {
   space: ['0', '1', '2', '4', '-1', '0-5', '-0-5', 'spaceOnly'],

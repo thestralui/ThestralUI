@@ -22,7 +22,7 @@ import type {
   StrictDOMSelectProps,
   StrictDOMTextAreaProps,
   StrictDOMVoidProps,
-} from '../props'
+} from '@thestralui/ui/styling/html/props'
 
 declare const accept: <T>(props: T) => void
 

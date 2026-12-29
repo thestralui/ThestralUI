@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { createGrammarConfigView, isContainerSizeQueryText } from '../tooling'
+import {
+  createGrammarConfigView,
+  isContainerSizeQueryText,
+} from '@thestralui/tailwind/tooling'
 
 test('container query text accepts only size features', () => {
   for (const query of [

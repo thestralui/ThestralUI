@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,13 +10,13 @@ import { ATTRIBUTES } from '../tables/attributes'
 import { TAGS, TAG_NAMES } from '../tables/tags'
 
 const ui = join(import.meta.dirname, '../../../../../packages/ui/src/styling/html')
-const web = join(import.meta.dirname, '../../../web/src/dom')
+const web = join(import.meta.dirname, '../../../../thestralui/src/setup/dom')
 
 function generate(target: 'props' | 'html') {
   const dir = mkdtempSync(join(tmpdir(), 'thestralui-generated-'))
   onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
   execFileSync('bun', ['run', 'generate:' + target, dir], {
-    cwd: join(import.meta.dirname, '../..'),
+    cwd: join(import.meta.dirname, '../../../../../devtools/compiler'),
   })
   return (file: string) => readFileSync(join(dir, file), 'utf8')
 }
@@ -61,7 +62,7 @@ describe('the generated prop interfaces', () => {
 
 /**
  * `html` is generated in the UI ring for the same reason `props.ts` is
- * generated here: reading the tag tables at runtime would put `@thestralui/dom` in
+ * generated here: reading the tag tables at runtime would put `@thestralui/core/html` in
  * the web runtime graph of every app that imports `html`.
  */
 describe('the generated html namespace', () => {
@@ -108,12 +109,19 @@ describe('the generated html namespace', () => {
   })
 
   test('reads the tables only at build time, never at runtime', () => {
-    // a value import of @thestralui/dom here is the thing this file exists to
+    // a value import of @thestralui/core/html here is the thing this file exists to
     // avoid; type imports are erased and are fine
     for (const name of ['html.tsx', 'html.native.tsx']) {
-      for (const source of [read(name), readFileSync(join(web, name), 'utf8')]) {
+      const entry = name.endsWith('.native.tsx') ? 'dom.native.ts' : 'dom.ts'
+      for (const source of [
+        read(name),
+        readFileSync(join(web, '../../entries', entry), 'utf8'),
+        read('standaloneHtml.ts'),
+      ]) {
         const imports =
-          source.match(/^import [^']*from '(?:@thestralui\/dom|\.\/props)'/gm) ?? []
+          source.match(
+            /^import [^']*from '(?:@thestralui\/core\/html(?:\/tables\/[^']+)?|@thestralui\/ui\/styling\/html\/props|\.\/props)'/gm
+          ) ?? []
         for (const line of imports) expect(line, name).toContain('import type')
       }
     }

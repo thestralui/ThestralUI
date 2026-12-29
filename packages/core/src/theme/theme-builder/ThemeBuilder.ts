@@ -5,15 +5,15 @@ import type {
   TemplateDefinitions,
   ThemeDefinitions,
   ThemeUsingMask,
-} from '../create-theme'
+} from '../create-theme/index'
 import {
   applyMask,
   createMask,
   createThemeWithPalettes,
   objectEntries,
   objectFromEntries,
-} from '../create-theme'
-import type { Narrow } from '@thestralui/web'
+} from '../create-theme/index'
+import type { Narrow } from '../../style/config/schema'
 import type { GetThemeFn } from './types'
 
 export type ThemeBuilderInternalState = {
@@ -370,13 +370,10 @@ export class ThemeBuilder<
         }
 
         if (!palette) {
-          const msg =
-            process.env.NODE_ENV !== 'production'
-              ? `: ${themeName}: ${paletteName}
+          const msg = `: ${themeName}: ${paletteName}
           Definition: ${JSON.stringify(themeDefinition)}
           Parent: ${JSON.stringify(parentDefinition)}
           Potential: (${Object.keys(this.state.palettes).join(', ')})`
-              : ``
           throw new Error(`No palette for theme${msg}`)
         }
 

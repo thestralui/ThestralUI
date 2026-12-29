@@ -1,0 +1,1 @@
+export declare function selectVariant(definition: unknown, value: any, native: boolean, walk: (sink: (value: any, condition: unknown) => void) => boolean, select: (payload: any, condition?: unknown) => void, parentCondition?: unknown): void;

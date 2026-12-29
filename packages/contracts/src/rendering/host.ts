@@ -1,7 +1,7 @@
 // Styling and components render browser or native hosts and call the same ref methods.
 import type { ComponentType, ReactNode, Ref } from 'react'
 
-type MeasureInWindowOnSuccessCallback = (
+export type MeasureInWindowOnSuccessCallback = (
   x: number,
   y: number,
   width: number,
@@ -63,7 +63,7 @@ export interface Hosts<Host = unknown, Style = unknown> {
   ): ReactNode
 }
 
-interface HostProps<Host, Style> {
+export interface HostProps<Host, Style> {
   ref?: Ref<Host>
   children?: ReactNode
   style?: Style

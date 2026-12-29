@@ -8,7 +8,7 @@ import {
   printMigratedTransition,
   serializeTransition,
   validateNativeTransition,
-} from '../tooling'
+} from '@thestralui/tailwind/tooling'
 
 const presets = new Set(['quick', 'bouncy', '200ms', 'ease'])
 

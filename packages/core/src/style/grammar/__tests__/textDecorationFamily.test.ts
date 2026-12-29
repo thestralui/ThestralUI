@@ -5,7 +5,7 @@ import {
   splitBorderValue,
   splitFontValue,
   splitTextDecorationValue,
-} from '../tooling'
+} from '@thestralui/tailwind/tooling'
 
 const { registry } = createModifierRegistry({
   mediaNames: ['sm'],

@@ -8,7 +8,10 @@ import {
 } from '../tables/attributes'
 import { COMPATIBILITY, RSD_REFERENCE } from '../tables/compatibility'
 import { EVENTS } from '../tables/events'
-import { NATIVE_BACKING, NATIVE_ELEMENT_DEFAULTS } from '../tables/nativeBacking'
+import {
+  NATIVE_BACKING,
+  NATIVE_ELEMENT_DEFAULTS,
+} from '@thestralui/compiler/html/native-backing'
 import { TAGS, TAG_NAMES, TAG_WEB_DEFAULTS } from '../tables/tags'
 import type { PropTags, TagName } from '../tables/types'
 import snapshot from './rsd-snapshot.json'
@@ -192,7 +195,7 @@ describe('element default styles', () => {
   // The browser-stylesheet undo (margin/padding/text-decoration/border-style)
   // is not an atomic default anymore: it is the zero-specificity
   // `:where(.is_DOM)` reset generated from the tag display table (see
-  // `htmlReset.ts` in `@thestralui/web`), so only the semantic defaults are
+  // `htmlReset.ts` in the DOM setup), so only the semantic defaults are
   // compared here and the moved keys are claimed in `COMPATIBILITY`.
   const webDefaults = (tag: TagName) => ({
     ...TAGS[tag].defaults,

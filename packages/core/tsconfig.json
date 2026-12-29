@@ -3,11 +3,21 @@
   "compilerOptions": {
     "composite": true,
     "rootDir": "./src",
-    "outDir": "./dist",
-    "lib": ["esnext"],
+    "outDir": "./types",
+    "emitDeclarationOnly": true,
+    "lib": [
+      "esnext"
+    ],
     "types": [],
-    "skipLibCheck": false,
-    "emitDeclarationOnly": true
+    "skipLibCheck": false
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "**/__tests__",
+    "**/*.test.*",
+    "**/*.test-d.*"
+  ],
+  "references": []
 }

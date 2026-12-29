@@ -1,9 +1,11 @@
+/// <reference types="node" />
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 
-const root = join(__dirname, '..', '..')
+const root = join(__dirname, '../../../..')
+const tooling = join(root, '../integrations/styling/tailwind')
 const requireFromPackage = createRequire(join(root, 'package.json'))
 const config = {
   mediaNames: ['sm'],
@@ -20,12 +22,14 @@ describe('built export parity', () => {
   })
 
   test('ESM, CJS, and react-native outputs expose the split grammar surfaces', async () => {
-    const runtimeCjs = requireFromPackage('@thestralui/style-grammar/runtime')
-    const toolingCjs = requireFromPackage('@thestralui/style-grammar/tooling')
-    const runtimeEsm = await import(join(root, 'dist/esm/runtime.mjs'))
-    const toolingEsm = await import(join(root, 'dist/esm/tooling.mjs'))
-    const runtimeNative = await import(join(root, 'dist/esm/runtime.native.js'))
-    const toolingNative = await import(join(root, 'dist/esm/tooling.native.js'))
+    const runtimeCjs = requireFromPackage('@thestralui/core/style-grammar/runtime')
+    const toolingCjs = requireFromPackage('@thestralui/tailwind/tooling')
+    const runtimeEsm = await import(join(root, 'dist/esm/style/grammar/runtime.mjs'))
+    const toolingEsm = await import(join(tooling, 'dist/esm/tooling.mjs'))
+    const runtimeNative = await import(
+      join(root, 'dist/esm/style/grammar/runtime.native.js')
+    )
+    const toolingNative = await import(join(tooling, 'dist/esm/tooling.native.js'))
 
     for (const built of [runtimeCjs, runtimeEsm, runtimeNative]) {
       expect(typeof built.scanFlatValue).toBe('function')
@@ -49,6 +53,6 @@ describe('built export parity', () => {
   })
 
   test('the package root is not public', () => {
-    expect(() => requireFromPackage('@thestralui/style-grammar')).toThrow()
+    expect(() => requireFromPackage('@thestralui/core')).toThrow()
   })
 })

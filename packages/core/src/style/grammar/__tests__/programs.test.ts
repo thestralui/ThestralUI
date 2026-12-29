@@ -5,7 +5,7 @@ import {
   mergeProgramValues,
   mergePrograms,
   type ParsedValue,
-} from '../tooling'
+} from '@thestralui/tailwind/tooling'
 
 const value = (base: string, clauses: ParsedValue['clauses'] = []): ParsedValue => ({
   base,

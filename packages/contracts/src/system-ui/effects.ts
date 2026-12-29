@@ -1,7 +1,7 @@
 // Glass renders a web backdrop, a native material or an optional Expo blur surface.
 import type { ComponentType, ReactNode, Ref } from 'react'
 
-type Frame = {
+export type Frame = {
   children?: ReactNode
   style?: unknown
 }

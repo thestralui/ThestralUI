@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode, Ref } from 'react';
-type MeasureInWindowOnSuccessCallback = (x: number, y: number, width: number, height: number) => void;
+export type MeasureInWindowOnSuccessCallback = (x: number, y: number, width: number, height: number) => void;
 export interface ThestralUIElementMethods<RelativeTo = unknown> {
     measure(callback: (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void): void;
     measureInWindow(callback: MeasureInWindowOnSuccessCallback): void;
@@ -38,11 +38,10 @@ export interface Hosts<Host = unknown, Style = unknown> {
     }>;
     platformGradient(props: object, colors: readonly string[], locations?: readonly number[] | null, start?: readonly number[], end?: readonly number[]): ReactNode;
 }
-interface HostProps<Host, Style> {
+export interface HostProps<Host, Style> {
     ref?: Ref<Host>;
     children?: ReactNode;
     style?: Style;
     testID?: string;
     accessibilityLabel?: string;
 }
-export {};

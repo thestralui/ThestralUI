@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { parseFlatValueChecked, parseFlatValueProduction } from '../runtime/scanFlatValue'
+import {
+  parseFlatValueChecked,
+  parseFlatValueProduction,
+} from '../../parse/scanFlatValue'
 import { constructCase, mulberry32 } from './valueCorpus'
 
 // the production parser is a stripped copy of the checked parser. This pins

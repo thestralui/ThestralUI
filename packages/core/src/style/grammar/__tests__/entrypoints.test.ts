@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { grammarTable, migrateLegacyTransition, parseCandidate } from '../tooling'
+import {
+  grammarTable,
+  migrateLegacyTransition,
+  parseCandidate,
+} from '@thestralui/tailwind/tooling'
 
 describe('package entry points', () => {
   test('tooling exposes candidate parsing', () => {

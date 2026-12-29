@@ -5,7 +5,7 @@ import {
   createModifierRegistry,
   diagnoseStyleValue,
   type GrammarConfigView,
-} from '../tooling'
+} from '@thestralui/tailwind/tooling'
 
 const config: GrammarConfigView = {
   shorthands: {

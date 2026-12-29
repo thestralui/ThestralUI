@@ -1,4 +1,4 @@
-import { hsla, parseToHsla } from 'color2k'
+import { hsla, parseToHsla } from '../../color/hsla'
 import type { BuildPalette } from './types'
 
 /**

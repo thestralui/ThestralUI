@@ -10,7 +10,7 @@ import {
   diagnoseStyleValueProgram,
   parseValue,
   type GrammarConfigView,
-} from '../tooling'
+} from '@thestralui/tailwind/tooling'
 
 const config: GrammarConfigView = {
   shorthands: {

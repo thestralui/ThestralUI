@@ -15,7 +15,7 @@ import {
   parseGroupModifier,
   type ClausePrecedenceOrder,
   type ModifierKind,
-} from '../tooling'
+} from '@thestralui/tailwind/tooling'
 
 const { registry } = createModifierRegistry({
   mediaNames: ['sm', 'md', 'lg'],

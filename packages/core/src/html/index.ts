@@ -1,5 +1,5 @@
 /**
- * `@thestralui/dom` — the ThestralUI DOM contract.
+ * `@thestralui/core/html` — the ThestralUI DOM contract.
  *
  * The tables here are the single source of truth for DOM mode: the compiler
  * reads them to classify tags, validate props and nesting and inject native
@@ -10,10 +10,9 @@
  */
 
 export * from './events'
-export * from './props'
 export * from './tables/attributes'
 export * from './tables/compatibility'
 export * from './tables/events'
-export * from './tables/nativeBacking'
 export * from './tables/tags'
 export * from './tables/types'
+export * from './typography'

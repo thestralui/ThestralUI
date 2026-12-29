@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Extracts the React Strict DOM surface into src/__tests__/rsd-snapshot.json.
  *

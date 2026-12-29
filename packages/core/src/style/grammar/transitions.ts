@@ -19,7 +19,7 @@ export {
   type TransitionIR,
   type TransitionParseResult,
   type TransitionTiming,
-} from './shorthands/transition'
+} from '../expand/transition/transition'
 
 export {
   parseTransitionObject,
@@ -27,7 +27,7 @@ export {
   type SpringEscapeHatch,
   type TransitionObjectBase,
   type TransitionObjectValue,
-} from './shorthands/transitionObject'
+} from '../expand/transition/transitionObject'
 
 export {
   bounceToDampingRatio,
@@ -39,4 +39,4 @@ export {
   springToLinearEasing,
   type SpringCanonical,
   type SpringPhysics,
-} from './runtime/spring'
+} from '../../motion/spring'

@@ -17,7 +17,7 @@ export interface PositionState {
     x: number;
     y: number;
 }
-type Offset = number | {
+export type Offset = number | {
     mainAxis?: number;
     crossAxis?: number;
     alignmentAxis?: number | null;
@@ -68,4 +68,3 @@ export interface Positioning<Host = unknown> {
         update(): void;
     };
 }
-export {};

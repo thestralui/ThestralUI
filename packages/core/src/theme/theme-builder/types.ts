@@ -1,4 +1,4 @@
-import type { Template } from '../create-theme'
+import type { Template } from '../create-theme/index'
 
 export type GetThemeFn<ThemeType extends Record<string, string | number>> = (props: {
   name: string

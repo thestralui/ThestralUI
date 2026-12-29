@@ -18,7 +18,7 @@ export interface PositionState {
   y: number
 }
 
-type Offset =
+export type Offset =
   | number
   | { mainAxis?: number; crossAxis?: number; alignmentAxis?: number | null }
 export type OffsetOptions = Offset | ((state: PositionState) => Offset)

@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, test } from 'vitest'
@@ -27,7 +28,7 @@ type InventoryEntry = {
 
 const root = resolve(import.meta.dirname, '../../../../..')
 const matrix = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, '../../strict-dom-parity.json'), 'utf8')
+  readFileSync(resolve(import.meta.dirname, '../../../strict-dom-parity.json'), 'utf8')
 ) as {
   reference: typeof RSD_REFERENCE & {
     repository: string
@@ -94,9 +95,7 @@ describe('React Strict DOM parity matrix', () => {
 
   test('resolves every native DOM alias to native runtime and declarations', () => {
     for (const [manifest, expectedTypes] of [
-      ['code/core/web/package.json', './types/dom/index.native.d.ts'],
-      ['code/core/core/package.json', './types/dom.native.d.ts'],
-      ['code/ui/thestralui/package.json', './types/dom.native.d.ts'],
+      ['packages/thestralui/package.json', './types/entries/dom.native.d.ts'],
     ] as const) {
       const packageJSON = JSON.parse(readFileSync(resolve(root, manifest), 'utf8'))
       const native = packageJSON.exports['./dom']['react-native']

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { alignTransitionContributions } from '../shorthands/transitionAlign'
+import { alignTransitionContributions } from '../../expand/transition/transitionAlign'
 
 const presets = new Set(['quick', 'bouncy'])
 

@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode, Ref } from 'react';
-type Frame = {
+export type Frame = {
     children?: ReactNode;
     style?: unknown;
 };
@@ -23,4 +23,3 @@ export interface Effects<Host = unknown> {
     }>;
     backdrop?: Backdrop;
 }
-export {};

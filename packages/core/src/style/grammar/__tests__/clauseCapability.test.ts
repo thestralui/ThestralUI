@@ -6,7 +6,7 @@ import {
   createModifierRegistry,
   defaultStateSelectors,
   nativeSourceableStates,
-} from '../tooling'
+} from '@thestralui/tailwind/tooling'
 
 const { registry } = createModifierRegistry(
   createGrammarConfigView({

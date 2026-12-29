@@ -9,7 +9,7 @@ import {
   springSettleTime,
   springToDurationBounce,
   springToLinearEasing,
-} from '../runtime/spring'
+} from '../../../motion/spring'
 
 describe('spring solver', () => {
   test('round-trips canonical <-> physics', () => {
@@ -84,7 +84,7 @@ describe('spring solver', () => {
   })
 
   test('matches the shipped bouncy preset physics', () => {
-    // code/core/config/src/animations-rn.ts bouncy: damping 9, mass 0.9, stiffness 120
+    // thestralui/animations/rn bouncy: damping 9, mass 0.9, stiffness 120
     const canonical = springToDurationBounce({ stiffness: 120, damping: 9, mass: 0.9 })
     expect(canonical.duration).toBeCloseTo(544, 0)
     expect(canonical.bounce).toBeCloseTo(0.567, 3)

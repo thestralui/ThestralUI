@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { createModifierRegistry, parseValue, type ModifierRegistryView } from '../tooling'
+import {
+  createModifierRegistry,
+  parseValue,
+  type ModifierRegistryView,
+} from '@thestralui/tailwind/tooling'
 import { chaosAlphabet, constructCase, integer, mulberry32, pick } from './valueCorpus'
 
 const { registry } = createModifierRegistry({

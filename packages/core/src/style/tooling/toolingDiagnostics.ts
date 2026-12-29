@@ -189,7 +189,7 @@ export function createGrammarConfigViewFromSerializedConfig(
     (metadata as { themeFields?: unknown }).themeFields === 'values-only'
   if (metadata !== undefined && !isVersioned) {
     throw new Error(
-      '@thestralui/style-grammar: unsupported serialized config themeFields format'
+      '@thestralui/core/style-grammar: unsupported serialized config themeFields format'
     )
   }
 

@@ -6,8 +6,8 @@ import {
   modifierKindPlatform,
   modifierKindState,
   modifierKindTheme,
-} from '../runtime/modifierVocabulary'
-import { createModifierRegistry } from '../programs/modifierRegistry'
+} from '../../vocabulary/modifiers'
+import { createModifierRegistry } from '../../vocabulary/modifierRegistry'
 
 describe('compiled modifier vocabulary', () => {
   test('uses numeric classification for exact entries and agrees with the parser', () => {

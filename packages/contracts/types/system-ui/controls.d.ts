@@ -11,7 +11,7 @@ export type ControlSnapshot<Module> = Readonly<{
 export type ControlEvent<Payload> = {
     nativeEvent: Payload;
 };
-type ControlProps = {
+export type ControlProps = {
     identifier?: string;
     testID?: string;
     children?: ReactNode;
@@ -20,7 +20,7 @@ type ControlProps = {
     accessible?: boolean;
     onActivate?(): void;
 };
-interface MapHostProps {
+export interface MapHostProps {
     mapLabel: string;
     places: readonly {
         id: string;
@@ -44,7 +44,7 @@ interface MapHostProps {
         id: string;
     }>): void;
 }
-type ControlPayloads = {
+export type ControlPayloads = {
     map: MapHostProps;
     materialMap: MapHostProps;
     windowTint: {
@@ -69,4 +69,3 @@ export interface Controls {
     selectTriggerHost<Props extends object>(): ComponentType<Props> | null;
     resolveHost<Id extends ControlHost>(id: Id): ComponentType<HostProps<Id>> | null;
 }
-export {};

@@ -14,4 +14,4 @@ export {
   tokenCategoryZIndex,
   type TokenCategoryCode,
   type TokenCategoryName,
-} from './runtime/tokenCategories'
+} from '../vocabulary/token-categories'

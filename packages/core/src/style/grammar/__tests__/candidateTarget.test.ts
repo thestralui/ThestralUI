@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { resolveCandidateTarget } from '../tooling'
+import { resolveCandidateTarget } from '@thestralui/tailwind/tooling'
 
 const textFamily = {
   xl: [{ property: 'fontSize', value: 20 }],

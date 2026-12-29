@@ -4,9 +4,9 @@ import {
   reduceFlatValueIdentity,
   type ClauseIdentityErrorCode,
   type ClauseIdentityHandler,
-} from '../runtime/clauseIdentity'
-import { createModifierRegistry } from '../programs/modifierRegistry'
-import { parseValue } from '../ast/valueParser'
+} from '../../parse/clauseIdentity'
+import { createModifierRegistry } from '../../vocabulary/modifierRegistry'
+import { parseValue } from '../../parse/valueParser'
 
 type Receipt = {
   source: string

@@ -4,7 +4,7 @@ export {
   reduceFlatValueIdentity,
   type ClauseIdentityErrorCode,
   type ClauseIdentityHandler,
-} from './runtime/clauseIdentity'
+} from '../parse/clauseIdentity'
 export {
   clauseSubjectClassRepetitions,
   createClausePrecedenceOrder,
@@ -12,15 +12,15 @@ export {
   grammarMaxNonPlatformDepth,
   type ClausePrecedenceKey,
   type ClausePrecedenceOrder,
-} from './runtime/clausePrecedence'
+} from '../resolve/clausePrecedence'
 export {
   createGrammarConfigView,
   grammarPlatformNames,
   isContainerSizeQueryText,
   type GrammarSourceConfig,
-} from './tooling/config'
-export { mergeFlatValues } from './runtime/mergeFlatValues'
-export { namedCssColors } from './runtime/namedCssColors'
+} from '../config/view'
+export { mergeFlatValues } from '../resolve/mergeFlatValues'
+export { namedCssColors } from '../../color/namedCssColors'
 export {
   compileModifierVocabulary,
   isRootThemeName,
@@ -30,7 +30,7 @@ export {
   modifierKindTheme,
   type CompiledModifierKind,
   type CompiledModifierVocabulary,
-} from './runtime/modifierVocabulary'
+} from '../vocabulary/modifiers'
 export {
   borderSideSuffix,
   getTokenCategory,
@@ -38,22 +38,22 @@ export {
   percentUtilityProps,
   radiusCornerProps,
   sizeUtilityProps,
-} from './runtime/utilityProps'
-export { splitColorOpacitySuffix, type ColorOpacitySuffix } from './runtime/colorOpacity'
-export { getSafeAreaEdge, safeAreaVariableNames } from './runtime/safeAreaVariables'
+} from '../vocabulary/utilityProps'
+export { splitColorOpacitySuffix, type ColorOpacitySuffix } from '../parse/colorOpacity'
+export { getSafeAreaEdge, safeAreaVariableNames } from '../expand/safeAreaVariables'
 export {
-  parseFlatValue,
+  parseFlatValueChecked as parseFlatValue,
   scanFlatValue,
   type FlatScanErrorCode,
   type FlatValueHandler,
   type ParsedFlatValue,
-} from './runtime/scanFlatValue'
+} from '../parse/scanFlatValue'
 export {
   canonicalStateModifierNames,
   stateModifierSelectors,
   type CoreStateModifierName,
-} from './runtime/stateModifiers'
-export type { NativeTransitionTarget } from './shorthands/transitionNative'
+} from './stateModifiers'
+export type { NativeTransitionTarget } from '../expand/transition/transitionNative'
 export {
   bounceToDampingRatio,
   dampingRatioToBounce,
@@ -64,7 +64,7 @@ export {
   springToLinearEasing,
   type SpringCanonical,
   type SpringPhysics,
-} from './runtime/spring'
+} from '../../motion/spring'
 export {
   addTransformValue,
   cloneTransformAccumulator,
@@ -73,8 +73,8 @@ export {
   getTransformPartKeys,
   removeTransformValue,
   type TransformAccumulator,
-} from './runtime/transformAccumulator'
-export { unitlessNumberProperties } from './runtime/unitlessNumbers'
+} from '../expand/families/transformAccumulator'
+export { unitlessNumberProperties } from '../vocabulary/unitlessNumbers'
 export {
   getTokenCategoryName,
   propToTokenCategoryCode,
@@ -91,8 +91,8 @@ export {
   tokenCategoryZIndex,
   type TokenCategoryCode,
   type TokenCategoryName,
-} from './runtime/tokenCategories'
-export type { ModifierKind, ParsedValue } from './ast/valueTypes'
+} from '../vocabulary/token-categories'
+export type { ModifierKind, ParsedValue } from '../parse/valueTypes'
 
 export const configRevisionSymbol: unique symbol = Symbol.for(
   'thestralui.configRevision'

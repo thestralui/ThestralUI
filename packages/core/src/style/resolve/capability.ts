@@ -8,7 +8,7 @@
 //   DERIVED from the lowering selector table and the native side is defined
 //   here and consumed by the native evaluator, so the claims cannot drift
 //   from what actually runs.
-// - HOST: owned by the validStyles tables in @thestralui/helpers (enforced at
+// - HOST: owned by the validStyles tables in the UI styling runtime (enforced at
 //   runtime by the text-only-prop ruling). NOT mirrored here — the consumer
 //   supplies a HostView it already holds (staticConfig for the runtime and
 //   codemod, the serialized config for tooling).

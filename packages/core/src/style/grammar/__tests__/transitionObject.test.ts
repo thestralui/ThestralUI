@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   parseTransitionObject,
   TRANSITION_RESERVED_KEYS,
-} from '../shorthands/transitionObject'
+} from '../../expand/transition/transitionObject'
 
 const presets = new Set(['quick', 'bouncy'])
 

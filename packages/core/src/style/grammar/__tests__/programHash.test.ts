@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { modifierAliases, parseGroupModifier, programClassName } from '../tooling'
+import {
+  modifierAliases,
+  parseGroupModifier,
+  programClassName,
+} from '@thestralui/tailwind/tooling'
 
 describe('alias spellings are one hash identity', () => {
   // class-level: every registered alias must hash identically to its canonical
