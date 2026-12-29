@@ -17,6 +17,12 @@
     "integrations/motion/reanimated/src/normalizeColor.ts": {
       "../../../../core/src/color/normalize": "@thestralui/normalize-css-color"
     },
+    "integrations/overlay/floating-ui/src/overlay.native.ts": {
+      "./Floating": "./useRepositionOnNative"
+    },
+    "integrations/overlay/floating-ui/src/popup.ts": {
+      "./Floating": "./useRepositionOnNative"
+    },
     "integrations/styling/tailwind/src/candidate.ts": {
       "../../../../contracts/src/styling/syntax": "@thestralui/core/internal-runtime",
       "../../../../core/src/style/resolve/conditions": "@thestralui/core/internal-runtime",
@@ -64,6 +70,12 @@
     "motion/reanimated/src/normalizeColor.ts": "core/animations-reanimated/src/normalizeColor.ts",
     "motion/reanimated/src/textInputHost.native.ts": "core/animations-reanimated/src/textInputHost.native.ts",
     "motion/reanimated/src/textInputHost.ts": "core/animations-reanimated/src/textInputHost.ts",
+    "overlay/floating-ui/src/Floating.native.tsx": "core/floating/src/Floating.native.tsx",
+    "overlay/floating-ui/src/Floating.tsx": "core/floating/src/Floating.tsx",
+    "overlay/floating-ui/src/inner.ts": "core/floating/src/middleware/align.ts",
+    "overlay/floating-ui/src/overlay.native.ts": "ui/popper/src/overlayMiddleware.native.ts",
+    "overlay/floating-ui/src/popup.ts": "ui/popper/src/popupMiddleware.ts",
+    "overlay/floating-ui/src/rounded.ts": "core/floating/src/middleware/rounded.ts",
     "styling/nitro-style-engine/ThestralUIRegistry.podspec": "core/native-registry/ThestralUIRegistry.podspec",
     "styling/nitro-style-engine/android/CMakeLists.txt": "core/native-registry/android/CMakeLists.txt",
     "styling/nitro-style-engine/android/build.gradle": "core/native-registry/android/build.gradle",

@@ -16,29 +16,19 @@ import {
   styled,
   useEvent,
 } from '@thestralui/core'
-import type { Placement, Side, Strategy } from './contracts/positioning'
+import { popupMiddleware } from './popupMiddleware'
+import type { Placement, Strategy } from './contracts/positioning'
 import type { PopupTriggerMap } from '@thestralui/floating'
 import { FloatingOverrideContext } from '@thestralui/floating'
 import type {
-  Alignment,
   Coords,
   Middleware,
-  MiddlewareState,
   OffsetOptions,
   ReferenceType,
   SizeOptions,
   UseFloatingReturn,
 } from '@thestralui/floating'
-import {
-  arrow,
-  flip,
-  getOverflowAncestors,
-  hide as hideMiddleware,
-  offset as offsetFn,
-  platform,
-  shift,
-  size as sizeMiddleware,
-} from '@thestralui/floating'
+import { flip, getOverflowAncestors, platform, shift } from '@thestralui/floating'
 import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
 import { useDirection } from '@thestralui/use-direction'
@@ -224,20 +214,6 @@ export type PopperProps = {
   passThrough?: boolean
 }
 
-const checkFloating =
-  process.env.THESTRALUI_TARGET === 'native'
-    ? {
-        name: 'checkFloating',
-        fn(data: any) {
-          return {
-            data: {
-              hasFloating: !!data.rects.floating.width,
-            },
-          }
-        },
-      }
-    : undefined
-
 export type PopperSetupOptions = {
   disableRTL?: boolean
 }
@@ -247,26 +223,6 @@ const setupOptions: PopperSetupOptions = {}
 export function setupPopper(options?: PopperSetupOptions) {
   Object.assign(setupOptions, options)
 }
-
-const transformOriginMiddleware = (arrowSize: number): Middleware => ({
-  name: 'transformOrigin',
-  options: arrowSize,
-  fn({ placement, rects, middlewareData: { arrow } }) {
-    const [side, align = 'center'] = placement.split('-') as [Side, Alignment?]
-    const vertical = side === 'top' || side === 'bottom'
-    const hidden = arrow?.centerOffset !== 0
-    const size = hidden ? 0 : arrowSize
-    const cross = hidden
-      ? { start: '0%', center: '50%', end: '100%' }[align]
-      : `${(arrow[vertical ? 'x' : 'y'] ?? 0) + size / 2}px`
-    const edge =
-      side === 'top' || side === 'left'
-        ? rects.floating[vertical ? 'height' : 'width'] + size
-        : -size
-    const main = `${edge}px`
-    return { data: vertical ? { x: cross, y: main } : { x: main, y: cross } }
-  },
-})
 
 // replaces floating-ui's autoUpdate with thestralui's batched IO measurement loop
 // keeps scroll/resize listeners for immediate response, but replaces per-element
@@ -288,11 +244,20 @@ function thestraluiAutoUpdate(
   )
 }
 
-// Floating UI compares callbacks by source text. A new closure can have
-// identical source but capture different geometry, so include its identity
-// in the middleware dependencies when rebuilding a derived option.
-function derivedDependencies(value: unknown) {
-  return typeof value === 'function' ? [Symbol()] : undefined
+const applySize: NonNullable<SizeOptions['apply']> = ({
+  elements,
+  rects,
+  availableWidth,
+  availableHeight,
+}) => {
+  const { width: anchorWidth, height: anchorHeight } = rects.reference
+  function setSize(name: string, value: number) {
+    elements.floating.style.setProperty(`--thestralui-popper-${name}`, `${value}px`)
+  }
+  setSize('available-width', availableWidth)
+  setSize('available-height', availableHeight)
+  setSize('anchor-width', anchorWidth)
+  setSize('anchor-height', anchorHeight)
 }
 
 export function Popper(props: PopperProps) {
@@ -304,6 +269,7 @@ export function Popper(props: PopperProps) {
     // Shift alone can put an edge popup directly over its trigger. Prefer
     // the opposite side when it fits, before clamping to the viewport.
     allowFlip = isWeb && !!stayInFrame,
+    resize,
     offset,
     disableRTL,
     passThrough,
@@ -311,10 +277,6 @@ export function Popper(props: PopperProps) {
     scope,
   } = props
 
-  // JavaScript callers may supply Floating UI's derivable size options.
-  const resize = props.resize as
-    | PopperProps['resize']
-    | ((state: MiddlewareState) => Omit<SizeOptions, 'apply'>)
   const [arrowEl, setArrow] = React.useState<any>(null)
   const [arrowSize, setArrowSize] = React.useState(0)
   const offsetOptions = offset ?? arrowSize
@@ -377,109 +339,17 @@ export function Popper(props: PopperProps) {
   // position data (offset, arrow, transformOrigin) stays correct for reopen.
   const middleware = React.useMemo(
     () =>
-      [
-        // order matters: offset first, then flip, then shift, then arrow
-        offsetFn(offsetOptions, derivedDependencies(offsetOptions)),
-        allowFlip
-          ? flip(
-              typeof allowFlip === 'boolean' ? {} : allowFlip,
-              derivedDependencies(allowFlip)
-            )
-          : (null as any),
-        // NOTE: shift's axis terminology is reversed vs flip/offset:
-        // for top/bottom placements: mainAxis = horizontal, crossAxis = vertical
-        // for left/right placements: mainAxis = vertical, crossAxis = horizontal
-        // Even after flipping, neither side may fit a viewport-wide reference.
-        stayInFrame
-          ? shift(
-              typeof stayInFrame === 'function'
-                ? (state) => ({
-                    padding: 10,
-                    mainAxis: true,
-                    crossAxis: true,
-                    ...stayInFrame(state),
-                  })
-                : {
-                    padding: 10,
-                    mainAxis: true,
-                    crossAxis: true,
-                    ...(typeof stayInFrame === 'object' ? stayInFrame : null),
-                  },
-              derivedDependencies(stayInFrame)
-            )
-          : (null as any),
-        arrowEl ? arrow({ element: arrowEl }) : (null as any),
-        !isWeb && resize
-          ? {
-              name: 'viewportBounds',
-              options: derivedDependencies(resize) ?? resize,
-              async fn(state: MiddlewareState) {
-                const { platform, elements } = state
-                const rect = await platform.getClippingRect({
-                  element: elements.floating,
-                  boundary: 'clippingAncestors',
-                  rootBoundary: 'viewport',
-                  strategy: 'absolute',
-                })
-                const padding =
-                  typeof resize === 'function'
-                    ? resize(state).padding
-                    : typeof resize === 'object'
-                      ? resize.padding
-                      : undefined
-                const amount = typeof padding === 'number' ? padding : 10
-                return {
-                  data: {
-                    maxWidth: Math.max(0, rect.width - amount * 2),
-                    maxHeight: Math.max(0, rect.height - amount * 2),
-                  },
-                }
-              },
-            }
-          : null,
-        checkFloating,
-        isWeb ? hideMiddleware() : null,
-        process.env.THESTRALUI_TARGET !== 'native' && resize
-          ? sizeMiddleware(
-              typeof resize === 'function'
-                ? (state) => ({
-                    padding:
-                      typeof stayInFrame === 'object' ? (stayInFrame.padding ?? 10) : 10,
-                    ...resize(state),
-                    apply: applyResize,
-                  })
-                : {
-                    padding:
-                      typeof stayInFrame === 'object' ? (stayInFrame.padding ?? 10) : 10,
-                    ...(typeof resize === 'object' && resize),
-                    apply: applyResize,
-                  },
-              derivedDependencies(resize)
-            )
-          : (null as any),
-        // Add size middleware for CSS custom properties (web only)
-        process.env.THESTRALUI_TARGET !== 'native'
-          ? sizeMiddleware({
-              apply({ elements, rects, availableWidth, availableHeight }) {
-                const { width: anchorWidth, height: anchorHeight } = rects.reference
-                function setSize(name: string, value: number) {
-                  elements.floating.style.setProperty(
-                    `--thestralui-popper-${name}`,
-                    `${value}px`
-                  )
-                }
-                setSize('available-width', availableWidth)
-                setSize('available-height', availableHeight)
-                setSize('anchor-width', anchorWidth)
-                setSize('anchor-height', anchorHeight)
-              },
-            })
-          : (null as any),
-        // Transform origin middleware (web only)
-        process.env.THESTRALUI_TARGET !== 'native'
-          ? transformOriginMiddleware(arrowSize)
-          : (null as any),
-      ].filter(Boolean),
+      popupMiddleware({
+        isWeb,
+        offsetOptions,
+        allowFlip,
+        stayInFrame,
+        arrowEl,
+        arrowSize,
+        resize,
+        applyResize,
+        applySize,
+      }),
     [offsetOptions, allowFlip, stayInFrame, arrowEl, arrowSize, resize, applyResize]
   )
   const [closedMiddleware, setClosedMiddleware] = React.useState<Middleware[]>(
@@ -1055,11 +925,7 @@ export const PopperArrow = createRefComponent<ThestralUIElement, PopperArrowProp
 
     const context = usePopperContext(scope)
 
-    // TODO: get rid! at the very least move up to Popover and simplify
-    // arrow px used to be size-token * 0.52 - 11.5, but the offset zeroes every
-    // v6 token (size 2 is 8px: 8 * 0.52 - 11.5 < 0), so call sites pass
-    // round(token * 0.52) instead: v6 2 -> 4, v6 3 -> 6, v5-site 4 -> 23.
-    // the bare default matches the old output for a mid v5 size (36 * 0.52 - 11.5 ≈ 7)
+    // Callers resolve tokens before passing a pixel size.
     const size = typeof sizeProp === 'number' ? sizeProp : 7
 
     const { placement } = context

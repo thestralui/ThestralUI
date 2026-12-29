@@ -85,6 +85,8 @@
 /popper/src/contracts/positioning.ts
 /popper/src/flushSync.ts
 /popper/src/nativeAnchor.ts
+/popper/src/overlayMiddleware.native.ts
+/popper/src/popupMiddleware.ts
 /popper/src/positionObserver.ts
 /portal/src/modalAccessibility.ts
 /portal/src/modalHost.tsx

@@ -3,6 +3,7 @@
 import React from 'react'
 
 import * as Floating from './Floating'
+import { rounded } from './middleware/rounded'
 import type { PopupTriggerMap } from './interactions/PopupTriggerMap'
 import type { FloatingInteractionContext } from './interactions/types'
 
@@ -39,17 +40,6 @@ export const useFloating = (props: UseFloatingProps): UseFloatingReturn => {
   const context = React.useContext(FloatingOverrideContext)
   return (context || Floating.useFloating)?.({
     ...props,
-    middleware: [
-      ...(props.middleware ?? []),
-      {
-        name: `rounded`,
-        fn({ x, y }) {
-          return {
-            x: Math.round(x),
-            y: Math.round(y),
-          }
-        },
-      },
-    ],
+    middleware: [...(props.middleware ?? []), rounded],
   })
 }

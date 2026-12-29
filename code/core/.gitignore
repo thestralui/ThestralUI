@@ -51,9 +51,13 @@
 /dom/src/tables/tags.ts
 /dom/src/tables/types.ts
 /dom/src/typography.ts
+/floating/src/Floating.native.tsx
+/floating/src/Floating.tsx
 /floating/src/flushSync.ts
 /floating/src/interactions/placement.ts
 /floating/src/interactions/utils.ts
+/floating/src/middleware/align.ts
+/floating/src/middleware/rounded.ts
 /font-size/src/size.ts
 /font/src/fontRules.ts
 /font/src/insertFontStyle.ts

@@ -1,5 +1,6 @@
 import { type ViewProps } from '@thestralui/core';
-import { type UseFloatingProps, type UseFloatingReturn } from '@thestralui/floating';
+import { arrow, flip, hide, offset, shift, size, type UseFloatingProps, type UseFloatingReturn } from '@thestralui/floating';
+export { arrow, flip, hide, offset, shift, size };
 /**
  * Native has no autoupdate, so the floating position is recomputed by hand
  * whenever the two things that invalidate it change: the window (orientation,
