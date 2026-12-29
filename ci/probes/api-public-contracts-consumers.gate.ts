@@ -30,10 +30,10 @@ export async function audit({ consumer, checker, modules }: Declarations) {
   const owners = new Map<number, string>()
   const entries = new Set([
     'thestralui',
-    '@thestralui/core',
+    'thestralui/styling',
     ...modules
-      .filter((m) => m.subpath === '.' && m.pkg.dir.startsWith('code/ui/'))
-      .map((m) => m.pkg.name),
+      .filter((m) => m.pkg.name === 'thestralui')
+      .map((m) => m.pkg.name + m.subpath.slice(1)),
     ...Object.keys(cases),
   ])
   for (const pkg of entries) {

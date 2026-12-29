@@ -1,0 +1,29 @@
+# @thestralui/expo-modules
+
+[. types] types/registry.d.ts
+createViewLookup = export declare function createViewLookup(getViewConfig?: (module: string, view: string) => unknown): ((module: string, view: string) => boolean) | undefined;
+expoModules = expoModules: {
+    readonly ui: 'ExpoUI';
+    readonly glass: 'ExpoGlassEffect';
+    readonly blur: 'ExpoBlur';
+}
+missingRegistration = export declare function missingRegistration(modules: Readonly<Record<string, any>>, entry: {
+    module: string;
+    view?: string;
+    method?: string;
+}, viewExists?: (module: string, view: string) => boolean): string | undefined;
+snapshotControls = export declare function snapshotControls(registered: readonly string[], platform: ControlSnapshot<unknown>['platform'], osVersion: number | string, registry?: Record<string, any>, isPad?: boolean): ControlSnapshot<any>;
+[./optional-view types] types/optional-view.d.ts
+optionalNativeView = export declare function optionalNativeView<Props = any>(available: unknown, ...names: [module: string, view?: string]): ComponentType<Props> | undefined;
+[./registry types] types/registry.d.ts
+[./resolve-host types] types/resolve-host.d.ts
+ControlHosts = export interface ControlHosts {
+    controlHost<Props = any>(name: NativeControl): ComponentType<Props> | null;
+    selectTriggerHost<Props = any>(): ComponentType<Props> | null;
+}
+createControlHosts = export declare function createControlHosts({ guardDrawnControl, nativeControlFailure, resolveControl, validateNativeControls, }: {
+    guardDrawnControl(name: NativeControl, reason: string): boolean;
+    nativeControlFailure(name: NativeControl, reason: string): void;
+    resolveControl(name: NativeControl): Control;
+    validateNativeControls(names: readonly NativeControl[]): boolean;
+}): ControlHosts;

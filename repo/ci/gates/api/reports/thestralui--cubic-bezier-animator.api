@@ -1,4 +1,0 @@
-# @thestralui/cubic-bezier-animator
-
-[. types] types/index.d.ts
-animate = export declare function animate(param: AnimateProps): void;

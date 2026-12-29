@@ -1,0 +1,13 @@
+# @thestralui/burnt
+
+[. types] types/peer.d.ts
+createBurntPeer = export declare function createBurntPeer(): BurntPeer;
+[./indicator types] types/indicator.d.ts
+bindIndicator = export declare function bindIndicator(host: IndicatorHost | undefined, presentationID: string, onDismiss: () => void, closeCustom: () => void): {
+    drag: {
+        remove(): void;
+    } | undefined;
+    close(): void;
+};
+showIndicator = export declare function showIndicator(toast: (request: object) => unknown, title: string, { message, duration, burntOptions }: IndicatorOptions): boolean | Promise<void>;
+[./peer types] types/peer.d.ts

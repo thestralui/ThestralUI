@@ -1,6 +1,6 @@
 # @thestralui/react-native-svg
 
-[. react-native types] types/index.native.d.ts
+[. types] types/index.native.d.ts
 AccessibilityProps = export interface AccessibilityProps {
     accessibilityLabel?: string;
     accessible?: boolean;
@@ -1109,56 +1109,13 @@ fetchText = export declare function fetchText(uri?: string): Promise<string | nu
 inlineStyles = export declare function inlineStyles(): never;
 loadLocalRawResource = export declare function loadLocalRawResource(): never;
 parse = export declare function parse(source: string, middleware?: Middleware): JsxAST | null;
-[. types] types/index.d.ts
-Circle = Circle: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGCircleElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGCircleElement>>
-ClipPath = ClipPath: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGClipPathElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGClipPathElement>>
-Defs = Defs: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGDefsElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGDefsElement>>
-Ellipse = Ellipse: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGEllipseElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGEllipseElement>>
-FeBlend = FeBlend: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEBlendElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEBlendElement>>
-FeColorMatrix = FeColorMatrix: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEColorMatrixElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEColorMatrixElement>>
-FeComponentTransfer = FeComponentTransfer: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEComponentTransferElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEComponentTransferElement>>
-FeComposite = FeComposite: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFECompositeElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFECompositeElement>>
-FeConvolveMatrix = FeConvolveMatrix: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEConvolveMatrixElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEConvolveMatrixElement>>
-FeDiffuseLighting = FeDiffuseLighting: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEDiffuseLightingElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEDiffuseLightingElement>>
-FeDisplacementMap = FeDisplacementMap: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEDisplacementMapElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEDisplacementMapElement>>
-FeDistantLight = FeDistantLight: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEDistantLightElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEDistantLightElement>>
-FeDropShadow = FeDropShadow: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEDropShadowElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEDropShadowElement>>
-FeFlood = FeFlood: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFloodElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFloodElement>>
-FeFuncA = FeFuncA: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFuncAElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFuncAElement>>
-FeFuncB = FeFuncB: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFuncBElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFuncBElement>>
-FeFuncG = FeFuncG: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFuncGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFuncGElement>>
-FeFuncR = FeFuncR: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFuncRElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFuncRElement>>
-FeGaussianBlur = FeGaussianBlur: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEGaussianBlurElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEGaussianBlurElement>>
-FeImage = FeImage: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEImageElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEImageElement>>
-FeMerge = FeMerge: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEMergeElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEMergeElement>>
-FeMergeNode = FeMergeNode: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEMergeNodeElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEMergeNodeElement>>
-FeMorphology = FeMorphology: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEMorphologyElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEMorphologyElement>>
-FeOffset = FeOffset: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEOffsetElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEOffsetElement>>
-FePointLight = FePointLight: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEPointLightElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEPointLightElement>>
-FeSpecularLighting = FeSpecularLighting: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFESpecularLightingElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFESpecularLightingElement>>
-FeSpotLight = FeSpotLight: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFESpotLightElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFESpotLightElement>>
-FeTile = FeTile: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFETileElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFETileElement>>
-FeTurbulence = FeTurbulence: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFETurbulenceElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFETurbulenceElement>>
-Filter = Filter: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFilterElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFilterElement>>
-ForeignObject = ForeignObject: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGForeignObjectElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGForeignObjectElement>>
-G = G: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGGElement>>
-Image = Image: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGImageElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGImageElement>>
-Line = Line: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGLineElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGLineElement>>
-LinearGradient = LinearGradient: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGLinearGradientElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGLinearGradientElement>>
-Marker = Marker: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGMarkerElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGMarkerElement>>
-Mask = Mask: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGMaskElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGMaskElement>>
-Path = Path: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGPathElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGPathElement>>
-Pattern = Pattern: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGPatternElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGPatternElement>>
-Polygon = Polygon: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGPolygonElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGPolygonElement>>
-Polyline = Polyline: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGPolylineElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGPolylineElement>>
-RadialGradient = RadialGradient: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGRadialGradientElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGRadialGradientElement>>
-Rect = Rect: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGRectElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGRectElement>>
-Shape = Shape: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGElement>>
-Stop = Stop: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGStopElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGStopElement>>
-Svg = Svg: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGSVGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGSVGElement>>
-Symbol = Symbol: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGSymbolElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGSymbolElement>>
-TSpan = TSpan: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGTSpanElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGTSpanElement>>
-Text = Text: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGTextElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGTextElement>>
-TextPath = TextPath: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGTextPathElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGTextPathElement>>
-Use = Use: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGUseElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGUseElement>>
-default = Svg: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGSVGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGSVGElement>>
+[./index.native types] types/index.native.d.ts
+[./props types] types/props.d.ts
+SvgProps = export interface SvgProps extends GProps, ViewProps, HitSlop {
+    width?: NumberProp;
+    height?: NumberProp;
+    viewBox?: string;
+    preserveAspectRatio?: string;
+    color?: ColorValue;
+    title?: string;
+}

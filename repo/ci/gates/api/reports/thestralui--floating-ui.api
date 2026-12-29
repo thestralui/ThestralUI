@@ -1,0 +1,739 @@
+# @thestralui/floating-ui
+
+[. types] types/Floating.d.ts
+AlignedPlacement = export declare type AlignedPlacement = `${Side}-${Alignment}`;
+Alignment = export declare type Alignment = 'start' | 'end';
+ArrowOptions = export declare interface ArrowOptions {
+    /**
+     * The arrow element to be positioned.
+     * @default undefined
+     */
+    element: React.MutableRefObject<Element | null> | Element | null;
+    /**
+     * The padding between the arrow element and the floating element edges.
+     * Useful when the floating element has rounded corners.
+     * @default 0
+     */
+    padding?: Padding | undefined;
+}
+AutoPlacementOptions = export declare type AutoPlacementOptions = Prettify<Omit<AutoPlacementOptions_2, 'boundary'> & DetectOverflowOptions>;
+AutoUpdateOptions = export declare interface AutoUpdateOptions {
+    /**
+     * Whether to update the position when an overflow ancestor is scrolled.
+     * @default true
+     */
+    ancestorScroll?: boolean | undefined;
+    /**
+     * Whether to update the position when an overflow ancestor is resized. This
+     * uses the native `resize` event.
+     * @default true
+     */
+    ancestorResize?: boolean | undefined;
+    /**
+     * Whether to update the position when either the reference or floating
+     * elements resized. This uses a `ResizeObserver`.
+     * @default true
+     */
+    elementResize?: boolean | undefined;
+    /**
+     * Whether to update the position when the reference relocated on the screen
+     * due to layout shift.
+     * @default true
+     */
+    layoutShift?: boolean | undefined;
+    /**
+     * Whether to update on every animation frame if necessary. Only use if you
+     * need to update the position in response to an animation using transforms.
+     * @default false
+     */
+    animationFrame?: boolean | undefined;
+}
+Axis = export declare type Axis = 'x' | 'y';
+Boundary = export declare type Boundary = 'clippingAncestors' | Element | Array<Element> | Rect;
+ClientRectObject = export declare type ClientRectObject = Prettify<Rect & SideObject>;
+ComputePositionConfig = export declare type ComputePositionConfig = Prettify<Omit<ComputePositionConfig_2, 'middleware' | 'platform'> & {
+    /**
+     * Array of middleware objects to modify the positioning or provide data for
+     * rendering.
+     */
+    middleware?: Array<Middleware | null | undefined | false> | undefined;
+    /**
+     * Custom or extended platform object.
+     */
+    platform?: Platform | undefined;
+}>;
+ComputePositionReturn = export declare interface ComputePositionReturn extends Coords {
+    /**
+     * The final chosen placement of the floating element.
+     */
+    placement: Placement;
+    /**
+     * The strategy used to position the floating element.
+     */
+    strategy: Strategy;
+    /**
+     * Object containing data returned from all middleware, keyed by their name.
+     */
+    middlewareData: MiddlewareData;
+}
+Coords = export declare type Coords = {
+    [key in Axis]: number;
+};
+Derivable = export declare type Derivable<T> = (state: MiddlewareState) => T;
+DetectOverflowOptions = export declare type DetectOverflowOptions = Prettify<Omit<DetectOverflowOptions_2, 'boundary'> & {
+    boundary?: Boundary | undefined;
+}>;
+Dimensions = export declare type Dimensions = {
+    [key in Length]: number;
+};
+ElementContext = export declare type ElementContext = 'reference' | 'floating';
+ElementRects = export declare interface ElementRects {
+    reference: Rect;
+    floating: Rect;
+}
+Elements = export declare interface Elements {
+    reference: ReferenceElement;
+    floating: FloatingElement;
+}
+FlipOptions = export declare type FlipOptions = Prettify<Omit<FlipOptions_2, 'boundary'> & DetectOverflowOptions>;
+FloatingElement = export declare type FloatingElement = HTMLElement;
+HideOptions = export declare type HideOptions = Prettify<Omit<HideOptions_2, 'boundary'> & DetectOverflowOptions>;
+InlineOptions = export declare interface InlineOptions {
+    /**
+     * Viewport-relative `x` coordinate to choose a `ClientRect`.
+     * @default undefined
+     */
+    x?: number | undefined;
+    /**
+     * Viewport-relative `y` coordinate to choose a `ClientRect`.
+     * @default undefined
+     */
+    y?: number | undefined;
+    /**
+     * Represents the padding around a disjoined rect when choosing it.
+     * @default 2
+     */
+    padding?: Padding | undefined;
+}
+Length = export declare type Length = 'width' | 'height';
+Middleware = export declare type Middleware = Prettify<Omit<Middleware_2, 'fn'> & {
+    fn(state: MiddlewareState): Promisable<MiddlewareReturn>;
+}>;
+MiddlewareArguments = export declare type MiddlewareArguments = MiddlewareState;
+MiddlewareData = export declare interface MiddlewareData {
+    [key: string]: any;
+    arrow?: (Partial<Coords> & {
+        centerOffset: number;
+        alignmentOffset?: number | undefined;
+    }) | undefined;
+    autoPlacement?: {
+        index?: number | undefined;
+        overflows: Array<{
+            placement: Placement;
+            overflows: Array<number>;
+        }>;
+    } | undefined;
+    flip?: {
+        index?: number | undefined;
+        overflows: Array<{
+            placement: Placement;
+            overflows: Array<number>;
+        }>;
+    } | undefined;
+    hide?: {
+        referenceHidden?: boolean | undefined;
+        escaped?: boolean | undefined;
+        referenceHiddenOffsets?: SideObject | undefined;
+        escapedOffsets?: SideObject | undefined;
+    } | undefined;
+    offset?: (Coords & {
+        placement: Placement;
+    }) | undefined;
+    shift?: (Coords & {
+        enabled: {
+            [key in Axis]: boolean;
+        };
+    }) | undefined;
+}
+MiddlewareReturn = export declare interface MiddlewareReturn extends Partial<Coords> {
+    data?: {
+        [key: string]: any;
+    } | undefined;
+    reset?: boolean | {
+        placement?: Placement | undefined;
+        rects?: boolean | ElementRects | undefined;
+    } | undefined;
+}
+MiddlewareState = export declare type MiddlewareState = Prettify<Omit<MiddlewareState_2, 'elements'> & {
+    elements: Elements;
+}>;
+NodeScroll = export declare interface NodeScroll {
+    scrollLeft: number;
+    scrollTop: number;
+}
+OffsetOptions = export declare type OffsetOptions = OffsetValue | Derivable<OffsetValue>;
+Padding = export declare type Padding = number | Prettify<{
+    [K in Side]?: number | undefined;
+}>;
+Placement = export declare type Placement = Prettify<Side | AlignedPlacement>;
+Platform = export declare interface Platform {
+    getElementRects: (args: {
+        reference: ReferenceElement;
+        floating: FloatingElement;
+        strategy: Strategy;
+    }) => Promisable<ElementRects>;
+    getClippingRect: (args: {
+        element: Element;
+        boundary: Boundary;
+        rootBoundary: RootBoundary;
+        strategy: Strategy;
+    }) => Promisable<Rect>;
+    getDimensions: (element: Element) => Promisable<Dimensions>;
+    convertOffsetParentRelativeRectToViewportRelativeRect: (args: {
+        elements?: Elements | undefined;
+        rect: Rect;
+        offsetParent: Element;
+        strategy: Strategy;
+    }) => Promisable<Rect>;
+    getOffsetParent: (element: Element, polyfill?: (element: HTMLElement) => Element | null) => Promisable<Element | Window>;
+    isElement: (value: unknown) => Promisable<boolean>;
+    getDocumentElement: (element: Element) => Promisable<HTMLElement>;
+    getClientRects: (element: Element) => Promisable<Array<ClientRectObject>>;
+    isRTL: (element: Element) => Promisable<boolean>;
+    getScale: (element: HTMLElement) => Promisable<{
+        x: number;
+        y: number;
+    }>;
+    detectOverflow?: typeof detectOverflow_2 | undefined;
+}
+Rect = export declare type Rect = Prettify<Coords & Dimensions>;
+ReferenceElement = export declare type ReferenceElement = Element | VirtualElement;
+ReferenceType = export declare type ReferenceType = Element | VirtualElement;
+RootBoundary = export declare type RootBoundary = 'viewport' | 'layoutViewport' | 'document' | Rect;
+ShiftOptions = export declare type ShiftOptions = Prettify<Omit<ShiftOptions_2, 'boundary'> & DetectOverflowOptions>;
+Side = export declare type Side = 'top' | 'right' | 'bottom' | 'left';
+SideObject = export declare type SideObject = {
+    [key in Side]: number;
+};
+SizeOptions = export declare type SizeOptions = Prettify<Omit<SizeOptions_2, 'apply' | 'boundary'> & DetectOverflowOptions & {
+    /**
+     * Function that is called to perform style mutations to the floating element
+     * to change its size.
+     * @default undefined
+     */
+    apply?: BivariantCallback<(args: MiddlewareState & {
+        availableWidth: number;
+        availableHeight: number;
+    }) => Promisable<void>> | undefined;
+}>;
+Strategy = export declare type Strategy = 'absolute' | 'fixed';
+UseFloatingData = export declare type UseFloatingData = Prettify<ComputePositionReturn & {
+    isPositioned: boolean;
+}>;
+UseFloatingOptions = export declare type UseFloatingOptions<RT extends ReferenceType = ReferenceType> = Prettify<Partial<ComputePositionConfig> & {
+    /**
+     * A callback invoked when both the reference and floating elements are
+     * mounted, and cleaned up when either is unmounted. This is useful for
+     * setting up event listeners (e.g. pass `autoUpdate`).
+     */
+    whileElementsMounted?: ((reference: RT, floating: HTMLElement, update: () => void) => () => void) | undefined;
+    /**
+     * Object containing the reference and floating elements.
+     */
+    elements?: {
+        reference?: RT | null | undefined;
+        floating?: HTMLElement | null | undefined;
+    } | undefined;
+    /**
+     * The `open` state of the floating element to synchronize with the
+     * `isPositioned` value.
+     * @default false
+     */
+    open?: boolean | undefined;
+    /**
+     * Whether to use `transform` for positioning instead of `top` and `left`
+     * (layout) in the `floatingStyles` object.
+     * @default true
+     */
+    transform?: boolean | undefined;
+}>;
+UseFloatingReturn = export declare type UseFloatingReturn<RT extends ReferenceType = ReferenceType> = Prettify<UseFloatingData & {
+    /**
+     * Update the position of the floating element, re-rendering the component
+     * if required.
+     */
+    update: () => void;
+    /**
+     * Pre-configured positioning styles to apply to the floating element.
+     */
+    floatingStyles: React.CSSProperties;
+    /**
+     * Object containing the reference and floating refs and reactive setters.
+     */
+    refs: {
+        /**
+         * A React ref to the reference element.
+         */
+        reference: React.MutableRefObject<RT | null>;
+        /**
+         * A React ref to the floating element.
+         */
+        floating: React.MutableRefObject<HTMLElement | null>;
+        /**
+         * A callback to set the reference element (reactive).
+         */
+        setReference: (node: RT | null) => void;
+        /**
+         * A callback to set the floating element (reactive).
+         */
+        setFloating: (node: HTMLElement | null) => void;
+    };
+    /**
+     * Object containing the reference and floating elements.
+     */
+    elements: {
+        reference: RT | null;
+        floating: HTMLElement | null;
+    };
+}>;
+VirtualElement = export declare interface VirtualElement {
+    getBoundingClientRect(): ClientRectObject;
+    getClientRects?: (() => Array<ClientRectObject> | DOMRectList) | undefined;
+    contextElement?: Element | undefined;
+}
+arrow = arrow: (options: ArrowOptions | Derivable<ArrowOptions>, deps?: React.DependencyList) => Middleware
+autoPlacement = autoPlacement: (options?: AutoPlacementOptions | Derivable<AutoPlacementOptions>, deps?: React.DependencyList) => Middleware
+autoUpdate = export declare function autoUpdate(reference: ReferenceElement, floating: FloatingElement | null, update: () => void, options?: AutoUpdateOptions): () => void;
+computePosition = computePosition: (reference: ReferenceElement, floating: FloatingElement, options?: Partial<ComputePositionConfig>) => Promise<ComputePositionReturn>
+detectOverflow = detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions | Derivable<DetectOverflowOptions>) => Promise<SideObject>
+flip = flip: (options?: FlipOptions | Derivable<FlipOptions>, deps?: React.DependencyList) => Middleware
+getOverflowAncestors = export declare function getOverflowAncestors(node: Node, list?: OverflowAncestors, traverseIframes?: boolean): OverflowAncestors;
+hide = hide: (options?: HideOptions | Derivable<HideOptions>, deps?: React.DependencyList) => Middleware
+inline = inline: (options?: InlineOptions | Derivable<InlineOptions>, deps?: React.DependencyList) => Middleware
+limitShift = limitShift: (options?: LimitShiftOptions | Derivable<LimitShiftOptions>, deps?: React.DependencyList) => {
+    fn: (state: MiddlewareState) => Coords;
+    options: any;
+}
+offset = offset: (options?: OffsetOptions, deps?: React.DependencyList) => Middleware
+platform = platform: Platform
+shift = shift: (options?: ShiftOptions | Derivable<ShiftOptions>, deps?: React.DependencyList) => Middleware
+size = size: (options?: SizeOptions | Derivable<SizeOptions>, deps?: React.DependencyList) => Middleware
+useFloating = export declare function useFloating<RT extends ReferenceType = ReferenceType>(options?: UseFloatingOptions): UseFloatingReturn<RT>;
+[./Floating types] types/Floating.d.ts
+[./Floating.native types] types/Floating.native.d.ts
+AlignedPlacement = export declare type AlignedPlacement = `${Side}-${Alignment}`;
+Alignment = export declare type Alignment = 'start' | 'end';
+ArrowOptions = export declare interface ArrowOptions {
+    /**
+     * The arrow element to be positioned.
+     * @default undefined
+     */
+    element: any;
+    /**
+     * The padding between the arrow element and the floating element edges.
+     * Useful when the floating element has rounded corners.
+     * @default 0
+     */
+    padding?: Padding | undefined;
+}
+AutoPlacementOptions = export declare interface AutoPlacementOptions extends DetectOverflowOptions {
+    /**
+     * The axis that runs along the alignment of the floating element. Determines
+     * whether to check for most space along this axis.
+     * @default false
+     */
+    crossAxis?: boolean | undefined;
+    /**
+     * Choose placements with a particular alignment.
+     * @default undefined
+     */
+    alignment?: Alignment | null | undefined;
+    /**
+     * Whether to choose placements with the opposite alignment if the preferred
+     * alignment does not fit.
+     * @default true
+     */
+    autoAlignment?: boolean | undefined;
+    /**
+     * Which placements are allowed to be chosen. Placements must be within the
+     * `alignment` option if explicitly set.
+     * @default allPlacements (variable)
+     */
+    allowedPlacements?: Array<Placement> | undefined;
+}
+Axis = export declare type Axis = 'x' | 'y';
+Boundary = export type Boundary = 'clippingAncestors' | FloatingElement | FloatingElement[] | Rect;
+ClientRectObject = export declare type ClientRectObject = Prettify<Rect & SideObject>;
+ComputePositionConfig = export declare interface ComputePositionConfig {
+    /**
+     * Object to interface with the current platform.
+     */
+    platform: Platform;
+    /**
+     * Where to place the floating element relative to the reference element.
+     */
+    placement?: Placement | undefined;
+    /**
+     * The strategy to use when positioning the floating element.
+     */
+    strategy?: Strategy | undefined;
+    /**
+     * Array of middleware objects to modify the positioning or provide data for
+     * rendering.
+     */
+    middleware?: Array<Middleware | null | undefined | false> | undefined;
+}
+ComputePositionReturn = export declare interface ComputePositionReturn extends Coords {
+    /**
+     * The final chosen placement of the floating element.
+     */
+    placement: Placement;
+    /**
+     * The strategy used to position the floating element.
+     */
+    strategy: Strategy;
+    /**
+     * Object containing data returned from all middleware, keyed by their name.
+     */
+    middlewareData: MiddlewareData;
+}
+Coords = export declare type Coords = {
+    [key in Axis]: number;
+};
+DetectOverflowOptions = export declare interface DetectOverflowOptions {
+    /**
+     * The clipping element(s) or area in which overflow will be checked.
+     * @default 'clippingAncestors'
+     */
+    boundary?: Boundary | undefined;
+    /**
+     * The root clipping area in which overflow will be checked.
+     * @default 'viewport'
+     */
+    rootBoundary?: RootBoundary | undefined;
+    /**
+     * The element in which overflow is being checked relative to a boundary.
+     * @default 'floating'
+     */
+    elementContext?: ElementContext | undefined;
+    /**
+     * Whether to check for overflow using the alternate element's boundary
+     * (`clippingAncestors` boundary only).
+     * @default false
+     */
+    altBoundary?: boolean | undefined;
+    /**
+     * Virtual padding for the resolved overflow detection offsets.
+     * @default 0
+     */
+    padding?: Padding | undefined;
+}
+Dimensions = export declare type Dimensions = {
+    [key in Length]: number;
+};
+ElementContext = export declare type ElementContext = 'reference' | 'floating';
+ElementRects = export declare interface ElementRects {
+    reference: Rect;
+    floating: Rect;
+}
+Elements = export declare interface Elements {
+    reference: ReferenceElement;
+    floating: FloatingElement;
+}
+FlipOptions = export declare interface FlipOptions extends DetectOverflowOptions {
+    /**
+     * The axis that runs along the side of the floating element. Determines
+     * whether overflow along this axis is checked to perform a flip.
+     * @default true
+     */
+    mainAxis?: boolean | undefined;
+    /**
+     * The axis that runs along the alignment of the floating element. Determines
+     * whether overflow along this axis is checked to perform a flip.
+     * - `true`: Whether to check cross axis overflow for both side and alignment flipping.
+     * - `false`: Whether to disable all cross axis overflow checking.
+     * - `'alignment'`: Whether to check cross axis overflow for alignment flipping only.
+     * @default true
+     */
+    crossAxis?: boolean | 'alignment' | undefined;
+    /**
+     * Placements to try sequentially if the preferred `placement` does not fit.
+     * @default [oppositePlacement] (computed)
+     */
+    fallbackPlacements?: Array<Placement> | undefined;
+    /**
+     * What strategy to use when no placements fit.
+     * @default 'bestFit'
+     */
+    fallbackStrategy?: 'bestFit' | 'initialPlacement' | undefined;
+    /**
+     * Whether to allow fallback to the perpendicular axis of the preferred
+     * placement, and if so, which side direction along the axis to prefer.
+     * @default 'none' (disallow fallback)
+     */
+    fallbackAxisSideDirection?: 'none' | 'start' | 'end' | undefined;
+    /**
+     * Whether to flip to placements with the opposite alignment if they fit
+     * better.
+     * @default true
+     */
+    flipAlignment?: boolean | undefined;
+}
+FloatingElement = export type FloatingElement = {
+    measure(callback: Measure): void;
+};
+HideOptions = export declare interface HideOptions extends DetectOverflowOptions {
+    /**
+     * The strategy used to determine when to hide the floating element.
+     */
+    strategy?: 'referenceHidden' | 'escaped' | undefined;
+}
+InlineOptions = export declare interface InlineOptions {
+    /**
+     * Viewport-relative `x` coordinate to choose a `ClientRect`.
+     * @default undefined
+     */
+    x?: number | undefined;
+    /**
+     * Viewport-relative `y` coordinate to choose a `ClientRect`.
+     * @default undefined
+     */
+    y?: number | undefined;
+    /**
+     * Represents the padding around a disjoined rect when choosing it.
+     * @default 2
+     */
+    padding?: Padding | undefined;
+}
+Length = export declare type Length = 'width' | 'height';
+Middleware = export declare type Middleware = {
+    name: string;
+    options?: any;
+    fn: (state: MiddlewareState) => Promisable<MiddlewareReturn>;
+};
+MiddlewareArguments = export declare type MiddlewareArguments = MiddlewareState;
+MiddlewareData = export declare interface MiddlewareData {
+    [key: string]: any;
+    arrow?: (Partial<Coords> & {
+        centerOffset: number;
+        alignmentOffset?: number | undefined;
+    }) | undefined;
+    autoPlacement?: {
+        index?: number | undefined;
+        overflows: Array<{
+            placement: Placement;
+            overflows: Array<number>;
+        }>;
+    } | undefined;
+    flip?: {
+        index?: number | undefined;
+        overflows: Array<{
+            placement: Placement;
+            overflows: Array<number>;
+        }>;
+    } | undefined;
+    hide?: {
+        referenceHidden?: boolean | undefined;
+        escaped?: boolean | undefined;
+        referenceHiddenOffsets?: SideObject | undefined;
+        escapedOffsets?: SideObject | undefined;
+    } | undefined;
+    offset?: (Coords & {
+        placement: Placement;
+    }) | undefined;
+    shift?: (Coords & {
+        enabled: {
+            [key in Axis]: boolean;
+        };
+    }) | undefined;
+}
+MiddlewareReturn = export declare interface MiddlewareReturn extends Partial<Coords> {
+    data?: {
+        [key: string]: any;
+    } | undefined;
+    reset?: boolean | {
+        placement?: Placement | undefined;
+        rects?: boolean | ElementRects | undefined;
+    } | undefined;
+}
+MiddlewareState = export declare interface MiddlewareState extends Coords {
+    initialPlacement: Placement;
+    placement: Placement;
+    strategy: Strategy;
+    middlewareData: MiddlewareData;
+    elements: Elements;
+    rects: ElementRects;
+    platform: {
+        detectOverflow: typeof detectOverflow;
+    } & Platform;
+}
+OffsetOptions = export declare type OffsetOptions = OffsetValue | Derivable<OffsetValue>;
+Padding = export declare type Padding = number | Prettify<{
+    [K in Side]?: number | undefined;
+}>;
+Placement = export declare type Placement = Prettify<Side | AlignedPlacement>;
+Platform = export declare interface Platform {
+    getElementRects: (args: {
+        reference: ReferenceElement;
+        floating: FloatingElement;
+        strategy: Strategy;
+    }) => Promisable<ElementRects>;
+    getClippingRect: (args: {
+        element: any;
+        boundary: Boundary;
+        rootBoundary: RootBoundary;
+        strategy: Strategy;
+    }) => Promisable<Rect>;
+    getDimensions: (element: any) => Promisable<Dimensions>;
+    convertOffsetParentRelativeRectToViewportRelativeRect?: ((args: {
+        elements?: Elements | undefined;
+        rect: Rect;
+        offsetParent: any;
+        strategy: Strategy;
+    }) => Promisable<Rect>) | undefined;
+    getOffsetParent?: ((element: any) => Promisable<any>) | undefined;
+    isElement?: ((value: any) => Promisable<boolean>) | undefined;
+    getDocumentElement?: ((element: any) => Promisable<any>) | undefined;
+    getClientRects?: ((element: any) => Promisable<Array<ClientRectObject>>) | undefined;
+    isRTL?: ((element: any) => Promisable<boolean>) | undefined;
+    getScale?: ((element: any) => Promisable<{
+        x: number;
+        y: number;
+    }>) | undefined;
+    detectOverflow?: typeof detectOverflow | undefined;
+}
+Rect = export declare type Rect = Prettify<Coords & Dimensions>;
+ReferenceElement = export type ReferenceElement = (FloatingElement & {
+    measureInWindow(callback: Measure): void;
+}) | {
+    getBoundingClientRect(): Rect;
+};
+RootBoundary = export declare type RootBoundary = 'viewport' | 'layoutViewport' | 'document' | Rect;
+ShiftOptions = export declare interface ShiftOptions extends DetectOverflowOptions {
+    /**
+     * The axis that runs along the alignment of the floating element. Determines
+     * whether overflow along this axis is checked to perform shifting.
+     * @default true
+     */
+    mainAxis?: boolean | undefined;
+    /**
+     * The axis that runs along the side of the floating element. Determines
+     * whether overflow along this axis is checked to perform shifting.
+     * @default false
+     */
+    crossAxis?: boolean | undefined;
+    /**
+     * Accepts a function that limits the shifting done in order to prevent
+     * detachment.
+     */
+    limiter?: {
+        fn: (state: MiddlewareState) => Coords;
+        options?: any;
+    } | undefined;
+}
+Side = export declare type Side = 'top' | 'right' | 'bottom' | 'left';
+SideObject = export declare type SideObject = {
+    [key in Side]: number;
+};
+SizeOptions = export declare interface SizeOptions extends DetectOverflowOptions {
+    /**
+     * Function that is called to perform style mutations to the floating element
+     * to change its size.
+     * @default undefined
+     */
+    apply?: BivariantCallback<(args: MiddlewareState & {
+        availableWidth: number;
+        availableHeight: number;
+    }) => void | Promise<void>> | undefined;
+}
+Strategy = export declare type Strategy = 'absolute' | 'fixed';
+UseFloatingOptions = export declare interface UseFloatingOptions {
+    /**
+     * Where to place the floating element relative to the reference element.
+     */
+    placement?: Placement | undefined;
+    /**
+     * Array of middleware objects to modify the positioning or provide data for
+     * rendering.
+     */
+    middleware?: Array<Middleware | null | undefined | false> | undefined;
+    sameScrollView?: boolean | undefined;
+    elements?: {
+        reference?: any;
+        floating?: any;
+        offsetParent?: any;
+    } | undefined;
+}
+UseFloatingReturn = export declare type UseFloatingReturn = Data & {
+    update: () => void;
+    offsetParent: (node: any) => void;
+    floating: (node: any) => void;
+    reference: (node: any) => void;
+    refs: {
+        reference: RefObject<any>;
+        floating: RefObject<any>;
+        offsetParent: RefObject<any>;
+        setReference: (node: any) => void;
+        setFloating: (node: any) => void;
+        setOffsetParent: (node: any) => void;
+    };
+    elements: {
+        reference: any;
+        floating: any;
+        offsetParent: any;
+    };
+    scrollProps: {
+        onScroll: (event: {
+            nativeEvent: {
+                contentOffset: {
+                    x: number;
+                    y: number;
+                };
+            };
+        }) => void;
+        scrollEventThrottle: 16;
+    };
+};
+VirtualElement = export declare interface VirtualElement {
+    getBoundingClientRect(): ClientRectObject;
+    getClientRects?: (() => Array<ClientRectObject>) | undefined;
+    contextElement?: any;
+}
+arrow = arrow: (options: ArrowOptions | Derivable<ArrowOptions>, deps?: React.DependencyList) => Middleware
+autoPlacement = autoPlacement: (options?: AutoPlacementOptions | Derivable<AutoPlacementOptions>, deps?: React.DependencyList) => Middleware
+autoUpdate = autoUpdate: () => void
+detectOverflow = export declare function detectOverflow(state: MiddlewareState, options?: DetectOverflowOptions | Derivable<DetectOverflowOptions>): Promise<SideObject>;
+flip = flip: (options?: FlipOptions | Derivable<FlipOptions>, deps?: React.DependencyList) => Middleware
+getOverflowAncestors = getOverflowAncestors: () => never[]
+hide = hide: (options?: HideOptions | Derivable<HideOptions>, deps?: React.DependencyList) => Middleware
+inline = inline: (options?: InlineOptions | Derivable<InlineOptions>, deps?: React.DependencyList) => Middleware
+limitShift = limitShift: (options?: LimitShiftOptions | Derivable<LimitShiftOptions>, deps?: React.DependencyList) => {
+    fn: (state: MiddlewareState) => Coords;
+    options: any;
+}
+offset = offset: (options?: OffsetOptions, deps?: React.DependencyList) => Middleware
+platform = platform: null
+shift = shift: (options?: ShiftOptions | Derivable<ShiftOptions>, deps?: React.DependencyList) => Middleware
+size = size: (options?: SizeOptions | Derivable<SizeOptions>, deps?: React.DependencyList) => Middleware
+useFloating = export declare function useFloating(options?: UseFloatingOptions): UseFloatingReturn;
+[./inner types] types/inner.d.ts
+InnerProps = export interface InnerProps {
+    listRef: React.RefObject<Array<HTMLElement | null>>;
+    index: number | null;
+    offset?: number;
+    overflowRef: React.RefObject<any>;
+    onFallbackChange?: null | ((fallback: boolean) => void);
+    padding?: number;
+    minItemsVisible?: number;
+    referenceOverflowThreshold?: number;
+    scrollRef?: React.RefObject<HTMLElement | null>;
+}
+alignItem = alignItem: (props: InnerProps, host: ScrollHost) => Middleware
+[./overlay.native types] types/overlay.native.d.ts
+overlayMiddleware = export declare function overlayMiddleware<Root>(middleware: UseFloatingOptions['middleware'], nativeOverlayRoot: {
+    current?: Root | null;
+} | null | undefined, opening: symbol, insets: Record<Side, number>, keyboardTop: () => number, measureOverlay: (root: Root) => Promise<Rect>, relativePosition: (element: unknown, x: number, y: number) => Partial<Pick<Rect, 'x' | 'y'>> | Promise<Partial<Pick<Rect, 'x' | 'y'>>>): Middleware[];
+[./popup types] types/popup.d.ts
+popupMiddleware = export declare function popupMiddleware({ isWeb, offsetOptions, allowFlip, stayInFrame, arrowEl, arrowSize, resize, applyResize, applySize, }: PopupOptions): Middleware[];
+[./rounded types] types/rounded.d.ts
+rounded = rounded: Middleware

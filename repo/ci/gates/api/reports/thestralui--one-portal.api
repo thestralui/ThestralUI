@@ -1,0 +1,5 @@
+# @thestralui/one-portal
+
+[. types] types/index.d.ts
+createOnePortal = export declare function createOnePortal(): PortalBinding;
+[./index types] types/index.d.ts

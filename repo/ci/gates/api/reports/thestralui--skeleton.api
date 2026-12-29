@@ -1,5 +1,0 @@
-# @thestralui/skeleton
-
-[. types] types/index.d.ts
-Skeleton = Skeleton: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "accessibilityLabel" | "accessibilityState" | "aria-label" | keyof SkeletonOptions> & SkeletonOptions & Pick<import("@thestralui/core").GetFinalProps<import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}>, "accessibilityLabel" | "accessibilityState" | "aria-label">, import("@thestralui/core").StackStyleBase, Omit<{}, "accessibilityLabel" | "accessibilityState" | "aria-label" | keyof SkeletonOptions>, import("@thestralui/core").StaticConfigPublic>
-SkeletonProps = export type SkeletonProps = ViewProps & SkeletonOptions;

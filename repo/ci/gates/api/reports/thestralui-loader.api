@@ -18,7 +18,7 @@ ThestralUIPlugin = export declare class ThestralUIPlugin {
     constructor(options?: PluginOptions);
     /**
      * The compiled-global-CSS tier: ordinary compiled ThestralUI plus an owned
-     * `outputCSS` artifact. `withThestralUI` already inlined
+     * `outputCSS` artifact. `thestraluiWebpackPlugins` already inlined
      * `THESTRALUI_DID_OUTPUT_CSS='1'`, so this proves the artifact that replaces the
      * stripped rules exists, matches this build's config, and is in the client
      * graph. A build that cannot prove all three fails instead of shipping.
@@ -39,3 +39,8 @@ ThestralUIPlugin = export declare class ThestralUIPlugin {
 }
 default = loader: (this: LoaderContext<ThestralUIOptions>, sourceIn: Buffer | string) => Promise<void>
 shouldExclude = shouldExclude: (filePath: string, projectRoot?: string) => boolean
+thestraluiWebpackPlugins = export declare function thestraluiWebpackPlugins({ isServer, dev, webpack: host, }: {
+    isServer: boolean;
+    dev: boolean;
+    webpack: Pick<typeof webpack, 'DefinePlugin'>;
+}, options?: PluginOptions): (webpack.DefinePlugin | ThestralUIPlugin)[];

@@ -1,69 +1,1139 @@
 # @thestralui/tailwind
 
-[. types] types/index.d.ts
-GetTailwindNonStyleProps = export type GetTailwindNonStyleProps<Component> = Component extends TailwindComponent<any, infer Props, any> ? Props : {};
-GetTailwindRef = export type GetTailwindRef<Component> = Component extends TailwindComponent<infer Ref, any, any> ? Ref : any;
-GetTailwindVariantProps = export type GetTailwindVariantProps<Component> = Component extends TailwindComponent<any, any, infer Variants> ? Variants : {};
-TailwindComponent = export interface TailwindComponent<Ref = any, NonStyleProps = {}, VariantProps = {}> extends FunctionComponent<NonStyleProps & TailwindStyleProps & VariantProps & {
-    ref?: ReactRef<Ref>;
-}> {
-    staticConfig: FrontendStaticConfig & {
-        styleFrontend: Required<StyleFrontend>;
-    };
-    /** phantom carrier so `styled()` can recover the parts of a parent component */
-    __tailwind?: {
-        ref: Ref;
-        props: NonStyleProps;
-        variants: VariantProps;
-    };
-}
-TailwindElementMethods = export interface TailwindElementMethods {
-    measure(callback: MeasureOnSuccessCallback): void;
-    measureInWindow(callback: (x: number, y: number, width: number, height: number) => void): void;
-    measureLayout(relativeToNativeNode: ReactNativeView | HTMLElement, onSuccess: (left: number, top: number, width: number, height: number) => void, onFail?: () => void): void;
-    focus(): void;
-    blur(): void;
-}
-TailwindHTML = export type TailwindHTML = {
-    [Tag in FrontendHTMLTag]: TailwindComponent<HTMLElementTagNameMap[Tag], TailwindHTMLProps<Tag>>;
-};
-TailwindStyleProps = export type TailwindStyleProps = {
-    className?: string;
-};
-TailwindStyledOptions = export type TailwindStyledOptions<Variants extends TailwindVariantDefinitions> = {
-    displayName?: string;
-    variants?: Variants;
-    defaultVariants?: TailwindVariantProps<Variants>;
-};
-TailwindText = export type TailwindText = TailwindComponent<TailwindTextElement, TailwindTextNonStyleProps>;
-TailwindTextElement = export type TailwindTextElement = (HTMLElement & TailwindElementMethods) | ReactNativeText;
-TailwindTextNonStyleProps = export type TailwindTextNonStyleProps = Omit<ReactNativeTextProps, 'children' | 'style' | keyof WebEventProps> & TailwindCommonProps & {
-    style?: StyleProp<LooseCombinedObjects<CSSProperties, TextStyle>>;
-};
-TailwindTextProps = export type TailwindTextProps = TailwindTextNonStyleProps & TailwindStyleProps;
-TailwindVariantDefinitions = export type TailwindVariantDefinitions = {
-    [variantName: string]: {
-        [matcher: string]: string;
-    };
-};
-TailwindVariantProps = export type TailwindVariantProps<Variants> = Variants extends object ? {
-    [Key in keyof Variants]?: VariantAcceptedValue<keyof Variants[Key]>;
-} : {};
-TailwindView = export type TailwindView = TailwindComponent<TailwindViewElement, TailwindViewNonStyleProps>;
-TailwindViewElement = export type TailwindViewElement = (HTMLElement & TailwindElementMethods) | ReactNativeView;
-TailwindViewNonStyleProps = export type TailwindViewNonStyleProps = Omit<ReactNativeViewProps, 'children' | 'display' | 'hitSlop' | 'pointerEvents' | 'style' | keyof WebEventProps> & TailwindCommonProps & {
-    style?: StyleProp<LooseCombinedObjects<CSSProperties, ViewStyle>>;
-};
-TailwindViewProps = export type TailwindViewProps = TailwindViewNonStyleProps & TailwindStyleProps;
-Text = Text: TailwindText
-View = View: TailwindView
-html = html: TailwindHTML
+[. types] types/frontend.d.ts
 parseStaticStyle = export declare function parseStaticStyle(input: string, config: StyleFrontendConfig): Record<string, any>;
-styled = export declare function styled<Parent extends TailwindComponent<any, any, any>, Variants extends TailwindVariantDefinitions = {}>(Component: Parent, baseClassName: string, options?: TailwindStyledOptions<Variants>): TailwindComponent<GetTailwindRef<Parent>, GetTailwindNonStyleProps<Parent>, GetTailwindVariantProps<Parent> & TailwindVariantProps<Variants>>;
-export declare function styled<Parent extends TailwindComponent<any, any, any>, Variants extends TailwindVariantDefinitions = {}>(Component: Parent, options?: TailwindStyledOptions<Variants>): TailwindComponent<GetTailwindRef<Parent>, GetTailwindNonStyleProps<Parent>, GetTailwindVariantProps<Parent> & TailwindVariantProps<Variants>>;
 tailwindStyleFrontend = tailwindStyleFrontend: StyleFrontend
-[./vite types] types/vite.d.ts
-TAILWIND_RESOLVED_ID = TAILWIND_RESOLVED_ID = "\0virtual:thestralui-tailwind.css"
-TAILWIND_VERSION = TAILWIND_VERSION = "4.3.0"
-TAILWIND_VIRTUAL_ID = TAILWIND_VIRTUAL_ID = "virtual:thestralui-tailwind.css"
-thestraluiPlugin = export declare function thestraluiPlugin(options?: ThestralUIVitePluginOptions): PluginOption;
+[./candidate types] types/candidate.d.ts
+getTailwindClassPlan = export declare function getTailwindClassPlan(candidate: string, config: StyleFrontendConfig): FrontendClassPlan;
+resolveTailwindCandidate = export declare function resolveTailwindCandidate(candidate: string, config: StyleFrontendConfig, sink: FrontendClassSink): boolean | null;
+resolveTailwindClassName = export declare function resolveTailwindClassName(className: string, config: StyleFrontendConfig): Record<string, any>;
+[./classifier types] types/classifier.d.ts
+CandidateClassification = export type CandidateClassification = {
+    kind: 'thestralui';
+    parsed: ParsedCandidate;
+} | {
+    kind: 'passthrough';
+    reason: string;
+};
+FormatCandidateInput = export interface FormatCandidateInput {
+    prop: string;
+    value: string;
+    valueKind: ParsedCandidate['valueKind'];
+    modifiers?: readonly string[];
+}
+GrammarConfigView = export interface GrammarConfigView {
+    shorthands?: Readonly<Record<string, string>>;
+    mediaNames?: Names;
+    themeNames?: Names;
+    platformNames?: Names;
+    tokenNames?: Partial<Record<TokenCategory, Names>>;
+    /**
+     * the media keys that measure a size, so `@key:` is a meaningful container
+     * query. derived by createGrammarConfigView when the media input carries
+     * query information; absent means UNKNOWN, and the modifier registry then
+     * refuses container claims with a diagnostic rather than over-claiming
+     */
+    containerSizeNames?: readonly string[];
+}
+ParsedCandidate = export interface ParsedCandidate {
+    candidate: string;
+    base: string;
+    modifiers: readonly string[];
+    negative: boolean;
+    kind: 'utility' | 'dynamic';
+    valueKind: 'token' | 'arbitrary' | 'enum' | 'convenience';
+    properties?: Readonly<Record<string, string | number>>;
+    entry?: GrammarEntry;
+    prefix?: string;
+    rawValue?: string;
+    arbitrary?: boolean;
+    convenience?: string;
+}
+classifyCandidate = export declare function classifyCandidate(candidate: string, config: GrammarConfigView): CandidateClassification;
+decimalHalfTokenAlias = export declare function decimalHalfTokenAlias(name: string): string | null;
+decodeArbitrary = export declare function decodeArbitrary(value: string): string;
+encodeArbitrary = export declare function encodeArbitrary(value: string): string;
+formatCandidate = export declare function formatCandidate({ prop, value, valueKind, modifiers }: FormatCandidateInput, config?: GrammarConfigView): string | null;
+hasTokenName = export declare function hasTokenName(config: GrammarConfigView, category: TokenCategory, name: string): boolean;
+parseCandidate = export declare function parseCandidate(candidate: string, config: GrammarConfigView): ParsedCandidate | null;
+resolveTokenName = export declare function resolveTokenName(config: GrammarConfigView, category: TokenCategory, name: string): string | null;
+splitCandidate = export declare function splitCandidate(candidate: string): {
+    modifiers: string[];
+    base: string;
+} | null;
+tailwindLeadingRatios = tailwindLeadingRatios: Record<string, number>
+tailwindTrackingEms = tailwindTrackingEms: Record<string, number>
+[./compose types] types/compose.d.ts
+noteBoxShadow = export declare function noteBoxShadow(sink: FrontendClassSink, value: unknown, modifiers: readonly string[]): void;
+noteTailwindTransform = export declare function noteTailwindTransform(sink: FrontendClassSink, entry: FrontendClassPlanEntry): boolean;
+tryCompose = export declare function tryCompose(candidate: string, config: GrammarConfigView, sink: FrontendClassSink): boolean | null | undefined;
+[./composedResolver types] types/composedResolver.d.ts
+composedResolver = export declare function composedResolver(props: Record<string, any>): Record<string, any> | null;
+[./frontend types] types/frontend.d.ts
+[./grammar types] types/grammar.d.ts
+borderSideSuffix = borderSideSuffix: Readonly<Record<string, readonly string[]>>
+canonicalClauseModifier = export declare function canonicalClauseModifier(name: string): string;
+configRevisionSymbol = configRevisionSymbol: unique symbol
+createGrammarConfigView = export declare function createGrammarConfigView(config: GrammarSourceConfig, options?: CreateGrammarConfigViewOptions): GrammarConfigView;
+getSafeAreaEdge = export declare function getSafeAreaEdge(name: string): SafeAreaEdge | undefined;
+insetAxisProps = insetAxisProps: Readonly<Record<string, readonly string[]>>
+percentUtilityProps = percentUtilityProps: ReadonlySet<string>
+radiusCornerProps = radiusCornerProps: Readonly<Record<string, readonly string[]>>
+sizeUtilityProps = sizeUtilityProps: readonly string[]
+splitColorOpacitySuffix = export declare function splitColorOpacitySuffix(value: string): ColorOpacitySuffix;
+[./states types] types/states.d.ts
+StateEntry = export interface StateEntry {
+    /** canonical state name — the vocabulary word. */
+    state: string;
+    /** how the state is applied: a core interaction state, or a DOM attribute. */
+    tier: StateTier;
+    /** canonical Tailwind modifier (e.g. 'press', 'data-[state=open]'). */
+    modifier: string;
+    /** the web attribute selector the behavior emits (tier === 'component'). */
+    selector?: string;
+    /** additional modifier spellings that resolve to the canonical one. */
+    aliases?: readonly string[];
+}
+StateName = export type StateName = (typeof stateVocabulary)[number]['state'];
+StateTier = export type StateTier = 'pseudo' | 'component';
+componentStateNames = componentStateNames: readonly string[]
+modifierToState = modifierToState: Readonly<Record<string, string>>
+stateNames = stateNames: readonly string[]
+stateToModifier = stateToModifier: Readonly<Record<string, string>>
+stateToSelector = stateToSelector: Readonly<Record<string, string>>
+stateVocabulary = stateVocabulary: readonly StateEntry[]
+[./table types] types/table.d.ts
+generateGrammarTable = export declare function generateGrammarTable(): string;
+grammarTable = grammarTable: string
+[./target types] types/target.d.ts
+isAndroid = isAndroid = false
+isWeb = isWeb = true
+[./target.native types] types/target.native.d.ts
+isAndroid = isAndroid: boolean
+isWeb = isWeb = false
+[./tooling types] types/tooling.d.ts
+ActiveConditions = export interface ActiveConditions {
+    states: ReadonlySet<string>;
+    themes: ReadonlySet<string>;
+    media: ReadonlySet<string>;
+    /** config declaration order; falls back to `media` insertion order in tests */
+    mediaOrder?: ClausePrecedenceOrder;
+    platform: string;
+    groups: (modifier: string) => boolean;
+    /**
+     * whether a container query modifier (`@sm`, `@sm/card`) currently holds.
+     * Like groups, this is a callback because the answer lives with the component
+     * tree: resolving it needs the measured size of the nearest or named
+     * container, whose measurement timing is its own design item.
+     */
+    containers: (modifier: string) => boolean;
+}
+BorderFamilyError = export interface BorderFamilyError {
+    code: 'unsupported-border-component';
+    component: string;
+    where: 'base' | number;
+}
+CSSTransitionTiming = export interface CSSTransitionTiming {
+    type: 'css';
+    duration: string;
+    timingFunction: string;
+}
+CandidateClassification = export type CandidateClassification = {
+    kind: 'thestralui';
+    parsed: ParsedCandidate;
+} | {
+    kind: 'passthrough';
+    reason: string;
+};
+CandidateContribution = export interface CandidateContribution {
+    property: string;
+    /** the token category this contribution binds through, when config-derived */
+    tokenCategory?: TokenCategory;
+}
+CandidatePropertyMismatch = export interface CandidatePropertyMismatch {
+    code: 'candidate-property-mismatch';
+    candidate: string;
+    property: string;
+    contributedProperties: readonly string[];
+    message: string;
+}
+CandidatePropertyVocabulary = export type CandidatePropertyVocabulary = ReadonlyMap<string, readonly CandidateContribution[]>;
+CandidateTargetResult = export type CandidateTargetResult<Contribution extends CandidateContribution> = {
+    ok: true;
+    contribution: Contribution;
+} | {
+    ok: false;
+    diagnostic: CandidatePropertyMismatch;
+};
+CanonicalStyleValueResult = export type CanonicalStyleValueResult = {
+    ok: true;
+    value: string;
+    parsed: ParsedValue;
+} | {
+    ok: false;
+    errors: readonly ValueParseError[];
+};
+ClauseCapability = export interface ClauseCapability {
+    /** the clause can lower to web CSS */
+    web: boolean;
+    /** the clause can evaluate on native */
+    native: boolean;
+    /** why a side is unsupported, for diagnostics */
+    note?: string;
+}
+ClauseIdentityErrorCode = export type ClauseIdentityErrorCode = FlatScanErrorCode | 'empty-modifier' | 'empty-payload';
+ClauseIdentityHandler = export interface ClauseIdentityHandler<Context> {
+    segment(ctx: Context, start: number, end: number, isBase: boolean, valid: boolean): void;
+    chain?(ctx: Context, start: number, end: number): void;
+    modifier?(ctx: Context, start: number, end: number, canonical: string): void;
+    clause?(ctx: Context, start: number, chainEnd: number, payloadStart: number, end: number, slot: string): void;
+    error?(ctx: Context, code: ClauseIdentityErrorCode, index: number): void;
+    word?(ctx: Context, start: number, end: number, isChain: boolean): void;
+}
+ClausePrecedenceKey = export type ClausePrecedenceKey = number;
+ClausePrecedenceOrder = export type ClausePrecedenceOrder = ReadonlyMap<string, number>;
+ColorOpacitySuffix = export type ColorOpacitySuffix = {
+    kind: 'none';
+}
+/** a valid integer 0-100 suffix */
+ | {
+    kind: 'valid';
+    name: string;
+    opacity: number;
+}
+/** an attempt that is signed, fractional, or out of range — a diagnostic, never a clamp */
+ | {
+    kind: 'invalid';
+    name: string;
+    raw: string;
+};
+CompiledModifierKind = export type CompiledModifierKind = 1 | 2 | 3 | 4;
+CompiledModifierVocabulary = export type CompiledModifierVocabulary = Readonly<Record<string, number>>;
+ComposedTransform = export interface ComposedTransform {
+    transform: TransformEntry[];
+    errors: TransformDiagnostic[];
+}
+ConditionScope = export type ConditionScope = 'self' | 'within' | 'is-or-within';
+ConditionSelector = export interface ConditionSelector {
+    /** compound selector piece, eg `:hover`, `.t_dark`, `[aria-disabled="true"]` */
+    fragment: string;
+    /** defaults to `self` */
+    scope?: ConditionScope;
+    /**
+     * capability guard the rule must nest in, eg `(hover: hover)` so touch
+     * devices never sticky-trigger hover styles
+     */
+    media?: string;
+}
+ContainerModifier = export interface ContainerModifier {
+    /** the size condition; the registry only accepts a registered media name here */
+    size: string;
+    /** the container name, or null for the nearest container */
+    container: string | null;
+}
+Convenience = export type Convenience = 'alignment-alias' | 'angle' | 'bare-border' | 'flex-bundle' | 'font-generic' | 'integer' | 'percentage' | 'sizing-keyword' | 'spacing-scale' | 'zero';
+ConversionAssessment = export interface ConversionAssessment {
+    /**
+     * clean: convertible AND evaluable where authored, with ALL THREE
+     * dimensions verified — clean is a promise, so an unchecked dimension can
+     * never produce it. needs-relocation: the conversion is syntactically
+     * right but this site was DETERMINED unable to evaluate it — the remedy
+     * names where it goes. unknown-host: property and clauses verified but the
+     * component identity could not be established, so host validity is
+     * UNVERIFIED rather than fine — the site needs review, not relocation.
+     * ineligible: this property cannot carry the clause spelling at all.
+     */
+    verdict: 'clean' | 'needs-relocation' | 'unknown-host' | 'ineligible';
+    reasons: readonly ConversionReason[];
+}
+ConversionInput = export interface ConversionInput {
+    property: string;
+    /** modifiers used across the value's clauses, deduplicated by the caller or not */
+    modifiers?: readonly string[];
+    targets: ConversionTargets;
+    /**
+     * absent means the consumer could NOT establish the component's identity
+     * (structural provenance proves only direct View/Text and traceable styled
+     * bases today) — the verdict is then at best 'unknown-host', never 'clean'
+     */
+    host?: HostView;
+}
+ConversionReason = export interface ConversionReason {
+    dimension: 'property' | 'clause' | 'host';
+    modifier?: string;
+    message: string;
+    /** the action the author takes, stated concretely */
+    remedy: string;
+}
+ConversionTargets = export type ConversionTargets = 'shared' | 'web' | 'native';
+CoreStateModifierName = export type CoreStateModifierName = 'hover' | 'press' | 'focus' | 'focus-visible' | 'focus-within' | 'disabled' | 'enter' | 'exit';
+CreateGrammarConfigViewOptions = export type CreateGrammarConfigViewOptions = {
+    platformNames?: Names;
+    /** overrides the derived container size set (the web adapter's resolved set) */
+    containerSizeNames?: readonly string[];
+};
+CreateModifierRegistryOptions = export interface CreateModifierRegistryOptions {
+    /**
+     * The media keys that measure a size, so `@key` is a meaningful container
+     * query. A `hover` or `pointer` media key measures nothing a container has, and
+     * `@container (hover: none)` is valid syntax with no meaning, so those keys have
+     * no `@` form.
+     *
+     * Overrides the view's derived `containerSizeNames`. When NEITHER is
+     * supplied the sizes are unknown: no container modifier registers and a
+     * diagnostic says so — an unknowable set refuses rather than over-claims.
+     * A caller with genuinely no container concept passes `[]` explicitly.
+     */
+    containerSizeNames?: Names;
+}
+DiagnoseStyleValueOptions = export interface DiagnoseStyleValueOptions {
+    config: GrammarConfigView;
+    registry: ModifierRegistryView;
+    candidates?: CandidatePropertyVocabulary;
+    strictPayloads?: boolean;
+}
+FlatScanErrorCode = export type FlatScanErrorCode = 'invalid-character' | 'unterminated-string' | 'unterminated-function' | 'unterminated-comment' | 'stray-comment-close';
+FlatScanFailure = export type FlatScanFailure = FlatScanErrorCode | 'refused-chain' | 'over-deep-clause';
+FlatValueHandler = export interface FlatValueHandler<Context> {
+    modifier?(ctx: Context, start: number, end: number, valid: boolean, first: boolean, source: string, a: any, b: any, c: any, d: any): boolean | void;
+    segment(ctx: Context, start: number, end: number, isBase: boolean, valid: boolean, source: string, chainStart: number, chainEnd: number, chainValid: boolean, chainCount: number, result: number, failure: FlatScanFailure | null, failureIndex: number, a: any, b: any, c: any, d: any): number | void;
+    chain(ctx: Context, start: number, end: number, valid: boolean): boolean;
+    error?(ctx: Context, code: FlatScanErrorCode, index: number): void;
+    word?(ctx: Context, start: number, end: number, isChain: boolean): void;
+    end?(ctx: Context, source: string, result: number, lastAcceptedStart: number, chainCount: number, a: any, b: any, c: any, d: any, failure: FlatScanFailure | null, failureIndex: number): void;
+}
+FontShorthandError = export interface FontShorthandError {
+    code: 'unsupported-font-component';
+    component: string;
+    where: 'base' | number;
+}
+FormatCandidateInput = export interface FormatCandidateInput {
+    prop: string;
+    value: string;
+    valueKind: ParsedCandidate['valueKind'];
+    modifiers?: readonly string[];
+}
+GeometricShorthandError = export interface GeometricShorthandError {
+    code: 'unsupported-geometric-payload';
+    payload: string;
+    where: 'base' | number;
+}
+GrammarConfigView = export interface GrammarConfigView {
+    shorthands?: Readonly<Record<string, string>>;
+    mediaNames?: Names;
+    themeNames?: Names;
+    platformNames?: Names;
+    tokenNames?: Partial<Record<TokenCategory, Names>>;
+    /**
+     * the media keys that measure a size, so `@key:` is a meaningful container
+     * query. derived by createGrammarConfigView when the media input carries
+     * query information; absent means UNKNOWN, and the modifier registry then
+     * refuses container claims with a diagnostic rather than over-claiming
+     */
+    containerSizeNames?: readonly string[];
+}
+GrammarDecision = export interface GrammarDecision {
+    syntax: string;
+    decision: 'keep' | 'drop';
+    reason: string;
+}
+GrammarEntry = export interface GrammarEntry {
+    prop: string;
+    prefix: string;
+    tokenCategory?: TokenCategory;
+    conveniences?: readonly Convenience[];
+    convert?: boolean;
+}
+GrammarSourceConfig = export type GrammarSourceConfig = {
+    shorthands?: Readonly<Record<string, string>>;
+    media?: Names;
+    themes?: Readonly<Record<string, unknown>>;
+    tokensParsed?: Partial<Record<string, Readonly<Record<string, unknown>>>>;
+    fontsParsed?: Readonly<Record<string, GrammarFontConfig | undefined>>;
+};
+GroupModifier = export interface GroupModifier {
+    state: string;
+    group: string | null;
+}
+HostView = export interface HostView {
+    /** does this host accept `prop` as a style (validStyles + accept) */
+    accepts(prop: string): boolean;
+    /** for diagnostics: the component label the author sees */
+    displayName?: string;
+}
+LegacyTransitionValue = export type LegacyTransitionValue = string | Readonly<Record<string, unknown>> | readonly [string, Readonly<Record<string, unknown>>];
+LonghandProgram = export interface LonghandProgram {
+    /** camelCase longhand matching React Native / react style keys */
+    property: string;
+    value: ParsedValue;
+    /** the authored prop name that won this longhand */
+    sourceProp: string;
+}
+LowerProgramOptions = export interface LowerProgramOptions {
+    /** classifies each modifier; the same registry the value was parsed against */
+    registry: ModifierRegistryView;
+    /** opaque stamp for the resolved config that produced these payloads */
+    configRevision: string;
+    /** media key -> the `@media` condition text, eg `(max-width: 860px)` */
+    mediaQueries?: Readonly<Record<string, string>>;
+    /**
+     * media key -> the `@container` condition text, eg `(min-width: 24rem)`. Sizes
+     * are the same keys as `mediaQueries`, but the query text differs: container
+     * queries measure the container, not the viewport, so the caller derives both
+     * from config.
+     */
+    containerQueries?: Readonly<Record<string, string>>;
+    /** modifier -> selector, defaults to `defaultStateSelectors` */
+    stateSelectors?: Readonly<Record<string, ConditionSelector>>;
+    /** precomputed media declaration order; derived from mediaQueries by default */
+    precedenceOrder?: ClausePrecedenceOrder;
+    /** theme class prefix; `t_` gives `.t_dark` */
+    themeClassPrefix?: string;
+    /** group class prefix; `t_group_` gives `.t_group_card` */
+    groupClassPrefix?: string;
+}
+LoweredProgram = export interface LoweredProgram {
+    className: string;
+    /** base rule first, then one rule per emitted clause in precedence order */
+    rules: string[];
+    /**
+     * Present when the program writes a per-axis custom property (`x`, `y`,
+     * `scaleX`, `scaleY`). The composing rule turns the axis variables into the
+     * real CSS property and is identical for every element using that axis group,
+     * so it carries its own class name and hash: the caller adds this class too and
+     * insertion dedups it to one rule per sheet. Its specificity is the same
+     * (0,1,0) as every other rule here.
+     */
+    composition?: {
+        /** the CSS property being composed, and the classNames key to store it under */
+        property: string;
+        className: string;
+        rules: string[];
+    };
+}
+MigratedTransition = export type MigratedTransition = string | Record<string, unknown>;
+ModifierKind = export type ModifierKind = 'state' | 'theme' | 'media' | 'platform' | 'group'
+/** container queries: `@sm:` nearest container, `@sm/card:` named */
+ | 'container';
+ModifierRegistryResult = export interface ModifierRegistryResult {
+    registry: ModifierRegistryView;
+    /** one human-readable line per name collision, in registration order */
+    diagnostics: string[];
+}
+ModifierRegistryView = export interface ModifierRegistryView {
+    get(name: string): ModifierKind | undefined;
+    /**
+     * Config-derived modifier trie lookup for authoring one canonical chain.
+     * Implementations that only parse values may omit it; tooling refuses to
+     * invent a completion vocabulary when it is absent.
+     */
+    next?(modifiers: readonly string[]): readonly string[];
+}
+ModifierVocabularyRefusalCode = export type ModifierVocabularyRefusalCode = 1 | 2 | 3;
+ModifierVocabularyRefusalHandler = export type ModifierVocabularyRefusalHandler = (code: ModifierVocabularyRefusalCode, name: string, kind: CompiledModifierKind, existing: CompiledModifierKind | 0) => void;
+NativeTransitionCapability = export interface NativeTransitionCapability {
+    properties: readonly string[];
+    minimumReactNativeMinor: number;
+    platforms: readonly NativeTransitionPlatform[];
+    interpolation: 'continuous' | 'discrete';
+    note: string;
+}
+NativeTransitionDiagnostic = export interface NativeTransitionDiagnostic {
+    code: 'native-transition-css-global' | 'native-transition-property' | 'native-transition-timing' | 'native-transition-delay' | 'native-transition-behavior' | 'native-transition-filter';
+    property?: string;
+    message: string;
+}
+NativeTransitionPlatform = export type NativeTransitionPlatform = 'android' | 'ios';
+NativeTransitionTarget = export interface NativeTransitionTarget {
+    platform: NativeTransitionPlatform;
+    reactNativeMinor: number;
+    androidApi?: number;
+}
+NativeTransitionValidationResult = export type NativeTransitionValidationResult = {
+    ok: true;
+} | {
+    ok: false;
+    diagnostics: readonly NativeTransitionDiagnostic[];
+};
+OrderedModifierNames = export type OrderedModifierNames = readonly string[] | ReadonlySet<string> | Readonly<Record<string, unknown>>;
+ParsedCandidate = export interface ParsedCandidate {
+    candidate: string;
+    base: string;
+    modifiers: readonly string[];
+    negative: boolean;
+    kind: 'utility' | 'dynamic';
+    valueKind: 'token' | 'arbitrary' | 'enum' | 'convenience';
+    properties?: Readonly<Record<string, string | number>>;
+    entry?: GrammarEntry;
+    prefix?: string;
+    rawValue?: string;
+    arbitrary?: boolean;
+    convenience?: string;
+}
+ParsedClause = export interface ParsedClause {
+    modifiers: readonly string[];
+    /** trimmed raw CSS component-value sequence; never empty */
+    payload: string;
+}
+ParsedFlatValue = export type ParsedFlatValue = [
+    segments: readonly number[],
+    failure: FlatScanFailure | null,
+    failureIndex: number
+];
+ParsedTransition = export type ParsedTransition = TransitionIR | TransitionGlobalIR;
+ParsedValue = export interface ParsedValue {
+    /** trimmed unconditional leading value, or null when the string starts with a clause */
+    base: string | null;
+    clauses: readonly ParsedClause[];
+}
+PayloadReference = export type PayloadReference = ResolvedReference & {
+    /** integer 1-99; only ever present when `kind` is `color` */
+    opacity?: number;
+};
+PayloadResolveError = export interface PayloadResolveError {
+    code: PayloadResolveErrorCode;
+    /** character offset of the identifier within the payload */
+    index: number;
+    message: string;
+    /** the identifier the suffix was applied to, without the suffix */
+    name: string;
+    /** the percentage as authored, which may be out of range or fractional */
+    opacity: number;
+}
+PayloadResolveErrorCode = export type PayloadResolveErrorCode = 
+/** the suffix is recognized only directly after a resolved color token */
+'opacity-on-non-color'
+/** a suffix on a resolved color token that is not an integer 0 through 100 */
+ | 'opacity-out-of-range';
+PayloadSegment = export type PayloadSegment = string | PayloadReference;
+PayloadShapeDiagnostic = export interface PayloadShapeDiagnostic {
+    code: 'multi-component-single-value';
+    property: string;
+    payload: string;
+    message: string;
+}
+PresetTransitionTiming = export interface PresetTransitionTiming {
+    type: 'preset';
+    name: string;
+    config?: Readonly<Record<string, unknown>>;
+}
+ProgramEligibility = export type ProgramEligibility = 'program' | 'legacy-part';
+ReferenceKind = export type ReferenceKind = 'color' | 'length' | 'number' | 'other';
+ResolvePayloadOptions = export interface ResolvePayloadOptions {
+    /** the property's bound token categories first, then the variables namespace */
+    lookup(name: string): ResolvedReference | undefined;
+    /**
+     * set when the property binds a numeric token category (space, size, radius,
+     * z-index). Off means bare numbers are always literal.
+     */
+    resolveNumbers?: boolean;
+    /**
+     * tooling hook: receives every candidate the resolver considered —
+     * idents and hex colors always, bare numbers when `resolveNumbers` is set —
+     * with its payload offsets and resolution. Skipped positions (strings, url()
+     * bodies, function names, custom properties) never report. `functionDepth`
+     * distinguishes identifiers inside CSS functions from bare payload slots.
+     * The runtime path never passes this.
+     */
+    onCandidate?(start: number, end: number, name: string, resolved: PayloadReference | undefined, functionDepth?: number): void;
+}
+ResolvedPayload = export interface ResolvedPayload {
+    /** static text runs and references, in payload order; adjacent text collapses */
+    segments: readonly PayloadSegment[];
+    /** every reference in `segments`, same objects, in order */
+    references: readonly PayloadReference[];
+    errors: readonly PayloadResolveError[];
+}
+ResolvedReference = export interface ResolvedReference {
+    /** the resolved name, which is what the serializers key on */
+    name: string;
+    kind: ReferenceKind;
+}
+SafeAreaEdge = export type SafeAreaEdge = 'top' | 'right' | 'bottom' | 'left';
+SerializeNativeOptions = export interface SerializeNativeOptions {
+    /**
+     * `px-to-number` finalizes a single `<number>px` result to the bare number,
+     * which React Native requires for length props. Whether a property takes
+     * unitless numbers is property-table knowledge, so it stays with the caller.
+     */
+    unit?: 'px-to-number';
+}
+SerializedGrammarConfigMetadata = export interface SerializedGrammarConfigMetadata {
+    themeFields: 'values-only';
+}
+SerializedGrammarSourceConfig = export interface SerializedGrammarSourceConfig {
+    shorthands?: GrammarSourceConfig['shorthands'];
+    media?: GrammarSourceConfig['media'];
+    themes?: GrammarSourceConfig['themes'];
+    tokens?: GrammarSourceConfig['tokensParsed'];
+    fonts?: GrammarSourceConfig['fontsParsed'];
+}
+SpringCanonical = export interface SpringCanonical {
+    /** undamped period, in milliseconds */
+    duration: number;
+    bounce: number;
+}
+SpringEscapeHatch = export interface SpringEscapeHatch {
+    stiffness?: number;
+    damping?: number;
+    mass?: number;
+    velocity?: number;
+    overshootClamping?: boolean;
+    restDisplacementThreshold?: number;
+    restSpeedThreshold?: number;
+}
+SpringPhysics = export interface SpringPhysics {
+    stiffness: number;
+    damping: number;
+    mass: number;
+}
+SpringTransitionTiming = export interface SpringTransitionTiming {
+    type: 'spring';
+    duration: string;
+    bounce: number;
+    config?: Readonly<Record<string, unknown>>;
+}
+StandardTokenCategory = export type StandardTokenCategory = 'space' | 'size' | 'radius' | 'zIndex' | 'color' | 'fontFamily' | 'fontSize' | 'fontWeight' | 'lineHeight' | 'letterSpacing';
+StateEntry = export interface StateEntry {
+    /** canonical state name — the vocabulary word. */
+    state: string;
+    /** how the state is applied: a core interaction state, or a DOM attribute. */
+    tier: StateTier;
+    /** canonical Tailwind modifier (e.g. 'press', 'data-[state=open]'). */
+    modifier: string;
+    /** the web attribute selector the behavior emits (tier === 'component'). */
+    selector?: string;
+    /** additional modifier spellings that resolve to the canonical one. */
+    aliases?: readonly string[];
+}
+StateName = export type StateName = (typeof stateVocabulary)[number]['state'];
+StateTier = export type StateTier = 'pseudo' | 'component';
+StyleValueAnnotation = export interface StyleValueAnnotation {
+    kind: StyleValueAnnotationKind;
+    /** character span within the authored value */
+    start: number;
+    end: number;
+    text: string;
+    /** the clause modifier chain owning this slot; empty for the base value */
+    modifiers?: readonly string[];
+    /** for kind `modifier` */
+    modifierKind?: ModifierKind;
+    /** for kind `token`: the category binding it to the target property */
+    tokenCategory?: TokenCategory;
+    /** the resolved target property, when the candidate or keyword targets it */
+    property?: string;
+    /** authored color opacity suffix percentage */
+    opacity?: number;
+}
+StyleValueAnnotationKind = export type StyleValueAnnotationKind = 
+/** a registered clause modifier (`hover`, `sm`, `dark`, `@md`) */
+'modifier'
+/** a candidate that resolves to a configured token or theme value */
+ | 'token'
+/** a style keyword the grammar accepts for the target property, or a CSS-wide keyword */
+ | 'keyword'
+/** an ident or hex color the config does not resolve; passes through as CSS */
+ | 'identifier';
+StyleValueCompletion = export interface StyleValueCompletion {
+    value: string;
+    kind: StyleValueCompletionKind;
+    insertText?: string;
+}
+StyleValueCompletionKind = export type StyleValueCompletionKind = 'configured' | 'keyword' | 'modifier';
+StyleValueCursorCompletions = export interface StyleValueCursorCompletions {
+    replaceStart: number;
+    replaceLength: number;
+    completions: readonly StyleValueCompletion[];
+}
+StyleValueDiagnostic = export interface StyleValueDiagnostic {
+    code: StyleValueDiagnosticCode;
+    /** kept for compatibility; always equals `start` */
+    index: number;
+    /** character span within the authored value the diagnostic points at */
+    start: number;
+    end: number;
+    message: string;
+    candidate?: string;
+    property?: string;
+    contributedProperties?: readonly string[];
+    replacement?: string;
+}
+StyleValueDiagnosticCode = export type StyleValueDiagnosticCode = ValueParseErrorCode | PayloadResolveErrorCode | CandidatePropertyMismatch['code'] | PayloadShapeDiagnostic['code'] | 'legacy-part-conditional' | 'v6-theme-name-replaced' | 'v6-theme-name-removed' | 'v2-dollar-prefix' | 'v2-removed-prop' | 'unknown-payload-value' | 'invalid-line-height';
+TRANSITION_RESERVED_KEYS = TRANSITION_RESERVED_KEYS: ReadonlySet<string>
+TextDecorationFamilyError = export interface TextDecorationFamilyError {
+    code: 'unsupported-text-decoration-component';
+    component: string;
+    where: 'base' | number;
+}
+TokenCategory = export type TokenCategory = StandardTokenCategory | (string & {});
+TokenCategoryCode = export type TokenCategoryCode = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+TokenCategoryName = export type TokenCategoryName = Exclude<(typeof tokenCategoryNames)[number], ''>;
+TransformAccumulator = export type TransformAccumulator = Map<string, any>;
+TransformComposition = export interface TransformComposition {
+    /** the CSS property the axis variables compose into */
+    property: string;
+    /** local axis defaults that prevent inherited parent transforms from leaking in */
+    defaults: Readonly<Record<string, string>>;
+    /** the composing declaration value, with per-axis fallbacks */
+    value: string;
+}
+TransformDiagnostic = export interface TransformDiagnostic {
+    code: TransformDiagnosticCode;
+    /** the offending function, prop, or fragment */
+    source: string;
+    message: string;
+}
+TransformDiagnosticCode = export type TransformDiagnosticCode = 
+/** a CSS transform function RN cannot represent faithfully */
+'unsupported-transform-function'
+/** a unit RN's array form cannot carry (turn, em, rem, physical units) */
+ | 'unsupported-transform-unit'
+/** matrix() with a length RN rejects (it requires 9 or 16 numbers) */
+ | 'unsupported-matrix-length'
+/** a value that is invalid CSS without a unit, so web would drop it too */
+ | 'unitless-transform-value'
+/** the raw transform string could not be tokenized */
+ | 'malformed-transform';
+TransformEntry = export type TransformEntry = Readonly<Record<string, string | number | readonly number[]>>;
+TransformProgramResults = export type TransformProgramResults = Readonly<Record<string, string | number | undefined | null>>;
+TransformTarget = export interface TransformTarget {
+    prop: string;
+    kind: TransformTargetKind;
+    /** the declaration this program writes, and the property it hashes under */
+    declaration: string;
+    /** the CSS property that ultimately changes; two targets sharing this and
+     *  differing in `kind` would fight for one declaration */
+    effectiveProperty: string;
+    /** present for `axis-variable` targets */
+    composition?: TransformComposition;
+}
+TransformTargetKind = export type TransformTargetKind = 
+/** the program writes the CSS individual property directly */
+'property'
+/** the program writes a per-axis custom property that a static rule composes */
+ | 'axis-variable';
+TransitionBehavior = export type TransitionBehavior = 'normal' | 'allow-discrete';
+TransitionContribution = export interface TransitionContribution {
+    /** the authored prop, in authored order */
+    prop: 'transition' | TransitionLonghandName;
+    value: string;
+}
+TransitionDiagnostic = export interface TransitionDiagnostic {
+    code: 'transition-empty-item' | 'transition-invalid-token' | 'transition-duplicate-component' | 'transition-invalid-duration' | 'transition-invalid-list' | 'transition-invalid-spring';
+    message: string;
+    item?: string;
+    token?: string;
+}
+TransitionEntry = export interface TransitionEntry {
+    property: string;
+    timing: TransitionTiming;
+    delay: string;
+    behavior: TransitionBehavior;
+}
+TransitionGlobalIR = export interface TransitionGlobalIR {
+    kind: 'global';
+    value: 'inherit' | 'initial' | 'revert' | 'revert-layer' | 'unset';
+}
+TransitionIR = export interface TransitionIR {
+    kind: 'transition';
+    entries: readonly TransitionEntry[];
+    /**
+     * entries that replace `entries` while mounting and unmounting. they are a
+     * separate list rather than more entries because they never apply at the
+     * same time as the default ones.
+     */
+    enter?: readonly TransitionEntry[];
+    exit?: readonly TransitionEntry[];
+}
+TransitionLonghandName = export type TransitionLonghandName = 'transitionProperty' | 'transitionDuration' | 'transitionTimingFunction' | 'transitionDelay' | 'transitionBehavior';
+TransitionLonghands = export interface TransitionLonghands {
+    transitionProperty?: string;
+    transitionDuration?: string;
+    transitionTimingFunction?: string;
+    transitionDelay?: string;
+    transitionBehavior?: string;
+}
+TransitionMigrationResult = export type TransitionMigrationResult = {
+    ok: true;
+    value: MigratedTransition;
+} | {
+    ok: false;
+    diagnostics: readonly TransitionDiagnostic[];
+};
+TransitionObjectBase = export interface TransitionObjectBase {
+    preset?: string;
+    duration?: number | string;
+    bounce?: number;
+    easing?: string;
+    delay?: number | string;
+    behavior?: TransitionBehavior;
+    /** the css transition-property list this base entry applies to */
+    properties?: string;
+    spring?: SpringEscapeHatch;
+    /**
+     * the transition to use while mounting. prefer colocating it with the styles
+     * it animates: `enterStyle={{ opacity: 0, transition: '200ms' }}`.
+     */
+    enter?: TransitionObjectValue;
+    /** the transition to use while unmounting. see `enter`. */
+    exit?: TransitionObjectValue;
+}
+TransitionObjectValue = export type TransitionObjectValue = string | (TransitionObjectBase & {
+    [property: string]: unknown;
+});
+TransitionParseResult = export type TransitionParseResult = {
+    ok: true;
+    value: ParsedTransition;
+} | {
+    ok: false;
+    diagnostics: readonly TransitionDiagnostic[];
+};
+TransitionTiming = export type TransitionTiming = CSSTransitionTiming | PresetTransitionTiming | SpringTransitionTiming;
+ValueParseError = export interface ValueParseError {
+    code: ValueParseErrorCode;
+    /** character offset into the source string where the error was detected */
+    index: number;
+    message: string;
+    /** the offending modifier spelling, for unregistered-modifier */
+    modifier?: string;
+}
+ValueParseErrorCode = export type ValueParseErrorCode = 'unregistered-modifier' | 'empty-payload' | 'empty-modifier' | 'unterminated-string' | 'unterminated-function'
+/**
+ * an opened comment that never closes. `getAllRules()` joins rules into one
+ * blob for SSR, so an open comment blanks the rules after it until some later
+ * close delimiter turns them back on
+ */
+ | 'unterminated-comment'
+/** a close delimiter with nothing open, which closes another rule's comment */
+ | 'stray-comment-close'
+/**
+ * a top-level `{`, `}`, or `;` — never valid in a CSS component value, and
+ * rejecting them here is what makes rule/selector injection through a
+ * payload structurally impossible in the web lowering
+ */
+ | 'invalid-character';
+ValueParseResult = export type ValueParseResult = {
+    ok: true;
+    value: ParsedValue;
+} | {
+    ok: false;
+    value: ParsedValue;
+    errors: readonly ValueParseError[];
+};
+ValueParseWithSourceSpans = export interface ValueParseWithSourceSpans {
+    result: ValueParseResult;
+    spans: readonly ValueSourceSpan[];
+}
+ValueSourceSpan = export interface ValueSourceSpan {
+    kind: 'base' | 'payload' | 'modifier' | 'word';
+    start: number;
+    end: number;
+}
+addTransformValue = export declare function addTransformValue(accumulator: TransformAccumulator, key: string, value: any): void;
+alignTransitionContributions = export declare function alignTransitionContributions(contributions: readonly TransitionContribution[], presetNames?: ReadonlySet<string>): TransitionParseResult;
+annotateStyleValue = export declare function annotateStyleValue(property: string, input: string, options: DiagnoseStyleValueOptions): readonly StyleValueAnnotation[];
+assessFlatConversion = export declare function assessFlatConversion(input: ConversionInput, registry: ModifierRegistryView): ConversionAssessment;
+borderFamilyTargets = borderFamilyTargets: Readonly<Record<string, BorderFamilyTargets>>
+borderSideSuffix = borderSideSuffix: Readonly<Record<string, readonly string[]>>
+bounceToDampingRatio = export declare function bounceToDampingRatio(bounce: number): number;
+canonicalClauseModifier = export declare function canonicalClauseModifier(name: string): string;
+canonicalStateModifierNames = canonicalStateModifierNames: readonly string[]
+canonicalizeStyleValue = export declare function canonicalizeStyleValue(input: string, registry: ModifierRegistryView): CanonicalStyleValueResult;
+classifyCandidate = export declare function classifyCandidate(candidate: string, config: GrammarConfigView): CandidateClassification;
+classifyComponent = export declare function classifyComponent(component: string, colorTokens: ReadonlySet<string>): 'color' | 'image' | null;
+clauseCapability = export declare function clauseCapability(modifier: string, kind: ModifierKind | undefined): ClauseCapability;
+clauseConditionSetKey = export declare function clauseConditionSetKey(modifiers: readonly string[]): string;
+clauseSubjectClassRepetitions = export declare function clauseSubjectClassRepetitions(key: ClausePrecedenceKey, selfStateSpecificity: number): number;
+clauseTargetClassSpecificity = export declare function clauseTargetClassSpecificity(key: ClausePrecedenceKey): number;
+cloneTransformAccumulator = export declare function cloneTransformAccumulator(source: TransformAccumulator): TransformAccumulator;
+compileModifierVocabulary = export declare function compileModifierVocabulary(view: GrammarConfigView, onRefusal?: ModifierVocabularyRefusalHandler, onRegistered?: (name: string) => void): CompiledModifierVocabulary;
+completeStyleValue = export declare function completeStyleValue(property: string, options: DiagnoseStyleValueOptions): readonly StyleValueCompletion[];
+completeStyleValueAtCursor = export declare function completeStyleValueAtCursor(property: string, input: string, cursor: number, options: DiagnoseStyleValueOptions): StyleValueCursorCompletions | null;
+componentStateNames = componentStateNames: readonly string[]
+composeTransformArray = export declare function composeTransformArray(results: TransformProgramResults, rawTransform?: string | readonly TransformEntry[] | null): ComposedTransform;
+configRevisionSymbol = configRevisionSymbol: unique symbol
+containerModifierSizeEnd = export declare function containerModifierSizeEnd(name: string): number;
+coreStateModifierNames = coreStateModifierNames: readonly CoreStateModifierName[]
+createCandidatePropertyVocabulary = export declare function createCandidatePropertyVocabulary(config: GrammarConfigView): CandidatePropertyVocabulary;
+createClausePrecedenceOrder = export declare function createClausePrecedenceOrder(names: OrderedModifierNames | undefined): ClausePrecedenceOrder;
+createGrammarConfigView = export declare function createGrammarConfigView(config: GrammarSourceConfig, options?: CreateGrammarConfigViewOptions): GrammarConfigView;
+createGrammarConfigViewFromSerializedConfig = export declare function createGrammarConfigViewFromSerializedConfig(config: SerializedGrammarSourceConfig, metadata?: unknown): GrammarConfigView;
+createModifierRegistry = export declare function createModifierRegistry(view: GrammarConfigView, options?: CreateModifierRegistryOptions): ModifierRegistryResult;
+createStylePropSet = export declare function createStylePropSet(config: GrammarConfigView): ReadonlySet<string>;
+createTransformAccumulator = export declare function createTransformAccumulator(): TransformAccumulator;
+dampingRatioToBounce = export declare function dampingRatioToBounce(dampingRatio: number): number;
+decimalHalfTokenAlias = export declare function decimalHalfTokenAlias(name: string): string | null;
+decodeArbitrary = export declare function decodeArbitrary(value: string): string;
+defaultMediaKeys = defaultMediaKeys: readonly string[]
+defaultStateSelectors = defaultStateSelectors: Readonly<Record<string, ConditionSelector>>
+diagnoseStyleValue = export declare function diagnoseStyleValue(property: string, input: string, options: DiagnoseStyleValueOptions): readonly StyleValueDiagnostic[];
+diagnoseStyleValueProgram = export declare function diagnoseStyleValueProgram(property: string, input: string, options: DiagnoseStyleValueOptions): readonly StyleValueDiagnostic[];
+encodeArbitrary = export declare function encodeArbitrary(value: string): string;
+evaluateProgram = export declare function evaluateProgram(value: ParsedValue, registry: ModifierRegistryView, active: ActiveConditions): string | null;
+expandToLonghands = export declare function expandToLonghands(prop: string, shorthands?: Record<string, string>): readonly string[];
+finalizeTransformAccumulator = export declare function finalizeTransformAccumulator(accumulator: TransformAccumulator): any;
+fontShorthandTargets = fontShorthandTargets: Readonly<Record<string, FontShorthandTargets>>
+fontWeightNames = fontWeightNames: Readonly<Record<string, string>>
+forEachModifierName = export declare function forEachModifierName(source: Names | undefined, visit: (name: string, rank: number) => void): void;
+formatCandidate = export declare function formatCandidate({ prop, value, valueKind, modifiers }: FormatCandidateInput, config?: GrammarConfigView): string | null;
+formatParsedValue = export declare function formatParsedValue(value: ParsedValue): string;
+generateGrammarTable = export declare function generateGrammarTable(): string;
+getClausePrecedenceKey = export declare function getClausePrecedenceKey(modifiers: readonly string[], registry: ModifierRegistryView, order: ClausePrecedenceOrder): ClausePrecedenceKey;
+getClausePrecedenceKeyFromKinds = export declare function getClausePrecedenceKeyFromKinds(modifiers: readonly string[], kinds: readonly (ModifierKind | undefined)[], order: ClausePrecedenceOrder): ClausePrecedenceKey;
+getSafeAreaEdge = export declare function getSafeAreaEdge(name: string): SafeAreaEdge | undefined;
+getTokenCategory = export declare function getTokenCategory(prop: string): TokenCategory | null;
+getTokenCategoryName = export declare function getTokenCategoryName(code: number): TokenCategoryName | undefined;
+getTransformPartKeys = export declare function getTransformPartKeys(accumulator: TransformAccumulator): string[];
+getTransformTargets = export declare function getTransformTargets(prop: string): readonly TransformTarget[];
+grammarDecisions = grammarDecisions: readonly GrammarDecision[]
+grammarEntries = grammarEntries: readonly GrammarEntry[]
+grammarMaxNonPlatformDepth = grammarMaxNonPlatformDepth = 5
+grammarPlatformGroups = grammarPlatformGroups: ReadonlyMap<string, ReadonlySet<string>>
+grammarPlatformNames = grammarPlatformNames: ReadonlySet<string>
+grammarPlatformRank = export declare function grammarPlatformRank(modifier: string): number;
+grammarTable = grammarTable: string
+hasTokenName = export declare function hasTokenName(config: GrammarConfigView, category: TokenCategory, name: string): boolean;
+insetAxisProps = insetAxisProps: Readonly<Record<string, readonly string[]>>
+isContainerSizeQuery = export declare function isContainerSizeQuery(query: unknown): boolean;
+isContainerSizeQueryText = export declare function isContainerSizeQueryText(query: string): boolean;
+isModifierName = export declare function isModifierName(text: string, start: number, end: number): boolean;
+isRootThemeName = export declare function isRootThemeName(name: string): boolean;
+legacyPartComposite = legacyPartComposite: Readonly<Record<string, string>>
+legacyTransformKeysFor = legacyTransformKeysFor: Readonly<Record<string, readonly string[]>>
+longhandExpansionTable = longhandExpansionTable: Readonly<Record<string, readonly string[]>>
+lowerProgram = export declare function lowerProgram(program: LonghandProgram, options: LowerProgramOptions): LoweredProgram;
+mergeFlatValues = export declare function mergeFlatValues(earlier: unknown, later: unknown): unknown;
+mergeProgramValues = export declare function mergeProgramValues(earlier: ParsedValue, later: ParsedValue): ParsedValue;
+mergePrograms = export declare function mergePrograms(entries: ReadonlyArray<{
+    prop: string;
+    value: ParsedValue;
+}>, shorthands?: Record<string, string>): Map<string, LonghandProgram>;
+migrateLegacyTransition = export declare function migrateLegacyTransition(input: LegacyTransitionValue, presetNames: ReadonlySet<string>, animateOnly?: readonly string[]): TransitionMigrationResult;
+modifierAliases = modifierAliases: Readonly<Record<string, string>>
+modifierChainBefore = export declare function modifierChainBefore(input: string, spans: readonly ValueSourceSpan[], start: number): readonly string[];
+modifierKindMedia = modifierKindMedia = 2
+modifierKindPlatform = modifierKindPlatform = 3
+modifierKindState = modifierKindState = 1
+modifierKindTheme = modifierKindTheme = 4
+modifierRefusalKindCollision = modifierRefusalKindCollision = 3
+modifierRefusalReservedContainerPrefix = modifierRefusalReservedContainerPrefix = 1
+modifierRefusalReservedGroupPrefix = modifierRefusalReservedGroupPrefix = 2
+modifierToState = modifierToState: Readonly<Record<string, string>>
+namedCssColors = namedCssColors: ReadonlySet<string>
+nativeGroupSourceableStates = nativeGroupSourceableStates: readonly string[]
+nativeSourceableStates = nativeSourceableStates: ReadonlySet<string>
+nativeTransitionCapabilities = nativeTransitionCapabilities: readonly NativeTransitionCapability[]
+normalizeProgramKey = export declare function normalizeProgramKey(property: string, value: ParsedValue, configRevision: string): string;
+packClausePrecedence = export declare function packClausePrecedence(platformRank: number, atomRanks: readonly number[]): ClausePrecedenceKey;
+parseCandidate = export declare function parseCandidate(candidate: string, config: GrammarConfigView): ParsedCandidate | null;
+parseContainerModifier = export declare function parseContainerModifier(name: string): ContainerModifier | null;
+parseFlatValue = export declare function parseFlatValueChecked(source: string): ParsedFlatValue;
+parseFlatValueChecked = export declare function parseFlatValueChecked(source: string): ParsedFlatValue;
+parseFlatValueProduction = export declare function parseFlatValueProduction(source: string): ParsedFlatValue;
+parseGroupModifier = export declare function parseGroupModifier(name: string): GroupModifier | null;
+parseTransformString = export declare function parseTransformString(input: string): ComposedTransform;
+parseTransition = export declare function parseTransition(input: string, presetNames?: ReadonlySet<string>): TransitionParseResult;
+parseTransitionLonghands = export declare function parseTransitionLonghands(input: TransitionLonghands): TransitionParseResult;
+parseTransitionObject = export declare function parseTransitionObject(input: TransitionObjectValue, presetNames?: ReadonlySet<string>, knownProperties?: ReadonlySet<string>): TransitionParseResult;
+parseValue = export declare function parseValue(input: string, registry: ModifierRegistryView): ValueParseResult;
+parseValueWithSourceSpans = export declare function parseValueWithSourceSpans(input: string, registry: ModifierRegistryView): ValueParseWithSourceSpans;
+percentUtilityProps = percentUtilityProps: ReadonlySet<string>
+prefixToEntries = prefixToEntries: Readonly<Record<string, readonly GrammarEntry[]>>
+printMigratedTransition = export declare function printMigratedTransition(value: MigratedTransition): string;
+programClassName = export declare function programClassName(property: string, value: ParsedValue, configRevision: string): string;
+programEligibility = export declare function programEligibility(prop: string): ProgramEligibility;
+propToGrammarEntry = propToGrammarEntry: Readonly<Record<string, GrammarEntry>>
+propToTailwindPrefix = propToTailwindPrefix: Readonly<Record<string, string>>
+propToTokenCategoryCode = propToTokenCategoryCode: Readonly<Record<string, number>>
+propTokenGroupFallbacks = propTokenGroupFallbacks: Readonly<Record<string, TokenCategory>>
+propertyAbbreviation = export declare function propertyAbbreviation(property: string): string;
+radiusCornerProps = radiusCornerProps: Readonly<Record<string, readonly string[]>>
+reduceFlatValueIdentity = export declare function reduceFlatValueIdentity<Context>(source: string, handler: ClauseIdentityHandler<Context>, consumer: Context): void;
+referenceKindFor = export declare function referenceKindFor(contributions: readonly CandidateContribution[], targetProperty: string): ReferenceKind;
+removeTransformValue = export declare function removeTransformValue(accumulator: TransformAccumulator | undefined, key: string): void;
+removedV2Props = removedV2Props: Readonly<Record<string, string>>
+reservedCssIdents = reservedCssIdents: ReadonlySet<string>
+resolveCandidateTarget = export declare function resolveCandidateTarget<Contribution extends CandidateContribution>(property: string, candidate: string, contributions: readonly Contribution[]): CandidateTargetResult<Contribution>;
+resolvePayload = export declare function resolvePayload(payload: string, options: ResolvePayloadOptions): ResolvedPayload;
+resolveTokenName = export declare function resolveTokenName(config: GrammarConfigView, category: TokenCategory, name: string): string | null;
+safeAreaVariableNames = safeAreaVariableNames: Readonly<Record<SafeAreaEdge, string>>
+scanFlatValue = export declare function scanFlatValue<Context>(source: string, handler: FlatValueHandler<Context>, ctx: Context, a?: any, b?: any, c?: any, d?: any): FlatScanFailure | null;
+serializePayloadNative = export declare function serializePayloadNative(resolved: ResolvedPayload, get: (name: string) => string | number, opts?: SerializeNativeOptions): string | number;
+serializePayloadWeb = export declare function serializePayloadWeb(resolved: ResolvedPayload, toVar: (name: string) => string): string;
+serializeTransition = export declare function serializeTransition(value: ParsedTransition): string | null;
+sizeUtilityProps = sizeUtilityProps: readonly string[]
+splitBackgroundValue = export declare function splitBackgroundValue(value: ParsedValue, colorTokens: ReadonlySet<string>): {
+    entries: Array<{
+        property: 'backgroundColor' | 'backgroundImage';
+        value: ParsedValue;
+    }>;
+    errors: Array<{
+        code: 'unsupported-bg-component';
+        component: string;
+        where: 'base' | number;
+    }>;
+};
+splitBorderValue = export declare function splitBorderValue(property: string, value: ParsedValue, colorTokens: ReadonlySet<string>): {
+    entries: Array<{
+        property: string;
+        value: ParsedValue;
+    }>;
+    errors: BorderFamilyError[];
+};
+splitCandidate = export declare function splitCandidate(candidate: string): {
+    modifiers: string[];
+    base: string;
+} | null;
+splitColorOpacitySuffix = export declare function splitColorOpacitySuffix(value: string): ColorOpacitySuffix;
+splitFontValue = export declare function splitFontValue(value: ParsedValue): {
+    entries: Array<{
+        property: string;
+        value: ParsedValue;
+    }>;
+    errors: FontShorthandError[];
+};
+splitGeometricShorthandValue = export declare function splitGeometricShorthandValue(prop: string, value: ParsedValue): {
+    entries: Array<{
+        property: string;
+        value: ParsedValue;
+    }>;
+    errors: GeometricShorthandError[];
+} | null;
+splitTextDecorationValue = export declare function splitTextDecorationValue(value: ParsedValue, colorTokens: ReadonlySet<string>): {
+    entries: Array<{
+        property: string;
+        value: ParsedValue;
+    }>;
+    errors: TextDecorationFamilyError[];
+};
+splitTopLevelComponents = export declare function splitTopLevelComponents(value: string): string[];
+springFromDurationBounce = export declare function springFromDurationBounce({ duration, bounce }: SpringCanonical, mass?: number): SpringPhysics;
+springPosition = export declare function springPosition({ duration, bounce }: SpringCanonical, timeSeconds: number): number;
+springSettleTime = export declare function springSettleTime(canonical: SpringCanonical, threshold?: number): number;
+springToDurationBounce = export declare function springToDurationBounce({ stiffness, damping, mass, }: SpringPhysics): SpringCanonical;
+springToLinearEasing = export declare function springToLinearEasing(canonical: SpringCanonical, sampleCount?: number): {
+    easing: string;
+    durationMs: number;
+};
+standaloneValueProps = standaloneValueProps: Readonly<Record<string, Readonly<Record<string, string>>>>
+stateModifierNames = stateModifierNames: readonly string[]
+stateModifierSelectors = stateModifierSelectors: readonly string[]
+stateNames = stateNames: readonly string[]
+stateToModifier = stateToModifier: Readonly<Record<string, string>>
+stateToSelector = stateToSelector: Readonly<Record<string, string>>
+stateVocabulary = stateVocabulary: readonly StateEntry[]
+tailwindLeadingRatios = tailwindLeadingRatios: Record<string, number>
+tailwindTrackingEms = tailwindTrackingEms: Record<string, number>
+textAlignKeywords = textAlignKeywords: ReadonlySet<string>
+textDecorationFamilyTargets = textDecorationFamilyTargets: Readonly<Record<string, TextDecorationFamilyTargets>>
+tokenCategoryColor = tokenCategoryColor = 5
+tokenCategoryFontFamily = tokenCategoryFontFamily = 6
+tokenCategoryFontSize = tokenCategoryFontSize = 7
+tokenCategoryFontWeight = tokenCategoryFontWeight = 8
+tokenCategoryLetterSpacing = tokenCategoryLetterSpacing = 10
+tokenCategoryLineHeight = tokenCategoryLineHeight = 9
+tokenCategoryNames = tokenCategoryNames: readonly ['', 'space', 'size', 'radius', 'zIndex', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing']
+tokenCategoryRadius = tokenCategoryRadius = 3
+tokenCategorySize = tokenCategorySize = 2
+tokenCategorySpace = tokenCategorySpace = 1
+tokenCategoryZIndex = tokenCategoryZIndex = 4
+transformAxisCompositions = transformAxisCompositions: Readonly<Record<string, TransformComposition>>
+transformDeclarationUnit = transformDeclarationUnit: Readonly<Record<string, 'px' | 'none' | 'deg'>>
+transformDeclarationsFor = export declare function transformDeclarationsFor(prop: string): readonly string[];
+transformFamilyProps = transformFamilyProps: ReadonlySet<string>
+transformFamilyTargets = transformFamilyTargets: Readonly<Record<string, TransformTarget>>
+transformPropForDeclaration = transformPropForDeclaration: Readonly<Record<string, string>>
+uniformLegacySiblings = uniformLegacySiblings: Readonly<Record<string, string>>
+unitlessNumberProperties = unitlessNumberProperties: ReadonlySet<string>
+v6RemovedThemeNames = v6RemovedThemeNames: readonly ['backgroundActive']
+v6ThemeNameReplacements = v6ThemeNameReplacements: { readonly [Name in (typeof v6RenamedThemeNames)[number]]: KebabCase<Name>; }
+validateNativeTransition = export declare function validateNativeTransition(transition: ParsedTransition, target: NativeTransitionTarget, transitionedValues?: Readonly<Record<string, string>>): NativeTransitionValidationResult;
+validatePayloadShape = export declare function validatePayloadShape(property: string, payload: string, hasBase: boolean): PayloadShapeDiagnostic | null;
+wholeClassConveniences = wholeClassConveniences: Readonly<Record<string, Convenience>>
+wholeClassUtilities = wholeClassUtilities: Readonly<Record<string, Readonly<Record<string, string | number>>>>
+[./toolingRegistry types] types/toolingRegistry.d.ts
+GrammarDecision = export interface GrammarDecision {
+    syntax: string;
+    decision: 'keep' | 'drop';
+    reason: string;
+}
+defaultMediaKeys = defaultMediaKeys: readonly string[]
+grammarDecisions = grammarDecisions: readonly GrammarDecision[]
+propToTailwindPrefix = propToTailwindPrefix: Readonly<Record<string, string>>
+[./units types] types/units.d.ts
+stylePropsUnitless = stylePropsUnitless: {
+    KhtmlBoxFlex: true;
+    KhtmlBoxFlexGroup: true;
+    KhtmlBoxOrdinalGroup: true;
+    KhtmlOpacity: true;
+    OAnimation: true;
+    OAnimationIterationCount: true;
+    OBorderImage: true;
+    OTabSize: true;
+    WebkitLineClamp: true;
+    animation: true;
+    animationIterationCount: true;
+    aspectRatio: true;
+    borderImage: true;
+    borderImageOutset: true;
+    borderImageSlice: true;
+    borderImageWidth: true;
+    boxFlex: true;
+    boxFlexGroup: true;
+    boxOrdinalGroup: true;
+    columnCount: true;
+    columns: true;
+    fillOpacity: true;
+    flex: true;
+    flexGrow: true;
+    flexNegative: true;
+    flexOrder: true;
+    flexPositive: true;
+    flexShrink: true;
+    floodOpacity: true;
+    fontSizeAdjust: true;
+    fontWeight: true;
+    glyphOrientationVertical: true;
+    gridArea: true;
+    gridColumn: true;
+    gridColumnEnd: true;
+    gridColumnGap: true;
+    gridColumnStart: true;
+    gridRow: true;
+    gridRowEnd: true;
+    gridRowGap: true;
+    gridRowStart: true;
+    gridTemplateAreas: true;
+    gridTemplateColumns: true;
+    hyphenateLimitChars: true;
+    initialLetter: true;
+    lineClamp: true;
+    lineHeight: true;
+    maskBorder: true;
+    maskBorderOutset: true;
+    maskBorderSlice: true;
+    maskBorderWidth: true;
+    mathDepth: true;
+    maxLines: true;
+    opacity: true;
+    order: true;
+    orphans: true;
+    scale: true;
+    scaleX: true;
+    scaleY: true;
+    scaleZ: true;
+    shadowOpacity: true;
+    shapeImageThreshold: true;
+    stopOpacity: true;
+    strokeDasharray: true;
+    strokeDashoffset: true;
+    strokeMiterlimit: true;
+    strokeOpacity: true;
+    strokeWidth: true;
+    tabSize: true;
+    widows: true;
+    zIndex: true;
+    zoom: true;
+}
+[./values types] types/values.d.ts
+plainValueToPayload = plainValueToPayload: (value: unknown, property: string) => string | null

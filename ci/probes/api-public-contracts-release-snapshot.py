@@ -21,7 +21,7 @@ import tempfile
 from urllib.request import Request, urlopen
 from urllib.parse import quote
 
-DEST = Path("repo/ci/gates/api")
+DEST = Path("devtools/cli/tests/package-migration/release")
 LOCK = DEST / "releases.json"
 ARCHIVE = DEST / "release-declarations.tar.gz"
 NPM = "https://registry.npmjs.org/"

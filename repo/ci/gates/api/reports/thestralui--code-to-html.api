@@ -1,4 +1,0 @@
-# @thestralui/code-to-html
-
-[. types] types/index.d.ts
-codeToHTML = export declare function codeToHTML(source: string, language: 'tsx' | 'css' | string, line?: string): string;

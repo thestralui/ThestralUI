@@ -1,0 +1,5 @@
+# @thestralui/expo-blur
+
+[. types] types/blur.native.d.ts
+loadBlur = export declare function loadBlur<Host>(): Pick<Effects<Host>, 'BlurTargetView' | 'BlurView'> | undefined;
+[./blur.native types] types/blur.native.d.ts

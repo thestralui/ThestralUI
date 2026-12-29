@@ -1,4 +1,0 @@
-# @thestralui/assert
-
-[. types] types/index.d.ts
-assertIsError = export declare function assertIsError(error: unknown): asserts error is Error;

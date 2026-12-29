@@ -1,6 +1,0 @@
-# @thestralui/native-bundle
-
-[. types] src/index.ts
-BundleOptions = any
-bundleNative = (options: BundleOptions) => Promise<void>
-runCLI = () => Promise<void>

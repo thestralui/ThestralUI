@@ -948,31 +948,16 @@ DefaultRecipe = export type DefaultRecipe = {
     level?: Level;
     active?: boolean;
 };
-GetThemeContext = export type GetThemeContext<
-	Tokens extends ThemeTokens = ThemeTokens,
-	Recipe extends ThemeRecipe = ThemeRecipe
-> = {
-	recipe: Recipe;
-	name: string;
-	tokens: Tokens;
+GetThemeContext = export type GetThemeContext<Tokens extends ThemeTokens = ThemeTokens, Recipe extends ThemeRecipe = ThemeRecipe> = {
+    recipe: Recipe;
+    name: string;
+    tokens: Tokens;
 };
 Level = export type Level = 1 | 2 | 3 | 4;
-LevelChildren = export type LevelChildren<Depth extends number = 4> = Depth extends 4 ? {
-    level2: LevelDefinition<3>;
-    level3: LevelDefinition<3>;
-    level4: LevelDefinition<3>;
-} : Depth extends 3 ? {
-    level2: LevelDefinition<2>;
-    level3: LevelDefinition<2>;
-    level4: LevelDefinition<2>;
-} : Depth extends 2 ? {
-    level2: LevelDefinition<1>;
-    level3: LevelDefinition<1>;
+LevelChildren = export type LevelChildren<Remaining extends number = 4> = Remaining extends 2 | 3 | 4 ? {
+    level2: LevelDefinition<Remaining extends 4 ? 3 : Remaining extends 3 ? 2 : 1>;
+    level3: LevelDefinition<Remaining extends 4 ? 2 : 1>;
     level4: LevelDefinition<1>;
-} : Depth extends 1 ? {
-    level2: LevelDefinition<0>;
-    level3: LevelDefinition<0>;
-    level4: LevelDefinition<0>;
 } : {};
 Palette = export type Palette = PaletteFromToken<ColorTokenName>;
 PaletteRamp = export type PaletteRamp = readonly string[];
@@ -997,7 +982,7 @@ SemanticThemeKey = export type SemanticThemeKey = (typeof semanticThemeKeys)[num
 Shade = export type Shade = (typeof shades)[number];
 ShadowName = export type ShadowName = keyof (typeof shadows)['light'];
 ThemeDefinitionContext = export type ThemeDefinitionContext<Parent extends ThemeRecipe = ThemeRecipe> = {
-	parent: Parent;
+    parent: Parent;
 };
 ThemeScale = export type ThemeScale<TokenName extends string = ColorTokenName> = Record<Exclude<SemanticThemeKey, 'shadow-color' | 'border-color-disabled'>, Shade | TokenName> & {
     'shadow-color': ShadowName;
@@ -1309,24 +1294,19 @@ createPaletteThemes = export declare function createPaletteThemes<const Palettes
     colorTokens: typeof baseColorTokens & PaletteTokens<Palettes>;
     themes: Record<ThemeNames, Theme>;
 };
-createThemes = export declare function createThemes<
-	const Tokens extends ThemeTokens,
-	const Tree extends ThemeTree,
-	const Theme extends Record<string, ThemeInputValue<Tokens>>
->(tokens: Tokens, tree: ValidatedTree<Tree, Theme, Tokens>, options: {
-	getTheme: (context: GetThemeContext<Tokens, RecipeForTree<Tree>>) => Theme;
+createThemes = export declare function createThemes<const Tokens extends ThemeTokens, const Tree extends ThemeTree, const Theme extends Record<string, ThemeInputValue<Tokens>>>(tokens: Tokens, tree: ValidatedTree<Tree, Theme, Tokens>, options: {
+    getTheme: (context: GetThemeContext<Tokens, RecipeForTree<Tree>>) => Theme;
 }): CreatedThemes<ThemeNames<Tree>, Theme>;
-export declare function createThemes<
-	const Tokens extends ThemeTokens,
-	const Tree extends ThemeTree
->(tokens: Tokens, tree: ValidatedTree<Tree, Record<string, string>, Tokens>, options?: {
-	getTheme?: undefined;
+export declare function createThemes<const Tokens extends ThemeTokens, const Tree extends ThemeTree>(tokens: Tokens, tree: ValidatedTree<Tree, Record<string, string>, Tokens>, options?: {
+    getTheme?: undefined;
 }): CreatedThemes<ThemeNames<Tree>, ExplicitTheme<Tree>>;
 fromShades = export declare function fromShades<const PaletteName extends string, TokenName extends string>(palette: PaletteName, scale: ThemeScale<TokenName>): Record<SemanticThemeKey, `${PaletteName}-${Shade}` | TokenName>;
 getTheme = export declare function getTheme({ recipe, tokens: themeTokens, }: GetThemeContext<typeof tokens, DefaultRecipe> | GetThemeContext<{
     color: Record<string, string>;
 }, PaletteRecipe>): Record<keyof Ramp | SemanticThemeKey | ShadowName, ThemeInputValue<typeof tokens>>;
-levels = export declare function levels(max?: Level): LevelChildren;
+levels = export declare function levels(): LevelChildren;
+export declare function levels(max: 3): LevelChildren<3>;
+export declare function levels<Max extends Level>(max: Max): LevelChildren<Max>;
 paletteTokens = export declare function paletteTokens<const Palettes extends Record<string, PaletteRamp>>(palettes: Palettes): PaletteTokens<Palettes>;
 raise = export declare function raise<TokenName extends string>(scale: ThemeScale<TokenName>, steps: number): ThemeScale<TokenName>;
 ramp = export declare function ramp<const PaletteName extends string>(palette: PaletteName, scheme: Scheme, scale?: ThemeScale<string>): Ramp<PaletteName>;
@@ -1915,7 +1895,7 @@ tailwindColors = tailwindColors: {
     'rose-900': string;
     'rose-950': string;
 }
-themes = themes: import("@thestralui/create-theme").CreatedThemes<import("@thestralui/create-theme").ThemeNames<{
+themes = themes: import("@thestralui/core/theme/createThemes").CreatedThemes<import("@thestralui/core/theme/createThemes").ThemeNames<{
     readonly light: {
         readonly scheme: 'light';
         readonly palette: 'mauve';
@@ -1924,84 +1904,85 @@ themes = themes: import("@thestralui/create-theme").CreatedThemes<import("@thest
         readonly scheme: 'dark';
         readonly palette: 'mauve';
     };
-    readonly children: {
-        readonly level2: LevelDefinition<3>;
-        readonly level3: LevelDefinition<3>;
-        readonly level4: LevelDefinition<3>;
+    readonly children: Readonly<{
+        level2: LevelDefinition<3>;
+        level3: LevelDefinition<2>;
+        level4: LevelDefinition<1>;
+    }> & {
         readonly accent: {
             readonly palette: 'brand';
             readonly treatment: 'tint';
             readonly children: {
-                level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly brand: ({ parent }: ThemeDefinitionContext) => {
             scheme: string;
             children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly inverse: ({ parent }: ThemeDefinitionContext) => {
             scheme: string;
             children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly active: {
             readonly active: true;
             readonly children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly black: {
             readonly scheme: 'dark';
             readonly children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly white: {
             readonly scheme: 'light';
             readonly children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly red: {
             readonly palette: 'red';
             readonly treatment: 'tint';
             readonly children: {
-                level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly yellow: {
             readonly palette: 'yellow';
             readonly treatment: 'tint';
             readonly children: {
-                level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly green: {
             readonly palette: 'green';
             readonly treatment: 'tint';
             readonly children: {
-                level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
             };
         };
     };
@@ -2318,88 +2299,2137 @@ tree = tree: {
         readonly scheme: 'dark';
         readonly palette: 'mauve';
     };
-    readonly children: {
-        readonly level2: LevelDefinition<3>;
-        readonly level3: LevelDefinition<3>;
-        readonly level4: LevelDefinition<3>;
+    readonly children: Readonly<{
+        level2: LevelDefinition<3>;
+        level3: LevelDefinition<2>;
+        level4: LevelDefinition<1>;
+    }> & {
         readonly accent: {
             readonly palette: 'brand';
             readonly treatment: 'tint';
             readonly children: {
-                level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly brand: ({ parent }: ThemeDefinitionContext) => {
             scheme: string;
             children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly inverse: ({ parent }: ThemeDefinitionContext) => {
             scheme: string;
             children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly active: {
             readonly active: true;
             readonly children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly black: {
             readonly scheme: 'dark';
             readonly children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly white: {
             readonly scheme: 'light';
             readonly children: {
                 level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly red: {
             readonly palette: 'red';
             readonly treatment: 'tint';
             readonly children: {
-                level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly yellow: {
             readonly palette: 'yellow';
             readonly treatment: 'tint';
             readonly children: {
-                level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
             };
         };
         readonly green: {
             readonly palette: 'green';
             readonly treatment: 'tint';
             readonly children: {
-                level2: LevelDefinition<3>;
-                level3: LevelDefinition<3>;
-                level4: LevelDefinition<3>;
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
             };
         };
     };
 }
+[./defaults types] types/defaults.d.ts
+Level = export type Level = 1 | 2 | 3 | 4;
+Palette = export type Palette = PaletteFromToken<ColorTokenName>;
+Scheme = export type Scheme = 'light' | 'dark';
+SemanticThemeKey = export type SemanticThemeKey = (typeof semanticThemeKeys)[number] | 'border-color-disabled';
+Shade = export type Shade = (typeof shades)[number];
+ShadowName = export type ShadowName = keyof (typeof shadows)['light'];
+ThemeScale = export type ThemeScale<TokenName extends string = ColorTokenName> = Record<Exclude<SemanticThemeKey, 'shadow-color' | 'border-color-disabled'>, Shade | TokenName> & {
+    'shadow-color': ShadowName;
+};
+boldDark = boldDark: {
+    readonly color: 50;
+    readonly 'color-hover': 50;
+    readonly 'color-press': 50;
+    readonly 'color-focus': 50;
+    readonly 'placeholder-color': 200;
+    readonly 'outline-color': 400;
+    readonly 'accent-background': 'brand-50';
+    readonly 'accent-color': 'brand-700';
+    readonly background: 500;
+    readonly 'background-hover': 400;
+    readonly 'background-press': 600;
+    readonly 'background-focus': 400;
+    readonly 'background-active': 400;
+    readonly 'border-color': 600;
+    readonly 'border-color-hover': 500;
+    readonly 'border-color-press': 600;
+    readonly 'border-color-focus': 500;
+    readonly 'shadow-color': 'shadow-3';
+}
+boldLight = boldLight: {
+    readonly background: 600;
+    readonly 'background-hover': 500;
+    readonly 'background-press': 700;
+    readonly 'background-focus': 500;
+    readonly 'background-active': 500;
+    readonly 'border-color': 700;
+    readonly 'border-color-hover': 600;
+    readonly 'border-color-press': 700;
+    readonly 'border-color-focus': 600;
+    readonly color: 50;
+    readonly 'color-hover': 50;
+    readonly 'color-press': 50;
+    readonly 'color-focus': 50;
+    readonly 'placeholder-color': 200;
+    readonly 'outline-color': 400;
+    readonly 'shadow-color': 'shadow-3';
+    readonly 'accent-background': 'brand-50';
+    readonly 'accent-color': 'brand-700';
+}
+dark = dark: {
+    readonly 'outline-color': 400;
+    readonly 'accent-background': 'brand-600';
+    readonly 'accent-color': 'brand-50';
+    readonly background: 950;
+    readonly 'background-hover': 900;
+    readonly 'background-press': 'black';
+    readonly 'background-focus': 900;
+    readonly 'background-active': 900;
+    readonly 'border-color': 800;
+    readonly 'border-color-hover': 700;
+    readonly 'border-color-press': 800;
+    readonly 'border-color-focus': 700;
+    readonly color: 50;
+    readonly 'color-hover': 50;
+    readonly 'color-press': 50;
+    readonly 'color-focus': 50;
+    readonly 'placeholder-color': 500;
+    readonly 'shadow-color': 'shadow-3';
+}
+defaultTree = export declare function defaultTree<Children, Context extends {
+    parent: Record<string, unknown>;
+}, TintChildren = Children>(levels: {
+    (): Children;
+    (max: 3): TintChildren;
+}): {
+    readonly light: {
+        readonly scheme: 'light';
+        readonly palette: 'mauve';
+    };
+    readonly dark: {
+        readonly scheme: 'dark';
+        readonly palette: 'mauve';
+    };
+    readonly children: Readonly<Children> & {
+        readonly accent: {
+            readonly palette: 'brand';
+            readonly treatment: 'tint';
+            readonly children: TintChildren;
+        };
+        readonly brand: ({ parent }: Context) => {
+            scheme: string;
+            children: Children;
+        };
+        readonly inverse: ({ parent }: Context) => {
+            scheme: string;
+            children: Children;
+        };
+        readonly active: {
+            readonly active: true;
+            readonly children: Children;
+        };
+        readonly black: {
+            readonly scheme: 'dark';
+            readonly children: Children;
+        };
+        readonly white: {
+            readonly scheme: 'light';
+            readonly children: Children;
+        };
+        readonly red: {
+            readonly palette: 'red';
+            readonly treatment: 'tint';
+            readonly children: TintChildren;
+        };
+        readonly yellow: {
+            readonly palette: 'yellow';
+            readonly treatment: 'tint';
+            readonly children: TintChildren;
+        };
+        readonly green: {
+            readonly palette: 'green';
+            readonly treatment: 'tint';
+            readonly children: TintChildren;
+        };
+    };
+};
+levelSteps = levelSteps: readonly [0, 1, 2, 3]
+light = light: {
+    readonly background: 50;
+    readonly 'background-hover': 'white';
+    readonly 'background-press': 100;
+    readonly 'background-focus': 'white';
+    readonly 'background-active': 'white';
+    readonly 'border-color': 200;
+    readonly 'border-color-hover': 300;
+    readonly 'border-color-press': 200;
+    readonly 'border-color-focus': 300;
+    readonly color: 950;
+    readonly 'color-hover': 950;
+    readonly 'color-press': 950;
+    readonly 'color-focus': 950;
+    readonly 'placeholder-color': 600;
+    readonly 'outline-color': 400;
+    readonly 'shadow-color': 'shadow-3';
+    readonly 'accent-background': 'brand-600';
+    readonly 'accent-color': 'brand-50';
+}
+semanticThemeKeys = semanticThemeKeys: readonly ['background', 'background-hover', 'background-press', 'background-focus', 'background-active', 'border-color', 'border-color-hover', 'border-color-press', 'border-color-focus', 'color', 'color-hover', 'color-press', 'color-focus', 'placeholder-color', 'outline-color', 'shadow-color', 'accent-background', 'accent-color']
+shades = shades: readonly [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+shadows = shadows: {
+    readonly light: {
+        readonly 'shadow-1': 'rgba(0, 0, 0, 0.03)';
+        readonly 'shadow-2': 'rgba(0, 0, 0, 0.06)';
+        readonly 'shadow-3': 'rgba(0, 0, 0, 0.1)';
+        readonly 'shadow-4': 'rgba(0, 0, 0, 0.17)';
+        readonly 'shadow-5': 'rgba(0, 0, 0, 0.26)';
+        readonly 'shadow-6': 'rgba(0, 0, 0, 0.36)';
+        readonly 'shadow-7': 'rgba(0, 0, 0, 0.5)';
+    };
+    readonly dark: {
+        readonly 'shadow-1': 'rgba(0, 0, 0, 0.15)';
+        readonly 'shadow-2': 'rgba(0, 0, 0, 0.23)';
+        readonly 'shadow-3': 'rgba(0, 0, 0, 0.33)';
+        readonly 'shadow-4': 'rgba(0, 0, 0, 0.45)';
+        readonly 'shadow-5': 'rgba(0, 0, 0, 0.65)';
+        readonly 'shadow-6': 'rgba(0, 0, 0, 0.8)';
+        readonly 'shadow-7': 'rgba(0, 0, 0, 0.9)';
+    };
+}
+tintDark = tintDark: {
+    readonly 'accent-background': 'brand-600';
+    readonly 'accent-color': 'brand-50';
+    readonly background: 900;
+    readonly 'background-hover': 800;
+    readonly 'background-press': 950;
+    readonly 'background-focus': 800;
+    readonly 'background-active': 800;
+    readonly 'border-color': 700;
+    readonly 'border-color-hover': 600;
+    readonly 'border-color-press': 700;
+    readonly 'border-color-focus': 600;
+    readonly color: 200;
+    readonly 'color-hover': 200;
+    readonly 'color-press': 200;
+    readonly 'color-focus': 200;
+    readonly 'placeholder-color': 500;
+    readonly 'outline-color': 600;
+    readonly 'shadow-color': 'shadow-3';
+}
+tintLight = tintLight: {
+    readonly background: 100;
+    readonly 'background-hover': 50;
+    readonly 'background-press': 200;
+    readonly 'background-focus': 50;
+    readonly 'background-active': 50;
+    readonly 'border-color': 300;
+    readonly 'border-color-hover': 400;
+    readonly 'border-color-press': 300;
+    readonly 'border-color-focus': 400;
+    readonly color: 700;
+    readonly 'color-hover': 700;
+    readonly 'color-press': 700;
+    readonly 'color-focus': 700;
+    readonly 'placeholder-color': 400;
+    readonly 'outline-color': 400;
+    readonly 'shadow-color': 'shadow-3';
+    readonly 'accent-background': 'brand-600';
+    readonly 'accent-color': 'brand-50';
+}
+tintSteps = tintSteps: readonly [0, 1, 2, 2]
+tintType = tintType: {
+    readonly light: readonly [700, 800, 900, 900];
+    readonly dark: readonly [200, 100, 50, 50];
+}
+[./generated types] types/generated.d.ts
+Theme = export type Theme = {
+    'color-1': string;
+    'color-2': string;
+    'color-3': string;
+    'color-4': string;
+    'color-5': string;
+    'color-6': string;
+    'color-7': string;
+    'color-8': string;
+    'color-9': string;
+    'color-10': string;
+    'color-11': string;
+    background: string;
+    'background-hover': string;
+    'background-press': string;
+    'background-focus': string;
+    'background-active': string;
+    'border-color': string;
+    'border-color-hover': string;
+    'border-color-press': string;
+    'border-color-focus': string;
+    color: string;
+    'color-hover': string;
+    'color-press': string;
+    'color-focus': string;
+    'placeholder-color': string;
+    'outline-color': string;
+    'shadow-color': string;
+    'accent-background': string;
+    'accent-color': string;
+    'border-color-disabled': string;
+    'shadow-1': string;
+    'shadow-2': string;
+    'shadow-3': string;
+    'shadow-4': string;
+    'shadow-5': string;
+    'shadow-6': string;
+    'shadow-7': string;
+};
+ThemeNames = export type ThemeNames = 'light' | 'light_white' | 'dark_brand' | 'dark_inverse' | 'dark_white' | 'light_level2' | 'light_white_level2' | 'dark_brand_level2' | 'dark_inverse_level2' | 'dark_white_level2' | 'light_level2_level2' | 'light_level3' | 'light_white_level2_level2' | 'light_white_level3' | 'dark_brand_level2_level2' | 'dark_brand_level3' | 'dark_inverse_level2_level2' | 'dark_inverse_level3' | 'dark_white_level2_level2' | 'dark_white_level3' | 'light_level2_level2_level2' | 'light_level2_level2_level3' | 'light_level2_level2_level4' | 'light_level2_level3' | 'light_level2_level4' | 'light_level3_level2' | 'light_level3_level3' | 'light_level3_level4' | 'light_level4' | 'light_white_level2_level2_level2' | 'light_white_level2_level2_level3' | 'light_white_level2_level2_level4' | 'light_white_level2_level3' | 'light_white_level2_level4' | 'light_white_level3_level2' | 'light_white_level3_level3' | 'light_white_level3_level4' | 'light_white_level4' | 'dark_brand_level2_level2_level2' | 'dark_brand_level2_level2_level3' | 'dark_brand_level2_level2_level4' | 'dark_brand_level2_level3' | 'dark_brand_level2_level4' | 'dark_brand_level3_level2' | 'dark_brand_level3_level3' | 'dark_brand_level3_level4' | 'dark_brand_level4' | 'dark_inverse_level2_level2_level2' | 'dark_inverse_level2_level2_level3' | 'dark_inverse_level2_level2_level4' | 'dark_inverse_level2_level3' | 'dark_inverse_level2_level4' | 'dark_inverse_level3_level2' | 'dark_inverse_level3_level3' | 'dark_inverse_level3_level4' | 'dark_inverse_level4' | 'dark_white_level2_level2_level2' | 'dark_white_level2_level2_level3' | 'dark_white_level2_level2_level4' | 'dark_white_level2_level3' | 'dark_white_level2_level4' | 'dark_white_level3_level2' | 'dark_white_level3_level3' | 'dark_white_level3_level4' | 'dark_white_level4' | 'light_accent' | 'light_accent_level2' | 'light_accent_level2_level2' | 'light_accent_level2_level3' | 'light_accent_level2_level4' | 'light_accent_level3' | 'light_accent_level4' | 'light_brand' | 'light_inverse' | 'light_black' | 'dark' | 'dark_black' | 'light_brand_level2' | 'light_inverse_level2' | 'light_black_level2' | 'dark_level2' | 'dark_black_level2' | 'light_brand_level2_level2' | 'light_brand_level3' | 'light_inverse_level2_level2' | 'light_inverse_level3' | 'light_black_level2_level2' | 'light_black_level3' | 'dark_level2_level2' | 'dark_level3' | 'dark_black_level2_level2' | 'dark_black_level3' | 'light_brand_level2_level2_level2' | 'light_brand_level2_level2_level3' | 'light_brand_level2_level2_level4' | 'light_brand_level2_level3' | 'light_brand_level2_level4' | 'light_brand_level3_level2' | 'light_brand_level3_level3' | 'light_brand_level3_level4' | 'light_brand_level4' | 'light_inverse_level2_level2_level2' | 'light_inverse_level2_level2_level3' | 'light_inverse_level2_level2_level4' | 'light_inverse_level2_level3' | 'light_inverse_level2_level4' | 'light_inverse_level3_level2' | 'light_inverse_level3_level3' | 'light_inverse_level3_level4' | 'light_inverse_level4' | 'light_black_level2_level2_level2' | 'light_black_level2_level2_level3' | 'light_black_level2_level2_level4' | 'light_black_level2_level3' | 'light_black_level2_level4' | 'light_black_level3_level2' | 'light_black_level3_level3' | 'light_black_level3_level4' | 'light_black_level4' | 'dark_level2_level2_level2' | 'dark_level2_level2_level3' | 'dark_level2_level2_level4' | 'dark_level2_level3' | 'dark_level2_level4' | 'dark_level3_level2' | 'dark_level3_level3' | 'dark_level3_level4' | 'dark_level4' | 'dark_black_level2_level2_level2' | 'dark_black_level2_level2_level3' | 'dark_black_level2_level2_level4' | 'dark_black_level2_level3' | 'dark_black_level2_level4' | 'dark_black_level3_level2' | 'dark_black_level3_level3' | 'dark_black_level3_level4' | 'dark_black_level4' | 'light_active' | 'light_active_level2' | 'light_active_level2_level2' | 'light_active_level3' | 'light_active_level2_level2_level2' | 'light_active_level2_level2_level3' | 'light_active_level2_level2_level4' | 'light_active_level2_level3' | 'light_active_level2_level4' | 'light_active_level3_level2' | 'light_active_level3_level3' | 'light_active_level3_level4' | 'light_active_level4' | 'light_red' | 'light_red_level2' | 'light_red_level2_level2' | 'light_red_level2_level3' | 'light_red_level2_level4' | 'light_red_level3' | 'light_red_level4' | 'light_yellow' | 'light_yellow_level2' | 'light_yellow_level2_level2' | 'light_yellow_level2_level3' | 'light_yellow_level2_level4' | 'light_yellow_level3' | 'light_yellow_level4' | 'light_green' | 'light_green_level2' | 'light_green_level2_level2' | 'light_green_level2_level3' | 'light_green_level2_level4' | 'light_green_level3' | 'light_green_level4' | 'dark_accent' | 'dark_accent_level2' | 'dark_accent_level2_level2' | 'dark_accent_level2_level3' | 'dark_accent_level2_level4' | 'dark_accent_level3' | 'dark_accent_level4' | 'dark_active' | 'dark_active_level2' | 'dark_active_level2_level2' | 'dark_active_level3' | 'dark_active_level2_level2_level2' | 'dark_active_level2_level2_level3' | 'dark_active_level2_level2_level4' | 'dark_active_level2_level3' | 'dark_active_level2_level4' | 'dark_active_level3_level2' | 'dark_active_level3_level3' | 'dark_active_level3_level4' | 'dark_active_level4' | 'dark_red' | 'dark_red_level2' | 'dark_red_level2_level2' | 'dark_red_level2_level3' | 'dark_red_level2_level4' | 'dark_red_level3' | 'dark_red_level4' | 'dark_yellow' | 'dark_yellow_level2' | 'dark_yellow_level2_level2' | 'dark_yellow_level2_level3' | 'dark_yellow_level2_level4' | 'dark_yellow_level3' | 'dark_yellow_level4' | 'dark_green' | 'dark_green_level2' | 'dark_green_level2_level2' | 'dark_green_level2_level3' | 'dark_green_level2_level4' | 'dark_green_level3' | 'dark_green_level4';
+Themes = export type Themes = Record<ThemeNames, Theme>;
+colors = colors: string[]
+themes = themes: Themes
+[./generated-v5 types] types/generated-v5.d.ts
+Theme = export type Theme = {
+    accentBackground: string;
+    accentColor: string;
+    background0: string;
+    background02: string;
+    background04: string;
+    background06: string;
+    background08: string;
+    color1: string;
+    color2: string;
+    color3: string;
+    color4: string;
+    color5: string;
+    color6: string;
+    color7: string;
+    color8: string;
+    color9: string;
+    color10: string;
+    color11: string;
+    color12: string;
+    color0: string;
+    color02: string;
+    color04: string;
+    color06: string;
+    color08: string;
+    color: string;
+    colorHover: string;
+    colorPress: string;
+    colorFocus: string;
+    background: string;
+    backgroundHover: string;
+    backgroundPress: string;
+    backgroundFocus: string;
+    backgroundActive: string;
+    borderColor: string;
+    borderColorHover: string;
+    borderColorFocus: string;
+    borderColorPress: string;
+    placeholderColor: string;
+    colorTransparent: string;
+    black1: string;
+    black2: string;
+    black3: string;
+    black4: string;
+    black5: string;
+    black6: string;
+    black7: string;
+    black8: string;
+    black9: string;
+    black10: string;
+    black11: string;
+    black12: string;
+    white1: string;
+    white2: string;
+    white3: string;
+    white4: string;
+    white5: string;
+    white6: string;
+    white7: string;
+    white8: string;
+    white9: string;
+    white10: string;
+    white11: string;
+    white12: string;
+    white: string;
+    white0: string;
+    white02: string;
+    white04: string;
+    white06: string;
+    white08: string;
+    black: string;
+    black0: string;
+    black02: string;
+    black04: string;
+    black06: string;
+    black08: string;
+    shadow1: string;
+    shadow2: string;
+    shadow3: string;
+    shadow4: string;
+    shadow5: string;
+    shadow6: string;
+    shadow7: string;
+    shadow8: string;
+    highlight1: string;
+    highlight2: string;
+    highlight3: string;
+    highlight4: string;
+    highlight5: string;
+    highlight6: string;
+    highlight7: string;
+    highlight8: string;
+    shadowColor: string;
+    gray1: string;
+    gray2: string;
+    gray3: string;
+    gray4: string;
+    gray5: string;
+    gray6: string;
+    gray7: string;
+    gray8: string;
+    gray9: string;
+    gray10: string;
+    gray11: string;
+    gray12: string;
+    blue1: string;
+    blue2: string;
+    blue3: string;
+    blue4: string;
+    blue5: string;
+    blue6: string;
+    blue7: string;
+    blue8: string;
+    blue9: string;
+    blue10: string;
+    blue11: string;
+    blue12: string;
+    red1: string;
+    red2: string;
+    red3: string;
+    red4: string;
+    red5: string;
+    red6: string;
+    red7: string;
+    red8: string;
+    red9: string;
+    red10: string;
+    red11: string;
+    red12: string;
+    yellow1: string;
+    yellow2: string;
+    yellow3: string;
+    yellow4: string;
+    yellow5: string;
+    yellow6: string;
+    yellow7: string;
+    yellow8: string;
+    yellow9: string;
+    yellow10: string;
+    yellow11: string;
+    yellow12: string;
+    green1: string;
+    green2: string;
+    green3: string;
+    green4: string;
+    green5: string;
+    green6: string;
+    green7: string;
+    green8: string;
+    green9: string;
+    green10: string;
+    green11: string;
+    green12: string;
+    orange1: string;
+    orange2: string;
+    orange3: string;
+    orange4: string;
+    orange5: string;
+    orange6: string;
+    orange7: string;
+    orange8: string;
+    orange9: string;
+    orange10: string;
+    orange11: string;
+    orange12: string;
+    pink1: string;
+    pink2: string;
+    pink3: string;
+    pink4: string;
+    pink5: string;
+    pink6: string;
+    pink7: string;
+    pink8: string;
+    pink9: string;
+    pink10: string;
+    pink11: string;
+    pink12: string;
+    purple1: string;
+    purple2: string;
+    purple3: string;
+    purple4: string;
+    purple5: string;
+    purple6: string;
+    purple7: string;
+    purple8: string;
+    purple9: string;
+    purple10: string;
+    purple11: string;
+    purple12: string;
+    teal1: string;
+    teal2: string;
+    teal3: string;
+    teal4: string;
+    teal5: string;
+    teal6: string;
+    teal7: string;
+    teal8: string;
+    teal9: string;
+    teal10: string;
+    teal11: string;
+    teal12: string;
+    neutral1: string;
+    neutral2: string;
+    neutral3: string;
+    neutral4: string;
+    neutral5: string;
+    neutral6: string;
+    neutral7: string;
+    neutral8: string;
+    neutral9: string;
+    neutral10: string;
+    neutral11: string;
+    neutral12: string;
+    accent1: string;
+    accent2: string;
+    accent3: string;
+    accent4: string;
+    accent5: string;
+    accent6: string;
+    accent7: string;
+    accent8: string;
+    accent9: string;
+    accent10: string;
+    accent11: string;
+    accent12: string;
+    color01: string;
+    color0075: string;
+    color005: string;
+    color0025: string;
+    color002: string;
+    color001: string;
+    background01: string;
+    background0075: string;
+    background005: string;
+    background0025: string;
+    background002: string;
+    background001: string;
+    borderColorDisabled?: string;
+    'border-color-disabled'?: string;
+    outlineColor: string;
+} & {
+    [K in Exclude<keyof typeof kebabKeys, 'borderColorDisabled'> as (typeof kebabKeys)[K]]: string;
+};
+ThemeNames = export type ThemeNames = 'light' | 'dark' | 'light_accent' | 'dark_accent' | 'light_black' | 'light_white' | 'light_gray' | 'light_blue' | 'light_red' | 'light_yellow' | 'light_green' | 'light_orange' | 'light_pink' | 'light_purple' | 'light_teal' | 'light_neutral' | 'dark_black' | 'dark_white' | 'dark_gray' | 'dark_blue' | 'dark_red' | 'dark_yellow' | 'dark_green' | 'dark_orange' | 'dark_pink' | 'dark_purple' | 'dark_teal' | 'dark_neutral' | 'light_surface1' | 'light_white_surface1' | 'light_surface2' | 'light_white_surface2' | 'dark_surface1' | 'dark_black_surface1' | 'dark_surface2' | 'dark_black_surface2' | 'light_black_accent' | 'light_black_surface1' | 'light_black_surface2' | 'light_white_accent' | 'light_gray_accent' | 'light_gray_surface1' | 'light_gray_surface2' | 'light_blue_accent' | 'light_blue_surface1' | 'light_blue_surface2' | 'light_red_accent' | 'light_red_surface1' | 'light_red_surface2' | 'light_yellow_accent' | 'light_yellow_surface1' | 'light_yellow_surface2' | 'light_green_accent' | 'light_green_surface1' | 'light_green_surface2' | 'light_orange_accent' | 'light_orange_surface1' | 'light_orange_surface2' | 'light_pink_accent' | 'light_pink_surface1' | 'light_pink_surface2' | 'light_purple_accent' | 'light_purple_surface1' | 'light_purple_surface2' | 'light_teal_accent' | 'light_teal_surface1' | 'light_teal_surface2' | 'light_neutral_accent' | 'light_neutral_surface1' | 'light_neutral_surface2' | 'dark_black_accent' | 'dark_white_accent' | 'dark_white_surface1' | 'dark_white_surface2' | 'dark_gray_accent' | 'dark_gray_surface1' | 'dark_gray_surface2' | 'dark_blue_accent' | 'dark_blue_surface1' | 'dark_blue_surface2' | 'dark_red_accent' | 'dark_red_surface1' | 'dark_red_surface2' | 'dark_yellow_accent' | 'dark_yellow_surface1' | 'dark_yellow_surface2' | 'dark_green_accent' | 'dark_green_surface1' | 'dark_green_surface2' | 'dark_orange_accent' | 'dark_orange_surface1' | 'dark_orange_surface2' | 'dark_pink_accent' | 'dark_pink_surface1' | 'dark_pink_surface2' | 'dark_purple_accent' | 'dark_purple_surface1' | 'dark_purple_surface2' | 'dark_teal_accent' | 'dark_teal_surface1' | 'dark_teal_surface2' | 'dark_neutral_accent' | 'dark_neutral_surface1' | 'dark_neutral_surface2';
+Themes = export type Themes = Record<ThemeNames, Theme>;
+colors = colors: string[]
+themes = themes: Record<Exclude<ThemeNames, 'light_white' | 'dark_white'>, Required<Theme>> & {
+    light_white: Theme;
+    dark_white: Theme;
+}
+[./generated-v5-subtle types] types/generated-v5-subtle.d.ts
+Theme = export type Theme = {
+    accentBackground: string;
+    accentColor: string;
+    background0: string;
+    background02: string;
+    background04: string;
+    background06: string;
+    background08: string;
+    color1: string;
+    color2: string;
+    color3: string;
+    color4: string;
+    color5: string;
+    color6: string;
+    color7: string;
+    color8: string;
+    color9: string;
+    color10: string;
+    color11: string;
+    color12: string;
+    color0: string;
+    color02: string;
+    color04: string;
+    color06: string;
+    color08: string;
+    color: string;
+    colorHover: string;
+    colorPress: string;
+    colorFocus: string;
+    background: string;
+    backgroundHover: string;
+    backgroundPress: string;
+    backgroundFocus: string;
+    backgroundActive: string;
+    borderColor: string;
+    borderColorHover: string;
+    borderColorFocus: string;
+    borderColorPress: string;
+    placeholderColor: string;
+    colorTransparent: string;
+    black1: string;
+    black2: string;
+    black3: string;
+    black4: string;
+    black5: string;
+    black6: string;
+    black7: string;
+    black8: string;
+    black9: string;
+    black10: string;
+    black11: string;
+    black12: string;
+    white1: string;
+    white2: string;
+    white3: string;
+    white4: string;
+    white5: string;
+    white6: string;
+    white7: string;
+    white8: string;
+    white9: string;
+    white10: string;
+    white11: string;
+    white12: string;
+    white: string;
+    white0: string;
+    white02: string;
+    white04: string;
+    white06: string;
+    white08: string;
+    black: string;
+    black0: string;
+    black02: string;
+    black04: string;
+    black06: string;
+    black08: string;
+    shadow1: string;
+    shadow2: string;
+    shadow3: string;
+    shadow4: string;
+    shadow5: string;
+    shadow6: string;
+    shadow7: string;
+    shadow8: string;
+    highlight1: string;
+    highlight2: string;
+    highlight3: string;
+    highlight4: string;
+    highlight5: string;
+    highlight6: string;
+    highlight7: string;
+    highlight8: string;
+    shadowColor: string;
+    gray1: string;
+    gray2: string;
+    gray3: string;
+    gray4: string;
+    gray5: string;
+    gray6: string;
+    gray7: string;
+    gray8: string;
+    gray9: string;
+    gray10: string;
+    gray11: string;
+    gray12: string;
+    blue1: string;
+    blue2: string;
+    blue3: string;
+    blue4: string;
+    blue5: string;
+    blue6: string;
+    blue7: string;
+    blue8: string;
+    blue9: string;
+    blue10: string;
+    blue11: string;
+    blue12: string;
+    red1: string;
+    red2: string;
+    red3: string;
+    red4: string;
+    red5: string;
+    red6: string;
+    red7: string;
+    red8: string;
+    red9: string;
+    red10: string;
+    red11: string;
+    red12: string;
+    yellow1: string;
+    yellow2: string;
+    yellow3: string;
+    yellow4: string;
+    yellow5: string;
+    yellow6: string;
+    yellow7: string;
+    yellow8: string;
+    yellow9: string;
+    yellow10: string;
+    yellow11: string;
+    yellow12: string;
+    green1: string;
+    green2: string;
+    green3: string;
+    green4: string;
+    green5: string;
+    green6: string;
+    green7: string;
+    green8: string;
+    green9: string;
+    green10: string;
+    green11: string;
+    green12: string;
+    orange1: string;
+    orange2: string;
+    orange3: string;
+    orange4: string;
+    orange5: string;
+    orange6: string;
+    orange7: string;
+    orange8: string;
+    orange9: string;
+    orange10: string;
+    orange11: string;
+    orange12: string;
+    pink1: string;
+    pink2: string;
+    pink3: string;
+    pink4: string;
+    pink5: string;
+    pink6: string;
+    pink7: string;
+    pink8: string;
+    pink9: string;
+    pink10: string;
+    pink11: string;
+    pink12: string;
+    purple1: string;
+    purple2: string;
+    purple3: string;
+    purple4: string;
+    purple5: string;
+    purple6: string;
+    purple7: string;
+    purple8: string;
+    purple9: string;
+    purple10: string;
+    purple11: string;
+    purple12: string;
+    teal1: string;
+    teal2: string;
+    teal3: string;
+    teal4: string;
+    teal5: string;
+    teal6: string;
+    teal7: string;
+    teal8: string;
+    teal9: string;
+    teal10: string;
+    teal11: string;
+    teal12: string;
+    neutral1: string;
+    neutral2: string;
+    neutral3: string;
+    neutral4: string;
+    neutral5: string;
+    neutral6: string;
+    neutral7: string;
+    neutral8: string;
+    neutral9: string;
+    neutral10: string;
+    neutral11: string;
+    neutral12: string;
+    accent1: string;
+    accent2: string;
+    accent3: string;
+    accent4: string;
+    accent5: string;
+    accent6: string;
+    accent7: string;
+    accent8: string;
+    accent9: string;
+    accent10: string;
+    accent11: string;
+    accent12: string;
+    color01: string;
+    color0075: string;
+    color005: string;
+    color0025: string;
+    color002: string;
+    color001: string;
+    background01: string;
+    background0075: string;
+    background005: string;
+    background0025: string;
+    background002: string;
+    background001: string;
+    borderColorDisabled?: string;
+    'border-color-disabled'?: string;
+    outlineColor: string;
+} & {
+    [K in Exclude<keyof typeof kebabKeys, 'borderColorDisabled'> as (typeof kebabKeys)[K]]: string;
+};
+ThemeNames = export type ThemeNames = 'light' | 'dark' | 'light_accent' | 'dark_accent' | 'light_black' | 'light_white' | 'light_gray' | 'light_blue' | 'light_red' | 'light_yellow' | 'light_green' | 'light_orange' | 'light_pink' | 'light_purple' | 'light_teal' | 'light_neutral' | 'dark_black' | 'dark_white' | 'dark_gray' | 'dark_blue' | 'dark_red' | 'dark_yellow' | 'dark_green' | 'dark_orange' | 'dark_pink' | 'dark_purple' | 'dark_teal' | 'dark_neutral' | 'light_surface1' | 'light_white_surface1' | 'light_surface2' | 'light_white_surface2' | 'dark_surface1' | 'dark_black_surface1' | 'dark_surface2' | 'dark_black_surface2' | 'light_black_accent' | 'light_black_surface1' | 'light_black_surface2' | 'light_white_accent' | 'light_gray_accent' | 'light_gray_surface1' | 'light_gray_surface2' | 'light_blue_accent' | 'light_blue_surface1' | 'light_blue_surface2' | 'light_red_accent' | 'light_red_surface1' | 'light_red_surface2' | 'light_yellow_accent' | 'light_yellow_surface1' | 'light_yellow_surface2' | 'light_green_accent' | 'light_green_surface1' | 'light_green_surface2' | 'light_orange_accent' | 'light_orange_surface1' | 'light_orange_surface2' | 'light_pink_accent' | 'light_pink_surface1' | 'light_pink_surface2' | 'light_purple_accent' | 'light_purple_surface1' | 'light_purple_surface2' | 'light_teal_accent' | 'light_teal_surface1' | 'light_teal_surface2' | 'light_neutral_accent' | 'light_neutral_surface1' | 'light_neutral_surface2' | 'dark_black_accent' | 'dark_white_accent' | 'dark_white_surface1' | 'dark_white_surface2' | 'dark_gray_accent' | 'dark_gray_surface1' | 'dark_gray_surface2' | 'dark_blue_accent' | 'dark_blue_surface1' | 'dark_blue_surface2' | 'dark_red_accent' | 'dark_red_surface1' | 'dark_red_surface2' | 'dark_yellow_accent' | 'dark_yellow_surface1' | 'dark_yellow_surface2' | 'dark_green_accent' | 'dark_green_surface1' | 'dark_green_surface2' | 'dark_orange_accent' | 'dark_orange_surface1' | 'dark_orange_surface2' | 'dark_pink_accent' | 'dark_pink_surface1' | 'dark_pink_surface2' | 'dark_purple_accent' | 'dark_purple_surface1' | 'dark_purple_surface2' | 'dark_teal_accent' | 'dark_teal_surface1' | 'dark_teal_surface2' | 'dark_neutral_accent' | 'dark_neutral_surface1' | 'dark_neutral_surface2';
+Themes = export type Themes = Record<ThemeNames, Theme>;
+colors = colors: string[]
+themes = themes: Record<Exclude<ThemeNames, 'light_white' | 'dark_white'>, Required<Theme>> & {
+    light_white: Theme;
+    dark_white: Theme;
+}
+[./index types] types/index.d.ts
+[./tailwind-colors types] types/tailwind-colors.d.ts
+tailwindColors = tailwindColors: {
+    white: string;
+    black: string;
+    'slate-50': string;
+    'slate-100': string;
+    'slate-200': string;
+    'slate-300': string;
+    'slate-400': string;
+    'slate-500': string;
+    'slate-600': string;
+    'slate-700': string;
+    'slate-800': string;
+    'slate-900': string;
+    'slate-950': string;
+    'gray-50': string;
+    'gray-100': string;
+    'gray-200': string;
+    'gray-300': string;
+    'gray-400': string;
+    'gray-500': string;
+    'gray-600': string;
+    'gray-700': string;
+    'gray-800': string;
+    'gray-900': string;
+    'gray-950': string;
+    'zinc-50': string;
+    'zinc-100': string;
+    'zinc-200': string;
+    'zinc-300': string;
+    'zinc-400': string;
+    'zinc-500': string;
+    'zinc-600': string;
+    'zinc-700': string;
+    'zinc-800': string;
+    'zinc-900': string;
+    'zinc-950': string;
+    'neutral-50': string;
+    'neutral-100': string;
+    'neutral-200': string;
+    'neutral-300': string;
+    'neutral-400': string;
+    'neutral-500': string;
+    'neutral-600': string;
+    'neutral-700': string;
+    'neutral-800': string;
+    'neutral-900': string;
+    'neutral-950': string;
+    'stone-50': string;
+    'stone-100': string;
+    'stone-200': string;
+    'stone-300': string;
+    'stone-400': string;
+    'stone-500': string;
+    'stone-600': string;
+    'stone-700': string;
+    'stone-800': string;
+    'stone-900': string;
+    'stone-950': string;
+    'mauve-50': string;
+    'mauve-100': string;
+    'mauve-200': string;
+    'mauve-300': string;
+    'mauve-400': string;
+    'mauve-500': string;
+    'mauve-600': string;
+    'mauve-700': string;
+    'mauve-800': string;
+    'mauve-900': string;
+    'mauve-950': string;
+    'olive-50': string;
+    'olive-100': string;
+    'olive-200': string;
+    'olive-300': string;
+    'olive-400': string;
+    'olive-500': string;
+    'olive-600': string;
+    'olive-700': string;
+    'olive-800': string;
+    'olive-900': string;
+    'olive-950': string;
+    'mist-50': string;
+    'mist-100': string;
+    'mist-200': string;
+    'mist-300': string;
+    'mist-400': string;
+    'mist-500': string;
+    'mist-600': string;
+    'mist-700': string;
+    'mist-800': string;
+    'mist-900': string;
+    'mist-950': string;
+    'taupe-50': string;
+    'taupe-100': string;
+    'taupe-200': string;
+    'taupe-300': string;
+    'taupe-400': string;
+    'taupe-500': string;
+    'taupe-600': string;
+    'taupe-700': string;
+    'taupe-800': string;
+    'taupe-900': string;
+    'taupe-950': string;
+    'red-50': string;
+    'red-100': string;
+    'red-200': string;
+    'red-300': string;
+    'red-400': string;
+    'red-500': string;
+    'red-600': string;
+    'red-700': string;
+    'red-800': string;
+    'red-900': string;
+    'red-950': string;
+    'orange-50': string;
+    'orange-100': string;
+    'orange-200': string;
+    'orange-300': string;
+    'orange-400': string;
+    'orange-500': string;
+    'orange-600': string;
+    'orange-700': string;
+    'orange-800': string;
+    'orange-900': string;
+    'orange-950': string;
+    'amber-50': string;
+    'amber-100': string;
+    'amber-200': string;
+    'amber-300': string;
+    'amber-400': string;
+    'amber-500': string;
+    'amber-600': string;
+    'amber-700': string;
+    'amber-800': string;
+    'amber-900': string;
+    'amber-950': string;
+    'yellow-50': string;
+    'yellow-100': string;
+    'yellow-200': string;
+    'yellow-300': string;
+    'yellow-400': string;
+    'yellow-500': string;
+    'yellow-600': string;
+    'yellow-700': string;
+    'yellow-800': string;
+    'yellow-900': string;
+    'yellow-950': string;
+    'lime-50': string;
+    'lime-100': string;
+    'lime-200': string;
+    'lime-300': string;
+    'lime-400': string;
+    'lime-500': string;
+    'lime-600': string;
+    'lime-700': string;
+    'lime-800': string;
+    'lime-900': string;
+    'lime-950': string;
+    'green-50': string;
+    'green-100': string;
+    'green-200': string;
+    'green-300': string;
+    'green-400': string;
+    'green-500': string;
+    'green-600': string;
+    'green-700': string;
+    'green-800': string;
+    'green-900': string;
+    'green-950': string;
+    'emerald-50': string;
+    'emerald-100': string;
+    'emerald-200': string;
+    'emerald-300': string;
+    'emerald-400': string;
+    'emerald-500': string;
+    'emerald-600': string;
+    'emerald-700': string;
+    'emerald-800': string;
+    'emerald-900': string;
+    'emerald-950': string;
+    'teal-50': string;
+    'teal-100': string;
+    'teal-200': string;
+    'teal-300': string;
+    'teal-400': string;
+    'teal-500': string;
+    'teal-600': string;
+    'teal-700': string;
+    'teal-800': string;
+    'teal-900': string;
+    'teal-950': string;
+    'cyan-50': string;
+    'cyan-100': string;
+    'cyan-200': string;
+    'cyan-300': string;
+    'cyan-400': string;
+    'cyan-500': string;
+    'cyan-600': string;
+    'cyan-700': string;
+    'cyan-800': string;
+    'cyan-900': string;
+    'cyan-950': string;
+    'sky-50': string;
+    'sky-100': string;
+    'sky-200': string;
+    'sky-300': string;
+    'sky-400': string;
+    'sky-500': string;
+    'sky-600': string;
+    'sky-700': string;
+    'sky-800': string;
+    'sky-900': string;
+    'sky-950': string;
+    'blue-50': string;
+    'blue-100': string;
+    'blue-200': string;
+    'blue-300': string;
+    'blue-400': string;
+    'blue-500': string;
+    'blue-600': string;
+    'blue-700': string;
+    'blue-800': string;
+    'blue-900': string;
+    'blue-950': string;
+    'indigo-50': string;
+    'indigo-100': string;
+    'indigo-200': string;
+    'indigo-300': string;
+    'indigo-400': string;
+    'indigo-500': string;
+    'indigo-600': string;
+    'indigo-700': string;
+    'indigo-800': string;
+    'indigo-900': string;
+    'indigo-950': string;
+    'violet-50': string;
+    'violet-100': string;
+    'violet-200': string;
+    'violet-300': string;
+    'violet-400': string;
+    'violet-500': string;
+    'violet-600': string;
+    'violet-700': string;
+    'violet-800': string;
+    'violet-900': string;
+    'violet-950': string;
+    'purple-50': string;
+    'purple-100': string;
+    'purple-200': string;
+    'purple-300': string;
+    'purple-400': string;
+    'purple-500': string;
+    'purple-600': string;
+    'purple-700': string;
+    'purple-800': string;
+    'purple-900': string;
+    'purple-950': string;
+    'fuchsia-50': string;
+    'fuchsia-100': string;
+    'fuchsia-200': string;
+    'fuchsia-300': string;
+    'fuchsia-400': string;
+    'fuchsia-500': string;
+    'fuchsia-600': string;
+    'fuchsia-700': string;
+    'fuchsia-800': string;
+    'fuchsia-900': string;
+    'fuchsia-950': string;
+    'pink-50': string;
+    'pink-100': string;
+    'pink-200': string;
+    'pink-300': string;
+    'pink-400': string;
+    'pink-500': string;
+    'pink-600': string;
+    'pink-700': string;
+    'pink-800': string;
+    'pink-900': string;
+    'pink-950': string;
+    'rose-50': string;
+    'rose-100': string;
+    'rose-200': string;
+    'rose-300': string;
+    'rose-400': string;
+    'rose-500': string;
+    'rose-600': string;
+    'rose-700': string;
+    'rose-800': string;
+    'rose-900': string;
+    'rose-950': string;
+}
+[./themes.generate types] types/themes.generate.d.ts
+themes = themes: import("@thestralui/core/theme/createThemes").CreatedThemes<import("@thestralui/core/theme/createThemes").ThemeNames<{
+    readonly light: {
+        readonly scheme: 'light';
+        readonly palette: 'mauve';
+    };
+    readonly dark: {
+        readonly scheme: 'dark';
+        readonly palette: 'mauve';
+    };
+    readonly children: Readonly<{
+        level2: LevelDefinition<3>;
+        level3: LevelDefinition<2>;
+        level4: LevelDefinition<1>;
+    }> & {
+        readonly accent: {
+            readonly palette: 'brand';
+            readonly treatment: 'tint';
+            readonly children: {
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
+            };
+        };
+        readonly brand: ({ parent }: ThemeDefinitionContext) => {
+            scheme: string;
+            children: {
+                level2: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
+            };
+        };
+        readonly inverse: ({ parent }: ThemeDefinitionContext) => {
+            scheme: string;
+            children: {
+                level2: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
+            };
+        };
+        readonly active: {
+            readonly active: true;
+            readonly children: {
+                level2: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
+            };
+        };
+        readonly black: {
+            readonly scheme: 'dark';
+            readonly children: {
+                level2: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
+            };
+        };
+        readonly white: {
+            readonly scheme: 'light';
+            readonly children: {
+                level2: LevelDefinition<3>;
+                level3: LevelDefinition<2>;
+                level4: LevelDefinition<1>;
+            };
+        };
+        readonly red: {
+            readonly palette: 'red';
+            readonly treatment: 'tint';
+            readonly children: {
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
+            };
+        };
+        readonly yellow: {
+            readonly palette: 'yellow';
+            readonly treatment: 'tint';
+            readonly children: {
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
+            };
+        };
+        readonly green: {
+            readonly palette: 'green';
+            readonly treatment: 'tint';
+            readonly children: {
+                level2: LevelDefinition<2>;
+                level3: LevelDefinition<1>;
+                level4: LevelDefinition<1>;
+            };
+        };
+    };
+}>, ResolvedPaletteTheme>
+[./themeTypes types] types/themeTypes.d.ts
+AuthoredTheme = export type AuthoredTheme<T> = Omit<T, 'border-color-disabled'> & {
+    'border-color-disabled'?: string;
+};
+[./tokens types] types/tokens.d.ts
+ColorTokenName = export type ColorTokenName = keyof typeof colorTokens;
+colorTokens = colorTokens: {
+    readonly white: string;
+    readonly black: string;
+    readonly 'slate-50': string;
+    readonly 'slate-100': string;
+    readonly 'slate-200': string;
+    readonly 'slate-300': string;
+    readonly 'slate-400': string;
+    readonly 'slate-500': string;
+    readonly 'slate-600': string;
+    readonly 'slate-700': string;
+    readonly 'slate-800': string;
+    readonly 'slate-900': string;
+    readonly 'slate-950': string;
+    readonly 'gray-50': string;
+    readonly 'gray-100': string;
+    readonly 'gray-200': string;
+    readonly 'gray-300': string;
+    readonly 'gray-400': string;
+    readonly 'gray-500': string;
+    readonly 'gray-600': string;
+    readonly 'gray-700': string;
+    readonly 'gray-800': string;
+    readonly 'gray-900': string;
+    readonly 'gray-950': string;
+    readonly 'zinc-50': string;
+    readonly 'zinc-100': string;
+    readonly 'zinc-200': string;
+    readonly 'zinc-300': string;
+    readonly 'zinc-400': string;
+    readonly 'zinc-500': string;
+    readonly 'zinc-600': string;
+    readonly 'zinc-700': string;
+    readonly 'zinc-800': string;
+    readonly 'zinc-900': string;
+    readonly 'zinc-950': string;
+    readonly 'neutral-50': string;
+    readonly 'neutral-100': string;
+    readonly 'neutral-200': string;
+    readonly 'neutral-300': string;
+    readonly 'neutral-400': string;
+    readonly 'neutral-500': string;
+    readonly 'neutral-600': string;
+    readonly 'neutral-700': string;
+    readonly 'neutral-800': string;
+    readonly 'neutral-900': string;
+    readonly 'neutral-950': string;
+    readonly 'stone-50': string;
+    readonly 'stone-100': string;
+    readonly 'stone-200': string;
+    readonly 'stone-300': string;
+    readonly 'stone-400': string;
+    readonly 'stone-500': string;
+    readonly 'stone-600': string;
+    readonly 'stone-700': string;
+    readonly 'stone-800': string;
+    readonly 'stone-900': string;
+    readonly 'stone-950': string;
+    readonly 'olive-50': string;
+    readonly 'olive-100': string;
+    readonly 'olive-200': string;
+    readonly 'olive-300': string;
+    readonly 'olive-400': string;
+    readonly 'olive-500': string;
+    readonly 'olive-600': string;
+    readonly 'olive-700': string;
+    readonly 'olive-800': string;
+    readonly 'olive-900': string;
+    readonly 'olive-950': string;
+    readonly 'mist-50': string;
+    readonly 'mist-100': string;
+    readonly 'mist-200': string;
+    readonly 'mist-300': string;
+    readonly 'mist-400': string;
+    readonly 'mist-500': string;
+    readonly 'mist-600': string;
+    readonly 'mist-700': string;
+    readonly 'mist-800': string;
+    readonly 'mist-900': string;
+    readonly 'mist-950': string;
+    readonly 'taupe-50': string;
+    readonly 'taupe-100': string;
+    readonly 'taupe-200': string;
+    readonly 'taupe-300': string;
+    readonly 'taupe-400': string;
+    readonly 'taupe-500': string;
+    readonly 'taupe-600': string;
+    readonly 'taupe-700': string;
+    readonly 'taupe-800': string;
+    readonly 'taupe-900': string;
+    readonly 'taupe-950': string;
+    readonly 'red-50': string;
+    readonly 'red-100': string;
+    readonly 'red-200': string;
+    readonly 'red-300': string;
+    readonly 'red-400': string;
+    readonly 'red-500': string;
+    readonly 'red-600': string;
+    readonly 'red-700': string;
+    readonly 'red-800': string;
+    readonly 'red-900': string;
+    readonly 'red-950': string;
+    readonly 'orange-50': string;
+    readonly 'orange-100': string;
+    readonly 'orange-200': string;
+    readonly 'orange-300': string;
+    readonly 'orange-400': string;
+    readonly 'orange-500': string;
+    readonly 'orange-600': string;
+    readonly 'orange-700': string;
+    readonly 'orange-800': string;
+    readonly 'orange-900': string;
+    readonly 'orange-950': string;
+    readonly 'amber-50': string;
+    readonly 'amber-100': string;
+    readonly 'amber-200': string;
+    readonly 'amber-300': string;
+    readonly 'amber-400': string;
+    readonly 'amber-500': string;
+    readonly 'amber-600': string;
+    readonly 'amber-700': string;
+    readonly 'amber-800': string;
+    readonly 'amber-900': string;
+    readonly 'amber-950': string;
+    readonly 'yellow-50': string;
+    readonly 'yellow-100': string;
+    readonly 'yellow-200': string;
+    readonly 'yellow-300': string;
+    readonly 'yellow-400': string;
+    readonly 'yellow-500': string;
+    readonly 'yellow-600': string;
+    readonly 'yellow-700': string;
+    readonly 'yellow-800': string;
+    readonly 'yellow-900': string;
+    readonly 'yellow-950': string;
+    readonly 'lime-50': string;
+    readonly 'lime-100': string;
+    readonly 'lime-200': string;
+    readonly 'lime-300': string;
+    readonly 'lime-400': string;
+    readonly 'lime-500': string;
+    readonly 'lime-600': string;
+    readonly 'lime-700': string;
+    readonly 'lime-800': string;
+    readonly 'lime-900': string;
+    readonly 'lime-950': string;
+    readonly 'green-50': string;
+    readonly 'green-100': string;
+    readonly 'green-200': string;
+    readonly 'green-300': string;
+    readonly 'green-400': string;
+    readonly 'green-500': string;
+    readonly 'green-600': string;
+    readonly 'green-700': string;
+    readonly 'green-800': string;
+    readonly 'green-900': string;
+    readonly 'green-950': string;
+    readonly 'emerald-50': string;
+    readonly 'emerald-100': string;
+    readonly 'emerald-200': string;
+    readonly 'emerald-300': string;
+    readonly 'emerald-400': string;
+    readonly 'emerald-500': string;
+    readonly 'emerald-600': string;
+    readonly 'emerald-700': string;
+    readonly 'emerald-800': string;
+    readonly 'emerald-900': string;
+    readonly 'emerald-950': string;
+    readonly 'teal-50': string;
+    readonly 'teal-100': string;
+    readonly 'teal-200': string;
+    readonly 'teal-300': string;
+    readonly 'teal-400': string;
+    readonly 'teal-500': string;
+    readonly 'teal-600': string;
+    readonly 'teal-700': string;
+    readonly 'teal-800': string;
+    readonly 'teal-900': string;
+    readonly 'teal-950': string;
+    readonly 'cyan-50': string;
+    readonly 'cyan-100': string;
+    readonly 'cyan-200': string;
+    readonly 'cyan-300': string;
+    readonly 'cyan-400': string;
+    readonly 'cyan-500': string;
+    readonly 'cyan-600': string;
+    readonly 'cyan-700': string;
+    readonly 'cyan-800': string;
+    readonly 'cyan-900': string;
+    readonly 'cyan-950': string;
+    readonly 'sky-50': string;
+    readonly 'sky-100': string;
+    readonly 'sky-200': string;
+    readonly 'sky-300': string;
+    readonly 'sky-400': string;
+    readonly 'sky-500': string;
+    readonly 'sky-600': string;
+    readonly 'sky-700': string;
+    readonly 'sky-800': string;
+    readonly 'sky-900': string;
+    readonly 'sky-950': string;
+    readonly 'blue-50': string;
+    readonly 'blue-100': string;
+    readonly 'blue-200': string;
+    readonly 'blue-300': string;
+    readonly 'blue-400': string;
+    readonly 'blue-500': string;
+    readonly 'blue-600': string;
+    readonly 'blue-700': string;
+    readonly 'blue-800': string;
+    readonly 'blue-900': string;
+    readonly 'blue-950': string;
+    readonly 'indigo-50': string;
+    readonly 'indigo-100': string;
+    readonly 'indigo-200': string;
+    readonly 'indigo-300': string;
+    readonly 'indigo-400': string;
+    readonly 'indigo-500': string;
+    readonly 'indigo-600': string;
+    readonly 'indigo-700': string;
+    readonly 'indigo-800': string;
+    readonly 'indigo-900': string;
+    readonly 'indigo-950': string;
+    readonly 'violet-50': string;
+    readonly 'violet-100': string;
+    readonly 'violet-200': string;
+    readonly 'violet-300': string;
+    readonly 'violet-400': string;
+    readonly 'violet-500': string;
+    readonly 'violet-600': string;
+    readonly 'violet-700': string;
+    readonly 'violet-800': string;
+    readonly 'violet-900': string;
+    readonly 'violet-950': string;
+    readonly 'purple-50': string;
+    readonly 'purple-100': string;
+    readonly 'purple-200': string;
+    readonly 'purple-300': string;
+    readonly 'purple-400': string;
+    readonly 'purple-500': string;
+    readonly 'purple-600': string;
+    readonly 'purple-700': string;
+    readonly 'purple-800': string;
+    readonly 'purple-900': string;
+    readonly 'purple-950': string;
+    readonly 'fuchsia-50': string;
+    readonly 'fuchsia-100': string;
+    readonly 'fuchsia-200': string;
+    readonly 'fuchsia-300': string;
+    readonly 'fuchsia-400': string;
+    readonly 'fuchsia-500': string;
+    readonly 'fuchsia-600': string;
+    readonly 'fuchsia-700': string;
+    readonly 'fuchsia-800': string;
+    readonly 'fuchsia-900': string;
+    readonly 'fuchsia-950': string;
+    readonly 'pink-50': string;
+    readonly 'pink-100': string;
+    readonly 'pink-200': string;
+    readonly 'pink-300': string;
+    readonly 'pink-400': string;
+    readonly 'pink-500': string;
+    readonly 'pink-600': string;
+    readonly 'pink-700': string;
+    readonly 'pink-800': string;
+    readonly 'pink-900': string;
+    readonly 'pink-950': string;
+    readonly 'rose-50': string;
+    readonly 'rose-100': string;
+    readonly 'rose-200': string;
+    readonly 'rose-300': string;
+    readonly 'rose-400': string;
+    readonly 'rose-500': string;
+    readonly 'rose-600': string;
+    readonly 'rose-700': string;
+    readonly 'rose-800': string;
+    readonly 'rose-900': string;
+    readonly 'rose-950': string;
+    readonly 'mauve-50': '#faf9fb';
+    readonly 'mauve-100': '#eceaee';
+    readonly 'mauve-200': '#dfdbe3';
+    readonly 'mauve-300': '#d1cdd7';
+    readonly 'mauve-400': '#bab7c3';
+    readonly 'mauve-500': '#a19faa';
+    readonly 'mauve-600': '#8a8794';
+    readonly 'mauve-700': '#6a6872';
+    readonly 'mauve-800': '#54515a';
+    readonly 'mauve-900': '#3d3a41';
+    readonly 'mauve-950': '#1c1b1e';
+    readonly 'brand-50': string;
+    readonly 'brand-100': string;
+    readonly 'brand-200': string;
+    readonly 'brand-300': string;
+    readonly 'brand-400': string;
+    readonly 'brand-500': string;
+    readonly 'brand-600': string;
+    readonly 'brand-700': string;
+    readonly 'brand-800': string;
+    readonly 'brand-900': string;
+    readonly 'brand-950': string;
+}
+tailwindColors = tailwindColors: {
+    white: string;
+    black: string;
+    'slate-50': string;
+    'slate-100': string;
+    'slate-200': string;
+    'slate-300': string;
+    'slate-400': string;
+    'slate-500': string;
+    'slate-600': string;
+    'slate-700': string;
+    'slate-800': string;
+    'slate-900': string;
+    'slate-950': string;
+    'gray-50': string;
+    'gray-100': string;
+    'gray-200': string;
+    'gray-300': string;
+    'gray-400': string;
+    'gray-500': string;
+    'gray-600': string;
+    'gray-700': string;
+    'gray-800': string;
+    'gray-900': string;
+    'gray-950': string;
+    'zinc-50': string;
+    'zinc-100': string;
+    'zinc-200': string;
+    'zinc-300': string;
+    'zinc-400': string;
+    'zinc-500': string;
+    'zinc-600': string;
+    'zinc-700': string;
+    'zinc-800': string;
+    'zinc-900': string;
+    'zinc-950': string;
+    'neutral-50': string;
+    'neutral-100': string;
+    'neutral-200': string;
+    'neutral-300': string;
+    'neutral-400': string;
+    'neutral-500': string;
+    'neutral-600': string;
+    'neutral-700': string;
+    'neutral-800': string;
+    'neutral-900': string;
+    'neutral-950': string;
+    'stone-50': string;
+    'stone-100': string;
+    'stone-200': string;
+    'stone-300': string;
+    'stone-400': string;
+    'stone-500': string;
+    'stone-600': string;
+    'stone-700': string;
+    'stone-800': string;
+    'stone-900': string;
+    'stone-950': string;
+    'mauve-50': string;
+    'mauve-100': string;
+    'mauve-200': string;
+    'mauve-300': string;
+    'mauve-400': string;
+    'mauve-500': string;
+    'mauve-600': string;
+    'mauve-700': string;
+    'mauve-800': string;
+    'mauve-900': string;
+    'mauve-950': string;
+    'olive-50': string;
+    'olive-100': string;
+    'olive-200': string;
+    'olive-300': string;
+    'olive-400': string;
+    'olive-500': string;
+    'olive-600': string;
+    'olive-700': string;
+    'olive-800': string;
+    'olive-900': string;
+    'olive-950': string;
+    'mist-50': string;
+    'mist-100': string;
+    'mist-200': string;
+    'mist-300': string;
+    'mist-400': string;
+    'mist-500': string;
+    'mist-600': string;
+    'mist-700': string;
+    'mist-800': string;
+    'mist-900': string;
+    'mist-950': string;
+    'taupe-50': string;
+    'taupe-100': string;
+    'taupe-200': string;
+    'taupe-300': string;
+    'taupe-400': string;
+    'taupe-500': string;
+    'taupe-600': string;
+    'taupe-700': string;
+    'taupe-800': string;
+    'taupe-900': string;
+    'taupe-950': string;
+    'red-50': string;
+    'red-100': string;
+    'red-200': string;
+    'red-300': string;
+    'red-400': string;
+    'red-500': string;
+    'red-600': string;
+    'red-700': string;
+    'red-800': string;
+    'red-900': string;
+    'red-950': string;
+    'orange-50': string;
+    'orange-100': string;
+    'orange-200': string;
+    'orange-300': string;
+    'orange-400': string;
+    'orange-500': string;
+    'orange-600': string;
+    'orange-700': string;
+    'orange-800': string;
+    'orange-900': string;
+    'orange-950': string;
+    'amber-50': string;
+    'amber-100': string;
+    'amber-200': string;
+    'amber-300': string;
+    'amber-400': string;
+    'amber-500': string;
+    'amber-600': string;
+    'amber-700': string;
+    'amber-800': string;
+    'amber-900': string;
+    'amber-950': string;
+    'yellow-50': string;
+    'yellow-100': string;
+    'yellow-200': string;
+    'yellow-300': string;
+    'yellow-400': string;
+    'yellow-500': string;
+    'yellow-600': string;
+    'yellow-700': string;
+    'yellow-800': string;
+    'yellow-900': string;
+    'yellow-950': string;
+    'lime-50': string;
+    'lime-100': string;
+    'lime-200': string;
+    'lime-300': string;
+    'lime-400': string;
+    'lime-500': string;
+    'lime-600': string;
+    'lime-700': string;
+    'lime-800': string;
+    'lime-900': string;
+    'lime-950': string;
+    'green-50': string;
+    'green-100': string;
+    'green-200': string;
+    'green-300': string;
+    'green-400': string;
+    'green-500': string;
+    'green-600': string;
+    'green-700': string;
+    'green-800': string;
+    'green-900': string;
+    'green-950': string;
+    'emerald-50': string;
+    'emerald-100': string;
+    'emerald-200': string;
+    'emerald-300': string;
+    'emerald-400': string;
+    'emerald-500': string;
+    'emerald-600': string;
+    'emerald-700': string;
+    'emerald-800': string;
+    'emerald-900': string;
+    'emerald-950': string;
+    'teal-50': string;
+    'teal-100': string;
+    'teal-200': string;
+    'teal-300': string;
+    'teal-400': string;
+    'teal-500': string;
+    'teal-600': string;
+    'teal-700': string;
+    'teal-800': string;
+    'teal-900': string;
+    'teal-950': string;
+    'cyan-50': string;
+    'cyan-100': string;
+    'cyan-200': string;
+    'cyan-300': string;
+    'cyan-400': string;
+    'cyan-500': string;
+    'cyan-600': string;
+    'cyan-700': string;
+    'cyan-800': string;
+    'cyan-900': string;
+    'cyan-950': string;
+    'sky-50': string;
+    'sky-100': string;
+    'sky-200': string;
+    'sky-300': string;
+    'sky-400': string;
+    'sky-500': string;
+    'sky-600': string;
+    'sky-700': string;
+    'sky-800': string;
+    'sky-900': string;
+    'sky-950': string;
+    'blue-50': string;
+    'blue-100': string;
+    'blue-200': string;
+    'blue-300': string;
+    'blue-400': string;
+    'blue-500': string;
+    'blue-600': string;
+    'blue-700': string;
+    'blue-800': string;
+    'blue-900': string;
+    'blue-950': string;
+    'indigo-50': string;
+    'indigo-100': string;
+    'indigo-200': string;
+    'indigo-300': string;
+    'indigo-400': string;
+    'indigo-500': string;
+    'indigo-600': string;
+    'indigo-700': string;
+    'indigo-800': string;
+    'indigo-900': string;
+    'indigo-950': string;
+    'violet-50': string;
+    'violet-100': string;
+    'violet-200': string;
+    'violet-300': string;
+    'violet-400': string;
+    'violet-500': string;
+    'violet-600': string;
+    'violet-700': string;
+    'violet-800': string;
+    'violet-900': string;
+    'violet-950': string;
+    'purple-50': string;
+    'purple-100': string;
+    'purple-200': string;
+    'purple-300': string;
+    'purple-400': string;
+    'purple-500': string;
+    'purple-600': string;
+    'purple-700': string;
+    'purple-800': string;
+    'purple-900': string;
+    'purple-950': string;
+    'fuchsia-50': string;
+    'fuchsia-100': string;
+    'fuchsia-200': string;
+    'fuchsia-300': string;
+    'fuchsia-400': string;
+    'fuchsia-500': string;
+    'fuchsia-600': string;
+    'fuchsia-700': string;
+    'fuchsia-800': string;
+    'fuchsia-900': string;
+    'fuchsia-950': string;
+    'pink-50': string;
+    'pink-100': string;
+    'pink-200': string;
+    'pink-300': string;
+    'pink-400': string;
+    'pink-500': string;
+    'pink-600': string;
+    'pink-700': string;
+    'pink-800': string;
+    'pink-900': string;
+    'pink-950': string;
+    'rose-50': string;
+    'rose-100': string;
+    'rose-200': string;
+    'rose-300': string;
+    'rose-400': string;
+    'rose-500': string;
+    'rose-600': string;
+    'rose-700': string;
+    'rose-800': string;
+    'rose-900': string;
+    'rose-950': string;
+}
+tokens = tokens: {
+    readonly color: {
+        readonly white: string;
+        readonly black: string;
+        readonly 'slate-50': string;
+        readonly 'slate-100': string;
+        readonly 'slate-200': string;
+        readonly 'slate-300': string;
+        readonly 'slate-400': string;
+        readonly 'slate-500': string;
+        readonly 'slate-600': string;
+        readonly 'slate-700': string;
+        readonly 'slate-800': string;
+        readonly 'slate-900': string;
+        readonly 'slate-950': string;
+        readonly 'gray-50': string;
+        readonly 'gray-100': string;
+        readonly 'gray-200': string;
+        readonly 'gray-300': string;
+        readonly 'gray-400': string;
+        readonly 'gray-500': string;
+        readonly 'gray-600': string;
+        readonly 'gray-700': string;
+        readonly 'gray-800': string;
+        readonly 'gray-900': string;
+        readonly 'gray-950': string;
+        readonly 'zinc-50': string;
+        readonly 'zinc-100': string;
+        readonly 'zinc-200': string;
+        readonly 'zinc-300': string;
+        readonly 'zinc-400': string;
+        readonly 'zinc-500': string;
+        readonly 'zinc-600': string;
+        readonly 'zinc-700': string;
+        readonly 'zinc-800': string;
+        readonly 'zinc-900': string;
+        readonly 'zinc-950': string;
+        readonly 'neutral-50': string;
+        readonly 'neutral-100': string;
+        readonly 'neutral-200': string;
+        readonly 'neutral-300': string;
+        readonly 'neutral-400': string;
+        readonly 'neutral-500': string;
+        readonly 'neutral-600': string;
+        readonly 'neutral-700': string;
+        readonly 'neutral-800': string;
+        readonly 'neutral-900': string;
+        readonly 'neutral-950': string;
+        readonly 'stone-50': string;
+        readonly 'stone-100': string;
+        readonly 'stone-200': string;
+        readonly 'stone-300': string;
+        readonly 'stone-400': string;
+        readonly 'stone-500': string;
+        readonly 'stone-600': string;
+        readonly 'stone-700': string;
+        readonly 'stone-800': string;
+        readonly 'stone-900': string;
+        readonly 'stone-950': string;
+        readonly 'olive-50': string;
+        readonly 'olive-100': string;
+        readonly 'olive-200': string;
+        readonly 'olive-300': string;
+        readonly 'olive-400': string;
+        readonly 'olive-500': string;
+        readonly 'olive-600': string;
+        readonly 'olive-700': string;
+        readonly 'olive-800': string;
+        readonly 'olive-900': string;
+        readonly 'olive-950': string;
+        readonly 'mist-50': string;
+        readonly 'mist-100': string;
+        readonly 'mist-200': string;
+        readonly 'mist-300': string;
+        readonly 'mist-400': string;
+        readonly 'mist-500': string;
+        readonly 'mist-600': string;
+        readonly 'mist-700': string;
+        readonly 'mist-800': string;
+        readonly 'mist-900': string;
+        readonly 'mist-950': string;
+        readonly 'taupe-50': string;
+        readonly 'taupe-100': string;
+        readonly 'taupe-200': string;
+        readonly 'taupe-300': string;
+        readonly 'taupe-400': string;
+        readonly 'taupe-500': string;
+        readonly 'taupe-600': string;
+        readonly 'taupe-700': string;
+        readonly 'taupe-800': string;
+        readonly 'taupe-900': string;
+        readonly 'taupe-950': string;
+        readonly 'red-50': string;
+        readonly 'red-100': string;
+        readonly 'red-200': string;
+        readonly 'red-300': string;
+        readonly 'red-400': string;
+        readonly 'red-500': string;
+        readonly 'red-600': string;
+        readonly 'red-700': string;
+        readonly 'red-800': string;
+        readonly 'red-900': string;
+        readonly 'red-950': string;
+        readonly 'orange-50': string;
+        readonly 'orange-100': string;
+        readonly 'orange-200': string;
+        readonly 'orange-300': string;
+        readonly 'orange-400': string;
+        readonly 'orange-500': string;
+        readonly 'orange-600': string;
+        readonly 'orange-700': string;
+        readonly 'orange-800': string;
+        readonly 'orange-900': string;
+        readonly 'orange-950': string;
+        readonly 'amber-50': string;
+        readonly 'amber-100': string;
+        readonly 'amber-200': string;
+        readonly 'amber-300': string;
+        readonly 'amber-400': string;
+        readonly 'amber-500': string;
+        readonly 'amber-600': string;
+        readonly 'amber-700': string;
+        readonly 'amber-800': string;
+        readonly 'amber-900': string;
+        readonly 'amber-950': string;
+        readonly 'yellow-50': string;
+        readonly 'yellow-100': string;
+        readonly 'yellow-200': string;
+        readonly 'yellow-300': string;
+        readonly 'yellow-400': string;
+        readonly 'yellow-500': string;
+        readonly 'yellow-600': string;
+        readonly 'yellow-700': string;
+        readonly 'yellow-800': string;
+        readonly 'yellow-900': string;
+        readonly 'yellow-950': string;
+        readonly 'lime-50': string;
+        readonly 'lime-100': string;
+        readonly 'lime-200': string;
+        readonly 'lime-300': string;
+        readonly 'lime-400': string;
+        readonly 'lime-500': string;
+        readonly 'lime-600': string;
+        readonly 'lime-700': string;
+        readonly 'lime-800': string;
+        readonly 'lime-900': string;
+        readonly 'lime-950': string;
+        readonly 'green-50': string;
+        readonly 'green-100': string;
+        readonly 'green-200': string;
+        readonly 'green-300': string;
+        readonly 'green-400': string;
+        readonly 'green-500': string;
+        readonly 'green-600': string;
+        readonly 'green-700': string;
+        readonly 'green-800': string;
+        readonly 'green-900': string;
+        readonly 'green-950': string;
+        readonly 'emerald-50': string;
+        readonly 'emerald-100': string;
+        readonly 'emerald-200': string;
+        readonly 'emerald-300': string;
+        readonly 'emerald-400': string;
+        readonly 'emerald-500': string;
+        readonly 'emerald-600': string;
+        readonly 'emerald-700': string;
+        readonly 'emerald-800': string;
+        readonly 'emerald-900': string;
+        readonly 'emerald-950': string;
+        readonly 'teal-50': string;
+        readonly 'teal-100': string;
+        readonly 'teal-200': string;
+        readonly 'teal-300': string;
+        readonly 'teal-400': string;
+        readonly 'teal-500': string;
+        readonly 'teal-600': string;
+        readonly 'teal-700': string;
+        readonly 'teal-800': string;
+        readonly 'teal-900': string;
+        readonly 'teal-950': string;
+        readonly 'cyan-50': string;
+        readonly 'cyan-100': string;
+        readonly 'cyan-200': string;
+        readonly 'cyan-300': string;
+        readonly 'cyan-400': string;
+        readonly 'cyan-500': string;
+        readonly 'cyan-600': string;
+        readonly 'cyan-700': string;
+        readonly 'cyan-800': string;
+        readonly 'cyan-900': string;
+        readonly 'cyan-950': string;
+        readonly 'sky-50': string;
+        readonly 'sky-100': string;
+        readonly 'sky-200': string;
+        readonly 'sky-300': string;
+        readonly 'sky-400': string;
+        readonly 'sky-500': string;
+        readonly 'sky-600': string;
+        readonly 'sky-700': string;
+        readonly 'sky-800': string;
+        readonly 'sky-900': string;
+        readonly 'sky-950': string;
+        readonly 'blue-50': string;
+        readonly 'blue-100': string;
+        readonly 'blue-200': string;
+        readonly 'blue-300': string;
+        readonly 'blue-400': string;
+        readonly 'blue-500': string;
+        readonly 'blue-600': string;
+        readonly 'blue-700': string;
+        readonly 'blue-800': string;
+        readonly 'blue-900': string;
+        readonly 'blue-950': string;
+        readonly 'indigo-50': string;
+        readonly 'indigo-100': string;
+        readonly 'indigo-200': string;
+        readonly 'indigo-300': string;
+        readonly 'indigo-400': string;
+        readonly 'indigo-500': string;
+        readonly 'indigo-600': string;
+        readonly 'indigo-700': string;
+        readonly 'indigo-800': string;
+        readonly 'indigo-900': string;
+        readonly 'indigo-950': string;
+        readonly 'violet-50': string;
+        readonly 'violet-100': string;
+        readonly 'violet-200': string;
+        readonly 'violet-300': string;
+        readonly 'violet-400': string;
+        readonly 'violet-500': string;
+        readonly 'violet-600': string;
+        readonly 'violet-700': string;
+        readonly 'violet-800': string;
+        readonly 'violet-900': string;
+        readonly 'violet-950': string;
+        readonly 'purple-50': string;
+        readonly 'purple-100': string;
+        readonly 'purple-200': string;
+        readonly 'purple-300': string;
+        readonly 'purple-400': string;
+        readonly 'purple-500': string;
+        readonly 'purple-600': string;
+        readonly 'purple-700': string;
+        readonly 'purple-800': string;
+        readonly 'purple-900': string;
+        readonly 'purple-950': string;
+        readonly 'fuchsia-50': string;
+        readonly 'fuchsia-100': string;
+        readonly 'fuchsia-200': string;
+        readonly 'fuchsia-300': string;
+        readonly 'fuchsia-400': string;
+        readonly 'fuchsia-500': string;
+        readonly 'fuchsia-600': string;
+        readonly 'fuchsia-700': string;
+        readonly 'fuchsia-800': string;
+        readonly 'fuchsia-900': string;
+        readonly 'fuchsia-950': string;
+        readonly 'pink-50': string;
+        readonly 'pink-100': string;
+        readonly 'pink-200': string;
+        readonly 'pink-300': string;
+        readonly 'pink-400': string;
+        readonly 'pink-500': string;
+        readonly 'pink-600': string;
+        readonly 'pink-700': string;
+        readonly 'pink-800': string;
+        readonly 'pink-900': string;
+        readonly 'pink-950': string;
+        readonly 'rose-50': string;
+        readonly 'rose-100': string;
+        readonly 'rose-200': string;
+        readonly 'rose-300': string;
+        readonly 'rose-400': string;
+        readonly 'rose-500': string;
+        readonly 'rose-600': string;
+        readonly 'rose-700': string;
+        readonly 'rose-800': string;
+        readonly 'rose-900': string;
+        readonly 'rose-950': string;
+        readonly 'mauve-50': '#faf9fb';
+        readonly 'mauve-100': '#eceaee';
+        readonly 'mauve-200': '#dfdbe3';
+        readonly 'mauve-300': '#d1cdd7';
+        readonly 'mauve-400': '#bab7c3';
+        readonly 'mauve-500': '#a19faa';
+        readonly 'mauve-600': '#8a8794';
+        readonly 'mauve-700': '#6a6872';
+        readonly 'mauve-800': '#54515a';
+        readonly 'mauve-900': '#3d3a41';
+        readonly 'mauve-950': '#1c1b1e';
+        readonly 'brand-50': string;
+        readonly 'brand-100': string;
+        readonly 'brand-200': string;
+        readonly 'brand-300': string;
+        readonly 'brand-400': string;
+        readonly 'brand-500': string;
+        readonly 'brand-600': string;
+        readonly 'brand-700': string;
+        readonly 'brand-800': string;
+        readonly 'brand-900': string;
+        readonly 'brand-950': string;
+    };
+}
+[./utils types] types/utils.d.ts
+sizeToSpace = export declare function sizeToSpace(v: number): number;
 [./v5 types] types/v5.d.ts
 V5Theme = export type Theme = {
     accentBackground: string;
@@ -2763,7 +4793,1232 @@ tokens = tokens: {
         20: number;
     };
 }
+[./v5-builder types] types/v5-builder.d.ts
+AdjustFn = export type AdjustFn = (hsl: HSL, index: number) => HSL;
+BuildPalette = export type BuildPalette = {
+    name: string;
+    scale?: ScaleTypeName;
+    anchors: BuildThemeAnchor[];
+};
+BuildPalettes = export type BuildPalettes = Record<string, BuildPalette>;
+BuildSubTheme = export type BuildSubTheme = BuildTheme;
+BuildTemplates = export type BuildTemplates = Record<string, Template>;
+BuildTheme = export type BuildTheme = BuildThemeBase & {
+    type: 'theme';
+    template: string;
+    palette: string;
+    accent?: BuildTheme;
+};
+BuildThemeAnchor = export type BuildThemeAnchor = {
+    index: number;
+    hue: {
+        light: number;
+        dark: number;
+        sync?: boolean;
+        syncLeft?: boolean;
+    };
+    sat: {
+        light: number;
+        dark: number;
+        sync?: boolean;
+        syncLeft?: boolean;
+    };
+    lum: {
+        light: number;
+        dark: number;
+    };
+    alpha: {
+        light: number;
+        dark: number;
+    };
+};
+BuildThemeBase = export type BuildThemeBase = {
+    id: string;
+    name: string;
+    errors?: string[];
+};
+BuildThemeSuitePalettes = export type BuildThemeSuitePalettes = {
+    light: string[];
+    dark: string[];
+    lightAccent?: string[];
+    darkAccent?: string[];
+};
+BuildThemeSuiteProps = export type BuildThemeSuiteProps = Omit<ThemeSuiteItemData, 'name'>;
+CreateMask = export type CreateMask = {
+    name: string;
+    mask: MaskFunction;
+};
+CreateThemeOptions = export type CreateThemeOptions = {
+    nonInheritedValues?: GenericTheme;
+};
+CreateThemePalette = export type CreateThemePalette = (string | Variable)[];
+CreateThemesProps = export type CreateThemesProps<Accent extends BaseThemeDefinition<Extra> | undefined = undefined, GrandChildrenThemes extends SimpleThemesDefinition | undefined = undefined, Extra extends ExtraThemeValuesByScheme = ExtraThemeValuesByScheme, ChildrenThemes extends SimpleThemesDefinition = SimpleThemesDefinition, ComponentThemes extends SimpleThemesDefinition | false = SimpleThemesDefinition, Templates extends BuildTemplates = typeof defaultTemplates, GetThemeReturn extends Record<string, string | number> = Record<string, string>> = {
+    base: BaseThemeDefinition<Extra>;
+    accent?: Accent;
+    childrenThemes?: ChildrenThemes;
+    grandChildrenThemes?: GrandChildrenThemes;
+    templates?: Templates;
+    /**
+     * @deprecated component themes are no longer recommended - configure component styles directly via themes or component defaultProps instead
+     */
+    componentThemes?: ComponentThemes;
+    getTheme?: (props: GetThemeProps) => GetThemeReturn;
+};
+CreateV5ThemeOptions = export type CreateV5ThemeOptions<Children extends Record<string, ChildTheme> = typeof defaultChildrenThemes, GrandChildren extends Record<string, GrandChildrenThemeDefinition> = typeof v5GrandchildrenThemes, GetThemeReturn extends Record<string, string | number> = {}> = {
+    /** Override the dark base palette (12 colors from darkest to lightest) */
+    darkPalette?: string[];
+    /** Override the light base palette (12 colors from lightest to darkest) */
+    lightPalette?: string[];
+    /**
+     * Custom accent palette. If not provided, accent uses the inverted base palette.
+     * Accepts named color objects: { light: { accent1: '#...', ... }, dark: { accent1: '#...', ... } }
+     */
+    accent?: ChildTheme;
+    /**
+     * Override children themes (color themes like blue, red, etc.)
+     * Accepts radix color objects directly: { blue: { light: blue, dark: blueDark } }
+     */
+    childrenThemes?: Children;
+    /**
+     * Override grandChildren themes (alt1, alt2, surface1, etc.)
+     * Pass undefined or omit to use v5GrandchildrenThemes
+     */
+    grandChildrenThemes?: GrandChildren;
+    /**
+     * @deprecated component themes are no longer recommended -
+     * configure component styles directly via themes or component defaultProps instead
+     */
+    componentThemes?: false | ComponentThemeOption;
+    /**
+     * Add computed values to every generated theme.
+     * These values merge on top of the built-in v5 computed tokens.
+     */
+    getTheme?: (props: V5GetThemeProps) => GetThemeReturn;
+};
+GenericTheme = export type GenericTheme = {
+    [key: string]: string | Variable;
+};
+GetThemeFn = export type GetThemeFn<ThemeType extends Record<string, string | number>> = (props: {
+    name: string;
+    theme: Record<string, string>;
+    scheme?: 'light' | 'dark';
+    parentName: string;
+    parentNames: string[];
+    level: number;
+    palette?: string[];
+    template?: Template;
+}) => ThemeType;
+HSL = export type HSL = {
+    h: number;
+    s: number;
+    l: number;
+};
+MaskDefinitions = export type MaskDefinitions = {
+    [key: string]: CreateMask | CreateMask['mask'];
+};
+MaskFunction = export type MaskFunction = <A extends ThemeMask>(template: A, options: MaskOptions) => A;
+MaskOptions = export type MaskOptions = {
+    palette?: CreateThemePalette;
+    override?: Partial<ThemeMask>;
+    overrideStrategy?: 'shift' | 'swap';
+    overrideSwap?: Partial<ThemeMask>;
+    overrideShift?: Partial<ThemeMask>;
+    skip?: Partial<ThemeMask>;
+    strength?: number;
+    max?: number;
+    min?: number;
+    parentName?: string;
+};
+PALETTE_BACKGROUND_OFFSET = PALETTE_BACKGROUND_OFFSET = 6
+Palette = export type Palette = string[];
+PaletteAdjustments = export type PaletteAdjustments<T extends Record<string, any>> = {
+    [K in keyof T]?: SingleAdjustment;
+} & {
+    /** fallback for themes not explicitly listed */
+    default?: SingleAdjustment;
+};
+PaletteDefinitions = export type PaletteDefinitions = {
+    [key: string]: Palette;
+};
+ScaleTypeName = export type ScaleTypeName = 'custom' | 'radix' | 'radix-b' | 'radius-bold' | 'radius-bright' | 'linear' | 'pastel' | 'pastel-desaturating' | 'neon' | 'neon-bright' | 'neon-c';
+Template = export type Template = {
+    [key: string]: number | string;
+};
+TemplateDefinitions = export type TemplateDefinitions = {
+    [key: string]: Template;
+};
+TemplateStrategy = export type TemplateStrategy = 'base' | 'stronger' | 'strongest';
+Theme = export type Theme<Masks = string> = ThemePreDefined | ThemeUsingTemplate | ThemeUsingMask<Masks>;
+ThemeBuilder = export declare class ThemeBuilder<State extends ThemeBuilderInternalState = ThemeBuilderInternalState, FinalTheme extends Record<string, string | number> = Record<string, string>> {
+    state: State;
+    private _getThemeFn?;
+    constructor(state: State);
+    addPalettes<const P extends PaletteDefinitions>(palettes: P): ThemeBuilder<State & {
+        palettes: P;
+    }, FinalTheme>;
+    addTemplates<const T extends TemplateDefinitions>(templates: T): ThemeBuilder<State & {
+        templates: T;
+    }, FinalTheme>;
+    addMasks<const M extends MaskDefinitions>(masks: M): ThemeBuilder<State & {
+        masks: M;
+    }, FinalTheme>;
+    _addedThemes: {
+        type: 'themes' | 'childThemes';
+        args: any;
+    }[];
+    addThemes<const T extends ThemeDefinitions<ObjectStringKeys<State['masks']>>>(themes: T): ThemeBuilder<Omit<State, 'themes'> & {
+        themes: T;
+    }, FinalTheme>;
+    addComponentThemes<CTD extends Narrow<ThemeDefinitions<ObjectStringKeys<State['masks']>>>>(childThemeDefinition: CTD, options?: {
+        avoidNestingWithin?: string[];
+    }): this;
+    addChildThemes<CTD extends Narrow<ThemeDefinitions<ObjectStringKeys<State['masks']>>>, const AvoidNestingWithin extends string[] = []>(childThemeDefinition: CTD, options?: {
+        avoidNestingWithin?: AvoidNestingWithin;
+    }): ThemeBuilder<State & {
+        themes: { [key in `${Exclude<keyof NonNullable<State["themes"]>, number | symbol>}_${Exclude<keyof CTD, number | symbol>}`]: CTD & {
+            parent: GetParentName<key>;
+        }; };
+    }, FinalTheme>;
+    getTheme<NewTheme extends Record<string, string | number>>(fn: (props: {
+        name: string;
+        theme: GetGeneratedTheme<State['themes'][keyof State['themes']], State>;
+        scheme?: 'light' | 'dark';
+        parentName: string;
+        parentNames: string[];
+        level: number;
+        palette?: string[];
+        template?: Template;
+    }) => NewTheme): ThemeBuilder<State, FlattenUnion<NewTheme>>;
+    build(): ThemeBuilderBuildResult<State, FinalTheme>;
+}
+ThemeBuilderInternalState = export type ThemeBuilderInternalState = {
+    palettes?: PaletteDefinitions;
+    templates?: TemplateDefinitions;
+    themes?: ThemeDefinitions;
+    masks?: MaskDefinitions;
+};
+ThemeDefinition = export type ThemeDefinition<Masks extends string = string> = Theme<Masks> | ThemeWithParent<Masks>[];
+ThemeDefinitions = export type ThemeDefinitions<Masks extends string = string> = {
+    [key: string]: ThemeDefinition<Masks | UnionableString>;
+};
+ThemeMask = export type ThemeMask = Record<string, string | number>;
+ThemeSuiteItem = export type ThemeSuiteItem = {
+    id: string;
+    name: string;
+    createdAt: number;
+    updatedAt: number;
+    schemes: {
+        light: boolean;
+        dark: boolean;
+    };
+    palettes: Record<string, BuildPalette>;
+    templateStrategy?: TemplateStrategy;
+};
+ThemeSuiteItemData = export type ThemeSuiteItemData = Omit<ThemeSuiteItem, 'id' | 'createdAt' | 'updatedAt'>;
+ThemeUsingMask = export type ThemeUsingMask<Masks = string> = MaskOptions & {
+    mask: Masks;
+    avoidNestingWithin?: string[];
+    childOptions?: MaskOptions & {
+        mask?: Masks;
+    };
+};
+ThemeUsingTemplate = export type ThemeUsingTemplate = CreateThemeOptions & {
+    palette?: string;
+    template: string;
+};
+ThemeWithParent = export type ThemeWithParent<Masks = string> = Theme<Masks> & {
+    parent: string;
+};
+V5_BG_OFFSET = V5_BG_OFFSET: number
+addChildren = export declare function addChildren<Themes extends {
+    [key: string]: GenericTheme;
+}, GetChildren extends ChildGetter<keyof Themes, Themes[keyof Themes]>>(themes: Themes, getChildren: GetChildren): Themes & {
+    [key in SubThemeKeys<keyof Themes, keyof ReturnType<GetChildren>>]: Themes[keyof Themes];
+};
+adjustPalette = export declare function adjustPalette(palette: Record<string, string>, fn: AdjustFn): Record<string, string>;
+adjustPalettes = export declare function adjustPalettes<T extends Record<string, {
+    light: Record<string, string>;
+    dark: Record<string, string>;
+}>>(themes: T, adjustments: PaletteAdjustments<T>): T;
+applyMask = export declare function applyMask<Theme extends GenericTheme | ThemeMask>(theme: Theme, mask: CreateMask, options?: MaskOptions, parentName?: string, _nextName?: string): Theme;
+applyMaskStateless = export declare function applyMaskStateless<Theme extends GenericTheme | ThemeMask>(info: ThemeInfo, mask: CreateMask, options?: MaskOptions, parentName?: string): ThemeInfo & {
+    theme: Theme;
+};
+combineMasks = combineMasks: (...masks: CreateMask[]) => CreateMask
+createIdentityMask = createIdentityMask: () => CreateMask
+createInverseMask = createInverseMask: () => CreateMask
+createMask = createMask: <C extends CreateMask | MaskFunction>(createMask: C) => CreateMask
+createPalettes = export declare function createPalettes(palettes: BuildPalettes): SimplePaletteDefinitions;
+createShiftMask = createShiftMask: ({ inverse }?: ShiftMaskOptions, defaultOptions?: MaskOptions) => CreateMask
+createSoftenMask = createSoftenMask: (defaultOptions?: MaskOptions) => CreateMask
+createStrengthenMask = createStrengthenMask: (defaultOptions?: MaskOptions) => CreateMask
+createStudioThemes = export declare function createStudioThemes(props: BuildThemeSuiteProps): {
+    themeBuilder: import("@thestralui/core/theme/theme-builder/ThemeBuilder").ThemeBuilder<any>;
+    themes: Record<"dark" | "light" | `dark_${string}` | `light_${string}`, {
+        [x: string]: string;
+    } & Record<string, string>>;
+};
+createTheme = export declare function createTheme<Definition extends ThemeMask, Extras extends GenericTheme = {}>(palette: CreateThemePalette, definition: Definition, options?: CreateThemeOptions, _name?: string, _skipCache?: boolean): {
+    [key in keyof Definition | keyof Extras]: string;
+};
+createThemeBuilder = export declare function createThemeBuilder(): ThemeBuilder<{}, Record<string, string>>;
+createThemeWithPalettes = export declare function createThemeWithPalettes<Definition extends ThemeMask, Extras extends GenericTheme = {}>(palettes: Record<string, CreateThemePalette>, defaultPalette: string, definition: Definition, options?: CreateThemeOptions, _name?: string, _skipCache?: boolean): {
+    [key in keyof Definition | keyof Extras]: string;
+};
+createThemes = export declare function createThemes<Extra extends ExtraThemeValuesByScheme, SubThemes extends SimpleThemesDefinition, ComponentThemes extends SimpleThemesDefinition | false, GrandChildrenThemes extends SimpleThemesDefinition | undefined, Accent extends BaseThemeDefinition<Extra> | undefined, Templates extends BuildTemplates, GetThemeReturn extends Record<string, string | number>>(props: CreateThemesProps<Accent, GrandChildrenThemes, Extra, SubThemes, ComponentThemes, Templates, GetThemeReturn> & {
+    getTheme: (props: GetThemeProps) => GetThemeReturn;
+}): ReturnType<typeof createSimpleThemeBuilder<Extra, typeof defaultTemplates, SimplePaletteDefinitions, {
+    [K in keyof SubThemes]: {
+        template: string;
+        palette?: string;
+    };
+}, GrandChildrenThemes extends undefined ? undefined : Record<keyof GrandChildrenThemes, any>, Accent extends undefined ? false : true, ComponentThemes, GetThemeReturn>>['themes'];
+export declare function createThemes<Extra extends ExtraThemeValuesByScheme = ExtraThemeValuesByScheme, SubThemes extends SimpleThemesDefinition = SimpleThemesDefinition, ComponentThemes extends SimpleThemesDefinition | false = SimpleThemesDefinition, GrandChildrenThemes extends SimpleThemesDefinition | undefined = undefined, Accent extends BaseThemeDefinition<Extra> | undefined = undefined, Templates extends BuildTemplates = typeof defaultTemplates>(props: CreateThemesProps<Accent, GrandChildrenThemes, Extra, SubThemes, ComponentThemes, Templates> & {
+    getTheme?: undefined;
+}): ReturnType<typeof createSimpleThemeBuilder<Extra, typeof defaultTemplates, SimplePaletteDefinitions, {
+    [K in keyof SubThemes]: {
+        template: string;
+        palette?: string;
+    };
+}, GrandChildrenThemes extends undefined ? undefined : Record<keyof GrandChildrenThemes, any>, Accent extends undefined ? false : true, ComponentThemes, Record<string, string>>>['themes'];
+createV4ThemeBuilder = export declare function createV4ThemeBuilder<Extra extends ExtraThemeValuesByScheme, Templates extends BuildTemplates, Palettes extends SimplePaletteDefinitions, ChildrenThemes extends Record<string, {
+    template: string;
+    palette?: string;
+}>, GrandChildrenThemes extends undefined | Record<string, {
+    template: string;
+    palette?: string;
+}>, HasAccent extends boolean = false, ComponentThemes extends SimpleThemesDefinition | false = false, GetThemeReturn extends Record<string, string | number> = Record<string, string>, FullTheme extends Record<string, string | number> = {
+    [ThemeKey in keyof Templates['light_base'] | keyof Extra['dark'] | (HasAccent extends true ? `accent${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}` : never)]: string;
+}, ThemeNames extends string = 'light' | 'dark' | (HasAccent extends true ? 'light_accent' | 'dark_accent' : never) | (keyof ChildrenThemes extends string ? `${'light' | 'dark'}_${GrandChildrenThemes extends undefined ? keyof ChildrenThemes : NamesWithChildrenNames<keyof ChildrenThemes, keyof GrandChildrenThemes>}` : never)>(props: {
+    palettes?: Palettes;
+    accentTheme?: HasAccent;
+    templates?: Templates;
+    childrenThemes?: ChildrenThemes;
+    grandChildrenThemes?: GrandChildrenThemes;
+    /** @deprecated component themes are no longer recommended */
+    componentThemes?: ComponentThemes;
+    extra?: Extra;
+    accentExtra?: Extra;
+    getTheme?: (props: GetThemeProps) => GetThemeReturn;
+}): {
+    themeBuilder: ThemeBuilder<any>;
+    themes: Record<ThemeNames, FullTheme & GetThemeReturn>;
+};
+createV4Themes = export declare function createV4Themes<Extra extends ExtraThemeValuesByScheme = ExtraThemeValuesByScheme, SubThemes extends SimpleThemesDefinition = SimpleThemesDefinition, ComponentThemes extends SimpleThemesDefinition | false = SimpleThemesDefinition, GrandChildrenThemes extends SimpleThemesDefinition | undefined = undefined, Accent extends BaseThemeDefinition<Extra> | undefined = undefined, Templates extends BuildTemplates = typeof defaultTemplates, GetThemeReturn extends Record<string, string | number> = Record<string, string>>(props: CreateThemesProps<Accent, GrandChildrenThemes, Extra, SubThemes, ComponentThemes, Templates, GetThemeReturn>): Record<"dark" | "light" | ((Accent extends undefined ? false : true) extends infer T ? T extends (Accent extends undefined ? false : true) ? T extends true ? "dark_accent" | "light_accent" : never : never : never) | (keyof SubThemes extends string ? `dark_${(GrandChildrenThemes extends undefined ? undefined : Record<keyof GrandChildrenThemes, any>) extends infer T_1 ? T_1 extends (GrandChildrenThemes extends undefined ? undefined : Record<keyof GrandChildrenThemes, any>) ? T_1 extends undefined ? string & keyof SubThemes : NamesWithChildrenNames<string & keyof SubThemes, keyof T_1> : never : never}` | `light_${(GrandChildrenThemes extends undefined ? undefined : Record<keyof GrandChildrenThemes, any>) extends infer T_1 ? T_1 extends (GrandChildrenThemes extends undefined ? undefined : Record<keyof GrandChildrenThemes, any>) ? T_1 extends undefined ? string & keyof SubThemes : NamesWithChildrenNames<string & keyof SubThemes, keyof T_1> : never : never}` : never), { [ThemeKey in "accentBackground" | "accentColor" | "background" | "background0" | "background02" | "background04" | "background06" | "background08" | "backgroundFocus" | "backgroundHover" | "backgroundPress" | "borderColor" | "borderColorFocus" | "borderColorHover" | "borderColorPress" | "color" | "color0" | "color02" | "color04" | "color06" | "color08" | "color1" | "color10" | "color11" | "color12" | "color2" | "color3" | "color4" | "color5" | "color6" | "color7" | "color8" | "color9" | "colorFocus" | "colorHover" | "colorPress" | "colorTransparent" | "outlineColor" | "placeholderColor" | keyof Extra["dark"] | ((Accent extends undefined ? false : true) extends infer T_2 ? T_2 extends (Accent extends undefined ? false : true) ? T_2 extends true ? "accent0" | "accent1" | "accent10" | "accent11" | "accent12" | "accent2" | "accent3" | "accent4" | "accent5" | "accent6" | "accent7" | "accent8" | "accent9" : never : never : never)]: string; } & GetThemeReturn>;
+createV5Theme = export declare function createV5Theme<Children extends Record<string, ChildTheme> = typeof defaultChildrenThemes, GrandChildren extends Record<string, GrandChildrenThemeDefinition> = typeof v5GrandchildrenThemes, GetThemeReturn extends Record<string, string | number> = {}>(options?: CreateV5ThemeOptions<Children, GrandChildren, GetThemeReturn>): Record<"dark" | "dark_accent" | "light" | "light_accent" | ("black" | "white" | keyof Children extends string ? `dark_${(GrandChildren extends undefined ? undefined : Record<keyof GrandChildren, any>) extends infer T ? T extends (GrandChildren extends undefined ? undefined : Record<keyof GrandChildren, any>) ? T extends undefined ? "black" | "white" | (string & keyof Children) : "black" | "white" | (keyof T extends infer T_1 ? T_1 extends keyof T ? T_1 extends string ? `${string & keyof Children}_${T_1}` | `black_${T_1}` | `white_${T_1}` : never : never : never) | (string & keyof Children) : never : never}` | `light_${(GrandChildren extends undefined ? undefined : Record<keyof GrandChildren, any>) extends infer T ? T extends (GrandChildren extends undefined ? undefined : Record<keyof GrandChildren, any>) ? T extends undefined ? "black" | "white" | (string & keyof Children) : "black" | "white" | (keyof T extends infer T_1 ? T_1 extends keyof T ? T_1 extends string ? `${string & keyof Children}_${T_1}` | `black_${T_1}` | `white_${T_1}` : never : never : never) | (string & keyof Children) : never : never}` : never), { [ThemeKey in "accent0" | "accent1" | "accent10" | "accent11" | "accent12" | "accent2" | "accent3" | "accent4" | "accent5" | "accent6" | "accent7" | "accent8" | "accent9" | "accentBackground" | "accentColor" | "background" | "background0" | "background02" | "background04" | "background06" | "background08" | "backgroundFocus" | "backgroundHover" | "backgroundPress" | "black" | "black0" | "black02" | "black04" | "black06" | "black08" | "black1" | "black10" | "black11" | "black12" | "black2" | "black3" | "black4" | "black5" | "black6" | "black7" | "black8" | "black9" | "borderColor" | "borderColorFocus" | "borderColorHover" | "borderColorPress" | "color" | "color0" | "color02" | "color04" | "color06" | "color08" | "color1" | "color10" | "color11" | "color12" | "color2" | "color3" | "color4" | "color5" | "color6" | "color7" | "color8" | "color9" | "colorFocus" | "colorHover" | "colorPress" | "colorTransparent" | "highlight1" | "highlight2" | "highlight3" | "highlight4" | "highlight5" | "highlight6" | "highlight7" | "highlight8" | "outlineColor" | "placeholderColor" | "shadow1" | "shadow2" | "shadow3" | "shadow4" | "shadow5" | "shadow6" | "shadow7" | "shadow8" | "shadowColor" | "white" | "white0" | "white02" | "white04" | "white06" | "white08" | "white1" | "white10" | "white11" | "white12" | "white2" | "white3" | "white4" | "white5" | "white6" | "white7" | "white8" | "white9" | keyof UnionToIntersection<ChildrenColors<Children, "dark">>]: string; } & Omit<DefaultV5ThemeValues, keyof GetThemeReturn> & GetThemeReturn>;
+createWeakenMask = createWeakenMask: (defaultOptions?: MaskOptions) => CreateMask
+defaultChildrenThemes = defaultChildrenThemes: {
+    gray: {
+        light: {
+            gray1: string;
+            gray2: string;
+            gray3: string;
+            gray4: string;
+            gray5: string;
+            gray6: string;
+            gray7: string;
+            gray8: string;
+            gray9: string;
+            gray10: string;
+            gray11: string;
+            gray12: string;
+        };
+        dark: {
+            gray1: string;
+            gray2: string;
+            gray3: string;
+            gray4: string;
+            gray5: string;
+            gray6: string;
+            gray7: string;
+            gray8: string;
+            gray9: string;
+            gray10: string;
+            gray11: string;
+            gray12: string;
+        };
+    };
+    blue: {
+        light: {
+            blue1: string;
+            blue2: string;
+            blue3: string;
+            blue4: string;
+            blue5: string;
+            blue6: string;
+            blue7: string;
+            blue8: string;
+            blue9: string;
+            blue10: string;
+            blue11: string;
+            blue12: string;
+        };
+        dark: {
+            blue1: string;
+            blue2: string;
+            blue3: string;
+            blue4: string;
+            blue5: string;
+            blue6: string;
+            blue7: string;
+            blue8: string;
+            blue9: string;
+            blue10: string;
+            blue11: string;
+            blue12: string;
+        };
+    };
+    red: {
+        light: {
+            red1: string;
+            red2: string;
+            red3: string;
+            red4: string;
+            red5: string;
+            red6: string;
+            red7: string;
+            red8: string;
+            red9: string;
+            red10: string;
+            red11: string;
+            red12: string;
+        };
+        dark: {
+            red1: string;
+            red2: string;
+            red3: string;
+            red4: string;
+            red5: string;
+            red6: string;
+            red7: string;
+            red8: string;
+            red9: string;
+            red10: string;
+            red11: string;
+            red12: string;
+        };
+    };
+    yellow: {
+        light: {
+            yellow1: string;
+            yellow2: string;
+            yellow3: string;
+            yellow4: string;
+            yellow5: string;
+            yellow6: string;
+            yellow7: string;
+            yellow8: string;
+            yellow9: string;
+            yellow10: string;
+            yellow11: string;
+            yellow12: string;
+        };
+        dark: {
+            yellow1: string;
+            yellow2: string;
+            yellow3: string;
+            yellow4: string;
+            yellow5: string;
+            yellow6: string;
+            yellow7: string;
+            yellow8: string;
+            yellow9: string;
+            yellow10: string;
+            yellow11: string;
+            yellow12: string;
+        };
+    };
+    green: {
+        light: {
+            green1: string;
+            green2: string;
+            green3: string;
+            green4: string;
+            green5: string;
+            green6: string;
+            green7: string;
+            green8: string;
+            green9: string;
+            green10: string;
+            green11: string;
+            green12: string;
+        };
+        dark: {
+            green1: string;
+            green2: string;
+            green3: string;
+            green4: string;
+            green5: string;
+            green6: string;
+            green7: string;
+            green8: string;
+            green9: string;
+            green10: string;
+            green11: string;
+            green12: string;
+        };
+    };
+    orange: {
+        light: {
+            orange1: string;
+            orange2: string;
+            orange3: string;
+            orange4: string;
+            orange5: string;
+            orange6: string;
+            orange7: string;
+            orange8: string;
+            orange9: string;
+            orange10: string;
+            orange11: string;
+            orange12: string;
+        };
+        dark: {
+            orange1: string;
+            orange2: string;
+            orange3: string;
+            orange4: string;
+            orange5: string;
+            orange6: string;
+            orange7: string;
+            orange8: string;
+            orange9: string;
+            orange10: string;
+            orange11: string;
+            orange12: string;
+        };
+    };
+    pink: {
+        light: {
+            pink1: string;
+            pink2: string;
+            pink3: string;
+            pink4: string;
+            pink5: string;
+            pink6: string;
+            pink7: string;
+            pink8: string;
+            pink9: string;
+            pink10: string;
+            pink11: string;
+            pink12: string;
+        };
+        dark: {
+            pink1: string;
+            pink2: string;
+            pink3: string;
+            pink4: string;
+            pink5: string;
+            pink6: string;
+            pink7: string;
+            pink8: string;
+            pink9: string;
+            pink10: string;
+            pink11: string;
+            pink12: string;
+        };
+    };
+    purple: {
+        light: {
+            purple1: string;
+            purple2: string;
+            purple3: string;
+            purple4: string;
+            purple5: string;
+            purple6: string;
+            purple7: string;
+            purple8: string;
+            purple9: string;
+            purple10: string;
+            purple11: string;
+            purple12: string;
+        };
+        dark: {
+            purple1: string;
+            purple2: string;
+            purple3: string;
+            purple4: string;
+            purple5: string;
+            purple6: string;
+            purple7: string;
+            purple8: string;
+            purple9: string;
+            purple10: string;
+            purple11: string;
+            purple12: string;
+        };
+    };
+    teal: {
+        light: {
+            teal1: string;
+            teal2: string;
+            teal3: string;
+            teal4: string;
+            teal5: string;
+            teal6: string;
+            teal7: string;
+            teal8: string;
+            teal9: string;
+            teal10: string;
+            teal11: string;
+            teal12: string;
+        };
+        dark: {
+            teal1: string;
+            teal2: string;
+            teal3: string;
+            teal4: string;
+            teal5: string;
+            teal6: string;
+            teal7: string;
+            teal8: string;
+            teal9: string;
+            teal10: string;
+            teal11: string;
+            teal12: string;
+        };
+    };
+    neutral: {
+        light: {
+            neutral1: string;
+            neutral10: string;
+            neutral11: string;
+            neutral12: string;
+            neutral2: string;
+            neutral3: string;
+            neutral4: string;
+            neutral5: string;
+            neutral6: string;
+            neutral7: string;
+            neutral8: string;
+            neutral9: string;
+        };
+        dark: {
+            neutral1: string;
+            neutral10: string;
+            neutral11: string;
+            neutral12: string;
+            neutral2: string;
+            neutral3: string;
+            neutral4: string;
+            neutral5: string;
+            neutral6: string;
+            neutral7: string;
+            neutral8: string;
+            neutral9: string;
+        };
+    };
+}
+defaultComponentThemes = defaultComponentThemes: {
+    ListItem: {
+        template: string;
+    };
+    SelectItem: {
+        template: string;
+    };
+    SelectTrigger: {
+        template: string;
+    };
+    Card: {
+        template: string;
+    };
+    Button: {
+        template: string;
+    };
+    Checkbox: {
+        template: string;
+    };
+    Switch: {
+        template: string;
+    };
+    SwitchThumb: {
+        template: string;
+    };
+    TooltipContent: {
+        template: string;
+    };
+    Progress: {
+        template: string;
+    };
+    RadioGroupItem: {
+        template: string;
+    };
+    TooltipArrow: {
+        template: string;
+    };
+    SliderTrackActive: {
+        template: string;
+    };
+    SliderTrack: {
+        template: string;
+    };
+    SliderThumb: {
+        template: string;
+    };
+    Tooltip: {
+        template: string;
+    };
+    ProgressIndicator: {
+        template: string;
+    };
+    Input: {
+        template: string;
+    };
+    TextArea: {
+        template: string;
+    };
+}
+defaultDarkPalette = darkPalette: string[]
+defaultLightPalette = lightPalette: string[]
+defaultTemplates = defaultTemplates: Record<"dark_alt1" | "dark_alt2" | "dark_base" | "dark_inverse" | "dark_surface1" | "dark_surface2" | "dark_surface3" | "light_alt1" | "light_alt2" | "light_base" | "light_inverse" | "light_surface1" | "light_surface2" | "light_surface3", {
+    color: number;
+    colorHover: number;
+    colorPress: number;
+    colorFocus: number;
+    placeholderColor: number;
+    outlineColor: number;
+    accentBackground: number;
+    accentColor: number;
+    background0: number;
+    background02: number;
+    background04: number;
+    background06: number;
+    background08: number;
+    color1: number;
+    color2: number;
+    color3: number;
+    color4: number;
+    color5: number;
+    color6: number;
+    color7: number;
+    color8: number;
+    color9: number;
+    color10: number;
+    color11: number;
+    color12: number;
+    color0: number;
+    color02: number;
+    color04: number;
+    color06: number;
+    color08: number;
+    background: number;
+    backgroundHover: number;
+    backgroundPress: number;
+    backgroundFocus: number;
+    borderColor: number;
+    borderColorHover: number;
+    borderColorPress: number;
+    borderColorFocus: number;
+    colorTransparent: number;
+}>
+getThemeSuitePalettes = export declare function getThemeSuitePalettes(palette: BuildPalette): {
+    light: string[];
+    dark: string[];
+};
+hslToString = export declare function hslToString(hsl: HSL): string;
+interpolateColor = export declare function interpolateColor(color1: string, color2: string, amount: number): string;
+masks = masks: {
+    identity: import("../create-theme/createThemeTypes").CreateMask;
+    soften: import("../create-theme/createThemeTypes").CreateMask;
+    soften2: import("../create-theme/createThemeTypes").CreateMask;
+    soften3: import("../create-theme/createThemeTypes").CreateMask;
+    strengthen: import("../create-theme/createThemeTypes").CreateMask;
+    inverse: import("../create-theme/createThemeTypes").CreateMask;
+    inverseSoften: import("../create-theme/createThemeTypes").CreateMask;
+    inverseSoften2: import("../create-theme/createThemeTypes").CreateMask;
+    inverseSoften3: import("../create-theme/createThemeTypes").CreateMask;
+    inverseStrengthen2: import("../create-theme/createThemeTypes").CreateMask;
+    strengthenButSoftenBorder: import("../create-theme/createThemeTypes").CreateMask;
+    soften2Border1: import("../create-theme/createThemeTypes").CreateMask;
+    soften3FlatBorder: import("../create-theme/createThemeTypes").CreateMask;
+    softenBorder: import("../create-theme/createThemeTypes").CreateMask;
+    softenBorder2: import("../create-theme/createThemeTypes").CreateMask;
+}
+objectEntries = export declare function objectEntries<OBJ_T extends ObjectType>(obj: OBJ_T): ObjectEntries<OBJ_T>;
+objectFromEntries = export declare function objectFromEntries<ARR_T extends EntriesType>(arr: ARR_T): EntriesToObject<ARR_T>;
+objectKeys = objectKeys: <O extends object>(obj: O) => Array<keyof O>
+opacify = export declare function opacify(color: string, opacity?: number): string;
+parseColor = export declare function parseColor(str: string): HSL | null;
+parseHSL = export declare function parseHSL(str: string): HSL | null;
+parseHex = export declare function parseHex(str: string): HSL | null;
+skipMask = skipMask: CreateMask
+subtleChildrenThemes = subtleChildrenThemes: {
+    gray: {
+        light: {
+            gray1: string;
+            gray2: string;
+            gray3: string;
+            gray4: string;
+            gray5: string;
+            gray6: string;
+            gray7: string;
+            gray8: string;
+            gray9: string;
+            gray10: string;
+            gray11: string;
+            gray12: string;
+        };
+        dark: {
+            gray1: string;
+            gray2: string;
+            gray3: string;
+            gray4: string;
+            gray5: string;
+            gray6: string;
+            gray7: string;
+            gray8: string;
+            gray9: string;
+            gray10: string;
+            gray11: string;
+            gray12: string;
+        };
+    };
+    blue: {
+        light: {
+            blue1: string;
+            blue2: string;
+            blue3: string;
+            blue4: string;
+            blue5: string;
+            blue6: string;
+            blue7: string;
+            blue8: string;
+            blue9: string;
+            blue10: string;
+            blue11: string;
+            blue12: string;
+        };
+        dark: {
+            blue1: string;
+            blue2: string;
+            blue3: string;
+            blue4: string;
+            blue5: string;
+            blue6: string;
+            blue7: string;
+            blue8: string;
+            blue9: string;
+            blue10: string;
+            blue11: string;
+            blue12: string;
+        };
+    };
+    red: {
+        light: {
+            red1: string;
+            red2: string;
+            red3: string;
+            red4: string;
+            red5: string;
+            red6: string;
+            red7: string;
+            red8: string;
+            red9: string;
+            red10: string;
+            red11: string;
+            red12: string;
+        };
+        dark: {
+            red1: string;
+            red2: string;
+            red3: string;
+            red4: string;
+            red5: string;
+            red6: string;
+            red7: string;
+            red8: string;
+            red9: string;
+            red10: string;
+            red11: string;
+            red12: string;
+        };
+    };
+    yellow: {
+        light: {
+            yellow1: string;
+            yellow2: string;
+            yellow3: string;
+            yellow4: string;
+            yellow5: string;
+            yellow6: string;
+            yellow7: string;
+            yellow8: string;
+            yellow9: string;
+            yellow10: string;
+            yellow11: string;
+            yellow12: string;
+        };
+        dark: {
+            yellow1: string;
+            yellow2: string;
+            yellow3: string;
+            yellow4: string;
+            yellow5: string;
+            yellow6: string;
+            yellow7: string;
+            yellow8: string;
+            yellow9: string;
+            yellow10: string;
+            yellow11: string;
+            yellow12: string;
+        };
+    };
+    green: {
+        light: {
+            green1: string;
+            green2: string;
+            green3: string;
+            green4: string;
+            green5: string;
+            green6: string;
+            green7: string;
+            green8: string;
+            green9: string;
+            green10: string;
+            green11: string;
+            green12: string;
+        };
+        dark: {
+            green1: string;
+            green2: string;
+            green3: string;
+            green4: string;
+            green5: string;
+            green6: string;
+            green7: string;
+            green8: string;
+            green9: string;
+            green10: string;
+            green11: string;
+            green12: string;
+        };
+    };
+    orange: {
+        light: {
+            orange1: string;
+            orange2: string;
+            orange3: string;
+            orange4: string;
+            orange5: string;
+            orange6: string;
+            orange7: string;
+            orange8: string;
+            orange9: string;
+            orange10: string;
+            orange11: string;
+            orange12: string;
+        };
+        dark: {
+            orange1: string;
+            orange2: string;
+            orange3: string;
+            orange4: string;
+            orange5: string;
+            orange6: string;
+            orange7: string;
+            orange8: string;
+            orange9: string;
+            orange10: string;
+            orange11: string;
+            orange12: string;
+        };
+    };
+    pink: {
+        light: {
+            pink1: string;
+            pink2: string;
+            pink3: string;
+            pink4: string;
+            pink5: string;
+            pink6: string;
+            pink7: string;
+            pink8: string;
+            pink9: string;
+            pink10: string;
+            pink11: string;
+            pink12: string;
+        };
+        dark: {
+            pink1: string;
+            pink2: string;
+            pink3: string;
+            pink4: string;
+            pink5: string;
+            pink6: string;
+            pink7: string;
+            pink8: string;
+            pink9: string;
+            pink10: string;
+            pink11: string;
+            pink12: string;
+        };
+    };
+    purple: {
+        light: {
+            purple1: string;
+            purple2: string;
+            purple3: string;
+            purple4: string;
+            purple5: string;
+            purple6: string;
+            purple7: string;
+            purple8: string;
+            purple9: string;
+            purple10: string;
+            purple11: string;
+            purple12: string;
+        };
+        dark: {
+            purple1: string;
+            purple2: string;
+            purple3: string;
+            purple4: string;
+            purple5: string;
+            purple6: string;
+            purple7: string;
+            purple8: string;
+            purple9: string;
+            purple10: string;
+            purple11: string;
+            purple12: string;
+        };
+    };
+    teal: {
+        light: {
+            teal1: string;
+            teal2: string;
+            teal3: string;
+            teal4: string;
+            teal5: string;
+            teal6: string;
+            teal7: string;
+            teal8: string;
+            teal9: string;
+            teal10: string;
+            teal11: string;
+            teal12: string;
+        };
+        dark: {
+            teal1: string;
+            teal2: string;
+            teal3: string;
+            teal4: string;
+            teal5: string;
+            teal6: string;
+            teal7: string;
+            teal8: string;
+            teal9: string;
+            teal10: string;
+            teal11: string;
+            teal12: string;
+        };
+    };
+    neutral: {
+        light: {
+            neutral1: string;
+            neutral10: string;
+            neutral11: string;
+            neutral12: string;
+            neutral2: string;
+            neutral3: string;
+            neutral4: string;
+            neutral5: string;
+            neutral6: string;
+            neutral7: string;
+            neutral8: string;
+            neutral9: string;
+        };
+        dark: {
+            neutral1: string;
+            neutral10: string;
+            neutral11: string;
+            neutral12: string;
+            neutral2: string;
+            neutral3: string;
+            neutral4: string;
+            neutral5: string;
+            neutral6: string;
+            neutral7: string;
+            neutral8: string;
+            neutral9: string;
+        };
+    };
+}
+v5ComponentThemes = v5ComponentThemes: {
+    readonly Button: {
+        readonly template: 'surface2';
+    };
+    readonly Input: {
+        readonly template: 'surface1';
+    };
+    readonly Progress: {
+        readonly template: 'surface1';
+    };
+    readonly ProgressIndicator: {
+        readonly template: 'surface3';
+    };
+    readonly Slider: {
+        readonly template: 'surface1';
+    };
+    readonly SliderActive: {
+        readonly template: 'surface3';
+    };
+    readonly SliderThumb: {
+        readonly template: 'surface2';
+    };
+    readonly Switch: {
+        readonly template: 'surface2';
+    };
+    readonly TextArea: {
+        readonly template: 'surface1';
+    };
+    readonly Tooltip: {
+        readonly template: 'accent';
+    };
+    readonly SwitchThumb: {
+        readonly template: 'accent';
+    };
+}
+v5ComponentThemesWithInverses = v5ComponentThemesWithInverses: {
+    readonly Button: {
+        readonly template: 'surface2';
+    };
+    readonly Input: {
+        readonly template: 'surface1';
+    };
+    readonly Progress: {
+        readonly template: 'surface1';
+    };
+    readonly Slider: {
+        readonly template: 'surface1';
+    };
+    readonly SliderActive: {
+        readonly template: 'surface3';
+    };
+    readonly Switch: {
+        readonly template: 'surface2';
+    };
+    readonly TextArea: {
+        readonly template: 'surface1';
+    };
+    readonly SwitchThumb: {
+        readonly template: 'accent';
+    };
+    readonly ProgressIndicator: {
+        readonly template: 'accent';
+    };
+    readonly SliderThumb: {
+        readonly template: 'accent';
+    };
+    readonly Tooltip: {
+        readonly template: 'accent';
+    };
+}
+v5GrandchildrenThemes = v5GrandchildrenThemes: {
+    accent: {
+        template: string;
+    };
+    surface1: {
+        template: string;
+    };
+    surface2: {
+        template: string;
+    };
+}
+v5SubtlePaletteAdjustments = v5SubtlePaletteAdjustments: PaletteAdjustments<typeof defaultChildrenThemes>
+v5Templates = v5Templates: Record<"dark_accent" | "dark_base" | "dark_surface1" | "dark_surface2" | "dark_surface3" | "light_accent" | "light_base" | "light_surface1" | "light_surface2" | "light_surface3", {
+    color: number;
+    colorHover: number;
+    colorPress: number;
+    colorFocus: number;
+    background: number;
+    backgroundHover: number;
+    backgroundPress: number;
+    backgroundFocus: number;
+    backgroundActive: number;
+    borderColor: number;
+    borderColorHover: number;
+    borderColorFocus: number;
+    borderColorPress: number;
+    accentBackground: number;
+    accentColor: number;
+    background0: number;
+    background02: number;
+    background04: number;
+    background06: number;
+    background08: number;
+    color1: number;
+    color2: number;
+    color3: number;
+    color4: number;
+    color5: number;
+    color6: number;
+    color7: number;
+    color8: number;
+    color9: number;
+    color10: number;
+    color11: number;
+    color12: number;
+    color0: number;
+    color02: number;
+    color04: number;
+    color06: number;
+    color08: number;
+    placeholderColor: number;
+    colorTransparent: number;
+}>
 [./v5-color-scales types] types/v5-color-scales.d.ts
+v5ColorScales = v5ColorScales: {
+    readonly black: {
+        readonly light: readonly ["#090909", "#151515", "#191919", "#232323", "#333", "#444", "#666", "#777", "#858585", "#aaa", "#ccc", "#ffffff"];
+        readonly dark: readonly ["#090909", "#151515", "#191919", "#232323", "#333", "#444", "#666", "#777", "#858585", "#aaa", "#ccc", "#ffffff"];
+    };
+    readonly white: {
+        readonly light: readonly ["#fff", "#f8f8f8", "hsl(0, 0%, 93%)", "hsl(0, 0%, 85%)", "hsl(0, 0%, 80%)", "hsl(0, 0%, 70%)", "hsl(0, 0%, 59%)", "hsl(0, 0%, 45%)", "hsl(0, 0%, 30%)", "hsl(0, 0%, 20%)", "hsl(0, 0%, 14%)", "hsl(0, 0%, 2%)"];
+        readonly dark: readonly ["#fff", "#f8f8f8", "hsl(0, 0%, 93%)", "hsl(0, 0%, 85%)", "hsl(0, 0%, 80%)", "hsl(0, 0%, 70%)", "hsl(0, 0%, 59%)", "hsl(0, 0%, 45%)", "hsl(0, 0%, 30%)", "hsl(0, 0%, 20%)", "hsl(0, 0%, 14%)", "hsl(0, 0%, 2%)"];
+    };
+    readonly gray: {
+        readonly light: readonly ["#fcfcfc", "#f9f9f9", "#f0f0f0", "#e8e8e8", "#e0e0e0", "#d9d9d9", "#cecece", "#bbbbbb", "#8d8d8d", "#838383", "#646464", "#202020"];
+        readonly dark: readonly ["#111111", "#191919", "#222222", "#2a2a2a", "#313131", "#3a3a3a", "#484848", "#606060", "#6e6e6e", "#7b7b7b", "#b4b4b4", "#eeeeee"];
+    };
+    readonly blue: {
+        readonly light: readonly ["#fbfdff", "#f4faff", "#e6f4fe", "#d5efff", "#c2e5ff", "#acd8fc", "#8ec8f6", "#5eb1ef", "#0090ff", "#0588f0", "#0d74ce", "#113264"];
+        readonly dark: readonly ["#0d1520", "#111927", "#0d2847", "#003362", "#004074", "#104d87", "#205d9e", "#2870bd", "#0090ff", "#3b9eff", "#70b8ff", "#c2e6ff"];
+    };
+    readonly red: {
+        readonly light: readonly ["#fffcfc", "#fff7f7", "#feebec", "#ffdbdc", "#ffcdce", "#fdbdbe", "#f4a9aa", "#eb8e90", "#e5484d", "#dc3e42", "#ce2c31", "#641723"];
+        readonly dark: readonly ["#191111", "#201314", "#3b1219", "#500f1c", "#611623", "#72232d", "#8c333a", "#b54548", "#e5484d", "#ec5d5e", "#ff9592", "#ffd1d9"];
+    };
+    readonly yellow: {
+        readonly light: readonly ["#fdfdf9", "#fefce9", "#fffab8", "#fff394", "#ffe770", "#f3d768", "#e4c767", "#d5ae39", "#ffe629", "#ffdc00", "#9e6c00", "#473b1f"];
+        readonly dark: readonly ["#14120b", "#1b180f", "#2d2305", "#362b00", "#433500", "#524202", "#665417", "#836a21", "#ffe629", "#ffff57", "#f5e147", "#f6eeb4"];
+    };
+    readonly green: {
+        readonly light: readonly ["#fbfefc", "#f4fbf6", "#e6f6eb", "#d6f1df", "#c4e8d1", "#adddc0", "#8eceaa", "#5bb98b", "#30a46c", "#2b9a66", "#218358", "#193b2d"];
+        readonly dark: readonly ["#0e1512", "#121b17", "#132d21", "#113b29", "#174933", "#20573e", "#28684a", "#2f7c57", "#30a46c", "#33b074", "#3dd68c", "#b1f1cb"];
+    };
+    readonly orange: {
+        readonly light: readonly ["#fefcfb", "#fff7ed", "#ffefd6", "#ffdfb5", "#ffd19a", "#ffc182", "#f5ae73", "#ec9455", "#f76b15", "#ef5f00", "#cc4e00", "#582d1d"];
+        readonly dark: readonly ["#17120e", "#1e160f", "#331e0b", "#462100", "#562800", "#66350c", "#7e451d", "#a35829", "#f76b15", "#ff801f", "#ffa057", "#ffe0c2"];
+    };
+    readonly pink: {
+        readonly light: readonly ["#fffcfe", "#fef7fb", "#fee9f5", "#fbdcef", "#f6cee7", "#efbfdd", "#e7acd0", "#dd93c2", "#d6409f", "#cf3897", "#c2298a", "#651249"];
+        readonly dark: readonly ["#191117", "#21121d", "#37172f", "#4b143d", "#591c47", "#692955", "#833869", "#a84885", "#d6409f", "#de51a8", "#ff8dcc", "#fdd1ea"];
+    };
+    readonly purple: {
+        readonly light: readonly ["#fefcfe", "#fbf7fe", "#f7edfe", "#f2e2fc", "#ead5f9", "#e0c4f4", "#d1afec", "#be93e4", "#8e4ec6", "#8347b9", "#8145b5", "#402060"];
+        readonly dark: readonly ["#18111b", "#1e1523", "#301c3b", "#3d224e", "#48295c", "#54346b", "#664282", "#8457aa", "#8e4ec6", "#9a5cd0", "#d19dff", "#ecd9fa"];
+    };
+    readonly teal: {
+        readonly light: readonly ["#fafefd", "#f3fbf9", "#e0f8f3", "#ccf3ea", "#b8eae0", "#a1ded2", "#83cdc1", "#53b9ab", "#12a594", "#0d9b8a", "#008573", "#0d3d38"];
+        readonly dark: readonly ["#0d1514", "#111c1b", "#0d2d2a", "#023b37", "#084843", "#145750", "#1c6961", "#207e73", "#12a594", "#0eb39e", "#0bd8b6", "#adf0dd"];
+    };
+    readonly neutral: {
+        readonly light: readonly ["hsl(0, 0%, 68%)", "hsl(0, 0%, 65%)", "hsl(0, 0%, 62%)", "hsl(0, 0%, 59%)", "hsl(0, 0%, 56%)", "hsl(0, 0%, 53%)", "hsl(0, 0%, 50%)", "hsl(0, 0%, 47%)", "hsl(0, 0%, 44%)", "hsl(0, 0%, 41%)", "hsl(0, 0%, 38%)", "hsl(0, 0%, 32%)"];
+        readonly dark: readonly ["hsl(0, 0%, 68%)", "hsl(0, 0%, 65%)", "hsl(0, 0%, 62%)", "hsl(0, 0%, 59%)", "hsl(0, 0%, 56%)", "hsl(0, 0%, 53%)", "hsl(0, 0%, 50%)", "hsl(0, 0%, 47%)", "hsl(0, 0%, 44%)", "hsl(0, 0%, 41%)", "hsl(0, 0%, 38%)", "hsl(0, 0%, 32%)"];
+    };
+}
+[./v5-color-scales.generated types] types/v5-color-scales.generated.d.ts
 v5ColorScales = v5ColorScales: {
     readonly black: {
         readonly light: readonly ["#090909", "#151515", "#191919", "#232323", "#333", "#444", "#666", "#777", "#858585", "#aaa", "#ccc", "#ffffff"];

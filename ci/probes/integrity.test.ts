@@ -145,10 +145,12 @@ test('S-29 / P-52 inspect the actual pack, its inline and indexed maps and cache
 
 test('the packed gate scans each member of the pinned release declaration bundle', async () => {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-release-declarations-'))
-  const name = 'repo/ci/gates/api/release-declarations.tar.gz'
+  const name = 'devtools/cli/tests/package-migration/release/release-declarations.tar.gz'
   const archive = join(root, name)
   try {
-    await mkdir(join(root, 'repo/ci/gates/api'), { recursive: true })
+    await mkdir(join(root, 'devtools/cli/tests/package-migration/release'), {
+      recursive: true,
+    })
     await Bun.Archive.write(
       archive,
       {
@@ -165,7 +167,10 @@ test('the packed gate scans each member of the pinned release declaration bundle
       ),
       packages: { widget: { version: '1.0.0' } },
     }
-    await writeFile(join(root, 'repo/ci/gates/api/releases.json'), JSON.stringify(pin))
+    await writeFile(
+      join(root, 'devtools/cli/tests/package-migration/release/releases.json'),
+      JSON.stringify(pin)
+    )
     expect(await inspectPackedArchive(archive, name)).toEqual([])
     await Bun.Archive.write(
       archive,

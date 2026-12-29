@@ -1,6 +1,0 @@
-# @thestralui/get-token
-
-[. types] types/index.d.ts
-getRadius = getRadius: (radius: GetTokenBase) => Variable<number>
-getSize = getSize: (size: GetTokenBase) => Variable<number>
-getSpace = getSpace: (space: GetTokenBase) => Variable<number>

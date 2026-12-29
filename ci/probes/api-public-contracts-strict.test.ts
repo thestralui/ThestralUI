@@ -10,7 +10,7 @@ test('strict source and excluded tests both reject untyped consumer inputs', asy
   const root = join(temp, 'repo')
   try {
     const dir = join(root, 'ci/probes')
-    const pkg = join(root, 'code/core/fixture')
+    const pkg = join(root, 'packages/core/fixture')
     await mkdir(dir, { recursive: true })
     await mkdir(join(pkg, '__tests__'), { recursive: true })
     await symlink(
@@ -49,14 +49,14 @@ test('strict source and excluded tests both reject untyped consumer inputs', asy
       name,
       before,
       after,
-      /new code\/core\/fixture\/index.ts:1 \[TS7006\]/
+      /new packages\/core\/fixture\/index.ts:1 \[TS7006\]/
     )
-    expect(after.output).toMatch(/new code\/core\/fixture\/index.ts:1 \[TS7006\]/)
+    expect(after.output).toMatch(/new packages\/core\/fixture\/index.ts:1 \[TS7006\]/)
     expect(after.output).toMatch(
-      /new code\/core\/fixture\/__tests__\/smoke.test.ts:1 \[TS7006\]/
+      /new packages\/core\/fixture\/__tests__\/smoke.test.ts:1 \[TS7006\]/
     )
     expect(after.output).toMatch(
-      /new code\/core\/fixture\/__tests__\/smoke.test.ts:2 \[TS2322\]/
+      /new packages\/core\/fixture\/__tests__\/smoke.test.ts:2 \[TS2322\]/
     )
     const entries = Array.from(
       after.output.matchAll(/new (.*?):\d+ \[(TS\d+)\].*?\(([a-f0-9]{64})\)$/gm),
@@ -83,7 +83,7 @@ test('strict source and excluded tests both reject untyped consumer inputs', asy
     )
     const reduced = runFixtureGate(root, [name], env)
     expect(reduced.status, reduced.output).toBe(1)
-    expect(reduced.output).toContain('stale code/core/fixture/index.ts [TS7006]')
+    expect(reduced.output).toContain('stale packages/core/fixture/index.ts [TS7006]')
     await writeFile(
       join(pkg, 'tsconfig.json'),
       '{"compilerOptions":{"moduleResolution":"node"}}'
@@ -91,8 +91,8 @@ test('strict source and excluded tests both reject untyped consumer inputs', asy
     await writeFile(join(pkg, 'legacy.ts'), 'export const legacy = (value) => value\n')
     const legacy = runFixtureGate(root, [name], env)
     expect(legacy.status, legacy.output).toBe(1)
-    expect(legacy.output).toContain('code/core/fixture/tsconfig.json:1 [TS5108]')
-    expect(legacy.output).toContain('new code/core/fixture/legacy.ts:1 [TS7006]')
+    expect(legacy.output).toContain('packages/core/fixture/tsconfig.json:1 [TS5108]')
+    expect(legacy.output).toContain('new packages/core/fixture/legacy.ts:1 [TS7006]')
   } finally {
     await rm(temp, { recursive: true, force: true })
   }

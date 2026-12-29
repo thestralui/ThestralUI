@@ -1,5 +1,0 @@
-# @thestralui/use-keyboard-visible
-
-[. types] types/index.d.ts
-useKeyboardFrame = export declare function useKeyboardFrame(): KeyboardMetrics | undefined;
-useKeyboardVisible = useKeyboardVisible: () => boolean

@@ -1,7 +1,0 @@
-# @thestralui/generate-themes
-
-[. types] types/index.d.ts
-generateThemes = export declare function generateThemes(inputFile: string): Promise<{
-    generated: string;
-} | undefined>;
-writeGeneratedThemes = export declare function writeGeneratedThemes(thestraluiDotDir: string, outPath: string, generatedOutput: Awaited<ReturnType<typeof generateThemes>>): Promise<void>;

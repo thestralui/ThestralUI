@@ -6,7 +6,7 @@ import {
   type DeclarationModule,
 } from './api-public-contracts-declarations'
 
-export const surfaces = ['thestralui', '@thestralui/core']
+export const surfaces = ['thestralui', 'thestralui/styling']
 export const familyDir = 'docs/components'
 export const inventoryFile = familyDir + '/inventory.json'
 export type Props = Map<string, string>
@@ -79,16 +79,15 @@ export function readBindings(checker: ts.TypeChecker, modules: DeclarationModule
     if (!rows.has(symbol)) rows.set(symbol, readProps(checker, symbol, typeNames))
     return rows.get(symbol)!
   }
-  const ui = modules
-    .filter((m) => m.pkg.dir.startsWith('code/ui/') && m.subpath === '.')
-    .map((m) => m.pkg.name)
+  const route = (m: DeclarationModule) => m.pkg.name + m.subpath.slice(1)
+  const ui = modules.filter((m) => m.pkg.name === 'thestralui').map(route)
   for (const name of new Set([...surfaces, ...ui])) {
-    const entry = modules.find((m) => m.pkg.name === name && m.subpath === '.')
+    const entry = modules.find((m) => route(m) === name)
     if (!entry?.exports.length)
       throw Error('Missing packed root declarations for ' + name)
     const conditions =
       JSON.parse(readFileSync(entry.pkg.packed + '/package.json', 'utf8')).exports?.[
-        '.'
+        entry.subpath
       ] ?? {}
     const platforms = [
       ...('browser' in conditions || 'import' in conditions ? ['web'] : []),

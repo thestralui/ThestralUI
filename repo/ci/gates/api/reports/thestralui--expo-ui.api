@@ -1,0 +1,36 @@
+# @thestralui/expo-ui
+
+[. types] types/load-menu.d.ts
+loadExpoMenu = export declare function loadExpoMenu(isIOS: () => boolean, createSwift: (options: Parameters<typeof createSwiftMenu>[0]) => Renderer, androidMenuView: (load: () => Renderer) => Renderer): Renderer | null;
+[./badge types] types/badge.d.ts
+decorateBadge = export declare function decorateBadge(child: ReactNode, value: string, spokenValue: string, testID?: string): import("react").ReactElement<CommonViewModifierProps, string | import("react").JSXElementConstructor<any>> | undefined;
+[./compose-menu.native types] types/compose-menu.native.d.ts
+ComposeMenuFactory = export type ComposeMenuFactory = (compose: typeof import('@expo/ui/jetpack-compose'), systemColors: (dark: boolean) => MenuColors, modifiers?: Pick<typeof import('@expo/ui/jetpack-compose/modifiers'), 'toggleable' | 'selectableGroup'>) => React.ComponentType<ComposeMenuProps>;
+composeMenu = export declare function composeMenu(PressBoundary: Trigger, ...args: Parameters<ComposeMenuFactory>): React.ComponentType<ComposeMenuProps>;
+loadComposeMenu = export declare function loadComposeMenu(createMenu: ComposeMenuFactory, systemColors: (dark: boolean) => MenuColors): React.ComponentType<ComposeMenuProps> | undefined;
+[./load-badge types] types/load-badge.d.ts
+loadSwiftUI = export declare function loadSwiftUI(): {
+    Text: any;
+    Label: any;
+    badge: any;
+    accessibilityValue: any;
+};
+[./load-menu types] types/load-menu.d.ts
+[./menu types] types/menu.d.ts
+ExpoMenuAction = export type ExpoMenuAction = Omit<MenuAction, 'image' | 'subactions'> & {
+    image?: unknown;
+    subactions?: ExpoMenuAction[];
+};
+ExpoMenuViewProps = export type ExpoMenuViewProps = Omit<MenuViewProps, 'actions'> & {
+    actions: ExpoMenuAction[];
+};
+createMenuAdapter = export declare function createMenuAdapter(NativeMenuView: ComponentType<ExpoMenuViewProps>, isAndroid: boolean, SubmenuNavigation: ComponentType<{
+    children: ReactElement<ExpoMenuViewProps>;
+}>): NativeMenuAdapter;
+[./swift-menu types] types/swift-menu.d.ts
+createSwiftMenu = export declare function createSwiftMenu({ swiftUI, modifiers, }: {
+    swiftUI: SwiftUIModule;
+    modifiers: SwiftUIModifiersModule;
+}, resolveMenuAsset: (id: number) => {
+    uri: string;
+} | undefined): ComponentType<ExpoMenuViewProps>;

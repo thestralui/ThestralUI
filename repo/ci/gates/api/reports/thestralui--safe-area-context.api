@@ -1,0 +1,10 @@
+# @thestralui/safe-area-context
+
+[. types] types/index.d.ts
+createSafeAreaContext = export declare function createSafeAreaContext(): SafeAreaContext;
+[./contexts types] types/contexts.d.ts
+loadContexts = export declare function loadContexts(): typeof import('react-native-safe-area-context') | undefined;
+[./index types] types/index.d.ts
+[./index.web types] types/index.web.d.ts
+[./listener types] types/listener.d.ts
+getListener = export declare function getListener(platform: string): typeof import("react-native-safe-area-context").SafeAreaListener | undefined;

@@ -1,0 +1,14 @@
+# @thestralui/motion
+
+[. types] types/driver.d.ts
+MotionAnimatedNumberStyle = export type MotionAnimatedNumberStyle = {
+    getStyle: (...args: any[]) => Record<string, unknown>;
+    motionValue?: MotionValue<number>;
+    motionValues?: MotionValue<number>[];
+};
+createMotionDriver = export declare function createMotionDriver<A>(animations: A, { useIsomorphicLayoutEffect, useHydrating, normalizeValueWithProperty, disableAnimationProps, resolve, easingToBezier, getTransitionForKey, hasTransition, styleKeysForProperty, }: Rules): MotionDriver<A>;
+readMotionStyle = export declare function readMotionStyle(animatedStyle: MotionAnimatedNumberStyle): Record<string, unknown>;
+useMotionValues = export declare function useMotionValues(hostRef: React.RefObject<HTMLElement | null>, animatedStyle: MotionAnimatedNumberStyle | undefined, resolve: ((source: Record<string, unknown>) => Record<string, unknown>) | undefined, { useIsomorphicLayoutEffect, normalizeValueWithProperty, frames, }: Pick<Rules, 'useIsomorphicLayoutEffect' | 'normalizeValueWithProperty'> & {
+    frames: Frames;
+}): ReturnType<typeof useAnimate>[0];
+[./driver types] types/driver.d.ts

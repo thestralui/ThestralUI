@@ -1,0 +1,1805 @@
+# @thestralui/compiler
+
+[. types] types/static/index.d.ts
+BuildConfigLoader = export type BuildConfigLoader = (absolutePath: string, root: string) => Promise<EvaluatedBuildConfigModule>;
+CSS_FILE_NAME = CSS_FILE_NAME = "__snack.css"
+CompilerComponentModule = export interface CompilerComponentModule {
+    moduleName: string;
+    resolvedId: string;
+}
+CompilerComponentRegistry = export interface CompilerComponentRegistry {
+    /** host-resolved module id -> the module name its components register under */
+    modulesById: Map<string, string>;
+    componentsByModule: Map<string, LoadedComponents>;
+}
+CompilerFrontend = export declare class CompilerFrontend {
+    private readonly session;
+    private queue;
+    private readonly planCaches;
+    private readonly moduleRecords;
+    private moduleContext;
+    private readonly discovery;
+    /**
+     * One cache per project root and platform. Absent when the project produced
+     * no content stamp, in which case plans are never persisted rather than
+     * persisted under an identity that cannot see a config change.
+     */
+    private planCacheFor;
+    /** Hits, misses and writes across every plan cache this frontend has used. */
+    get planCacheStats(): {
+        hits: number;
+        misses: number;
+        writes: number;
+    };
+    compile(input: CompilerInput): Promise<CompilerResult>;
+    update(input: CompilerUpdateInput): Promise<ResolvedModuleId[]>;
+    has(id: string): boolean;
+    dependentsOf(id: string): ResolvedModuleId[];
+    remove(id: string): Promise<import("../../index.js").GraphInvalidation>;
+    parseCount(id: string): number;
+    private compileNow;
+    /** host-resolved ids of every module discovery found components in */
+    discoveredModuleIds(): string[];
+    private buildTree;
+}
+CompilerInput = export interface CompilerInput {
+    id: string;
+    source: string;
+    root: string;
+    target: CompilerTarget;
+    /** Host environment whose resolver produced this module graph. */
+    environment?: string;
+    project: CompilerProject;
+    resolve(specifier: string, importer: string): Promise<CompilerResolution | null>;
+    load(id: string): Promise<string | null>;
+    /**
+     * Evaluate a host-resolved module and return its exports. The frontend asks
+     * for every package a JSX element or styled() base imports from that is not
+     * in the configured `components` list, once per module per project, and
+     * lowers against the static configs it finds. Return null (or throw) when
+     * the host cannot evaluate the module; those elements stay on the runtime
+     * path exactly as before.
+     */
+    evaluate?: ComponentModuleEvaluator;
+}
+CompilerProject = export interface CompilerProject {
+    projectInfo: ThestralUIProjectInfo;
+    componentModules: CompilerProjectComponentModule[];
+    generation: string;
+    /** Keep elements with dynamic style props fully on the runtime path. */
+    disablePartialExtraction?: boolean;
+    /** emit native theme-token mappings for the native style engine */
+    experimentalNativeFastPath?: boolean;
+    /** Zero-runtime mode, which makes the host's diagnostics mode-aware. */
+    zeroRuntime?: boolean;
+    /**
+     * Content identity of everything a lowering plan depends on that is not a
+     * module: the compiler build, the evaluated config and component registry,
+     * the platform, and the modes. Null when the project could not name the files
+     * that determine it, in which case nothing is cached to disk.
+     */
+    cacheStamp: string | null;
+}
+CompilerProjectComponentModule = export interface CompilerProjectComponentModule {
+    moduleName: string;
+    id: string;
+}
+CompilerResolution = export interface CompilerResolution {
+    id: string;
+    external?: boolean;
+}
+CompilerResult = export interface CompilerResult {
+    plan: LoweredModulePlan;
+    output: AppliedLoweredModule;
+    invalidatedIds: ResolvedModuleId[];
+}
+CompilerUpdateInput = export type CompilerUpdateInput = CompilerInput;
+ComponentDiscovery = export declare class ComponentDiscovery {
+    #private;
+    clear(): void;
+    /** host-resolved ids of every module discovery found components in */
+    ids(): string[];
+    /** re-register everything found so far into a freshly built registry */
+    seed(registry: CompilerComponentRegistry): void;
+    prepare(module: MaterializedModule, registry: CompilerComponentRegistry, evaluate: ComponentModuleEvaluator | undefined): Promise<void>;
+}
+ComponentModuleEvaluator = export type ComponentModuleEvaluator = (module: {
+    id: string;
+    specifier: string;
+}) => Promise<Record<string, unknown> | null>;
+DEPENDENCY_TYPE = export declare enum DEPENDENCY_TYPE {
+    dependencies = "dependencies",
+    devDependencies = "devDependencies",
+    optionalDependencies = "optionalDependencies",
+    peerDependencies = "peerDependencies",
+    resolutions = "resolutions"
+}
+EvaluatedBuildConfigModule = export type EvaluatedBuildConfigModule = {
+    /** the module's exports, default included */
+    exports: Record<string, unknown>;
+    /** every file the evaluation read, absolute or relative to the project root */
+    dependencies: string[];
+};
+EvaluatedThestralUIModule = export type EvaluatedThestralUIModule = {
+    moduleName: string;
+    module: Record<string, unknown>;
+};
+EvaluatedThestralUIProject = export type EvaluatedThestralUIProject = {
+    config: Record<string, unknown>;
+    components: EvaluatedThestralUIModule[];
+    /**
+     * Every file the host's module runner evaluated to produce this config and
+     * these components, node_modules included. The compile cache stamp is hashed
+     * from their bytes, so an incomplete list is worse than none: omit it and the
+     * project simply gets no cache.
+     */
+    stampSources?: string[];
+};
+FAILED_EVAL = FAILED_EVAL: unique symbol
+GlobalCSSFailure = export interface GlobalCSSFailure {
+    kind: GlobalCSSFailureKind;
+    cssPath: string;
+    message: string;
+}
+GlobalCSSFailureKind = export type GlobalCSSFailureKind = 'missing' | 'stale' | 'unimported';
+GlobalCSSOwnership = export interface GlobalCSSOwnership {
+    /** Absolute path of the artifact this build owns. */
+    cssPath: string;
+}
+ISLAND_EXTERNAL_GLOBALS = ISLAND_EXTERNAL_GLOBALS: Record<string, string>
+ISLAND_EXTERNAL_GLOBAL_PATHS = ISLAND_EXTERNAL_GLOBAL_PATHS: Record<string, string[]>
+ISLAND_REGISTRY_KEY = ISLAND_REGISTRY_KEY = "__thestralui_islands__"
+ISLAND_RUNTIME_KEY = ISLAND_RUNTIME_KEY = "__thestralui_island_runtime__"
+IslandGenerationInput = export interface IslandGenerationInput {
+    island: ZeroIsland;
+    /** Names the integration in the loader's recovery diagnostic. */
+    integration: string;
+    /** Absolute path of the app's thestralui config module. */
+    configPath: string;
+    /** URL the loader fetches the built island bundle from. */
+    scriptUrl: string;
+    /** URL of the one generated CSS artifact both entries load. */
+    cssHref: string;
+}
+IslandThemeBridge = export interface IslandThemeBridge {
+    id: string;
+    name: string;
+    layers: IslandThemeBridgeLayer[];
+}
+IslandThemeBridgeLayer = export interface IslandThemeBridgeLayer {
+    inlineValues: {
+        values: Record<string, string | number>;
+        themes?: Record<string, Record<string, string | number>>;
+    };
+    inlineClassName: string;
+}
+LoadCompilerProjectInput = export interface LoadCompilerProjectInput {
+    root: string;
+    target: CompilerTarget;
+    options: Partial<ThestralUIOptions>;
+    generation: string | ((projectInfo: ThestralUIProjectInfo, componentModules: CompilerProjectComponentModule[], options: ThestralUIOptions) => string);
+    rebuild?: boolean;
+    /**
+     * `name@version` for the host integration package, folded into the cache
+     * stamp so a plugin upgrade cannot reuse plans built by the previous one.
+     */
+    hostVersions?: readonly string[];
+    missingProjectMessage?: string;
+    load?: (options: ThestralUIOptions, rebuild: boolean) => Promise<ThestralUIProjectInfo | null>;
+    resolveComponents?: (moduleNames: readonly string[], projectInfo: ThestralUIProjectInfo, options: ThestralUIOptions) => Promise<CompilerProjectComponentModule[]>;
+}
+MEDIA_SEP = MEDIA_SEP = "_"
+Options = export type Options = {
+    depType?: readonly `${DEPENDENCY_TYPE}`[];
+    fix?: boolean;
+    ignoreDep?: readonly string[];
+    ignoreDepPattern?: readonly string[];
+    ignorePackage?: readonly string[];
+    ignorePackagePattern?: readonly string[];
+    ignorePath?: readonly string[];
+    ignorePathPattern?: readonly string[];
+};
+OwningPackage = export interface OwningPackage {
+    name: string | null;
+    manifest: string;
+}
+SHOULD_DEBUG = SHOULD_DEBUG: boolean | undefined
+StaticThemeNode = export interface StaticThemeNode {
+    kind: 'Theme' | 'ThemeUpdate';
+    element: AstNode;
+    opening: AstNode;
+    closing: AstNode | null;
+    options: ThemeNameOption[];
+    contain: boolean;
+    /** The compiled inline-value layer, when the node carries theme-key props. */
+    layer: IslandThemeBridgeLayer | null;
+}
+StaticThemeReadResult = export interface StaticThemeReadResult {
+    node: StaticThemeNode | null;
+    violations: ZeroViolation[];
+    /** The CSS rules the node's inline values need, keyed by their class name. */
+    css: Map<string, string>;
+}
+StyleObject = export type StyleObject = [
+    property: string,
+    value: any,
+    identifier: string,
+    pseudo: 'hover' | 'focus' | 'focus-visible' | 'focus-within' | 'active' | undefined,
+    rules: string[]
+];
+ThemeBranch = export interface ThemeBranch {
+    test: string | null;
+    name: string;
+    isNew: boolean;
+    /** mirrors ThemeState.schemeAuthored: a scheme this node named outright. */
+    schemeAuthored: boolean;
+}
+ThemeNameOption = export interface ThemeNameOption {
+    test: string | null;
+    name: string | undefined;
+}
+ThestralUIBuildOptions = export interface ThestralUIBuildOptions {
+    /** Project root used to resolve compiler config and component modules. */
+    root?: string;
+    /**
+     * Component packages to evaluate up front (default ['thestralui']). The compiler
+     * discovers any other package a JSX element or styled() base imports from as
+     * it compiles, so this is an optional warm-up, not a requirement.
+     */
+    components?: string[];
+    /**
+     * Dangerous escape hatch for runtime-only modules that the compiler should
+     * not evaluate while loading the ThestralUI config and configured components.
+     *
+     * Ignored modules receive an empty object during static evaluation, which
+     * weakens the compiler's correctness check. Only add a module when its
+     * exports are not used to create the config or components.
+     */
+    dangerouslyIgnoreStaticEvaluationModules?: string[];
+    /**
+     * relative path to your thestralui.config.ts
+     */
+    config?: string;
+    /**
+     * Use the new ThemeBuilder in `@thestralui/themes` to create beautiful theme sets,
+     * see docs at https://github.com/roopism/thestralUI
+     * This helps you automate generating the build themes typescript file which loads fastere
+     * and has smaller bundle size.
+     */
+    themeBuilder?: {
+        input: string;
+        output: string;
+    };
+    /**
+     * Emit design system related CSS during build step for usage with frameworks
+     */
+    outputCSS?: string | null | false;
+    /**
+     * (Experimental) outputs themes using CSS Nesting https://caniuse.com/css-nesting
+     * Which can cut them in half due to no media query duplication.
+     */
+    useCSSNesting?: boolean;
+    /**
+     * ThestralUI can follow imports and evaluate them when parsing styles, leading to
+     * higher percent of flattened / optimized views. We normalize this to be the
+     * full path of the file, always ending in ".js".
+     *
+     * So to have ThestralUI partially evaluate "app/src/constants.tsx" you can put
+     * ["app/src/constants.js"].
+     */
+    importsWhitelist?: string[];
+    /**
+     * Whitelist file extensions to evaluate
+     *
+     * @default ['.tsx', '.jsx']
+     */
+    includeExtensions?: string[];
+    /**
+     * Web-only. Allows you to trim the bundle size of react-native-web.
+     * Pass in values like ['Switch', 'Modal'].
+     */
+    excludeReactNativeWebExports?: string[];
+    /**
+     * Enable logging the time it takes to extract.
+     *
+     * @default true
+     */
+    logTimings?: boolean;
+    /**
+     * Custom prefix for the timing logs
+     */
+    prefixLogs?: string;
+    /**
+     * Completely disable thestralui for these files
+     */
+    disable?: boolean | string[];
+    /**
+     * Disable just optimization for these files, but enable helpful debug attributes.
+     */
+    disableExtraction?: boolean | string[];
+    /**
+     * Disable partial extraction (extracting static style props into CSS beside
+     * retained runtime props on the same element). Elements with dynamic style
+     * props stay fully on the runtime path instead.
+     */
+    disablePartialExtraction?: boolean;
+    /**
+     * Disable just the addition of data- attributes that are added in dev mode to help
+     * tie DOM to your filename/component-name.
+     */
+    disableDebugAttr?: boolean;
+    /**
+     * (Advanced) Disable evaluation of useMedia() hook
+     */
+    disableExtractInlineMedia?: boolean;
+    /**
+     * (Advanced) Disable just view flattening.
+     */
+    disableFlattening?: boolean;
+    /**
+     * (Advanced) Disable extracting to theme variables.
+     */
+    disableExtractVariables?: boolean | 'theme';
+    /**
+     * (Advanced) Disables the initial build and attempts to load from the .thestralui directory
+     */
+    disableInitialBuild?: boolean;
+    /**
+     * If you have a thestralui.build.ts file that describes your compiler setup, you can set it here
+     */
+    buildFile?: string;
+    evaluateVars?: boolean;
+    cssPath?: string;
+    cssData?: any;
+    deoptProps?: Set<string>;
+    excludeProps?: Set<string>;
+    inlineProps?: Set<string>;
+    /**
+     * Use the browser compatibility entry for better tree shaking on web.
+     * Set to 'without-animated' to exclude animated components.
+     */
+    useReactNativeWebLite?: boolean | 'without-animated';
+    disableWatchThestralUIConfig?: boolean;
+    experimental?: {
+        /**
+         * Emit native flattened views with theme-token mappings for the experimental
+         * native style engine. Web output is unaffected.
+         */
+        nativeFastPath?: boolean;
+        /**
+         * (Experimental, web only) Build a zero-runtime web entry graph.
+         *
+         * - `'report'` runs every zero analysis and writes the report, but keeps the
+         *   full runtime and exits successfully.
+         * - `true` enforces the contract and builds one zero-runtime entry graph.
+         * - `{ islands }` also treats each listed module glob as the root of a
+         *   separately compiled full-runtime entry.
+         */
+        zeroRuntime?: true | 'report' | {
+            islands: string[];
+        };
+    };
+}
+ThestralUICompilerHostOptions = export interface ThestralUICompilerHostOptions {
+    target: CompilerTarget;
+    thestraluiConfig: ThestralUIInternalConfig;
+    components: LoadedComponents[];
+    componentModules: CompilerComponentModule[];
+    /** shared with the frontend so discovery during `prepare` is visible to this host */
+    registry?: CompilerComponentRegistry;
+    /** Keep elements with dynamic style props fully on the runtime path. */
+    disablePartialExtraction?: boolean;
+    /** emit native theme-token mappings for the native style engine */
+    experimentalNativeFastPath?: boolean;
+    /**
+     * Zero-runtime mode. The diagnostics stay the same shape; what changes is that
+     * a spread the compiler cannot prove style-free is rejected instead of merged,
+     * and the sites whose rule differs from their code's default say so.
+     */
+    zeroRuntime?: boolean;
+}
+ThestralUIOptions = export interface ThestralUIOptions extends ThestralUIBuildOptions {
+    platform?: 'native' | 'web';
+    /** native config OS; defaults to EXPO_OS or ios. One supplies it for native builds. */
+    nativePlatform?: 'ios' | 'android' | 'macos';
+}
+ThestralUIPlatform = export type ThestralUIPlatform = 'native' | 'web';
+ThestralUIProjectInfo = export type ThestralUIProjectInfo = {
+    components?: LoadedComponents[];
+    thestraluiConfig?: ThestralUIInternalConfig | null;
+    nameToPaths?: NameToPaths;
+    cached?: boolean;
+    dependencies?: string[];
+    /**
+     * The files whose bytes determine every compiler input this project produced:
+     * the evaluated config and each component's static config. The compile cache
+     * stamp is hashed from them, so they must be complete - a project that cannot
+     * name them gets no stamp and no cache rather than a stamp that misses a
+     * config change.
+     */
+    stampSources?: string[];
+};
+ThestralUIRuntimeLiteral = export type ThestralUIRuntimeLiteral = 'full' | 'zero' | 'island';
+ZERO_COMPILER_VERSION = ZERO_COMPILER_VERSION = "zero-1/plan-7"
+ZERO_INTEGRATION_SUPPORT = ZERO_INTEGRATION_SUPPORT: Record<ZeroIntegration, {
+    base: boolean;
+    islands: boolean;
+}>
+ZERO_OUT_DIRNAME = ZERO_OUT_DIRNAME = ".thestralui/zero"
+ZeroArtifactIdentity = export interface ZeroArtifactIdentity {
+    runtimeLiteral: ThestralUIRuntimeLiteral;
+    target: 'web' | 'native';
+    configGeneration: string;
+    cssHash: string;
+    compilerVersion: string;
+    islandEntries: string[];
+    bridgeManifestHash: string;
+    islandOutputHashes: Record<string, string>;
+}
+ZeroCSSArtifact = export declare class ZeroCSSArtifact {
+    #private;
+    constructor(cssPath: string);
+    get cssPath(): string;
+    expectIslands(ids: readonly string[]): void;
+    setConfigCSS(css: string): void;
+    setZeroModuleCSS(moduleId: string, css: string): void;
+    setIslandModuleCSS(islandId: string, moduleId: string, css: string): void;
+    /** This island's collected rules, in deterministic module order. */
+    islandCSS(islandId: string): string[];
+    /** Marks an island as compiled even when it contributed no atomic rules. */
+    markIslandComplete(islandId: string): void;
+    /** Collected zero-graph module CSS, for an integration that persists it. */
+    zeroModuleEntries(): [string, string][];
+    bridgeEntries(): [string, string][];
+    setBridgeRules(bridgeId: string, css: string): void;
+    clearGraphs(): void;
+    /** The missing pieces that block deriving THESTRALUI_DID_OUTPUT_CSS. */
+    missing(): string[];
+    isComplete(): boolean;
+    /** Deterministic order: config, zero atomic, island atomic, bridge classes. */
+    css(): string;
+    hash(): string;
+    /**
+     * Writes the artifact and returns whether the derived
+     * `THESTRALUI_DID_OUTPUT_CSS='1'` claim is now legal.
+     */
+    write(): {
+        path: string;
+        hash: string;
+        complete: boolean;
+        missing: string[];
+    };
+}
+ZeroForbiddenModule = export interface ZeroForbiddenModule {
+    id: string;
+    /** Shortest importer chain from an entry to the forbidden module. */
+    chain: string[];
+    /** The package that owns the module, which is what the gate matched on. */
+    owner: string;
+}
+ZeroGraphModule = export interface ZeroGraphModule {
+    id: string;
+    /** Direct importers of this module inside the same graph. */
+    importers?: readonly string[];
+}
+ZeroGraphReceipt = export interface ZeroGraphReceipt {
+    integration: string;
+    graph: 'zero' | 'island' | 'negative-control';
+    entries: string[];
+    moduleCount: number;
+    thestraluiModules: string[];
+    forbidden: ZeroForbiddenModule[];
+    cssArtifact: {
+        path: string;
+        hash: string;
+    } | null;
+    identity: string;
+    gzip?: Record<string, number>;
+    /**
+     * Whether this build restored its artifact from a persisted plan cache
+     * instead of rescanning. Only integrations that cache plans set it.
+     */
+    plansRestoredFromCache?: boolean;
+}
+ZeroIntegration = export type ZeroIntegration = 'vite' | 'next-webpack' | 'metro-web';
+ZeroIsland = export interface ZeroIsland {
+    /** Stable, deterministic id derived from the island module's root-relative path. */
+    id: string;
+    /** Absolute path of the island root module. */
+    module: string;
+    /** Absolute path of the generated loader the zero graph imports. */
+    loader: string;
+    /** Absolute path of the generated full-runtime entry. */
+    entry: string;
+}
+ZeroModuleTransformInput = export interface ZeroModuleTransformInput {
+    /**
+     * `report` runs every analysis and returns the source unchanged, so a project
+     * can see its violations without moving off the full runtime.
+     */
+    mode: 'report' | 'enforce';
+    id: string;
+    /** Project root, so bridge ids are stable and unique across modules. */
+    root: string;
+    source: string;
+    /** The module's lowering plan. Erasure only runs on a plan with no violations. */
+    plan: LoweredModulePlan;
+    config: ThestralUIInternalConfig;
+    /** Specifier prefixes that name the ThestralUI surface, e.g. `thestralui`. */
+    isThestralUISpecifier(specifier: string): boolean;
+    /** Island id when a specifier resolves to a generated island loader. */
+    resolveIslandLoader(specifier: string): {
+        islandId: string;
+    } | null;
+    /** Island id when a specifier resolves to a declared island root module. */
+    resolveIslandModule(specifier: string): string | null;
+}
+ZeroModuleTransformResult = export interface ZeroModuleTransformResult {
+    output: AppliedLoweredModule;
+    edits: SourceEdit[];
+    /** Deterministic bridge descriptors this module produced, by island id. */
+    bridges: Map<string, IslandThemeBridge[]>;
+    /** Inline-value CSS rules keyed by their generated class name. */
+    bridgeCSS: Map<string, string>;
+    violations: ZeroViolation[];
+    erased: {
+        modules: string[];
+        bindings: string[];
+        styledDefinitions: string[];
+        /** Erased declarators this module also exported. */
+        exports: string[];
+    };
+    /** Animated-number hooks rewritten from the public barrel to the leaf. */
+    rewrittenAnimatedNumberHooks: string[];
+}
+ZeroRuntimeMode = export type ZeroRuntimeMode = 'off' | 'report' | 'enforce';
+ZeroRuntimeResolved = export interface ZeroRuntimeResolved {
+    mode: ZeroRuntimeMode;
+    /** The project being built. The graph gate excludes its own package. */
+    root: string;
+    islandGlobs: string[];
+    islands: ZeroIsland[];
+    /** Absolute directory holding generated loaders, entries, and receipts. */
+    outDir: string;
+    /** Absolute path of the single generated CSS artifact. */
+    cssPath: string;
+}
+ZeroViolationSite = export interface ZeroViolationSite {
+    file: string;
+    line: number;
+    column: number;
+    rule: ZeroRule;
+    code: string;
+    component?: string;
+    message: string;
+}
+assertZeroConfigDrivers = export declare function assertZeroConfigDrivers(config: ThestralUIInternalConfig): void;
+assertZeroIntegrationSupport = export declare function assertZeroIntegrationSupport(integration: ZeroIntegration, resolved: ZeroRuntimeResolved): void;
+canonicalizeBridgeManifest = export declare function canonicalizeBridgeManifest<T>(manifest: T): T;
+checkDeps = export declare function checkDeps(root: string): Promise<void>;
+checkGlobalCSSArtifact = export declare function checkGlobalCSSArtifact(input: {
+    cssPath: string;
+    expectedCSS: string;
+    loadedModuleIds: Iterable<string>;
+    /** How the entry is expected to reach the artifact, printed on failure. */
+    importHint: string;
+}): GlobalCSSFailure | null;
+checkZeroGraph = export declare function checkZeroGraph(input: {
+    entries: readonly string[];
+    /** The modules that actually shipped in the emitted chunks. */
+    modules: readonly ZeroGraphModule[];
+    /**
+     * Importer edges for the whole resolved graph. A forbidden module's chain
+     * usually runs through modules that were merged into another chunk, so the
+     * shipped set alone cannot reconstruct it.
+     */
+    importerEdges?: ReadonlyMap<string, readonly string[]>;
+    /**
+     * The project being built. Its own package.json is what
+     * `isThestralUIModuleId` excludes, so a project named `@thestralui/something` does
+     * not report every one of its own modules as a forbidden ThestralUI module.
+     *
+     * It cannot be derived from the entries: webpack's entry for a Next app is
+     * `node_modules/next/dist/client/next.js`, which belongs to `next`.
+     */
+    root: string;
+}): {
+    thestraluiModules: string[];
+    forbidden: ZeroForbiddenModule[];
+};
+clearFormatCache = export declare function clearFormatCache(): void;
+compilerBuildHash = compilerBuildHash: string
+compilerProjectStamp = export declare function compilerProjectStamp(input: {
+    stampSources: readonly string[];
+    hostVersions: readonly string[];
+    target: CompilerTarget;
+    componentModules: readonly CompilerProjectComponentModule[];
+    disablePartialExtraction: boolean;
+    experimentalNativeFastPath: boolean;
+    zeroRuntime: boolean;
+    /**
+     * `process.env.NODE_ENV === 'development'` in the process that builds plans.
+     * The host emits debug-receipt edits into `plan.edits` only in development
+     * (compilerHost.ts's developmentDebugInstrumentation), so a development plan
+     * is not a plan a production build may reuse. This is the ONLY ambient input
+     * to a plan, and it lives in the stamp so every host inherits it rather than
+     * each one remembering to add it to its own key.
+     */
+    development: boolean;
+}): string | null;
+concatClassName = export declare function concatClassName(...args: any[]): any;
+createComponentRegistry = export declare function createComponentRegistry(components: readonly LoadedComponents[], componentModules: readonly CompilerComponentModule[]): CompilerComponentRegistry;
+createThestralUICompilerHost = export declare function createThestralUICompilerHost(options: ThestralUICompilerHostOptions): CompilerLoweringHost;
+createTsconfigPathsMatcher = export declare function createTsconfigPathsMatcher(tsconfig?: Tsconfig | string, cwd?: string): ((specifier: string) => string[]) | null;
+declaresRuntimeThemeMutation = declaresRuntimeThemeMutation: () => boolean
+default = export * from './checkDeps.js';
+export * from './compilerHost.js';
+export * from './node/project.js';
+export * from './types.js';
+export * from './constants.js';
+export * from './extractor/concatClassName.js';
+export * from './node/loadThestralUI.js';
+export { evaluateComponentModule } from './node/bundleConfig.js';
+export * from './componentDiscovery.js';
+export * from './node/watchThestralUIConfig.js';
+export * from './node/registerRequire.js';
+export { detectModuleFormat, clearFormatCache } from './node/detectModuleFormat.js';
+export { esbundleThestralUIConfig } from './node/bundle.js';
+export { createTsconfigPathsMatcher } from './node/esbuildTsconfigPaths.js';
+export * from './getPragmaOptions.js';
+export * from './zero/index.js';
+export { generateConfigMarkdown } from './node/generateConfigMarkdown.js';
+export { excludedModuleSource } from './codegen/excludedModule.js';
+//# sourceMappingURL=exports.d.ts.map
+detectModuleFormat = export declare function detectModuleFormat(filePath: string): ModuleFormat;
+erasedExportEscape = export declare function erasedExportEscape(input: {
+    integration: string;
+    /** Module ids the zero transform actually ran on. */
+    transformed: ReadonlySet<string>;
+    /** Erased exported binding names, by the module that declared them. */
+    erasedExports: ReadonlyMap<string, readonly string[]>;
+    importersOf: ReadonlyMap<string, readonly string[]>;
+}): string | null;
+esbuildWatchFiles = export declare function esbuildWatchFiles(entry: string, onChanged: () => void): Promise<() => void>;
+esbundleThestralUIConfig = export declare function esbundleThestralUIConfig(props: Props, platform: ThestralUIPlatform, aliases?: Record<string, string>): Promise<esbuild.BuildResult<{
+    sourcemap?: boolean | 'linked' | 'inline' | 'external' | 'both';
+    legalComments?: 'none' | 'inline' | 'eof' | 'linked' | 'external';
+    sourceRoot?: string;
+    sourcesContent?: boolean;
+    format?: esbuild.Format;
+    globalName?: string;
+    target?: string | string[];
+    supported?: Record<string, boolean>;
+    platform?: esbuild.Platform;
+    mangleProps?: RegExp;
+    reserveProps?: RegExp;
+    mangleQuoted?: boolean;
+    mangleCache?: Record<string, string | false>;
+    drop?: esbuild.Drop[];
+    dropLabels?: string[];
+    minify?: boolean;
+    minifyWhitespace?: boolean;
+    minifyIdentifiers?: boolean;
+    minifySyntax?: boolean;
+    lineLimit?: number;
+    charset?: esbuild.Charset;
+    treeShaking?: boolean;
+    ignoreAnnotations?: boolean;
+    jsx?: 'transform' | 'preserve' | 'automatic';
+    jsxFactory?: string;
+    jsxFragment?: string;
+    jsxImportSource?: string;
+    jsxDev?: boolean;
+    jsxSideEffects?: boolean;
+    define?: {
+        [key: string]: string;
+    };
+    pure?: string[];
+    keepNames?: boolean;
+    absPaths?: esbuild.AbsPaths[];
+    color?: boolean;
+    logLevel?: esbuild.LogLevel;
+    logLimit?: number;
+    logOverride?: Record<string, esbuild.LogLevel>;
+    tsconfigRaw?: string | esbuild.TsconfigRaw;
+    bundle?: boolean;
+    splitting?: boolean;
+    preserveSymlinks?: boolean;
+    metafile?: boolean;
+    outdir?: string;
+    outbase?: string;
+    external?: string[];
+    packages?: 'bundle' | 'external';
+    alias?: Record<string, string>;
+    loader?: {
+        [ext: string]: esbuild.Loader;
+    };
+    resolveExtensions?: string[];
+    mainFields?: string[];
+    conditions?: string[];
+    write?: boolean;
+    allowOverwrite?: boolean;
+    tsconfig?: string;
+    outExtension?: {
+        [ext: string]: string;
+    };
+    publicPath?: string;
+    entryNames?: string;
+    chunkNames?: string;
+    assetNames?: string;
+    inject?: string[];
+    banner?: {
+        [type: string]: string;
+    };
+    footer?: {
+        [type: string]: string;
+    };
+    entryPoints?: (string | {
+        in: string;
+        out: string;
+    })[] | Record<string, string>;
+    stdin?: esbuild.StdinOptions;
+    plugins?: esbuild.Plugin[];
+    absWorkingDir?: string;
+    nodePaths?: string[];
+    outfile: string;
+}>>;
+evaluateComponentModule = export declare function evaluateComponentModule(props: ThestralUIOptions, id: string): Promise<Record<string, unknown>>;
+excludedModuleSource = export declare function excludedModuleSource(format: 'cjs' | 'esm'): string;
+foldBranches = export declare function foldBranches(branches: {
+    test: string | null;
+    value: string;
+}[]): string;
+formatZeroGraphFailure = export declare function formatZeroGraphFailure(receipt: ZeroGraphReceipt): string;
+formatZeroViolations = export declare function formatZeroViolations(sites: readonly ZeroViolationSite[]): string;
+generateConfigMarkdown = export declare function generateConfigMarkdown(config: any, options?: GenerateConfigMarkdownOptions): string;
+generateIslandEntrySource = export declare function generateIslandEntrySource(input: IslandGenerationInput): string;
+generateIslandLoaderSource = export declare function generateIslandLoaderSource(input: IslandGenerationInput): string;
+generateThemesAndLog = generateThemesAndLog: (options: ThestralUIOptions, force?: boolean) => Promise<void>
+getNameToPaths = getNameToPaths: () => {}
+getOptions = export declare function getOptions({ root, tsconfigPath, thestraluiOptions, host, debug, }?: Partial<CLIUserOptions>): Promise<CLIResolvedOptions>;
+getPragmaOptions = export declare function getPragmaOptions({ source, path }: {
+    source: string;
+    path: string;
+}): {
+    shouldPrintDebug: "verbose" | boolean;
+    shouldDisable: boolean;
+};
+getThestralUIBuildConfigDependencies = export declare function getThestralUIBuildConfigDependencies(options: ThestralUIOptions): readonly string[];
+hashBridgeManifest = export declare function hashBridgeManifest(manifest: unknown): string;
+hashCSS = hashCSS: (css: string) => string
+hashZeroIdentity = export declare function hashZeroIdentity(identity: ZeroArtifactIdentity): string;
+isForbiddenZeroModuleId = export declare function isForbiddenZeroModuleId(id: string, ownManifest?: string | null): boolean;
+isThestralUIModuleId = export declare function isThestralUIModuleId(id: string, ownManifest?: string | null): boolean;
+isThestralUISpecifier = export declare function isThestralUISpecifier(specifier: string): boolean;
+islandIdFor = export declare function islandIdFor(moduleId: string): string;
+loadCompilerProject = export declare function loadCompilerProject({ root, target, options: optionsIn, generation, rebuild, hostVersions, missingProjectMessage, load, resolveComponents, }: LoadCompilerProjectInput): Promise<CompilerProject>;
+loadThestralUI = export declare function loadThestralUI(propsIn: Partial<ThestralUIOptions>, rebuild?: boolean): Promise<ThestralUIProjectInfo | null>;
+loadThestralUIBuildConfigAsync = export declare function loadThestralUIBuildConfigAsync(thestraluiOptions: Partial<ThestralUIOptions> | undefined, loadBuildConfigModule?: BuildConfigLoader): Promise<ThestralUIOptions>;
+loadThestralUIBuildConfigSync = export declare function loadThestralUIBuildConfigSync(thestraluiOptions: Partial<ThestralUIOptions> | undefined): ThestralUIOptions;
+loadThestralUIFromModules = export declare function loadThestralUIFromModules(propsIn: Partial<ThestralUIOptions>, evaluated: EvaluatedThestralUIProject): Promise<ThestralUIProjectInfo>;
+loadThestralUISync = export declare function loadThestralUISync({ forceExports, cacheKey, ...propsIn }: Partial<ThestralUIOptions> & {
+    forceExports?: boolean;
+    cacheKey?: string;
+}): ThestralUIProjectInfo;
+lowerStaticTheme = export declare function lowerStaticTheme(node: StaticThemeNode, chain: readonly StaticThemeNode[], rootThemeName: string, config: ThestralUIInternalConfig, id: string): {
+    edits: SourceEdit[];
+    violations: ZeroViolation[];
+};
+mergeIslandBridges = export declare function mergeIslandBridges(target: Map<string, IslandThemeBridge[]>, incoming: Map<string, IslandThemeBridge[]>): void;
+offsetToLineColumn = export declare function offsetToLineColumn(source: string, offset: number): {
+    line: number;
+    column: number;
+};
+owningPackageOf = export declare function owningPackageOf(id: string): OwningPackage | null;
+owningPackageOfDir = export declare function owningPackageOfDir(from: string): OwningPackage | null;
+readStaticTheme = export declare function readStaticTheme(element: AstNode, id: string, source: string, config: ThestralUIInternalConfig, kind?: 'Theme' | 'ThemeUpdate'): StaticThemeReadResult;
+registerRequire = export declare function registerRequire(platform: ThestralUIPlatform, { ignoredModules, nativePlatform, }?: {
+    ignoredModules?: string[];
+    nativePlatform?: 'ios' | 'android' | 'macos';
+}): {
+    thestraluiRequire: (this: any, path: string) => any;
+    unregister: () => void;
+};
+requireNativeEvaluationModule = export declare function requireNativeEvaluationModule(modulePath: string, nativePlatform?: 'ios' | 'android' | 'macos'): any;
+resolveGlobalCSSOwnership = export declare function resolveGlobalCSSOwnership(options: Pick<ThestralUIOptions, 'experimental' | 'outputCSS' | 'platform' | 'disable'>, root: string): GlobalCSSOwnership | null;
+resolveThemeChain = export declare function resolveThemeChain(chain: readonly StaticThemeNode[], rootThemeName: string, config: ThestralUIInternalConfig): ThemeBranch[];
+resolveWebOrNativeSpecificEntry = export declare function resolveWebOrNativeSpecificEntry(entry: string, platform?: string): string;
+resolveZeroRuntime = export declare function resolveZeroRuntime(options: ZeroRuntimeInput, root: string): Promise<ZeroRuntimeResolved>;
+resolveZeroRuntimeSync = export declare function resolveZeroRuntimeSync(options: ZeroRuntimeInput, root: string): ZeroRuntimeResolved;
+setRequireResult = export declare function setRequireResult(name: string, result: any): void;
+sortZeroViolations = export declare function sortZeroViolations(sites: readonly ZeroViolationSite[]): ZeroViolationSite[];
+transformZeroModule = export declare function transformZeroModule(input: ZeroModuleTransformInput): ZeroModuleTransformResult;
+watchThestralUIConfig = export declare function watchThestralUIConfig(thestraluiOptions: ThestralUIOptions): Promise<{
+    dispose(): void;
+} | undefined>;
+writeIslandModules = export declare function writeIslandModules(input: IslandGenerationInput): void;
+writeZeroGraphReceipt = export declare function writeZeroGraphReceipt(outDir: string, name: string, receipt: ZeroGraphReceipt): string;
+writeZeroViolationReport = export declare function writeZeroViolationReport(outDir: string, name: string, report: {
+    integration: string;
+    mode: 'report' | 'enforce';
+    violations: readonly ZeroViolationSite[];
+}): string;
+[./babel types] types/babel/index.d.ts
+FullySpecifiedOptions = export interface FullySpecifiedOptions {
+    ensureFileExists: boolean;
+    esExtensionDefault: string;
+    /** List of all extensions which we try to find. */
+    tryExtensions: Array<string>;
+    /** List of extensions that can run in Node.js or in the Browser. */
+    esExtensions: Array<string>;
+    /** Convert process.env.XYZ to import.meta.env.XYZ */
+    convertProcessEnvToImportMetaEnv?: boolean;
+}
+default = export default function FullySpecified(api: ConfigAPI, rawOptions?: Partial<FullySpecifiedOptions>): PluginObj;
+[./babel/commonjs types] types/babel/commonjs.d.ts
+default = export default function fullySpecifyCommonJS(api: any, options: {
+    esExtensionDefault: string;
+}): PluginObj;
+[./checkDeps types] types/static/checkDeps.d.ts
+DEPENDENCY_TYPE = export declare enum DEPENDENCY_TYPE {
+    dependencies = "dependencies",
+    devDependencies = "devDependencies",
+    optionalDependencies = "optionalDependencies",
+    peerDependencies = "peerDependencies",
+    resolutions = "resolutions"
+}
+Options = export type Options = {
+    depType?: readonly `${DEPENDENCY_TYPE}`[];
+    fix?: boolean;
+    ignoreDep?: readonly string[];
+    ignoreDepPattern?: readonly string[];
+    ignorePackage?: readonly string[];
+    ignorePackagePattern?: readonly string[];
+    ignorePath?: readonly string[];
+    ignorePathPattern?: readonly string[];
+};
+checkDeps = export declare function checkDeps(root: string): Promise<void>;
+[./cli-color types] types/node/diagnostics.d.ts
+Color = Color: {
+    Reset: string;
+    Bright: string;
+    Dim: string;
+    Underscore: string;
+    Blink: string;
+    Reverse: string;
+    Hidden: string;
+    FgBlack: string;
+    FgRed: string;
+    FgGreen: string;
+    FgYellow: string;
+    FgBlue: string;
+    FgMagenta: string;
+    FgCyan: string;
+    FgWhite: string;
+    BgBlack: string;
+    BgRed: string;
+    BgGreen: string;
+    BgYellow: string;
+    BgBlue: string;
+    BgMagenta: string;
+    BgCyan: string;
+    BgWhite: string;
+}
+colorLog = export declare function colorLog(color: string, ...args: unknown[]): void;
+colorString = export declare function colorString(color: string, string: string): string;
+[./config types] types/config.d.ts
+CLIResolvedOptions = export type CLIResolvedOptions = {
+    root: string;
+    port?: number;
+    host?: string;
+    mode: 'development' | 'production';
+    debug?: CLIUserOptions['debug'];
+    tsconfigPath: string;
+    thestraluiOptions: ThestralUIOptions;
+    pkgJson: {
+        name?: string;
+        main?: string;
+        module?: string;
+        source?: string;
+        exports?: Record<string, Record<string, string>>;
+    };
+    paths: {
+        root: string;
+        dotDir: string;
+        conf: string;
+        types: string;
+    };
+};
+CLIUserOptions = export type CLIUserOptions = {
+    root?: string;
+    host?: string;
+    tsconfigPath?: string;
+    thestraluiOptions: Partial<ThestralUIOptions>;
+    debug?: boolean | 'verbose';
+    loadThestralUIOptions?: boolean;
+};
+ThestralUIBuildOptions = export interface ThestralUIBuildOptions {
+    /** Project root used to resolve compiler config and component modules. */
+    root?: string;
+    /**
+     * Component packages to evaluate up front (default ['thestralui']). The compiler
+     * discovers any other package a JSX element or styled() base imports from as
+     * it compiles, so this is an optional warm-up, not a requirement.
+     */
+    components?: string[];
+    /**
+     * Dangerous escape hatch for runtime-only modules that the compiler should
+     * not evaluate while loading the ThestralUI config and configured components.
+     *
+     * Ignored modules receive an empty object during static evaluation, which
+     * weakens the compiler's correctness check. Only add a module when its
+     * exports are not used to create the config or components.
+     */
+    dangerouslyIgnoreStaticEvaluationModules?: string[];
+    /**
+     * relative path to your thestralui.config.ts
+     */
+    config?: string;
+    /**
+     * Use the new ThemeBuilder in `@thestralui/themes` to create beautiful theme sets,
+     * see docs at https://github.com/roopism/thestralUI
+     * This helps you automate generating the build themes typescript file which loads fastere
+     * and has smaller bundle size.
+     */
+    themeBuilder?: {
+        input: string;
+        output: string;
+    };
+    /**
+     * Emit design system related CSS during build step for usage with frameworks
+     */
+    outputCSS?: string | null | false;
+    /**
+     * (Experimental) outputs themes using CSS Nesting https://caniuse.com/css-nesting
+     * Which can cut them in half due to no media query duplication.
+     */
+    useCSSNesting?: boolean;
+    /**
+     * ThestralUI can follow imports and evaluate them when parsing styles, leading to
+     * higher percent of flattened / optimized views. We normalize this to be the
+     * full path of the file, always ending in ".js".
+     *
+     * So to have ThestralUI partially evaluate "app/src/constants.tsx" you can put
+     * ["app/src/constants.js"].
+     */
+    importsWhitelist?: string[];
+    /**
+     * Whitelist file extensions to evaluate
+     *
+     * @default ['.tsx', '.jsx']
+     */
+    includeExtensions?: string[];
+    /**
+     * Web-only. Allows you to trim the bundle size of react-native-web.
+     * Pass in values like ['Switch', 'Modal'].
+     */
+    excludeReactNativeWebExports?: string[];
+    /**
+     * Enable logging the time it takes to extract.
+     *
+     * @default true
+     */
+    logTimings?: boolean;
+    /**
+     * Custom prefix for the timing logs
+     */
+    prefixLogs?: string;
+    /**
+     * Completely disable thestralui for these files
+     */
+    disable?: boolean | string[];
+    /**
+     * Disable just optimization for these files, but enable helpful debug attributes.
+     */
+    disableExtraction?: boolean | string[];
+    /**
+     * Disable partial extraction (extracting static style props into CSS beside
+     * retained runtime props on the same element). Elements with dynamic style
+     * props stay fully on the runtime path instead.
+     */
+    disablePartialExtraction?: boolean;
+    /**
+     * Disable just the addition of data- attributes that are added in dev mode to help
+     * tie DOM to your filename/component-name.
+     */
+    disableDebugAttr?: boolean;
+    /**
+     * (Advanced) Disable evaluation of useMedia() hook
+     */
+    disableExtractInlineMedia?: boolean;
+    /**
+     * (Advanced) Disable just view flattening.
+     */
+    disableFlattening?: boolean;
+    /**
+     * (Advanced) Disable extracting to theme variables.
+     */
+    disableExtractVariables?: boolean | 'theme';
+    /**
+     * (Advanced) Disables the initial build and attempts to load from the .thestralui directory
+     */
+    disableInitialBuild?: boolean;
+    /**
+     * If you have a thestralui.build.ts file that describes your compiler setup, you can set it here
+     */
+    buildFile?: string;
+    evaluateVars?: boolean;
+    cssPath?: string;
+    cssData?: any;
+    deoptProps?: Set<string>;
+    excludeProps?: Set<string>;
+    inlineProps?: Set<string>;
+    /**
+     * Use the browser compatibility entry for better tree shaking on web.
+     * Set to 'without-animated' to exclude animated components.
+     */
+    useReactNativeWebLite?: boolean | 'without-animated';
+    disableWatchThestralUIConfig?: boolean;
+    experimental?: {
+        /**
+         * Emit native flattened views with theme-token mappings for the experimental
+         * native style engine. Web output is unaffected.
+         */
+        nativeFastPath?: boolean;
+        /**
+         * (Experimental, web only) Build a zero-runtime web entry graph.
+         *
+         * - `'report'` runs every zero analysis and writes the report, but keeps the
+         *   full runtime and exits successfully.
+         * - `true` enforces the contract and builds one zero-runtime entry graph.
+         * - `{ islands }` also treats each listed module glob as the root of a
+         *   separately compiled full-runtime entry.
+         */
+        zeroRuntime?: true | 'report' | {
+            islands: string[];
+        };
+    };
+}
+ThestralUIOptions = export interface ThestralUIOptions extends ThestralUIBuildOptions {
+    platform?: 'native' | 'web';
+    /** native config OS; defaults to EXPO_OS or ios. One supplies it for native builds. */
+    nativePlatform?: 'ios' | 'android' | 'macos';
+}
+[./core types] types/index.d.ts
+AnalyzerCandidate = export interface AnalyzerCandidate {
+    readonly name: string;
+    addFile(id: string, source: string): void;
+    removeFile(id: string): boolean;
+    link(): void;
+    definitionOf(id: string, localName: string): DefinitionSite | null;
+    definitionAt(id: string, start: number, end: number): DefinitionSite | null;
+    referencesOf(definition: DefinitionSite): ReferenceSite[];
+    dependenciesOf(id: string): string[];
+    dependentsOf(id: string): string[];
+    affectedBy(id: string): string[];
+    programOf(id: string): AstNode;
+    sourceOf(id: string): string;
+    parseCount(id: string): number;
+    diagnostics(): ParseDiagnostic[];
+}
+ApplicableLoweredModulePlan = export interface ApplicableLoweredModulePlan {
+    id: ResolvedModuleId;
+    sourceHash: string;
+    edits: readonly SourceEdit[];
+}
+AppliedLoweredModule = export interface AppliedLoweredModule {
+    changed: boolean;
+    code: string;
+    map: CompilerSourceMap | null;
+}
+AstNode = export interface AstNode {
+    type: string;
+    start: number;
+    end: number;
+    [key: string]: unknown;
+}
+BailoutCode = export type BailoutCode = 'local/invalid-element-call' | 'local/unsupported-element-name' | 'local/unsupported-prop-key' | 'local/unsupported-child' | 'local/unsupported-expression' | 'local/unsupported-styled-definition' | 'local/dynamic-style-value' | 'local/unsafe-style-spread' | 'local/unsupported-target' | 'local/style-resolution-failed' | 'local/overlapping-edit' | 'local/non-object-spread' | 'local/static-evaluation-cycle' | 'local/parse-error' | 'linked/unresolved-component-binding' | 'linked/unresolved-binding' | 'linked/missing-initializer' | 'linked/unresolved-import' | 'linked/unresolved-component-config';
+BailoutReason = export interface BailoutReason {
+    code: BailoutCode;
+    kind: 'local' | 'linked';
+    message: string;
+    span: SourceSpan;
+    dependencyId?: ResolvedModuleId;
+    component?: string;
+    specifier?: string;
+    prop?: string;
+    /**
+     * True when this diagnostic stopped its candidate from lowering. Zero mode
+     * reports exactly these: a diagnostic recorded alongside a successful
+     * lowering describes a dropped prop, not a retained runtime.
+     */
+    blocking?: boolean;
+    /** Set where the reporting site knows better than the code-level default. */
+    zeroRule?: ZeroRule;
+    /** The design's fixed text for sites that have one, used verbatim. */
+    zeroMessage?: string;
+}
+BranchDecisionNode = export type BranchDecisionNode = {
+    kind: 'leaf';
+    value?: StaticEvaluationValue;
+    dependencies: ResolvedModuleId[];
+} | {
+    kind: 'branch';
+    test: SourceSpan;
+    whenTrue: BranchDecisionNode;
+    whenFalse: BranchDecisionNode;
+};
+CandidateFactory = export interface CandidateFactory {
+    name: AnalyzerCandidate['name'];
+    create(project: ProjectInput): AnalyzerCandidate;
+    /** Parser-owned static module scan; no parser-specific node types escape this boundary. */
+    scanImports(id: ResolvedModuleId, source: string): string[];
+}
+CandidateImport = export interface CandidateImport {
+    content: string;
+    origin: SourceSpan;
+}
+CompileModuleInput = export interface CompileModuleInput extends SessionInput {
+    adapter: CompilerAdapter;
+}
+CompilerAdapter = export interface CompilerAdapter extends SessionAdapter {
+    /**
+     * Persistent per-module plan reuse across processes. Absent means the host
+     * could not produce a content stamp for this project, so nothing is cached
+     * rather than cached under a stamp that does not describe the config.
+     */
+    planCache?: {
+        store: ModulePlanCache;
+        stamp: string;
+    };
+}
+CompilerLoweringHost = export interface CompilerLoweringHost {
+    resolveComponent(element: MaterializedElement, styledDefinition: MaterializedStyledDefinition | null): LoweringComponent | null;
+    isStyleProp(name: string, component: LoweringComponent): boolean;
+    /** The host can retain this dynamic prop while committing other safe candidate edits. */
+    canLowerDynamicStyleProp?(name: string, component: LoweringComponent, valueKind?: 'bailout' | 'conditional', 
+    /** what the evaluator proved about an opaque value: its type and finite domain */
+    dynamic?: DynamicEvaluation | null): boolean;
+    lowerCandidate(input: LoweringCandidateInput): LoweringCandidateResult;
+    /** Development-only source instrumentation for an existing component debug channel. */
+    developmentDebugInstrumentation?(input: LoweringCandidateInput, result: LoweringCandidateResult): SourceEdit[] | undefined;
+}
+CompilerSession = export declare class CompilerSession extends Session<CompileModuleInput> {
+    constructor();
+}
+CompilerSessionResult = export interface CompilerSessionResult {
+    plan: LoweredModulePlan;
+    output: AppliedLoweredModule;
+    invalidatedIds: ResolvedModuleId[];
+}
+CompilerSourceMap = export interface CompilerSourceMap {
+    version: 3;
+    file?: string;
+    names: readonly string[];
+    sources: readonly (string | null)[];
+    sourcesContent: readonly (string | null)[];
+    mappings: string;
+}
+CompilerTarget = export type CompilerTarget = 'web' | 'native';
+CompleteElementIR = export interface CompleteElementIR extends ElementIRBase {
+    complete: true;
+    entries: ElementEntryIR[];
+    bailouts: readonly [];
+}
+CompleteStyledDefinitionIR = export interface CompleteStyledDefinitionIR extends StyledDefinitionIRBase {
+    complete: true;
+    bailouts: readonly [];
+}
+ComponentImportProvenance = export interface ComponentImportProvenance {
+    specifier: string;
+    importedName: string;
+    resolvedId: ResolvedModuleId;
+    external: boolean;
+}
+DOMStyleDefinitionIR = export interface DOMStyleDefinitionIR {
+    kind: 'dom-style-definition';
+    id: ResolvedModuleId;
+    name: string;
+    /** Span of the complete style(...) call. */
+    span: SourceSpan;
+    definitionSpan: SourceSpan;
+    factory: ComponentImportProvenance;
+    value: ExpressionReference;
+}
+DOMStyleProgramIR = export interface DOMStyleProgramIR {
+    kind: 'dom-style';
+    span: SourceSpan;
+    items: {
+        condition: ExpressionReference | null;
+        value: ExpressionReference;
+    }[];
+}
+DefinitionSite = export interface DefinitionSite {
+    id: ResolvedModuleId;
+    name: string;
+    start: number;
+    end: number;
+    initializer: AstNode | null;
+    constant: boolean;
+}
+DynamicEvaluation = export interface DynamicEvaluation {
+    type: 'number' | 'string' | 'boolean' | 'null';
+    values?: (number | string | boolean | null)[];
+    dependencies: ResolvedModuleId[];
+}
+ElementChildIR = export interface ElementChildIR {
+    kind: 'child';
+    span: SourceSpan;
+    value: ElementValue | {
+        kind: 'element';
+        span: SourceSpan;
+    } | {
+        kind: 'empty';
+        span: SourceSpan;
+    };
+}
+ElementComponentIR = export interface ElementComponentIR {
+    kind: 'binding' | 'intrinsic';
+    name: string;
+    span: SourceSpan;
+    closingSpan: SourceSpan | null;
+    definition: SymbolDefinition | null;
+    provenance: ComponentImportProvenance | null;
+}
+ElementEntryIR = export type ElementEntryIR = ElementPropIR | ElementSpreadIR | ElementChildIR;
+ElementForm = export type ElementForm = 'jsx' | 'jsx-runtime' | 'create-element';
+ElementIR = export type ElementIR = CompleteElementIR | IncompleteElementIR;
+ElementIRBase = export interface ElementIRBase {
+    kind: 'element';
+    form: ElementForm;
+    /** A non-children prop can be cloned by its recipient. */
+    isElementProp?: true;
+    id: ResolvedModuleId;
+    span: SourceSpan;
+    /** JSX opening element or compiled props argument, used for punctuation-safe edits. */
+    propsSpan: SourceSpan | null;
+    component: ElementComponentIR;
+}
+ElementIRResult = export interface ElementIRResult {
+    elements: ElementIR[];
+    styledDefinitions: StyledDefinitionIR[];
+    domStyleDefinitions: DOMStyleDefinitionIR[];
+    /** offset after the leading directives and imports, where generated module declarations go */
+    declarationsAt: number;
+    bailouts: BailoutReason[];
+}
+ElementPropIR = export interface ElementPropIR {
+    kind: 'prop';
+    name: string;
+    span: SourceSpan;
+    value: ElementValue;
+}
+ElementSpreadIR = export interface ElementSpreadIR {
+    kind: 'spread';
+    span: SourceSpan;
+    value: ExpressionReference;
+}
+ElementValue = export type ElementValue = {
+    kind: 'static';
+    value: StaticValue;
+    span: SourceSpan;
+} | ExpressionReference | DOMStyleProgramIR;
+EvaluationResult = export type EvaluationResult = {
+    ok: true;
+    value: StaticEvaluationValue;
+    dependencies: ResolvedModuleId[];
+} | {
+    ok: false;
+    bailout: BailoutReason;
+};
+ExpressionReference = export interface ExpressionReference extends SourceSpan {
+    readonly kind: 'expression';
+}
+GraphInvalidation = export interface GraphInvalidation {
+    changed: boolean;
+    id: ResolvedModuleId;
+    previousHash: string | null;
+    contentHash: string | null;
+    invalidatedIds: ResolvedModuleId[];
+}
+HostModuleInput = export interface HostModuleInput {
+    id: ResolvedModuleId;
+    source: string;
+    /** Every import identity is canonical and resolved before the compiler sees it. */
+    imports: readonly HostResolvedImport[];
+}
+HostResolvedImport = export interface HostResolvedImport {
+    specifier: string;
+    resolvedId: ResolvedModuleId;
+    external?: boolean;
+}
+HostResolvedProject = export interface HostResolvedProject {
+    modules: readonly HostModuleInput[];
+}
+IncompleteElementIR = export interface IncompleteElementIR extends ElementIRBase {
+    complete: false;
+    /** Preserved only for diagnostics; incomplete entries must never be optimized. */
+    bailedEntries: ElementEntryIR[];
+    bailouts: readonly [BailoutReason, ...BailoutReason[]];
+}
+IncompleteStyledDefinitionIR = export interface IncompleteStyledDefinitionIR extends StyledDefinitionIRBase {
+    complete: false;
+    bailouts: readonly [BailoutReason, ...BailoutReason[]];
+}
+JsonFileCache = export declare class JsonFileCache {
+    #private;
+    readonly root: string;
+    readonly schemaVersion: number;
+    readonly maxEntries: number;
+    constructor(root: string, schemaVersion: number, maxEntries?: number);
+    get stats(): {
+        hits: number;
+        misses: number;
+        writes: number;
+    };
+    resetStats(): void;
+    /**
+     * Null on anything short of an entry `validate` fully accepts. A miss
+     * recompiles; nothing here repairs or partially trusts an entry, and a later
+     * successful compile overwrites the bad file.
+     */
+    read<T>(key: string, validate: (value: unknown) => T | null): Promise<T | null>;
+    write(key: string, value: unknown): Promise<void>;
+}
+LOWERED_MODULE_PLAN_VERSION = LOWERED_MODULE_PLAN_VERSION = 7
+LowerModuleInput = export interface LowerModuleInput {
+    module: MaterializedModule;
+    source: string;
+    target: CompilerTarget;
+    host: CompilerLoweringHost;
+    options: LowerModuleOptions;
+    structuralPass?: StructuralModulePass;
+}
+LowerModuleOptions = export interface LowerModuleOptions {
+    projectGeneration: string;
+}
+LoweredModulePlan = export interface LoweredModulePlan extends ApplicableLoweredModulePlan {
+    version: typeof LOWERED_MODULE_PLAN_VERSION;
+    target: CompilerTarget;
+    inputHash: string;
+    projectGeneration: string;
+    structuralPassHash: string;
+    edits: SourceEdit[];
+    css: string;
+    diagnostics: BailoutReason[];
+    dependencies: ResolvedModuleId[];
+    stats: LoweredModuleStats;
+}
+LoweredModuleStats = export interface LoweredModuleStats {
+    found: number;
+    lowered: number;
+    flattened: number;
+    styled: number;
+    bailed: number;
+}
+LoweringCandidateInput = export interface LoweringCandidateInput {
+    id: ResolvedModuleId;
+    source: string;
+    target: CompilerTarget;
+    module: MaterializedModule;
+    element: MaterializedElement;
+    styledDefinition: MaterializedStyledDefinition | null;
+    component: LoweringComponent;
+}
+LoweringCandidateResult = export type LoweringCandidateResult = {
+    ok: true;
+    edits: SourceEdit[];
+    css: string[];
+    imports: CandidateImport[];
+    dependencies?: ResolvedModuleId[];
+    diagnostics?: BailoutReason[];
+    flattened?: boolean;
+} | {
+    ok: false;
+    bailout: BailoutReason;
+};
+LoweringComponent = export interface LoweringComponent {
+    /** Canonical resolved module id plus export name, supplied by the host registry. */
+    key: string;
+    canFlatten: boolean;
+    staticConfig: unknown;
+}
+MaterializedDOMStyleDefinition = export interface MaterializedDOMStyleDefinition extends Omit<DOMStyleDefinitionIR, 'value'> {
+    value: MaterializedValue;
+}
+MaterializedElement = export interface MaterializedElement {
+    kind: 'element';
+    form: ElementIR['form'];
+    isElementProp?: true;
+    id: ResolvedModuleId;
+    span: SourceSpan;
+    propsSpan: SourceSpan | null;
+    component: ElementComponentIR;
+    complete: boolean;
+    entries: MaterializedElementEntry[];
+    bailouts: BailoutReason[];
+}
+MaterializedElementEntry = export type MaterializedElementEntry = {
+    kind: 'prop';
+    name: string;
+    span: SourceSpan;
+    value: MaterializedValue;
+} | {
+    kind: 'spread';
+    span: SourceSpan;
+    value: MaterializedValue;
+} | {
+    kind: 'child';
+    span: SourceSpan;
+    value: MaterializedValue | {
+        kind: 'element';
+        span: SourceSpan;
+    } | {
+        kind: 'empty';
+        span: SourceSpan;
+    };
+};
+MaterializedModule = export interface MaterializedModule {
+    version: 1;
+    id: ResolvedModuleId;
+    inputHash: string;
+    elements: MaterializedElement[];
+    styledDefinitions: MaterializedStyledDefinition[];
+    domStyleDefinitions: MaterializedDOMStyleDefinition[];
+    declarationsAt: number;
+    diagnostics: BailoutReason[];
+    dependencies: ResolvedModuleId[];
+}
+MaterializedStyledDefinition = export interface MaterializedStyledDefinition {
+    kind: 'styled-definition';
+    id: ResolvedModuleId;
+    name: string;
+    span: SourceSpan;
+    definitionSpan: SourceSpan;
+    factory: ComponentImportProvenance;
+    base: ElementComponentIR;
+    baseClassName: MaterializedValue | null;
+    options: MaterializedValue;
+    staticConfig: MaterializedValue | null;
+    complete: boolean;
+    bailouts: BailoutReason[];
+}
+MaterializedValue = export type MaterializedValue = {
+    kind: 'static';
+    value: StaticEvaluationValue;
+    dependencies: ResolvedModuleId[];
+    span: SourceSpan;
+    /**
+     * Present only when normalization received syntax-level literal input:
+     * a string, number, boolean, or null AST literal, or JSXText. Template
+     * literals, constant-folded expressions, and values reached through a
+     * binding are evaluated static values but do not have literal origin.
+     */
+    literalOrigin?: true;
+} | {
+    kind: 'bailout';
+    bailout: BailoutReason;
+    span: SourceSpan;
+    dynamic: ReturnType<ProjectGraph['evaluateDynamic']>;
+} | {
+    /**
+     * A conditional whose branches evaluated statically while the test did
+     * not: `cond ? 'body' : 'heading'`. Lowerings that cannot use it treat
+     * it exactly like a bailout (the bailout it would otherwise have been
+     * is preserved for that purpose).
+     */
+    kind: 'conditional';
+    tree: BranchDecisionNode;
+    dependencies: ResolvedModuleId[];
+    bailout: BailoutReason;
+    span: SourceSpan;
+} | {
+    kind: 'dom-style';
+    span: SourceSpan;
+    items: {
+        condition: SourceSpan | null;
+        value: Exclude<MaterializedValue, {
+            kind: 'dom-style';
+        }>;
+    }[];
+} | {
+    /**
+     * A `style` object literal that did not evaluate as a whole:
+     * `style={{ width: expr, height: 10 }}`. Each member carries its own
+     * value, so a lowering keeps the static members as one style object and
+     * treats each dynamic member like the direct prop of its name.
+     */
+    kind: 'object';
+    span: SourceSpan;
+    members: {
+        name: string;
+        span: SourceSpan;
+        value: Exclude<MaterializedValue, {
+            kind: 'dom-style' | 'object';
+        }>;
+    }[];
+    bailout: BailoutReason;
+};
+ModuleClosureLookup = export type ModuleClosureLookup = (id: ResolvedModuleId) => ModuleClosureNode | null;
+ModuleClosureNode = export interface ModuleClosureNode {
+    contentHash: string;
+    /** Non-external dependencies only: the edges symbol resolution can cross. */
+    dependencies: readonly ResolvedModuleId[];
+}
+ModulePlanCache = export declare class ModulePlanCache {
+    #private;
+    readonly root: string;
+    constructor(root: string);
+    get stats(): {
+        hits: number;
+        misses: number;
+        writes: number;
+    };
+    resetStats(): void;
+    read(key: string, id: ResolvedModuleId, closureDigest: string): Promise<PlanCacheEntry | null>;
+    write(key: string, entry: PlanCacheEntry): Promise<void>;
+}
+PLAN_CACHE_MAX_ENTRIES = PLAN_CACHE_MAX_ENTRIES = 20000
+PLAN_CACHE_SCHEMA_VERSION = PLAN_CACHE_SCHEMA_VERSION = 1
+ParseDiagnostic = export interface ParseDiagnostic {
+    kind: 'parse' | 'link';
+    id: ResolvedModuleId;
+    message: string;
+}
+PlanCacheEntry = export interface PlanCacheEntry {
+    schemaVersion: typeof PLAN_CACHE_SCHEMA_VERSION;
+    moduleId: ResolvedModuleId;
+    /** Digest of this module plus its whole non-external import closure. */
+    closureDigest: string;
+    plan: LoweredModulePlan;
+}
+PlanCacheIdentity = export interface PlanCacheIdentity {
+    stamp: string;
+    target: string;
+    structuralPassHash: string;
+}
+ProjectGraph = export declare class ProjectGraph extends SemanticGraph {
+    constructor(factory: CandidateFactory, project: HostResolvedProject);
+}
+ProjectInput = export interface ProjectInput {
+    files: ReadonlyMap<string, string>;
+    resolutions: ReadonlyMap<string, string>;
+}
+ReferenceSite = export interface ReferenceSite {
+    id: ResolvedModuleId;
+    name: string;
+    start: number;
+    end: number;
+}
+ResolvedModuleId = export type ResolvedModuleId = string & {
+    readonly __resolvedModuleId: unique symbol;
+};
+SourceEdit = export interface SourceEdit {
+    /** UTF-16 source-string index, inclusive. */
+    start: number;
+    /** UTF-16 source-string index, exclusive. Equal to start for an insertion. */
+    end: number;
+    content: string;
+    origin: SourceSpan;
+}
+SourceSpan = export interface SourceSpan {
+    id: ResolvedModuleId;
+    /** UTF-16 source-string index, inclusive. */
+    start: number;
+    /** UTF-16 source-string index, exclusive. */
+    end: number;
+}
+StaticEvaluationValue = export type StaticEvaluationValue = string | number | boolean | null | StaticEvaluationValue[] | {
+    [key: string]: StaticEvaluationValue;
+};
+StaticValue = export type StaticValue = string | number | boolean | null;
+StructuralModulePass = export interface StructuralModulePass {
+    /** Stable implementation/data hash included in every lowerer cache identity. */
+    versionHash: string;
+    transform(input: {
+        module: MaterializedModule;
+        source: string;
+        target: CompilerTarget;
+    }): StructuralModulePassResult;
+}
+StructuralModulePassResult = export interface StructuralModulePassResult {
+    module: MaterializedModule;
+    edits: SourceEdit[];
+    imports: CandidateImport[];
+    diagnostics: BailoutReason[];
+    dependencies: ResolvedModuleId[];
+}
+StyledDefinitionIR = export type StyledDefinitionIR = CompleteStyledDefinitionIR | IncompleteStyledDefinitionIR;
+StyledDefinitionIRBase = export interface StyledDefinitionIRBase {
+    kind: 'styled-definition';
+    id: ResolvedModuleId;
+    name: string;
+    span: SourceSpan;
+    definitionSpan: SourceSpan;
+    factory: ComponentImportProvenance;
+    base: ElementComponentIR;
+    baseClassName: ElementValue | null;
+    options: ExpressionReference;
+    /** the object form's third argument, `styled(Base, options, staticConfig)` */
+    staticConfig: ExpressionReference | null;
+}
+SymbolDefinition = export interface SymbolDefinition {
+    id: ResolvedModuleId;
+    name: string;
+    span: SourceSpan;
+    initializer: ExpressionReference | null;
+    constant: boolean;
+}
+SymbolResolver = export interface SymbolResolver {
+    resolveBinding(id: ResolvedModuleId, localName: string): SymbolDefinition | null;
+    resolveReference(reference: ExpressionReference): SymbolDefinition | null;
+    expressionNode(reference: ExpressionReference): AstNode | null;
+    sourceOf(id: ResolvedModuleId): string;
+}
+ZERO_ANIMATED_NUMBER_HOOKS = ZERO_ANIMATED_NUMBER_HOOKS: Set<string>
+ZERO_ANIMATED_NUMBER_MODULE = ZERO_ANIMATED_NUMBER_MODULE = "@thestralui/web/animated-number"
+ZERO_DESIGN_STATE_APIS = ZERO_DESIGN_STATE_APIS: Set<string>
+ZERO_FAILURE_FOOTER = ZERO_FAILURE_FOOTER = "Fix every site or move the owning module to a declared full-runtime island. Zero-runtime never retains one component as a fallback."
+ZERO_PROVIDER_EXPORTS = ZERO_PROVIDER_EXPORTS: Set<string>
+ZERO_PROVIDER_MESSAGE = ZERO_PROVIDER_MESSAGE = "[thestralui zero-runtime] Rule 4: ThestralUIProvider is not used by a zero-runtime root. The bundler loads generated CSS and the compiler lowers static Theme nodes. Remove this provider or make this entry full-runtime."
+ZeroErasureInput = export interface ZeroErasureInput {
+    id: ResolvedModuleId;
+    source: string;
+    /** Edits already committed by lowering. A reference inside one is consumed. */
+    loweredEdits: readonly SourceEdit[];
+    /** True when this import specifier names the zero-forbidden ThestralUI surface. */
+    isThestralUISpecifier(specifier: string): boolean;
+    /** Returns the island id when this specifier names a declared island module. */
+    islandIdFor(specifier: string): string | null;
+}
+ZeroErasureResult = export interface ZeroErasureResult {
+    edits: SourceEdit[];
+    removedModules: string[];
+    removedBindings: string[];
+    erasedStyledDefinitions: string[];
+    /**
+     * Erased declarators this module also exported. The build-wide gate proves
+     * every importer of them inside the zero entry graph was itself transformed.
+     */
+    erasedExports: string[];
+    /** Hooks rewritten to the animated-number leaf, by their imported name. */
+    rewrittenAnimatedNumberHooks: string[];
+    liveBindings: string[];
+    violations: ZeroViolation[];
+}
+ZeroRule = export type ZeroRule = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+ZeroRuleParams = export interface ZeroRuleParams {
+    component?: string;
+    expression?: string;
+    prop?: string;
+    detail?: string;
+    api?: string;
+    /** Rule 8 only: what to do about this import, which differs per code. */
+    remediation?: string;
+}
+ZeroViolation = export interface ZeroViolation {
+    rule: ZeroRule;
+    code: ZeroViolationCode;
+    span: SourceSpan;
+    message: string;
+    component?: string;
+}
+ZeroViolationCode = export type ZeroViolationCode = 'zero/static-island-import' | 'zero/side-effect-import' | 'zero/live-thestralui-reference' | 'zero/design-state-read' | 'zero/runtime-provider' | BailoutReason['code'];
+applyLoweredModule = export declare function applyLoweredModule(source: string, id: ResolvedModuleId, plan: ApplicableLoweredModulePlan): AppliedLoweredModule;
+childNode = export declare function childNode(node: AstNode, key: string): AstNode | null;
+childNodes = export declare function childNodes(node: AstNode, key: string): AstNode[];
+collectBranchDependencies = export declare function collectBranchDependencies(node: BranchDecisionNode): ResolvedModuleId[];
+collectLeaves = export declare function collectLeaves(node: BranchDecisionNode): {
+    value?: StaticEvaluationValue;
+    dependencies: ResolvedModuleId[];
+}[];
+contentHash = export declare function contentHash(value: string | Uint8Array): string;
+createExternalClosureLookup = export declare function createExternalClosureLookup(): (id: ResolvedModuleId) => ModuleClosureNode;
+defaultPlanCacheRoot = export declare function defaultPlanCacheRoot(projectRoot: string, target: string): string;
+evaluateBinding = export declare function evaluateBinding(resolver: SymbolResolver, id: ResolvedModuleId, localName: string): EvaluationResult;
+evaluateBranches = export declare function evaluateBranches(resolver: SymbolResolver, reference: ExpressionReference): BranchDecisionNode | null;
+evaluateDynamicExpression = export declare function evaluateDynamicExpression(resolver: SymbolResolver, reference: ExpressionReference): DynamicEvaluation | null;
+evaluateExpression = export declare function evaluateExpression(resolver: SymbolResolver, reference: ExpressionReference): EvaluationResult;
+expressionReference = export declare function expressionReference(id: ResolvedModuleId, node: Pick<AstNode, 'start' | 'end'>): ExpressionReference;
+findAstNode = export declare function findAstNode(root: AstNode, predicate: (node: AstNode, parent: AstNode | null, key: string | null) => boolean, span?: Pick<AstNode, 'start' | 'end'>): AstNode | null;
+hostImportProvenance = export declare function hostImportProvenance(imports: readonly HostResolvedImport[], specifier: string, importedName: string): ComponentImportProvenance | null;
+identifierName = export declare function identifierName(node: AstNode | null): string | null;
+isAstNode = export declare function isAstNode(value: unknown): value is AstNode;
+isThestralUISpecifier = export declare function isThestralUISpecifier(specifier: string): boolean;
+linkedBailout = export declare function linkedBailout(code: Extract<BailoutCode, `linked/${string}`>, span: SourceSpan, message: string, dependencyId?: ResolvedModuleId): BailoutReason;
+literalValue = export declare function literalValue(node: AstNode | null): unknown;
+localBailout = export declare function localBailout(code: Extract<BailoutCode, `local/${string}`>, span: SourceSpan, message: string): BailoutReason;
+lowerModule = export declare function lowerModule(input: LowerModuleInput): LoweredModulePlan;
+materializeModule = export declare function materializeModule(graph: ProjectGraph, id: ResolvedModuleId): MaterializedModule;
+moduleClosureDigest = export declare function moduleClosureDigest(id: ResolvedModuleId, lookup: ModuleClosureLookup, memo?: Map<ResolvedModuleId, string | null>): string | null;
+moduleClosureNode = export declare function moduleClosureNode(input: HostModuleInput, options?: {
+    includeExternal?: boolean;
+}): ModuleClosureNode;
+moduleContentHash = export declare function moduleContentHash(input: HostModuleInput): string;
+normalizeElements = export declare function normalizeElements(candidate: AnalyzerCandidate, rawId: string, imports?: readonly HostResolvedImport[]): ElementIRResult;
+parseModuleAst = export declare function parseModuleAst(source: string, id?: string): AstNode;
+planCacheKey = export declare function planCacheKey(identity: PlanCacheIdentity, id: ResolvedModuleId, closureDigest: string): string;
+planZeroErasure = export declare function planZeroErasure(input: ZeroErasureInput): ZeroErasureResult;
+resolutionKey = export declare function resolutionKey(importer: string, specifier: string): string;
+resolveFromHost = export declare function resolveFromHost(resolutions: ReadonlyMap<string, string>, specifier: string, importer: string): string | null;
+resolvedModuleId = export declare function resolvedModuleId(id: string): ResolvedModuleId;
+sourceContentHash = export declare function sourceContentHash(source: string): string;
+spanOf = export declare function spanOf(id: ResolvedModuleId, node: Pick<AstNode, 'start' | 'end'>): SourceSpan;
+stableStringify = export declare function stableStringify(value: unknown): string;
+textOfSpan = export declare function textOfSpan(source: string, span: Pick<SourceSpan, 'start' | 'end'>): string;
+thestraluiCacheRoot = export declare function thestraluiCacheRoot(projectRoot: string): string;
+unwrapExpression = export declare function unwrapExpression(node: AstNode): AstNode;
+validateSourceEdits = export declare function validateSourceEdits(source: string, edits: readonly SourceEdit[]): void;
+walkAst = export declare function walkAst(node: AstNode, visitor: (node: AstNode, parent: AstNode | null, key: string | null) => void, parent?: AstNode | null, key?: string | null): void;
+yukuFactory = yukuFactory: CandidateFactory
+zeroConfigDriverMessage = export declare function zeroConfigDriverMessage(name: string, outputStyle: unknown): string;
+zeroIslandThemeMessage = export declare function zeroIslandThemeMessage(entry: string): string;
+zeroRuleForBailout = export declare function zeroRuleForBailout(reason: BailoutReason): ZeroRule;
+zeroRuleMessage = export declare function zeroRuleMessage(rule: ZeroRule, params: ZeroRuleParams): string;
+zeroSideEffectImportMessage = export declare function zeroSideEffectImportMessage(specifier: string): string;
+zeroStaticIslandImportMessage = export declare function zeroStaticIslandImportMessage(specifier: string, islandId: string): string;
+zeroThemeBoundaryMessage = export declare function zeroThemeBoundaryMessage(component: string, prop: string): string;
+zeroViolationsFromPlan = export declare function zeroViolationsFromPlan(plan: LoweredModulePlan): ZeroViolation[];
+[./generate-themes types] types/node/generate-themes/index.d.ts
+generateThemes = export declare function generateThemes(inputFile: string): Promise<{
+    generated: string;
+} | undefined>;
+writeGeneratedThemes = export declare function writeGeneratedThemes(thestraluiDotDir: string, outPath: string, generatedOutput: Awaited<ReturnType<typeof generateThemes>>): Promise<void>;
+[./html/native-backing types] types/html/nativeBacking.d.ts
+NATIVE_BACKING = NATIVE_BACKING: Readonly<Record<NativeBacking, NativeBackingRow>>
+NATIVE_BLOCK_DEFAULTS = NATIVE_BLOCK_DEFAULTS: DefaultStyle
+NATIVE_ELEMENT_DEFAULTS = NATIVE_ELEMENT_DEFAULTS: DefaultStyle
+NATIVE_FLEX_DEFAULTS = NATIVE_FLEX_DEFAULTS: DefaultStyle
+NATIVE_PRIMITIVE_MODULE = NATIVE_PRIMITIVE_MODULE = "thestralui/dom"
+[./loadThestralUI types] types/static/node/loadThestralUI.d.ts
+BuildConfigLoader = export type BuildConfigLoader = (absolutePath: string, root: string) => Promise<EvaluatedBuildConfigModule>;
+EvaluatedBuildConfigModule = export type EvaluatedBuildConfigModule = {
+    /** the module's exports, default included */
+    exports: Record<string, unknown>;
+    /** every file the evaluation read, absolute or relative to the project root */
+    dependencies: string[];
+};
+EvaluatedThestralUIModule = export type EvaluatedThestralUIModule = {
+    moduleName: string;
+    module: Record<string, unknown>;
+};
+EvaluatedThestralUIProject = export type EvaluatedThestralUIProject = {
+    config: Record<string, unknown>;
+    components: EvaluatedThestralUIModule[];
+    /**
+     * Every file the host's module runner evaluated to produce this config and
+     * these components, node_modules included. The compile cache stamp is hashed
+     * from their bytes, so an incomplete list is worse than none: omit it and the
+     * project simply gets no cache.
+     */
+    stampSources?: string[];
+};
+ThestralUIProjectInfo = export type ThestralUIProjectInfo = {
+    components?: LoadedComponents[];
+    thestraluiConfig?: ThestralUIInternalConfig | null;
+    nameToPaths?: NameToPaths;
+    cached?: boolean;
+    dependencies?: string[];
+    /**
+     * The files whose bytes determine every compiler input this project produced:
+     * the evaluated config and each component's static config. The compile cache
+     * stamp is hashed from them, so they must be complete - a project that cannot
+     * name them gets no stamp and no cache rather than a stamp that misses a
+     * config change.
+     */
+    stampSources?: string[];
+};
+esbuildWatchFiles = export declare function esbuildWatchFiles(entry: string, onChanged: () => void): Promise<() => void>;
+generateThemesAndLog = generateThemesAndLog: (options: ThestralUIOptions, force?: boolean) => Promise<void>
+getOptions = export declare function getOptions({ root, tsconfigPath, thestraluiOptions, host, debug, }?: Partial<CLIUserOptions>): Promise<CLIResolvedOptions>;
+getThestralUIBuildConfigDependencies = export declare function getThestralUIBuildConfigDependencies(options: ThestralUIOptions): readonly string[];
+loadThestralUI = export declare function loadThestralUI(propsIn: Partial<ThestralUIOptions>, rebuild?: boolean): Promise<ThestralUIProjectInfo | null>;
+loadThestralUIBuildConfigAsync = export declare function loadThestralUIBuildConfigAsync(thestraluiOptions: Partial<ThestralUIOptions> | undefined, loadBuildConfigModule?: BuildConfigLoader): Promise<ThestralUIOptions>;
+loadThestralUIBuildConfigSync = export declare function loadThestralUIBuildConfigSync(thestraluiOptions: Partial<ThestralUIOptions> | undefined): ThestralUIOptions;
+loadThestralUIFromModules = export declare function loadThestralUIFromModules(propsIn: Partial<ThestralUIOptions>, evaluated: EvaluatedThestralUIProject): Promise<ThestralUIProjectInfo>;
+loadThestralUISync = export declare function loadThestralUISync({ forceExports, cacheKey, ...propsIn }: Partial<ThestralUIOptions> & {
+    forceExports?: boolean;
+    cacheKey?: string;
+}): ThestralUIProjectInfo;
+resolveWebOrNativeSpecificEntry = export declare function resolveWebOrNativeSpecificEntry(entry: string, platform?: string): string;
+[./node/precompile types] types/node/precompile.d.ts
+createPrecompiler = export declare function createPrecompiler(root: string, buildOptions: ThestralUIOptions, hostVersion: string): {
+    prepareTarget: (target: 'web' | 'native') => Promise<void>;
+    compileTarget: (target: 'web' | 'native', sourcePath: string, source: string) => Promise<import("../static/index.js").CompilerResult>;
+};

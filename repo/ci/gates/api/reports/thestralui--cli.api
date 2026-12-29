@@ -66,11 +66,41 @@ MetroThestralUIOptions = export type MetroThestralUIOptions = ThestralUIOptions 
 defaultMetroCompilerCacheRoot = export declare function defaultMetroCompilerCacheRoot(projectRoot: string): string;
 getMetroCompilerFrontend = export declare function getMetroCompilerFrontend(metroConfig: MetroConfigInput): MetroCompilerFrontend | null;
 withThestralUI = export declare function withThestralUI(metroConfig: MetroConfigInput, optionsIn?: MetroThestralUIOptions): MetroConfigInput;
+[./options types] types/options/index.d.ts
+getDefaultThestralUIConfigPath = export declare function getDefaultThestralUIConfigPath({ cwd, cache, }?: {
+    cwd?: string;
+    cache?: boolean;
+}): Promise<string>;
+getThestralUIOptions = export declare function getThestralUIOptions({ cwd, }: {
+    cwd?: string;
+}): Promise<import('@thestralui/compiler/config').ThestralUIOptions>;
+readThestralUIOptions = export declare function readThestralUIOptions({ cwd }: {
+    cwd: string;
+}): Promise<{
+    exists: boolean;
+    options: ThestralUIOptions;
+}>;
+[./to-tailwind types] types/tailwind/index.d.ts
+TransformOptions = export interface TransformOptions {
+    renameComponents?: boolean;
+    rewriteImports?: boolean;
+    retainLines?: boolean;
+    media?: Record<string, any> | string[];
+    components?: string[];
+    shorthands?: Record<string, string>;
+    tokens?: Record<string, Record<string, any>>;
+    fonts?: Record<string, any>;
+    themes?: Record<string, Record<string, any>>;
+    grammarConfig?: GrammarConfigView;
+}
+defaultMediaKeys = defaultMediaKeys: readonly string[]
+findParseError = export declare function findParseError(source: string): string | null;
+thestraluiToTailwind = export declare function thestraluiToTailwind(source: string, options?: TransformOptions): string;
 [./vite types] vite.d.ts
 ThestralUIInternalPluginOptions = export type ThestralUIInternalPluginOptions = ThestralUIVitePluginOptions & {
     /**
      * Wraps compiler-extracted ThestralUI CSS before it is served.
-     * `@thestralui/tailwind/vite` uses it to put those rules in `@layer thestralui`, which is
+     * `@thestralui/vite-plugin/tailwind` uses it to put those rules in `@layer thestralui`, which is
      * what orders them against official Tailwind's `theme`/`utilities` layers.
      */
     wrapExtractedCSS?: (css: string) => string;

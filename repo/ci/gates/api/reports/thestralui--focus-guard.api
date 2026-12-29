@@ -1,6 +1,0 @@
-# @thestralui/focus-guard
-
-[. types] types/index.d.ts
-FocusGuards = declare function FocusGuards(props: React.PropsWithChildren<Record<string, unknown>>): React.ReactNode;
-Root = Root: typeof FocusGuards
-useFocusGuards = declare function useFocusGuards(): void;

@@ -6,7 +6,7 @@ grouped by export subpath and condition. Entries pointing to the same
 declaration file share its first signature listing. Regenerate these review
 files with `bun ci/probes/api-public-contracts-api.gate.ts --write-reports`.
 
-`release-declarations.tar.gz` contains the historical declaration graph,
+`release-declarations.tar.gz` in the [CLI migration fixtures](../../../../devtools/cli/tests/package-migration/release/) contains the historical declaration graph,
 package manifests, licences, the package sources those declarations import and
 public style/token inputs. `releases.json` pins the declaration archive, the
 registry it came from and the SHA-256 of every original tarball. Run
@@ -38,5 +38,5 @@ tarball and rejects missing declarations, drift, and unplanned versions.
 After publication, pin the registry release as usual. An initial release
 record cannot override a pinned contract.
 
-The [changes since 3.3.3](./changes-3.3.3.md) list the candidate versions,
+The [changes since 3.3.3](../../../../devtools/cli/tests/package-migration/release/changes-3.3.3.md) list the candidate versions,
 additions and component or ref updates for consumers.

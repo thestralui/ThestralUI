@@ -163,7 +163,7 @@ async function inspect(writeApi = false) {
       }
     const tokenNames = new Set<string>()
     const config = modules
-      .find((m) => m.pkg.name === '@thestralui/config-default' && m.subpath === '.')
+      .find((m) => m.pkg.name === '@thestralui/test-config' && m.subpath === '.')
       ?.exports.find((s) => s.name === 'getDefaultThestralUIConfig')
     if (config) {
       const { type, declaration } = bindingType(checker, config)
