@@ -1,6 +1,7 @@
 import React from 'react';
 import type { PressableProps, ViewProps } from '@thestralui/react-native-types';
-export type CheckedState = boolean | 'indeterminate';
+import type { CheckedState } from './utils.js';
+export type { CheckedState } from './utils.js';
 type CheckboxBaseProps = Omit<ViewProps, 'onFocus' | 'onBlur'> & Pick<PressableProps, 'onPress'>;
 export type CheckboxExtraProps = {
     children?: React.ReactNode;
@@ -96,5 +97,4 @@ export declare function useCheckbox<R, P extends CheckboxBehaviorProps>(props: P
         }>> | undefined;
     };
 };
-export {};
 //# sourceMappingURL=useCheckbox.d.ts.map

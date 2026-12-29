@@ -4,7 +4,7 @@ import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Input } from '@thestralui/input'
 import { DirectionProvider } from '@thestralui/use-direction'
 import { expect, test, vi } from 'vitest'
-import { SystemPicker } from '../glass/src/InputControls.native'
+import { SystemPicker } from '../glass/src/systemPicker.native'
 import { SystemTextField } from '../glass/src/SystemTextField.native'
 
 vi.hoisted(() => {

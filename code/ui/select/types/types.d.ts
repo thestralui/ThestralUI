@@ -4,12 +4,12 @@ import type { FocusScopeProps } from '@thestralui/focus-scope';
 import type { HTMLProps, MutableRefObject, ReactNode, RefObject } from 'react';
 import type { SelectItemRegistry, SelectMode, SelectSelection } from './selectionController.js';
 type ContextData = Record<string, any>;
-type ReferenceType = Element;
+type ReferenceType = NonNullable<React.ComponentRef<'span'>['parentElement']>;
 type FloatingContext<RT = ReferenceType> = {
     refs: {
         reference: RefObject<RT | null>;
-        floating: RefObject<HTMLElement | null>;
-        setFloating: (el: HTMLElement | null) => void;
+        floating: RefObject<React.ComponentRef<'span'> | null>;
+        setFloating: (el: React.ComponentRef<'span'> | null) => void;
         setReference: (el: RT | null) => void;
         [key: string]: any;
     };
@@ -103,7 +103,7 @@ export interface SelectItemParentContextValue {
     mode: SelectMode;
     selectedValues: string[];
     registry: SelectItemRegistry;
-    listRef?: MutableRefObject<Array<HTMLElement | null>>;
+    listRef?: MutableRefObject<Array<React.ComponentRef<'span'> | null>>;
     requestOpenChange: (open: boolean, details: SelectOpenChangeDetails) => void;
     selectValue: (value: string, details: SelectValueChangeDetails) => void;
     changeNativeValue: (value: SelectSelection, event: unknown) => void;
@@ -114,7 +114,7 @@ export interface SelectItemParentContextValue {
     selectTimeoutRef?: MutableRefObject<any>;
     dataRef?: MutableRefObject<ContextData>;
     /** web only: stable once the list mounts, so it can live beside the items */
-    getItemProps?: (userProps?: HTMLProps<HTMLElement> | undefined) => any;
+    getItemProps?: (userProps?: HTMLProps<React.ComponentRef<'span'>> | undefined) => any;
     shouldRenderWebNative?: boolean;
     /** a skin-owned size name, threaded opaquely to the skin parts */
     size?: string | boolean;
@@ -132,8 +132,8 @@ export interface SelectContextValue {
     onSheetViewportIdChange?(id: string | undefined): void;
     /** web only: the trigger and viewport prop getters; change with the floating element */
     interactions?: {
-        getReferenceProps: (userProps?: HTMLProps<Element> | undefined) => any;
-        getFloatingProps: (userProps?: HTMLProps<HTMLElement> | undefined) => any;
+        getReferenceProps: (userProps?: HTMLProps<NonNullable<React.ComponentRef<'span'>['parentElement']>> | undefined) => any;
+        getFloatingProps: (userProps?: HTMLProps<React.ComponentRef<'span'>> | undefined) => any;
     };
     dir?: SelectDirection;
     scopeName: string;
@@ -146,8 +146,8 @@ export interface SelectContextValue {
     activeIndexRef: MutableRefObject<number | null>;
     setActiveIndex: (index: number | null, details?: SelectActiveChangeDetails) => void;
     open: boolean;
-    valueNode: Element | null;
-    onValueNodeChange(node: HTMLElement): void;
+    valueNode: NonNullable<React.ComponentRef<'span'>['parentElement']> | null;
+    onValueNodeChange(node: React.ComponentRef<'span'>): void;
     fallback: boolean;
     blockSelection: boolean;
     upArrowRef?: MutableRefObject<HTMLDivElement | null>;

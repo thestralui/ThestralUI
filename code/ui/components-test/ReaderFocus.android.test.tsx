@@ -121,8 +121,9 @@ test.each([2, 420 / 160])(
     ratio.mockReturnValue(density)
     const { act, create } = await import('react-test-renderer')
     const { ReaderRevealGroup } = await import('../glass/src/PlatformBehaviours.native')
-    const { SystemColorWell, SystemSlider, SystemStepper } =
-      await import('../glass/src/InputControls.native')
+    const { SystemColorWell } = await import('../glass/src/systemColorWell.native')
+    const { SystemSlider } = await import('../glass/src/systemSlider.native')
+    const { SystemStepper } = await import('../glass/src/systemStepper.native')
     let tree!: ReturnType<typeof create>
     try {
       const stepper = <SystemStepper label="Guests" value={2} onValueChange={vi.fn()} />

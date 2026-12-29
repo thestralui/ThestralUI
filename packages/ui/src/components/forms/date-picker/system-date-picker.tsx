@@ -1,0 +1,219 @@
+'use client'
+import { requestFrame } from '../../../runtime/ports/frames'
+import { html } from '../../../styling/html/html'
+import { useState, type KeyboardEvent } from 'react'
+import { fieldValue, calendarFocus } from '../../../runtime/ports/input-controls'
+import {
+  Frame,
+  common,
+  controlSymbol,
+  useCalendarSettings,
+} from '../input/input-controls'
+import type { SystemDatePickerProps } from './system-date-picker.types'
+
+function formatField(value: Date, mode: 'date' | 'time' | 'datetime') {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const date =
+    String(value.getFullYear()).padStart(4, '0') +
+    '-' +
+    pad(value.getMonth() + 1) +
+    '-' +
+    pad(value.getDate())
+  const time = pad(value.getHours()) + ':' + pad(value.getMinutes())
+  return mode === 'time' ? time : mode === 'date' ? date : date + 'T' + time
+}
+
+function parseField(text: string, current: Date, mode: 'date' | 'time' | 'datetime') {
+  const result = new Date(current)
+  if (mode !== 'time') {
+    const [year, month, day] = text.split('T')[0].split('-').map(Number)
+    result.setFullYear(year, month - 1, day)
+  }
+  if (mode !== 'date') {
+    const [hour, minute] = text.slice(-5).split(':').map(Number)
+    result.setHours(hour, minute, 0, 0)
+  }
+  return result
+}
+
+function monthStart(value: Date, offset = 0) {
+  const month = new Date(value)
+  month.setDate(1)
+  month.setMonth(month.getMonth() + offset)
+  return month
+}
+
+function weekStart(locale?: string) {
+  const language = new Intl.Locale(
+    locale ?? new Intl.DateTimeFormat().resolvedOptions().locale
+  ) as Intl.Locale & {
+    getWeekInfo?: () => { firstDay: number }
+    weekInfo?: { firstDay: number }
+  }
+  return (language.getWeekInfo?.()?.firstDay ?? language.weekInfo?.firstDay ?? 7) % 7
+}
+
+function Calendar(props: SystemDatePickerProps) {
+  const { value, minimumDate, maximumDate } = props
+  const { locale, direction } = useCalendarSettings(props.direction)
+  const [month, setMonth] = useState(() => monthStart(value))
+  const startOfWeek = weekStart(locale)
+  const [focusDay, setFocusDay] = useState(value.getDate())
+  const label = (date: Date, options: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString(locale, options)
+  const previous = monthStart(month, -1)
+  const next = monthStart(month, 1)
+  const last = new Date(next)
+  last.setDate(0)
+  const dayKey = (date: Date) => formatField(date, 'date')
+  const min = minimumDate && dayKey(minimumDate),
+    max = maximumDate && dayKey(maximumDate)
+  const firstAvailable = min && min > dayKey(month) ? minimumDate!.getDate() : 1
+  const lastAvailable =
+    max && max < dayKey(last) ? maximumDate!.getDate() : last.getDate()
+  const activeDay = Math.max(firstAvailable, Math.min(lastAvailable, focusDay))
+  function navigateDay(event: KeyboardEvent<React.ComponentRef<'span'>>, day: Date) {
+    const horizontal = direction === 'rtl' ? -1 : 1
+    const delta = {
+      ArrowRight: horizontal,
+      ArrowLeft: -horizontal,
+      ArrowDown: 7,
+      ArrowUp: -7,
+      Home: -((day.getDay() - startOfWeek + 7) % 7),
+      End: 6 - ((day.getDay() - startOfWeek + 7) % 7),
+    }[event.key]
+    if (delta == null) return
+    event.preventDefault()
+    const focus = calendarFocus(event.currentTarget)
+    const target = new Date(day)
+    target.setDate(day.getDate() + delta)
+    const key = dayKey(target)
+    if ((min && key < min) || (max && key > max)) return
+    if (
+      target.getMonth() !== month.getMonth() ||
+      target.getFullYear() !== month.getFullYear()
+    )
+      setMonth(monthStart(target))
+    setFocusDay(target.getDate())
+    requestFrame(() => focus(key))
+  }
+  return (
+    <html.div
+      className="calendar"
+      role="group"
+      aria-label={props.label}
+      data-testid={props.testID}
+    >
+      <html.div className="month">
+        {[previous, month, next].map((date, i) =>
+          i === 1 ? (
+            <html.strong key={i} aria-live="polite">
+              {label(date, { month: 'long', year: 'numeric' })}
+            </html.strong>
+          ) : (
+            <html.button
+              type="button"
+              key={i}
+              aria-label={label(date, { month: 'long', year: 'numeric' })}
+              disabled={
+                props.disabled ||
+                (i === 0 ? !!min && dayKey(month) <= min : !!max && dayKey(next) > max)
+              }
+              onClick={() => setMonth(date)}
+            >
+              {controlSymbol((i === 0) === (direction === 'ltr') ? 'left' : 'right')}
+            </html.button>
+          )
+        )}
+      </html.div>
+      <html.div className="days">
+        {Array.from({ length: 7 }, (_, i) => {
+          const weekday = new Date(2024, 0, 7 + startOfWeek + i)
+          return (
+            <html.span key={i} aria-hidden>
+              <html.span className="weekday-short">
+                {label(weekday, { weekday: 'short' })}
+              </html.span>
+              <html.span className="weekday-narrow">
+                {label(weekday, { weekday: 'narrow' })}
+              </html.span>
+            </html.span>
+          )
+        })}
+        {Array.from({ length: last.getDate() }, (_, i) => {
+          const day = new Date(value)
+          day.setFullYear(month.getFullYear(), month.getMonth(), i + 1)
+          const key = dayKey(day)
+          return (
+            <html.button
+              type="button"
+              key={key}
+              data-day={key}
+              tabIndex={i + 1 === activeDay ? 0 : -1}
+              onKeyDown={(e) => navigateDay(e, day)}
+              onFocus={() => setFocusDay(i + 1)}
+              aria-label={label(day, { dateStyle: 'full' })}
+              aria-pressed={key === dayKey(value)}
+              disabled={props.disabled || (!!min && key < min) || (!!max && key > max)}
+              style={
+                i === 0
+                  ? { gridColumnStart: ((month.getDay() - startOfWeek + 7) % 7) + 1 }
+                  : undefined
+              }
+              onClick={() => props.onValueChange(day)}
+            >
+              {day.toLocaleString(locale, { day: 'numeric' })}
+            </html.button>
+          )
+        })}
+      </html.div>
+    </html.div>
+  )
+}
+
+export function SystemDatePicker(props: SystemDatePickerProps) {
+  const { mode = 'date', value, minimumDate, maximumDate, onValueChange } = props
+  const inline = props.presentation === 'inline' && mode !== 'time'
+  const fieldMode = inline ? 'time' : mode
+  function change(date: Date) {
+    if (Number.isFinite(+date))
+      onValueChange(
+        new Date(
+          Math.max(
+            minimumDate?.getTime() ?? -Infinity,
+            Math.min(maximumDate?.getTime() ?? Infinity, +date)
+          )
+        )
+      )
+  }
+  const bound = (date?: Date) =>
+    date &&
+    (fieldMode !== 'time' || formatField(date, 'date') === formatField(value, 'date'))
+      ? formatField(date, fieldMode)
+      : undefined
+  return (
+    <Frame {...props}>
+      {inline && (
+        <Calendar
+          key={value.getFullYear() + '-' + value.getMonth()}
+          {...props}
+          onValueChange={change}
+        />
+      )}
+      {(!inline || mode === 'datetime') && (
+        <html.input
+          {...common(props)}
+          data-testid={inline && props.testID ? props.testID + '-time' : props.testID}
+          className="field"
+          type={fieldMode === 'datetime' ? 'datetime-local' : fieldMode}
+          value={formatField(value, fieldMode)}
+          min={bound(minimumDate)}
+          max={bound(maximumDate)}
+          onChange={(e) => {
+            if (fieldValue(e)) change(parseField(fieldValue(e), value, fieldMode))
+          }}
+        />
+      )}
+    </Frame>
+  )
+}

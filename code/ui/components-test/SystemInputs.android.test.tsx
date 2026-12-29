@@ -7,15 +7,13 @@ import {
   type ReactTestRenderer,
 } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import {
-  SystemColorWell,
-  SystemDatePicker,
-  SystemPicker,
-  SystemSegmentedControl,
-  SystemSlider,
-  SystemStepper,
-  SystemToggle,
-} from '../glass/src/InputControls.native'
+import { SystemColorWell } from '../glass/src/systemColorWell.native'
+import { SystemDatePicker } from '../glass/src/systemDatePicker.native'
+import { SystemPicker } from '../glass/src/systemPicker.native'
+import { SystemSegmentedControl } from '../glass/src/systemSegmentedControl.native'
+import { SystemSlider } from '../glass/src/systemSlider.native'
+import { SystemStepper } from '../glass/src/systemStepper.native'
+import { SystemToggle } from '../glass/src/systemToggle.native'
 
 const displayed = new Map<string, string>()
 vi.mock('@thestralui/native', async (load) => {

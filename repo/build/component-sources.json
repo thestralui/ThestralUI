@@ -9,6 +9,9 @@
     "platforms/web/src/input/card-move.ts": {
       "../environment/browserMedia": "@thestralui/web/internal-runtime"
     },
+    "platforms/web/src/input/select-events.ts": {
+      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+    },
     "platforms/web/src/rendering/document/links.ts": {
       "../../environment/browserMedia": "@thestralui/web/internal-runtime"
     },
@@ -19,7 +22,13 @@
       "../environment/browserMedia": "@thestralui/web/internal-runtime",
       "./dom": "@thestralui/react-native-web-internals"
     },
+    "platforms/web/src/rendering/select-layout.ts": {
+      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+    },
     "platforms/web/src/system-ui/effects.ts": {
+      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+    },
+    "platforms/web/src/system-ui/input-controls.ts": {
       "../environment/browserMedia": "@thestralui/web/internal-runtime"
     },
     "ui/src/components/actions/button/button.parts.tsx": {
@@ -519,6 +528,30 @@
       "../../../styling/types/types": "@thestralui/core",
       "../../layout/stack": "@thestralui/stacks"
     },
+    "ui/src/components/forms/checkbox/checkbox-styled-context.tsx": {
+      "../../../styling/createStyledContext": "@thestralui/core"
+    },
+    "ui/src/components/forms/checkbox/checkbox.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/ports/checkbox": "./checkboxInput",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/controlInput": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/isThestralUIElement": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/core",
+      "../../typography/label": "@thestralui/label",
+      "./checkbox.headless": "@thestralui/checkbox-headless"
+    },
     "ui/src/components/forms/checkbox/checkbox.skin.tsx": {
       "../../../../../core/src/geometry/compact-target": "./compactTarget",
       "../../../runtime/environment": "@thestralui/core",
@@ -532,6 +565,154 @@
       "../../native-control-target": "@thestralui/helpers-thestralui",
       "./index": "@thestralui/checkbox"
     },
+    "ui/src/components/forms/checkbox/index.ts": {
+      "./checkbox.headless": "@thestralui/checkbox-headless"
+    },
+    "ui/src/components/forms/checkbox/use-checkbox.tsx": {
+      "../../../behaviors/accessibility/nativeControlLabels": "@thestralui/web/internal-runtime",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/checkbox-keys": "./checkboxKeys",
+      "../../../runtime/ports/choice": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/choice-owner": "./choiceOwner",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../typography/label": "@thestralui/label"
+    },
+    "ui/src/components/forms/color-well/system-color-well.tsx": {
+      "../../../runtime/ports/input-controls": "./inputControlsHost",
+      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+    },
+    "ui/src/components/forms/date-picker/system-date-picker.tsx": {
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/input-controls": "./inputControlsHost",
+      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+    },
+    "ui/src/components/forms/field/field-context.tsx": {
+      "../../../styling/createStyledContext": "@thestralui/core"
+    },
+    "ui/src/components/forms/field/field-style.native.ts": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native",
+      "../../native-control-target": "@thestralui/helpers-thestralui"
+    },
+    "ui/src/components/forms/field/field.parts.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/form-control": "./formControl",
+      "../../../runtime/ports/text-features": "./textFeatures",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/systemLabel": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/core",
+      "../form": "@thestralui/form"
+    },
+    "ui/src/components/forms/field/field.types.ts": {
+      "../form": "@thestralui/form"
+    },
+    "ui/src/components/forms/field/use-field-text.native.ts": {
+      "../../../runtime/ports/announcements": "./announcements",
+      "../../../runtime/ports/text-layout": "./textLayout",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/RNExclusiveTypes": "@thestralui/core"
+    },
+    "ui/src/components/forms/field/use-field-text.ts": {
+      "../../../styling/types/RNExclusiveTypes": "@thestralui/core"
+    },
+    "ui/src/components/forms/field/validation.ts": {
+      "../form": "@thestralui/form"
+    },
+    "ui/src/components/forms/fieldset/fieldset.parts.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks",
+      "../../typography/text": "@thestralui/text"
+    },
+    "ui/src/components/forms/form/form.parts.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/ports/form": "./formHost",
+      "../../../runtime/ports/form-control": "./formControl",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/html/html": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers"
+    },
+    "ui/src/components/forms/input/input-control-types.ts": {
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/typography/typographyTokens": "@thestralui/web/typography"
+    },
+    "ui/src/components/forms/input/input-controls.native.tsx": {
+      "../../../../../core/src/controls/range": "./inputControlModel",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/typography/useControlTypography": "./useControlTypography"
+    },
+    "ui/src/components/forms/input/input-controls.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/ports/input-controls": "./inputControlsHost",
+      "../../../runtime/ports/wrapStyleTags": "@thestralui/core",
+      "../../../styling/html/html": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/typography/useControlTypography": "./useControlTypography",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol"
+    },
+    "ui/src/components/forms/input/input-native-props.ts": {
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/forms/input/input.parts.native.tsx": {
+      "../../../behaviors/accessibility/nativeControlLabels": "@thestralui/web/internal-runtime",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/element/useNativeRef": "@thestralui/element",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/text-input": "./nativeEditor",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/types": "@thestralui/core",
+      "../field": "@thestralui/field"
+    },
+    "ui/src/components/forms/input/input.parts.tsx": {
+      "../../../hooks/element/useWebRef": "@thestralui/element",
+      "../../../runtime/ports/text-selection": "./textSelection",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/forms/input/input.shared.tsx": {
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/typography/nativeTextMetrics": "@thestralui/core"
+    },
     "ui/src/components/forms/input/input.skin.tsx": {
       "../../../../../core/src/style/config/schema": "@thestralui/core",
       "../../../runtime/environment": "@thestralui/core",
@@ -544,6 +725,65 @@
       "../../native-control-target": "@thestralui/helpers-thestralui",
       "./index": "@thestralui/input"
     },
+    "ui/src/components/forms/input/input.types.ts": {
+      "../../../../../core/src/controls/platform": "@thestralui/web",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/forms/input/system-text-field.native.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/theme/useThemeName": "@thestralui/core"
+    },
+    "ui/src/components/forms/input/system-text-field.tsx": {
+      "../../../styling/types/native-view": "@thestralui/core",
+      "./index": "@thestralui/input"
+    },
+    "ui/src/components/forms/input/text-area.native.tsx": {
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/forms/input/text-area.tsx": {
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/forms/radio-group/bubble-input.tsx": {
+      "../../../runtime/ports/choice": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/choice-owner": "./choiceOwner",
+      "../../../runtime/refs": "@thestralui/compose-refs"
+    },
+    "ui/src/components/forms/radio-group/platform-radio.native.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../styling/controlInput": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/isThestralUIElement": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "./radio-group.headless": "@thestralui/radio-headless"
+    },
+    "ui/src/components/forms/radio-group/platform-radio.tsx": {
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../typography/label": "@thestralui/label",
+      "./radio-group.headless": "@thestralui/radio-headless"
+    },
+    "ui/src/components/forms/radio-group/radio-group.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../behaviors/focus/RovingFocusGroup": "@thestralui/roving-focus",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/radio-group": "./radioGroupHost",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/Slot": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/core",
+      "./radio-group.headless": "@thestralui/radio-headless"
+    },
     "ui/src/components/forms/radio-group/radio-group.skin.tsx": {
       "../../../runtime/environment": "@thestralui/core",
       "../../../styling/createStyledHOC": "@thestralui/core",
@@ -553,6 +793,174 @@
       "../../../styling/withStaticProperties": "@thestralui/core",
       "../../native-control-target": "@thestralui/helpers-thestralui",
       "./index": "@thestralui/radio-group"
+    },
+    "ui/src/components/forms/radio-group/use-radio-group.tsx": {
+      "../../../behaviors/accessibility/nativeControlLabels": "@thestralui/web/internal-runtime",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/ports/choice": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/choice-owner": "./choiceOwner",
+      "../../../runtime/ports/radio": "./radioKeys",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../typography/label": "@thestralui/label"
+    },
+    "ui/src/components/forms/segmented-control/system-segmented-control.ios.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/systemComponents": "@thestralui/web",
+      "../../../styling/typography/useControlTypography": "./useControlTypography"
+    },
+    "ui/src/components/forms/segmented-control/system-segmented-control.tsx": {
+      "../../../runtime/ports/input-controls": "./inputControlsHost",
+      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+    },
+    "ui/src/components/forms/select/native-select-parts.tsx": {
+      "../../../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/components/forms/select/native-select-picker.native.tsx": {
+      "../../../behaviors/accessibility/nativeControlLabels": "@thestralui/web/internal-runtime",
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/controlInput": "@thestralui/core",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/resolveSizing": "@thestralui/core",
+      "../../../styling/splitStyleProps": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/select-content.tsx": {
+      "../../../behaviors/focus/scope/FocusScope.native": "@thestralui/focus-scope",
+      "../../../behaviors/layering/Dismissable": "@thestralui/dismissable",
+      "../../../behaviors/layering/Portal": "@thestralui/portal",
+      "../../../behaviors/layering/RemoveScroll": "@thestralui/remove-scroll",
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../runtime/ports/select-events": "./selectEvents",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers"
+    },
+    "ui/src/components/forms/select/select-impl.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/overlay/positioning": "@thestralui/floating",
+      "../../../runtime/ports/choice": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/select-events": "./selectEvents",
+      "../../../runtime/ports/select-field": "./selectField",
+      "../../../runtime/ports/select-layout": "./selectLayout",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/useIsTouchDevice": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/select-item-text.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/select-item.tsx": {
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/select-scroll-button.native.tsx": {
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/select-scroll-button.tsx": {
+      "../../../runtime/hook-ports": "@thestralui/core",
+      "../../../runtime/overlay/positioning": "@thestralui/floating",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/select-layout": "./selectLayout",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/select-trigger.tsx": {
+      "../../../behaviors/accessibility/NestingContext": "@thestralui/stacks",
+      "../../../behaviors/accessibility/nativeControlLabels": "@thestralui/web/internal-runtime",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/select-viewport.native.tsx": {
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../behaviors/layering/portal/constants": "@thestralui/portal",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/splitStyleProps": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/theme/Theme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/forms/select/select-viewport.tsx": {
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../behaviors/presence/AnimatePresence": "@thestralui/animate-presence",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/select-events": "./selectEvents",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/splitStyleProps": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/select.constants.tsx": {
+      "../../../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/components/forms/select/select.context.tsx": {
+      "../../../styling/createStyledContext": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/select.parts.tsx": {
+      "../../../behaviors/focus/scope/FocusScopeController": "@thestralui/focus-scope",
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/frontend": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/select-field": "./selectField",
+      "../../../runtime/ports/select-layout": "./selectLayout",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../../typography/label": "@thestralui/label"
     },
     "ui/src/components/forms/select/select.skin.tsx": {
       "../../../runtime/environment": "@thestralui/core",
@@ -569,6 +977,83 @@
       "../../typography/text": "@thestralui/text",
       "./index": "@thestralui/select"
     },
+    "ui/src/components/forms/select/select.types.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../behaviors/focus/scope/types": "@thestralui/focus-scope",
+      "../../../behaviors/layering/DismissableProps": "@thestralui/dismissable",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/selection-controller.ts": {
+      "../../../runtime/ports/option-order": "./optionOrder"
+    },
+    "ui/src/components/forms/select/system-picker.tsx": {
+      "../../../runtime/ports/input-controls": "./inputControlsHost",
+      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+    },
+    "ui/src/components/forms/select/use-select-focus-return.native.ts": {
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/forms/select/uses-teleport.native.ts": {
+      "../../../styling/ports/native-controls": "@thestralui/native"
+    },
+    "ui/src/components/forms/slider/slider-impl.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/forms/slider/slider-platform.native.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../styling/controlInput": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/isThestralUIElement": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/forms/slider/slider-responder.tsx": {
+      "../../../styling/ports/responders": "@thestralui/react-native-use-responder-events",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/forms/slider/slider.constants.tsx": {
+      "../../../styling/createStyledContext": "@thestralui/core"
+    },
+    "ui/src/components/forms/slider/slider.helpers.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core"
+    },
+    "ui/src/components/forms/slider/slider.parts.tsx": {
+      "../../../../../core/src/controls/range": "@thestralui/helpers",
+      "../../../behaviors/accessibility/nativeControlLabels": "@thestralui/web/internal-runtime",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/overlay/keyboard": "@thestralui/web/internal-runtime",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/slider-layout": "./sliderLayout",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/state/is-equal-shallow": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/typography/nativeTextMetrics": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../../layout/stack": "@thestralui/stacks"
+    },
     "ui/src/components/forms/slider/slider.skin.tsx": {
       "../../../runtime/environment": "@thestralui/core",
       "../../../runtime/ports/control-mode": "@thestralui/core",
@@ -581,6 +1066,47 @@
       "../../native-control-target": "@thestralui/helpers-thestralui",
       "./index": "@thestralui/slider"
     },
+    "ui/src/components/forms/slider/slider.types.ts": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/forms/slider/system-slider.ios.tsx": {
+      "../../../../../core/src/controls/range": "./inputControlModel"
+    },
+    "ui/src/components/forms/slider/system-slider.tsx": {
+      "../../../../../core/src/controls/range": "./inputControlModel",
+      "../../../runtime/ports/input-controls": "./inputControlsHost",
+      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+    },
+    "ui/src/components/forms/stepper/system-stepper.ios.tsx": {
+      "../../../../../core/src/controls/range": "./inputControlModel"
+    },
+    "ui/src/components/forms/stepper/system-stepper.tsx": {
+      "../../../../../core/src/controls/range": "./inputControlModel",
+      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+    },
+    "ui/src/components/forms/switch/styled-context.tsx": {
+      "../../../styling/createStyledContext": "@thestralui/core"
+    },
+    "ui/src/components/forms/switch/switch.parts.tsx": {
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/switch": "./switchLayout",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/composeEventHandlers": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/core",
+      "./switch.headless": "@thestralui/switch-headless"
+    },
     "ui/src/components/forms/switch/switch.skin.tsx": {
       "../../../../../core/src/geometry/compact-target": "./compactTarget",
       "../../../runtime/environment": "@thestralui/core",
@@ -590,6 +1116,42 @@
       "../../../styling/types/types": "@thestralui/core",
       "../../native-control-target": "@thestralui/helpers-thestralui",
       "./index": "@thestralui/switch"
+    },
+    "ui/src/components/forms/switch/switch.types.ts": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "./switch.headless": "@thestralui/switch-headless"
+    },
+    "ui/src/components/forms/switch/system-toggle.tsx": {
+      "../../../styling/html/html": "@thestralui/web/internal-runtime"
+    },
+    "ui/src/components/forms/switch/use-switch-native.native.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/controlInput": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/helpers": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/forms/switch/use-switch-native.tsx": {
+      "../../../runtime/ports/switch": "./switchLayout"
+    },
+    "ui/src/components/forms/switch/use-switch.tsx": {
+      "../../../behaviors/accessibility/nativeControlLabels": "@thestralui/web/internal-runtime",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/choice": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/choice-owner": "./choiceOwner",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../typography/label": "@thestralui/label"
     },
     "ui/src/components/label-truncation.ts": {
       "../styling/types/types": "@thestralui/web"
@@ -1381,18 +1943,129 @@
     "components/feedback/spinner/spinner-size.ts": "ui/spinner/src/spinnerSize.ts",
     "components/feedback/spinner/spinner.parts.native.tsx": "ui/spinner/src/Spinner.native.tsx",
     "components/feedback/spinner/spinner.parts.tsx": "ui/spinner/src/Spinner.tsx",
+    "components/forms/checkbox/checkbox-styled-context.tsx": "ui/checkbox/src/CheckboxStyledContext.tsx",
+    "components/forms/checkbox/checkbox.headless.ts": "ui/checkbox-headless/src/index.ts",
     "components/forms/checkbox/checkbox.manifest.ts": "ui/thestralui/src/components/Checkbox.manifest.ts",
+    "components/forms/checkbox/checkbox.model.ts": "ui/checkbox-headless/src/utils.tsx",
+    "components/forms/checkbox/checkbox.parts.tsx": "ui/checkbox/src/Checkbox.tsx",
     "components/forms/checkbox/checkbox.skin.tsx": "ui/thestralui/src/components/Checkbox.tsx",
+    "components/forms/checkbox/index.ts": "ui/checkbox/src/index.ts",
+    "components/forms/checkbox/use-checkbox.tsx": "ui/checkbox-headless/src/useCheckbox.tsx",
+    "components/forms/color-well/system-color-well.ios.tsx": "ui/glass/src/systemColorWell.ios.tsx",
+    "components/forms/color-well/system-color-well.native.tsx": "ui/glass/src/systemColorWell.native.tsx",
+    "components/forms/color-well/system-color-well.tsx": "ui/glass/src/systemColorWell.tsx",
+    "components/forms/color-well/system-color-well.types.ts": "ui/glass/src/systemColorWellTypes.ts",
+    "components/forms/date-picker/system-date-picker.ios.tsx": "ui/glass/src/systemDatePicker.ios.tsx",
+    "components/forms/date-picker/system-date-picker.native.tsx": "ui/glass/src/systemDatePicker.native.tsx",
+    "components/forms/date-picker/system-date-picker.tsx": "ui/glass/src/systemDatePicker.tsx",
+    "components/forms/date-picker/system-date-picker.types.ts": "ui/glass/src/systemDatePickerTypes.ts",
+    "components/forms/field/field-context.tsx": "ui/field/src/FieldContext.tsx",
+    "components/forms/field/field-style.native.ts": "ui/field/src/fieldStyle.native.ts",
+    "components/forms/field/field-style.ts": "ui/field/src/fieldStyle.ts",
+    "components/forms/field/field.parts.tsx": "ui/field/src/Field.tsx",
+    "components/forms/field/field.types.ts": "ui/field/src/types.ts",
+    "components/forms/field/index.ts": "ui/field/src/index.ts",
+    "components/forms/field/use-editor.native.ts": "ui/field/src/useEditor.native.ts",
+    "components/forms/field/use-editor.ts": "ui/field/src/useEditor.ts",
+    "components/forms/field/use-field-text.native.ts": "ui/field/src/useFieldText.native.ts",
+    "components/forms/field/use-field-text.ts": "ui/field/src/useFieldText.ts",
+    "components/forms/field/validation.ts": "ui/field/src/validation.ts",
+    "components/forms/fieldset/fieldset.parts.tsx": "ui/thestralui/src/views/Fieldset.tsx",
+    "components/forms/form/form.parts.tsx": "ui/form/src/Form.tsx",
+    "components/forms/form/index.ts": "ui/form/src/index.ts",
+    "components/forms/input/index.ts": "ui/input/src/index.ts",
+    "components/forms/input/input-control-types.ts": "ui/glass/src/inputControlTypes.ts",
+    "components/forms/input/input-controls.native.tsx": "ui/glass/src/InputControls.native.tsx",
+    "components/forms/input/input-controls.tsx": "ui/glass/src/InputControls.tsx",
+    "components/forms/input/input-native-props.ts": "ui/input/src/InputNativeProps.ts",
     "components/forms/input/input.manifest.ts": "ui/thestralui/src/components/Input.manifest.ts",
+    "components/forms/input/input.parts.native.tsx": "ui/input/src/Input.native.tsx",
+    "components/forms/input/input.parts.tsx": "ui/input/src/Input.tsx",
+    "components/forms/input/input.shared.tsx": "ui/input/src/shared.tsx",
     "components/forms/input/input.skin.tsx": "ui/thestralui/src/components/Input.tsx",
+    "components/forms/input/input.types.ts": "ui/input/src/types.ts",
+    "components/forms/input/system-text-field.native.tsx": "ui/glass/src/SystemTextField.native.tsx",
+    "components/forms/input/system-text-field.tsx": "ui/glass/src/SystemTextField.tsx",
+    "components/forms/input/text-area.native.tsx": "ui/input/src/TextArea.native.tsx",
+    "components/forms/input/text-area.tsx": "ui/input/src/TextArea.tsx",
+    "components/forms/radio-group/bubble-input.tsx": "ui/radio-headless/src/BubbleInput.tsx",
+    "components/forms/radio-group/index.ts": "ui/radio-group/src/index.ts",
+    "components/forms/radio-group/platform-radio.native.tsx": "ui/radio-group/src/platformRadio.native.tsx",
+    "components/forms/radio-group/platform-radio.tsx": "ui/radio-group/src/platformRadio.tsx",
+    "components/forms/radio-group/radio-group.headless.ts": "ui/radio-headless/src/index.ts",
     "components/forms/radio-group/radio-group.manifest.ts": "ui/thestralui/src/components/RadioGroup.manifest.ts",
+    "components/forms/radio-group/radio-group.model.ts": "ui/radio-headless/src/utils.tsx",
+    "components/forms/radio-group/radio-group.parts.tsx": "ui/radio-group/src/RadioGroup.tsx",
     "components/forms/radio-group/radio-group.skin.tsx": "ui/thestralui/src/components/RadioGroup.tsx",
+    "components/forms/radio-group/use-radio-group.tsx": "ui/radio-headless/src/useRadioGroup.tsx",
+    "components/forms/segmented-control/system-segmented-control.ios.tsx": "ui/glass/src/InputControls.ios.tsx",
+    "components/forms/segmented-control/system-segmented-control.native.tsx": "ui/glass/src/systemSegmentedControl.native.tsx",
+    "components/forms/segmented-control/system-segmented-control.tsx": "ui/glass/src/systemSegmentedControl.tsx",
+    "components/forms/segmented-control/system-segmented-control.types.ts": "ui/glass/src/systemSegmentedControlTypes.ts",
+    "components/forms/select/index.ts": "ui/select/src/index.tsx",
+    "components/forms/select/native-select-parts.tsx": "ui/select/src/nativeSelectParts.tsx",
+    "components/forms/select/native-select-picker.native.tsx": "ui/select/src/NativeSelectPicker.native.tsx",
+    "components/forms/select/native-select-picker.tsx": "ui/select/src/NativeSelectPicker.tsx",
+    "components/forms/select/select-content.native.tsx": "ui/select/src/SelectContent.native.tsx",
+    "components/forms/select/select-content.tsx": "ui/select/src/SelectContent.tsx",
+    "components/forms/select/select-impl.native.tsx": "ui/select/src/SelectImpl.native.tsx",
+    "components/forms/select/select-impl.tsx": "ui/select/src/SelectImpl.tsx",
+    "components/forms/select/select-item-text.tsx": "ui/select/src/SelectItemText.tsx",
+    "components/forms/select/select-item.tsx": "ui/select/src/SelectItem.tsx",
+    "components/forms/select/select-scroll-button.native.tsx": "ui/select/src/SelectScrollButton.native.tsx",
+    "components/forms/select/select-scroll-button.tsx": "ui/select/src/SelectScrollButton.tsx",
+    "components/forms/select/select-trigger.tsx": "ui/select/src/SelectTrigger.tsx",
+    "components/forms/select/select-viewport.native.tsx": "ui/select/src/SelectViewport.native.tsx",
+    "components/forms/select/select-viewport.tsx": "ui/select/src/SelectViewport.tsx",
+    "components/forms/select/select.constants.tsx": "ui/select/src/constants.tsx",
+    "components/forms/select/select.context.tsx": "ui/select/src/context.tsx",
     "components/forms/select/select.manifest.ts": "ui/thestralui/src/components/Select.manifest.ts",
+    "components/forms/select/select.model.ts": "ui/select/src/selectionRules.ts",
+    "components/forms/select/select.parts.tsx": "ui/select/src/Select.tsx",
     "components/forms/select/select.skin.tsx": "ui/thestralui/src/components/Select.tsx",
+    "components/forms/select/select.types.tsx": "ui/select/src/types.tsx",
+    "components/forms/select/selection-controller.ts": "ui/select/src/selectionController.ts",
+    "components/forms/select/system-picker.ios.tsx": "ui/glass/src/systemPicker.ios.tsx",
+    "components/forms/select/system-picker.native.tsx": "ui/glass/src/systemPicker.native.tsx",
+    "components/forms/select/system-picker.tsx": "ui/glass/src/systemPicker.tsx",
+    "components/forms/select/system-picker.types.ts": "ui/glass/src/systemPickerTypes.ts",
+    "components/forms/select/use-select-focus-return.native.ts": "ui/select/src/useSelectFocusReturn.native.ts",
+    "components/forms/select/use-select-focus-return.ts": "ui/select/src/useSelectFocusReturn.ts",
+    "components/forms/select/uses-teleport.native.ts": "ui/select/src/usesTeleport.native.ts",
+    "components/forms/select/uses-teleport.ts": "ui/select/src/usesTeleport.ts",
+    "components/forms/slider/index.ts": "ui/slider/src/index.ts",
+    "components/forms/slider/slider-impl.tsx": "ui/slider/src/SliderImpl.tsx",
+    "components/forms/slider/slider-platform.native.tsx": "ui/slider/src/SliderPlatform.native.tsx",
+    "components/forms/slider/slider-platform.tsx": "ui/slider/src/SliderPlatform.tsx",
+    "components/forms/slider/slider-responder.tsx": "ui/slider/src/SliderResponder.tsx",
+    "components/forms/slider/slider.constants.tsx": "ui/slider/src/constants.tsx",
+    "components/forms/slider/slider.helpers.tsx": "ui/slider/src/helpers.tsx",
     "components/forms/slider/slider.manifest.ts": "ui/thestralui/src/components/Slider.manifest.ts",
+    "components/forms/slider/slider.parts.tsx": "ui/slider/src/Slider.tsx",
     "components/forms/slider/slider.skin.tsx": "ui/thestralui/src/components/Slider.tsx",
+    "components/forms/slider/slider.types.ts": "ui/slider/src/types.ts",
+    "components/forms/slider/system-slider.ios.tsx": "ui/glass/src/systemSlider.ios.tsx",
+    "components/forms/slider/system-slider.native.tsx": "ui/glass/src/systemSlider.native.tsx",
+    "components/forms/slider/system-slider.tsx": "ui/glass/src/systemSlider.tsx",
+    "components/forms/slider/system-slider.types.ts": "ui/glass/src/systemSliderTypes.ts",
+    "components/forms/stepper/system-stepper.ios.tsx": "ui/glass/src/systemStepper.ios.tsx",
+    "components/forms/stepper/system-stepper.native.tsx": "ui/glass/src/systemStepper.native.tsx",
+    "components/forms/stepper/system-stepper.tsx": "ui/glass/src/systemStepper.tsx",
+    "components/forms/stepper/system-stepper.types.ts": "ui/glass/src/systemStepperTypes.ts",
+    "components/forms/switch/index.ts": "ui/switch/src/index.ts",
+    "components/forms/switch/styled-context.tsx": "ui/switch/src/StyledContext.tsx",
+    "components/forms/switch/switch.headless.ts": "ui/switch-headless/src/index.ts",
     "components/forms/switch/switch.manifest.ts": "ui/thestralui/src/components/Switch.manifest.ts",
+    "components/forms/switch/switch.parts.tsx": "ui/switch/src/Switch.tsx",
     "components/forms/switch/switch.skin.tsx": "ui/thestralui/src/components/Switch.tsx",
+    "components/forms/switch/switch.types.ts": "ui/switch/src/types.ts",
+    "components/forms/switch/system-toggle.ios.tsx": "ui/glass/src/systemToggle.ios.tsx",
+    "components/forms/switch/system-toggle.native.tsx": "ui/glass/src/systemToggle.native.tsx",
+    "components/forms/switch/system-toggle.tsx": "ui/glass/src/systemToggle.tsx",
+    "components/forms/switch/system-toggle.types.ts": "ui/glass/src/systemToggleTypes.ts",
+    "components/forms/switch/use-switch-native.native.tsx": "ui/switch/src/useSwitchNative.native.tsx",
+    "components/forms/switch/use-switch-native.tsx": "ui/switch/src/useSwitchNative.tsx",
+    "components/forms/switch/use-switch.tsx": "ui/switch-headless/src/useSwitch.tsx",
     "components/label-truncation.ts": "core/helpers-thestralui/src/labelTruncation.ts",
     "components/layout/aspect-ratio/aspect-ratio.parts.tsx": "ui/aspect-ratio/src/AspectRatio.tsx",
     "components/layout/aspect-ratio/index.ts": "ui/aspect-ratio/src/index.ts",
@@ -1566,10 +2239,28 @@
     ],
     "web/src/environment/keyboard-layout.ts": "ui/kbd/src/keyboardLayout.ts",
     "web/src/input/card-move.ts": "ui/glass/src/cardMoveHost.ts",
+    "web/src/input/checkbox.ts": "ui/checkbox-headless/src/checkboxKeys.ts",
+    "web/src/input/radio.ts": "ui/radio-headless/src/radioKeys.ts",
+    "web/src/input/select-events.ts": "ui/select/src/selectEvents.ts",
+    "web/src/input/text-selection.ts": "ui/input/src/textSelection.ts",
     "web/src/rendering/aspect-ratio.ts": "ui/aspect-ratio/src/ratioSupport.ts",
     "web/src/rendering/button-label.ts": "ui/button/src/buttonLabel.ts",
     "web/src/rendering/document/links.ts": "ui/glass/src/documentHost.ts",
     "web/src/rendering/gradient-color.ts": "ui/linear-gradient/src/gradientColor.ts",
-    "web/src/rendering/image-requests.ts": "ui/image/src/imageRequests.ts"
+    "web/src/rendering/image-requests.ts": "ui/image/src/imageRequests.ts",
+    "web/src/rendering/option-order.ts": "ui/select/src/optionOrder.ts",
+    "web/src/rendering/select-layout.ts": "ui/select/src/selectLayout.ts",
+    "web/src/rendering/slider-layout.ts": "ui/slider/src/sliderLayout.ts",
+    "web/src/rendering/switch.ts": "ui/switch/src/switchLayout.ts",
+    "web/src/system-ui/checkbox.ts": "ui/checkbox/src/checkboxInput.ts",
+    "web/src/system-ui/choice-owner.ts": [
+      "ui/checkbox-headless/src/choiceOwner.ts",
+      "ui/radio-headless/src/choiceOwner.ts",
+      "ui/switch-headless/src/choiceOwner.ts"
+    ],
+    "web/src/system-ui/form.ts": "ui/form/src/formHost.ts",
+    "web/src/system-ui/input-controls.ts": "ui/glass/src/inputControlsHost.ts",
+    "web/src/system-ui/radio-group.ts": "ui/radio-group/src/radioGroupHost.ts",
+    "web/src/system-ui/select-field.ts": "ui/select/src/selectField.ts"
   }
 }
