@@ -39,10 +39,8 @@ type Templates = {
   }
 }
 
-export const htmlTemplates = {} as Templates
-for (const name of 'code div optgroup option select span bdi button h2 img input kbd li nav ol p style'.split(
-  ' '
-) as StructuralTag[]) {
-  const templates: Record<StructuralTag, ReturnType<typeof createElement>> = htmlTemplates
-  templates[name] = createElement(name)
-}
+export const htmlTemplates = Object.fromEntries(
+  'code div optgroup option select span bdi button h2 img input kbd li nav ol p style'
+    .split(' ')
+    .map((name) => [name, createElement(name)])
+) as Templates

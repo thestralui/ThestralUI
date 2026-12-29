@@ -132,11 +132,9 @@ type Templates = {
   [K in StructuralTag]: DetailedReactHTMLElement<HostProps<HostRefs[K]>, HostRefs[K]> & { type: K }
 }
 
-export const htmlTemplates = {} as Templates
-for (const name of '${templateTags.join(' ')}'.split(' ') as StructuralTag[]) {
-  const templates: Record<StructuralTag, ReturnType<typeof createElement>> = htmlTemplates
-  templates[name] = createElement(name)
-}
+export const htmlTemplates = Object.fromEntries(
+  '${templateTags.join(' ')}'.split(' ').map((name) => [name, createElement(name)])
+) as Templates
 `,
     'htmlHosts.ts'
   )
