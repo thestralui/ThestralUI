@@ -1153,7 +1153,7 @@ CompilerLoweringHost = export interface CompilerLoweringHost {
     resolveComponent(element: MaterializedElement, styledDefinition: MaterializedStyledDefinition | null): LoweringComponent | null;
     isStyleProp(name: string, component: LoweringComponent): boolean;
     /** The host can retain this dynamic prop while committing other safe candidate edits. */
-    canLowerDynamicStyleProp?(name: string, component: LoweringComponent, valueKind?: 'bailout' | 'conditional', 
+    canLowerDynamicStyleProp?(name: string, component: LoweringComponent, valueKind?: 'bailout' | 'conditional',
     /** what the evaluator proved about an opaque value: its type and finite domain */
     dynamic?: DynamicEvaluation | null): boolean;
     lowerCandidate(input: LoweringCandidateInput): LoweringCandidateResult;

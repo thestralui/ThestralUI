@@ -44,8 +44,7 @@ export type PayloadReference = ResolvedReference & {
 export type PayloadSegment = string | PayloadReference
 
 export type PayloadResolveErrorCode =
-  /** the suffix is recognized only directly after a resolved color token */
-  | 'opacity-on-non-color'
+  | 'opacity-on-non-color' // the suffix is recognized only directly after a resolved color token
   /** a suffix on a resolved color token that is not an integer 0 through 100 */
   | 'opacity-out-of-range'
 

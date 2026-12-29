@@ -500,7 +500,7 @@ PayloadResolveError = export interface PayloadResolveError {
     /** the percentage as authored, which may be out of range or fractional */
     opacity: number;
 }
-PayloadResolveErrorCode = export type PayloadResolveErrorCode = 
+PayloadResolveErrorCode = export type PayloadResolveErrorCode =
 /** the suffix is recognized only directly after a resolved color token */
 'opacity-on-non-color'
 /** a suffix on a resolved color token that is not an integer 0 through 100 */
@@ -625,7 +625,7 @@ StyleValueAnnotation = export interface StyleValueAnnotation {
     /** authored color opacity suffix percentage */
     opacity?: number;
 }
-StyleValueAnnotationKind = export type StyleValueAnnotationKind = 
+StyleValueAnnotationKind = export type StyleValueAnnotationKind =
 /** a registered clause modifier (`hover`, `sm`, `dark`, `@md`) */
 'modifier'
 /** a candidate that resolves to a configured token or theme value */
@@ -683,7 +683,7 @@ TransformDiagnostic = export interface TransformDiagnostic {
     source: string;
     message: string;
 }
-TransformDiagnosticCode = export type TransformDiagnosticCode = 
+TransformDiagnosticCode = export type TransformDiagnosticCode =
 /** a CSS transform function RN cannot represent faithfully */
 'unsupported-transform-function'
 /** a unit RN's array form cannot carry (turn, em, rem, physical units) */
@@ -707,7 +707,7 @@ TransformTarget = export interface TransformTarget {
     /** present for `axis-variable` targets */
     composition?: TransformComposition;
 }
-TransformTargetKind = export type TransformTargetKind = 
+TransformTargetKind = export type TransformTargetKind =
 /** the program writes the CSS individual property directly */
 'property'
 /** the program writes a per-axis custom property that a static rule composes */

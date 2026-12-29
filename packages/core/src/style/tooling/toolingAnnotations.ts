@@ -25,8 +25,7 @@ import { parseValueWithSourceSpans } from '../parse/valueParser'
 import { reservedCssIdents, type ModifierKind } from '../parse/valueTypes'
 
 export type StyleValueAnnotationKind =
-  /** a registered clause modifier (`hover`, `sm`, `dark`, `@md`) */
-  | 'modifier'
+  | 'modifier' // a registered clause modifier (`hover`, `sm`, `dark`, `@md`)
   /** a candidate that resolves to a configured token or theme value */
   | 'token'
   /** a style keyword the grammar accepts for the target property, or a CSS-wide keyword */
