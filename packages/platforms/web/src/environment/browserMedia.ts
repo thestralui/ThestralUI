@@ -1,6 +1,6 @@
 'use client'
 
-export type BrowserWindow = NonNullable<UIEvent['view']>
+export type BrowserWindow = NonNullable<HTMLHtmlElement['ownerDocument']['defaultView']>
 
 export function getBrowserWindow(): BrowserWindow | undefined {
   return typeof window === 'undefined' ? undefined : window
