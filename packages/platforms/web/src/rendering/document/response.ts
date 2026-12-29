@@ -10,14 +10,14 @@ const browserPolicyHeaders = [
   'x-frame-options',
 ]
 
-export function lacksNavigationStatus(owner: Document) {
+function lacksNavigationStatus(owner: Document) {
   const timing = owner.defaultView?.PerformanceResourceTiming
   return !(timing && 'responseStatus' in timing.prototype)
 }
 
 /** WebKit suppresses click and hashchange listeners inside script-disabled documents.
  * A local fragment preserves native link activation. Its host observes only while links exist. */
-export function observeDocumentLinks(doc: Document, visit: (href: string) => void) {
+function observeDocumentLinks(doc: Document, visit: (href: string) => void) {
   const view = doc.defaultView
   const anchors = doc.querySelectorAll<HTMLAnchorElement>('a[href]')
   if (!view || !anchors.length) return () => {}
@@ -60,4 +60,46 @@ export async function documentFrameSource(
   const html = new TextDecoder(charset).decode(await response.arrayBuffer())
   const { resolveDocumentBase } = await import('./base-rewrite')
   return { srcDoc: await resolveDocumentBase(html, address) }
+}
+
+export function needsDocumentRequest(
+  container: Pick<HTMLDivElement, 'ownerDocument'>,
+  url: string
+) {
+  const doc = container.ownerDocument
+  return new URL(url).origin === doc.location.origin && lacksNavigationStatus(doc)
+}
+export function hasDocumentError(doc: HTMLIFrameElement['contentDocument']) {
+  // Browsers isolate foreign documents and withhold their network status.
+  // A readable frame can report HTTP errors and expose individual link visits.
+  const timing = doc?.defaultView?.performance?.getEntriesByType?.('navigation')[0] as
+    | PerformanceNavigationTiming
+    | undefined
+  return timing != null && timing.responseStatus >= 400
+}
+export function followDocumentLinks(
+  element: HTMLIFrameElement,
+  doc: NonNullable<HTMLIFrameElement['contentDocument']>,
+  visit: (href: string) => void
+) {
+  if (lacksNavigationStatus(element.ownerDocument)) {
+    return observeDocumentLinks(doc, visit)
+  }
+  function follow(event: MouseEvent) {
+    const anchor = (event.target as HTMLAnchorElement | null)?.closest?.('a[href]')
+    if (
+      !anchor ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return
+    event.preventDefault()
+    visit(anchor.getAttribute('href')!)
+  }
+  doc.addEventListener('click', follow)
+  return () => doc.removeEventListener('click', follow)
 }

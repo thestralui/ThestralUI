@@ -4,9 +4,10 @@ import { View, getStyleTags, type ThestralUIElement } from '@thestralui/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { WebViewFrame, type DocumentAction } from './WebViewFrame'
 import {
-  lacksNavigationStatus,
+  needsDocumentRequest,
   documentFrameSource,
-  observeDocumentLinks,
+  followDocumentLinks,
+  hasDocumentError,
 } from './webViewResponse'
 import {
   isWebAddress,
@@ -14,7 +15,7 @@ import {
   type WebViewProps,
 } from './webViewTypes'
 
-import { frameStyle, observeFrameFocus, scrollToAnchor } from './iframe'
+import { frameAttributes, frameStyle, observeFrameFocus, scrollToAnchor } from './iframe'
 
 type Entry = { document: string; url: string }
 type Status = WebViewNavigationState['status']
@@ -99,12 +100,7 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
     if (frame.current !== element) return
     removeListener.current()
     const doc = element.contentDocument
-    // Browsers isolate foreign documents and withhold their network status.
-    // A readable frame can report HTTP errors and expose individual link visits.
-    const timing = doc?.defaultView?.performance?.getEntriesByType?.('navigation')[0] as
-      | PerformanceNavigationTiming
-      | undefined
-    if (timing && timing.responseStatus >= 400) {
+    if (hasDocumentError(doc)) {
       setStatus('error')
       return
     }
@@ -130,27 +126,7 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
         }
       })
     }
-    if (lacksNavigationStatus(element.ownerDocument)) {
-      removeListener.current = observeDocumentLinks(doc, visit)
-      return
-    }
-    function follow(event: MouseEvent) {
-      const anchor = (event.target as Element | null)?.closest?.('a[href]')
-      if (
-        !anchor ||
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      )
-        return
-      event.preventDefault()
-      visit(anchor.getAttribute('href')!)
-    }
-    doc.addEventListener('click', follow)
-    removeListener.current = () => doc.removeEventListener('click', follow)
+    removeListener.current = followDocumentLinks(element, doc, visit)
   }
 
   useEffect(() => {
@@ -158,12 +134,7 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
     if (!(container instanceof HTMLElement) || !valid) return
     const request = new AbortController()
     const requestDocument = transport.current
-    if (
-      requestDocument &&
-      !inline &&
-      new URL(entry.document).origin === container.ownerDocument.location.origin &&
-      lacksNavigationStatus(container.ownerDocument)
-    ) {
+    if (requestDocument && !inline && needsDocumentRequest(container, entry.document)) {
       Promise.resolve()
         .then(() => requestDocument(entry.document, request.signal))
         .then((response) => documentFrameSource(entry.document, response))
@@ -195,10 +166,10 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
           <iframe
             key={frameKey}
             ref={attachFrame}
-            className="t-document-view"
+            className={frameAttributes.className}
             title={props.title}
-            sandbox="allow-same-origin"
-            referrerPolicy="no-referrer"
+            sandbox={frameAttributes.sandbox}
+            referrerPolicy={frameAttributes.referrerPolicy}
             tabIndex={status === 'ready' ? 0 : -1}
             onLoad={(event) => loaded(event.currentTarget)}
             {...content.location}

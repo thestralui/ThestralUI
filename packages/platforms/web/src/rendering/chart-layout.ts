@@ -26,3 +26,10 @@ export function hasChartFocus(element: unknown) {
     element === (element.ownerDocument as { activeElement: unknown }).activeElement
   )
 }
+
+export function chartOffset(
+  node: { getBoundingClientRect(): { left: number } },
+  clientX: number
+) {
+  return clientX - node.getBoundingClientRect().left
+}

@@ -23,7 +23,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { chartHeight, chartModel, type ChartProps } from './chartModel'
 import { formatControlMessage } from './formatControlMessage'
 import { useControlTypography } from './useControlTypography'
-import { observeChart, hasChartFocus } from './chartLayout'
+import { observeChart, hasChartFocus, chartOffset } from './chartLayout'
 
 const chartCSS = `
 .t-content-chart { position:relative; margin:0; width:100%; min-width:0; color:CanvasText; }
@@ -112,7 +112,7 @@ export function Chart(props: ChartProps) {
         height={height}
         aria-hidden
         onPointerMove={(event) => {
-          const offset = event.clientX - event.currentTarget.getBoundingClientRect().left
+          const offset = chartOffset(event.currentTarget, event.clientX)
           const index = Math.floor((offset - left) / slot)
           setActive(rtl ? points.length - 1 - index : index)
         }}

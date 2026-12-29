@@ -1,3 +1,4 @@
+import { observeNotification } from './notificationHost'
 import { ToastState, type ToastT } from './ToastState'
 import type { BurntToastOptions } from './types'
 import { createNativeToast } from './createNativeToast'
@@ -57,22 +58,21 @@ export function createNativeToastQueue(): NativeToastQueue {
       )
         return false
 
-      const notification = result.nativeToastRef as Notification
+      const notification = result.nativeToastRef
       let timer: ReturnType<typeof setTimeout> | undefined
       const onClose = () => finish('manual', true)
       function finish(reason: Completion, closed = false) {
         if (active.get(id) !== finish) return
         active.delete(id)
         clearTimeout(timer)
-        notification.removeEventListener('close', onClose)
-        if (!closed) notification.close()
+        release(closed)
         if (!ToastState.retire(toast) || reason === 'silent') return
         if (reason === 'timed') toast.onAutoClose?.(toast)
         else toast.onDismiss?.(toast)
       }
 
       active.set(id, finish)
-      notification.addEventListener('close', onClose)
+      const release = observeNotification(notification, onClose)
       if (Number.isFinite(duration)) timer = setTimeout(() => finish('timed'), duration)
       return true
     },

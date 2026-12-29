@@ -1,3 +1,9 @@
+export const frameAttributes = {
+  className: 't-document-view',
+  sandbox: 'allow-same-origin',
+  referrerPolicy: 'no-referrer',
+} as const
+
 export const frameStyle =
   '.t-document-view{display:block;width:100%;height:100%;min-height:0;border:0}.t-document-view:is(:focus-visible,[data-document-focus]){outline:2px solid var(--outline-color,Highlight);outline-offset:-2px}'
 

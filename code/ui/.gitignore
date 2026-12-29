@@ -10,6 +10,7 @@
 /breadcrumbs/src/symbolMetrics.ts
 /card/src/materialSurface.ts
 /create-menu/src/menuEvents.ts
+/dialog/src/textFeatures.ts
 /dialog/src/useDialogBack.native.ts
 /dismissable/src/dismissableHost.ts
 /dismissable/src/dismissalOrder.ts
@@ -20,6 +21,7 @@
 /field/src/announcements.ts
 /field/src/contracts/announcements.ts
 /field/src/formControl.ts
+/field/src/textFeatures.ts
 /field/src/textLayout.ts
 /focus-guard/src/retainGuards.ts
 /focus-scope/src/trapFocus.ts
@@ -29,6 +31,7 @@
 /glass/src/applePayment.ts
 /glass/src/browserPreferences.ts
 /glass/src/browserShare.ts
+/glass/src/chartLayout.ts
 /glass/src/contracts/clipboard.ts
 /glass/src/contracts/document.ts
 /glass/src/contracts/effects.ts
@@ -43,11 +46,13 @@
 /glass/src/deviceServices.native.ts
 /glass/src/deviceServices.ts
 /glass/src/deviceShare.native.ts
+/glass/src/dragHost.ts
 /glass/src/dragTransfer.ts
 /glass/src/frameClock.ts
 /glass/src/frames.native.ts
 /glass/src/glassEffects.ts
 /glass/src/haptics.ts
+/glass/src/iframe.ts
 /glass/src/imageAttachments.ts
 /glass/src/mapGestures.ts
 /glass/src/nativeClipboard.ts
@@ -61,6 +66,7 @@
 /glass/src/semanticColors.ts
 /glass/src/textMetrics.ts
 /glass/src/transparency.ts
+/glass/src/webViewResponse.ts
 /glass/src/windowAlert.ts
 /group/src/rowDirection.ts
 /image/src/nativeImage.ts
@@ -111,6 +117,7 @@
 /sheet/src/stableViewportHeight.native.ts
 /sheet/src/viewport.ts
 /sheet/src/webViewport.ts
+/skeleton/src/textFeatures.ts
 /slider/src/SliderResponder.native.tsx
 /thestralui/src/views/contracts/links.ts
 /thestralui/src/views/nativeLinks.ts
@@ -120,4 +127,7 @@
 /toast/src/contracts/toasts.ts
 /toast/src/createNativeToast.tsx
 /toast/src/materialToast.ts
+/toast/src/notificationHost.ts
+/toast/src/pointerCapture.ts
 /toast/src/toastInsets.ts
+/toast/src/toastViewport.ts

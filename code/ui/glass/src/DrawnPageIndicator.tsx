@@ -1,3 +1,4 @@
+import { pointerBounds, captureDrag } from './dragHost'
 import { useDrawnControl } from './drawnDesign'
 import { isAndroid, isWeb, View } from '@thestralui/core'
 import { useDirection } from '@thestralui/use-direction'
@@ -49,7 +50,7 @@ function DrawnPageIndicatorContent({
 
   function beginDrag(event: PointerEvent<HTMLElement>) {
     if (event.button !== 0 || !event.isPrimary) return
-    const rect = event.currentTarget.getBoundingClientRect()
+    const rect = pointerBounds(event.currentTarget)
     const local = (event.clientX - rect.left - (rect.width - visible * 16) / 2) / 16
     const slot = Math.max(0, Math.min(visible - 1, Math.floor(local)))
     pointer.current = {
@@ -64,9 +65,8 @@ function DrawnPageIndicatorContent({
     const drag = pointer.current
     if (!drag || drag.id !== event.pointerId || !(event.buttons & 1)) return
     const distance = (event.clientX - drag.x) * (dir === 'rtl' ? -1 : 1)
-    if (Math.abs(distance) < 5 && !event.currentTarget.hasPointerCapture(event.pointerId))
+    if (!captureDrag(event.currentTarget, event.pointerId, Math.abs(distance) >= 5))
       return
-    event.currentTarget.setPointerCapture(event.pointerId)
     const next = Math.max(0, Math.min(total - 1, drag.page + Math.round(distance / 16)))
     if (drag.last !== next) {
       drag.last = next
