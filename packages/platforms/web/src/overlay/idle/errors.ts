@@ -4,3 +4,9 @@ export class AbortError extends Error {
     this.name = 'AbortError'
   }
 }
+
+export type CancellationSignal = AbortSignal
+
+export function createCancellation(): AbortController {
+  return new AbortController()
+}

@@ -17,14 +17,7 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { getStackedZIndexProps } from './helpers'
 import type { PortalProps } from './PortalProps'
-import {
-  initialDestination,
-  registerModal,
-  observeDestination,
-  bindPortalHost,
-} from './modalAccessibility'
-
-const ModalOwner = React.createContext<string | null>(null)
+import { ModalOwner, usePortalOwner } from './usePortalOwner'
 
 export const Portal = React.memo((propsIn: PortalProps): React.ReactNode => {
   const { children, passThrough, style, open, hidden } = propsIn
@@ -34,46 +27,12 @@ export const Portal = React.memo((propsIn: PortalProps): React.ReactNode => {
   const didHydrate = useDidFinishSSR()
   const zIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
 
-  const id = React.useId()
-  const parent = React.useContext(ModalOwner)
-  // Owners commonly focus a modal field from their opening effect. Mount the
-  // content in that same commit so its refs are available to the effect.
-  const [destination, setDestination] = React.useState<HTMLElement | null>(() =>
-    initialDestination(
-      propsIn.accessibilityViewIsModal && typeof document !== 'undefined'
-        ? document
-        : undefined
-    )
+  const { owner, hostRef, destination, sourceRef } = usePortalOwner(
+    propsIn,
+    didHydrate,
+    zIndex,
+    useIsomorphicLayoutEffect
   )
-  const sourceRef = React.useCallback(
-    (source: HTMLTemplateElement | null) => {
-      if (!source) return
-      return observeDestination(source, !!parent, setDestination)
-    },
-    [parent]
-  )
-  const isModal =
-    !!propsIn.accessibilityViewIsModal &&
-    !propsIn.accessibilityElementsHidden &&
-    !hidden &&
-    !passThrough &&
-    didHydrate
-  const owner = isModal ? id : parent
-  const hostRef = React.useCallback(
-    (host: HTMLSpanElement | null) => {
-      if (!host) return
-      return bindPortalHost(
-        host,
-        owner,
-        propsIn.accessibilityElementsHidden,
-        style?.inset != null
-      )
-    },
-    [owner, style?.inset, propsIn.accessibilityElementsHidden]
-  )
-  useIsomorphicLayoutEffect(() => {
-    if (isModal && destination) return registerModal(destination, { id, parent, zIndex })
-  }, [id, isModal, parent, zIndex, destination])
 
   if (passThrough) {
     return children

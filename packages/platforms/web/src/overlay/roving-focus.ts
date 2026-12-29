@@ -4,6 +4,30 @@ const keyboardFocus: FocusOptions & { focusVisible: boolean } = { focusVisible: 
 
 type FocusTarget = ParentNode & HTMLOrSVGElement & { closest(selector: string): unknown }
 
+export function isConnected(node: FocusTarget) {
+  return node.isConnected
+}
+
+export function shouldRestore(node: FocusTarget) {
+  const doc = node.ownerDocument
+  return (
+    !node.isConnected && !!doc && (!doc.activeElement || doc.activeElement === doc.body)
+  )
+}
+
+export function containsTarget(group: FocusTarget, target: unknown) {
+  return group.contains(target as Parameters<ParentNode['contains']>[0])
+}
+
+export function focusButton(node: NonNullable<ParentNode['parentElement']>) {
+  if (node.matches('button')) node.focus({ preventScroll: true })
+}
+
+export function editsText(target: unknown) {
+  const host = target as NonNullable<ParentNode['parentElement']>
+  return host.isContentEditable || !!host.closest('input,textarea,select')
+}
+
 export function activeElement(node: FocusTarget) {
   const root = node.getRootNode()
   return 'activeElement' in root ? root.activeElement : null

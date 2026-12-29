@@ -65,6 +65,7 @@ export const htmlTemplates: {
   readonly select: ReactElement<unknown, string>
 } = domTemplates
 export { DocumentMarker } from './dom/DocumentMarker'
+export { getCurrentDocument } from './helpers/browserStyles'
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend'
 export type * from './internalRuntimeTypes'
 

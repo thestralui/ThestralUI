@@ -59,3 +59,63 @@ export function observePosition<
     }
   }
 }
+
+export type PopupSize = {
+  frame: NonNullable<ParentNode['parentElement']>
+  maxHeight: string
+  maxWidth: string
+  appliedWidth?: string
+  appliedHeight?: string
+}
+
+export function restorePopupSize(previous: PopupSize) {
+  const { frame, maxHeight, maxWidth } = previous
+  if (frame.style.maxWidth === previous.appliedWidth) frame.style.maxWidth = maxWidth
+  if (frame.style.maxHeight === previous.appliedHeight) frame.style.maxHeight = maxHeight
+}
+
+export function applyPopupSize(
+  resizeState: { current: PopupSize | null },
+  frame: PopupSize['frame'],
+  availableHeight: number,
+  availableWidth: number
+) {
+  if (resizeState.current?.frame !== frame) {
+    const { maxHeight, maxWidth } = frame.style
+    resizeState.current = { frame, maxHeight, maxWidth }
+  }
+  // Read the authored limits without our last write, including class
+  // and media rules. Remember inline changes made while the popup is open.
+  const saved = resizeState.current
+  if (frame.style.maxWidth === saved.appliedWidth) frame.style.maxWidth = saved.maxWidth
+  else saved.maxWidth = frame.style.maxWidth
+  if (frame.style.maxHeight === saved.appliedHeight)
+    frame.style.maxHeight = saved.maxHeight
+  else saved.maxHeight = frame.style.maxHeight
+  const style = frame.ownerDocument.defaultView?.getComputedStyle(frame)
+  const cap = (limit: string | undefined, available: number) => {
+    const space = `${Math.max(0, available)}px`
+    return limit && limit !== 'none' ? `min(${limit}, ${space})` : space
+  }
+  const maxWidth = cap(style?.maxWidth, availableWidth)
+  const maxHeight = cap(style?.maxHeight, availableHeight)
+  Object.assign(frame.style, { maxWidth, maxHeight })
+  saved.appliedWidth = frame.style.maxWidth
+  saved.appliedHeight = frame.style.maxHeight
+}
+
+export function publishPopupSize(
+  frame: PopupSize['frame'],
+  reference: { width: number; height: number },
+  availableWidth: number,
+  availableHeight: number
+) {
+  const { width: anchorWidth, height: anchorHeight } = reference
+  function setSize(name: string, value: number) {
+    frame.style.setProperty(`--thestralui-popper-${name}`, `${value}px`)
+  }
+  setSize('available-width', availableWidth)
+  setSize('available-height', availableHeight)
+  setSize('anchor-width', anchorWidth)
+  setSize('anchor-height', anchorHeight)
+}
