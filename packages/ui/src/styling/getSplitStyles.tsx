@@ -102,7 +102,6 @@ import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 import { resolveTextMetrics } from './typography/nativeTextMetrics'
 import { isThestralUIElement } from './isThestralUIElement'
 import { parseNativeStyle } from '../../../core/src/style/to-native/parseNativeStyle'
-import { parseNativeTransform } from '../../../core/src/style/to-native/parseNativeTransform'
 import { containsAction } from './pressLabels'
 import { resolveNativeUnits } from '../runtime/ports/resolveNativeUnits'
 import { resolveVariableValue } from './resolveVariableValue'
@@ -3008,7 +3007,7 @@ function emitValue(
       (process.env.THESTRALUI_TARGET === 'native' ||
         (!state.flatShouldDoClasses && state.animationDriver?.inputStyle === 'value'))
     ) {
-      const transform = parseNativeTransform(raw)
+      const transform = grammar.parseNativeTransform(raw)
       if (transform) {
         emitProperty(state, property, transform, cursor, originalValue, contextOnly)
         return

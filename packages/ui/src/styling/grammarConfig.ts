@@ -44,6 +44,7 @@ import { expandSafeAreaValue } from '../runtime/ports/resolveSafeArea'
 import { resolveSafeAreaVariable } from '../runtime/ports/resolveSafeAreaVariable'
 import type { ConditionModifier } from '../../../core/src/style/resolve/conditions'
 import { compileConditionModifiers } from '../../../core/src/style/config/conditionModifiers'
+import { parseNativeTransform } from '../../../core/src/style/to-native/parseNativeTransform'
 import { webStyleValue } from '../../../core/src/style/to-css/values'
 import {
   revisionSnapshot,
@@ -77,6 +78,7 @@ export interface ConfigRevisionState {
   atomicSlots?: ReturnType<typeof createAtomicSlotCache>
   configuredValue: ReturnType<typeof createConfiguredValueResolver>
   parseFlatValue: typeof parseFlatValue
+  parseNativeTransform: typeof parseNativeTransform
   styleStaticConfig(
     staticConfig: StaticConfig,
     conf: ThestralUIInternalConfig,
@@ -161,6 +163,7 @@ export function prepareConfigRevision(
     expandSafeArea: expandSafeAreaValue,
     safeAreaVariable: resolveSafeAreaVariable,
     parseFlatValue,
+    parseNativeTransform,
     get atomicSlots() {
       if (canGenerateCSS) return (atomicSlots ??= createAtomicSlotCache())
     },

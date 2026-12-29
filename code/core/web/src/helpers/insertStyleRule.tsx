@@ -19,6 +19,7 @@ export {
 
 export function insertStyleRules(rulesToInsert: RulesToInsert) {
   insertRules(rulesToInsert, (detail) => {
+    if (process.env.NODE_ENV !== 'development') return
     console.error(
       formatDiagnostic(
         'THESTRALUI_STYLE_INSERT',
