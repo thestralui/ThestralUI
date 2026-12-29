@@ -7,6 +7,6 @@ export declare function bindPropsTransform<State>(isValidElement: (element: unkn
 export declare function bindChildren<Ancestor, Views extends {
     View: unknown;
     TextAncestor?: Ancestor;
-}, Result>(views: Views, use: (ancestor: Ancestor) => unknown, createOptimizedView: (children: unknown, props: Props, views: Views, isInText: boolean) => Result, test: boolean): (elementType: unknown, children: unknown, props: Props) => Result | undefined;
+}, Result>(views: Views, use: (ancestor: Ancestor) => unknown, createOptimizedView: (children: unknown, props: Props, views: Views, isInText: boolean) => Result, isTest: () => boolean): (elementType: unknown, children: unknown, props: Props) => Result | undefined;
 export {};
 //# sourceMappingURL=hostHooks.d.ts.map

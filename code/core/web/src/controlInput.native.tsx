@@ -8,6 +8,8 @@ export const ControlInput = bindControlInput(
   createInputHosts<HostProps>(nativeControlView),
   inputKind,
   () => getNativeCapabilities().platform === 'android',
-  useColorScheme,
-  processColor
+  function useHostColorScheme() {
+    return useColorScheme()
+  },
+  (color) => processColor(color)
 )

@@ -28,6 +28,8 @@ export const {
     renderDOMTextInput,
     createDOMRefCallback,
   },
-  Native.useWindowDimensions,
+  function useHostDimensions() {
+    return Native.useWindowDimensions()
+  },
   unitlessNumberProperties
 )

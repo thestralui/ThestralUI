@@ -69,5 +69,5 @@ export const useChildren: NonNullable<RuntimeHooks['useChildren']> = bindChildre
   baseViews,
   use,
   createOptimizedView,
-  process.env.NODE_ENV === 'test'
+  () => process.env.NODE_ENV === 'test'
 )

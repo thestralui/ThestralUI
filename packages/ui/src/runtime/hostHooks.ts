@@ -47,13 +47,13 @@ export function bindChildren<
     views: Views,
     isInText: boolean
   ) => Result,
-  test: boolean
+  isTest: () => boolean
 ) {
   return function useChildren(elementType: unknown, children: unknown, props: Props) {
     // Read the optional context even on passthrough renders. React.use keeps
     // hook order stable when a child changes from a nested text run to a view.
     const isInText = views.TextAncestor ? Boolean(use(views.TextAncestor)) : false
-    if (test) return
+    if (isTest()) return
     if (elementType === views.View && views.TextAncestor) {
       return createOptimizedView(children, props, views, isInText)
     }
