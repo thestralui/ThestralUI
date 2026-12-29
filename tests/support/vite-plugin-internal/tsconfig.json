@@ -8,7 +8,7 @@
       "path": "../../../devtools/bundlers/vite"
     },
     {
-      "path": "../../core/config-default"
+      "path": "../config-default"
     }
   ]
 }

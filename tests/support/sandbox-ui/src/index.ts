@@ -1,7 +1,7 @@
 import { fixturePalette } from './fixturePalette'
 import { View, YStack, styled } from 'thestralui'
 
-// no `export * from '@thestralui/toast'`: thestralui already re-exports the toast
+// no `export * from '@thestralui/ui/components/overlays/toast/index'`: thestralui already re-exports the toast
 // surface, and starring both makes Toast ambiguous (ES drops ambiguous star
 // exports entirely, so it'd silently disappear from this package)
 export * from 'thestralui'

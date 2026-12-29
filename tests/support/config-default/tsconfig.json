@@ -6,16 +6,13 @@
   },
   "references": [
     {
-      "path": "../animations-css"
+      "path": "../../../packages/thestralui"
     },
     {
-      "path": "../animations-reanimated"
+      "path": "../../../packages/ui"
     },
     {
-      "path": "../shorthands"
-    },
-    {
-      "path": "../web"
+      "path": "../../../packages/content/presets"
     }
   ],
   "exclude": [

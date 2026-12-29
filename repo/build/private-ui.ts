@@ -71,7 +71,10 @@ function check() {
   }
   for (const dir of folders) {
     assertPrivate(published, basename(dir))
-    for (const file of readdirSync(join(source, dir), { recursive: true })) {
+    for (const file of readdirSync(join(source, dir), {
+      recursive: true,
+      encoding: 'utf8',
+    })) {
       if (/\.tsx?$/.test(file)) {
         assertPrivate(ui, 'components/' + dir + '/' + file.replace(/\.tsx?$/, ''))
       }

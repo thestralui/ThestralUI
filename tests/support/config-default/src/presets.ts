@@ -1,4 +1,4 @@
-import { animationPresets } from '@thestralui/animation-helpers'
+import { animationPresets } from '@thestralui/ui/styling/motion/index'
 
 /** the shared table plus the two this config adds, in one place for both drivers */
 export const presets = {

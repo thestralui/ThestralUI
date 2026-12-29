@@ -10,7 +10,7 @@ import {
 } from './css-animation-hooks'
 
 // Keep preset data available on the server and resolve the driver hooks on the client.
-const driver: import('@thestralui/web').AnimationDriverWithAnimatedNumbers<
+const driver: import('thestralui/styling').AnimationDriverWithAnimatedNumbers<
   typeof presets
 > = {
   animations: presets,

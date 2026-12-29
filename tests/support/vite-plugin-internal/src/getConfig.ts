@@ -1,7 +1,7 @@
 /// <reference types="vitest" />
 
 import { createRequire } from 'node:module'
-import { join } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
@@ -71,8 +71,38 @@ export function getConfig(thestraluiPlugin: any) {
 
   return defineConfig({
     plugins: [
-      // isNative ? null : reactNative(),
-      // react({}),
+      // Internal fixtures import the implementation to inspect its state.
+      // Use the instance installed by the consumer entry for shared contexts.
+      {
+        name: 'shared-renderer',
+        enforce: 'pre',
+        async resolveId(id, importer) {
+          if (
+            !importer ||
+            !id.startsWith('.') ||
+            (!importer.includes('/packages/ui/src/') &&
+              !id.includes('/packages/ui/src/') &&
+              !id.endsWith('/setup/positioning/index'))
+          )
+            return
+          const root = resolve(import.meta.dirname, '../../../../packages')
+          const source = relative(root, resolve(dirname(importer), id))
+          if (source === 'thestralui/src/setup/positioning/index') {
+            return join(
+              root,
+              'thestralui/dist/esm/setup/positioning/index' +
+                (isNative ? '.native.js' : '.mjs')
+            )
+          }
+          if (/^ui\/src\/(runtime|styling|hooks|behaviors)\//.test(source)) {
+            return this.resolve(
+              '@thestralui/ui/' + source.slice('ui/src/'.length),
+              importer,
+              { skipSelf: true }
+            )
+          }
+        },
+      } satisfies Plugin,
 
       thestraluiPlugin({
         components: ['thestralui'],
@@ -90,21 +120,11 @@ export function getConfig(thestraluiPlugin: any) {
               resolve: {
                 // 'react-native', breaks because vitest isnt doing .native.js :/
                 conditions: ['react-native', 'require', 'default'],
-                alias: [
-                  {
-                    find: /^@thestralui\/core$/,
-                    replacement: '@thestralui/core/native-test',
-                  },
-                  {
-                    find: /^@thestralui\/web$/,
-                    replacement: '@thestralui/core/native-test',
-                  },
-                ],
                 extensions: nativeExtensions,
               },
 
               optimizeDeps: {
-                include: ['@thestralui/constants', '@thestralui/web', '@thestralui/core'],
+                include: ['thestralui/styling'],
                 extensions: nativeExtensions,
                 jsx: 'automatic',
               },
@@ -136,27 +156,25 @@ export function getConfig(thestraluiPlugin: any) {
             },
             {
               find: /^react-native\/Libraries\/Pressability\/usePressability$/,
-              replacement: requireResolve('@thestralui/fake-react-native/pressability'),
+              replacement: requireResolve('@thestralui/test-native/pressability'),
             },
             {
               find: /^react-native\/Libraries\/Components\/View\/ReactNativeStyleAttributes$/,
-              replacement: requireResolve(
-                '@thestralui/fake-react-native/styleAttributes'
-              ),
+              replacement: requireResolve('@thestralui/test-native/styleAttributes'),
             },
             {
               find: /^react-native$/,
-              replacement: requireResolve('@thestralui/fake-react-native'),
+              replacement: requireResolve('@thestralui/test-native'),
             },
             {
               // the whole deep path: a prefix match would splice the rest of
               // the import onto the fake module's file path.
               find: /^react-native\/.*$/,
-              replacement: requireResolve('@thestralui/fake-react-native'),
+              replacement: requireResolve('@thestralui/test-native'),
             },
           ]
         : {
-            'react-native': '@thestralui/react-native-web-lite',
+            'react-native': '@thestralui/web/react-native-compat/index',
           },
     },
 

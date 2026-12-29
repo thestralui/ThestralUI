@@ -20,9 +20,32 @@ function proxyWorm() {
         },
       },
       unstable_TextAncestorContext: TextAncestorContext,
+      AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
+      AccessibilityInfo: {
+        addEventListener: () => ({ remove() {} }),
+        isScreenReaderEnabled: async () => false,
+        isReduceMotionEnabled: async () => false,
+        isBoldTextEnabled: async () => false,
+        isReduceTransparencyEnabled: async () => false,
+        isInvertColorsEnabled: async () => false,
+        isGrayscaleEnabled: async () => false,
+      },
+      DeviceInfo: { getConstants: () => ({ isEdgeToEdge: false }) },
+      UIManager: { hasViewManagerConfig: () => false },
+      StatusBar: {},
+      Alert: { alert() {} },
+      Linking: { openURL: async () => {} },
+      findNodeHandle: () => null,
+      Switch: emtpyComponent,
+      RefreshControl: emtpyComponent,
+      ActivityIndicator: emtpyComponent,
+      I18nManager: { isRTL: false },
+      unstable_NativeText: 'RCTText',
       Platform: {
         OS: 'web',
       },
+      processColor: (color) => color,
+      PanResponder: { create: (handlers) => ({ panHandlers: handlers }) },
       Image: emtpyComponent,
       View: emtpyComponent,
       Text: emtpyComponent,
@@ -62,10 +85,24 @@ const usePressability = () => ({})
 proxy.usePressability = usePressability
 
 // Named exports that can be tree-shaken
+export const I18nManager = proxy.I18nManager
+export const unstable_NativeText = proxy.unstable_NativeText
+export const AppState = proxy.AppState
+export const AccessibilityInfo = proxy.AccessibilityInfo
+export const DeviceInfo = proxy.DeviceInfo
+export const UIManager = proxy.UIManager
+export const StatusBar = proxy.StatusBar
+export const Alert = proxy.Alert
+export const Linking = proxy.Linking
+export const Switch = proxy.Switch
+export const RefreshControl = proxy.RefreshControl
+export const ActivityIndicator = proxy.ActivityIndicator
 export const Platform = proxy.Platform
 export const PlatformColor = (...names) =>
   Platform.OS === 'android' ? { resource_paths: names } : { semantic: names }
 proxy.PlatformColor = PlatformColor
+export const PanResponder = proxy.PanResponder
+export const processColor = proxy.processColor
 export const StyleSheet = proxy.StyleSheet
 export const Image = proxy.Image
 export const View = proxy.View

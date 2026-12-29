@@ -1,4 +1,4 @@
-export declare const SandboxHeading: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").RNThestralUITextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {
+export declare const SandboxHeading: import("thestralui").ThestralUIComponent<import("thestralui/styling").TamaDefer, import("thestralui").ThestralUITextElement, import("thestralui/styling").RNThestralUITextNonStyleProps, import("thestralui/styling").TextStylePropsBase, {
     size?: "large" | "small" | undefined;
-}, import("@thestralui/core").StaticConfigPublic>;
+}, import("thestralui/styling").StaticConfigPublic>;
 //# sourceMappingURL=SandboxHeading.d.ts.map

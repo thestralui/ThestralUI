@@ -3,14 +3,10 @@
 delete process.env.IS_STATIC
 
 const Module = require('module')
-const { dirname, join } = require('node:path')
+const { existsSync } = require('node:fs')
 const originalRequire = Module.prototype.require
 const React = require('react')
-const animationsReactNativeRoot = dirname(
-  require.resolve('@thestralui/animations-react-native/package.json')
-)
-
-const usePressability = require('@thestralui/fake-react-native/pressability')
+const usePressability = require('@thestralui/test-native/pressability')
 const SafeAreaInsetsContext = React.createContext(null)
 const defaultInsets = { top: 0, right: 0, bottom: 0, left: 0 }
 const defaultFrame = { x: 0, y: 0, width: 0, height: 0 }
@@ -19,8 +15,9 @@ const safeAreaContextMock = {
   SafeAreaFrameContext: React.createContext(null),
   SafeAreaProvider: ({ children }) => children,
   SafeAreaView: ({ children }) => children,
-  useSafeAreaInsets: () => defaultInsets,
-  useSafeAreaFrame: () => defaultFrame,
+  useSafeAreaInsets: () => React.useContext(SafeAreaInsetsContext) ?? defaultInsets,
+  useSafeAreaFrame: () =>
+    React.useContext(safeAreaContextMock.SafeAreaFrameContext) ?? defaultFrame,
   initialWindowMetrics: {
     insets: defaultInsets,
     frame: defaultFrame,
@@ -28,15 +25,32 @@ const safeAreaContextMock = {
 }
 
 Module.prototype.require = function (id) {
-  if (id === '@thestralui/animations-react-native') {
-    originalRequire.call(
-      this,
-      join(animationsReactNativeRoot, 'dist/cjs/polyfill.native.cjs')
-    )
-    return originalRequire.call(
-      this,
-      join(animationsReactNativeRoot, 'dist/cjs/createAnimations.native.cjs')
-    )
+  // createRequire bypasses Vite's native conditions. Select the matching
+  // CommonJS sibling for workspace entries, including their nested imports.
+  if (id.startsWith('./') || id.startsWith('../')) {
+    if (id.endsWith('.native.js') && this.filename?.includes('/dist/cjs/')) {
+      return originalRequire.call(this, id.replace(/\.js$/, '.cjs'))
+    }
+  } else if (
+    process.env.IS_STATIC !== 'is_static' &&
+    (id === 'thestralui' || id.startsWith('thestralui/') || id.startsWith('@thestralui/'))
+  ) {
+    const localRequire = Module.createRequire(this.filename)
+    // A native-only entry has no default Node target. Use the declared
+    // CommonJS branch before asking Node for a platform-neutral sibling.
+    if (id.endsWith('.native')) {
+      const parts = id.split('/')
+      const name = parts.splice(0, id.startsWith('@') ? 2 : 1).join('/')
+      const manifest = localRequire.resolve(name + '/package.json')
+      const route = localRequire(manifest).exports?.['./' + parts.join('/')]
+      const target = route?.['react-native']?.require
+      if (target) return Module.createRequire(manifest)(target)
+    }
+    const file = localRequire.resolve(id)
+    if (file.includes('/dist/cjs/') && file.endsWith('.cjs')) {
+      const native = file.replace(/\.cjs$/, '.native.cjs')
+      if (existsSync(native)) return originalRequire.call(this, native)
+    }
   }
   if (
     id === 'react-native-safe-area-context' ||
@@ -53,7 +67,7 @@ Module.prototype.require = function (id) {
   }
   // redirect all other react-native requires to fake-react-native
   if (id === 'react-native' || id.startsWith('react-native/')) {
-    return originalRequire.call(this, '@thestralui/fake-react-native')
+    return originalRequire.call(this, '@thestralui/test-native')
   }
   return originalRequire.apply(this, arguments)
 }
@@ -79,7 +93,7 @@ try {
 
 // Component renderers use host names in place of Fabric. A test can replace
 // the entire registry before importing an entry to model an unlinked binary.
-if (process.cwd().endsWith('/code/ui/components-test')) {
+if (process.cwd().endsWith('/tests/components')) {
   const modules = {
     ThestralComponents: {},
     ThestralMaterial: {},

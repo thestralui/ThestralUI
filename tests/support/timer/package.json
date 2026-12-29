@@ -1,5 +1,5 @@
 {
-  "name": "@thestralui/timer",
+  "name": "@thestralui/test-timer",
   "version": "4.1.0",
   "license": "UNLICENSED",
   "files": [
@@ -23,7 +23,6 @@
       "default": "./dist/esm/index.mjs"
     }
   },
-  "publishConfig": {},
   "scripts": {
     "build": "thestralui-build",
     "watch": "thestralui-build --watch",
@@ -32,5 +31,6 @@
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*"
-  }
+  },
+  "private": true
 }

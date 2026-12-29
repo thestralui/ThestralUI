@@ -1,5 +1,5 @@
 import { fixturePalette } from './fixturePalette'
-import { Text, styled } from '@thestralui/core'
+import { Text, styled } from 'thestralui/styling'
 
 export const SandboxHeading = styled(Text, {
   render: 'h1',

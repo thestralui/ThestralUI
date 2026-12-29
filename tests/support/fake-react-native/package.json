@@ -1,5 +1,5 @@
 {
-  "name": "@thestralui/fake-react-native",
+  "name": "@thestralui/test-native",
   "version": "4.1.0",
   "license": "UNLICENSED",
   "main": "index.js",
@@ -16,9 +16,16 @@
     "./pressEvent": {
       "types": "./pressEvent.d.ts",
       "default": "./pressEvent.js"
+    },
+    "./styling": {
+      "types": "./styling.d.ts",
+      "default": "./styling.cjs"
+    },
+    "./entry": {
+      "types": "./entry.d.ts",
+      "default": "./entry.cjs"
     }
   },
-  "publishConfig": {},
   "peerDependencies": {
     "@babel/core": "*",
     "@react-native/babel-preset": "*",
@@ -34,5 +41,9 @@
     "react-native": {
       "optional": true
     }
+  },
+  "private": true,
+  "devDependencies": {
+    "thestralui": "workspace:*"
   }
 }

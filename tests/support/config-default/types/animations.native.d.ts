@@ -1,4 +1,4 @@
-export declare const animations: import("@thestralui/web").AnimationDriverWithAnimatedNumbers<{
+export declare const animations: import("thestralui/styling").AnimationDriverWithAnimatedNumbers<{
     quickest: {
         readonly duration: 120;
         readonly bounce: 0.2;

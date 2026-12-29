@@ -1,4 +1,4 @@
-import { View, styled, Text } from '@thestralui/core'
+import { View, styled, Text } from 'thestralui/styling'
 
 // Keep both compiler fixtures on the same named CSS color.
 const fixturePalette = { surface: 'green' } as const

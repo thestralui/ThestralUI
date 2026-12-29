@@ -1,5 +1,5 @@
 export declare function getDefaultThestralUIConfig(platform?: 'native' | 'web'): {
-    animations: import("@thestralui/web").AnimationDriverWithAnimatedNumbers<{
+    animations: import("thestralui/styling").AnimationDriverWithAnimatedNumbers<{
         quickest: {
             readonly duration: 120;
             readonly bounce: 0.2;
@@ -203,12 +203,12 @@ export declare function getDefaultThestralUIConfig(platform?: 'native' | 'web'):
     };
     themes: {
         light: {
-            background: import("@thestralui/web").Variable<string>;
-            color: import("@thestralui/web").Variable<string>;
+            background: import("thestralui/styling").Variable<string>;
+            color: import("thestralui/styling").Variable<string>;
         };
         dark: {
-            background: import("@thestralui/web").Variable<string>;
-            color: import("@thestralui/web").Variable<string>;
+            background: import("thestralui/styling").Variable<string>;
+            color: import("thestralui/styling").Variable<string>;
         };
         dark_blue: {
             background: string;
@@ -261,69 +261,69 @@ export declare function getDefaultThestralUIConfig(platform?: 'native' | 'web'):
     };
     tokens: {
         color: {
-            black: import("@thestralui/web").Variable<string>;
-            white: import("@thestralui/web").Variable<string>;
+            black: import("thestralui/styling").Variable<string>;
+            white: import("thestralui/styling").Variable<string>;
         };
         radius: {
-            0: import("@thestralui/web").Variable<number>;
-            1: import("@thestralui/web").Variable<number>;
-            10: import("@thestralui/web").Variable<number>;
-            11: import("@thestralui/web").Variable<number>;
-            12: import("@thestralui/web").Variable<number>;
-            2: import("@thestralui/web").Variable<number>;
-            3: import("@thestralui/web").Variable<number>;
-            4: import("@thestralui/web").Variable<number>;
-            5: import("@thestralui/web").Variable<number>;
-            6: import("@thestralui/web").Variable<number>;
-            7: import("@thestralui/web").Variable<number>;
-            8: import("@thestralui/web").Variable<number>;
-            9: import("@thestralui/web").Variable<number>;
+            0: import("thestralui/styling").Variable<number>;
+            1: import("thestralui/styling").Variable<number>;
+            10: import("thestralui/styling").Variable<number>;
+            11: import("thestralui/styling").Variable<number>;
+            12: import("thestralui/styling").Variable<number>;
+            2: import("thestralui/styling").Variable<number>;
+            3: import("thestralui/styling").Variable<number>;
+            4: import("thestralui/styling").Variable<number>;
+            5: import("thestralui/styling").Variable<number>;
+            6: import("thestralui/styling").Variable<number>;
+            7: import("thestralui/styling").Variable<number>;
+            8: import("thestralui/styling").Variable<number>;
+            9: import("thestralui/styling").Variable<number>;
         };
         zIndex: {
-            0: import("@thestralui/web").Variable<number>;
-            1: import("@thestralui/web").Variable<number>;
-            2: import("@thestralui/web").Variable<number>;
-            3: import("@thestralui/web").Variable<number>;
-            4: import("@thestralui/web").Variable<number>;
-            5: import("@thestralui/web").Variable<number>;
+            0: import("thestralui/styling").Variable<number>;
+            1: import("thestralui/styling").Variable<number>;
+            2: import("thestralui/styling").Variable<number>;
+            3: import("thestralui/styling").Variable<number>;
+            4: import("thestralui/styling").Variable<number>;
+            5: import("thestralui/styling").Variable<number>;
         };
         space: {
             [x: string]: any;
         };
         size: {
-            0: import("@thestralui/web").Variable<number>;
-            0.25: import("@thestralui/web").Variable<number>;
-            0.5: import("@thestralui/web").Variable<number>;
-            0.75: import("@thestralui/web").Variable<number>;
-            1: import("@thestralui/web").Variable<number>;
-            1.5: import("@thestralui/web").Variable<number>;
-            10: import("@thestralui/web").Variable<number>;
-            11: import("@thestralui/web").Variable<number>;
-            12: import("@thestralui/web").Variable<number>;
-            13: import("@thestralui/web").Variable<number>;
-            14: import("@thestralui/web").Variable<number>;
-            15: import("@thestralui/web").Variable<number>;
-            16: import("@thestralui/web").Variable<number>;
-            17: import("@thestralui/web").Variable<number>;
-            18: import("@thestralui/web").Variable<number>;
-            19: import("@thestralui/web").Variable<number>;
-            2: import("@thestralui/web").Variable<number>;
-            2.5: import("@thestralui/web").Variable<number>;
-            20: import("@thestralui/web").Variable<number>;
-            3: import("@thestralui/web").Variable<number>;
-            3.5: import("@thestralui/web").Variable<number>;
-            4: import("@thestralui/web").Variable<number>;
-            4.5: import("@thestralui/web").Variable<number>;
-            5: import("@thestralui/web").Variable<number>;
-            5.5: import("@thestralui/web").Variable<number>;
-            6: import("@thestralui/web").Variable<number>;
-            6.5: import("@thestralui/web").Variable<number>;
-            7: import("@thestralui/web").Variable<number>;
-            7.6: import("@thestralui/web").Variable<number>;
-            8: import("@thestralui/web").Variable<number>;
-            8.5: import("@thestralui/web").Variable<number>;
-            9: import("@thestralui/web").Variable<number>;
-            9.5: import("@thestralui/web").Variable<number>;
+            0: import("thestralui/styling").Variable<number>;
+            0.25: import("thestralui/styling").Variable<number>;
+            0.5: import("thestralui/styling").Variable<number>;
+            0.75: import("thestralui/styling").Variable<number>;
+            1: import("thestralui/styling").Variable<number>;
+            1.5: import("thestralui/styling").Variable<number>;
+            10: import("thestralui/styling").Variable<number>;
+            11: import("thestralui/styling").Variable<number>;
+            12: import("thestralui/styling").Variable<number>;
+            13: import("thestralui/styling").Variable<number>;
+            14: import("thestralui/styling").Variable<number>;
+            15: import("thestralui/styling").Variable<number>;
+            16: import("thestralui/styling").Variable<number>;
+            17: import("thestralui/styling").Variable<number>;
+            18: import("thestralui/styling").Variable<number>;
+            19: import("thestralui/styling").Variable<number>;
+            2: import("thestralui/styling").Variable<number>;
+            2.5: import("thestralui/styling").Variable<number>;
+            20: import("thestralui/styling").Variable<number>;
+            3: import("thestralui/styling").Variable<number>;
+            3.5: import("thestralui/styling").Variable<number>;
+            4: import("thestralui/styling").Variable<number>;
+            4.5: import("thestralui/styling").Variable<number>;
+            5: import("thestralui/styling").Variable<number>;
+            5.5: import("thestralui/styling").Variable<number>;
+            6: import("thestralui/styling").Variable<number>;
+            6.5: import("thestralui/styling").Variable<number>;
+            7: import("thestralui/styling").Variable<number>;
+            7.6: import("thestralui/styling").Variable<number>;
+            8: import("thestralui/styling").Variable<number>;
+            8.5: import("thestralui/styling").Variable<number>;
+            9: import("thestralui/styling").Variable<number>;
+            9.5: import("thestralui/styling").Variable<number>;
         };
     };
     media: {

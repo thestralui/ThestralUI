@@ -1,5 +1,5 @@
 {
-  "name": "@thestralui/config-default",
+  "name": "@thestralui/test-config",
   "version": "4.1.0",
   "license": "UNLICENSED",
   "source": "src/index.ts",
@@ -26,21 +26,18 @@
     "./dist/*": "./dist/*",
     "./types/*": "./types/*"
   },
-  "publishConfig": {},
   "scripts": {
-    "build": "bun ../../../repo/build/package-sources.ts config-default && thestralui-build",
-    "watch": "bun ../../../repo/build/package-sources.ts config-default && thestralui-build --watch",
-    "clean": "thestralui-build clean",
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/animation-helpers": "workspace:*",
-    "@thestralui/animations-css": "workspace:*",
-    "@thestralui/animations-reanimated": "workspace:*",
-    "@thestralui/shorthands": "workspace:*",
-    "@thestralui/web": "workspace:*"
+    "@thestralui/presets": "workspace:*",
+    "@thestralui/ui": "workspace:*",
+    "thestralui": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*"
-  }
+  },
+  "private": true
 }

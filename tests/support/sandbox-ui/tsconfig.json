@@ -5,10 +5,10 @@
   },
   "references": [
     {
-      "path": "../../ui/thestralui"
+      "path": "../../../packages/thestralui"
     },
     {
-      "path": "../../ui/toast"
+      "path": "../../../packages/ui"
     }
   ],
   "exclude": [

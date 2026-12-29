@@ -1,4 +1,4 @@
-import { createAnimations } from '@thestralui/animations-react-native'
+import { createAnimations } from 'thestralui/animations/rn'
 
 export const animations = createAnimations({
   bouncy: {

@@ -64,7 +64,7 @@ export function ReactNativeWebDemoFixture() {
         <Switch
           aria-label="Show swatch"
           value={showArt}
-          onValueChange={(visible) => {
+          onValueChange={(visible: boolean) => {
             setLoading(visible)
             setShowArt(visible)
           }}

@@ -113,6 +113,27 @@ function proxyWorm() {
             : style
         },
       },
+      AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
+      AccessibilityInfo: {
+        addEventListener: () => ({ remove() {} }),
+        isScreenReaderEnabled: async () => false,
+        isReduceMotionEnabled: async () => false,
+        isBoldTextEnabled: async () => false,
+        isReduceTransparencyEnabled: async () => false,
+        isInvertColorsEnabled: async () => false,
+        isGrayscaleEnabled: async () => false,
+      },
+      DeviceInfo: { getConstants: () => ({ isEdgeToEdge: false }) },
+      UIManager: { hasViewManagerConfig: () => false },
+      StatusBar: {},
+      Alert: { alert() {} },
+      Linking: { openURL: async () => {} },
+      findNodeHandle: () => null,
+      Switch: createMockComponent('Switch'),
+      RefreshControl: createMockComponent('RefreshControl'),
+      ActivityIndicator: createMockComponent('ActivityIndicator'),
+      I18nManager: { isRTL: false },
+      unstable_NativeText: 'RCTText',
       unstable_TextAncestorContext: TextAncestorContext,
       Platform: {
         OS: 'web',
@@ -167,6 +188,19 @@ const proxy = proxyWorm()
 
 module.exports = proxy
 module.exports.default = proxy
+module.exports.I18nManager = proxy.I18nManager
+module.exports.unstable_NativeText = proxy.unstable_NativeText
+module.exports.AppState = proxy.AppState
+module.exports.AccessibilityInfo = proxy.AccessibilityInfo
+module.exports.DeviceInfo = proxy.DeviceInfo
+module.exports.UIManager = proxy.UIManager
+module.exports.StatusBar = proxy.StatusBar
+module.exports.Alert = proxy.Alert
+module.exports.Linking = proxy.Linking
+module.exports.findNodeHandle = proxy.findNodeHandle
+module.exports.Switch = proxy.Switch
+module.exports.RefreshControl = proxy.RefreshControl
+module.exports.ActivityIndicator = proxy.ActivityIndicator
 module.exports.Platform = proxy.Platform
 module.exports.PlatformColor = (...names) =>
   proxy.Platform.OS === 'android' ? { resource_paths: names } : { semantic: names }

@@ -1,6 +1,6 @@
 'use client'
 
-import { createAnimations } from '@thestralui/animations-css/extras'
+import { createAnimations } from 'thestralui/animations/css'
 import { presets } from './presets'
 
 export const {

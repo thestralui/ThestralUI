@@ -1,5 +1,5 @@
 {
-  "name": "@thestralui/test-design-system",
+  "name": "@thestralui/test-system",
   "version": "4.1.0",
   "license": "UNLICENSED",
   "source": "src/index.ts",
@@ -12,7 +12,6 @@
   "main": "dist/cjs/index.cjs",
   "module": "dist/esm/index.mjs",
   "types": "./types/index.d.ts",
-  "publishConfig": {},
   "scripts": {
     "build": "thestralui-build",
     "watch": "thestralui-build --watch",
@@ -20,9 +19,10 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/core": "workspace:*"
+    "thestralui": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*"
-  }
+  },
+  "private": true
 }
