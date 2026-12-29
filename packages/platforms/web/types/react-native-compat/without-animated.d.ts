@@ -103,8 +103,8 @@ declare class AnimatedValueXY {
         top: AnimatedValue;
     };
     getTranslateTransform(): ({
-        translateX: AnimatedValue;
         translateY?: undefined;
+        translateX: AnimatedValue;
     } | {
         translateX?: undefined;
         translateY: AnimatedValue;
