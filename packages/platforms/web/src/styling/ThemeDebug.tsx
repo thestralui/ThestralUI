@@ -8,7 +8,7 @@ import {
 import { createPortal } from 'react-dom'
 import { perDocument } from './browserStyles'
 
-const isProd = process.env.NODE_ENV === 'production'
+const isDev = process.env.NODE_ENV === 'development'
 
 // Multiple debug scopes share the inspector. The last scope to leave
 // releases the DOM node, including on development effect replays.
@@ -48,8 +48,7 @@ const serverHost = () => undefined
 // The host exists precisely while subscribed. Creating it on commit avoids
 // retaining a detached node when a concurrent render is abandoned.
 function subscribe() {
-  if (isProd || process.env.NODE_ENV !== 'development' || typeof document === 'undefined')
-    return () => {}
+  if (!isDev || typeof document === 'undefined') return () => {}
   const state = inspectorState()
   if (state.users++ === 0) {
     const host = (state.host = createInspector())
@@ -77,7 +76,7 @@ export function ThemeDebug({
   children: ReactNode
 }) {
   const node = useSyncExternalStore(subscribe, readHost, serverHost)
-  if (!node || disabled) return children
+  if (!isDev || !node || disabled) return children
   return (
     <>
       {createPortal(
