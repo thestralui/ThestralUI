@@ -1,6 +1,8 @@
-import { defaultTreeAdapter, parse } from 'parse5'
-
-export function resolveDocumentBase(html: string, address: string): string {
+export async function resolveDocumentBase(
+  html: string,
+  address: string
+): Promise<string> {
+  const { defaultTreeAdapter, parse } = await import('parse5')
   // Locate the effective base without loading any response resources in the host.
   // Editing only this attribute preserves raw text, document mode and link targets.
   const doc = parse(html, { scriptingEnabled: false, sourceCodeLocationInfo: true })

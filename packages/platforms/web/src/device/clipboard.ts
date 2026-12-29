@@ -1,4 +1,6 @@
-export async function copySelection(text: string) {
+import type { CopySelection } from '../../../../contracts/src/device/clipboard'
+
+export const copySelection: CopySelection = async (text) => {
   if (navigator.clipboard) {
     try {
       await navigator.clipboard.writeText(text)

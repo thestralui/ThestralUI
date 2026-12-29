@@ -58,6 +58,6 @@ export async function documentFrameSource(
   }
   const charset = /charset\s*=\s*["']?([^;"'\s]+)/i.exec(type)?.[1]
   const html = new TextDecoder(charset).decode(await response.arrayBuffer())
-  const { resolveDocumentBase } = await import('./resolveDocumentBase')
-  return { srcDoc: resolveDocumentBase(html, address) }
+  const { resolveDocumentBase } = await import('./base-rewrite')
+  return { srcDoc: await resolveDocumentBase(html, address) }
 }

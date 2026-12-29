@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { type ViewInstance } from "react-native";
 import type { PressBoundaryProps } from "./types.js";
 export declare const PressBoundary: (props: PressBoundaryProps & {

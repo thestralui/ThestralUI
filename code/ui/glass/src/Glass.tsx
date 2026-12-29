@@ -8,6 +8,7 @@ import {
 } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { useSyncExternalStore } from 'react'
+import { clearBlur, regularBlur, glassEffects } from './glassEffects'
 import {
   defaultTint,
   hasGlassAction,
@@ -25,38 +26,9 @@ const GlassFrame = styled(YStack, {
 })
 const GlassGroupFrame = styled(YStack, { displayName: 'GlassGroup' })
 
-// Two passes preserve backdrop alpha in Firefox with the same total blur variance.
-const regularPass = `blur(${24 / Math.SQRT2}px)`
-const regularBlur = `${regularPass} ${regularPass} saturate(1.4)`
-const clearBlur = 'blur(8px) saturate(1.25)'
-const regularQuery = `(backdrop-filter: ${regularBlur}) or (-webkit-backdrop-filter: ${regularBlur})`
-
-const reduceQuery = '(prefers-reduced-transparency: reduce)'
-const canMatch = () => typeof window !== 'undefined' && !!window.matchMedia
-
-function subscribe(listener: () => void) {
-  if (!canMatch()) return () => {}
-  const query = window.matchMedia(reduceQuery)
-  query.addEventListener?.('change', listener)
-  return () => query.removeEventListener?.('change', listener)
-}
-
-function getMode() {
-  if (
-    (canMatch() && window.matchMedia(reduceQuery).matches) ||
-    typeof CSS === 'undefined' ||
-    !CSS.supports
-  ) {
-    return 'solid'
-  }
-  // Probe the full filter list so a browser that only accepts blur keeps its material.
-  if (CSS.supports(regularQuery)) return regularBlur
-  return CSS.supports('backdrop-filter', 'blur(1px)') ||
-    CSS.supports('-webkit-backdrop-filter', 'blur(1px)')
-    ? 'blur(24px)'
-    : 'solid'
-}
-
+const { subscribe, getMode } = glassEffects(() =>
+  typeof window === 'undefined' ? undefined : window
+)
 // Default to opaque until the client can read reduced-transparency preferences.
 const useGlassMode = () => useSyncExternalStore(subscribe, getMode, () => 'solid')
 

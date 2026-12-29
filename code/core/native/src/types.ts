@@ -1,5 +1,11 @@
+import type { SafeAreaInsets, SafeAreaFrame, SafeAreaMetrics } from './contracts/insets'
+export type { SafeAreaInsets, SafeAreaFrame, SafeAreaMetrics } from './contracts/insets'
+export type {
+  NativePortalProps,
+  NativePortalHostProps,
+  NativePortalProviderProps,
+} from './contracts/portal'
 import type { ViewProps } from '@thestralui/react-native-types'
-import type { ReactNode } from 'react'
 
 export type NativePortalState = {
   enabled: boolean
@@ -25,46 +31,12 @@ export interface WorkletsState {
   createWorkletContextValue: any
 }
 
-export interface SafeAreaInsets {
-  top: number
-  right: number
-  bottom: number
-  left: number
-}
-
-export interface SafeAreaFrame {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-export interface SafeAreaMetrics {
-  insets: SafeAreaInsets
-  frame: SafeAreaFrame
-}
-
 export interface SafeAreaState {
   didSetup: boolean
   enabled: boolean
   useSafeAreaInsets: (() => SafeAreaInsets) | null
   useSafeAreaFrame: (() => SafeAreaFrame) | null
   initialMetrics: SafeAreaMetrics | null
-}
-
-export type NativePortalProps = {
-  hostName?: string
-  children: ReactNode
-}
-
-export type NativePortalHostProps = {
-  name: string
-  /** Fill the enclosing window for overlays. Inline slots keep their own layout. */
-  fill?: boolean
-}
-
-export type NativePortalProviderProps = {
-  children: ReactNode
 }
 
 export interface BurntState {

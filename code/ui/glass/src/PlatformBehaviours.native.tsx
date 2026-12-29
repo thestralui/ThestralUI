@@ -1,3 +1,4 @@
+import { NativeRefreshControl } from './refreshHost'
 import { nativeControlView } from '@thestralui/native'
 import { getNativeCapabilities, isAndroid } from '@thestralui/constants'
 import type { PropsWithChildren } from 'react'
@@ -11,7 +12,8 @@ import type {
   ReaderRevealGroupProps,
   SwipeActionProps,
 } from './behaviourTypes'
-import { useHistory, type NativeHistory } from './undoHistory'
+import { useHistory } from './undoHistory'
+import { nativeHistory } from './nativeHistory'
 
 const Card = nativeControlView('CardInteraction')
 const Swipe = nativeControlView('SwipeActionRow')
@@ -196,29 +198,12 @@ export function CommandScope({
   )
 }
 
-let historyID = 0
-function nativeHistory(): NativeHistory | undefined {
-  if (isAndroid) return
-  const bridge = getNativeCapabilities().modules.ThestralBehaviours
-  if (!bridge?.registerUndo) return
-  const owner = ++historyID
-  return {
-    register: (id, title) => bridge.registerUndo(owner, id, title),
-    perform: (direction, id) => bridge.performUndo(owner, direction === 'redo', id),
-    clear: () => bridge.clearUndo(owner),
-    subscribe(fn) {
-      const sub = bridge.addListener(
-        'onUndoReplay',
-        (event: { owner: number; id: number; redo: boolean }) => {
-          if (owner === event.owner) fn(event.id, event.redo ? 'redo' : 'undo')
-        }
-      )
-      return () => sub.remove()
-    },
-  }
-}
 export function useUndoHistory() {
-  return useHistory(nativeHistory)
+  return useHistory(() =>
+    isAndroid
+      ? undefined
+      : nativeHistory(getNativeCapabilities().modules.ThestralBehaviours)
+  )
 }
 
 export function usePullToRefresh(
@@ -227,23 +212,24 @@ export function usePullToRefresh(
 ) {
   const running = useRef(false)
   const [refreshing, update] = useState(false)
-  if (!reload) return undefined
-  return (
-    <RefreshControl
+  const onRefresh = useCallback(async () => {
+    if (!reload || running.current) return
+    running.current = true
+    update(true)
+    try {
+      await reload()
+    } catch (error) {
+      onRefreshError?.(error)
+    } finally {
+      running.current = false
+      update(false)
+    }
+  }, [reload, onRefreshError])
+  return reload ? (
+    <NativeRefreshControl
+      host={RefreshControl}
       refreshing={refreshing}
-      onRefresh={async () => {
-        if (running.current) return
-        running.current = true
-        update(true)
-        try {
-          await reload()
-        } catch (error) {
-          onRefreshError?.(error)
-        } finally {
-          running.current = false
-          update(false)
-        }
-      }}
+      onRefresh={onRefresh}
     />
-  )
+  ) : undefined
 }
