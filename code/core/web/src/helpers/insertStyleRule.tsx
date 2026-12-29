@@ -10,7 +10,6 @@ export {
   getAllRules,
   getAllSelectors,
   getRulesForIdentifier,
-  registerLiveRules,
   shouldInsertStyleRules,
   stopAccumulatingRules,
   updateRules,

@@ -1,8 +1,6 @@
 import type { GestureState } from '@thestralui/native'
 import { ThestralUIProvider } from '@thestralui/web/internal-runtime'
 
-export type { GestureState as GestureHandlerState } from '@thestralui/native'
-
 export function isGestureHandlerEnabled(): boolean {
   return getGestureHandlerState().enabled
 }
