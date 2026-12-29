@@ -12,6 +12,7 @@ import { type RuntimeTokenCategory } from './tokenCategories.js';
 import { expandSafeAreaValue } from './resolveSafeArea.js';
 import { resolveSafeAreaVariable } from './resolveSafeAreaVariable.js';
 import type { ConditionModifier } from './conditionRules.js';
+import { parseNativeTransform } from './parseNativeTransform.js';
 import { type ConfigRevisionSnapshot } from './revisionSnapshot.js';
 export type { ConfigRevisionParts, ConfigRevisionSnapshot } from './revisionSnapshot.js';
 declare const webStylePiece: {
@@ -35,6 +36,7 @@ export interface ConfigRevisionState {
     atomicSlots?: ReturnType<typeof createAtomicSlotCache>;
     configuredValue: ReturnType<typeof createConfiguredValueResolver>;
     parseFlatValue: typeof parseFlatValue;
+    parseNativeTransform: typeof parseNativeTransform;
     styleStaticConfig(staticConfig: StaticConfig, conf: ThestralUIInternalConfig, validStyles: Readonly<Record<string, boolean>>, makePiece: MakeStylePiece): StyleStaticConfig;
     webStylePiece?: typeof webStylePiece;
     propertyKind(property: string): number;
