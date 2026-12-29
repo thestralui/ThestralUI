@@ -1,8 +1,8 @@
 import {
-  getNativeCapabilities,
-  resolveControl,
-} from '../../../runtime/ports/control-mode'
-import { controlHost } from '../../../styling/ports/native-controls'
+  navigationPlatform,
+  navigationTabEnvironment,
+  hasScrollFocusRegion,
+} from '../navigation-stack/native-navigation-host'
 import {
   createContext,
   isValidElement,
@@ -48,8 +48,9 @@ export function NavigationAccessoryButton({
   icon: ReactNode
   onPress: () => void
 }) {
-  if (resolveControl('NavigationAccessoryButton').kind !== 'native') return null
-  return getNativeCapabilities().platform === 'android' ? (
+  const platform = navigationPlatform('NavigationAccessoryButton')
+  if (!platform) return null
+  return platform === 'android' ? (
     <MaterialIconButton
       kind="accessory"
       diameter={56}
@@ -71,8 +72,9 @@ export function NavigationTabs({
   minimizeBehavior,
 }: NavigationTabsProps) {
   const expanded = useContext(ExpandedSplit)
-  if (resolveControl('NavigationTabs').kind !== 'native') return null
-  const { platform, liquidGlassActive } = getNativeCapabilities()
+  const environment = navigationTabEnvironment()
+  if (!environment) return null
+  const { platform, liquidGlassActive } = environment
   if (platform === 'android') {
     return router.material({
       items,
@@ -152,7 +154,7 @@ export function NavigationScrollContent({
   if (embedded) {
     // Track nested Android reader targets without giving a secondary scroller
     // ownership of the screen's primary scroll registration or safe area.
-    return getNativeCapabilities().platform === 'android' ? (
+    return navigationPlatform() === 'android' ? (
       <ScrollFocusRegion
         {...isolation}
         style={embedded === 'fill' ? styles.detail : undefined}
@@ -163,8 +165,8 @@ export function NavigationScrollContent({
       children
     )
   }
-  if (getNativeCapabilities().platform === 'android') {
-    if (!controlHost('ScrollFocusRegion')) return null
+  if (navigationPlatform() === 'android') {
+    if (!hasScrollFocusRegion()) return null
     // Android reveals a descendant against the scroll viewport, ignoring any
     // content padding after the last row. Measure the exposed pane itself,
     // after the tab bar or a floating accessory has claimed its space.

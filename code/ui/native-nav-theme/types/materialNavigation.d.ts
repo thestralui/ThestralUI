@@ -1,6 +1,6 @@
 import { type PropsWithChildren, type ReactNode } from 'react';
 import type { NavigationAction, NavigationBarProps, NavigationSearchFieldProps, NavigationToolbarProps } from './stackTypes.js';
-import type { NavigationTab } from './tabs.js';
+import type { NavigationTab } from './drawnTabs.js';
 import type { TabSelection } from './navigationTabTypes.js';
 export declare function MaterialSearchScope({ children }: PropsWithChildren): import("react").JSX.Element;
 export declare function MaterialHeader(props: NavigationBarProps): import("react").JSX.Element;

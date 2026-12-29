@@ -1,5 +1,4 @@
 import { navRadius, navSpace } from '../navigation-stack/navigation-stack.model'
-import { normalizeColor } from '../../../../../core/src/style/to-css/normalizeColor'
 import { useTypography } from '../../../styling/typography/typographyContext'
 import {
   createContext,
@@ -12,7 +11,10 @@ import {
 import { ScrollFocusRegion } from '../navigation-stack/scroll-focus-region'
 import { navigationLabelColor } from '../navigation-stack/navigation-label-color'
 import { ExpandedSplit, wideNavigationWidth } from '../navigation-stack/navigation-layout'
-import { secondaryNavigationInk } from '../navigation-stack/navigation-colors'
+import {
+  navigationCapsuleBackground,
+  secondaryNavigationInk,
+} from '../navigation-stack/navigation-colors'
 import {
   Platform,
   StyleSheet,
@@ -185,7 +187,7 @@ export function NavigationTabs({
           borderRadius: 32,
           borderWidth: 1,
           borderColor: theme.colors.border,
-          backgroundColor: normalizeColor(theme.colors.card, 0.88),
+          backgroundColor: navigationCapsuleBackground(theme.colors.card),
           backdropFilter: 'blur(18px) saturate(1.2)',
         } as const)),
     },

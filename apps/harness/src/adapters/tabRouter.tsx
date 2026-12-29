@@ -6,20 +6,20 @@ import type {
   TextStyle,
   ViewStyle,
 } from 'react-native'
-import type { TabRouter } from '../../visual/native/NavigationCases'
+import type { TabRouter, SFSymbol } from '../../visual/native/NavigationCases'
+import {
+  revealTab,
+  isTabAnchor,
+} from '../../../../packages/platforms/web/src/overlay/navigation-focus'
+export type { SFSymbol } from '../../visual/native/NavigationCases'
 import { getTabScreenOptions } from './reactNavigation'
-
-type IconProps = React.ComponentProps<
-  typeof import('expo-router/native-tabs').NativeTabs.Trigger.Icon
->
-export type SFSymbol = Extract<Extract<IconProps, { sf?: unknown }>['sf'], string>
 
 type NavigationIconRenderer = (state: {
   focused: boolean
   color: ColorValue
   size: number
 }) => ReactNode
-type NavigationPressEvent = GestureResponderEvent | MouseEvent<HTMLAnchorElement>
+type NavigationPressEvent = GestureResponderEvent | MouseEvent<React.ComponentRef<'a'>>
 type TabButtonProps = {
   children: ReactNode
   testID?: string
@@ -45,7 +45,7 @@ type TabBarProps = {
 }
 
 /** Structural contracts for the two navigators and their direct route declarations. */
-export interface ExpoTabHosts {
+export interface ExpoTabHosts<Name extends string = SFSymbol> {
   Tabs: Host<{
     activityEnabled: boolean
     tabBar?: (props: TabBarProps) => ReactNode
@@ -101,7 +101,7 @@ export interface ExpoTabHosts {
       accessibilityLabel: string
     }> & {
       Label: ComponentType<{ children?: string; hidden?: boolean }>
-      Icon: ComponentType<{ sf: SFSymbol | { default: SFSymbol; selected: SFSymbol } }>
+      Icon: ComponentType<{ sf: Name | { default: Name; selected: Name } }>
       Badge: ComponentType<{ children?: string }>
     }
   }
@@ -130,23 +130,18 @@ export function materialSelection({
   }
 }
 
-function reveal(node: unknown) {
-  if (typeof HTMLElement !== 'undefined' && node instanceof HTMLElement)
-    node.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-}
-
 function isTabPress(
   event: React.SyntheticEvent | GestureResponderEvent
 ): event is NavigationPressEvent {
   return (
-    'touchHistory' in event ||
-    ('button' in event &&
-      typeof HTMLAnchorElement !== 'undefined' &&
-      event.currentTarget instanceof HTMLAnchorElement)
+    'touchHistory' in event || ('button' in event && isTabAnchor(event.currentTarget))
   )
 }
 
-export function createTabRouter({ Tabs, NativeTabs }: ExpoTabHosts): TabRouter {
+export function createTabRouter<Name extends string = SFSymbol>({
+  Tabs,
+  NativeTabs,
+}: ExpoTabHosts<Name>): TabRouter {
   function routes(
     items: Parameters<TabRouter['material']>[0]['items'],
     drawn?: Parameters<TabRouter['drawn']>[0]
@@ -173,7 +168,7 @@ export function createTabRouter({ Tabs, NativeTabs }: ExpoTabHosts): TabRouter {
                 selected: button['aria-selected'],
                 href: button.href,
                 style: button.style,
-                reveal,
+                reveal: revealTab,
                 onPress(event) {
                   if (isTabPress(event)) button.onPress?.(event)
                 },
@@ -283,10 +278,10 @@ export function createTabRouter({ Tabs, NativeTabs }: ExpoTabHosts): TabRouter {
                   sf={
                     item.selectedSymbol
                       ? {
-                          default: item.symbol as SFSymbol,
-                          selected: item.selectedSymbol as SFSymbol,
+                          default: item.symbol as Name,
+                          selected: item.selectedSymbol as Name,
                         }
-                      : (item.symbol as SFSymbol)
+                      : (item.symbol as Name)
                   }
                 />
               )}

@@ -10,7 +10,7 @@ import {
   NavigationStack,
   NavigationStackProvider,
   NavigationToolbar,
-  type NavigationStackHosts,
+  type NavigationStackHosts as StackBindings,
   type NavigationItem,
 } from '@thestralui/native-nav-theme/stack'
 import {
@@ -19,7 +19,7 @@ import {
   NavigationScreenProvider,
   NavigationTabs,
   type NavigationTab,
-  type TabRouter,
+  type TabRouter as TabBindings,
 } from '@thestralui/native-nav-theme/tabs'
 import {
   createContext,
@@ -44,8 +44,18 @@ import {
 import { FixtureArtwork, MaterialBookRow, MaterialLabel } from './FixtureArtwork'
 import type { navigationCases } from '../../../../tests/visual/native/roster'
 
+// The package also accepts unadapted Expo hosts. The harness supplies its own bindings.
+type NavigationStackHosts = Extract<StackBindings, { Navigator: unknown }>
+type TabRouter = Extract<TabBindings, { material: unknown }>
+type IconProps = React.ComponentProps<
+  typeof import('expo-router/native-tabs').NativeTabs.Trigger.Icon
+>
+export type SFSymbol = Extract<Extract<IconProps, { sf?: unknown }>['sf'], string>
+
 // Keep the private package bindings together at the application entry.
 export type {
+  StackBindings,
+  TabBindings,
   NavigationStackHosts,
   NavigationItem,
   TabRouter,
@@ -261,7 +271,7 @@ function RouterNavigation({ name }: Props) {
     const detail =
       Platform.OS === 'ios' &&
       (name === 'NavigationBar' || name === 'NavigationSearchField')
-    const hosts = createStackAdapter({
+    const hosts = createStackAdapter<SFSymbol>({
       Stack,
       ThemeProvider,
       useIsFocused,
@@ -279,7 +289,7 @@ function RouterNavigation({ name }: Props) {
         require('expo-router/js-tabs') as typeof import('expo-router/js-tabs')
       const { NativeTabs } =
         require('expo-router/native-tabs') as typeof import('expo-router/native-tabs')
-      const router = createTabRouter({ Tabs, NativeTabs })
+      const router = createTabRouter<SFSymbol>({ Tabs, NativeTabs })
       routes['./_layout.tsx'] = {
         default: () => <LibraryTabs name={name} router={router} />,
       }

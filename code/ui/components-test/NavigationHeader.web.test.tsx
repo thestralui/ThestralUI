@@ -6,11 +6,13 @@ import {
   NavigationStack,
   NavigationStackProvider,
   NavigationToolbar,
-  type NavigationStackHosts,
+  type NavigationStackHosts as StackBindings,
 } from '@thestralui/native-nav-theme/stack'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
+
+type NavigationStackHosts = Extract<StackBindings, { Navigator: unknown }>
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 

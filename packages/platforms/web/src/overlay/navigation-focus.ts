@@ -32,3 +32,18 @@ export function containsLinkSelection(link: React.ComponentRef<'span'>) {
   const selection = link.ownerDocument.getSelection()
   return !!selection && !selection.isCollapsed && link.contains(selection.anchorNode)
 }
+
+export function revealTab(node: unknown) {
+  if (
+    node &&
+    typeof node === 'object' &&
+    'scrollIntoView' in node &&
+    typeof node.scrollIntoView === 'function'
+  ) {
+    node.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
+}
+
+export function isTabAnchor(node: unknown) {
+  return typeof HTMLAnchorElement !== 'undefined' && node instanceof HTMLAnchorElement
+}

@@ -596,6 +596,7 @@
 /native-nav-theme/src/disclosureRows.tsx
 /native-nav-theme/src/drawnSidebar.tsx
 /native-nav-theme/src/drawnSplitView.tsx
+/native-nav-theme/src/drawnTabs.tsx
 /native-nav-theme/src/index.ts
 /native-nav-theme/src/materialNavigation.tsx
 /native-nav-theme/src/mediaMosaic.tsx
@@ -620,6 +621,8 @@
 /native-nav-theme/src/navigationSplitViewTypes.ts
 /native-nav-theme/src/navigationTabTypes.ts
 /native-nav-theme/src/navigationTypography.tsx
+/native-nav-theme/src/reactNavigation.ts
+/native-nav-theme/src/routerBindings.ts
 /native-nav-theme/src/screenLayout.native.ts
 /native-nav-theme/src/screenLayout.tsx
 /native-nav-theme/src/screens.native.ts
@@ -631,12 +634,17 @@
 /native-nav-theme/src/searchShortcut.ts
 /native-nav-theme/src/stack.native.tsx
 /native-nav-theme/src/stack.tsx
+/native-nav-theme/src/stackAdapter.tsx
+/native-nav-theme/src/stackEntry.tsx
 /native-nav-theme/src/stackFallback.tsx
 /native-nav-theme/src/stackHosts.tsx
 /native-nav-theme/src/stackTypes.ts
 /native-nav-theme/src/systemStackTheme.native.ts
 /native-nav-theme/src/systemStackTheme.ts
+/native-nav-theme/src/tabAdapter.tsx
+/native-nav-theme/src/tabEntry.tsx
 /native-nav-theme/src/tabHosts.native.tsx
+/native-nav-theme/src/tabViews.native.tsx
 /native-nav-theme/src/tabs.native.tsx
 /native-nav-theme/src/tabs.tsx
 /native-nav-theme/src/toolbarPortal.ts

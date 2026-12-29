@@ -11,6 +11,7 @@ import { AccessibilityInfo } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { FastList } from '../fast-list/src/FastList.native'
+import { FastList as PackageList, type FastListProps } from '../fast-list/src/index'
 
 const reader = vi.hoisted(() => ({
   enabled: false,
@@ -144,6 +145,15 @@ test('uses the configured vertical separator and leaves horizontal chip rails cl
           [node.props.style].flat(Infinity).some((style) => style?.backgroundColor)
       )
     ).toHaveLength(0)
+    const existingRail = {
+      ...rows,
+      horizontal: true,
+      ItemSeparatorComponent: null,
+    } satisfies FastListProps<string>
+    const packaged = await render(<PackageList {...existingRail} />, 'light', wide)
+    expect(packaged.horizontal).toBe(true)
+    expect(packaged.data).toEqual(data)
+    expect(packaged.ItemSeparatorComponent).toBeUndefined()
   } finally {
     installThestralUIConfig(config)
   }

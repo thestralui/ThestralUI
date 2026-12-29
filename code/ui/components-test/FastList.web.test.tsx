@@ -4,6 +4,7 @@ import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { act, fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { FastList } from '../fast-list/src/FastList'
+import { FastList as PackageList, type FastListProps } from '../fast-list/src/index'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 const rows = ['A', 'B', 'C']
@@ -133,6 +134,23 @@ test('horizontal headers and footers keep their intrinsic width as the rail fill
   view.rerender(list(false))
   for (const label of ['Filter · Family friendly', 'Explore all places']) {
     expect(slot(label).style.flexShrink).toBe('')
+  }
+  const existingRail = {
+    horizontal: true,
+    data: rows,
+    renderItem,
+    keyExtractor,
+    ItemSeparatorComponent: null,
+    ListHeaderComponent: <button type="button">Filter · Family friendly</button>,
+    ListFooterComponent: <button type="button">Explore all places</button>,
+  } satisfies FastListProps<string>
+  view.rerender(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <PackageList {...existingRail} />
+    </ThestralUIProvider>
+  )
+  for (const label of ['Filter · Family friendly', 'Explore all places']) {
+    expect(slot(label).style.flexShrink).toBe('0')
   }
 })
 

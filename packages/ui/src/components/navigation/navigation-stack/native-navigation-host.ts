@@ -6,6 +6,16 @@ import { Platform } from './navigation-primitives'
 import { createElement, type ComponentType } from 'react'
 import { controlHost } from '../../../styling/ports/native-controls'
 
+export function navigationTabEnvironment() {
+  if (resolveControl('NavigationTabs').kind !== 'native') return
+  const { platform, liquidGlassActive } = getNativeCapabilities()
+  return { platform, liquidGlassActive }
+}
+
+export function hasScrollFocusRegion() {
+  return !!controlHost('ScrollFocusRegion')
+}
+
 type NavigationControl =
   | 'NavigationBar'
   | 'NavigationPortrait'

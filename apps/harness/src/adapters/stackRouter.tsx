@@ -1,3 +1,4 @@
+import { ThestralUIProvider as renderer } from '@thestralui/web/internal-runtime'
 import {
   useCallback,
   useLayoutEffect,
@@ -22,13 +23,17 @@ import type {
 type Host<Props = object> = ComponentType<PropsWithChildren<Props>>
 type FontStyle = { color?: string }
 type TintStyle = { color?: string; backgroundColor?: string; shadowColor?: 'transparent' }
-type Action = { icon?: SFSymbol; disabled?: boolean; onPress?: () => void }
-type ToolbarHost = Host<{
+type Action<Name extends string> = {
+  icon?: Name
+  disabled?: boolean
+  onPress?: () => void
+}
+type ToolbarHost<Name extends string> = Host<{
   placement: 'left' | 'right' | 'bottom'
   tintColor?: string
 }> & {
   Button: Host<
-    Action & {
+    Action<Name> & {
       style?: FontStyle
       accessibilityLabel: string
       selected?: boolean
@@ -41,9 +46,9 @@ type ToolbarHost = Host<{
     style?: FontStyle
     title: string
     accessibilityLabel: string
-    icon?: SFSymbol
+    icon?: Name
   }>
-  MenuAction: Host<Action & { isOn?: boolean }>
+  MenuAction: Host<Action<Name> & { isOn?: boolean }>
   Spacer: Host<{ sharesBackground: boolean }>
   View?: ComponentType<{ hidesSharedBackground: boolean; children: ReactElement }>
 }
@@ -55,7 +60,7 @@ type ScreenHost = Host<{ name?: string; options?: { title: string } }> & {
   }>
 }
 
-export interface ExpoStackHosts {
+export interface ExpoStackHosts<Name extends string = SFSymbol> {
   Stack: Host<{
     activityEnabled: number
     screenLayout?: (props: { children: ReactElement }) => ReactElement
@@ -73,7 +78,7 @@ export interface ExpoStackHosts {
       large: boolean
       asChild?: boolean
     }>
-    Toolbar: ToolbarHost
+    Toolbar: ToolbarHost<Name>
     SearchBar: ComponentType<SearchBarProps>
   }
   ThemeProvider: ComponentType<{
@@ -84,12 +89,12 @@ export interface ExpoStackHosts {
   useIsFocused: () => boolean
 }
 
-export function createStackAdapter({
+export function createStackAdapter<Name extends string = SFSymbol>({
   Stack,
   ThemeProvider,
   useIsFocused,
   useIsFirstRoute,
-}: ExpoStackHosts): NavigationStackHosts {
+}: ExpoStackHosts<Name>): NavigationStackHosts {
   // Header placement inspects the direct child types to create UIBarButtonItems.
   function nativeItem(
     {
@@ -124,12 +129,12 @@ export function createStackAdapter({
           disabled={item.disabled}
           title={item.label}
           accessibilityLabel={item.label}
-          icon={item.systemImage as SFSymbol | undefined}
+          icon={item.systemImage as Name | undefined}
         >
           {item.actions.map((action) => (
             <Stack.Toolbar.MenuAction
               key={action.id}
-              icon={action.systemImage as SFSymbol | undefined}
+              icon={action.systemImage as Name | undefined}
               disabled={action.disabled}
               isOn={action.selected}
               onPress={action.onPress}
@@ -144,9 +149,7 @@ export function createStackAdapter({
         key={item.id}
         accessibilityLabel={item.label}
         icon={
-          item.value !== undefined
-            ? undefined
-            : (item.systemImage as SFSymbol | undefined)
+          item.value !== undefined ? undefined : (item.systemImage as Name | undefined)
         }
         separateBackground={(liquidGlassActive && item.value !== undefined) || undefined}
         hidesSharedBackground={liquidGlassActive ? item.hidesSharedBackground : undefined}
@@ -294,14 +297,14 @@ export function createStackAdapter({
           set current(instance: SearchBarCommands | null) {
             commands.current = instance
             if (callbackFrame.current !== undefined)
-              cancelAnimationFrame(callbackFrame.current)
+              renderer.cancelFrame(callbackFrame.current)
             if (!instance) return
             if (text.current !== latestValue.current) {
               instance.setText(latestValue.current)
               text.current = latestValue.current
             }
             if (needsFocus.current && activeRoute.current)
-              callbackFrame.current = requestAnimationFrame(() => {
+              callbackFrame.current = renderer.requestFrame(() => {
                 needsFocus.current = false
                 instance.focus()
               })
@@ -341,7 +344,7 @@ export function createStackAdapter({
           text.current = commands.current ? latestValue.current : undefined
         } else if (wasFocused) {
           if (callbackFrame.current !== undefined)
-            cancelAnimationFrame(callbackFrame.current)
+            renderer.cancelFrame(callbackFrame.current)
           needsFocus.current = false
           // An active controller can restore its keyboard for a different route's menu.
           commands.current?.cancelSearch()

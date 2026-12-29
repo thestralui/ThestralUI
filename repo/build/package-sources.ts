@@ -154,6 +154,7 @@ function projectAdapters(stage: (path: string, text: string) => void, add: AddSo
   register(uiRoot, components.modules)
   register(sourceRoot, components.core)
   register(platformRoot, components.platforms)
+  register(join(root, 'apps/harness/src/adapters'), components.applications)
   const targets = new Map<string, string[]>()
   for (const [source, dest] of modules) targets.set(withoutExtension(source), dest)
   for (const [source, dest] of paths)

@@ -1,5 +1,23 @@
 {
+  "applications": {
+    "fastList.ts": "ui/fast-list/src/index.ts",
+    "reactNavigation.ts": "ui/native-nav-theme/src/reactNavigation.ts",
+    "routerBindings.ts": "ui/native-nav-theme/src/routerBindings.ts",
+    "stackEntry.tsx": "ui/native-nav-theme/src/stackEntry.tsx",
+    "stackRouter.tsx": "ui/native-nav-theme/src/stackAdapter.tsx",
+    "tabEntry.tsx": "ui/native-nav-theme/src/tabEntry.tsx",
+    "tabRouter.tsx": "ui/native-nav-theme/src/tabAdapter.tsx",
+    "tabs.native.tsx": "ui/native-nav-theme/src/tabs.native.tsx",
+    "tabs.tsx": "ui/native-nav-theme/src/tabs.tsx"
+  },
   "bindings": {
+    "../apps/harness/src/adapters/stackRouter.tsx": {
+      "../../visual/native/NavigationCases": "./routerBindings"
+    },
+    "../apps/harness/src/adapters/tabRouter.tsx": {
+      "../../visual/native/NavigationCases": "./routerBindings",
+      "react-native": "./NavigationButton"
+    },
     "platforms/web/src/environment/direction.ts": {
       "../rendering/document-marker": "@thestralui/web/internal-runtime"
     },
@@ -1624,7 +1642,11 @@
       "../../surfaces/glass/glass.parts": "@thestralui/glass"
     },
     "ui/src/components/navigation/navigation-bar/stack.native.tsx": {
-      "../../../runtime/ports/control-mode": "@thestralui/web"
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../navigation-stack/stack-hosts": "./stackEntry"
+    },
+    "ui/src/components/navigation/navigation-bar/stack.tsx": {
+      "../navigation-stack/stack-hosts": "./stackEntry"
     },
     "ui/src/components/navigation/navigation-bar/web-navigation-bar.tsx": {
       "../../../runtime/overlay/renderer": "react-dom",
@@ -1711,13 +1733,8 @@
       "../../../runtime/ports/control-mode": "@thestralui/web",
       "../../../styling/ports/native-host": "react-native"
     },
-    "ui/src/components/navigation/navigation-tabs/tabs.native.tsx": {
-      "../../../runtime/ports/control-mode": "@thestralui/web",
-      "../../../styling/ports/native-controls": "@thestralui/native"
-    },
     "ui/src/components/navigation/navigation-tabs/tabs.tsx": {
-      "../../../../../core/src/style/to-css/normalizeColor": "@thestralui/web",
-      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/ports/native-host": "./NavigationButton",
       "../../../styling/typography/typographyContext": "@thestralui/web/typography"
     },
     "ui/src/components/navigation/page-indicator/drawn-page-indicator.tsx": {
@@ -3144,7 +3161,6 @@
     "components/layout/fast-list/fast-list.shared.tsx": "ui/fast-list/src/shared.tsx",
     "components/layout/fast-list/fast-list.types.ts": "ui/fast-list/src/listTypes.ts",
     "components/layout/fast-list/horizontal-rail.tsx": "ui/fast-list/src/HorizontalRail.tsx",
-    "components/layout/fast-list/index.ts": "ui/fast-list/src/index.ts",
     "components/layout/grid/grid-props.ts": "ui/stacks/src/gridProps.ts",
     "components/layout/grid/grid.model.ts": "ui/stacks/src/fitVisibleItems.ts",
     "components/layout/grid/grid.parts.native.tsx": "ui/stacks/src/ResponsiveGrid.native.tsx",
@@ -3281,8 +3297,8 @@
     "components/navigation/navigation-tabs/material-navigation.tsx": "ui/native-nav-theme/src/materialNavigation.tsx",
     "components/navigation/navigation-tabs/navigation-tab-types.ts": "ui/native-nav-theme/src/navigationTabTypes.ts",
     "components/navigation/navigation-tabs/tab-hosts.native.tsx": "ui/native-nav-theme/src/tabHosts.native.tsx",
-    "components/navigation/navigation-tabs/tabs.native.tsx": "ui/native-nav-theme/src/tabs.native.tsx",
-    "components/navigation/navigation-tabs/tabs.tsx": "ui/native-nav-theme/src/tabs.tsx",
+    "components/navigation/navigation-tabs/tabs.native.tsx": "ui/native-nav-theme/src/tabViews.native.tsx",
+    "components/navigation/navigation-tabs/tabs.tsx": "ui/native-nav-theme/src/drawnTabs.tsx",
     "components/navigation/page-indicator/drawn-indicator.native.tsx": "ui/glass/src/sameStyleDots.native.tsx",
     "components/navigation/page-indicator/drawn-page-indicator.tsx": "ui/glass/src/DrawnPageIndicator.tsx",
     "components/navigation/page-indicator/page-indicator.model.ts": "ui/glass/src/pageIndicatorRules.ts",

@@ -278,6 +278,15 @@ test('system tabs preserve native gestures and pass local direction, icons, badg
     accessibilityLabel: 'Search',
   })
   expect(search.props.role).toBeUndefined()
+
+  // The installed entry still accepts the pair of router components.
+  await act(async () =>
+    tree.update(<Native.NavigationTabs router={router} items={items} direction="rtl" />)
+  )
+  const [hostedHome, hostedSearch] = tree.root.findAllByType('article')
+  expect(hostedHome.props.testID).toBe('tab-home')
+  expect(hostedHome.findByType('sup').children).toEqual(['0'])
+  expect(hostedSearch.props.accessibilityLabel).toBe('Search')
   await act(async () => tree.unmount())
 })
 
@@ -372,6 +381,12 @@ test('the companion occupies reserved space in the compact drawn tab row', async
   const slot = tree.root.findByType('aside').parent!
   expect(slot.props.style).toMatchObject({ position: 'absolute', left: 8, bottom: 40 })
   expect(slot.props.style.bottom + 48).toBeLessThanOrEqual(bar.height)
+
+  await act(async () => tree.update(<NavigationTabs router={router} items={items} />))
+  const routes = tree.root.findAllByType('address')
+  expect(routes.map((route) => route.props.name)).toEqual(['home', 'search'])
+  expect(routes[0].props.options.tabBarButtonTestID).toBe('tab-home')
+  expect(routes[1].props.options.tabBarAccessibilityLabel).toBe('Search')
   await act(async () => tree.unmount())
 })
 
@@ -1266,6 +1281,16 @@ test('native Android destinations use Material tabs, a navigation rail and a flo
     const tabs = tree.root.findByType(router.Tabs)
     expect(tabs.props.tabBar({}).type.name).toBe('MaterialTabs')
     expect(tree.root.findAllByType('pressable' as never)).toHaveLength(0)
+
+    await act(async () =>
+      tree.update(<navigation.NavigationTabs router={router} items={items} />)
+    )
+    expect(tree.root.findByType(router.Tabs).props.tabBar({}).type.name).toBe(
+      'MaterialTabs'
+    )
+    const first = tree.root.findAllByType('address')[0]
+    expect(first.props.name).toBe('home')
+    expect(first.props.options.tabBarButtonTestID).toBe('tab-home')
   } finally {
     await act(async () => tree.unmount())
   }

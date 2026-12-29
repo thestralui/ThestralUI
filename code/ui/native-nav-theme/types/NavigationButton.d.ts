@@ -1,6 +1,6 @@
 import { type ReactNode, type SyntheticEvent } from 'react';
-import type { ColorValue, TextStyle, GestureResponderEvent, PressableProps, StyleProp, ViewStyle } from 'react-native';
-export type { ColorValue, GestureResponderEvent, StyleProp, TextStyle, ViewStyle };
+import type { ColorValue, TextStyle, TextLayoutEvent, GestureResponderEvent, PressableProps, StyleProp, ViewStyle } from 'react-native';
+export type { ColorValue, GestureResponderEvent, StyleProp, TextLayoutEvent, TextStyle, ViewStyle, };
 export type PressEvent = GestureResponderEvent | SyntheticEvent<React.ComponentRef<'span'>>;
 type Props = Pick<PressableProps, 'accessibilityLabel' | 'accessibilityState' | 'accessibilityRole' | 'disabled' | 'testID'> & {
     children: ReactNode;

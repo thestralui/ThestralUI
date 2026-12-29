@@ -13,6 +13,7 @@ import {
 import type {
   ColorValue,
   TextStyle,
+  TextLayoutEvent,
   GestureResponderEvent,
   PressableProps,
   StyleProp,
@@ -26,7 +27,14 @@ import {
   View,
 } from '../navigation-stack/navigation-primitives'
 
-export type { ColorValue, GestureResponderEvent, StyleProp, TextStyle, ViewStyle }
+export type {
+  ColorValue,
+  GestureResponderEvent,
+  StyleProp,
+  TextLayoutEvent,
+  TextStyle,
+  ViewStyle,
+}
 export type PressEvent =
   | GestureResponderEvent
   | SyntheticEvent<React.ComponentRef<'span'>>
