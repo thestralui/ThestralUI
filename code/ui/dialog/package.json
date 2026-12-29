@@ -35,7 +35,6 @@
   "dependencies": {
     "@thestralui/adapt": "workspace:*",
     "@thestralui/animate": "workspace:*",
-    "@thestralui/animate-presence": "workspace:*",
     "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
@@ -45,7 +44,6 @@
     "@thestralui/get-font-sized": "workspace:*",
     "@thestralui/helpers": "workspace:*",
     "@thestralui/native": "workspace:*",
-    "@thestralui/polyfill-dev": "workspace:*",
     "@thestralui/portal": "workspace:*",
     "@thestralui/remove-scroll": "workspace:*",
     "@thestralui/scroll-view": "workspace:*",

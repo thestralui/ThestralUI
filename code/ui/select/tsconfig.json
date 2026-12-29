@@ -14,22 +14,10 @@
       "path": "../../core/core"
     },
     {
-      "path": "../../core/create-context"
-    },
-    {
-      "path": "../../core/get-token"
-    },
-    {
       "path": "../../core/helpers"
     },
     {
       "path": "../../core/use-controllable-state"
-    },
-    {
-      "path": "../../core/use-debounce"
-    },
-    {
-      "path": "../../core/use-event"
     },
     {
       "path": "../adapt"
@@ -44,25 +32,13 @@
       "path": "../focus-scope"
     },
     {
-      "path": "../list-item"
-    },
-    {
       "path": "../portal"
     },
     {
       "path": "../remove-scroll"
     },
     {
-      "path": "../separator"
-    },
-    {
-      "path": "../sheet"
-    },
-    {
       "path": "../stacks"
-    },
-    {
-      "path": "../text"
     }
   ],
   "exclude": [
