@@ -1,4 +1,4 @@
-import type { CLIResolvedOptions } from '@thestralui/types';
+import type { CLIResolvedOptions } from '@thestralui/compiler/config';
 type BuildStats = {
     filesProcessed: number;
     optimized: number;

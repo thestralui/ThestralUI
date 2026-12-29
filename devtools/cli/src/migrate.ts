@@ -71,7 +71,7 @@ the V3 API work is finished.
 ### 1. Update dependencies
 
 - Bump every \`thestralui\` and \`@thestralui/*\` package together to v3.
-- Keep \`@thestralui/core\`, \`@thestralui/web\`, and \`thestralui\` deduped in the lockfile.
+- Keep one version of the ThestralUI runtime in the lockfile.
 - Run:
 
 \`\`\`bash
@@ -84,9 +84,9 @@ V3 accepts bare token/theme names and flat clauses only. Run the transactional
 flat-values codemod from your project root, dry run first:
 
 \`\`\`bash
-npx @thestralui/codemod-flat-values --source-semantics v2-pixels \\
+npx thestralui codemod-flat-values --source-semantics v2-pixels \\
   --report flat-values-report.md ./src
-npx @thestralui/codemod-flat-values --write \\
+npx thestralui codemod-flat-values --write \\
   --source-semantics v2-pixels \\
   --report flat-values-report.md \\
   --json flat-values-report.json \\
@@ -110,11 +110,11 @@ add a compatibility setting or restore condition-object parsing.
 
 ### 3. Preserve config values while migrating required APIs
 
-- Existing Config v5 applications should keep \`@thestralui/config/v5\` or \`/v5-subtle\` while migrating incrementally. These are frozen static compatibility packs, so they preserve the V5 token and theme values but will not receive new theme-builder features.
-- Config v5 and v6 default to CSS on web and Reanimated on native. To override the platform driver, import animations from \`@thestralui/config/animations-css\`, \`animations-rn\`, \`animations-reanimated\`, or \`animations-motion\`.
-- Apps using Sheet or animated-number hooks with the CSS driver must import \`createAnimations\` from \`@thestralui/animations-css/extras\`. The root entry omits those hooks.
+- Existing Config v5 applications should keep \`thestralui/presets/v5\` or \`/v5-subtle\` while migrating incrementally. These are frozen static compatibility packs, so they preserve the V5 token and theme values but will not receive new theme-builder features.
+- Config v5 and v6 default to CSS on web and Reanimated on native. To override the platform driver, import animations from \`thestralui/animations/css\`, \`thestralui/animations/rn\`, \`thestralui/animations/reanimated\`, or \`thestralui/animations/motion\`.
+- Apps using Sheet or animated-number hooks with the CSS driver must import \`createAnimations\` from \`@thestralui/web/animations/extras\`. The root entry omits those hooks.
 - Remove \`@thestralui/theme-builder\` and V5 builder imports from packages that no longer export them. Static \`@thestralui/themes/v5\`, \`/v5-subtle\`, and \`/v5-tokens\` imports remain supported.
-- An app that GENERATES its v5 themes (\`createV5Theme\`, \`subtleChildrenThemes\`, \`createPalettes\`) has two ways to stay on v5 for this migration: run the builder once and serialize the result to a static literal, or import the same builders from \`@thestralui/config-v5\` (and \`@thestralui/config-v5/builder\`), the opt-in package that carries them. Take one of those when the themes are built from values the app only knows at runtime; the optional v6 recipe move in the appendix is a separate migration.
+- An app that GENERATES its v5 themes (\`createV5Theme\`, \`subtleChildrenThemes\`, \`createPalettes\`) has two ways to stay on v5 for this migration: run the builder once and serialize the result to a static literal, or import the same builders from \`@thestralui/themes/v5-builder\`, the opt-in package that carries them. Take one of those when the themes are built from values the app only knows at runtime; the optional v6 recipe move in the appendix is a separate migration.
 - Component names no longer select uppercase theme segments automatically. Replace component themes with explicit normal theme or \`level2\` boundaries in component skins.
 
 Do not apply the v6 color remap or recipe conversion in the optional appendix
@@ -214,7 +214,7 @@ when behavior itself needs active responsive or theme state.
 
 ### 7. Replace token stepping
 
-Removed from \`@thestralui/get-token\`:
+Removed from \`thestralui/styling\`:
 
 - \`stepTokenUpOrDown\`
 - \`getTokenRelative\`
@@ -295,7 +295,7 @@ After:
 
 ### 13. Check ScrollView web usage
 
-\`@thestralui/scroll-view\` now has its own web implementation. It supports \`scrollTo\`, \`scrollToEnd\`, \`getScrollableNode\`, RN-shaped \`onScroll\`, \`contentContainerStyle\`, \`horizontal\`, and indicator props.
+\`thestralui/scroll-view\` now has its own web implementation. It supports \`scrollTo\`, \`scrollToEnd\`, \`getScrollableNode\`, RN-shaped \`onScroll\`, \`contentContainerStyle\`, \`horizontal\`, and indicator props.
 
 Replace unsupported old web/lite usage such as momentum events, \`snapTo*\`, and \`keyboardDismissMode\`.
 
@@ -307,11 +307,11 @@ separately requested. It does not require changing the whole app to Config v6.
 Tailwind authoring is selected by the component package, with no global config:
 
 \`\`\`tsx
-import { View, Text, styled } from '@thestralui/tailwind'
+import { View, Text, styled } from 'thestralui/tailwind'
 \`\`\`
 
 Keep importing regular ThestralUI components from \`thestralui\` or
-\`@thestralui/core\`. Do not mix utility classes and ThestralUI style props on the
+\`thestralui/styling\`. Do not mix utility classes and ThestralUI style props on the
 same component; choose the import whose styling language that component uses.
 
 ### Required API follow-ups
@@ -342,7 +342,7 @@ This appendix is not part of the intermediate V3 API checkpoint. Start a new
 reviewable change after that checkpoint is validated. Record new visual
 acceptance criteria before changing design values.
 
-- New apps can start with \`defaultConfig\` from \`@thestralui/config/v6\`.
+- New apps can start with \`defaultConfig\` from \`thestralui/presets/v6\`.
 - For an existing app, inventory and compare resolved spacing, size, radius, font, icon, and media values. Map by resolved value when preserving appearance; the same token name can mean a different number in v6.
 - Preserve breakpoint meaning: changing a max-width key to a min-width key can invert responsive behavior.
 
@@ -391,7 +391,7 @@ Bring the app to the v2 baseline before applying v3 changes.
 ### Config
 
 - Preserve the app's existing token, theme, font, and breakpoint values while reaching the v2 API baseline. Keep supported Config v5 imports or serialize the old generated config into app-owned values when an entry is no longer exported. Config v6 is a separate optional migration after the v3 checkpoint below.
-- Config v5 and v6 default to CSS on web and Reanimated on native. To override the platform driver, import animations from \`@thestralui/config/animations-css\`, \`animations-rn\`, \`animations-reanimated\`, or \`animations-motion\`.
+- Config v5 and v6 default to CSS on web and Reanimated on native. To override the platform driver, import animations from \`thestralui/animations/css\`, \`thestralui/animations/rn\`, \`thestralui/animations/reanimated\`, or \`thestralui/animations/motion\`.
 - Move root \`createThestralUI\` settings into \`settings\`.
 - Account for the defaults \`flexBasis: 0\` and \`position: static\`. Use \`styleCompat: 'legacy'\` or explicit props if needed.
 - Rename media queries: \`$2xl\` -> \`$xxl\`, \`$2xs\` -> \`$xxs\`, and max queries to kebab-case such as \`$max-md\`.
@@ -418,7 +418,7 @@ Bring the app to the v2 baseline before applying v3 changes.
 - Tabs uses \`Tabs.Tab\` instead of \`Tabs.Trigger\`; \`activationMode\` defaults to \`manual\`.
 - Group requires \`Group.Item\`; remove old separator/space/scrollable auto-cloning props.
 - Replace old \`Popover.Sheet\` subcomponents with standalone \`Sheet\` inside \`Adapt\`.
-- Add native setup imports where needed: \`@thestralui/native/setup-teleport\`, \`setup-gesture-handler\`, \`setup-expo-ui-menu\` or \`setup-zeego\`, \`setup-burnt\`, and linear-gradient setup.
+- Where needed, select \`@thestralui/teleport/setup\`, \`thestralui/gesture-handler\`, \`@thestralui/expo-ui/setup\` or \`@thestralui/zeego/setup\` and \`@thestralui/burnt/setup\`.
 
 ### v1 -> v2 verification
 

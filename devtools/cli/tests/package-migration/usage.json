@@ -1,0 +1,6 @@
+{
+  "oldAlias": "@thestralui/ui",
+  "oldTarget": "@thestralui/button",
+  "oldRequire": "@thestralui/core",
+  "oldAugmentation": "@thestralui/checkbox"
+}

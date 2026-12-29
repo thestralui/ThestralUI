@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { defaultConfig } from '../../../code/core/config/src/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { bundledDefaultGrammarConfig } from '../src/to-tailwind-default-config'
 
 const namesOf = (source: Record<string, unknown> | undefined) => Object.keys(source || {})

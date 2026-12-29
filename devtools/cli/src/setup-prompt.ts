@@ -62,17 +62,16 @@ copies of the runtime and styles that do nothing.
 
 \`\`\`bash
 V=$(npm view thestralui@beta version)
-npm i thestralui@$V @thestralui/config@$V
+npm i thestralui@$V
 \`\`\`
 
-\`thestralui\` is a superset of \`@thestralui/core\`. Install \`@thestralui/core\` alone
-only for a styling-only install with no UI kit.
+Import styling primitives from \`thestralui/styling\` when you need only the styling engine.
 
 ## 3. Create the config
 
 \`\`\`tsx
 // thestralui.config.ts
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI(defaultConfig)
@@ -88,7 +87,8 @@ Config v6 supplies CSS animations on web and Reanimated on native. Install
 \`react-native-reanimated@4.7.1\` and \`react-native-worklets@0.13.0\` in native apps.
 In bare React Native, put \`react-native-worklets/plugin\` last in Babel's plugins.
 Expo's Babel preset adds it automatically. Rebuild the native app after installation.
-To override the driver, pass an animation entry from \`@thestralui/config\`.
+To override the driver, pass a driver object from \`thestralui/animations/css\`,
+\`thestralui/animations/rn\`, \`thestralui/animations/reanimated\` or \`thestralui/animations/motion\`.
 V3 uses static themes or the recipe API in \`@thestralui/themes/builder\`.
 
 ## 4. Wrap the app
@@ -112,7 +112,10 @@ Add the adapter for the bundler this project actually uses, and no others:
 
 - Vite: \`@thestralui/vite-plugin\`, or \`@thestralui/cli/vite\`
 - Metro: \`@thestralui/metro-plugin\`, or \`@thestralui/cli/metro\`
-- Next.js: \`@thestralui/next-plugin\`
+- Next.js with webpack: configure \`thestralui-loader\` in next.config.mjs.
+  Use \`thestralui/theme-persistence\` for the theme preference. With the Pages Router,
+  run the initial theme script before hydration. In the App Router, mount the provider
+  in a client component inside the root layout.
 - Turbopack: the \`thestralui build\` precompile step
 
 There is no Webpack plugin in v3.

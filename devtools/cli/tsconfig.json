@@ -5,22 +5,22 @@
   },
   "references": [
     {
-      "path": "../compiler/static"
+      "path": "../compiler"
     },
     {
       "path": "../bundlers/vite"
     },
     {
-      "path": "../../code/core/create-theme"
-    },
-    {
-      "path": "../../code/core/generate-themes"
-    },
-    {
       "path": "../editor/language-service"
     },
     {
-      "path": "../../code/core/types"
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/content/presets"
+    },
+    {
+      "path": "../../packages/thestralui"
     }
   ],
   "include": [

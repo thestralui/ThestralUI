@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import type { CLIResolvedOptions } from '@thestralui/types'
+import type { CLIResolvedOptions } from '@thestralui/compiler/config'
 import fs from 'fs-extra'
 import { Project } from 'ts-morph'
 

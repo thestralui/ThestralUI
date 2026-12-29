@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const cliRoot = process.cwd()
-const toTailwindRoot = join(cliRoot, 'to-tailwind')
 const tempDirs: string[] = []
 
 function runCli(args: string[]) {
@@ -28,12 +27,12 @@ async function fixture(files: Record<string, string>): Promise<string> {
 describe('thestralui to-tailwind CLI', () => {
   beforeAll(() => {
     const build = spawnSync('bun', ['run', 'build', '--skip-types'], {
-      cwd: toTailwindRoot,
+      cwd: cliRoot,
       encoding: 'utf8',
     })
     if (build.status !== 0) {
       throw new Error(
-        `Failed to build @thestralui/to-tailwind:\n${build.stdout}\n${build.stderr}`
+        `Failed to build @thestralui/cli/to-tailwind:\n${build.stdout}\n${build.stderr}`
       )
     }
   })

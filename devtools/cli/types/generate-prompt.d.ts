@@ -1,4 +1,4 @@
-import type { CLIResolvedOptions } from '@thestralui/types';
+import type { CLIResolvedOptions } from '@thestralui/compiler/config';
 export interface GeneratePromptOptions extends CLIResolvedOptions {
     output?: string;
     styleValueSyntax?: 'string' | 'object' | 'both';

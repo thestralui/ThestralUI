@@ -68,6 +68,23 @@ describe('thestralui icons add', () => {
     expect(ring).toContain('<Circle cx="12" cy="12" r="10" stroke={color} />')
   })
 
+  it('uses the public icon factory for a standard stroke drawing', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'thestralui-icons-'))
+    mkdirSync(path.join(dir, 'svgs'))
+    writeFileSync(
+      path.join(dir, 'svgs', 'plus.svg'),
+      '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>'
+    )
+    const result = run(dir, ['add', 'Plus', '--from', 'svgs', '--out', 'icons'])
+    expect(result.status).toBe(0)
+    expect(readFileSync(path.join(dir, 'icons', 'Plus.tsx'), 'utf8')).toBe(
+      `import { createIcon } from 'thestralui/icons'
+
+export const Plus = createIcon([["path",{"d":"M12 4v16M4 12h16"}]])
+`
+    )
+  })
+
   it('fails on unknown icons and mismatched options without writing', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'thestralui-icons-'))
     mkdirSync(path.join(dir, 'svgs'))

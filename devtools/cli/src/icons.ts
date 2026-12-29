@@ -254,6 +254,54 @@ function svgToComponent(name: string, svg: string) {
   )
   const strokeWidth = rootAttrs.find(([attrName]) => attrName === 'stroke-width')?.[1]
 
+  // The stock renderer draws 24px stroke icons. Preserve custom view boxes,
+  // nested SVG groups and gradients with explicit JSX below.
+  const attributes = Object.fromEntries(rootAttrs)
+  const shapes: Record<string, string[]> = {
+    path: ['d'],
+    circle: ['cx', 'cy', 'r'],
+    line: ['x1', 'y1', 'x2', 'y2'],
+    rect: ['x', 'y', 'width', 'height', 'rx'],
+  }
+  if (
+    rootStroke &&
+    viewBox === '0 0 24 24' &&
+    strokeWidth === '2' &&
+    attributes.fill === 'none' &&
+    attributes['stroke-linecap'] === 'round' &&
+    attributes['stroke-linejoin'] === 'round' &&
+    rootAttrs.every(([key]) =>
+      [
+        'viewBox',
+        'width',
+        'height',
+        'stroke',
+        'stroke-linecap',
+        'stroke-linejoin',
+        'stroke-width',
+        'fill',
+      ].includes(key)
+    ) &&
+    root.children.every(({ tag, children, attrs }) => {
+      const keys = shapes[tag]
+      return (
+        Object.hasOwn(shapes, tag) &&
+        !children.length &&
+        attrs.length === keys.length &&
+        keys.every((key) => attrs.some(([name]) => name === key))
+      )
+    })
+  ) {
+    const records = root.children.map(({ tag, attrs }) => [
+      tag,
+      Object.fromEntries(attrs),
+    ])
+    return `import { createIcon } from 'thestralui/icons'
+
+export const ${name} = createIcon(${JSON.stringify(records)})
+`
+  }
+
   const emit = (node: SvgNode, indent: string): string => {
     const element = elements[node.tag]
     if (!element) throw new Error(`${name}: unsupported svg element <${node.tag}>`)
@@ -289,7 +337,7 @@ function svgToComponent(name: string, svg: string) {
   // it reads plain svg values rather than the app's token-typed IconProps
   return `${restrictedNames.includes(name) ? '/* eslint-disable no-shadow-restricted-names */\n' : ''}import { memo, type JSX } from 'react'
 import { Svg, ${imports.join(', ')}, type SvgProps } from 'react-native-svg'
-import { themed, type IconProps } from '@thestralui/helpers-icon'
+import { themed, type IconProps } from 'thestralui/styling'
 
 export const ${name}: (props: IconProps) => JSX.Element = themed(
   memo(function ${name}(props: IconProps) {
