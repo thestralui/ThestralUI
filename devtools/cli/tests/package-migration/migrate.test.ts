@@ -180,6 +180,9 @@ require('thestralui/native').setupTeleport()`)
   test('splits build-only types from the runtime, including the unchanged root specifier', () => {
     for (const old of [
       'thestralui',
+      'thestralui/web',
+      'thestralui/native',
+      'thestralui/unstyled',
       '@thestralui/core',
       '@thestralui/core/native',
       '@thestralui/web',
@@ -204,6 +207,14 @@ require('thestralui/native').setupTeleport()`)
         "import { setupGestureHandler as register } from '@thestralui/native/setup-gesture-handler'"
       )
     ).toBe("import { setupGestureHandler as register } from 'thestralui/gesture-handler'")
+    const gesture =
+      'import { type GestureHandlerConfig, getGestureHandlerConfig, setupGestureHandler as register }'
+    expect(
+      migrateSource(
+        'native.ts',
+        gesture + " from '@thestralui/native/setup-gesture-handler'"
+      )
+    ).toBe(gesture + " from 'thestralui/gesture-handler'")
   })
 
   test('preserves the original unstyled controls and their compound parts', () => {
@@ -388,6 +399,20 @@ export { create, animations }`)
       migratePackages(root, { write: true })
       expect(readFileSync(file, 'utf8')).toBe(after)
       expect(readFileSync(web, 'utf8')).toBe(registered)
+      const typesOnly = join(root, 'types.ts')
+      writeFileSync(
+        typesOnly,
+        "import type { ThestralUIBuildOptions } from 'thestralui/native'"
+      )
+      writeFileSync(join(root, 'view.ts'), "import { View } from 'thestralui/styling'")
+      migratePackages(root, { write: true })
+      expect(readFileSync(typesOnly, 'utf8')).toBe(
+        "import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'"
+      )
+      expect(JSON.parse(readFileSync(file, 'utf8')).dependencies).toEqual({
+        ...JSON.parse(after).dependencies,
+        '@thestralui/compiler': 'workspace:*',
+      })
       writeFileSync(app, input)
       writeFileSync(join(root, 'broken.ts'), "import { from '@thestralui/button'")
       expect(() => migratePackages(root, { write: true })).toThrow('syntax errors')

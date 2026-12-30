@@ -48,11 +48,15 @@ const floatingInteractions = new Set(
   )
 )
 
+function applicationEntry(specifier: string) {
+  return /^thestralui(\/(web|native|unstyled))?$/.test(specifier)
+}
+
 function namedRoute(specifier: string, name: string, target: string): string | null {
   const component = specifier.slice('@thestralui/'.length)
   if (
     name === 'ThestralUIBuildOptions' &&
-    (specifier === 'thestralui' ||
+    (applicationEntry(specifier) ||
       ['core', 'core/native', 'web', 'ui'].includes(component))
   )
     return '@thestralui/compiler/config'
@@ -158,7 +162,7 @@ export function migrateSource(
     if (
       !old.startsWith('@thestralui/') &&
       old !== 'thestralui/native-test' &&
-      old !== 'thestralui'
+      !applicationEntry(old)
     )
       return
     if (!moduleLiteral(node)) return
@@ -239,9 +243,14 @@ export function migrateSource(
         ts.isImportDeclaration(parent) &&
         parent.importClause?.namedBindings &&
         ts.isNamedImports(parent.importClause.namedBindings) &&
-        parent.importClause.namedBindings.elements.every(
-          (element) => (element.propertyName ?? element.name).text === setup
-        )
+        parent.importClause.namedBindings.elements.every((element) => {
+          const name = (element.propertyName ?? element.name).text
+          return (
+            name === setup ||
+            (setup === 'setupGestureHandler' &&
+              (name === 'GestureHandlerConfig' || name === 'getGestureHandlerConfig'))
+          )
+        })
       )
     ) {
       const quote = node.getText()[0]
@@ -297,7 +306,10 @@ export function migrateSource(
       notice(path + ' requires a manual split of ' + old)
       return
     }
-    if (target === old && old !== 'thestralui') {
+    // A build-only type can add the compiler while the app keeps using other
+    // subpaths of its existing runtime dependency.
+    if (applicationEntry(old)) record(targets, old, old)
+    else if (target === old) {
       record(targets, old, old)
       return
     }
