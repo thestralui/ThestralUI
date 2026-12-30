@@ -384,6 +384,8 @@ describe('thestralui-build integration test', () => {
         import * as React from 'react'
         import Default, { useState as state } from 'react'
         export { React, Default, state }
+        function lookup() { return React.Fragment }
+        export const fragment = /* @__PURE__ */ lookup()
         export function render() { return <div /> }
       `
       )
@@ -396,8 +398,9 @@ describe('thestralui-build integration test', () => {
     const file = join(distPath, 'esm', 'components', 'bindings')
     const output = readFileSync(file + '.mjs', 'utf8')
     expect(output).toMatch(/^["']use client["']/)
-    expect(output).toContain('from "../react.mjs"')
-    expect(output).toContain('from "../jsx-runtime.mjs"')
+    expect(output).toMatch(/@__PURE__\s*\*\/\s*lookup\(/)
+    expect(output).toContain('from "../../peers/react/useState.mjs"')
+    expect(output).toContain('from "../../peers/jsx-runtime/jsx.mjs"')
     expect(readFileSync(file + '.native.js', 'utf8')).toContain('from "react"')
     expect(
       readFileSync(join(distPath, 'cjs', 'components', 'bindings.cjs'), 'utf8')

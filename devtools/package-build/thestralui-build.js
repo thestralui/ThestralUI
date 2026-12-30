@@ -384,31 +384,40 @@ function resolveOutputModuleSpecifier(
   return specifier
 }
 
-// Share external React bindings across web components without wrapping the
-// peer or taking a snapshot of its exports. Emit only names the package uses.
-// Namespace imports retain the peer's actual namespace object.
+// Share web React imports across components. Keep each external binding in
+// its own module so a consumer importing one hook can drop the other hooks.
+// A namespace import must still resolve to React's original namespace.
 function sharedReactImports(peers, file) {
   return ({ types: t }) => ({
     visitor: {
-      ImportDeclaration({ node }) {
-        const id = node.source.value
-        if (id !== 'react' && id !== 'react/jsx-runtime') return
-        const target = path.resolve('dist/esm', basename(id) + '.mjs')
-        const names = peers.get(id) || new Set()
-        peers.set(id, names)
-        node.source.value = path.relative(dirname(file), target).split(path.sep).join('/')
-        if (!node.source.value.startsWith('.'))
-          node.source.value = './' + node.source.value
-        node.specifiers = node.specifiers.map((specifier) => {
-          if (t.isImportNamespaceSpecifier(specifier)) {
-            names.add('*')
-            return t.importSpecifier(specifier.local, t.identifier('namespace'))
-          }
-          names.add(
-            t.isImportDefaultSpecifier(specifier) ? 'default' : specifier.imported.name
-          )
-          return specifier
-        })
+      ImportDeclaration(declaration) {
+        const { source, specifiers } = declaration.node
+        const id = source.value
+        if (!specifiers.length || (id !== 'react' && id !== 'react/jsx-runtime')) return
+        declaration.replaceWithMultiple(
+          specifiers.map((specifier) => {
+            const namespace = t.isImportNamespaceSpecifier(specifier)
+            const name = namespace
+              ? 'namespace'
+              : t.isImportDefaultSpecifier(specifier)
+                ? 'default'
+                : specifier.imported.name
+            const target = path.resolve('dist/peers', basename(id), name + '.mjs')
+            const binding = namespace ? '* as namespace' : `{ ${name} }`
+            peers.set(target, `export ${binding} from ${JSON.stringify(id)}\n`)
+            const local = namespace
+              ? t.importSpecifier(specifier.local, t.identifier(name))
+              : specifier
+            const relative = path
+              .relative(dirname(file), target)
+              .split(path.sep)
+              .join('/')
+            return t.importDeclaration(
+              [local],
+              t.stringLiteral(relative.startsWith('.') ? relative : './' + relative)
+            )
+          })
+        )
       },
     },
   })
@@ -437,21 +446,31 @@ function loadWebModule(file, peers) {
 // Compress component implementations before the final web emit. Keep names,
 // client directives and purity annotations for downstream bundlers. Feeding the
 // transform back to Rolldown also chains the source map through both passes.
-function compressWebComponent(code, id) {
+async function compressWebComponent(code, id) {
   const relative = path.relative('dist/esm', id).split(path.sep)[0]
   if (relative !== 'components' && relative !== 'styling') return
   // The island linker reads the bind functions and their assignments.
   if (/\bfunction bind[\w$]+\(/.test(code)) return
-  return require('@swc/core').minify(
+  const output = await require('@swc/core').minify(
     { [id]: code },
     {
       module: true,
-      compress: { passes: 3, toplevel: true, pure_getters: 'strict', directives: false },
+      compress: {
+        passes: 3,
+        toplevel: true,
+        pure_getters: 'strict',
+        directives: false,
+        const_to_let: false,
+      },
       mangle: false,
       format: { comments: 'all' },
       sourceMap: !shouldSkipSourceMaps,
     }
   )
+  // Inlining a pure getter as a property read can make a whole compound
+  // component reachable. Leave those modules to the consuming bundler.
+  const annotations = (text) => text.split('__PURE__').length
+  if (annotations(output.code) >= annotations(code)) return output
 }
 
 async function fullySpecifyOutputs(
@@ -1917,14 +1936,7 @@ async function esbuildWriteIfChanged(
     nativeCjs && !opts.bundle ? specify('.native.cjs') : null,
   ])
 
-  for (const [id, names] of peers || []) {
-    const source = JSON.stringify(id)
-    const namespace = names.delete('*') ? `export * as namespace from ${source}\n` : ''
-    const named = names.size
-      ? `export { ${[...names].sort().join(', ')} } from ${source}\n`
-      : ''
-    flush(path.resolve('dist/esm', basename(id) + '.mjs'), namespace + named)
-  }
+  for (const [file, source] of peers || []) flush(file, source)
 
   await Promise.all(
     outputs.map(async (file) => {
