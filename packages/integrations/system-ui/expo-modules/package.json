@@ -17,7 +17,8 @@
     "expo-module.config.json",
     "plugin",
     "ios",
-    "android"
+    "android/src",
+    "android/build.gradle"
   ],
   "main": "./dist/cjs/registry.cjs",
   "module": "./dist/esm/registry.mjs",
