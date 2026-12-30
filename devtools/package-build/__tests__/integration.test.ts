@@ -388,6 +388,23 @@ describe('thestralui-build integration test', () => {
     expect(nativeOutput).not.toContain('salutation = "Hi"')
     expect(nativeOutput).not.toContain('process.env.THESTRALUI_TARGET')
 
+    // Turbopack only tracks direct assignments as updates to live exports.
+    const webEsm = await readFile(distEsmFilePath, 'utf8')
+    const nativeEsm = await readFile(join(distPath, 'esm', 'index.native.js'), 'utf8')
+    expect(webEsm).toContain('readValue = host.readValue')
+    expect(webEsm).toContain('writeValue = host.writeValue')
+    expect(nativeEsm).toMatch(/\(\{\s*readValue,\s*writeValue\s*\} = host\)/)
+    const api = await import(pathToFileURL(distEsmFilePath).href)
+    let current = 0
+    api.bindValues({
+      readValue: () => current,
+      writeValue: (value: number) => {
+        current = value
+      },
+    })
+    api.writeValue(7)
+    expect(api.readValue()).toBe(7)
+
     // Check that the common code is present in both outputs
     expect(webOutput).toContain('greet:')
     expect(nativeOutput).toContain('greet:')

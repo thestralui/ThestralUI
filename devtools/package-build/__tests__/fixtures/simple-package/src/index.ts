@@ -82,3 +82,12 @@ export function applyNativeLogicalMarker(items: string[]) {
 
   return items
 }
+
+export let readValue: () => number
+export let writeValue: (value: number) => void
+export function bindValues(host: {
+  readValue: typeof readValue
+  writeValue: typeof writeValue
+}) {
+  ;({ readValue, writeValue } = host)
+}

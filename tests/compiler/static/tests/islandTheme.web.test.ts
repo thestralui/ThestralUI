@@ -83,19 +83,21 @@ test('island linking preserves source locations and leaves stateful setup intact
   const setup = file(
     'setup/bindings.mjs',
     `
-    import { bindEvents, bindState } from './ports.mjs'
+    import { bindEvents, bindState, bindTools } from './ports.mjs'
     import * as events from './host.mjs'
     export function installBindings() {
       bindEvents({ listen: events.read })
+      bindTools({ read: events.read, open: events.read })
       bindState({ subscribe: events.read })
     }
   `
   )
   const ports = `
-    let listen, subscribe
+    let listen, subscribe, read, open
+    function bindTools(host) { read = host.read; open = host.open }
     function bindEvents(host) { ({ listen } = host) }
     function bindState(host) { subscribe = host.subscribe; subscribe() }
-    export { bindEvents, bindState, listen, subscribe }
+    export { bindEvents, bindState, bindTools, listen, subscribe, read, open }
   `
   const receiver = file('setup/ports.mjs', ports)
   const linked = linkIslandHosts(workspace.root)
@@ -110,11 +112,12 @@ test('island linking preserves source locations and leaves stateful setup intact
     originalLine: stateLine(ports),
     originalColumn: 4,
   })
+  expect(linked.get(setup)?.code).not.toContain('bindTools(')
   expect(linked.get(setup)?.code).toContain('bindState({ subscribe: events.read })')
   expect(linked.get(setup)?.code).not.toContain('bindEvents({ listen: events.read })')
   const output = await build({
     stdin: {
-      contents: `import { listen } from './ports.mjs'; export const value = listen()`,
+      contents: `import { listen, read, open } from './ports.mjs'; export const value = listen(); export const tools = read() + open()`,
       resolveDir: dirname(receiver),
     },
     write: false,
@@ -132,8 +135,9 @@ test('island linking preserves source locations and leaves stateful setup intact
       },
     ],
   })
-  const module = { exports: {} as { value: number } }
+  const module = { exports: {} as { value: number; tools: number } }
   runInNewContext(output.outputFiles[0].text, { module })
   expect(module.exports.value).toBe(42)
+  expect(module.exports.tools).toBe(84)
   expect(output.outputFiles[0].text).not.toContain('bindState')
 })

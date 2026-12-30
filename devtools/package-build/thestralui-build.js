@@ -384,6 +384,21 @@ function resolveOutputModuleSpecifier(
   return specifier
 }
 
+// Turbopack treats live exports written via object destructuring as constants.
+// Lower those assignments before it sees the web modules, with source positions
+// chained through Rolldown. Native and CommonJS have their own emit paths.
+function loadWebModule(file) {
+  if (!/\(\{[\w$,\s]+\}\s*=\s*[\w$]+\s*\)/.test(file.contents)) return file.contents
+  const { code, map } = require('@babel/core').transformSync(file.contents, {
+    babelrc: false,
+    configFile: false,
+    filename: file.path,
+    sourceMaps: !shouldSkipSourceMaps,
+    plugins: [require('@babel/plugin-transform-destructuring')],
+  })
+  return { code, map }
+}
+
 async function fullySpecifyOutputs(
   outputs,
   { format, outputExtension, availableOutputPaths }
@@ -422,7 +437,8 @@ async function fullySpecifyOutputs(
               }
             },
             load(id) {
-              if (id === file.path) return file.contents
+              if (id === file.path)
+                return outputExtension === '.mjs' ? loadWebModule(file) : file.contents
             },
           },
         ],

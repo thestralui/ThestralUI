@@ -92,37 +92,43 @@ function statements(fn: AstNode) {
   )
 }
 
-// Only link a single assignment to module locals. Setters that register
-// callbacks, build objects lazily or perform other work still run at setup.
+// Only link plain writes to module locals. Setters that call a function
+// or mix in other work must still execute during setup.
 function assignments(fn: AstNode | undefined): [string, string | null][] | undefined {
   if (!fn || childNodes(fn, 'params').length !== 1) return
   const param = identifierName(childNodes(fn, 'params')[0])
+  if (!param) return
   const body = statements(fn)
-  if (!param || body.length !== 1) return
-  const expr = childNode(body[0], 'expression')
-  const assign = expr && unwrapExpression(expr)
-  if (assign?.type !== 'AssignmentExpression' || assign.operator !== '=') return
-  const left = childNode(assign, 'left')!
-  const right = childNode(assign, 'right')!
-  const local = identifierName(left)
-  if (local) {
-    if (identifierName(right) === param) return [[local, null]]
-    if (
-      right.type === 'MemberExpression' &&
-      !right.computed &&
-      nameOf(right, 'object') === param
-    ) {
-      const key = nameOf(right, 'property')
-      if (key) return [[local, key]]
-    }
-  }
-  if (left.type !== 'ObjectPattern' || identifierName(right) !== param) return
   const pairs: [string, string][] = []
-  for (const prop of childNodes(left, 'properties')) {
-    const key = nameOf(prop, 'key')
-    const name = nameOf(prop, 'value')
-    if (!key || !name || prop.computed) return
-    pairs.push([name, key])
+  for (const statement of body) {
+    const expr = childNode(statement, 'expression')
+    const assign = expr && unwrapExpression(expr)
+    if (assign?.type !== 'AssignmentExpression' || assign.operator !== '=') return
+    const left = childNode(assign, 'left')!
+    const right = childNode(assign, 'right')!
+    const name = identifierName(left)
+    if (identifierName(right) === param) {
+      if (body.length !== 1) return
+      if (name) return [[name, null]]
+      if (left.type !== 'ObjectPattern') return
+      for (const prop of childNodes(left, 'properties')) {
+        const key = nameOf(prop, 'key')
+        const local = nameOf(prop, 'value')
+        if (!key || !local || prop.computed) return
+        pairs.push([local, key])
+      }
+    } else {
+      if (
+        !name ||
+        right.type !== 'MemberExpression' ||
+        right.computed ||
+        nameOf(right, 'object') !== param
+      )
+        return
+      const key = nameOf(right, 'property')
+      if (!key || pairs.some(([local, prop]) => local === name || prop === key)) return
+      pairs.push([name, key])
+    }
   }
   return pairs
 }
