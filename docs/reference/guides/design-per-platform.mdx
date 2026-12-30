@@ -42,11 +42,11 @@ import { Switch } from 'thestralui/switch'
 export function Choices() {
   return (
     <>
-      <Switch />
-      <Switch native />
-      <Switch native="ios" />
-      <Switch native={['android']} />
-      <Switch native={false} />
+      <Switch aria-label="App default" />
+      <Switch native aria-label="System on both phones" />
+      <Switch native="ios" aria-label="System on iOS only" />
+      <Switch native={['android']} aria-label="System on Android only" />
+      <Switch native={false} aria-label="Drawn on both phones" />
     </>
   )
 }
