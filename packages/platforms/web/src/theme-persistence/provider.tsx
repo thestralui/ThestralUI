@@ -31,7 +31,7 @@ export const ThemeProvider: React.FunctionComponent<
     themes = colorSchemes,
     defaultTheme = enableSystem ? 'system' : 'light',
     attribute = 'class',
-    renderScript = (source: string) => createElementWithChildren('script', {}, source),
+    renderScript,
     onChangeTheme,
     value = {
       dark: 't_dark',
@@ -212,8 +212,24 @@ export const ThemeProvider: React.FunctionComponent<
   }
 )
 
+const subscribe = () => () => {}
+
 const ThemeScript = memo(
-  ({ renderScript, ...options }: ThemeScriptOptions & { renderScript: RenderScript }) =>
-    renderScript(themeScript(options)),
+  ({
+    renderScript,
+    ...options
+  }: ThemeScriptOptions & { renderScript?: RenderScript }) => {
+    // Match server markup during hydration. React never executes a script created
+    // by a client-only mount, which already handles preferences in layout effects.
+    const renderInline = React.useSyncExternalStore(
+      subscribe,
+      () => false,
+      () => !renderScript
+    )
+    if (renderScript) return renderScript(themeScript(options))
+    return renderInline
+      ? createElementWithChildren('script', {}, themeScript(options))
+      : null
+  },
   (previous, next) => previous.forcedTheme === next.forcedTheme
 )
