@@ -61,8 +61,8 @@ every package to the same version, because a mixed install silently produces two
 copies of the runtime and styles that do nothing.
 
 \`\`\`bash
-V=$(npm view thestralui@beta version)
-npm i thestralui@$V
+V=$(npm view @thestralui/thestralui@beta version)
+npm i --save-exact thestralui@npm:@thestralui/thestralui@$V
 \`\`\`
 
 Import styling primitives from \`thestralui/styling\` when you need only the styling engine.

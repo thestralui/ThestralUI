@@ -14,15 +14,11 @@ For native press handling and the style runtime, see
 
 ## Setup
 
-The `thestralui/native` package provides setup utilities for native integrations.
-Import the setup modules at your app's entry point, before rendering the app.
-
-```bash
-npm install thestralui
-```
+The `thestralui/native` entry provides setup utilities for native integrations.
+Call the setup functions at your app's entry point, before rendering the app.
 
 <Notice>
-  `thestralui/native` is a light setup package. When you use one of its optional
+  `thestralui/native` is included in the main package. When you use one of its optional
   integrations, make sure the matching native dependency is installed in your
   app as well, such as `react-native-gesture-handler`, `react-native-teleport`,
   `@expo/ui`, `zeego`, or `burnt`. In a monorepo, install those native packages in the

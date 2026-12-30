@@ -30,7 +30,8 @@ If you want to build more from scratch, then use `thestralui/styling` and only i
 either the `View` or `Text` components. For the purpose of this guide, we'll use
 `thestralui/styling`.
 
-Add package.json:
+Keep `thestralui` as the local dependency name and use `thestralui/styling`
+in your imports. Pin the same runtime release as the consuming application.
 
 ```json
 {
@@ -42,7 +43,7 @@ Add package.json:
   "files": ["types", "src", "dist"],
   "sideEffects": ["*.css"],
   "dependencies": {
-    "thestralui/styling": "*"
+    "thestralui": "npm:@thestralui/thestralui@*"
   },
   "scripts": {
     "build": "thestralui-build",
@@ -76,7 +77,6 @@ There are a few things to note here:
   components _with JSX preserved_.
 - We then set `module:jsx`, which then needs to be added to your webpack
   `resolve.mainFields`.
-  - The Next.js plugin handles this for you automatically.
 - `sideEffects` field is important, otherwise webpack will remove the generated
   CSS in production.
 

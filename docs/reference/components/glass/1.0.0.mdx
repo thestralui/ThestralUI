@@ -25,12 +25,7 @@ package: glass
 ## Installation
 
 Import `Glass` and `GlassButton` from `thestralui`. The dedicated entry exports
-`Glass` and `Glass.Group` at its root, and `GlassButton` from `thestralui/glass/action`. Until the first release containing Glass, use the workspace version.
-To install the dedicated entry after release, run the following command.
-
-```bash
-npm install thestralui
-```
+`Glass` and `Glass.Group` at its root, and `GlassButton` from `thestralui/glass/action`.
 
 Install the Expo modules for native surfaces and the blur fallback.
 
@@ -39,7 +34,7 @@ npx expo install expo-glass-effect expo-blur
 ```
 
 Build the iOS app after installation. Expo autolinks the `ThestralGlass` pod
-from the installed `thestralui/glass` dependency, which supplies the UIKit button. Expo Go includes
+from `@thestralui/expo-modules`, which supplies the UIKit button. Expo Go includes
 the system effect for surfaces. Use a development build for the ThestralUI
 button module. Custom Metro configs need `transformer.allowOptionalDependencies`
 enabled to support optional modules.

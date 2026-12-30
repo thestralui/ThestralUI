@@ -50,7 +50,7 @@ yarn add -D @thestralui/cli
 Create `thestralui.build.ts`:
 
 ```ts fileName="thestralui.build.ts"
-import type { ThestralUIBuildOptions } from 'thestralui/styling'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   components: ['thestralui/styling'], // or ['thestralui']
@@ -354,7 +354,7 @@ This outputs CSS to `.thestralui/thestralui.generated.css`. Copy it to your publ
 configure `outputCSS` in your `thestralui.build.ts`:
 
 ```ts fileName="thestralui.build.ts"
-import type { ThestralUIBuildOptions } from 'thestralui/styling'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   components: ['thestralui'],

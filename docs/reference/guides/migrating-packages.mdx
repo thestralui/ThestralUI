@@ -12,8 +12,8 @@ Start in a clean checkout. Use the CLI from the same release as the new runtime.
 Run the preview from the app or monorepo root, then inspect the changes after writing.
 
 ```sh
-npx thestralui migrate-packages .
-npx thestralui migrate-packages . --write
+npx @thestralui/cli migrate-packages .
+npx @thestralui/cli migrate-packages . --write
 git diff
 ```
 
@@ -27,9 +27,12 @@ It leaves unrelated strings, lockfiles and generated output alone.
 Review the reported items before reinstalling. Set every ThestralUI package to the
 same release, replace local tarballs and update any package-manager overrides.
 If you consume the scoped release, keep the local dependency name `thestralui`
-and use `npm:@thestralui/thestralui@<version>` as its value. Regenerate the
-lockfile, build the app, and typecheck both the app and its config. Exercise each
-router and both design modes on every platform you ship.
+and use `npm:@thestralui/thestralui@<version>` as its value. Use the package
+name in dependency lists and overrides. Paths such as `thestralui/presets/v6`
+and `thestralui/styling` belong in imports.
+
+Regenerate the lockfile, build the app and typecheck both the app and its
+config. Exercise each router and both design modes on every platform you ship.
 
 ## Change imports
 
@@ -68,6 +71,8 @@ Tools and integrations that depend directly on a ring must choose a published su
 | `ThestralUIBuildOptions` from the root or a renderer | Use `import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'`. |
 | `@thestralui/dom` | HTML tables live in `@thestralui/core/html`, `StrictDOM` types in `@thestralui/ui/styling/html/props` and native backing tables in `@thestralui/compiler/html/native-backing`. |
 | `@thestralui/style-grammar/runtime`, `/tooling`, `/tooling/candidate` | Use `@thestralui/core/style-grammar/runtime`, `@thestralui/tailwind/tooling` and `@thestralui/tailwind/classifier`. |
+| `@thestralui/native-registry` | Install and import `@thestralui/nitro-style-engine` to use the native style registry. |
+| `@thestralui/use-async` | Use the public async effects from `thestralui/hooks`. They also work before setup. |
 | `@thestralui/native/gesture-handler` | `thestralui/gesture-handler` |
 
 The main package still includes the drawn skins. Keep `SystemFilterChip` imports
@@ -91,6 +96,10 @@ declare module 'thestralui' {
   interface ThestralUICustomConfig extends AppConfig {}
 }
 ```
+
+Standalone browser roots that render `FocusScope` or `RemoveScroll` also need
+setup. Reuse the app config, or call `createThestralUI({})` once before
+rendering if the standalone root has no tokens or themes.
 
 The stock native preset uses Reanimated. Keep its native peers installed in the
 app. For optional keyboard dismissal and Android image sharing, supply the

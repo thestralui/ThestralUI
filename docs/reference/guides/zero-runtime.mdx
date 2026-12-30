@@ -35,7 +35,7 @@ the full path.
 Start with report mode in the same `thestralui.build.ts` used by your bundler:
 
 ```ts fileName="thestralui.build.ts"
-import type { ThestralUIBuildOptions } from 'thestralui'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   config: './thestralui.config.ts',
@@ -56,7 +56,7 @@ island before enforcing the mode.
 Enforcement requires an `outputCSS` path:
 
 ```ts fileName="thestralui.build.ts"
-import type { ThestralUIBuildOptions } from 'thestralui'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   config: './thestralui.config.ts',
