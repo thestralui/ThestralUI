@@ -876,7 +876,7 @@ export const buildEnvironment = {
     const appPath = join(projectRoot, 'src/App.tsx')
     const tokensPath = join(projectRoot, 'src/tokens.ts')
     const unrelatedPath = join(projectRoot, 'src/Unrelated.tsx')
-    const themePath = join(fixtureRoot, 'packages/theme/index.ts')
+    let themePath = join(fixtureRoot, 'packages/theme/index.ts')
     const uiPath = join(fixtureRoot, 'packages/ui/index.ts')
     const cacheRoot = join(fixtureRoot, 'cache')
 
@@ -1039,6 +1039,28 @@ export const buildEnvironment = {
       expect(fifth.compileCacheStats.plans).toEqual({ hits: 0, misses: 0, writes: 0 })
     } finally {
       await fifth.close()
+    }
+
+    // A package can move an export without changing a single app source. A
+    // live edit restoring an earlier import must reuse Babel's work but ask
+    // Metro where the module lives now.
+    const tokens = await readFile(tokensPath, 'utf8')
+    const live = newFrontend('stamp-two')
+    const liveOptions = { ...options, dev: true, hot: true }
+    try {
+      await live.scan(liveOptions)
+      await write(tokensPath, 'export const spacing = 19\n')
+      await rm(themePath)
+      themePath = join(fixtureRoot, 'packages/theme/moved.ts')
+      await write(themePath, 'export const space = 33\n')
+      await live.scan(liveOptions)
+      await write(tokensPath, tokens)
+      const hits = live.compileCacheStats.records.hits
+      expect((await live.updateFile(tokensPath)).changed).toBe(true)
+      expect(live.compileCacheStats.records.hits).toBeGreaterThan(hits)
+      expect(JSON.stringify((await planOf(appPath)).edits)).toContain('33')
+    } finally {
+      await live.close()
     }
   })
 

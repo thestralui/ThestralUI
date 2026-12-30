@@ -58,6 +58,7 @@ import {
   createMetroCompilerResolver,
   isCompilerSourceFile,
   moduleSpecifiersFromAst,
+  type MetroModuleSpecifier,
   type MetroResolverConfig,
 } from './metroResolver'
 
@@ -71,18 +72,15 @@ interface CompiledRecord {
 /**
  * Metro runs the user's whole Babel transformer over every project source just
  * to read its import specifiers, which is the single most expensive step of the
- * prepass. The result is a pure function of the module's own bytes plus the
- * resolver and Babel identity, so it caches per file with no closure involved.
+ * prepass. Cache the specifiers, not their resolutions. A workspace package
+ * can move its exports without changing any file in the app's source walk.
  */
-const METRO_RECORD_CACHE_VERSION = 2
+const METRO_RECORD_CACHE_VERSION = 3
 
 interface CachedRecord {
   schemaVersion: typeof METRO_RECORD_CACHE_VERSION
   sourceHash: string
-  imports: HostResolvedImport[]
-  requireSpecifiers: string[]
-  /** Resolve failures replayed on a hit, so a cached record reports what a fresh one did. */
-  diagnostics: MetroCompilerDiagnostic[]
+  specifiers: MetroModuleSpecifier[]
 }
 
 export interface MetroCompilerFrontendConfig extends MetroResolverConfig {
@@ -770,40 +768,42 @@ export class MetroCompilerFrontend {
     const id = resolvedModuleId(path)
     const cache = this.#recordCache
     const identity = this.#recordCacheIdentity
-    const key = cache && identity ? contentHash(`${identity}\0${sourceHash}`) : null
+    const key =
+      cache && identity ? contentHash(`${identity}\0${id}\0${sourceHash}`) : null
+    let specifiers: MetroModuleSpecifier[] | undefined
     if (cache && key) {
       const cached = await cache.read(key, (value) => {
         const entry = value as CachedRecord | null
         return entry?.schemaVersion === METRO_RECORD_CACHE_VERSION &&
           entry.sourceHash === sourceHash &&
-          Array.isArray(entry.imports) &&
-          Array.isArray(entry.requireSpecifiers) &&
-          Array.isArray(entry.diagnostics)
+          Array.isArray(entry.specifiers) &&
+          entry.specifiers.every(
+            (item) =>
+              typeof item?.specifier === 'string' && typeof item.isESMImport === 'boolean'
+          )
           ? entry
           : null
       })
-      if (cached) {
-        for (const diagnostic of speculative ? [] : cached.diagnostics) {
-          diagnostics.push(diagnostic)
-          this.#report(diagnostic)
-        }
-        return {
-          input: { id, source, imports: cached.imports },
+      specifiers = cached?.specifiers
+    }
+    if (!specifiers) {
+      const compiled = await compileWithUserBabel(
+        this.config.originalBabelTransformerPath,
+        this.#babelArgs(path, source, options)
+      )
+      specifiers = moduleSpecifiersFromAst(compiled.result.ast)
+      if (cache && key) {
+        await cache.write(key, {
+          schemaVersion: METRO_RECORD_CACHE_VERSION,
           sourceHash,
-          requireSpecifiers: cached.requireSpecifiers,
-        }
+          specifiers,
+        } satisfies CachedRecord)
       }
     }
-
-    const args = this.#babelArgs(path, source, options)
-    const compiled = await compileWithUserBabel(
-      this.config.originalBabelTransformerPath,
-      args
-    )
     const imports: HostResolvedImport[] = []
     const requireSpecifiers: string[] = []
     const recordDiagnostics: MetroCompilerDiagnostic[] = []
-    for (const dependency of moduleSpecifiersFromAst(compiled.result.ast)) {
+    for (const dependency of specifiers) {
       if (!dependency.isESMImport) requireSpecifiers.push(dependency.specifier)
       try {
         const resolution = this.#resolver.resolve(path, dependency, options.platform)
@@ -826,15 +826,6 @@ export class MetroCompilerFrontend {
     for (const diagnostic of speculative ? [] : recordDiagnostics) {
       diagnostics.push(diagnostic)
       this.#report(diagnostic)
-    }
-    if (cache && key) {
-      await cache.write(key, {
-        schemaVersion: METRO_RECORD_CACHE_VERSION,
-        sourceHash,
-        imports,
-        requireSpecifiers,
-        diagnostics: recordDiagnostics,
-      } satisfies CachedRecord)
     }
     return {
       // The graph and plans operate on raw source: workers apply plan edits to
@@ -1004,8 +995,7 @@ export class MetroCompilerFrontend {
         schema: METRO_RECORD_CACHE_VERSION,
         resolver: this.#resolver.version,
         babel: userBabelCacheKey(this.config.originalBabelTransformerPath),
-        // resolutions depend on which files exist, so the walked source list is
-        // part of a record's identity exactly as it is for the plan manifest
+        // Keep Babel records scoped to the same project snapshot as the plan.
         projectSourcesHash,
         platform,
         transform: this.#babelOptions(options),
