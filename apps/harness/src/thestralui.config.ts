@@ -1,4 +1,4 @@
-import { deviceOptions, motionHost } from './adapters/device-options'
+import { deviceOptions, deviceSettings, motionHost } from './adapters/device-options'
 import { createAnimations as createAnimationsCSS } from 'thestralui/animations/css'
 import {
   createAnimations as createAnimationsMotion,
@@ -352,6 +352,7 @@ const config: InferThestralUIConfig<TestConfigInput> = createThestralUI<TestConf
   themes,
   settings: {
     ...defaultConfig.settings,
+    ...deviceSettings,
     defaultFont: 'body',
     allowedStyleValues: 'somewhat-strict',
     fastSchemeChange: true,
