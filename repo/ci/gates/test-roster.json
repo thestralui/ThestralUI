@@ -2219,6 +2219,9 @@
         "Dialog Sheet Adapt - viewport resize > content transfers from sheet to dialog on resize wide",
         "Dialog Sheet Adapt - viewport resize > multiple resize cycles preserve content"
       ],
+      "tests/web/DirectComponentSetup.test.ts": [
+        "styling setup binds a direct UI component before its public entry loads"
+      ],
       "tests/web/DismissLayerStacking.test.tsx": [
         "Dismiss Layer Stacking > ESC closes dialog first when dialog is open over popover",
         "Dismiss Layer Stacking > ESC closes popover when only popover is open",
@@ -4471,6 +4474,9 @@
         "Dialog Sheet Adapt - viewport resize > content transfers from sheet to dialog on resize wide",
         "Dialog Sheet Adapt - viewport resize > multiple resize cycles preserve content"
       ],
+      "tests/web/DirectComponentSetup.test.ts": [
+        "styling setup binds a direct UI component before its public entry loads"
+      ],
       "tests/web/DismissLayerStacking.test.tsx": [
         "Dismiss Layer Stacking > ESC closes dialog first when dialog is open over popover",
         "Dismiss Layer Stacking > ESC closes popover when only popover is open",
@@ -6593,6 +6599,9 @@
         "Dialog Sheet Adapt - viewport resize > content transfers from sheet to dialog on resize wide",
         "Dialog Sheet Adapt - viewport resize > multiple resize cycles preserve content"
       ],
+      "tests/web/DirectComponentSetup.test.ts": [
+        "styling setup binds a direct UI component before its public entry loads"
+      ],
       "tests/web/DismissLayerStacking.test.tsx": [
         "Dismiss Layer Stacking > ESC closes dialog first when dialog is open over popover",
         "Dismiss Layer Stacking > ESC closes popover when only popover is open",
@@ -8522,6 +8531,7 @@
         "E4 Metro compiler frontend > includes the local compiler build in Metro’s transformed-module cache",
         "E4 Metro compiler frontend > keeps resolved web style helpers in an island bundle",
         "E4 Metro compiler frontend > keeps the plan-cache options hash stable when a sibling bundler re-emits content-hashed output",
+        "E4 Metro compiler frontend > native lowering retains keyboard hosts from both entries and still lowers plain views",
         "E4 Metro compiler frontend > plans project source when the Metro entry lives in node_modules",
         "E4 Metro compiler frontend > publishes and applies native dynamic opacity plans with direct shorthands",
         "E4 Metro compiler frontend > publishes and applies native dynamic opacity plans with spread shorthands",
@@ -10425,6 +10435,9 @@
         "esbuild format based on detected module type > esm output contains valid export syntax",
         "esbuild format based on detected module type > esm output uses .mjs extension for temp file",
         "esbuild format based on detected module type > esm project produces import/export in output"
+      ],
+      "tests/compiler/static/tests/nativeBehavior.native.test.tsx": [
+        "every flattenable native export preserves the device host contract"
       ],
       "tests/compiler/static/tests/nativeClausePrograms.native.test.tsx": [
         "a chain that names web is dead whatever else it names",
