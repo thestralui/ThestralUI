@@ -688,7 +688,7 @@
       "thestraluiSources": [
         "packages/core/src/style/parse/scanFlatValue.ts:1-191",
         "packages/core/src/style/parse/valueParser.ts:1-169",
-        "packages/core/src/style/expand/families/transformFamily.ts:1-575",
+        "packages/core/src/style/expand/families/transformFamily.ts:1-573",
         "packages/core/src/style/expand/transition/transition.ts:1-553",
         "packages/ui/src/styling/getSplitStyles.tsx:2364-2479",
         "packages/core/src/style/resolve/precedence.ts:220-307",

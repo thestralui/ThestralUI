@@ -54,7 +54,7 @@ test('the native compiler can evaluate the registry without loading native modul
       '--conditions=react-native',
       '--input-type=module',
       '-e',
-      "import { isAvailable } from '../index'; process.stdout.write(String(isAvailable()))",
+      "import { isAvailable } from '@thestralui/nitro-style-engine'; process.stdout.write(String(isAvailable()))",
     ],
     { encoding: 'utf8' }
   )
