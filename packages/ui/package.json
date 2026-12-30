@@ -134,22 +134,56 @@
       "require": "./dist/cjs/components/forms/input/index.cjs",
       "default": "./dist/esm/components/forms/input/index.mjs"
     },
-    "./components/surfaces/glass/entries/*": {
+    "./components/surfaces/glass/entries/index": {
       "types": {
-        "react-native": "./types/components/surfaces/glass/entries/*.native.d.ts",
-        "default": "./types/components/surfaces/glass/entries/*.d.ts"
+        "react-native": "./types/components/surfaces/glass/entries/index.native.d.ts",
+        "default": "./types/components/surfaces/glass/entries/index.d.ts"
       },
       "thestralui-compiler": {
-        "import": "./dist/esm/components/surfaces/glass/entries/*.mjs",
-        "require": "./dist/cjs/components/surfaces/glass/entries/*.cjs",
-        "default": "./dist/esm/components/surfaces/glass/entries/*.mjs"
+        "import": "./dist/esm/components/surfaces/glass/entries/index.mjs",
+        "require": "./dist/cjs/components/surfaces/glass/entries/index.cjs",
+        "default": "./dist/esm/components/surfaces/glass/entries/index.mjs"
       },
-      "react-native": "./dist/esm/components/surfaces/glass/entries/*.native.js",
-      "browser": "./dist/esm/components/surfaces/glass/entries/*.mjs",
-      "module": "./dist/esm/components/surfaces/glass/entries/*.mjs",
-      "import": "./dist/esm/components/surfaces/glass/entries/*.mjs",
-      "require": "./dist/cjs/components/surfaces/glass/entries/*.cjs",
-      "default": "./dist/esm/components/surfaces/glass/entries/*.mjs"
+      "react-native": "./dist/esm/components/surfaces/glass/entries/index.native.js",
+      "browser": "./dist/esm/components/surfaces/glass/entries/index.mjs",
+      "module": "./dist/esm/components/surfaces/glass/entries/index.mjs",
+      "import": "./dist/esm/components/surfaces/glass/entries/index.mjs",
+      "require": "./dist/cjs/components/surfaces/glass/entries/index.cjs",
+      "default": "./dist/esm/components/surfaces/glass/entries/index.mjs"
+    },
+    "./components/surfaces/glass/entries/actions": {
+      "types": {
+        "react-native": "./types/components/surfaces/glass/entries/actions.native.d.ts",
+        "default": "./types/components/surfaces/glass/entries/actions.d.ts"
+      },
+      "thestralui-compiler": {
+        "import": "./dist/esm/components/surfaces/glass/entries/actions.mjs",
+        "require": "./dist/cjs/components/surfaces/glass/entries/actions.cjs",
+        "default": "./dist/esm/components/surfaces/glass/entries/actions.mjs"
+      },
+      "react-native": "./dist/esm/components/surfaces/glass/entries/actions.native.js",
+      "browser": "./dist/esm/components/surfaces/glass/entries/actions.mjs",
+      "module": "./dist/esm/components/surfaces/glass/entries/actions.mjs",
+      "import": "./dist/esm/components/surfaces/glass/entries/actions.mjs",
+      "require": "./dist/cjs/components/surfaces/glass/entries/actions.cjs",
+      "default": "./dist/esm/components/surfaces/glass/entries/actions.mjs"
+    },
+    "./components/surfaces/glass/entries/system": {
+      "types": {
+        "react-native": "./types/components/surfaces/glass/entries/system.native.d.ts",
+        "default": "./types/components/surfaces/glass/entries/system.d.ts"
+      },
+      "thestralui-compiler": {
+        "import": "./dist/esm/components/surfaces/glass/entries/system.mjs",
+        "require": "./dist/cjs/components/surfaces/glass/entries/system.cjs",
+        "default": "./dist/esm/components/surfaces/glass/entries/system.mjs"
+      },
+      "react-native": "./dist/esm/components/surfaces/glass/entries/system.native.js",
+      "browser": "./dist/esm/components/surfaces/glass/entries/system.mjs",
+      "module": "./dist/esm/components/surfaces/glass/entries/system.mjs",
+      "import": "./dist/esm/components/surfaces/glass/entries/system.mjs",
+      "require": "./dist/cjs/components/surfaces/glass/entries/system.cjs",
+      "default": "./dist/esm/components/surfaces/glass/entries/system.mjs"
     }
   },
   "publishConfig": {},
