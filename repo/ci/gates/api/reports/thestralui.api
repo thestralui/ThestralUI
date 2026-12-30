@@ -8184,7 +8184,7 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     onPress?: () => void;
 };
 [./glass/native-button types] types/entries/glass/native-button.d.ts
-GlassButton = GlassButton: typeof import('../../setup/glass/system-actions.js').GlassButton | undefined
+GlassButton = GlassButton: typeof import('@thestralui/ui/components/surfaces/glass/system-actions').GlassButton | undefined
 GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
     ref?: React.Ref<ThestralUIElement>;
     /** Select the title's semantic size while preserving the native minimum touch target. */
