@@ -23,6 +23,7 @@
     "@testing-library/react-native": "12.9.0",
     "@thestralui/test-config": "workspace:*",
     "@thestralui/test-native": "workspace:*",
+    "@thestralui/motion": "workspace:*",
     "@thestralui/ui": "workspace:*",
     "csstype": "^3.0.10",
     "react": "19.3.0",

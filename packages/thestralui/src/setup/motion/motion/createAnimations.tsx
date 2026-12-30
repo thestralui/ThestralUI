@@ -33,12 +33,7 @@ import {
   useThemeWithState,
 } from '../../styling/internal-runtime'
 import React, { useMemo, useRef, useState, useLayoutEffect } from 'react'
-import {
-  createMotionDriver,
-  readMotionStyle,
-  useMotionValues,
-  type MotionAnimatedNumberStyle,
-} from '@thestralui/motion/driver'
+import type { createMotionDriver, MotionAnimatedNumberStyle } from '@thestralui/motion'
 import { frames } from '@thestralui/web/environment/frames'
 
 export type {
@@ -50,43 +45,81 @@ export type {
   ResolvedTransition,
 }
 
+type MotionHost = Pick<
+  typeof import('@thestralui/motion'),
+  'createMotionDriver' | 'readMotionStyle' | 'useMotionValues'
+>
+
+let motion: MotionHost | undefined
+
+export function setupMotion(host: MotionHost) {
+  motion = host
+}
+
+function getMotion() {
+  if (!motion) {
+    throw new Error(
+      'Call setupMotion({ createMotionDriver, readMotionStyle, useMotionValues }) with the exports of @thestralui/motion before rendering Motion animations.'
+    )
+  }
+  return motion
+}
+
 export function createAnimations<A extends AnimationsConfig>(
   animations: A
 ): AnimationDriverWithAnimatedNumbers<A> {
   installTransitionResolver()
   let mounted = false
   const hydrating = new Set<() => void>()
-  const driver = createMotionDriver(animations, {
-    useIsomorphicLayoutEffect,
-    normalizeValueWithProperty,
-    disableAnimationProps,
-    resolve: (transition, state) =>
-      forAnimationState(resolveTransition(transition, { animations }), state),
-    getTransitionForKey,
-    hasTransition,
-    easingToBezier,
-    styleKeysForProperty,
-    useHydrating() {
-      const [active, setActive] = useState(
-        () => !mounted && !getConfig().settings.disableSSR
-      )
-      useLayoutEffect(() => {
-        if (!active) return
-        if (mounted) {
-          setActive(false)
-          return
-        }
-        const finish = () => setActive(false)
-        hydrating.add(finish)
-        return () => {
-          hydrating.delete(finish)
-        }
-      }, [active])
-      return active
-    },
-  })
+  // Presets are also read in compiler and server graphs, before client setup.
+  let driver: ReturnType<typeof createMotionDriver<A>> | undefined
+  const getDriver = () =>
+    (driver ??= getMotion().createMotionDriver(animations, {
+      useIsomorphicLayoutEffect,
+      normalizeValueWithProperty,
+      disableAnimationProps,
+      resolve: (transition, state) =>
+        forAnimationState(resolveTransition(transition, { animations }), state),
+      getTransitionForKey,
+      hasTransition,
+      easingToBezier,
+      styleKeysForProperty,
+      useHydrating() {
+        const [active, setActive] = useState(
+          () => !mounted && !getConfig().settings.disableSSR
+        )
+        useLayoutEffect(() => {
+          if (!active) return
+          if (mounted) {
+            setActive(false)
+            return
+          }
+          const finish = () => setActive(false)
+          hydrating.add(finish)
+          return () => {
+            hydrating.delete(finish)
+          }
+        }, [active])
+        return active
+      },
+    }))
   return {
-    ...driver,
+    animations,
+    inputStyle: 'css',
+    outputStyle: 'inline',
+    avoidReRenders: true,
+    useAnimatedNumber(initial) {
+      return getDriver().useAnimatedNumber(initial)
+    },
+    useAnimatedNumberStyle(value, getStyle) {
+      return getDriver().useAnimatedNumberStyle(value, getStyle)
+    },
+    useAnimatedNumbersStyle(values, getStyle) {
+      return getDriver().useAnimatedNumbersStyle(values, getStyle)
+    },
+    useAnimatedNumberReaction(input, onValue) {
+      return getDriver().useAnimatedNumberReaction(input, onValue)
+    },
     View: MotionView,
     Text: MotionText,
     usePresence,
@@ -107,7 +140,7 @@ export function createAnimations<A extends AnimationsConfig>(
       useStyleEmitter,
       onTransition,
     }) {
-      const result = driver.useAnimations({
+      const result = getDriver().useAnimations({
         get host() {
           return stateRef.current.host as HTMLElement | null
         },
@@ -301,7 +334,7 @@ function createMotionView(defaultTag: string) {
 
     const resolvedAnimatedStyle = useMemo(() => {
       if (!animatedStyle) return null
-      const initialSource = readMotionStyle(animatedStyle)
+      const initialSource = getMotion().readMotionStyle(animatedStyle)
       const initialResolved = asStyleRecord(getProps({ style: initialSource }).style)
       return {
         initial: initialResolved,
@@ -362,7 +395,7 @@ function createMotionView(defaultTag: string) {
     const Element = render || 'div'
     const transformedProps = hooks.usePropsTransform?.(render, props, stateRef, false)
 
-    const scope = useMotionValues(
+    const scope = getMotion().useMotionValues(
       hostRef,
       animatedStyle,
       resolvedAnimatedStyle?.resolve,

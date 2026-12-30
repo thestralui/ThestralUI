@@ -1,6 +1,8 @@
 import { TurboModuleRegistry, type TurboModule } from 'react-native'
 import type { CreateThestralUIProps } from 'thestralui/styling'
 
+export const motionHost = undefined
+
 interface ShareModule extends TurboModule {
   open: NonNullable<CreateThestralUIProps['shareImageFiles']>
 }

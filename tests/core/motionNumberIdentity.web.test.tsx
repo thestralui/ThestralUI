@@ -1,6 +1,9 @@
-import { createAnimations } from 'thestralui/animations/motion'
+import * as motion from '@thestralui/motion'
+import { createAnimations, setupMotion } from 'thestralui/animations/motion'
 import { renderHook } from '@testing-library/react'
 import { expect, test } from 'vitest'
+
+setupMotion(motion)
 
 const driver = createAnimations({})
 

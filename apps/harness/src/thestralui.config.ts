@@ -1,6 +1,9 @@
-import { deviceOptions } from './adapters/device-options'
+import { deviceOptions, motionHost } from './adapters/device-options'
 import { createAnimations as createAnimationsCSS } from 'thestralui/animations/css'
-import { createAnimations as createAnimationsMotion } from 'thestralui/animations/motion'
+import {
+  createAnimations as createAnimationsMotion,
+  setupMotion,
+} from 'thestralui/animations/motion'
 import { createAnimations as createAnimationsNative } from 'thestralui/animations/rn'
 import { createAnimations as createAnimationsReanimated } from 'thestralui/animations/reanimated'
 import { defaultConfig } from 'thestralui/presets/v6'
@@ -42,6 +45,7 @@ const animationsCSS = createAnimationsCSS({
   medium: 'ease-in 400ms',
 })
 
+if (motionHost) setupMotion(motionHost)
 const animationsMotion = createAnimationsMotion({
   '0ms': {
     duration: 0,

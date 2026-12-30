@@ -1,4 +1,5 @@
-import { animationsMotion } from 'thestralui/animations/motion'
+import * as motion from '@thestralui/motion'
+import { animationsMotion, setupMotion } from 'thestralui/animations/motion'
 import { defaultConfig } from 'thestralui/presets/v6'
 import { useState } from 'react'
 import {
@@ -8,6 +9,8 @@ import {
   useDidFinishSSR,
   View,
 } from 'thestralui'
+
+setupMotion(motion)
 
 export const config = createThestralUI({
   ...defaultConfig,

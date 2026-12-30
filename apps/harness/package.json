@@ -54,6 +54,7 @@
     "@thestralui/react-native-svg": "workspace:*",
     "@thestralui/test-timer": "workspace:*",
     "@thestralui/themes": "workspace:*",
+    "@thestralui/motion": "workspace:*",
     "@thestralui/ui": "workspace:*",
     "@thestralui/web": "workspace:*",
     "burnt": "^0.13.0",

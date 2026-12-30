@@ -3,6 +3,11 @@
 
 import type { AnimationDriverStub } from '../../styling/index'
 
+// Universal configs may register the web driver before selecting a platform.
+export function setupMotion(
+  _host: Parameters<typeof import('./createAnimations').setupMotion>[0]
+): void {}
+
 let hasWarnedOnce = false
 
 export function createAnimations<A extends Record<string, any>>(

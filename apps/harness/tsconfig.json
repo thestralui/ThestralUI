@@ -40,6 +40,9 @@
       "path": "../../packages/thestralui"
     },
     {
+      "path": "../../packages/integrations/motion/motion"
+    },
+    {
       "path": "../../packages/ui"
     }
   ],

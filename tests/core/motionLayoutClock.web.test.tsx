@@ -1,8 +1,14 @@
+import * as motion from '@thestralui/motion'
 import { render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { createAnimations } from '../../packages/thestralui/src/setup/motion/motion/index'
+import {
+  createAnimations,
+  setupMotion,
+} from '../../packages/thestralui/src/setup/motion/motion/index'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
+
+setupMotion(motion)
 
 const config = createThestralUI({
   ...getDefaultThestralUIConfig(),
