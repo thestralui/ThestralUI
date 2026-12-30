@@ -83,7 +83,10 @@ test('a Motion exit keeps its start time when keyframes resolve on a late frame'
   const wall = vi.spyOn(performance, 'now').mockReturnValue(100)
   const page = render(panel(true))
   try {
-    const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve))
+    const frame = () =>
+      new Promise<number>((resolve) => {
+        requestAnimationFrame(resolve)
+      })
     // Commit the mount before requesting the exit.
     await act(async () => {
       await frame()
