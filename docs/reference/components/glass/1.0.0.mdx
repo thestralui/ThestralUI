@@ -343,7 +343,8 @@ async function shareVenue() {
 An image item accepts a local file URL or an image data URL on native. On the
 web, use an image data URL in a browser that supports sharing files. Android
 apps that share image attachments install the optional `react-native-share`
-peer. Pass `excludedActivityTypes` to exclude activities supported by the
+peer and [bind `shareImageFiles` in the native config](/docs/core/native/#sharing-images-on-android).
+Pass `excludedActivityTypes` to exclude activities supported by the
 platform.
 
 `actionSheet` and `alert` take a title, optional message and actions with stable

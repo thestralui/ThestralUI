@@ -184,18 +184,23 @@ excluded activities. Resolve with the chooser result so cancellation stays disti
 from a successful share. Text and URL shares work without it.
 
 Bind both callbacks in the native config after installing the peers you use and
-rebuilding the app.
+rebuilding the app. Load the peers inside the callbacks so the compiler can
+read the config without evaluating native code in Node.
 
 ```tsx
-import { KeyboardController } from 'react-native-keyboard-controller'
-import Share from 'react-native-share'
 import { createThestralUI } from 'thestralui'
 import { defaultConfig } from 'thestralui/presets/v6'
 
 export default createThestralUI({
   ...defaultConfig,
-  afterKeyboardDismiss: () => KeyboardController.dismiss(),
-  shareImageFiles: (options) => Share.open(options),
+  async afterKeyboardDismiss() {
+    const { KeyboardController } = await import('react-native-keyboard-controller')
+    await KeyboardController.dismiss()
+  },
+  async shareImageFiles(options) {
+    const { default: Share } = await import('react-native-share')
+    return Share.open(options)
+  },
 })
 ```
 

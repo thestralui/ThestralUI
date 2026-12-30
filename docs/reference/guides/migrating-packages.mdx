@@ -22,7 +22,10 @@ imports, require calls, module augmentations, bundler aliases and workspace
 manifests. Each workspace uses its own dependency declarations. The command keeps
 an existing version pin when several dependencies merge. It reports references
 that need a decision, including local tarballs and packages with no direct replacement.
-It leaves unrelated strings, lockfiles and generated output alone.
+If a named import includes a retired binding, the command leaves that declaration
+and its dependency in place and names the binding for review. Check namespace
+imports and re-exports manually when a package split across several entries.
+The command leaves unrelated strings, lockfiles and generated output alone.
 
 Review the reported items before reinstalling. Set every ThestralUI package to the
 same release, replace local tarballs and update any package-manager overrides.
@@ -33,6 +36,19 @@ and `thestralui/styling` belong in imports.
 
 Regenerate the lockfile, build the app and typecheck both the app and its
 config. Exercise each router and both design modes on every platform you ship.
+
+### Update resolvers and test transforms
+
+Resolve each public subpath through the package's `exports` map. Some entries
+point straight to an ES module with adjacent declarations. Others select an
+implementation by condition. Do not assume every entry is an object with a
+`react-native` key. In Node, enable `thestralui-compiler` when evaluating a
+native config for extraction. CommonJS callers need a Node version that can
+`require` synchronous ES modules, or they can use `import()`.
+
+In React Native Jest projects, keep the `react-native` export condition and
+let the transformer handle both `thestralui/` and `@thestralui/` in
+`node_modules`. Include `.mjs` in the files your transformer reads.
 
 ## Change imports
 
@@ -46,7 +62,8 @@ Tools and integrations that depend directly on a ring must choose a published su
 | `@thestralui/native` | `thestralui/native` for the native facade, or the integration for the feature you use |
 | `@thestralui/ui` | `thestralui/unstyled` |
 | `@thestralui/button`, `@thestralui/sheet` and other scoped component packages | `thestralui/unstyled` preserves the component behavior and types. For a styled control use `thestralui/button`, `thestralui/sheet` or the matching component entry. |
-| `@thestralui/stacks` | `thestralui/stack` for stacks and `thestralui/grid` for grids |
+| `@thestralui/stacks` | Use `thestralui/grid` for `ResponsiveGrid`. Import `ResponsiveGridProps`, `fitVisibleItems` and the stack components from `thestralui/stack`. |
+| `@thestralui/sheet/system-presentation`, `@thestralui/sheet/keyboard-avoiding-view` | Use `thestralui/sheet` for the system presentation and keyboard avoidance APIs. |
 | `@thestralui/context-menu`, `@thestralui/create-menu` | `thestralui/menu` |
 | Behavior parts from the former component packages, including `SelectGroupFrame` and `useButton` | `thestralui/unstyled` keeps these primitives and their types. Review wildcard imports for code that uses both a component and its behavior parts. |
 | `@thestralui/create-system-font` | `@thestralui/presets/system-font/index` provides the system font factory and scales. |
@@ -55,6 +72,9 @@ Tools and integrations that depend directly on a ring must choose a published su
 | Headless Checkbox, Radio, Switch and Tabs hooks, and behavior packages such as `@thestralui/focus-scope` | `thestralui/unstyled` |
 | Hook packages such as `@thestralui/use-direction`, `@thestralui/use-event` and `@thestralui/compose-refs` | `thestralui/hooks` |
 | `@thestralui/core/reset.css`, `@thestralui/web/reset.css` | `thestralui/reset.css` |
+| `@thestralui/core/native` | Use `thestralui/styling` for the styling API. Use `thestralui/native` for explicit native hosts and style vocabulary. |
+| `@thestralui/core/reactNativeTypes` | Import `RNTextProps` and `RNViewProps` from `thestralui/styling`. |
+| `@thestralui/core/theme-update`, `@thestralui/web/theme-update` | Import `ThemeUpdate` and `ThemeUpdateProps` from `thestralui` and the style helpers from `thestralui/styling`. |
 | `@thestralui/core/dom`, `@thestralui/web/dom` | `thestralui/dom` |
 | `@thestralui/web/typography` | `thestralui/styling` |
 | `@thestralui/glass`, `@thestralui/glass-runtime` | `thestralui/glass`, with `/native`, `/action`, `/same-style` and `/native-button` subpaths |
@@ -66,10 +86,11 @@ Tools and integrations that depend directly on a ring must choose a published su
 | `@thestralui/tailwind` for primitives, `@thestralui/tailwind/vite` | `thestralui/tailwind`, `@thestralui/vite-plugin/tailwind` |
 | `@thestralui/react-native-web` | `thestralui/react-native-web` |
 | `@thestralui/helpers-thestralui/performance` | `thestralui/performance` |
+| `@thestralui/animations-css/extras`, `@thestralui/animations-css/animated-number` | `thestralui/animations/css` and `@thestralui/web/animated-number` |
 | `@thestralui/animations-css`, `@thestralui/animations-react-native`, `@thestralui/animations-motion`, `@thestralui/animations-reanimated` | Use the named `createAnimations` factory on `thestralui/animations/css`, `/rn`, `/motion` or `/reanimated`. |
 | `@thestralui/checkbox-headless`, `@thestralui/radio-headless`, `@thestralui/switch-headless`, `@thestralui/tabs-headless` | Use `thestralui/checkbox`, `thestralui/radio-group`, `thestralui/switch` and `thestralui/tabs`. |
 | `ThestralUIBuildOptions` from the root or a renderer | Use `import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'`. |
-| `@thestralui/dom` | HTML tables live in `@thestralui/core/html`, `StrictDOM` types in `@thestralui/ui/styling/html/props` and native backing tables in `@thestralui/compiler/html/native-backing`. |
+| `@thestralui/dom` | HTML tables including `NATIVE_INPUT_TYPES` live in `@thestralui/core/html`, `StrictDOM` types, `AriaRole`, `InputType` and `AutoComplete` in `@thestralui/ui/styling/html/props` and native backing tables in `@thestralui/compiler/html/native-backing`. |
 | `@thestralui/style-grammar/runtime`, `/tooling`, `/tooling/candidate` | Use `@thestralui/core/style-grammar/runtime`, `@thestralui/tailwind/tooling` and `@thestralui/tailwind/classifier`. |
 | `@thestralui/native-registry` | Install and import `@thestralui/nitro-style-engine` to use the native style registry. |
 | `@thestralui/use-async` | Use the public async effects from `thestralui/hooks`. They also work before setup. |
@@ -103,18 +124,23 @@ rendering if the standalone root has no tokens or themes.
 
 The stock native preset uses Reanimated. Keep its native peers installed in the
 app. For optional keyboard dismissal and Android image sharing, supply the
-callbacks in the native config. Omit each callback if your app does not use it.
+callbacks in the native config. Load each native peer inside its callback so
+the compiler can read the config in Node. Omit callbacks you do not use.
 
 ```ts
-import { KeyboardController } from 'react-native-keyboard-controller'
-import Share from 'react-native-share'
 import { createThestralUI } from 'thestralui'
 import { defaultConfig } from 'thestralui/presets/v6'
 
 export const config = createThestralUI({
   ...defaultConfig,
-  afterKeyboardDismiss: () => KeyboardController.dismiss(),
-  shareImageFiles: (options) => Share.open(options),
+  async afterKeyboardDismiss() {
+    const { KeyboardController } = await import('react-native-keyboard-controller')
+    await KeyboardController.dismiss()
+  },
+  async shareImageFiles(options) {
+    const { default: Share } = await import('react-native-share')
+    return Share.open(options)
+  },
 })
 ```
 
@@ -136,6 +162,11 @@ For Android attachments, `shareImageFiles` receives validated local files or
 image data URLs. Return the chooser promise so cancellation is preserved.
 Text and URL sharing work without the callback. Install and link only the
 libraries you use, then rebuild the native app.
+
+For Expo, replace `@thestralui/native/android-typography` in the `plugins`
+array in your app config with `@thestralui/expo-modules/android-typography`.
+Add `@thestralui/expo-modules` to that app’s dependencies. The codemod does
+not edit plugin lists in `app.json`.
 
 ## Register Motion on web
 
@@ -205,6 +236,7 @@ loader in the app.
 | Previous tool | Replacement |
 | --- | --- |
 | `@thestralui/static`, `@thestralui/compiler-core`, `@thestralui/types` | `@thestralui/compiler`, `@thestralui/compiler/core`, `@thestralui/compiler/config` |
+| `@thestralui/static/loadThestralUI` | `@thestralui/compiler/loadThestralUI` for the Node loader and declarations |
 | `@thestralui/generate-themes`, `@thestralui/babel-plugin-fully-specified` | `@thestralui/compiler/generate-themes` and `@thestralui/compiler/babel` |
 | `@thestralui/vite-plugin-cjs` | `@thestralui/vite-plugin` |
 | `@thestralui/next-plugin` | Configure `thestralui-loader` directly in the webpack section of `next.config.mjs`. |
@@ -243,6 +275,7 @@ Stop reaching through `@thestralui/react-native-web-lite/dist`. For
 `InteractionManager` and `exports/InteractionManager`, use the named
 `InteractionManager` export. For `vendor/react-native/FlatList` and
 `exports/vendor/react-native/FlatList`, use the named `FlatList` export.
+Both come from `@thestralui/web/react-native-compat/index`.
 Replace `modules/requestIdleCallback` with the browser scheduling API when
 available. The following private files have no replacement under either
 `dist/vendor/react-native/` or `dist/exports/vendor/react-native/`.
@@ -263,9 +296,14 @@ installed adapters own the state for the current realm.
 - Read the config through `getConfig`. Remove `__thestraluiConfig`,
   `__thestraluiEvaluationConfig`, `__thestraluiHasWarnedGlobalFallback` and
   `__thestraluiPendingCheck`.
-- Use the inspector and motion driver for diagnostics and transitions. Remove
+- For the development inspector, import `setupDev` from `thestralui` and call
+  `setupDev({ visualizer: true })`. The inspector no longer assigns
+  `globalThis.ThestralUI`. Use the configured driver for transitions. Remove
   `__thestraluiDevVisualizer`, `thestraluiAvoidTracking` and
   `Symbol.for('thestralui.transitionResolver')`.
+- Importing the React Native animation driver no longer supplies a fallback
+  `requestAnimationFrame`. Run setup first or provide a frame scheduler in
+  isolated test hosts.
 - Use the gesture provider, press ownership API and Sheet configuration. Remove
   `__thestralui_gesture__`, `__thestralui_press_state__`,
   `__thestralui_gesture_enabled_freeze__`, `__thestralui_sheet_gesture_state__`,
@@ -275,7 +313,8 @@ installed adapters own the state for the current realm.
   `__thestralui_native-menu-adapter__`, `__thestralui_portal__`,
   `__thestralui_native_portal_setup`, `__thestralui_native_burnt_setup`,
   `__thestralui_native_worklets_setup_complete` and `__thestralui_worklets__`.
-  Check the portal accessor's `ready` property for readiness.
+  Read `getPortal().ready` (`PortalAccessor.ready`) from `thestralui/native`.
+  Native menu icon names accept strings.
 - Use the profiling API or an app-local timer. Remove `globalThis.time`,
   `globalThis.willPrint` and `__TIMER__`.
 
