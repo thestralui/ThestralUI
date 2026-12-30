@@ -412,6 +412,12 @@ describe('thestralui-build integration test', () => {
     ).toContain('require("react")')
     const bindings = await import(pathToFileURL(file + '.mjs').href)
     const react = await import('react')
+    const namespace = readFileSync(
+      join(distPath, 'peers', 'react', 'namespace.mjs'),
+      'utf8'
+    )
+    expect(namespace).toContain('import * as namespace from "react"')
+    expect(namespace).toContain('export { namespace }')
     expect(bindings.React.useState).toBe(react.useState)
     expect(bindings.Default).toBe(react.default)
     expect(bindings.state).toBe(react.useState)
@@ -582,6 +588,7 @@ describe('thestralui-build integration test', () => {
     const staleTypesPath = join(simplePackagePath, 'types', 'stale.d.ts')
     const staleCjsPath = join(distPath, 'cjs', 'stale-output.cjs')
     const staleEsmPath = join(distPath, 'esm', 'stale-output.mjs')
+    const oldPeers = join(distPath, 'esm', 'peers')
 
     try {
       writeFileSync(temporaryStaleSourcePath, 'export const staleOutput = true\n')
@@ -591,12 +598,16 @@ describe('thestralui-build integration test', () => {
       expect(existsSync(staleEsmPath)).toBe(true)
 
       writeFileSync(staleTypesPath, 'stale')
+      mkdirSync(join(oldPeers, 'react'), { recursive: true })
+      mkdirSync(join(oldPeers, 'jsx-runtime'), { recursive: true })
+      writeFileSync(join(oldPeers, 'react', 'namespace.mjs'), 'stale')
       rmSync(temporaryStaleSourcePath)
       execSync('bun run build', { cwd: simplePackagePath })
 
       expect(existsSync(staleCjsPath)).toBe(false)
       expect(existsSync(staleEsmPath)).toBe(false)
       expect(existsSync(staleTypesPath)).toBe(false)
+      expect(existsSync(oldPeers)).toBe(false)
       expect(readdirSync(join(distPath, 'esm'))).not.toContain('stale-output.mjs')
     } finally {
       rmSync(temporaryStaleSourcePath, { force: true })

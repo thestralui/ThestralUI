@@ -474,8 +474,15 @@ function sharedReactImports(peers, file) {
                 ? 'default'
                 : specifier.imported.name
             const target = path.resolve('dist/peers', basename(id), name + '.mjs')
-            const binding = namespace ? '* as namespace' : `{ ${name} }`
-            peers.set(target, `export ${binding} from ${JSON.stringify(id)}\n`)
+            // Metro lowers normal imports and named exports to CommonJS but
+            // does not lower the "export * as" form in dependency modules.
+            const request = JSON.stringify(id)
+            peers.set(
+              target,
+              namespace
+                ? `import * as namespace from ${request}\nexport { namespace }\n`
+                : `export { ${name} } from ${request}\n`
+            )
             const local = namespace
               ? t.importSpecifier(specifier.local, t.identifier(name))
               : specifier
@@ -1300,15 +1307,20 @@ async function pruneStaleOutputs(targetDir, expected, patterns) {
       onlyFiles: false,
     }
   )
-  for (const entry of existing) {
-    if (!entry.dirent.isFile() && !entry.dirent.isSymbolicLink()) continue
-    const file = entry.path
-    if (!normalizedExpected.has(normalize(file))) {
-      const candidate = path.resolve(file)
-      if (candidate !== targetRoot && !candidate.startsWith(`${targetRoot}${path.sep}`)) {
-        throw new Error(`refusing to prune output outside ${targetDir}: ${file}`)
-      }
+  // Archives omit empty directories. Prune children first so dist matches
+  // the packed tree even after an output moves to another directory.
+  for (const { dirent, path: file } of existing.sort(
+    (a, b) => b.path.length - a.path.length
+  )) {
+    if (normalizedExpected.has(normalize(file))) continue
+    const candidate = path.resolve(file)
+    if (!candidate.startsWith(targetRoot + path.sep)) {
+      throw new Error(`refusing to prune output outside ${targetDir}: ${file}`)
+    }
+    if (dirent.isFile() || dirent.isSymbolicLink()) {
       await FSE.unlink(candidate)
+    } else if (dirent.isDirectory() && targetDir === 'dist') {
+      if (!(await FSE.readdir(candidate)).length) await FSE.rmdir(candidate)
     }
   }
 }
