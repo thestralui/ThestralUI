@@ -13,13 +13,15 @@ test('compiler stats reports are deterministic, relative, and machine readable',
   const repeatedDiagnostics = [
     {
       code: 'local/unsupported-target',
-      message: '/machine/workspace/code/ui/button.mjs#Button does not accept className',
+      message:
+        '/machine/workspace/packages/ui/button.mjs#Button does not accept className',
       component: 'Button',
       span: { id: '/machine/workspace/App.tsx', start: 0, end: 1 },
     },
     {
       code: 'local/unsupported-target',
-      message: '/machine/workspace/code/ui/button.mjs#Button does not accept className',
+      message:
+        '/machine/workspace/packages/ui/button.mjs#Button does not accept className',
       component: 'Button',
       kind: 'local',
     },

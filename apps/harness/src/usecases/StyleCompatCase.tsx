@@ -1,4 +1,4 @@
-import { Text } from '@thestralui/core'
+import { Text } from 'thestralui/styling'
 import { YStack } from 'thestralui'
 
 function LeadingSamples({ inline }: { inline: boolean }) {

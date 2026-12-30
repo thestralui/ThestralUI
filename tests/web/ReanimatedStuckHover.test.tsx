@@ -11,8 +11,8 @@ import { setupPage } from './test-utils'
  * reanimated emitter so the worklet only keeps the latch while a self pseudo is
  * genuinely active, and clears it otherwise.
  *
- * This bug surfaced in a downstream consumer when `@thestralui/web` and
- * `@thestralui/animations-reanimated` dists were rebuilt out of sync (web carried the
+ * This bug surfaced in a downstream consumer when the web runtime and
+ * `thestralui/animations/reanimated` dists were rebuilt out of sync (web carried the
  * pseudoActive arg, reanimated did not consume it) — the latch never cleared. These
  * tests pin the in-sync behavior for both the event-sourced (web mouse) and
  * driver-sourced (platform-driver / desktop) hover lanes.

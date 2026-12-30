@@ -1,7 +1,0 @@
-# @thestralui/animations-motion
-
-[. react-native types] types/index.native.d.ts
-createAnimations = export declare function createAnimations<A extends Record<string, any>>(_animations: A): AnimationDriverStub<A>;
-[. types] types/index.d.ts
-createAnimations = export declare function createAnimations<A extends AnimationsConfig>(animations: A): AnimationDriverWithAnimatedNumbers<A>;
-disableAnimationProps = disableAnimationProps: Set<string>

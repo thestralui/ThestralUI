@@ -7,7 +7,7 @@ import { proveGateRejection, runFixtureGate } from './self-test'
 test('a shipped translation must contain every English message and its named placeholders', async () => {
   const name = 'message-catalog'
   const root = await mkdtemp(join(tmpdir(), 'message-catalog-'))
-  const dir = 'code/core/core/src/messages'
+  const dir = 'packages/ui/src/behaviors/messages'
   try {
     await cp(dir, join(root, dir), { recursive: true })
     const gates = join(root, 'ci/probes')

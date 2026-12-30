@@ -1,6 +1,6 @@
 import { grammarMaxNonPlatformDepth } from './valueTypes'
 import { grammarPlatformNames } from '../config/view'
-import { canonicalClauseModifier } from '../vocabulary/states'
+import { canonicalClauseModifier } from '../grammar/stateModifiers'
 
 export type FlatScanErrorCode =
   | 'invalid-character'

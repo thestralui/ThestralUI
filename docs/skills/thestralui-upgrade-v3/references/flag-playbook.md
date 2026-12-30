@@ -2,7 +2,7 @@
 
 Every row in the flat-values report is one of four assessments or a flag
 code. This is what each one means operationally and what you do about it.
-See the [codemod README](https://github.com/thestralui/ThestralUI/blob/main/devtools/cli/codemod-flat-values/README.md)
+See the [codemod README](https://github.com/thestralui/ThestralUI/blob/main/docs/reference/guides/codemod-flat-values.md)
 for the complete flag definitions.
 
 ## Assessments
@@ -37,7 +37,7 @@ for the complete flag definitions.
 | `functional-variant-mixed` | V3 has no exact-key plus function-key form; use one dynamic or keep separate exact variants |
 | `functional-variant-catch-all` | Choose the real value type and replace `'...'` with `styled.dynamic<YourValue>(...)`; do not use `unknown` |
 | `functional-variant-type-bodies` | Combine the type callbacks by hand; automatic `typeof` branches require one object-literal return from every body |
-| `functional-variant-unsupported` / `functional-variant-unsupported-extras` / `functional-variant-styled-import` | Inline the callback, use only the v3 env fields, or import `styled` directly from `thestralui` or `@thestralui/core`, then re-run |
+| `functional-variant-unsupported` / `functional-variant-unsupported-extras` / `functional-variant-styled-import` | Inline the callback, use only the v3 env fields, or import `styled` directly from `thestralui` or `thestralui/styling`, then re-run |
 | `value-reparses-as-program` | The converted string would read back as more than one base value; adjust the value (usually quoting or spacing) until it round-trips |
 | `emitted-program-mismatch` / `emitted-value-invalid` | Codemod bug; report it upstream with the site, do not hand-apply the suggestion |
 

@@ -5,6 +5,23 @@
     "importHelpers": false,
     "rootDir": "src"
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["types", "dist", "**/__tests__"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "types",
+    "dist",
+    "**/__tests__"
+  ],
+  "references": [
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/platforms/web"
+    },
+    {
+      "path": "../../packages/thestralui"
+    }
+  ]
 }

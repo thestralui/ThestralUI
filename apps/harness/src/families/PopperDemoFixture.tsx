@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from '@thestralui/local-icons'
+import { ArrowDown, ArrowUp } from 'thestralui/icons'
 import {
   Popper,
   PopperAnchor,
@@ -11,7 +11,7 @@ import {
   PopperProvider,
   PopperProviderFast,
   PopperProviderSlow,
-} from '@thestralui/popper'
+} from 'thestralui/unstyled'
 import {
   Popper as UiPopper,
   PopperAnchor as UiPopperAnchor,
@@ -24,7 +24,7 @@ import {
   PopperProvider as UiPopperProvider,
   PopperProviderFast as UiPopperProviderFast,
   PopperProviderSlow as UiPopperProviderSlow,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Popper as BundlePopper,
   PopperAnchor as BundlePopperAnchor,

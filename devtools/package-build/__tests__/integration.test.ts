@@ -365,6 +365,79 @@ describe('thestralui-build integration test', () => {
   }, 15000)
 
   it('should generate correct platform-specific output', async () => {
+    const manifest = readFileSync(simplePackageJsonPath, 'utf8')
+    const componentDir = join(simplePackagePath, 'src', 'components')
+    const component = join(componentDir, 'bindings.tsx')
+    mkdirSync(componentDir, { recursive: true })
+    try {
+      const pkg = JSON.parse(manifest)
+      pkg.scripts.afterEmit = `node -e "require('node:fs').copyFileSync('dist/peers/react/useState.mjs', 'dist/selected.mjs')"`
+      writeFileSync(
+        simplePackageJsonPath,
+        JSON.stringify({
+          ...pkg,
+          thestralui: { ring: 'ui' },
+        })
+      )
+      writeFileSync(
+        component,
+        `
+        'use client'
+        import * as React from 'react'
+        import Default, { useState as state } from 'react'
+        export { React, Default, state }
+        function lookup() { return React.Fragment }
+        export const fragment = /* @__PURE__ */ lookup()
+        export function render() { return <div /> }
+      `
+      )
+      execSync('bun run build', { cwd: simplePackagePath })
+    } finally {
+      writeFileSync(simplePackageJsonPath, manifest)
+      rmSync(component, { force: true })
+    }
+
+    const file = join(distPath, 'esm', 'components', 'bindings')
+    const output = readFileSync(file + '.mjs', 'utf8')
+    expect(readFileSync(join(distPath, 'selected.mjs'), 'utf8')).toContain(
+      'export { useState } from "react"'
+    )
+    expect(output).toMatch(/^["']use client["']/)
+    expect(output).toMatch(/@__PURE__\s*\*\/\s*lookup\(/)
+    expect(output).toContain('from "../../peers/react/useState.mjs"')
+    expect(output).toContain('from "../../peers/jsx-runtime/jsx.mjs"')
+    expect(readFileSync(file + '.native.js', 'utf8')).toContain('from "react"')
+    expect(
+      readFileSync(join(distPath, 'cjs', 'components', 'bindings.cjs'), 'utf8')
+    ).toContain('require("react")')
+    const bindings = await import(pathToFileURL(file + '.mjs').href)
+    const react = await import('react')
+    const namespace = readFileSync(
+      join(distPath, 'peers', 'react', 'namespace.mjs'),
+      'utf8'
+    )
+    expect(namespace).toContain('import * as namespace from "react"')
+    expect(namespace).toContain('export { namespace }')
+    expect(bindings.React.useState).toBe(react.useState)
+    expect(bindings.Default).toBe(react.default)
+    expect(bindings.state).toBe(react.useState)
+    expect(bindings.render().type).toBe('div')
+
+    let current = 0
+    const port = await import(pathToFileURL(distEsmFilePath).href + '?selected')
+    port.bindValues({
+      readValue: () => 0,
+      writeValue: (n: number) => {
+        current = n
+      },
+    })
+    port.__bindValues_readValue(() => current)
+    port.writeValue(9)
+    expect(port.readValue()).toBe(9)
+
+    const webRing = await readFile(distEsmFilePath, 'utf8')
+    expect(webRing).toContain('__bindValues_readValue(host.readValue)')
+    expect(webRing).toContain('__bindValues_writeValue(host.writeValue)')
     execSync('bun run build', { cwd: simplePackagePath })
 
     const distCjsWebFilePath = join(distPath, 'cjs', 'index.cjs')
@@ -388,6 +461,23 @@ describe('thestralui-build integration test', () => {
     expect(nativeOutput).not.toContain('salutation = "Hi"')
     expect(nativeOutput).not.toContain('process.env.THESTRALUI_TARGET')
 
+    // Turbopack only tracks direct assignments as updates to live exports.
+    const webEsm = await readFile(distEsmFilePath, 'utf8')
+    const nativeEsm = await readFile(join(distPath, 'esm', 'index.native.js'), 'utf8')
+    expect(webEsm).toContain('readValue = host.readValue')
+    expect(webEsm).toContain('writeValue = host.writeValue')
+    expect(nativeEsm).toMatch(/\(\{\s*readValue,\s*writeValue\s*\} = host\)/)
+    const api = await import(pathToFileURL(distEsmFilePath).href)
+    current = 0
+    api.bindValues({
+      readValue: () => current,
+      writeValue: (value: number) => {
+        current = value
+      },
+    })
+    api.writeValue(7)
+    expect(api.readValue()).toBe(7)
+    expect(nativeEsm).not.toContain('__bindValues')
     // Check that the common code is present in both outputs
     expect(webOutput).toContain('greet:')
     expect(nativeOutput).toContain('greet:')
@@ -498,6 +588,7 @@ describe('thestralui-build integration test', () => {
     const staleTypesPath = join(simplePackagePath, 'types', 'stale.d.ts')
     const staleCjsPath = join(distPath, 'cjs', 'stale-output.cjs')
     const staleEsmPath = join(distPath, 'esm', 'stale-output.mjs')
+    const oldPeers = join(distPath, 'esm', 'peers')
 
     try {
       writeFileSync(temporaryStaleSourcePath, 'export const staleOutput = true\n')
@@ -507,12 +598,16 @@ describe('thestralui-build integration test', () => {
       expect(existsSync(staleEsmPath)).toBe(true)
 
       writeFileSync(staleTypesPath, 'stale')
+      mkdirSync(join(oldPeers, 'react'), { recursive: true })
+      mkdirSync(join(oldPeers, 'jsx-runtime'), { recursive: true })
+      writeFileSync(join(oldPeers, 'react', 'namespace.mjs'), 'stale')
       rmSync(temporaryStaleSourcePath)
       execSync('bun run build', { cwd: simplePackagePath })
 
       expect(existsSync(staleCjsPath)).toBe(false)
       expect(existsSync(staleEsmPath)).toBe(false)
       expect(existsSync(staleTypesPath)).toBe(false)
+      expect(existsSync(oldPeers)).toBe(false)
       expect(readdirSync(join(distPath, 'esm'))).not.toContain('stale-output.mjs')
     } finally {
       rmSync(temporaryStaleSourcePath, { force: true })
@@ -659,6 +754,12 @@ describe('thestralui-build integration test', () => {
     expect(existsSync(join(jsMainDistPath, 'cjs', 'index.js'))).toBe(true)
     expect(existsSync(join(jsMainDistPath, 'cjs', 'index.mjs'))).toBe(false)
     expect(existsSync(join(jsMainDistPath, 'esm', 'index.mjs'))).toBe(true)
+    expect(readFileSync(join(jsMainPackagePath, 'types/index.d.ts'), 'utf8')).toContain(
+      "from './vendor.js'"
+    )
+    expect(readFileSync(join(jsMainPackagePath, 'types/vendor.d.ts'), 'utf8')).toContain(
+      'vendorWidth = 12'
+    )
   })
 
   it('preserves a flat CommonJS entry when a package also ships ES modules', async () => {

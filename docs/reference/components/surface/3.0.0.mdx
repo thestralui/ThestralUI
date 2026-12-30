@@ -113,15 +113,15 @@ The component selects a card frame when the requested facets support one.
 The `level` wrapper applies to either frame.
 
 ```tsx
-import { CardFrame } from '@thestralui/card'
+import { CardFrame } from 'thestralui/card'
 import {
   getSurfaceCardProps,
   getSurfaceFill,
   type SurfaceCardProps,
-} from '@thestralui/card/surface'
-import { type GetProps, type GetRef, styled, Theme } from '@thestralui/core'
-import { BodyTextProvider } from '@thestralui/text/internal-runtime'
-import { YStack } from '@thestralui/stacks'
+} from 'thestralui/unstyled'
+import { type GetProps, type GetRef, styled, Theme } from 'thestralui/styling'
+import { BodyTextProvider } from 'thestralui/unstyled'
+import { YStack } from 'thestralui/stack'
 import { forwardRef } from 'react'
 
 import { elevated, filled, interactive, outlined, rounded } from './facets'

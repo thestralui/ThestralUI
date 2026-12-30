@@ -1,7 +1,4 @@
-import {
-  setupPlatformDriver,
-  type PlatformDriverPseudoState,
-} from '@thestralui/constants'
+import { setupPlatformDriver, type PlatformDriverPseudoState } from 'thestralui/styling'
 import { useEffect, useReducer } from 'react'
 import { Button, Square, XStack, YStack } from 'thestralui'
 

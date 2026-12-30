@@ -19,15 +19,15 @@ We recommend starting with our default config which gives you media queries and
 other nice things:
 
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI } from 'thestralui' // or '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI } from 'thestralui' // or 'thestralui/styling'
 
 const appConfig = createThestralUI(defaultConfig)
 
 export type AppConfig = typeof appConfig
 
 declare module 'thestralui' {
-  // or '@thestralui/core'
+  // or 'thestralui/styling'
   // overrides ThestralUICustomConfig so your custom types
   // work everywhere you import `thestralui`
   interface ThestralUICustomConfig extends AppConfig {}
@@ -50,10 +50,10 @@ yarn add -D @thestralui/cli
 Create `thestralui.build.ts`:
 
 ```ts fileName="thestralui.build.ts"
-import type { ThestralUIBuildOptions } from '@thestralui/core'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
-  components: ['@thestralui/core'], // or ['thestralui']
+  components: ['thestralui/styling'], // or ['thestralui']
   config: './thestralui.config.ts',
   outputCSS: './public/thestralui.generated.css',
 } satisfies ThestralUIBuildOptions
@@ -118,7 +118,7 @@ it in your layout:
 
 ```tsx fileName="app/layout.tsx"
 import '../public/thestralui.generated.css'
-import { ThestralUIProvider } from '@thestralui/core'
+import { ThestralUIProvider } from 'thestralui/styling'
 import config from '../thestralui.config'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -153,21 +153,16 @@ configuration issues in CI.
 
 ## Themes
 
-We've created a package called `@thestralui/next-theme` that properly supports SSR
-light/dark themes while respecting user system preferences. It assumes your
-themes are named `light` and `dark`, but you can override this.
-
-```bash
-yarn add @thestralui/next-theme
-```
-
-Here's how to set up your `NextThestralUIProvider.tsx`:
+Use `ThemeProvider` from `thestralui/theme-persistence` in a client component.
+Its inline script reads the stored preference or the system theme before hydration.
+The provider keeps the root class and the selected theme in sync across tabs.
+The App Router uses the default inline script.
 
 ```tsx fileName="NextThestralUIProvider.tsx"
 'use client'
 
 import { ReactNode } from 'react'
-import { NextThemeProvider, useRootTheme } from '@thestralui/next-theme'
+import { ThemeProvider, useRootTheme } from 'thestralui/theme-persistence'
 import { ThestralUIProvider } from 'thestralui'
 import thestraluiConfig from '../thestralui.config'
 
@@ -175,8 +170,7 @@ export const NextThestralUIProvider = ({ children }: { children: ReactNode }) =>
   const [theme, setTheme] = useRootTheme()
 
   return (
-    <NextThemeProvider
-      skipNextHead
+    <ThemeProvider
       // change default theme (system) here:
       // defaultTheme="light"
       onChangeTheme={(next) => {
@@ -186,7 +180,7 @@ export const NextThestralUIProvider = ({ children }: { children: ReactNode }) =>
       <ThestralUIProvider config={thestraluiConfig} defaultTheme={theme}>
         {children}
       </ThestralUIProvider>
-    </NextThemeProvider>
+    </ThemeProvider>
   )
 }
 ```
@@ -215,23 +209,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-## NextThemeProvider
+## ThemeProvider
 
-`NextThemeProvider` lets you set the theme for your app and provides a hook to
-access the current theme and toggle between themes.
-
-```bash
-yarn add @thestralui/next-theme
-```
+Pass a storage key to keep independent preferences for different applications.
+The default key is `theme`.
 
 <PropsTable
   data={[
-    {
-      name: 'skipNextHead',
-      required: false,
-      type: 'boolean',
-      description: `Required in app router. The internal usage of next/head is not supported in the app directory, so you need to add it.`,
-    },
     {
       name: 'enableSystem',
       required: false,
@@ -306,7 +290,7 @@ this automatically work better with ThestralUI's built-in `useThemeSetting`.
 ```tsx fileName="SwitchThemeButton.tsx"
 import { useState } from 'react'
 import { Button, useIsomorphicLayoutEffect } from 'thestralui'
-import { useThemeSetting, useRootTheme } from '@thestralui/next-theme'
+import { useThemeSetting, useRootTheme } from 'thestralui/theme-persistence'
 
 export const SwitchThemeButton = () => {
   const themeSetting = useThemeSetting()
@@ -324,198 +308,31 @@ export const SwitchThemeButton = () => {
 
 ---
 
-## For Older Versions
-
-The following sections cover setup for older Next.js versions using Webpack
-instead of Turbopack.
-
-### Webpack Plugin
-
-If you aren't using Turbopack, you may want the optional `@thestralui/next-plugin`,
-which smooths out a few settings. See the
-[compiler install docs](/docs/intro/compiler-install) for more options.
-
-Add `@thestralui/next-plugin` to your project:
-
-```bash
-yarn add @thestralui/next-plugin
-```
-
 ## Pages Router
 
-### next.config.js
+The Pages Router can hand the pre-paint script to Next.js. Keep the wrapper in
+the app so the library stays independent of the router.
 
-Set up the optional ThestralUI plugin in `next.config.js`:
-
-```js showMore fileName="next.config.js"
-const { withThestralUI } = require('@thestralui/next-plugin')
-
-module.exports = function (name, { defaultConfig }) {
-  let config = {
-    ...defaultConfig,
-    // ...your configuration
-  }
-  const thestraluiPlugin = withThestralUI({
-    config: './thestralui.config.ts',
-    components: ['thestralui'],
-  })
-  return {
-    ...config,
-    ...thestraluiPlugin(config),
-  }
-}
-```
-
-### pages/\_document.tsx
-
-If you're using React Native Web components, gather the `react-native-web`
-styles in `_document.tsx`:
-
-```tsx fileName="_document.tsx"
-import NextDocument, {
-  DocumentContext,
-  Head,
-  Html,
-  Main,
-  NextScript,
-} from 'next/document'
-import { StyleSheet } from 'react-native'
-
-export default class Document extends NextDocument {
-  static async getInitialProps({ renderPage }: DocumentContext) {
-    const page = await renderPage()
-
-    // @ts-ignore RN doesn't have this type
-    const rnwStyle = StyleSheet.getSheet()
-
-    return {
-      ...page,
-      styles: (
-        <style
-          id={rnwStyle.id}
-          dangerouslySetInnerHTML={{ __html: rnwStyle.textContent }}
-        />
-      ),
-    }
-  }
-  render() {
-    return (
-      <Html lang="en">
-        <Head>
-          <meta id="theme-color" name="theme-color" />
-          <meta name="color-scheme" content="light dark" />
-        </Head>
-        <body>
-          <Main />
-          <NextScript />
-        </body>
-      </Html>
-    )
-  }
-}
-```
-
-ThestralUI automatically injects styles at runtime. You can optionally generate a
-static CSS file; see [Static CSS Output](#static-css-output-pages-router).
-
-### pages/\_app.tsx
-
-Add `ThestralUIProvider`:
-
-```tsx fileName="_app.tsx"
-import { NextThemeProvider } from '@thestralui/next-theme'
-import { AppProps } from 'next/app'
-import Head from 'next/head'
-import React, { useMemo } from 'react'
+```tsx fileName="pages/_app.tsx"
+import type { AppProps } from 'next/app'
+import Script from 'next/script'
+import { ThemeProvider, useRootTheme } from 'thestralui/theme-persistence'
 import { ThestralUIProvider } from 'thestralui'
-import thestraluiConfig from '../thestralui.config'
-
-export default function App({ Component, pageProps }: AppProps) {
-  // memo to avoid re-render on dark/light change
-  const contents = useMemo(() => {
-    return <Component {...pageProps} />
-  }, [pageProps])
-
-  return (
-    <>
-      <Head>
-        <title>Your page title</title>
-        <meta name="description" content="Your page description" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
-      <NextThemeProvider>
-        <ThestralUIProvider config={thestraluiConfig} disableInjectCSS>
-          {contents}
-        </ThestralUIProvider>
-      </NextThemeProvider>
-    </>
-  )
-}
-```
-
-<Notice theme="blue">
-  Use `disableInjectCSS` for SSR apps to prevent duplicate style injection. Only omit it
-  for client-only apps without server rendering.
-</Notice>
-
-### Themes (Pages Router)
-
-We've created a package called `@thestralui/next-theme` that properly supports SSR
-light/dark themes while respecting user system preferences. It assumes your
-themes are named `light` and `dark`, but you can override this.
-
-```bash
-yarn add @thestralui/next-theme
-```
-
-Here's how to set up your `_app.tsx`:
-
-```tsx fileName="_app.tsx"
-import { NextThemeProvider, useRootTheme } from '@thestralui/next-theme'
-import { AppProps } from 'next/app'
-import Head from 'next/head'
-import React, { useMemo } from 'react'
-import { ThestralUIProvider, createThestralUI } from 'thestralui'
-
-// you usually export this from a thestralui.config.ts file:
-import { defaultConfig } from '@thestralui/config/v6'
-const thestraluiConfig = createThestralUI(defaultConfig)
-
-// make TypeScript type everything based on your config
-type Conf = typeof thestraluiConfig
-declare module '@thestralui/core' {
-  interface ThestralUICustomConfig extends Conf {}
-}
+import config from '../thestralui.config'
 
 export default function App({ Component, pageProps }: AppProps) {
   const [theme, setTheme] = useRootTheme()
-
-  // memo to avoid re-render on dark/light change
-  const contents = useMemo(() => {
-    return <Component {...pageProps} />
-  }, [pageProps])
-
   return (
-    <>
-      <Head>
-        <title>Your page title</title>
-        <meta name="description" content="Your page description" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
-      <NextThemeProvider
-        // change default theme (system) here:
-        // defaultTheme="light"
-        onChangeTheme={setTheme as any}
-      >
-        <ThestralUIProvider
-          config={thestraluiConfig}
-          disableInjectCSS
-          defaultTheme={theme}
-        >
-          {contents}
-        </ThestralUIProvider>
-      </NextThemeProvider>
-    </>
+    <ThemeProvider
+      renderScript={(source) => (
+        <Script id="next-themes-script" strategy="beforeInteractive">{source}</Script>
+      )}
+      onChangeTheme={(name) => setTheme(name === 'dark' ? 'dark' : 'light')}
+    >
+      <ThestralUIProvider config={config} defaultTheme={theme}>
+        <Component {...pageProps} />
+      </ThestralUIProvider>
+    </ThemeProvider>
   )
 }
 ```
@@ -537,7 +354,7 @@ This outputs CSS to `.thestralui/thestralui.generated.css`. Copy it to your publ
 configure `outputCSS` in your `thestralui.build.ts`:
 
 ```ts fileName="thestralui.build.ts"
-import type { ThestralUIBuildOptions } from '@thestralui/core'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   components: ['thestralui'],
@@ -552,29 +369,6 @@ Then import it in your `_app.tsx`:
 import '../public/thestralui.generated.css'
 ```
 
-#### Option 2: Using the Next.js Plugin
-
-You can also have the plugin generate CSS during your Next.js build:
-
-```js fileName="next.config.js"
-const thestraluiPlugin = withThestralUI({
-  config: './thestralui.config.ts',
-  components: ['thestralui'],
-  outputCSS: process.env.NODE_ENV === 'production' ? './public/thestralui.generated.css' : null,
-  // faster dev mode, keeps debugging helpers:
-  disableExtraction: process.env.NODE_ENV === 'development',
-})
-```
-
-Then import it in your `_app.tsx`:
-
-```tsx fileName="_app.tsx"
-import '../public/thestralui.generated.css'
-```
-
-With `outputCSS`, you don't need `getCSS()` in your `_document.tsx`; all styles are
-handled by the static CSS file and runtime style injection.
-
 ## App Router (Webpack)
 
 ThestralUI includes Server Components support for the Next.js app directory with
@@ -585,117 +379,25 @@ Note that `"use client"` components do render on the server, and since ThestralU
 extracts to CSS statically and uses inline `<style />` tags for non-static
 styling, you get excellent performance out of the box.
 
-### next.config.js
+### next.config.mjs
 
-The ThestralUI plugin is optional but helps with compatibility with the rest of the
-React Native ecosystem. It requires CommonJS for now because the optimizing
-compiler uses various resolving features that haven't been ported to ESM yet.
-Rename your `next.config.mjs` to `next.config.js` before adding it:
+Install `thestralui-loader` as a development dependency and extend the webpack
+configuration in `next.config.mjs`. Preserve any plugins the app already uses.
 
-```js fileName="next.config.js"
-const { withThestralUI } = require('@thestralui/next-plugin')
+```js
+import { thestraluiWebpackPlugins } from 'thestralui-loader'
 
-module.exports = function (name, { defaultConfig }) {
-  let config = {
-    ...defaultConfig,
-    // ...your configuration
-  }
-
-  const thestraluiPlugin = withThestralUI({
-    config: './thestralui.config.ts',
-    components: ['thestralui'],
-    appDir: true,
-  })
-
-  return {
-    ...config,
-    ...thestraluiPlugin(config),
-  }
+export default {
+  webpack(config, { isServer, dev, webpack }) {
+    config.plugins.push(...thestraluiWebpackPlugins({ isServer, dev, webpack }))
+    return config
+  },
 }
 ```
-
-<Notice theme="blue">
-  You need to pass the `appDir` boolean to `@thestralui/next-plugin`.
-</Notice>
 
 ### app/layout.tsx
 
-Create a new component to add `ThestralUIProvider`:
-
-<Notice theme="blue">
-  The internal usage of `next/head` is not supported in the app directory, so you need to add the `skipNextHead` prop to your `<NextThemeProvider>`.
-</Notice>
-
-```tsx fileName="NextThestralUIProvider.tsx"
-'use client'
-
-import { ReactNode } from 'react'
-import { StyleSheet } from 'react-native'
-import { useServerInsertedHTML } from 'next/navigation'
-import { NextThemeProvider } from '@thestralui/next-theme'
-import { ThestralUIProvider } from 'thestralui'
-import thestraluiConfig from '../thestralui.config'
-
-export const NextThestralUIProvider = ({ children }: { children: ReactNode }) => {
-  // only if using react-native-web components like ScrollView:
-  useServerInsertedHTML(() => {
-    // @ts-ignore
-    const rnwStyle = StyleSheet.getSheet()
-    return (
-      <>
-        <style
-          dangerouslySetInnerHTML={{ __html: rnwStyle.textContent }}
-          id={rnwStyle.id}
-        />
-      </>
-    )
-  })
-
-  return (
-    <NextThemeProvider skipNextHead>
-      <ThestralUIProvider config={thestraluiConfig}>
-        {children}
-      </ThestralUIProvider>
-    </NextThemeProvider>
-  )
-}
-```
-
-Within a React request cache, `getNewCSS()` returns styles added since the previous
-call for that response. If you run React DOM directly on Node, wrap the render and
-all CSS reads in `withCSSRequest` from `@thestralui/web`. Start the wrapper before
-calling the renderer so that suspended work shares the same stylesheet. Async callbacks
-need Node's `process.getBuiltinModule` and `AsyncLocalStorage`. Without a request
-scope, extract immediately after a synchronous render. Repeated reads can include
-the same rules.
-
-Then add it to your `app/layout.tsx`:
-
-```tsx fileName="layout.tsx"
-import { Metadata } from 'next'
-import { NextThestralUIProvider } from './NextThestralUIProvider'
-
-export const metadata: Metadata = {
-  title: 'Your page title',
-  description: 'Your page description',
-  icons: '/favicon.ico',
-}
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body>
-        <NextThestralUIProvider>{children}</NextThestralUIProvider>
-      </body>
-    </html>
-  )
-}
-```
-
-<Notice theme="green">
-  You can use `suppressHydrationWarning` to avoid the warning about mismatched content
-  during hydration in dev mode.
-</Notice>
+Use the [client provider and root layout above](#themes) with either bundler.
 
 ### app/page.tsx
 
@@ -711,74 +413,9 @@ export default function Home() {
 }
 ```
 
-### Themes (App Router Webpack)
-
-We've created a package called `@thestralui/next-theme` that properly supports SSR
-light/dark themes while respecting user system preferences. It assumes your
-themes are named `light` and `dark`, but you can override this.
-
-```bash
-yarn add @thestralui/next-theme
-```
-
-Here's how to set up your `NextThestralUIProvider.tsx`:
-
-```tsx fileName="NextThestralUIProvider.tsx"
-'use client'
-
-import { ReactNode } from 'react'
-import { StyleSheet } from 'react-native'
-import { useServerInsertedHTML } from 'next/navigation'
-import { NextThemeProvider, useRootTheme } from '@thestralui/next-theme'
-import { ThestralUIProvider } from 'thestralui'
-import thestraluiConfig from '../thestralui.config'
-
-export const NextThestralUIProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setTheme] = useRootTheme()
-
-  // only needed if using react-native-web components:
-  useServerInsertedHTML(() => {
-    // @ts-ignore
-    const rnwStyle = StyleSheet.getSheet()
-    return (
-      <style
-        dangerouslySetInnerHTML={{ __html: rnwStyle.textContent }}
-        id={rnwStyle.id}
-      />
-    )
-  })
-
-  return (
-    <NextThemeProvider
-      skipNextHead
-      // change default theme (system) here:
-      // defaultTheme="light"
-      onChangeTheme={(next) => {
-        setTheme(next as any)
-      }}
-    >
-      <ThestralUIProvider config={thestraluiConfig} defaultTheme={theme}>
-        {children}
-      </ThestralUIProvider>
-    </NextThemeProvider>
-  )
-}
-```
-
 ### Static CSS Output (App Router Webpack)
 
-You can generate a static CSS file for your themes and tokens. Use either the
-CLI or the Next.js plugin:
-
-```js fileName="next.config.js"
-const thestraluiPlugin = withThestralUI({
-  config: './thestralui.config.ts',
-  components: ['thestralui'],
-  outputCSS: process.env.NODE_ENV === 'production' ? './public/thestralui.generated.css' : null,
-  // faster dev mode, keeps debugging helpers:
-  disableExtraction: process.env.NODE_ENV === 'development',
-})
-```
+Configure `outputCSS` in `thestralui.build.ts` as shown in [CSS setup](#css-setup). Run the CLI build before building Next.js.
 
 Then link the generated CSS file in your `app/layout.tsx`:
 

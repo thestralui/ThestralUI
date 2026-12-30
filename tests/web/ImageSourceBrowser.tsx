@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Avatar } from '@thestralui/avatar'
-import { createImage, Image } from '@thestralui/image'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Avatar } from '@thestralui/ui/components/media/avatar/index'
+import { createImage, Image } from '@thestralui/ui/components/media/image/index'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

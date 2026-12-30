@@ -22,7 +22,6 @@ import {
 import { loadGlassModules } from '../../../styling/ports/glass-modules'
 import type { GlassButtonProps } from '../../surfaces/glass/glass.types'
 
-const { NativeButton } = loadGlassModules()
 const Action = nativeControlView('Button')
 const Chip = nativeControlView('SystemFilterChip')
 const PullDown = nativeControlView('PullDownButton')
@@ -56,6 +55,7 @@ const SystemButton = styled(
     'aria-valuetext': text,
     ...props
   }: any) {
+    const { NativeButton } = loadGlassModules()
     const Host = props.filterChip
       ? Chip
       : menu

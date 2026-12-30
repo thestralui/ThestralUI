@@ -1,7 +1,7 @@
 import type {
   AlertRequest,
   DialogResult,
-} from '../../../../contracts/src/system-ui/presentations'
+} from '@thestralui/contracts/system-ui/presentations'
 
 type DialogHost = {
   dialog(

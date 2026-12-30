@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Alert } from '@thestralui/alert'
-import { Check } from '@thestralui/local-icons'
+import { Alert } from '@thestralui/private-ui/alert'
+import { Check } from 'thestralui/icons'
 import { Button, YStack } from 'thestralui'
 
 export function AlertFixture() {

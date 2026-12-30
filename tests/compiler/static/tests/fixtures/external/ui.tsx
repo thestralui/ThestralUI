@@ -1,7 +1,7 @@
 // stands in for a component package outside the configured `components` list:
 // the harness resolves anything under fixtures/external as external, so the
 // compiler can only see these static configs through discovery
-import { Text, View, styled } from '@thestralui/core'
+import { Text, View, styled } from 'thestralui/styling'
 
 export const ExternalCard = styled(View, {
   backgroundColor: 'red',
@@ -20,7 +20,7 @@ export const ExternalLabel = styled(Text, {
   color: 'green',
 })
 
-// the shape @thestralui/helpers-icon `themed()` gives every icon: a plain function
+// the shape thestralui/styling `themed()` gives every icon: a plain function
 // component carrying a HOC static config so styled() can wrap it
 export const ExternalIcon = (props: { size?: number }) => (
   <svg width={props.size} height={props.size} />

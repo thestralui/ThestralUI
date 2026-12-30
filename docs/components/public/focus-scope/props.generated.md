@@ -1,6 +1,6 @@
 # focus-scope public props
 
-## `@thestralui/focus-scope:FocusScope`
+## `thestralui/unstyled:FocusScope`
 
 | Property | Type |
 | --- | --- |
@@ -16,7 +16,7 @@
 | `ref?` | `Ref<HTMLDivElement> \| undefined` |
 | `trapped?` | `boolean \| undefined` |
 
-## `@thestralui/focus-scope:FocusScopeController`
+## `thestralui/unstyled:FocusScopeController`
 
 | Property | Type |
 | --- | --- |
@@ -31,7 +31,7 @@
 | `onUnmountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
 | `trapped?` | `boolean \| undefined` |
 
-## `@thestralui/focus-scope:FocusScopeControllerProvider`
+## `thestralui/unstyled:FocusScopeControllerProvider`
 
 | Property | Type |
 | --- | --- |

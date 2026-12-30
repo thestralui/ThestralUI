@@ -14,7 +14,7 @@ and web.
 
 ## Native runtime
 
-The native `thestralui` entry automatically installs `@thestralui/native-registry`
+The native `thestralui` entry automatically installs `@thestralui/nitro-style-engine`
 when its Nitro module is available. The C++ registry commits theme updates to
 eligible Fabric views without re-rendering those components. Expo Go, tests,
 and binaries missing the module use the ordinary React theme path.
@@ -25,13 +25,13 @@ package so the native autolinker sees them. Run `npx pod-install` for iOS and
 rebuild the app on both platforms.
 
 ```bash
-npm install @thestralui/native-registry react-native-nitro-modules@0.37.1
+npm install @thestralui/nitro-style-engine react-native-nitro-modules@0.37.1
 ```
 
 To render every theme change through React, set the flag at configuration time.
 
 ```tsx
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI({
@@ -48,20 +48,16 @@ For the Android press and scroll measurements, see the
 
 ## Integrations
 
-`@thestralui/native` connects ThestralUI to popular React Native libraries. Each
-integration is opt-in: install the library, then import its setup module at your
-app entry point, before any ThestralUI imports.
-
-```bash
-npm install @thestralui/native
-```
+`thestralui/native` connects ThestralUI to popular React Native libraries. Each
+integration is opt-in. Install its library, then call the corresponding setup
+function at the app entry point before rendering.
 
 | Integration                                   | Library                             | What you get                                             |
 | --------------------------------------------- | ----------------------------------- | -------------------------------------------------------- |
 | [Gesture Handler](#gesture-handler)           | `react-native-gesture-handler`      | Correct nested presses, native Sheet drag and scroll     |
 | [Portals](#portals)                           | `react-native-teleport`             | Portaled content that keeps your React context           |
 | [Reanimated](#reanimated)                     | `react-native-reanimated`           | Animations on the UI thread                              |
-| [Keyboard Controller](#keyboard-controller)   | `react-native-keyboard-controller`  | Sheets that track the keyboard frame by frame            |
+| [Keyboard Controller](#keyboard-controller)   | `react-native-keyboard-controller`  | Optional dismissal callback            |
 | [Safe Area](#safe-area)                       | `react-native-safe-area-context`    | The `safe` style value and safe area aware sheets        |
 | [Menus](#menus)                               | `@expo/ui` or `zeego`               | Platform menus and context menus                         |
 | [Toast](#toast)                               | `burnt` (iOS only)                             | System toasts and indicators                             |
@@ -70,10 +66,12 @@ A typical entry file with several integrations looks like this:
 
 ```tsx
 // index.js, before any thestralui imports
-import '@thestralui/native/setup-gesture-handler'
-import '@thestralui/native/setup-teleport'
-import '@thestralui/native/setup-keyboard-controller'
-import '@thestralui/native/setup-safe-area'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
+setupGestureHandler()
+import { setupTeleport } from 'thestralui/native'
+setupTeleport()
+import { setupSafeArea } from 'thestralui/native'
+setupSafeArea()
 ```
 
 In a monorepo, install the native libraries in the app package, since native
@@ -91,7 +89,8 @@ npm install react-native-gesture-handler
 ```
 
 ```tsx
-import '@thestralui/native/setup-gesture-handler'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
+setupGestureHandler()
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 export default function App() {
@@ -104,7 +103,7 @@ export default function App() {
 To use it for only one of the two, call `setupGestureHandler` instead:
 
 ```tsx
-import { setupGestureHandler } from '@thestralui/native/setup-gesture-handler'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
 
 // presses only, Sheet keeps its default gestures
 setupGestureHandler({ pressEvents: true, sheet: false })
@@ -121,7 +120,7 @@ ThestralUI pressables coordinate with each other automatically. A React Native
 also fire a ThestralUI pressable around it. Wrap it in `PressBoundary` to stop that:
 
 ```tsx
-import { PressBoundary } from '@thestralui/native/gesture-handler'
+import { PressBoundary } from 'thestralui/gesture-handler'
 import { Pressable } from 'react-native'
 
 export function AvatarLink() {
@@ -149,14 +148,16 @@ npm install react-native-teleport
 ```
 
 ```tsx
-import '@thestralui/native/setup-teleport'
+import { setupTeleport } from 'thestralui/native'
+setupTeleport()
 ```
 
 In a [One](https://onestack.dev) app, One's native portals do the same job without
 another native library:
 
 ```tsx
-import '@thestralui/native/setup-one-portal'
+import { setupOnePortal } from 'thestralui/native'
+setupOnePortal()
 ```
 
 Use one of the two setups, not both.
@@ -169,36 +170,38 @@ The default config runs animations on the UI thread through Reanimated. Web
 uses CSS with the same presets. Install the two native libraries and configure
 the Worklets Babel plugin as described in [Reanimated setup](/docs/core/animations-reanimated#installation).
 
-### Migrating from the Worklets setup
-
-Remove the side-effect import of `@thestralui/native/setup-worklets`. Sheet and
-press handling use Gesture Handler directly. If your app called
-`getWorklets()`, import the values you use from `react-native-worklets-core`
-in the app instead.
-
-```tsx
-import { Worklets, useRunOnJS } from 'react-native-worklets-core'
-```
-
-This change leaves Reanimated's separate `react-native-worklets` dependency in place.
-
 ### Keyboard Controller
 
-With `react-native-keyboard-controller`, Sheet follows the keyboard frame by frame
-as it opens and closes, and dragging the sheet can dismiss the keyboard
-interactively.
+Sheet listens to React Native keyboard events. When a drag dismisses the keyboard,
+Sheet calls `afterKeyboardDismiss` after React Native's own dismissal. Omit the
+callback if the app does not use a second controller.
 
-```bash
-npm install react-native-keyboard-controller
-```
+### Sharing images on Android
+
+Pass `shareImageFiles` to send local files and image data URLs to the Android
+chooser. The callback receives the validated attachments, title, message and
+excluded activities. Resolve with the chooser result so cancellation stays distinct
+from a successful share. Text and URL shares work without it.
+
+Bind both callbacks in the native config after installing the peers you use and
+rebuilding the app. Load the peers inside the callbacks so the compiler can
+read the config without evaluating native code in Node.
 
 ```tsx
-import '@thestralui/native/setup-keyboard-controller'
-import { KeyboardProvider } from 'react-native-keyboard-controller'
+import { createThestralUI } from 'thestralui'
+import { defaultConfig } from 'thestralui/presets/v6'
 
-export default function App() {
-  return <KeyboardProvider>{/* your app */}</KeyboardProvider>
-}
+export default createThestralUI({
+  ...defaultConfig,
+  async afterKeyboardDismiss() {
+    const { KeyboardController } = await import('react-native-keyboard-controller')
+    await KeyboardController.dismiss()
+  },
+  async shareImageFiles(options) {
+    const { default: Share } = await import('react-native-share')
+    return Share.open(options)
+  },
+})
 ```
 
 ### Safe Area
@@ -211,7 +214,8 @@ npm install react-native-safe-area-context
 ```
 
 ```tsx
-import '@thestralui/native/setup-safe-area'
+import { setupSafeArea } from 'thestralui/native'
+setupSafeArea()
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ThestralUIProvider } from 'thestralui'
 
@@ -244,7 +248,8 @@ npm install @expo/ui
 ```
 
 ```tsx
-import '@thestralui/native/setup-expo-ui-menu'
+import { setupExpoUIMenu } from 'thestralui/native'
+setupExpoUIMenu()
 ```
 
 ```tsx
@@ -259,7 +264,8 @@ npm install zeego @react-native-menu/menu react-native-ios-context-menu react-na
 ```
 
 ```tsx
-import '@thestralui/native/setup-zeego'
+import { setupZeego } from 'thestralui/native'
+setupZeego()
 ```
 
 See [Menu](/docs/components/menu) and [ContextMenu](/docs/components/context-menu).
@@ -278,7 +284,8 @@ npm install burnt
 ```
 
 ```tsx
-import '@thestralui/native/setup-burnt'
+import { setupBurnt } from 'thestralui/native'
+setupBurnt()
 ```
 
 ```tsx

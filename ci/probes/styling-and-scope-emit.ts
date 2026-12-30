@@ -4,14 +4,14 @@ import { resolve } from 'node:path'
 import { createRequire } from 'node:module'
 
 const load = createRequire(resolve('package.json'))
-const { createThestralUI, getThemeClassNames } = load('@thestralui/web')
+const { createThestralUI, getThemeClassNames } = load('thestralui/styling')
 const [mode, source] = process.argv.slice(2)
 if (mode === 'artifact') {
   const loaded = load(source)
   const config = loaded.default ?? loaded.config
   process.stdout.write((config.getCSS ? config : createThestralUI(config)).getCSS())
 } else {
-  const edition = load('@thestralui/config/' + source)
+  const edition = load('thestralui/presets/' + source)
   const input = { ...edition.defaultConfig, themes: edition.themes }
   const nativeFace = 'ThestralUINativeOnlyFaceCanary'
   input.fonts = {

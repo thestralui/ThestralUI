@@ -71,7 +71,7 @@ StyleSite = export interface StyleSite {
 StyleTooling = export interface StyleTooling {
 	/** every prop name treated as a flat style value site */
 	styleProps: ReadonlySet<string>;
-	/** engine options, for hosts that call @thestralui/style-grammar directly */
+	/** engine options, for hosts that call @thestralui/core/style-grammar directly */
 	engine: DiagnoseStyleValueOptions;
 	isStyleProp(name: string): boolean;
 	/** the longhand a prop resolves to through the configured shorthands */
@@ -100,21 +100,21 @@ StyleToolingOptions = export interface StyleToolingOptions {
 	strictPayloads?: boolean;
 }
 StyleValueAnnotation = export interface StyleValueAnnotation {
-	kind: StyleValueAnnotationKind;
-	/** character span within the authored value */
-	start: number;
-	end: number;
-	text: string;
-	/** the clause modifier chain owning this slot; empty for the base value */
-	modifiers?: readonly string[];
-	/** for kind `modifier` */
-	modifierKind?: ModifierKind;
-	/** for kind `token`: the category binding it to the target property */
-	tokenCategory?: TokenCategory;
-	/** the resolved target property, when the candidate or keyword targets it */
-	property?: string;
-	/** authored color opacity suffix percentage */
-	opacity?: number;
+    kind: StyleValueAnnotationKind;
+    /** character span within the authored value */
+    start: number;
+    end: number;
+    text: string;
+    /** the clause modifier chain owning this slot; empty for the base value */
+    modifiers?: readonly string[];
+    /** for kind `modifier` */
+    modifierKind?: ModifierKind;
+    /** for kind `token`: the category binding it to the target property */
+    tokenCategory?: TokenCategory;
+    /** the resolved target property, when the candidate or keyword targets it */
+    property?: string;
+    /** authored color opacity suffix percentage */
+    opacity?: number;
 }
 StyleValueColor = export interface StyleValueColor {
 	/** character span within the authored value */
@@ -126,27 +126,27 @@ StyleValueColor = export interface StyleValueColor {
 	theme?: string;
 }
 StyleValueCompletion = export interface StyleValueCompletion {
-	value: string;
-	kind: StyleValueCompletionKind;
-	insertText?: string;
+    value: string;
+    kind: StyleValueCompletionKind;
+    insertText?: string;
 }
 StyleValueCursorCompletions = export interface StyleValueCursorCompletions {
-	replaceStart: number;
-	replaceLength: number;
-	completions: readonly StyleValueCompletion[];
+    replaceStart: number;
+    replaceLength: number;
+    completions: readonly StyleValueCompletion[];
 }
 StyleValueDiagnostic = export interface StyleValueDiagnostic {
-	code: StyleValueDiagnosticCode;
-	/** kept for compatibility; always equals `start` */
-	index: number;
-	/** character span within the authored value the diagnostic points at */
-	start: number;
-	end: number;
-	message: string;
-	candidate?: string;
-	property?: string;
-	contributedProperties?: readonly string[];
-	replacement?: string;
+    code: StyleValueDiagnosticCode;
+    /** kept for compatibility; always equals `start` */
+    index: number;
+    /** character span within the authored value the diagnostic points at */
+    start: number;
+    end: number;
+    message: string;
+    candidate?: string;
+    property?: string;
+    contributedProperties?: readonly string[];
+    replacement?: string;
 }
 StyleValueHover = export interface StyleValueHover {
 	/** character span within the authored value */
@@ -231,7 +231,7 @@ SerializedConfigFile = export interface SerializedConfigFile {
 StyleTooling = export interface StyleTooling {
 	/** every prop name treated as a flat style value site */
 	styleProps: ReadonlySet<string>;
-	/** engine options, for hosts that call @thestralui/style-grammar directly */
+	/** engine options, for hosts that call @thestralui/core/style-grammar directly */
 	engine: DiagnoseStyleValueOptions;
 	isStyleProp(name: string): boolean;
 	/** the longhand a prop resolves to through the configured shorthands */
@@ -260,21 +260,21 @@ StyleToolingOptions = export interface StyleToolingOptions {
 	strictPayloads?: boolean;
 }
 StyleValueAnnotation = export interface StyleValueAnnotation {
-	kind: StyleValueAnnotationKind;
-	/** character span within the authored value */
-	start: number;
-	end: number;
-	text: string;
-	/** the clause modifier chain owning this slot; empty for the base value */
-	modifiers?: readonly string[];
-	/** for kind `modifier` */
-	modifierKind?: ModifierKind;
-	/** for kind `token`: the category binding it to the target property */
-	tokenCategory?: TokenCategory;
-	/** the resolved target property, when the candidate or keyword targets it */
-	property?: string;
-	/** authored color opacity suffix percentage */
-	opacity?: number;
+    kind: StyleValueAnnotationKind;
+    /** character span within the authored value */
+    start: number;
+    end: number;
+    text: string;
+    /** the clause modifier chain owning this slot; empty for the base value */
+    modifiers?: readonly string[];
+    /** for kind `modifier` */
+    modifierKind?: ModifierKind;
+    /** for kind `token`: the category binding it to the target property */
+    tokenCategory?: TokenCategory;
+    /** the resolved target property, when the candidate or keyword targets it */
+    property?: string;
+    /** authored color opacity suffix percentage */
+    opacity?: number;
 }
 StyleValueColor = export interface StyleValueColor {
 	/** character span within the authored value */
@@ -286,27 +286,27 @@ StyleValueColor = export interface StyleValueColor {
 	theme?: string;
 }
 StyleValueCompletion = export interface StyleValueCompletion {
-	value: string;
-	kind: StyleValueCompletionKind;
-	insertText?: string;
+    value: string;
+    kind: StyleValueCompletionKind;
+    insertText?: string;
 }
 StyleValueCursorCompletions = export interface StyleValueCursorCompletions {
-	replaceStart: number;
-	replaceLength: number;
-	completions: readonly StyleValueCompletion[];
+    replaceStart: number;
+    replaceLength: number;
+    completions: readonly StyleValueCompletion[];
 }
 StyleValueDiagnostic = export interface StyleValueDiagnostic {
-	code: StyleValueDiagnosticCode;
-	/** kept for compatibility; always equals `start` */
-	index: number;
-	/** character span within the authored value the diagnostic points at */
-	start: number;
-	end: number;
-	message: string;
-	candidate?: string;
-	property?: string;
-	contributedProperties?: readonly string[];
-	replacement?: string;
+    code: StyleValueDiagnosticCode;
+    /** kept for compatibility; always equals `start` */
+    index: number;
+    /** character span within the authored value the diagnostic points at */
+    start: number;
+    end: number;
+    message: string;
+    candidate?: string;
+    property?: string;
+    contributedProperties?: readonly string[];
+    replacement?: string;
 }
 StyleValueHover = export interface StyleValueHover {
 	/** character span within the authored value */

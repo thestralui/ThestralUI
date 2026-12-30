@@ -36,7 +36,7 @@ test.each(['performance-budgets-default-app', 'performance-budgets-cold-transfer
         assets: [],
       }
       for (const dir of [base, root]) {
-        await mkdir(join(dir, 'apps/benchmarks'), { recursive: true })
+        await mkdir(join(dir, 'tests/perf/web'), { recursive: true })
         await writeFile(join(dir, baselinePath), JSON.stringify(observed))
       }
       await writeFile(
@@ -119,7 +119,10 @@ test('S-46 and P-32 reject a one-byte overage and a changed set of emitted libra
     ])
     expect(
       checkDefaultApp(
-        { ...baseline, styledViewInputs: ['code/ui/lucide-icons/dist/esm/index.mjs'] },
+        {
+          ...baseline,
+          styledViewInputs: ['packages/thestralui/types/entries/icons/all.js'],
+        },
         baseline
       ).map((v) => v.rule)
     ).toContain('styled-view-leak')

@@ -1,6 +1,6 @@
 # spinner public props
 
-## `@thestralui/spinner:Spinner`, `@thestralui/ui:Spinner`, `thestralui:Spinner`
+## `thestralui/native:Spinner`, `thestralui/spinner:Spinner`, `thestralui/unstyled:Spinner`, `thestralui/web:Spinner`, `thestralui:Spinner`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

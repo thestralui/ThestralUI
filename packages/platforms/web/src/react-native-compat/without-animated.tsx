@@ -1,5 +1,3 @@
-import { createContext } from 'react'
-
 export { createElement as unstable_createElement } from '../rendering/createElement/index'
 export {
   AccessibilityUtil,
@@ -93,12 +91,6 @@ export { useWindowDimensions } from '../environment/useWindowDimensions/index'
 
 // // useful internals
 export * from '../rendering/dom'
-
-export function requireNativeComponent(_name: string) {
-  return function FakeComponent() {
-    return null
-  }
-}
 
 import { View as _View } from '../rendering/View/index'
 import { Text as _Text } from '../rendering/Text/index'
@@ -289,4 +281,4 @@ export const findNodeHandle = (_component: any) => {
 // compat with rn:
 export { unstable_batchedUpdates } from 'react-dom'
 
-export const RootTagContext = createContext(null)
+export { RootTagContext } from './root-tag'

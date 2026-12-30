@@ -1,4 +1,4 @@
-import type { Variable, VariableVal } from '../../../../core/src/style/config/schema'
+import type { Variable, VariableVal } from '@thestralui/core/style/config/schema'
 
 /**
  * Bumped whenever anything the emitted CSS derives from the shared value map

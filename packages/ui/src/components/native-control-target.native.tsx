@@ -1,4 +1,4 @@
-import { targetInset } from '../../../core/src/geometry/targetInset'
+import { targetInset } from '@thestralui/core/geometry/targetInset'
 import { isAndroid, isNativeDesktop, isTV } from '../runtime/environment'
 import { View as WebView } from '../styling/View'
 import { type RNViewProps } from '../styling/types/RNExclusiveTypes'

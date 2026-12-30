@@ -4,7 +4,7 @@ import { useIsomorphicLayoutEffect } from '../../runtime/environment'
 import { getGestures } from '../../runtime/runtime'
 import { ClientOnly } from '../../runtime/hydration'
 import React, { useEffect } from 'react'
-import { simpleHash } from '../helpers'
+import { simpleHash } from '@thestralui/core/style/hash'
 import { getSetting } from '../config'
 import { ThemeConfigContext, useThemeConfig } from '../ThemeConfigContext'
 import { ComponentContext } from '../ComponentContext'
@@ -115,7 +115,7 @@ export function ThestralUIProvider({
 
   // The provider owns the initial stylesheet for this configuration.
   // Mounted runtime rules have their own insertion and cleanup lifecycle.
-  const styleNonce = getStyleNonce()
+  const styleNonce = process.env.THESTRALUI_TARGET === 'native' ? '' : getStyleNonce()
   const css = React.useMemo(
     () =>
       !process.env.THESTRALUI_DID_OUTPUT_CSS &&

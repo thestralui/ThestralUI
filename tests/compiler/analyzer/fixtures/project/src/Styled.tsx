@@ -1,4 +1,4 @@
-import { styled, View } from '@thestralui/tailwind'
+import { styled, View } from 'thestralui/tailwind'
 
 export const StyledFrame = styled(View, 'fixture-base', {
   padding: 8,

@@ -1,5 +1,5 @@
 import { isAndroid, isIos } from '../../runtime/environment'
-import { needsDefaultAndroidTypeface } from '../helpers'
+import { needsDefaultAndroidTypeface } from '@thestralui/core/typography/androidTypeface'
 
 type Platform = 'ios' | 'android' | 'web'
 type Weight = '100' | '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900'
@@ -100,10 +100,7 @@ export function getTypography(
   const heading = entry.family === 'heading'
   const requested = (heading && options.headingFamily) || options.bodyFamily
   const family = requested && requested !== 'System' ? requested : defaults[target]
-  const scale =
-    options.scale && options.scale > 0 && Number.isFinite(options.scale)
-      ? options.scale
-      : 1
+  const scale = Number.isFinite(options.scale) && options.scale! > 0 ? options.scale! : 1
   const authoredSize = (web && options.wide ? entry.wideSize : entry.size) * scale
   // A compact bar reserves space for the icon and the gesture area. Its caption
   // can grow further on Material and web than in the fixed UIKit title area.
@@ -126,7 +123,7 @@ export function getTypography(
   // RN's fixed line span also replaces the font padding. Display sizes are
   // beyond the steepest part of the sp curve, but the default hero leading
   // still clips dots under the baseline. Keep existing, more generous roles.
-  const arabicLeading = entry.family === 'body' ? 2 : name === 'hero' ? 1.55 : 0
+  const arabicLeading = !heading ? 2 : name === 'hero' ? 1.55 : 0
   const leading =
     android && arabic && options.largeText && !compactTab
       ? Math.max(arabicLeading, entry.leading)
@@ -149,7 +146,7 @@ export function getTypography(
   const letterSpacing = arabic || naturalDisplaySpacing ? 0 : entry.letterSpacing * scale
   const { textStyle, materialRole } = entry
   const weight = options.boldText
-    ? (String(Math.min(900, Number(entry.weight) + 200)) as Weight)
+    ? (String(Math.min(900, +entry.weight + 200)) as Weight)
     : entry.weight
   // RN Web accepts CSS lengths. RN's shared TextStyle declaration covers only native units.
   const length = (value: number): number =>

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { isClauseObject } from '../../../../devtools/compiler/static/src/helpers/isClauseObject'
+import { isClauseObject } from '../../../../devtools/compiler/src/static/helpers/isClauseObject'
 
 const registry = new Map([
   ['lg', 'media'],

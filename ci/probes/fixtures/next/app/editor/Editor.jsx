@@ -1,6 +1,6 @@
 'use client'
 
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { useEffect, useState } from 'react'
 import {
   Accordion,

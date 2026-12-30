@@ -5,7 +5,7 @@ import {
   Select as SelectBehavior,
   type SelectProps as SelectBehaviorProps,
   type SelectScopedProps,
-} from '@thestralui/select'
+} from 'thestralui/unstyled'
 import { createStyledContext, isWeb, styled, withStaticProperties } from 'thestralui'
 
 type SelectSize = 'sm' | 'md'

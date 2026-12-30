@@ -1,4 +1,4 @@
-import { fontStyleForSize } from '../../../../core/src/typography/fontStyle'
+import { fontStyleForSize } from '@thestralui/core/typography/fontStyle'
 import type { FontSizeTokens } from '../public'
 import { styled } from '../public'
 

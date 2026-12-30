@@ -1,4 +1,4 @@
-import type { Point } from '../../../../core/src/geometry/placement'
+import type { Point } from '@thestralui/core/geometry/placement'
 import type { SyntheticEvent } from 'react'
 
 export function getDocument(node: Element | null | undefined) {

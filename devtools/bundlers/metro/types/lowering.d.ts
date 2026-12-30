@@ -1,4 +1,4 @@
-import { type LoweredModulePlan, type LoweredModuleStats } from "@thestralui/compiler-core";
+import { type LoweredModulePlan, type LoweredModuleStats } from "@thestralui/compiler/core";
 import { type CompiledMetroModule, type MetroBabelTransformArgs } from "./babel.js";
 export interface MetroCompilerLoweringResult {
 	applied: boolean;

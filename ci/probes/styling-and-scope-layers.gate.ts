@@ -5,7 +5,7 @@ import { glob } from 'glob'
 import postcss, { type ChildNode } from 'postcss'
 import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Page } from '@playwright/test'
-import { getBaseCSS } from '../../code/core/web/src/dom/baseCSS'
+import { getBaseCSS } from '../../packages/thestralui/src/setup/dom/baseCSS'
 import type { Gate } from './run'
 import { launchChromium } from './styling-and-scope-chromium'
 import { editions, emit } from './styling-and-scope-output'
@@ -145,12 +145,9 @@ export async function defaultLayerFindings(
 }
 
 async function publishedSheets() {
-  const paths = await glob(
-    '{code/{core,ui,packages},devtools,tests/compiler,packages/content}/**/*.css',
-    {
-      ignore: ['**/node_modules/**', '**/.thestralui/**', '**/coverage/**'],
-    }
-  )
+  const paths = await glob('{packages,devtools,tests/compiler}/**/*.css', {
+    ignore: ['**/node_modules/**', '**/.thestralui/**', '**/coverage/**'],
+  })
   const published: string[] = []
   for (const path of paths.sort()) {
     let dir = dirname(path)
@@ -175,7 +172,7 @@ async function publishedSheets() {
       dir = dirname(dir)
     }
   }
-  if (!published.includes('code/core/web/reset.css'))
+  if (!published.includes('packages/thestralui/reset.css'))
     throw Error('Missing published web reset')
   return published
 }
@@ -190,7 +187,7 @@ export default {
     try {
       const page = await browser.newPage()
       for (const edition of editions) {
-        const path = `code/core/config/src/${edition}.ts`
+        const path = `packages/content/presets/src/${edition}.ts`
         const configured = emit('layer', edition, 'thestralui')
         const css = emit('layer', edition)
         if (!configured.includes('--background:') || !css.includes('--background:'))

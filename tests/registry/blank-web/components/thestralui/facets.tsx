@@ -1,5 +1,3 @@
-'use client'
-
 // Facets — the composable Surface chrome + interaction variants, shipped in the
 // copied layer beside the skins (registry item `facets`). Imported by Surface and
 // any skin that wants them; forkable like every copy. Core contributes only the
@@ -24,7 +22,7 @@
 //
 // Nothing is on by default: every facet is opt-in at the use site.
 
-import { getConfig, isWeb } from 'thestralui/unstyled'
+import { getConfig, isWeb } from 'thestralui/styling'
 
 // chrome facets — one property family each, static styles only.
 

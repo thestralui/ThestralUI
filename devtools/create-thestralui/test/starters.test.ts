@@ -16,29 +16,32 @@ describe('remix starter', () => {
 
   it('has workspace:* thestralui deps', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8'))
-    expect(pkg.dependencies['@thestralui/config']).toBe('workspace:*')
+    expect(pkg.dependencies).not.toHaveProperty('thestralui/presets/v6')
+    expect(
+      readManifest(path.join(root, workspaceManifests.thestralui)).exports
+    ).toHaveProperty(['./presets/v6'])
     expect(pkg.dependencies['thestralui']).toBe('workspace:*')
     expect(pkg.devDependencies['@thestralui/vite-plugin']).toBe('workspace:*')
   })
 
-  it('does not depend on @thestralui/cli or @thestralui/core directly', () => {
+  it('does not depend on @thestralui/cli or thestralui/styling directly', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8'))
     expect(pkg.dependencies?.['@thestralui/cli']).toBeUndefined()
-    expect(pkg.dependencies?.['@thestralui/core']).toBeUndefined()
+    expect(pkg.dependencies?.['thestralui/styling']).toBeUndefined()
   })
 
   it('uses v6 thestralui config', () => {
     const config = fs.readFileSync(path.join(dir, 'thestralui.config.ts'), 'utf-8')
-    expect(config).toContain('@thestralui/config/v6')
+    expect(config).toContain('thestralui/presets/v6')
   })
 
-  it('imports from thestralui not @thestralui/web', () => {
+  it('imports from thestralui not thestralui/styling', () => {
     const root = fs.readFileSync(path.join(dir, 'app/root.tsx'), 'utf-8')
     const index = fs.readFileSync(path.join(dir, 'app/routes/_index.tsx'), 'utf-8')
     expect(root).toContain("from 'thestralui'")
-    expect(root).not.toContain('@thestralui/web')
+    expect(root).not.toContain('thestralui/styling')
     expect(index).toContain("from 'thestralui'")
-    expect(index).not.toContain('@thestralui/web')
+    expect(index).not.toContain('thestralui/styling')
   })
 
   it('builds for web', () => {
@@ -97,7 +100,10 @@ describe('workspace version rewriting', () => {
       expect(fs.readFileSync(path.join(tmpDir, directory, '.npmrc'), 'utf8')).toMatch(
         /\$\{NODE_AUTH_TOKEN\}\nsave-exact=true\n$/
       )
-      expect(result.dependencies['@thestralui/config']).toBe(version)
+      expect(result.dependencies).not.toHaveProperty('thestralui/presets/v6')
+      expect(
+        fs.readFileSync(path.join(tmpDir, directory, 'thestralui.config.ts'), 'utf8')
+      ).toContain("from 'thestralui/presets/v6'")
       expect(result.dependencies['thestralui']).toBe(
         `npm:@thestralui/thestralui@${version}`
       )

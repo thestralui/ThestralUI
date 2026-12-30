@@ -1,12 +1,12 @@
 import { namedCssColors } from '../runtime/grammar'
 import type { GetStyleState, Variable } from './types/types'
 import type { ConfigRevisionState } from './grammarConfig'
-import { normalizeColor } from '../../../core/src/style/to-css/normalizeColor'
+import { normalizeColor } from '../runtime/environment'
 import { isVariable, resolveVariableValue } from './resolveVariableValue'
 import { getStyleFonts } from './typography/styleFonts'
-import { THEME_REF_PREFIX } from '../../../core/src/theme/themeRef'
+import { THEME_REF_PREFIX } from '@thestralui/core/theme/themeRef'
 import { warnOnce } from '../runtime/warnOnce'
-import { lookupReference } from '../../../core/src/style/resolve/configuredValue'
+import { lookupReference } from '@thestralui/core/style/resolve/configuredValue'
 
 const isProd = process.env.NODE_ENV === 'production'
 type ValueMaps = { direct: Map<string, any>; embedded?: Map<string, any> }

@@ -11,7 +11,7 @@ description: Animate components as they mount and unmount
 It is inspired by and forked from
 [Framer Motion](https://github.com/framer/motion).
 
-To use with `@thestralui/core`, install and import `@thestralui/animate-presence`. It's already bundled and exported from `thestralui`.
+Import `AnimatePresence` from `thestralui/unstyled`. It's already bundled and exported from `thestralui`.
 
 ## Basic usage
 
@@ -144,7 +144,7 @@ This works with all four animation drivers (CSS, React Native, Reanimated, Motio
 The `custom` prop updates a child's variant before its exit animation runs, so it can leave in a different direction than it entered:
 
 ```tsx
-import { AnimatePresence } from '@thestralui/animate-presence'
+import { AnimatePresence } from 'thestralui/unstyled'
 import { ArrowLeft, ArrowRight } from './components/icons' // your generated icons, see Lucide Icons
 import { useState } from 'react'
 import { Button, Image, XStack, YStack, styled } from 'thestralui'

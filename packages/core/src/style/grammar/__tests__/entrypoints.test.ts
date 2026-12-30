@@ -1,0 +1,29 @@
+import { describe, expect, test } from 'vitest'
+import {
+  grammarTable,
+  migrateLegacyTransition,
+  parseCandidate,
+} from '@thestralui/tailwind/tooling'
+
+describe('package entry points', () => {
+  test('tooling exposes candidate parsing', () => {
+    expect(
+      parseCandidate('sm:p-4', {
+        mediaNames: ['sm'],
+        tokenNames: { space: ['4'] },
+      })
+    ).toMatchObject({
+      modifiers: ['sm'],
+      rawValue: '4',
+      entry: { prop: 'padding', tokenCategory: 'space' },
+    })
+  })
+
+  test('tooling exposes documentation and migration helpers', () => {
+    expect(grammarTable).toContain('| `p-<value>` |')
+    expect(migrateLegacyTransition('quick', new Set(['quick']))).toEqual({
+      ok: true,
+      value: 'quick',
+    })
+  })
+})

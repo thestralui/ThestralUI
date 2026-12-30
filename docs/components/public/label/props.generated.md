@@ -1,6 +1,6 @@
 # label public props
 
-## `@thestralui/label:Label`, `@thestralui/label:LabelFrame`, `@thestralui/ui:Label`, `@thestralui/ui:LabelFrame`, `thestralui:Label`, `thestralui:LabelFrame`
+## `thestralui/label:Label`, `thestralui/native:Label`, `thestralui/native:LabelFrame`, `thestralui/unstyled:Label`, `thestralui/unstyled:LabelFrame`, `thestralui/web:Label`, `thestralui/web:LabelFrame`, `thestralui:Label`, `thestralui:LabelFrame`
 
 Inherits [thestralui:Text](../../shared/base-text.generated.md).
 

@@ -18,8 +18,8 @@ import { setupPage } from './test-utils'
 // the derivation here fails the moment anyone reverts the set to a hand list.
 test('motion driver declares every emitter-discrete prop as non-animated', async () => {
   process.env.THESTRALUI_TARGET = 'web'
-  const { disableAnimationProps } = await import('@thestralui/animations-motion')
-  const { nonAnimatableStyleProps } = await import('@thestralui/helpers')
+  const { disableAnimationProps } = await import('thestralui/animations/motion')
+  const { nonAnimatableStyleProps } = await import('thestralui/styling')
   const missing = Object.keys(nonAnimatableStyleProps).filter(
     (key) => !disableAnimationProps.has(key)
   )

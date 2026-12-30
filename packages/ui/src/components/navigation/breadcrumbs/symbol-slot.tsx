@@ -1,3 +1,5 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+
 import { systemAdvances } from '../../../runtime/ports/symbol-metrics'
 import { styled } from '../../../styling/styled'
 import { useDidFinishSSR } from '../../../runtime/hydration'
@@ -6,7 +8,7 @@ import type { ReactNode } from 'react'
 
 // Keep web indicators on the text line independently of their ink and hit area.
 const Frame = styled(SizableText, {
-  render: 'div',
+  render: htmlTemplates.div.type,
   display: 'flex',
   position: 'relative',
   height: '1lh',

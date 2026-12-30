@@ -1,4 +1,4 @@
-import { ScrollView } from '@thestralui/scroll-view'
+import { ScrollView } from 'thestralui/scroll-view'
 import { useRef, useState } from 'react'
 import { Text, XStack, YStack } from 'thestralui'
 import { Button } from '../components/Button'

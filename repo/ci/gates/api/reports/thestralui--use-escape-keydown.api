@@ -1,4 +1,0 @@
-# @thestralui/use-escape-keydown
-
-[. types] types/index.d.ts
-useEscapeKeydown = export declare function useEscapeKeydown(onEscapeKeyDownProp?: React.KeyboardEventHandler, ownerDocument?: Document): void;

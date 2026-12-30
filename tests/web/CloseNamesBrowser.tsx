@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
-import { Toast } from '@thestralui/toast'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { Toast } from '@thestralui/ui/components/overlays/toast/index'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

@@ -2,7 +2,7 @@
 
 exports[`styled() tests > extracts to className at call-site 1`] = `
 "
-      import { MyStack } from '@thestralui/test-design-system'
+      import { MyStack } from '@thestralui/test-system'
 
       export function Test() {
         return <div className="is_View _b-1009119199" />

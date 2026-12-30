@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Chip, TagGroup } from '@thestralui/chip'
+import { Chip, TagGroup } from '@thestralui/private-ui/chip'
 import { Button, Paragraph, YStack } from 'thestralui'
 import { mount } from './mount'
 

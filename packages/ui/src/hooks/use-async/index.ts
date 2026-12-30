@@ -1,3 +1,5 @@
+'use client'
+
 // adopted from https://github.com/franciscop/use-async/blob/master/src/index.js
 
 import { useEffect, useLayoutEffect } from 'react'
@@ -5,11 +7,13 @@ import {
   AbortError,
   createCancellation,
   type CancellationSignal,
+  type bindRuntimeCancellation,
 } from '../../runtime/cancellation'
 
+type CancellationHost = Parameters<typeof bindRuntimeCancellation>[0]
 type Cleanup = () => void
 
-type AsyncEffectCallback = (
+export type AsyncEffectCallback = (
   signal: CancellationSignal,
   ...deps: any[]
 ) => Promise<Cleanup | void> | void
@@ -27,6 +31,23 @@ export function useAsyncEffectOfType(
   cb: AsyncEffectCallback,
   deps: any[] = []
 ): void {
+  runEffect(type, cb, deps, createCancellation, AbortError)
+}
+
+// Standalone hooks have a host before the renderer installs the internal ports.
+export function createAsyncEffect(host: CancellationHost) {
+  return function useHostedEffect(type: Function, cb: AsyncEffectCallback, deps: any[]) {
+    runEffect(type, cb, deps, host.createCancellation, host.AbortError)
+  }
+}
+
+function runEffect(
+  type: Function,
+  cb: AsyncEffectCallback,
+  deps: any[],
+  createCancellation: CancellationHost['createCancellation'],
+  AbortError: CancellationHost['AbortError']
+) {
   type(() => {
     const controller = createCancellation()
     const signal = controller.signal

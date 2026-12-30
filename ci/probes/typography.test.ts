@@ -24,7 +24,10 @@ test('accepts sizes and families resolved through the theme', () => {
 test('the workflow rejects a physical font size in a component source', () => {
   const name = 'typography'
   withSourceFixture(name, (root) => {
-    const file = join(root, 'code/ui/glass/src/Glass.native.tsx')
+    const file = join(
+      root,
+      'packages/ui/src/components/surfaces/glass/glass.parts.native.tsx'
+    )
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, 'export const title = <Text fontSize="sm" />')
     const clean = runFixtureGate(root, [name])

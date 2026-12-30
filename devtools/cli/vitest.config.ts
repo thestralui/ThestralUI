@@ -1,13 +1,8 @@
 import { configDefaults, defineConfig } from 'vitest/config'
 
-// Child workspaces own their tests.
+// The type-aware flat value fixtures use Bun's test runner.
 export default defineConfig({
   test: {
-    exclude: [
-      ...configDefaults.exclude,
-      'codemod-flat-values/**',
-      'to-tailwind/**',
-      'helpers-node/**',
-    ],
+    exclude: [...configDefaults.exclude, 'tests/flat-values/**'],
   },
 })

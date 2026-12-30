@@ -12,7 +12,7 @@ move focus with the arrow keys. The browser tab stop options apply only on web.
 
 ```tsx
 import { Button, XStack } from 'thestralui'
-import { RovingFocusGroup } from '@thestralui/roving-focus'
+import { RovingFocusGroup } from 'thestralui/unstyled'
 
 export default () => (
   <RovingFocusGroup orientation="horizontal" loop>
@@ -37,7 +37,7 @@ Set `orientation` to `"horizontal"` or `"vertical"` to choose which arrow keys m
 
 ```tsx
 import { Button, YStack } from 'thestralui'
-import { RovingFocusGroup } from '@thestralui/roving-focus'
+import { RovingFocusGroup } from 'thestralui/unstyled'
 
 export default () => (
   // Up/Down arrows navigate, Left/Right are ignored
@@ -74,7 +74,7 @@ Track the current tab stop with `currentTabStopId` and `onCurrentTabStopIdChange
 
 ```tsx
 import { Button, XStack } from 'thestralui'
-import { RovingFocusGroup } from '@thestralui/roving-focus'
+import { RovingFocusGroup } from 'thestralui/unstyled'
 import { useState } from 'react'
 
 export default () => {

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Tabs } from '@thestralui/tabs'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 
@@ -106,7 +106,7 @@ export function render(
   )
 }
 
-import { useTab } from '@thestralui/tabs-headless'
+import { useTab } from '@thestralui/ui/components/navigation/tabs/tabs.headless'
 function CustomTab() {
   const { tabProps } = useTab({
     baseId: 'manual',

@@ -6,14 +6,14 @@ import { proveGateRejection, runFixtureGate, withSourceFixture } from './self-te
 
 test('the gate rejects a planted opaque theme tint consumed through a material preset', () => {
   withSourceFixture('glass-tint', (root) => {
-    const dir = join(root, 'code/ui/example/src')
+    const dir = join(root, 'packages/ui/src')
     mkdirSync(dir, { recursive: true })
     const palette = join(dir, 'theme.ts')
     writeFileSync(palette, "export const dark = { credit: 'rgba(45,44,52,0.60)' }")
     writeFileSync(
       join(dir, 'Toast.tsx'),
       [
-        "import { Glass as Surface } from '@thestralui/glass'",
+        "import { Glass as Surface } from 'thestralui/glass'",
         "const materials = { notice: {tint: 'credit'}, nav: {tint: 'ink/40'} } as const",
         'export const Toast = ({material}) => <Surface {...materials[material]} />',
       ].join('\n')
@@ -63,7 +63,7 @@ test('opacity bounds include modern alpha, absolute colors, aliases, spreads and
 
 test('the CLI includes an external application with its own palette in the tint check', () => {
   withSourceFixture('glass-tint', (root) => {
-    const library = join(root, 'code/ui/example/src')
+    const library = join(root, 'packages/ui/src')
     const app = join(root, 'consumer')
     const ui = join(app, 'packages/controls/src')
     mkdirSync(library, { recursive: true })

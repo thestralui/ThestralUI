@@ -10,7 +10,7 @@ import { fixStyles } from './expandStyles'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 import { styleOriginalValues } from '../runtime/styleOriginalValues'
 import { transformsToString } from './transformsToString'
-import { normalizeStyle as normalize } from '../../../core/src/style/expand/normalizeStyle'
+import { normalizeStyle as normalize } from '@thestralui/core/style/expand/normalizeStyle'
 
 const operations = {
   isWeb,

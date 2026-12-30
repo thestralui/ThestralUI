@@ -4,10 +4,10 @@ import { compactTarget } from './compactTarget'
 import { cloneElement, isValidElement, type ReactNode } from 'react'
 import {
   nativeControlTarget,
+  ControlSymbol,
   Checkbox as CheckboxBehavior,
   CheckboxStyledContext,
 } from 'thestralui/unstyled'
-import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 
 import {
   type ComponentSize,
@@ -18,7 +18,7 @@ import {
   style,
   styled,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 export type CheckboxSize = ComponentSize | boolean
 

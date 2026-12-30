@@ -1,7 +1,4 @@
-import {
-  type PaletteAdjustments,
-  adjustPalettes,
-} from '../../../../../code/core/config-v5/src/v5/palette'
+import { type PaletteAdjustments, adjustPalettes } from './palette'
 import { defaultChildrenThemes } from './v5-themes'
 
 export const v5SubtlePaletteAdjustments: PaletteAdjustments<

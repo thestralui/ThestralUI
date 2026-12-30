@@ -21,7 +21,9 @@ test('Fieldset includes authored padding in a full-width box with reset.css', as
 }) => {
   await load(page)
   await page.evaluate(() => formCase.fieldsets())
-  await page.addStyleTag({ path: resolve(__dirname, '../../code/core/web/reset.css') })
+  await page.addStyleTag({
+    path: resolve(__dirname, '../../packages/thestralui/reset.css'),
+  })
   const padded = page.locator('#padded')
   await expect(padded).toHaveCSS('padding-inline-start', '24px')
   expect(await padded.evaluate((node) => node.getBoundingClientRect().width)).toBe(250)
@@ -133,7 +135,9 @@ test('horizontal fieldsets keep their row layout when reset.css loads last', asy
 }) => {
   await load(page)
   await page.evaluate(() => formCase.fieldsets())
-  await page.addStyleTag({ path: resolve(__dirname, '../../code/core/web/reset.css') })
+  await page.addStyleTag({
+    path: resolve(__dirname, '../../packages/thestralui/reset.css'),
+  })
   const row = page.locator('#horizontal')
   await expect(row).toHaveCSS('display', 'flex')
   await expect(row).toHaveCSS('flex-direction', 'row')

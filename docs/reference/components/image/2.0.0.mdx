@@ -24,11 +24,7 @@ package: image
 
 ## Installation
 
-Image is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/image
-```
+Image is included in `thestralui`.
 
 ## Usage
 
@@ -102,7 +98,7 @@ you can use `createImage` to create a custom Image component with expo-image:
 
 ```tsx
 import { Image as ExpoImage } from 'expo-image'
-import { createImage } from '@thestralui/image'
+import { createImage } from 'thestralui/image'
 
 export const Image = createImage({
   Component: ExpoImage,
@@ -238,7 +234,7 @@ Extends View with [ThestralUI props](/docs/core/style-props), plus:
     },
     {
       name: 'source',
-      type: 'ImageSourcePropType',
+      type: 'ImageSource',
       description:
         'Deprecated React Native source prop. It remains supported during migration; prefer `src`.',
     },

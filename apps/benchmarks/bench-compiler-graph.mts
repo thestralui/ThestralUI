@@ -32,7 +32,7 @@ if (bundle) {
     .map((i) => `export const size${i} = ${(i % 8) + 1};`)
     .join('\n')
   const source =
-    `import {View} from '@thestralui/core';\nimport {${indices.map((i) => `size${i}`).join(',')}} from './tokens';\n` +
+    `import {View} from 'thestralui/styling';\nimport {${indices.map((i) => `size${i}`).join(',')}} from './tokens';\n` +
     indices
       .map(
         (i) =>
@@ -46,7 +46,7 @@ if (bundle) {
       id,
       source,
       imports: [
-        { specifier: '@thestralui/core', resolvedId: core },
+        { specifier: 'thestralui/styling', resolvedId: core },
         { specifier: './tokens', resolvedId: tokens },
       ],
     },
@@ -102,7 +102,7 @@ if (bundle) {
         'grep',
         '-l',
         '-E',
-        '"name"[[:space:]]*:[[:space:]]*"@thestralui/compiler-core"',
+        '"name"[[:space:]]*:[[:space:]]*"@thestralui/compiler/core"',
         baseCommit,
         '--',
         '*/package.json',

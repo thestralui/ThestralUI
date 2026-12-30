@@ -1,4 +1,4 @@
-import type { Contact } from '../../../../contracts/src/input/gestures'
+import type { Contact } from '@thestralui/contracts/input/gestures'
 
 type Move = { nativeEvent: { touches: readonly Pick<Contact, 'pageX' | 'pageY'>[] } }
 export function mapGestures(

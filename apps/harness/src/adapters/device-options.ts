@@ -1,0 +1,2 @@
+export * as motionHost from '@thestralui/motion'
+export const deviceOptions = {}

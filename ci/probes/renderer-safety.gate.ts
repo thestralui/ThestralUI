@@ -5,8 +5,6 @@ import { parseSync, Visitor, type Node, type Expression, type Program } from 'ox
 import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
-// These packages run in the CLI, editor or build process, outside the renderer.
-const tools = new Set(['generate-themes'])
 const network = new Set([
   'fetch',
   'sendBeacon',
@@ -31,9 +29,9 @@ function key(node: Node | null | undefined) {
 
 // Resolve a single approved AST site, never an entire file or call name. The
 // production transform can combine consecutive expressions into a sequence.
-const bridge = 'code/core/constants/src/controlCapabilities.ts'
+const bridge = 'packages/thestralui/src/setup/constants/controlCapabilities.ts'
 const loaderModule =
-  'code/core/react-native-web-internals/src/modules/ImageLoader/index.tsx'
+  'packages/platforms/web/src/rendering/dom/modules/ImageLoader/index.tsx'
 
 function bridgeDiagnostic(program: Program, text: (node: Node) => string) {
   // A host may not have subscribed yet. Log the fixed instruction once per
@@ -311,16 +309,15 @@ export default {
     'Check executable production renderer source for network, code evaluation, raw HTML and logging.',
   async run(root = process.cwd()) {
     const violations: Violation[] = []
-    const files = ['code/{core,ui}', 'packages/content', 'packages/content/fonts']
+    const files = ['packages']
       .flatMap((dir) => [
-        ...new Bun.Glob(dir + '/*/src/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}').scanSync(
+        ...new Bun.Glob(dir + '/**/src/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}').scanSync(
           root
         ),
       ])
       .sort()
       .filter(
         (path) =>
-          !(path.startsWith('code/core/') && tools.has(path.split('/')[2])) &&
           !/(?:\.(?:d|test|spec)\.[cm]?[jt]sx?$|\/(?:__tests__|tests?|__fixtures__|fixtures)\/)/.test(
             path
           )

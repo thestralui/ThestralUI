@@ -1,0 +1,97 @@
+{
+  "name": "@thestralui/react-native-screens",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "integrations/system-ui/react-native-screens"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "main": "./dist/cjs/navigation.native.cjs",
+  "module": "./dist/esm/navigation.native.js",
+  "types": "./types/navigation.native.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/navigation.native.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/navigation.native.js",
+        "require": "./dist/cjs/navigation.native.cjs",
+        "default": "./dist/esm/navigation.native.js"
+      },
+      "react-native": "./dist/esm/navigation.native.js",
+      "browser": "./dist/esm/navigation.native.js",
+      "module": "./dist/esm/navigation.native.js",
+      "import": "./dist/esm/navigation.native.js",
+      "require": "./dist/cjs/navigation.native.cjs",
+      "default": "./dist/esm/navigation.native.js"
+    },
+    "./navigation": {
+      "types": "./types/navigation.native.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/navigation.native.js",
+        "require": "./dist/cjs/navigation.native.cjs",
+        "default": "./dist/esm/navigation.native.js"
+      },
+      "react-native": "./dist/esm/navigation.native.js",
+      "browser": "./dist/esm/navigation.native.js",
+      "module": "./dist/esm/navigation.native.js",
+      "import": "./dist/esm/navigation.native.js",
+      "require": "./dist/cjs/navigation.native.cjs",
+      "default": "./dist/esm/navigation.native.js"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    },
+    "./*.native": {
+      "types": "./types/*.native.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.native.js",
+        "require": "./dist/cjs/*.native.cjs",
+        "default": "./dist/esm/*.native.js"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "import": "./dist/esm/*.native.js",
+      "require": "./dist/cjs/*.native.cjs",
+      "default": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.native.js"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-native-screens": "^4"
+  },
+  "peerDependenciesMeta": {
+    "react-native-screens": {
+      "optional": true
+    }
+  }
+}

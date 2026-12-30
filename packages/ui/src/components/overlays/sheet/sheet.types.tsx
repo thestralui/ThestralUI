@@ -1,4 +1,4 @@
-import type { AnimatedNumberStrategy } from '../../../../../contracts/src/motion/animation-driver'
+import type { AnimatedNumberStrategy } from '@thestralui/contracts/motion/animation-driver'
 import type { TransitionProp } from '../../../styling/types/types'
 import type { PortalProps } from '../../../behaviors/layering/Portal'
 import type { PanResponderConfig } from '../../../styling/ports/pan'

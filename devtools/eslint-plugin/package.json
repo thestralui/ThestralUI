@@ -29,7 +29,7 @@
     "test:web": "vitest --run test"
   },
   "dependencies": {
-    "@thestralui/style-grammar": "workspace:*",
+    "@thestralui/core": "workspace:*",
     "@thestralui/language-service": "workspace:*"
   },
   "peerDependencies": {

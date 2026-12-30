@@ -1,5 +1,10 @@
-import { setNativeStyleEngine } from '@thestralui/core'
-import { getStats, isAvailable, link, type ViewSlots } from '@thestralui/native-registry'
+import { setNativeStyleEngine } from 'thestralui/styling'
+import {
+  getStats,
+  isAvailable,
+  link,
+  type ViewSlots,
+} from '@thestralui/nitro-style-engine'
 import {
   createElement,
   Profiler,

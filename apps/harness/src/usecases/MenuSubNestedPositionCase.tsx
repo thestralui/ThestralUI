@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react'
-import { ChevronRight } from '@thestralui/local-icons'
+import { ChevronRight } from 'thestralui/icons'
 import { Button, Menu, Text, YStack } from 'thestralui'
 import { CommandRow } from './MenuSubCase'
 

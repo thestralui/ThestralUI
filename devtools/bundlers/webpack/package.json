@@ -35,10 +35,10 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/core": "workspace:*",
-    "@thestralui/static": "workspace:*",
-    "@thestralui/types": "workspace:*",
-    "esbuild-loader": "^4.2.2"
+    "@thestralui/compiler": "workspace:*",
+    "@thestralui/web": "workspace:*",
+    "esbuild-loader": "^4.2.2",
+    "thestralui": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

@@ -66,8 +66,12 @@ export type InputProps = {
   pointerEvents?: ViewProps['pointerEvents']
 }
 
-export function ControlInput(_props: InputProps): ReactElement | null {
+export let ControlInput = function ControlInput(_props: InputProps): ReactElement | null {
   return null
 }
 
 export type { GestureResponderEvent }
+
+export function bindControlInputHost(hosts: { ControlInput: typeof ControlInput }) {
+  ;({ ControlInput } = hosts)
+}

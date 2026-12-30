@@ -106,7 +106,7 @@
   "ci/probes/fixtures/next/thestralui.build.ts",
   "ci/probes/fixtures/next/thestralui.config.ts",
   "ci/probes/fixtures/runtime/entry.tsx",
-  "ci/probes/fixtures/source/code/example.ts",
+  "ci/probes/fixtures/source/apps/example.ts",
   "ci/probes/fixtures/styling-and-scope-browser/ButtonIsland.tsx",
   "ci/probes/fixtures/styling-and-scope-browser/controls.tsx",
   "ci/probes/fixtures/visual-regression-ssr/fields.tsx",

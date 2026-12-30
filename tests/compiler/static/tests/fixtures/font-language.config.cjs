@@ -1,5 +1,5 @@
-const { createThestralUI, createFont } = require('@thestralui/core')
-const { defaultConfig } = require('@thestralui/config/v6')
+const { createThestralUI, createFont } = require('thestralui/styling')
+const { defaultConfig } = require('thestralui/presets/v6')
 
 const font = (family) =>
   createFont({ family, size: { 4: 14 }, lineHeight: { 4: 20 }, weight: { 4: '400' } })

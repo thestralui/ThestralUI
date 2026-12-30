@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { addLocalExports } from '../../../compiler/static/src/extractor/addLocalExports'
+import { addLocalExports } from '../../../compiler/src/static/extractor/addLocalExports'
 
 test('adds exports for local component declarations without rewriting source', () => {
   const source = `

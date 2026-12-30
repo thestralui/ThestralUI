@@ -1,5 +1,5 @@
-import Static from '@thestralui/static'
-import type { ThestralUIOptions, ZeroGraphReceipt } from '@thestralui/static'
+import Static from '@thestralui/compiler'
+import type { ThestralUIOptions, ZeroGraphReceipt } from '@thestralui/compiler'
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
@@ -55,9 +55,9 @@ const environmentSpecificTransformPluginNames = new Set([
 ])
 
 const oneTsconfigPathsPluginName = 'one:tsconfig-paths'
-const bareThestralUIPackage = /^@thestralui\/[^/?#]+(?:[/?#]|$)/
+const bareThestralUIPackage = /^(?:@thestralui\/[^/?#]+|thestralui)(?:[/?#]|$)/
 const inlineEvaluationThestralUIPackage =
-  /^@thestralui\/(?:config|core|slider|web)(?:[/?#]|$)/
+  /^(?:thestralui|@thestralui\/(?:presets|core|ui|web))(?:[/?#]|$)/
 const externalizablePackageExtensions = new Set(['', '.js', '.mjs', '.cjs'])
 
 // Export condition the compiler's evaluation environment resolves with. A
@@ -76,7 +76,29 @@ function packageDeclaresCompilerCondition(packageDir: string) {
   if (!existsSync(manifest)) return false
   try {
     const exports = JSON.parse(readFileSync(manifest, 'utf8')).exports
-    return JSON.stringify(exports ?? null).includes(`"${THESTRALUI_COMPILER_CONDITION}"`)
+    return Object.values(exports ?? {}).some((route) => {
+      if (
+        !route ||
+        typeof route !== 'object' ||
+        !(THESTRALUI_COMPILER_CONDITION in route)
+      ) {
+        return false
+      }
+      const target = route[THESTRALUI_COMPILER_CONDITION]
+      // The universal compiler branch shields platform selection in a bundler.
+      // Node can externalize it if its import and require graphs are identical.
+      if (
+        target &&
+        typeof target === 'object' &&
+        'import' in target &&
+        'require' in target &&
+        'import' in route &&
+        'require' in route
+      ) {
+        return target.import !== route.import || target.require !== route.require
+      }
+      return true
+    })
   } catch {
     return false
   }
@@ -214,7 +236,7 @@ function scanInstalledThestralUIPackages(
   const externalizable = new Set<string>()
   const compilerCondition = new Set<string>()
 
-  for (const modulePath of packageRequire.resolve.paths('@thestralui/core') || []) {
+  for (const modulePath of packageRequire.resolve.paths('thestralui/styling') || []) {
     const scopePath = path.join(modulePath, '@thestralui')
     if (!existsSync(scopePath)) continue
     for (const entry of readdirSync(scopePath, { withFileTypes: true })) {
@@ -439,8 +461,8 @@ function createNativeEvaluationPlugin(
 ): Plugin {
   const facadeId = '\0thestralui-native-evaluation'
   const modules = new Map([
-    [facadeId, '@thestralui/react-native-web-lite'],
-    [`${facadeId}:core`, '@thestralui/core/native'],
+    [facadeId, '@thestralui/web/react-native-compat/index'],
+    [`${facadeId}:core`, 'thestralui/native'],
     [`${facadeId}:thestralui`, 'thestralui/native'],
   ])
   return {
@@ -450,7 +472,7 @@ function createNativeEvaluationPlugin(
       handler(source) {
         // run before the app's web aliases, only in the compiler environment.
         if (source === 'react-native') return facadeId
-        if (source === '@thestralui/core' || source === '@thestralui/web') {
+        if (source === 'thestralui/styling') {
           return `${facadeId}:core`
         }
         if (source === 'thestralui') {
@@ -462,7 +484,7 @@ function createNativeEvaluationPlugin(
       const moduleName = modules.get(id)
       if (!moduleName) return
       const modulePath = resolve(moduleName)
-      const colorPath = resolve('@thestralui/react-native-web-lite/nativeColors')
+      const colorPath = resolve('@thestralui/web/nativeColors')
       const nativePlatform = nativePlatformLiteral
         ? JSON.parse(nativePlatformLiteral)
         : undefined
@@ -476,7 +498,7 @@ function createNativeEvaluationPlugin(
       if (id === facadeId) names.push('PlatformColor', 'DynamicColorIOS')
       return `import { createRequire } from 'node:module'
 const require = createRequire(${JSON.stringify(path.join(root, 'package.json'))})
-const { requireNativeEvaluationModule } = require(${JSON.stringify(resolve('@thestralui/static'))})
+const { requireNativeEvaluationModule } = require(${JSON.stringify(resolve('@thestralui/compiler'))})
 const rn = { ...requireNativeEvaluationModule(${JSON.stringify(modulePath)}, ${nativePlatformLiteral || 'undefined'})${colors} }
 export const { ${[...new Set(names)].join(', ')} } = rn
 export default rn`
@@ -519,6 +541,34 @@ function isInstalled(projectRoot: string, id: string): boolean {
   }
 }
 
+// Vite serves linked packages as source. Include component entries in the
+// same optimized graph as setup so they share its live UI bindings. Follow the
+// web export map, without pulling native integrations or optional peers in.
+function linkedComponentEntries(root: string): string[] {
+  if (!isInstalled(root, 'thestralui/package.json')) return []
+  const req = createRequire(path.join(root, 'package.json'))
+  const manifest = req.resolve('thestralui/package.json')
+  if (normalizePath(manifest).includes('/node_modules/')) return []
+  const { exports } = req(manifest)
+  return Object.keys(exports ?? {})
+    .filter((id) => {
+      const target = exports[id]
+      const browser = typeof target === 'string' ? target : target?.browser
+      if (typeof browser !== 'string' || !/\.[cm]?js$/.test(browser)) return false
+      const entry = path.resolve(path.dirname(manifest), browser)
+      if (!existsSync(entry)) return false
+      const source = readFileSync(entry, 'utf8')
+      // The public wrapper also serves browser-only activation groups. Its
+      // default assembly target owns the actual component imports.
+      const origin = source.match(/from ['"](#assembly\/[^'"]+)['"]/)
+      const implementation = origin
+        ? readFileSync(createRequire(entry).resolve(origin[1]), 'utf8')
+        : source
+      return implementation.includes('@thestralui/ui/components/')
+    })
+    .map((id) => 'thestralui' + id.slice(1))
+}
+
 function addIfInstalled(
   userConf: { optimizeDeps?: { include?: string[] } },
   projectRoot: string | undefined,
@@ -535,28 +585,36 @@ function addIfInstalled(
 }
 
 type AliasOptions = {
-  /** use @thestralui/react-native-web-lite, 'without-animated' for smaller bundle */
+  /** use @thestralui/web/react-native-compat/index, 'without-animated' for smaller bundle */
   rnwLite?: boolean | 'without-animated'
-  /** alias react-native-svg to @thestralui/react-native-svg's web entry */
+  /** alias both React Native SVG spellings to @thestralui/web/svg */
   svg?: boolean
 }
 
 type AliasEntry = { find: string | RegExp; replacement: string }
 
-function svgWebEntry() {
-  // A linked workspace dependency is served directly during development.
-  // require.resolve selects CJS, whose named exports browsers cannot import.
+// A linked workspace dependency is served directly during development. Read
+// the web export map because require.resolve would select its CommonJS build.
+function webEntry(route: string) {
+  const manifest = resolve('@thestralui/web/package.json')
+  const routes = _pluginRequire(manifest).exports
+  const target = routes[`./${route}`] ?? routes['./*']
+  const esm = target.browser ?? target.import
   return normalizePath(
-    path.join(
-      path.dirname(resolve('@thestralui/react-native-svg/package.json')),
-      'dist/esm/index.mjs'
+    path.resolve(
+      path.dirname(manifest),
+      (typeof esm === 'string' ? esm : esm.import).replace('*', route)
     )
   )
 }
 
 function resolveSvgWeb(source: string) {
-  if (source === 'react-native-svg' || source === '@thestralui/react-native-svg') {
-    return svgWebEntry()
+  if (
+    source === 'react-native-svg' ||
+    source === '@thestralui/react-native-svg' ||
+    source === '@thestralui/web/svg'
+  ) {
+    return webEntry('svg')
   }
 }
 
@@ -565,7 +623,7 @@ const svgOptimizerPlugin: Plugin = {
   name: 'thestralui-svg-optimizer',
   enforce: 'pre',
   resolveId: {
-    filter: { id: /^(?:react-native-svg|@thestralui\/react-native-svg)$/ },
+    filter: { id: /^(?:react-native-svg|@thestralui\/(?:react-native-svg|web\/svg))$/ },
     handler(source) {
       return resolveSvgWeb(source)
     },
@@ -582,7 +640,7 @@ export function thestraluiAliases(options: AliasOptions = {}): AliasEntry[] {
   if (options.svg) {
     // both spellings, because a bare-specifier alias leaves the cjs entry
     // reachable and vite serves that file to the browser untransformed.
-    const svg = svgWebEntry()
+    const svg = webEntry('svg')
     aliases.push(
       { find: 'react-native-svg', replacement: svg },
       { find: '@thestralui/react-native-svg', replacement: svg }
@@ -590,50 +648,41 @@ export function thestraluiAliases(options: AliasOptions = {}): AliasEntry[] {
   }
 
   if (options.rnwLite) {
-    // base package path for subpath imports (package directory, not entry file)
-    const rnwlBase = path.dirname(
-      resolve('@thestralui/react-native-web-lite/package.json')
+    const rnwl = webEntry(
+      options.rnwLite === 'without-animated'
+        ? 'react-native-compat/without-animated'
+        : 'react-native-compat/index'
     )
-    // vite aliases need the esm entry; require.resolve points at cjs.
-    const rnwl = normalizePath(
-      path.join(
-        rnwlBase,
-        options.rnwLite === 'without-animated'
-          ? 'dist/esm/without-animated.mjs'
-          : 'dist/esm/index.mjs'
-      )
-    )
-    // only alias deep imports that rnw-lite actually implements. unimplemented
-    // react-native-web exports must fall through to the full package.
-    const rnwlFlatModules = readdirSync(path.join(rnwlBase, 'dist/esm'))
-      .filter((file) => file.endsWith('.mjs'))
-      .map((file) => file.slice(0, -'.mjs'.length))
-      .filter((name) => /^[A-Za-z0-9_]+$/.test(name))
-    aliases.push(
-      {
-        // map deep RNW paths like dist/exports/StyleSheet/preprocess to rnw-lite's flat structure
-        // extracts the final path segment (e.g. "preprocess" or "createReactDOMStyle")
+    const base = path.dirname(rnwl)
+    // Only redirect deep modules that the lightweight implementation supplies.
+    // The rest must still resolve through the application's React Native Web.
+    for (const directory of [base, path.join(base, '../rendering')]) {
+      const modules = readdirSync(directory)
+        .filter((file) => /^[\w]+\.mjs$/.test(file))
+        .map((file) => file.slice(0, -4))
+      if (!modules.length) continue
+      aliases.push({
         find: new RegExp(
-          `^react-native(?:-web)?\\/dist\\/(?:exports|modules)\\/(?:.*\\/)?(${rnwlFlatModules.join('|')})$`
+          `^react-native(?:-web)?/dist/(?:exports|modules)/(?:.*/)?(${modules.join('|')})$`
         ),
-        replacement: `${normalizePath(rnwlBase)}/dist/esm/$1.mjs`,
+        replacement: `${normalizePath(directory)}/$1.mjs`,
+      })
+    }
+    aliases.push(
+      { find: /^react-native$/, replacement: rnwl },
+      {
+        find: /^react-native\/Libraries\/Utilities\/codegenNativeComponent$/,
+        replacement: `${normalizePath(base)}/codegenNativeComponent.mjs`,
       },
       {
-        find: /^react-native$/,
-        replacement: rnwl,
-      },
-      {
-        find: /^react-native\/(Libraries\/Utilities\/codegenNativeComponent|Libraries\/Utilities\/codegenNativeCommand)$/,
-        replacement: `${rnwlBase}/$1`,
+        find: /^react-native\/Libraries\/Utilities\/codegenNativeCommands?$/,
+        replacement: `${normalizePath(base)}/codegenNativeCommands.mjs`,
       },
       {
         find: 'react-native/package.json',
-        replacement: resolve('@thestralui/react-native-web-lite/package.json'),
+        replacement: resolve('@thestralui/web/package.json'),
       },
-      {
-        find: /^react-native-web$/,
-        replacement: rnwl,
-      }
+      { find: /^react-native-web$/, replacement: rnwl }
     )
   }
 
@@ -849,7 +898,7 @@ export type ThestralUIVitePluginOptions = ThestralUIOptions & {
 export type ThestralUIInternalPluginOptions = ThestralUIVitePluginOptions & {
   /**
    * Wraps compiler-extracted ThestralUI CSS before it is served.
-   * `@thestralui/tailwind/vite` uses it to put those rules in `@layer thestralui`, which is
+   * `@thestralui/vite-plugin/tailwind` uses it to put those rules in `@layer thestralui`, which is
    * what orders them against official Tailwind's `theme`/`utilities` layers.
    */
   wrapExtractedCSS?: (css: string) => string
@@ -864,7 +913,7 @@ export type ThestralUIInternalPluginOptions = ThestralUIVitePluginOptions & {
 /**
  * The base ThestralUI Vite plugins plus the one config loader they evaluate through.
  *
- * `@thestralui/tailwind/vite` wraps this: it reuses the returned loader for its own
+ * `@thestralui/vite-plugin/tailwind` wraps this: it reuses the returned loader for its own
  * scanner plugin, so the ThestralUI config is evaluated exactly once for both.
  */
 export function createThestralUIPlugins({
@@ -1117,11 +1166,17 @@ export function createThestralUIPlugins({
     cssMap.clear()
   }
 
+  const excludedId = '\0thestralui-excluded'
+  function loadExcluded(id: string) {
+    if (id === excludedId) return Static.excludedModuleSource('esm')
+  }
   const basePlugin: Plugin = {
     name: 'thestralui',
     enforce: 'pre',
 
+    load: loadExcluded,
     resolveId(source) {
+      if (source === excludedId) return excludedId
       if (
         disableResolveConfig ||
         thestraluiOptionsIn.platform === 'native' ||
@@ -1256,12 +1311,8 @@ export function createThestralUIPlugins({
                 extensions,
                 alias: {
                   ...(options.platform !== 'native' && {
-                    'react-native/Libraries/Renderer/shims/ReactFabric': resolve(
-                      '@thestralui/proxy-worm'
-                    ),
-                    'react-native/Libraries/Utilities/codegenNativeComponent': resolve(
-                      '@thestralui/proxy-worm'
-                    ),
+                    'react-native/Libraries/Renderer/shims/ReactFabric': excludedId,
+                    'react-native/Libraries/Utilities/codegenNativeComponent': excludedId,
                     ...(!useReactNativeWebLite && {
                       'react-native': resolveReactNativeWebEsm(),
                     }),
@@ -1315,6 +1366,11 @@ export function createThestralUIPlugins({
           ],
         },
         optimizeDeps: {
+          // Dependency optimization runs its own bundler. Resolve the same virtual
+          // module there before it attempts to read the alias from disk.
+          rolldownOptions: {
+            plugins: [{ name: 'thestralui-excluded', load: loadExcluded }],
+          },
           // upstream react-native-web must not be pre-bundled when aliased to lite
           exclude: ['react-native-web'],
           include,
@@ -1355,49 +1411,22 @@ export function createThestralUIPlugins({
       userConf.optimizeDeps.include.push('inline-style-prefixer')
       addIfInstalled(userConf, userConf.root, ['@react-native/normalize-color'])
 
-      // pre-bundle core and web alongside thestralui packages that use internal
-      // contexts and hooks. if either remains linked while these entries are
-      // optimized, Provider imports and optimized consumers can receive
-      // separate theme/component/config contexts even with resolve.dedupe.
-      //
-      // @thestralui/sheet/controller is the lightweight controller subpath imported
-      // by popover/dialog/select; the app imports @thestralui/sheet (full). if these
-      // land in separate optimized chunks they each get their own copy of
-      // SheetControllerContext, so the SheetController provider (from /controller)
-      // and the Sheet consumer (from the full entry) never match and adapted
-      // sheets silently never open. include both so they share one context chunk.
-      // ThemeUpdate follows the same rule: its internal implementation must
-      // patch the Theme context provided by the root package instead of
-      // creating a second copy.
-      addIfInstalled(userConf, userConf.root, [
-        '@thestralui/core',
-        '@thestralui/core/theme-update',
-        '@thestralui/web',
-        '@thestralui/web/theme-update',
-        '@thestralui/animations-css',
-        '@thestralui/animations-css/extras',
-        '@thestralui/toast',
-        '@thestralui/sheet',
-        '@thestralui/sheet/controller',
-      ])
+      // Keep context providers and their consumers in a single optimized graph.
+      const shared = [
+        'thestralui',
+        ...linkedComponentEntries(userConf.root || process.cwd()),
+        'thestralui/styling',
+        'thestralui/compiled',
+        'thestralui/animations/css',
+        '@thestralui/web/animated-number',
+        'thestralui/toast',
+        'thestralui/sheet',
+      ]
+      addIfInstalled(userConf, userConf.root, shared)
 
-      // dedupe thestralui packages so nested resolutions collapse to a single
-      // instance. pairs with the include above: include pre-bundles, dedupe
-      // prevents duplicate bundling when sub-deps re-resolve them. animations-css
-      // needs the same treatment because apps can import both its root transition
-      // driver and its /extras animated-number driver.
       userConf.resolve ||= {}
       userConf.resolve.dedupe ||= []
-      for (const id of [
-        'thestralui',
-        '@thestralui/core',
-        '@thestralui/core/theme-update',
-        '@thestralui/web',
-        '@thestralui/web/theme-update',
-        '@thestralui/animations-css',
-        '@thestralui/toast',
-        '@thestralui/sheet',
-      ]) {
+      for (const id of shared) {
         if (
           !userConf.resolve.dedupe.includes(id) &&
           isInstalled(userConf.root || process.cwd(), id)
@@ -1405,10 +1434,6 @@ export function createThestralUIPlugins({
           userConf.resolve.dedupe.push(id)
         }
       }
-
-      if (!shouldExtract) return
-
-      userConf.optimizeDeps.include.push('@thestralui/core/inject-styles')
     },
 
     async configResolved(resolvedConfig) {

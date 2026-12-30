@@ -4,7 +4,7 @@ import {
 } from '../../../runtime/ports/select-events'
 import { useAdaptContext } from '../../../behaviors/layering/adapt/Adapt'
 import { Dismissable } from '../../../behaviors/layering/Dismissable'
-import { FocusScope } from '../../../behaviors/focus/scope/FocusScope.native'
+import { FocusScope } from '../../../behaviors/focus/scope/FocusScope'
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
 
 import { Portal } from '../../../behaviors/layering/Portal'

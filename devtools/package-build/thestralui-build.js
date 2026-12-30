@@ -221,10 +221,14 @@ function moduleHasSideEffects(id) {
   return sideEffectsMatch(packageInfo.sideEffects, subpath)
 }
 
-function stripRolldownRegionComments(contents) {
-  return contents
-    .replace(/^\/\/#region[^\n]*(?:\n|$)/gm, '')
-    .replace(/^\/\/#endregion[^\n]*(?:\n|$)/gm, '')
+function stripRolldownRegionComments(contents, sourceMap) {
+  // Region markers are unmapped lines. Remove their empty mapping rows with
+  // them so the next statement keeps its original generated position.
+  const rows = sourceMap?.mappings.split(';')
+  const lines = contents.split('\n')
+  const keep = lines.map((line, i) => !/^\/\/#(?:end)?region/.test(line) || !!rows?.[i])
+  if (rows) sourceMap.mappings = rows.filter((_, i) => keep[i] !== false).join(';')
+  return lines.filter((_, i) => keep[i]).join('\n')
 }
 
 const preserveRequireModuleId = 'thestralui-build:preserve-require'
@@ -384,9 +388,172 @@ function resolveOutputModuleSpecifier(
   return specifier
 }
 
+// A partial browser install and a full adapter install must write through
+// the same live exports. Split only unconditional assignments to module
+// locals. Leave setters with other work intact, including their call order.
+function browserHostSetters({ types: t }) {
+  return {
+    visitor: {
+      Program: {
+        exit(path) {
+          const locals = new Set()
+          const functions = []
+          for (const statement of path.node.body) {
+            const node = t.isExportNamedDeclaration(statement)
+              ? statement.declaration
+              : statement
+            if (t.isVariableDeclaration(node, { kind: 'let' })) {
+              for (const decl of node.declarations) {
+                if (t.isIdentifier(decl.id)) locals.add(decl.id.name)
+              }
+            }
+            if (t.isFunctionDeclaration(node) && node.id?.name.startsWith('bind'))
+              functions.push(node)
+          }
+          for (const fn of functions) {
+            const [parameter] = fn.params
+            if (fn.params.length !== 1 || !t.isIdentifier(parameter)) continue
+            const statements = fn.body.body.filter((s) => !t.isEmptyStatement(s))
+            const setters = new Map()
+            const calls = []
+            for (const statement of statements) {
+              const expr = statement.expression
+              if (
+                !t.isAssignmentExpression(expr, { operator: '=' }) ||
+                !t.isIdentifier(expr.left) ||
+                !locals.has(expr.left.name) ||
+                !t.isMemberExpression(expr.right, { computed: false }) ||
+                !t.isIdentifier(expr.right.object, { name: parameter.name }) ||
+                !t.isIdentifier(expr.right.property)
+              )
+                break
+              const name = '__' + fn.id.name + '_' + expr.right.property.name
+              if (setters.has(name) || path.scope.hasBinding(name)) break
+              const id = t.identifier(name)
+              const value = t.identifier(expr.left.name === 'value' ? 'next' : 'value')
+              const setter = t.functionDeclaration(
+                id,
+                [value],
+                t.blockStatement([
+                  t.expressionStatement(
+                    t.assignmentExpression('=', expr.left, t.cloneNode(value))
+                  ),
+                ])
+              )
+              setters.set(name, t.exportNamedDeclaration(setter))
+              calls.push(
+                t.expressionStatement(t.callExpression(t.cloneNode(id), [expr.right]))
+              )
+            }
+            if (calls.length !== statements.length) continue
+            fn.body.body = calls
+            path.node.body.push(...setters.values())
+          }
+        },
+      },
+    },
+  }
+}
+
+// Share web React imports across components. Keep each external binding in
+// its own module so a consumer importing one hook can drop the other hooks.
+// A namespace import must still resolve to React's original namespace.
+function sharedReactImports(peers, file) {
+  return ({ types: t }) => ({
+    visitor: {
+      ImportDeclaration(declaration) {
+        const { source, specifiers } = declaration.node
+        const id = source.value
+        if (!specifiers.length || (id !== 'react' && id !== 'react/jsx-runtime')) return
+        declaration.replaceWithMultiple(
+          specifiers.map((specifier) => {
+            const namespace = t.isImportNamespaceSpecifier(specifier)
+            const name = namespace
+              ? 'namespace'
+              : t.isImportDefaultSpecifier(specifier)
+                ? 'default'
+                : specifier.imported.name
+            const target = path.resolve('dist/peers', basename(id), name + '.mjs')
+            // Metro lowers normal imports and named exports to CommonJS but
+            // does not lower the "export * as" form in dependency modules.
+            const request = JSON.stringify(id)
+            peers.set(
+              target,
+              namespace
+                ? `import * as namespace from ${request}\nexport { namespace }\n`
+                : `export { ${name} } from ${request}\n`
+            )
+            const local = namespace
+              ? t.importSpecifier(specifier.local, t.identifier(name))
+              : specifier
+            const relative = path
+              .relative(dirname(file), target)
+              .split(path.sep)
+              .join('/')
+            return t.importDeclaration(
+              [local],
+              t.stringLiteral(relative.startsWith('.') ? relative : './' + relative)
+            )
+          })
+        )
+      },
+    },
+  })
+}
+
+// Turbopack treats live exports written via object destructuring as constants.
+// Lower those assignments before it sees the web modules, with source positions
+// chained through Rolldown. Native and CommonJS have their own emit paths.
+function loadWebModule(file, peers, splitHosts) {
+  const plugins = []
+  if (/\(\{[\w$,\s]+\}\s*=\s*[\w$]+\s*\)/.test(file.contents))
+    plugins.push(require('@babel/plugin-transform-destructuring'))
+  if (peers && /from ["']react(?:\/jsx-runtime)?["']/.test(file.contents))
+    plugins.push(sharedReactImports(peers, file.path))
+  if (splitHosts && /\bfunction bind[\w$]+\(/.test(file.contents))
+    plugins.push(browserHostSetters)
+  if (!plugins.length) return file.contents
+  const { code, map } = require('@babel/core').transformSync(file.contents, {
+    babelrc: false,
+    configFile: false,
+    filename: file.path,
+    sourceMaps: !shouldSkipSourceMaps,
+    plugins,
+  })
+  return { code, map }
+}
+
+// Compress component implementations before the final web emit. Keep names,
+// client directives and purity annotations for downstream bundlers. Feeding the
+// transform back to Rolldown also chains the source map through both passes.
+async function compressWebImplementation(code, id) {
+  // The island linker reads the bind functions and their assignments.
+  if (/\bfunction bind[\w$]+\(/.test(code)) return
+  const output = await require('@swc/core').minify(
+    { [id]: code },
+    {
+      module: true,
+      compress: {
+        passes: 3,
+        toplevel: true,
+        pure_getters: 'strict',
+        directives: false,
+        const_to_let: false,
+      },
+      mangle: false,
+      format: { comments: 'all' },
+      sourceMap: !shouldSkipSourceMaps,
+    }
+  )
+  // Inlining a pure getter as a property read can make a whole compound
+  // component reachable. Leave those modules to the consuming bundler.
+  const annotations = (text) => text.split('__PURE__').length
+  if (annotations(output.code) >= annotations(code)) return output
+}
+
 async function fullySpecifyOutputs(
   outputs,
-  { format, outputExtension, availableOutputPaths }
+  { format, outputExtension, availableOutputPaths, peers, webRing }
 ) {
   const jsOutputs = outputs.filter((file) => file?.path.endsWith('.js'))
   if (!jsOutputs.length) {
@@ -417,12 +584,26 @@ async function fullySpecifyOutputs(
                 outputPaths
               )
               return {
-                id: resolved,
+                id: sharedSpecifier(file.path, resolved),
                 external: true,
               }
             },
+            transform(code, id) {
+              if (
+                id === file.path &&
+                (webRing === 'core' || webRing === 'ui' || webRing === 'platforms/web')
+              )
+                return compressWebImplementation(code, id)
+            },
             load(id) {
-              if (id === file.path) return file.contents
+              if (id === file.path)
+                return outputExtension === '.mjs'
+                  ? loadWebModule(
+                      file,
+                      peers,
+                      webRing === 'ui' || webRing === 'platforms/web'
+                    )
+                  : file.contents
             },
           },
         ],
@@ -444,12 +625,13 @@ async function fullySpecifyOutputs(
           throw new Error(`rolldown did not emit ${file.path}`)
         }
 
+        const map = chunk.map ? { ...chunk.map } : null
         transformed.set(file.path, {
-          code: stripRolldownRegionComments(restoreGlobalRequire(chunk.code)).replace(
-            /\n?\/\/# sourceMappingURL=.*(?:\n|$)/g,
-            ''
-          ),
-          map: chunk.map || null,
+          code: stripRolldownRegionComments(
+            restoreGlobalRequire(chunk.code),
+            map
+          ).replace(/\n?\/\/# sourceMappingURL=.*(?:\n|$)/g, ''),
+          map,
         })
       } finally {
         await bundle.close?.()
@@ -598,12 +780,53 @@ const bundleOnly = buildConfig.bundleOnly || null
 // if bundleExternal is set, always keep those packages external
 const bundleExternal = buildConfig.bundleExternal || null
 
-const shouldBuildCJS = Boolean(pkgMain || buildOutputs.has('cjs'))
+// A shared ESM entry resolves identically for import and require. Its JS sits
+// beside its declaration so TypeScript also follows the single exports target.
+const sharedEntries = new Map(
+  Object.values(pkg.imports?.['#runtime/*'] ? pkg.exports : {})
+    .filter(
+      (target) =>
+        typeof target === 'string' && /^\.\/types\/entries\/[a-z0-9/-]+\.js$/.test(target)
+    )
+    .map((target) => [
+      path.resolve('dist/esm', target.slice('./types/'.length)),
+      path.resolve(target),
+    ])
+)
+
+function sharedEntry(file) {
+  return sharedEntries.get(file.replace(/(?:\.native)?\.[cm]?js$/, '.js'))
+}
+
+function sharedSpecifier(file, specifier) {
+  if (!sharedEntries.size || !specifier.startsWith('.')) return specifier
+  const importer = sharedEntry(file)
+  const resolved = path.resolve(dirname(file), specifier)
+  const target = sharedEntry(resolved)
+  if (target) {
+    const relative = path
+      .relative(dirname(importer || file), target)
+      .split(path.sep)
+      .join('/')
+    return relative.startsWith('.') ? relative : './' + relative
+  }
+  if (!importer) return specifier
+  // Delegate the platform choice to the package's private imports wildcard.
+  const stem = path.relative('dist/esm', resolved).split(path.sep).join('/')
+  if (stem.startsWith('../') || !stem.endsWith('.mjs'))
+    throw Error('Invalid shared entry import ' + specifier)
+  return '#runtime/' + stem.slice(0, -4)
+}
+
+const shouldBuildCJS = Boolean(
+  (pkgMain && (!sharedEntries.size || pkgMain !== pkgModule)) || buildOutputs.has('cjs')
+)
 const shouldBuildESM = Boolean(
   pkgModule || buildOutputs.has('esm') || (!pkgMain && !pkgModuleJSX && pkgBin)
 )
 const shouldBuildTypes = Boolean(pkgTypes || buildOutputs.has('types'))
 const flatOut =
+  !sharedEntries.size &&
   [shouldBuildCJS, shouldBuildESM, Boolean(pkgModuleJSX)].filter(Boolean).length === 1
 const flatCJS =
   flatOut ||
@@ -913,7 +1136,7 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
 
     const results = await Promise.allSettled([
       //
-      skipTypes ? null : buildTsc(allFiles.filter((x) => /\.tsx?$/.test(x))),
+      skipTypes ? null : buildTsc(allFiles),
       buildJs(allFiles, distBuild),
     ])
     const failure = results.find((result) => result.status === 'rejected')
@@ -921,8 +1144,8 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
       throw failure.reason
     }
 
-    // Run afterBuild script if defined
-    await runAfterBuild()
+    // Source-based builds can fail before we replace the last working dist.
+    runBuildScript('afterBuild')
 
     if (!skipJS) {
       await Promise.all(
@@ -936,16 +1159,32 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
     }
 
     if (cleanOutput && !skipJS) {
+      if (sharedEntries.size) {
+        await pruneStaleOutputs('types/entries', distBuild.outputs, [
+          '**/*.js',
+          '**/*.js.map',
+        ])
+      }
       await pruneStaleOutputs(
         'dist',
         distBuild.outputs,
-        flatCJS ? ['**/*'] : ['cjs/**/*', 'esm/**/*', 'jsx/**/*']
+        flatCJS ? ['**/*'] : ['cjs/**/*', 'esm/**/*', 'jsx/**/*', 'peers/**/*']
       )
       // JS-only CI packs checked-in declarations. A previous full build leaves ignored maps.
       if (shouldSkipTypes && shouldBuildTypes && !declarationToRoot && !shouldWatch) {
         await pruneStaleOutputs('types', new Set(), ['**/*.d.ts.map'])
       }
     }
+
+    // Bundle selection reads the emitted graph. Watch mode keeps the full
+    // graph available for changes to imports and re-exports between builds.
+    if (
+      !skipJS &&
+      !shouldWatch &&
+      pkg.scripts?.afterEmit &&
+      [...distBuild.outputs].some((file) => file.endsWith('.mjs'))
+    )
+      runBuildScript('afterEmit')
 
     console.info('built', pkg.name, 'in', Date.now() - start, 'ms')
   } catch (error) {
@@ -956,29 +1195,29 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
   }
 }
 
-async function runAfterBuild() {
-  const afterBuild = pkg.scripts?.afterBuild
-  if (!afterBuild) return
+function runBuildScript(name) {
+  const command = pkg.scripts?.[name]
+  if (!command) return
 
   try {
-    console.info('Running afterBuild script...')
+    console.info('Running', name, 'script...')
     const start = Date.now()
 
-    childProcess.execSync(afterBuild, {
+    childProcess.execSync(command, {
       stdio: 'inherit',
       cwd: process.cwd(),
     })
 
-    console.info('afterBuild completed in', Date.now() - start, 'ms')
+    console.info(name, 'completed in', Date.now() - start, 'ms')
   } catch (error) {
-    console.error('afterBuild failed:', error.message)
+    console.error(name, 'failed:', error.message)
     if (!shouldWatch) {
       throw error
     }
   }
 }
 
-async function buildTsc(allFiles) {
+async function buildTsc(sources) {
   if (!shouldBuildTypes || jsOnly || shouldSkipTypes) return
   if (shouldSkipInitialTypes) {
     shouldSkipInitialTypes = false
@@ -992,6 +1231,9 @@ async function buildTsc(allFiles) {
     const { config, error } = await loadTsConfig()
     if (error) throw error
 
+    const allFiles = sources.filter(
+      (name) => /\.tsx?$/.test(name) || (config.options.allowJs && /\.jsx?$/.test(name))
+    )
     if (config.options.isolatedDeclarations) {
       const oxc = await import('oxc-transform')
 
@@ -1065,15 +1307,20 @@ async function pruneStaleOutputs(targetDir, expected, patterns) {
       onlyFiles: false,
     }
   )
-  for (const entry of existing) {
-    if (!entry.dirent.isFile() && !entry.dirent.isSymbolicLink()) continue
-    const file = entry.path
-    if (!normalizedExpected.has(normalize(file))) {
-      const candidate = path.resolve(file)
-      if (candidate !== targetRoot && !candidate.startsWith(`${targetRoot}${path.sep}`)) {
-        throw new Error(`refusing to prune output outside ${targetDir}: ${file}`)
-      }
+  // Archives omit empty directories. Prune children first so dist matches
+  // the packed tree even after an output moves to another directory.
+  for (const { dirent, path: file } of existing.sort(
+    (a, b) => b.path.length - a.path.length
+  )) {
+    if (normalizedExpected.has(normalize(file))) continue
+    const candidate = path.resolve(file)
+    if (!candidate.startsWith(targetRoot + path.sep)) {
+      throw new Error(`refusing to prune output outside ${targetDir}: ${file}`)
+    }
+    if (dirent.isFile() || dirent.isSymbolicLink()) {
       await FSE.unlink(candidate)
+    } else if (dirent.isDirectory() && targetDir === 'dist') {
+      if (!(await FSE.readdir(candidate)).length) await FSE.rmdir(candidate)
     }
   }
 }
@@ -1087,9 +1334,20 @@ async function pruneStaleDeclarations(targetDir, allFiles) {
   const dir = normalize(targetDir)
   const expected = new Set()
   for (const file of allFiles) {
-    const base = path.join(dir, ...file.split('/').slice(1)).replace(/\.tsx?$/, '')
+    const base = path.join(dir, ...file.split('/').slice(1)).replace(/\.[jt]sx?$/, '')
     expected.add(`${base}.d.ts`)
     expected.add(`${base}.d.ts.map`)
+  }
+  // Declaration-only modules are inputs to the emitted graph, but tsc never
+  // copies them. Keep their path relative to src alongside the inferred types.
+  for (const file of await fastGlob('src/**/*.d.ts', {
+    ignore: ['**/__tests__/**', '**/*.test.d.ts', '**/tests/**'],
+  })) {
+    const output = path.join(dir, path.relative('src', file))
+    if (expected.has(output)) continue
+    expected.add(output)
+    await FSE.ensureDir(path.dirname(output))
+    await writeIfUnchanged(output, await FSE.readFile(file, 'utf8'))
   }
   await pruneStaleOutputs(dir, expected, ['**/*.d.ts', '**/*.d.ts.map'])
 }
@@ -1104,7 +1362,8 @@ async function emitDeclarationsWithTsgo(targetDir, allFiles) {
     declarationProject,
     {
       extends: sourceProject.startsWith('.') ? sourceProject : `./${sourceProject}`,
-      files: allFiles,
+      // Glob completion order can change which declaration owns a shared union.
+      files: [...allFiles].sort(),
       include: [],
       exclude: [],
     },
@@ -1177,14 +1436,20 @@ async function normalizeDeclarations(declarationRoot, allFiles) {
       const relativeFile = path.relative(path.resolve('src'), path.resolve(file))
       const declarationPath = path
         .join(declarationRoot, relativeFile)
-        .replace(/\.tsx?$/, '.d.ts')
+        .replace(/\.[jt]sx?$/, '.d.ts')
       const output = await FSE.readFile(declarationPath, 'utf8')
       const normalized = output
-        .replace(/(["'])@thestralui\/([^/"']+)\/types\1/g, '$1@thestralui/$2$1')
+        // Inference follows the generated declarations behind the two native
+        // type-only barrels. Consumers resolve those through their public paths.
         .replace(
-          /(["'])@thestralui\/react-native-types\/src\1/g,
-          '$1@thestralui/react-native-types$1'
+          /(["'])@thestralui\/ui\/styling\/types\/native\/generated(-legacy)?\1/g,
+          (_, quote, legacy) =>
+            quote +
+            '@thestralui/ui/styling/types/native/' +
+            (legacy ? 'legacy' : 'index') +
+            quote
         )
+        .replace(/(["'])@thestralui\/([^/"']+)\/types\1/g, '$1@thestralui/$2$1')
         .replace(
           /(\bfrom\s*|\bimport\s*\(\s*|^import\s+)(["'])(\.\.?(?:\/[^"'\n]*)?)\2/gm,
           (_, prefix, quote, specifier) =>
@@ -1583,10 +1848,16 @@ async function esbuildWriteIfChanged(
         let path = file.path
 
         const isMap = path.endsWith('.js.map')
+        if (
+          platform === 'native' &&
+          sharedEntries.size &&
+          sharedEntry(path.replace(/\.map$/, ''))
+        )
+          return
 
         if (path.endsWith('.js') || isMap) {
           const [, extPlatform] =
-            path.match(/(web|native|ios|android)\.js(\.map)?$/) ?? []
+            path.match(/\.(web|native|ios|android)\.js(\.map)?$/) ?? []
 
           if (platform === 'native') {
             if (!extPlatform && nativeFilesMap[path.replace('.js', '.native.js')]) {
@@ -1755,13 +2026,23 @@ async function esbuildWriteIfChanged(
     return
   }
 
-  const transformedOutputs = opts.bundle
-    ? new Map()
-    : await fullySpecifyOutputs(outputs, {
-        format: isESM ? 'esm' : 'cjs',
-        outputExtension: platform === 'native' ? '.native.js' : '.mjs',
-        availableOutputPaths: distBuild.available,
-      })
+  const webRing = isESM && platform === 'web' ? pkg.thestralui?.ring : undefined
+  const peers = webRing === 'ui' ? new Map() : null
+  const nativeCjs = platform === 'native' && !isESM && !avoidCJS
+  const specify = (outputExtension) =>
+    fullySpecifyOutputs(outputs, {
+      format: isESM ? 'esm' : 'cjs',
+      peers,
+      webRing,
+      outputExtension,
+      availableOutputPaths: distBuild.available,
+    })
+  const [transformedOutputs, nativeCjsOutputs] = await Promise.all([
+    opts.bundle ? null : specify(platform === 'native' ? '.native.js' : '.mjs'),
+    nativeCjs && !opts.bundle ? specify('.native.cjs') : null,
+  ])
+
+  for (const [file, source] of peers || []) flush(file, source)
 
   await Promise.all(
     outputs.map(async (file) => {
@@ -1772,7 +2053,8 @@ async function esbuildWriteIfChanged(
       if (!path.endsWith('.js')) return
 
       // for web do mjs, for native keep js since rollup gets confused when you have both
-      const newOutPath = platform === 'native' ? path : path.replace('.js', '.mjs')
+      const newOutPath =
+        platform === 'native' ? path : (sharedEntry(path) ?? path.replace('.js', '.mjs'))
 
       // if bundling no need to specify as its all internal
       // and babel is bad on huge bundled files
@@ -1784,8 +2066,11 @@ async function esbuildWriteIfChanged(
         result.code = result.code.replace(/\b__require(?:\$\d+)?\(/g, 'require(')
       }
 
-      if (platform === 'native' && !isESM && !avoidCJS) {
-        await flush(path.replace(/\.js$/, '.cjs'), result.code)
+      if (nativeCjs) {
+        const cjs = nativeCjsOutputs
+          ? getFullySpecifiedOutput(nativeCjsOutputs, path).code
+          : contents
+        await flush(path.replace(/\.js$/, '.cjs'), cjs)
       }
 
       const shouldPreserveJsAlias =

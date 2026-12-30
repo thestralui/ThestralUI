@@ -16,7 +16,7 @@
 
 ## Purpose
 
-Public Slot bindings for @thestralui/core.
+Public Slot bindings for thestralui/styling.
 
 ## Slots
 

@@ -1,7 +1,7 @@
-import { createAnimations } from '@thestralui/animations-css'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Popover } from '@thestralui/popover'
+import { createAnimations } from 'thestralui/animations/css'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

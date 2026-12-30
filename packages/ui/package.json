@@ -1,0 +1,155 @@
+{
+  "name": "@thestralui/ui",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "ui"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "thestralui-build": {
+    "outputs": [
+      "esm",
+      "cjs",
+      "types"
+    ]
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./components/feedback/alert/*": null,
+    "./components/layout/aspect-ratio/*": null,
+    "./components/feedback/badge/*": null,
+    "./components/navigation/breadcrumbs/*": null,
+    "./components/actions/chip/*": null,
+    "./components/feedback/empty/*": null,
+    "./components/layout/fast-list/*": null,
+    "./components/typography/kbd/*": null,
+    "./components/feedback/skeleton/*": null,
+    "./components/navigation/navigation-stack/*": null,
+    "./components/navigation/navigation-bar/*": null,
+    "./components/navigation/navigation-tabs/*": null,
+    "./components/navigation/navigation-split-view/*": null,
+    "./components/layout/section-scroll-view/*": null,
+    "./styling/types/native/index": {
+      "react-native-legacy-deep-imports": {
+        "types": "./types/styling/types/native/legacy.d.ts"
+      },
+      "types": "./types/styling/types/native/index.d.ts"
+    },
+    "./styling/types/native/legacy": {
+      "types": "./types/styling/types/native/generated-legacy.d.ts"
+    },
+    "./styling/types/native/*": null,
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    },
+    "./components/navigation/navigation-search-field/*": null,
+    "./components/navigation/navigation-sidebar/*": null,
+    "./*.native": {
+      "types": "./types/*.native.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.native.js",
+        "require": "./dist/cjs/*.native.cjs",
+        "default": "./dist/esm/*.native.js"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "import": "./dist/esm/*.native.js",
+      "require": "./dist/cjs/*.native.cjs",
+      "default": "./dist/esm/*.native.js"
+    },
+    "./*.ios": {
+      "types": "./types/*.ios.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.ios.js",
+        "require": "./dist/cjs/*.ios.cjs",
+        "default": "./dist/esm/*.ios.js"
+      },
+      "react-native": "./dist/esm/*.ios.js",
+      "import": "./dist/esm/*.ios.js",
+      "require": "./dist/cjs/*.ios.cjs",
+      "default": "./dist/esm/*.ios.js"
+    },
+    "./*.android": {
+      "types": "./types/*.android.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.android.js",
+        "require": "./dist/cjs/*.android.cjs",
+        "default": "./dist/esm/*.android.js"
+      },
+      "react-native": "./dist/esm/*.android.js",
+      "import": "./dist/esm/*.android.js",
+      "require": "./dist/cjs/*.android.cjs",
+      "default": "./dist/esm/*.android.js"
+    },
+    "./components/layout/scroll-view/index": {
+      "types": {
+        "react-native": "./types/components/layout/scroll-view/index.native.d.ts",
+        "default": "./types/components/layout/scroll-view/index.d.ts"
+      },
+      "thestralui-compiler": {
+        "import": "./dist/esm/components/layout/scroll-view/index.mjs",
+        "require": "./dist/cjs/components/layout/scroll-view/index.cjs",
+        "default": "./dist/esm/components/layout/scroll-view/index.mjs"
+      },
+      "react-native": "./dist/esm/components/layout/scroll-view/index.native.js",
+      "browser": "./dist/esm/components/layout/scroll-view/index.mjs",
+      "module": "./dist/esm/components/layout/scroll-view/index.mjs",
+      "import": "./dist/esm/components/layout/scroll-view/index.mjs",
+      "require": "./dist/cjs/components/layout/scroll-view/index.cjs",
+      "default": "./dist/esm/components/layout/scroll-view/index.mjs"
+    },
+    "./components/forms/input/index": {
+      "types": {
+        "react-native": "./types/components/forms/input/index.native.d.ts",
+        "default": "./types/components/forms/input/index.d.ts"
+      },
+      "thestralui-compiler": {
+        "import": "./dist/esm/components/forms/input/index.mjs",
+        "require": "./dist/cjs/components/forms/input/index.cjs",
+        "default": "./dist/esm/components/forms/input/index.mjs"
+      },
+      "react-native": "./dist/esm/components/forms/input/index.native.js",
+      "browser": "./dist/esm/components/forms/input/index.mjs",
+      "module": "./dist/esm/components/forms/input/index.mjs",
+      "import": "./dist/esm/components/forms/input/index.mjs",
+      "require": "./dist/cjs/components/forms/input/index.cjs",
+      "default": "./dist/esm/components/forms/input/index.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "react": "19.3.0"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*",
+    "@thestralui/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}

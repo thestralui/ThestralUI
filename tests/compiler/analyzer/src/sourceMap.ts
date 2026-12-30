@@ -9,7 +9,7 @@ import {
   identifierName,
   textOfSpan,
   type AnalyzerCandidate,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 
 function lineAndColumn(source: string, offset: number): { line: number; column: number } {
   const prefix = source.slice(0, offset)

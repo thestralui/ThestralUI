@@ -17,21 +17,18 @@ import type {
   KeyboardControllerSheetResult,
 } from './sheet.types'
 
-import {
-  isKeyboardControllerEnabled,
-  getKeyboardControllerState,
-} from '../../../styling/ports/native-controls'
-
-const { observeKeyboard, dismiss } = createSheetKeyboard(Native)
+import { getConfigMaybe } from '../../../styling/config'
 
 export function useKeyboardControllerSheet(
   options: KeyboardControllerSheetOptions
 ): KeyboardControllerSheetResult {
+  const [{ observeKeyboard, dismiss }] = useState(() => createSheetKeyboard(Native))
   const { enabled } = options
 
   const [keyboardHeight, setKeyboardHeight] = useState(0)
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false)
-  const keyboardControllerEnabled = isKeyboardControllerEnabled()
+  const afterDismiss = getConfigMaybe()?.afterKeyboardDismiss
+  const keyboardControllerEnabled = !!afterDismiss
 
   // action-sheet pattern: pause keyboard hide events during drag
   // when true, keyboard hide events are ignored so isKeyboardVisible stays true
@@ -42,18 +39,14 @@ export function useKeyboardControllerSheet(
 
   // dismiss keyboard helper
   const dismissKeyboard = useCallback(() => {
-    dismiss(
-      keyboardControllerEnabled
-        ? () => {
-            try {
-              getKeyboardControllerState().KeyboardController?.dismiss?.()
-            } catch {
-              // A missing optional controller does not prevent native dismissal.
-            }
-          }
-        : undefined
-    )
-  }, [keyboardControllerEnabled])
+    dismiss(() => {
+      try {
+        void afterDismiss?.()
+      } catch {
+        // The native keyboard is already dismissed if the optional host is unavailable.
+      }
+    })
+  }, [afterDismiss, dismiss])
 
   // flush any keyboard hide that was suppressed during drag.
   // called when drag ends to reconcile actual keyboard state.
@@ -91,7 +84,7 @@ export function useKeyboardControllerSheet(
       pauseKeyboardHandler.current = false
       unsubscribe?.()
     }
-  }, [enabled])
+  }, [enabled, observeKeyboard])
 
   return {
     keyboardControllerEnabled,

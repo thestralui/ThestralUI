@@ -8,8 +8,6 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@thestralui/config": "workspace:*",
-    "@thestralui/tailwind": "workspace:*",
     "@thestralui/vite-plugin": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",

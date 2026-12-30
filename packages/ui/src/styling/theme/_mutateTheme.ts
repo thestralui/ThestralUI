@@ -1,4 +1,4 @@
-import { restoreInheritance } from '../../../../core/src/theme/restoreInheritance'
+import { restoreInheritance } from '@thestralui/core/theme/restoreInheritance'
 import { isServer } from '../../runtime/environment'
 import { startTransition } from '../../runtime/start-transition'
 import type { ThemeDefinition, ThemeParsed } from '../public'

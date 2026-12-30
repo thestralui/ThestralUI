@@ -1,4 +1,4 @@
-const native = require('@thestralui/fake-react-native')
+const native = require('./native-support')
 const web = require('react-native-web')
 
 // value nodes allow the headless closed Sheet to mount; this is no motion proof.

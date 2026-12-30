@@ -1,0 +1,25 @@
+import type { WebViewSource, WebViewNavigationState } from '@thestralui/contracts/rendering/document';
+export type { WebViewSource, WebViewNavigationState, } from '@thestralui/contracts/rendering/document';
+import type { ReactNode } from 'react';
+export type WebViewProps = {
+    /** Accessible name for the document. */
+    title: string;
+    /** Static HTML or an absolute HTTP(S) address. Document scripts are disabled. */
+    source: WebViewSource;
+    /** Enable scripts only for remote native documents. */
+    allowRemoteJavaScript?: boolean;
+    /**
+     * Browser transport for same-origin pages when the browser withholds iframe HTTP status.
+     * Return the original GET response and honor its cancellation signal. Omitting this
+     * callback leaves HTTP loading to the browser's iframe.
+     */
+    loadDocument?: (uri: string, signal: AbortSignal) => Promise<Response>;
+    /** Total height of the reader, including any document navigation. */
+    height?: number;
+    /** Visual placeholder while the reader loads. The loading label remains accessible. */
+    loadingPlaceholder?: ReactNode;
+    testID?: string;
+    labels?: Partial<Record<'back' | 'forward' | 'retry' | 'error' | 'loading', string>>;
+    onNavigationStateChange?: (state: WebViewNavigationState) => void;
+};
+//# sourceMappingURL=web-view-types.d.ts.map

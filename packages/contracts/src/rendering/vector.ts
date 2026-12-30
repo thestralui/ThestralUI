@@ -1,9 +1,9 @@
 // Chart, gauge, map, icon and navigation draw through browser SVG or react-native-svg.
 import type { ComponentType, ReactNode } from 'react'
 
-type Length = number | string
+export type Length = number | string
 
-interface Paint {
+export interface Paint {
   id?: string
   children?: ReactNode
   fill?: string
@@ -17,21 +17,21 @@ interface Paint {
   clipPath?: string
 }
 
-interface Point {
+export interface Point {
   x?: Length
   y?: Length
 }
-interface Size {
+export interface Size {
   width?: Length
   height?: Length
 }
-interface Segment {
+export interface Segment {
   x1?: Length
   y1?: Length
   x2?: Length
   y2?: Length
 }
-type Shape<Props = object> = ComponentType<Paint & Props>
+export type Shape<Props = object> = ComponentType<Paint & Props>
 
 export interface Vector {
   Svg: Shape<Size & { viewBox?: string; testID?: string; accessibilityLabel?: string }>

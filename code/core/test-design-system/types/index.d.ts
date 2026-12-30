@@ -1,6 +1,0 @@
-export declare const MyStack: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>;
-export declare const MySizableText: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").RNThestralUITextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {}, import("@thestralui/core").StaticConfigPublic>;
-export declare const MyMediaVariantText: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").RNThestralUITextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {
-    strength?: "large" | undefined;
-}, import("@thestralui/core").StaticConfigPublic>;
-//# sourceMappingURL=index.d.ts.map

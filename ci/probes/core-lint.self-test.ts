@@ -9,7 +9,7 @@ withSourceFixture(name, (root) => {
     join(import.meta.dir, '../../.oxlintrc.json'),
     join(root, '.oxlintrc.json')
   )
-  const dir = join(root, 'code/core/example/src')
+  const dir = join(root, 'packages/core/src')
   mkdirSync(dir, { recursive: true })
   writeFileSync(
     join(dir, 'Clean.tsx'),

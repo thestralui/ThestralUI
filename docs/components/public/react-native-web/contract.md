@@ -16,7 +16,7 @@
 
 ## Purpose
 
-Public ActivityIndicator bindings for @thestralui/react-native-web.
+Public ActivityIndicator bindings for thestralui/react-native-web.
 
 ## Slots
 

@@ -1,4 +1,4 @@
-import type { ThestralUIBuildOptions } from '@thestralui/types'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 const fixture = process.env.THESTRALUI_ZERO_FIXTURE
 
@@ -20,7 +20,7 @@ const fixture = process.env.THESTRALUI_ZERO_FIXTURE
 //
 // `dom-client` and `dom-tables` are the DOM demotion receipts: both are regular
 // full-runtime web clients, and the second one adds the value import of
-// @thestralui/dom that proves the absence check on the first one can fail.
+// @thestralui/core/html that proves the absence check on the first one can fail.
 //
 // `hydration` is the hydration-premise receipt. It owns no artifact on purpose:
 // the client has to generate theme CSS and read it back, which is the only path
@@ -46,7 +46,7 @@ const isRuleFixture = fixture?.startsWith('rules') === true
 const isReportFixture = fixture === 'report'
 
 export default {
-  components: ['thestralui', '@thestralui/tailwind'],
+  components: ['thestralui', 'thestralui/tailwind'],
   config:
     fixture === 'rules-motion'
       ? './thestralui.motion.config.ts'

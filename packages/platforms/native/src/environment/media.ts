@@ -2,7 +2,7 @@ import type {
   MediaQueryList,
   Size,
   WindowSize,
-} from '../../../../contracts/src/environment/viewport'
+} from '@thestralui/contracts/environment/viewport'
 import { matchQuery } from './match-query'
 
 type Subscription = { remove(): void }

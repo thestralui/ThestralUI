@@ -19,12 +19,12 @@ The command menu shortcut follows the keyboard on this device. Escape is a liter
 
 ## Usage
 
-Import `Kbd` from the private workspace package `@thestralui/kbd`. Use text
+Import `Kbd` from the private workspace package `@thestralui/private-ui/kbd`. Use text
 children for a literal keycap or pass an ordered list of key names to `keys`.
 Use `Mod` for the primary shortcut modifier.
 
 ```tsx
-import { Kbd } from '@thestralui/kbd'
+import { Kbd } from '@thestralui/private-ui/kbd'
 
 export function OpenSearchShortcut() {
   return <Kbd keys={['Mod', 'K']} />

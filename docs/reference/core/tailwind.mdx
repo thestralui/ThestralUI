@@ -12,18 +12,14 @@ Tailwind CSS is a trademark of Tailwind Labs Inc. ThestralUI is not affiliated w
 
 ## Installation
 
-Install `@thestralui/tailwind` and `@thestralui/config`:
-
-```bash
-npm install @thestralui/tailwind @thestralui/config
-```
+The [UI kit](/docs/intro/installation/) includes both `thestralui/tailwind` and `thestralui/presets/v6`.
 
 ## Basic usage
 
-Import components directly from `@thestralui/tailwind`:
+Import components directly from `thestralui/tailwind`:
 
 ```tsx
-import { Text, View } from '@thestralui/tailwind'
+import { Text, View } from 'thestralui/tailwind'
 
 export function Card() {
   return (
@@ -41,10 +37,10 @@ The styling frontend is selected by import path. There is no global configuratio
 
 ## Semantic elements
 
-`@thestralui/tailwind` also exports `html`, the same set of semantic elements as `html` from `thestralui`, built on the Tailwind frontend. Same tags, same element defaults, and a class string rather than style props as the styling input:
+`thestralui/tailwind` also exports `html`, the same set of semantic elements as `html` from `thestralui`, built on the Tailwind frontend. Same tags, same element defaults, and a class string rather than style props as the styling input:
 
 ```tsx
-import { html } from '@thestralui/tailwind'
+import { html } from 'thestralui/tailwind'
 
 export function Cta() {
   return (
@@ -58,7 +54,7 @@ export function Cta() {
 Every tag renders a real element on web and its React Native equivalent on native, exactly as the `thestralui` `html` does. It composes with `styled()` too:
 
 ```tsx
-import { html, styled } from '@thestralui/tailwind'
+import { html, styled } from 'thestralui/tailwind'
 
 export const Button = styled(html.button, 'px-4 py-2 rounded-lg', {
   variants: {
@@ -72,18 +68,18 @@ export const Button = styled(html.button, 'px-4 py-2 rounded-lg', {
 
 ## Vite integration
 
-For Vite builds, add `@thestralui/vite-plugin` as a development dependency at the same version as `@thestralui/tailwind`. The `@thestralui/tailwind/vite` entry uses this optional peer. The runtime components work without it.
+For Vite builds, add `@thestralui/vite-plugin` as a development dependency at the same version as `thestralui/tailwind`. The `@thestralui/vite-plugin/tailwind` entry uses this optional peer. The runtime components work without it.
 
 ```ts
 // vite.config.ts
-import { thestraluiPlugin } from '@thestralui/tailwind/vite'
+import { thestraluiPlugin } from '@thestralui/vite-plugin/tailwind'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [
     thestraluiPlugin({
       config: './thestralui.config.ts',
-      components: ['@thestralui/tailwind'],
+      components: ['thestralui/tailwind'],
     }),
   ],
 })
@@ -189,10 +185,10 @@ The opacity suffix lowers to CSS `color-mix` on web and RGBA colors on native.
 
 ## Class-first styled()
 
-Use `styled()` from `@thestralui/tailwind` to create reusable components with class-based variants:
+Use `styled()` from `thestralui/tailwind` to create reusable components with class-based variants:
 
 ```tsx
-import { View, styled } from '@thestralui/tailwind'
+import { View, styled } from 'thestralui/tailwind'
 
 export const Button = styled(View, 'px-4 py-2 rounded-md font-medium', {
   variants: {
@@ -215,11 +211,11 @@ Variant values are class strings. The resulting component accepts `className` an
 
 ## Mixing with ThestralUI components
 
-You can mix `@thestralui/tailwind` components and standard `thestralui` components within the same application:
+You can mix `thestralui/tailwind` components and standard `thestralui` components within the same application:
 
 ```tsx
 import { View as ThestralUIView } from 'thestralui'
-import { Text as TailwindText, View as TailwindView } from '@thestralui/tailwind'
+import { Text as TailwindText, View as TailwindView } from 'thestralui/tailwind'
 
 export function MixedTree() {
   return (
@@ -236,7 +232,7 @@ Each component retains its authoring syntax. Both resolve through the same runti
 
 ## Utility coverage
 
-Claimed utilities are parsed by `@thestralui/style-grammar`. They compile to atomic CSS on web and resolve to React Native styles on iOS and Android.
+Claimed utilities are parsed by `@thestralui/core/style-grammar`. They compile to atomic CSS on web and resolve to React Native styles on iOS and Android.
 
 ### Claimed cross-platform utilities
 

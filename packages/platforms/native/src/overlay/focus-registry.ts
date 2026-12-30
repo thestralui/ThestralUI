@@ -1,4 +1,4 @@
-import type { Focus, Focusable } from '../../../../contracts/src/overlay/focus'
+import type { Focus, Focusable } from '@thestralui/contracts/overlay/focus'
 
 // Each native host owns its bindings. Cleanup from a replaced control must
 // leave the new control registered, even if both used the same ID.

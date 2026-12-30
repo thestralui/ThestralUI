@@ -1,0 +1,3 @@
+import type { StaticConfig, ThestralUIComponent, ThestralUIElement } from './types/types.js';
+export declare function createComponent<ComponentPropTypes extends Record<string, any> = {}, Ref extends ThestralUIElement = ThestralUIElement, BaseProps = never, BaseStyles extends object = never>(staticConfig: StaticConfig): ThestralUIComponent<ComponentPropTypes, Ref, BaseProps, BaseStyles, {}>;
+//# sourceMappingURL=createComponent.d.ts.map

@@ -1,4 +1,0 @@
-export declare function hasTextFeature(capabilities: {
-    modules: Readonly<Record<string, unknown>>;
-}, feature: 'textRedaction' | 'plainLabels'): boolean | undefined;
-//# sourceMappingURL=textFeatures.d.ts.map

@@ -11,7 +11,7 @@ import {
   SheetScrollView,
   SheetHandle,
   SheetOverlay,
-} from '@thestralui/sheet'
+} from '@thestralui/ui/components/overlays/sheet/index'
 import {
   Sheet as UiSheet,
   SheetRoot as UiSheetRoot,
@@ -25,7 +25,7 @@ import {
   SheetScrollView as UiSheetScrollView,
   SheetHandle as UiSheetHandle,
   SheetOverlay as UiSheetOverlay,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Sheet as BundleSheet,
   SheetRoot as BundleSheetRoot,

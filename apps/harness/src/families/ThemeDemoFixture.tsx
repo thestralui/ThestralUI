@@ -1,5 +1,5 @@
-import { FontLanguage, ThemeProvider } from '@thestralui/core'
-import { FontLanguage as UILanguage } from '@thestralui/ui'
+import { FontLanguage, ThemeProvider } from 'thestralui/styling'
+import { FontLanguage as UILanguage } from 'thestralui/unstyled'
 import { useState } from 'react'
 import {
   Button,

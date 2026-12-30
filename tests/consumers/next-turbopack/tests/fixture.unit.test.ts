@@ -8,7 +8,7 @@ import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 it('removes dead and exited server copies while preserving concurrent apps', async () => {
   const { root, dispose } = createTestWorkspace('next-fixture-')
   const cwd = join(root, 'tests/consumers/next-turbopack')
-  const scratch = join(root, 'code/.thestralui')
+  const scratch = join(root, 'tests/.thestralui')
   const temp = join(root, 'tmp')
   const active = `next-turbopack-${process.pid}-active`
   try {

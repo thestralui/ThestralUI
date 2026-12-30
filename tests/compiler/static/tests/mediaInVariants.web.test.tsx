@@ -16,10 +16,10 @@ window['React'] = React
 // whichever medias node considered active and emit the result as an
 // unconditional style, moving styles to the wrong breakpoint.
 
-// MyMediaVariantText (see @thestralui/test-design-system):
+// MyMediaVariantText (see @thestralui/test-system):
 //   base             fontWeight 200, fontSize "24px lg:35px"
 //   strength=large   fontWeight 800, fontSize "35px lg:58px"
-const IMPORT = `import { MyMediaVariantText } from '@thestralui/test-design-system'`
+const IMPORT = `import { MyMediaVariantText } from '@thestralui/test-system'`
 
 test('a variant carrying a media block keeps it at that breakpoint', async () => {
   const output = await extractForWeb(

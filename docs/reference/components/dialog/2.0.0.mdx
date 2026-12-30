@@ -19,11 +19,7 @@ content. Dialogs [automatically stack](/ui/z-index) above other overlays.
 
 ## Installation
 
-Dialog is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/dialog
-```
+Dialog is included in `thestralui`.
 
 <Notice theme="blue">
   For native apps, we recommend [setting up native
@@ -34,7 +30,7 @@ npm install @thestralui/dialog
 ## Anatomy
 
 ```tsx
-import { Dialog } from 'thestralui' // or '@thestralui/dialog'
+import { Dialog } from 'thestralui' // or 'thestralui/dialog'
 
 export default () => (
   <Dialog>
@@ -347,7 +343,7 @@ Must use `Adapt.Contents` inside the `Dialog.Sheet.Frame` to insert the contents
 given to `Dialog.Content`
 
 ```tsx
-import { Dialog } from 'thestralui' // or '@thestralui/dialog'
+import { Dialog } from 'thestralui' // or 'thestralui/dialog'
 
 export default () => (
   <Dialog>

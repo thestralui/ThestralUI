@@ -20,22 +20,14 @@ package: dialog
 
 ## Installation
 
-Dialog is already installed in `thestralui`, or you can install it independently:
+Dialog is included in `thestralui`.
 
-```bash
-npm install @thestralui/dialog
-```
-
-In order to use this component independently of `thestralui`, you'll first need to install the `@thestralui/portal` package:
-
-```bash
-npm install @thestralui/portal
-```
+Import the portal primitives from `thestralui/unstyled`.
 
 Then add `PortalProvider` to the root of your app:
 
 ```tsx fileName="App.tsx"
-import { PortalProvider } from '@thestralui/portal'
+import { PortalProvider } from 'thestralui/unstyled'
 import YourApp from './components/YourApp'
 
 function App() {
@@ -52,7 +44,7 @@ export default App
 ## Anatomy
 
 ```tsx
-import { Dialog } from 'thestralui' // or '@thestralui/dialog'
+import { Dialog } from 'thestralui' // or 'thestralui/dialog'
 
 export default () => (
   <Dialog>
@@ -267,7 +259,7 @@ See [Sheet](/docs/components/sheet) for more props.
 Must use `Adapt.Contents` inside the `Dialog.Sheet.Frame` to insert the contents given to `Dialog.Content`
 
 ```tsx
-import { Dialog } from 'thestralui' // or '@thestralui/dialog'
+import { Dialog } from 'thestralui' // or 'thestralui/dialog'
 
 export default () => (
   <Dialog>

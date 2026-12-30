@@ -5,13 +5,13 @@ import ts from 'typescript-api'
 
 export const storyPattern = /^apps\/harness\/src\/(?:families|usecases)\/.+\.tsx?$/
 export const testPattern =
-  /^(?:code\/ui\/components-test|tests\/(?:web|e2e\/native))\/.+\.test\.[cm]?[jt]sx?$/
+  /^(?:tests\/components|tests\/(?:web|e2e\/native))\/.+\.test\.[cm]?[jt]sx?$/
 
 export function evidenceFiles() {
   const stories = [
     ...new Bun.Glob('apps/harness/src/families/**/*Fixture.tsx').scanSync('.'),
   ].sort()
-  const tests = ['code/ui/components-test', 'tests/web', 'tests/e2e/native']
+  const tests = ['tests/components', 'tests/web', 'tests/e2e/native']
     .flatMap((dir) => [...new Bun.Glob(dir + '/**/*.test.{ts,tsx,js,jsx}').scanSync('.')])
     .sort()
   const cases = [

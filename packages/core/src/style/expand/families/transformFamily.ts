@@ -31,8 +31,7 @@ export interface TransformComposition {
 }
 
 export type TransformTargetKind =
-  /** the program writes the CSS individual property directly */
-  | 'property'
+  | 'property' // the program writes the CSS individual property directly
   /** the program writes a per-axis custom property that a static rule composes */
   | 'axis-variable'
 
@@ -207,8 +206,7 @@ export const transformAxisCompositions: Readonly<Record<string, TransformComposi
 export type TransformEntry = Readonly<Record<string, string | number | readonly number[]>>
 
 export type TransformDiagnosticCode =
-  /** a CSS transform function RN cannot represent faithfully */
-  | 'unsupported-transform-function'
+  | 'unsupported-transform-function' // a CSS transform function RN cannot represent faithfully
   /** a unit RN's array form cannot carry (turn, em, rem, physical units) */
   | 'unsupported-transform-unit'
   /** matrix() with a length RN rejects (it requires 9 or 16 numbers) */

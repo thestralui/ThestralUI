@@ -60,3 +60,4 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [SliderForm.test.tsx](../../../../tests/web/SliderForm.test.tsx)
 - Fixture — [SliderDemoFixture.tsx](../../../../apps/harness/src/families/SliderDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)
+- Test — [SliderStyled.test.tsx](../../../../tests/web/SliderStyled.test.tsx)

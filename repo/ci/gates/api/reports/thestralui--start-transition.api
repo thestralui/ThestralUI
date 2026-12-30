@@ -1,4 +1,0 @@
-# @thestralui/start-transition
-
-[. types] types/index.d.ts
-startTransition = startTransition: (callback: React.TransitionFunction) => void

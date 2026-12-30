@@ -19,7 +19,7 @@
 //! * The config SOURCE moves around, and is sometimes not a path at all.
 //!   `thestralui.build.ts` names it, and it can be `./src/thestralui.config.ts`, a
 //!   bare `thestralui.config.ts` in any of root/src/app/config, a package
-//!   (github.com/roopism/thestralUI uses `@thestralui/thestralui-dev-config`), or a package subpath
+//!  , or a package subpath
 //!   export like `my-package/thestralui-config`. Resolving that would mean
 //!   reimplementing node resolution and reading TypeScript. This server does
 //!   neither, and does not have to: the compiler already resolved it, and what

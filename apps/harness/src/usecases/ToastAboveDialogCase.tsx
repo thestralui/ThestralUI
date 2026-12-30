@@ -1,4 +1,4 @@
-import { toast, Toast, useToasts } from '@thestralui/toast'
+import { toast, Toast, useToasts } from 'thestralui/unstyled'
 import { useRef } from 'react'
 import { Button, Dialog, XStack, YStack } from 'thestralui'
 

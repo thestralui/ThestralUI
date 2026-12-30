@@ -6,12 +6,8 @@
 // Collapsible trigger/content behavior. Single skin definition; the shadcn
 // registry item is generated from this file.
 import { Accordion as UiAccordion, withAccordionTriggerSkin } from 'thestralui/unstyled'
-import {
-  createRefComponent,
-  styled,
-  type ThestralUIElement,
-  withStaticProperties,
-} from '@thestralui/core'
+import { createRefComponent } from 'thestralui/hooks'
+import { styled, type ThestralUIElement, withStaticProperties } from 'thestralui/styling'
 
 import type * as React from 'react'
 

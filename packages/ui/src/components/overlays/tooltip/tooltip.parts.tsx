@@ -10,7 +10,7 @@ import {
   useDelayGroupContext,
   type Delay,
 } from '../../../runtime/overlay/positioning'
-import type { NativeValue } from '../../../../../core/src/controls/platform'
+import type { NativeValue } from '@thestralui/core/controls/platform'
 import type { ThestralUIElement } from '../../../styling/types/types'
 import { useEvent } from '../../../runtime/event'
 import { FloatingOverrideContext } from '../../../runtime/overlay/positioning'

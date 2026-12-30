@@ -1,0 +1,16 @@
+{
+  "name": "@thestralui/input-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:web": "vitest --typecheck --run"
+  },
+  "devDependencies": {
+    "@thestralui/ui": "workspace:*",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "thestralui": "workspace:*",
+    "vitest": "4.1.11"
+  }
+}

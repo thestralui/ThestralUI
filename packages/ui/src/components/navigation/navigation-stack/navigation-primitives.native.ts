@@ -6,8 +6,21 @@ import {
 } from '../../../runtime/ports/navigation'
 import * as Native from '../../../styling/ports/native-host'
 
-export const { enterKeyType, useVoiceOver, PortraitImage } =
-  createNavigationPrimitives(Native)
+let primitives: ReturnType<typeof createNavigationPrimitives> | undefined
+function getPrimitives() {
+  return (primitives ??= createNavigationPrimitives(Native))
+}
+
+export function enterKeyType() {
+  return getPrimitives().enterKeyType()
+}
+export function useVoiceOver() {
+  return getPrimitives().useVoiceOver()
+}
+export function PortraitImage(props: { uri: string; onError: () => void }) {
+  return getPrimitives().PortraitImage(props)
+}
+
 export {
   I18nManager,
   Platform,

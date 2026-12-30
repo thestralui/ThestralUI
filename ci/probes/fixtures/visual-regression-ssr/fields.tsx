@@ -1,12 +1,12 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   createThestralUI,
   useTheme,
   useThemeName,
-} from '@thestralui/core'
-import { Field } from '@thestralui/field'
-import { Input } from '@thestralui/input'
+} from 'thestralui/styling'
+import { Field } from 'thestralui/field'
+import { Input } from 'thestralui/input'
 import React, { Suspense, useRef, useState } from 'react'
 
 export const requests = [

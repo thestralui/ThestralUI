@@ -1,5 +1,5 @@
-import type { MaterialToasts } from '../../../../contracts/src/system-ui/toasts'
-import type { Presentations } from '../../../../contracts/src/system-ui/presentations'
+import type { MaterialToasts } from '@thestralui/contracts/system-ui/toasts'
+import type { Presentations } from '@thestralui/contracts/system-ui/presentations'
 
 type Notice = Omit<Parameters<MaterialToasts['showToast']>[0], 'id'> & {
   id: string | number

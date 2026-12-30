@@ -1,5 +1,5 @@
 export * from 'thestralui'
-export * from '@thestralui/toast'
+export { Toast } from 'thestralui/unstyled'
 export * from './MyComponent'
 export { config } from '@my/config'
 export * from './CustomToast'

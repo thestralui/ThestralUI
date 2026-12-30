@@ -6,7 +6,7 @@ import { getSetting } from '../config'
 import { isOptimizedForFirstRender } from './isOptimizedForFirstRender'
 import { useAnimationReducedMotion } from '../motion/useReducedMotion'
 import { defaultComponentStateMounted } from './defaultComponentState'
-import { isObj } from '../../../../core/src/style/resolve/isObj'
+import { isObj } from '@thestralui/core/style/resolve/isObj'
 import type { RefObject } from 'react'
 import type {
   ComponentContextI,

@@ -1,7 +1,7 @@
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { useTheme } from '../../../styling/theme/useTheme'
-import { type NativeValue } from '../../../../../core/src/controls/platform'
+import { type NativeValue } from '@thestralui/core/controls/platform'
 import { useGetThemedIcon } from '../../media/icon/use-get-themed-icon'
 import { ControlSymbol } from '../../media/icon/control-symbol'
 import { ButtonNestingContext } from '../../../behaviors/accessibility/NestingContext'

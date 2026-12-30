@@ -14,13 +14,13 @@ Follow [Installing ThestralUI in an app](/docs/intro/installation) to configure 
 
 ## Setup
 
-The package `thestralui` is a superset of `@thestralui/core`, so if you've already installed core you can change all the references to `thestralui`.
+The package `thestralui` is a superset of `thestralui/styling`, so if you've already installed core you can change all the references to `thestralui`.
 
 You'll need to add a provider to the root of your app (unlike core, where that is optional), as it will set up the root portal for components like dialogs and popovers.
 
 ```tsx
 import { createThestralUI, ThestralUIProvider, View } from 'thestralui'
-import { defaultConfig } from '@thestralui/config/v6' // for quick config install this
+import { defaultConfig } from 'thestralui/presets/v6' // for quick config install this
 
 const config = createThestralUI(defaultConfig)
 

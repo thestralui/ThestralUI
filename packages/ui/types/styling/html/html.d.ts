@@ -1,0 +1,67 @@
+import type { StrictDOMAnchorProps, StrictDOMButtonProps, StrictDOMImageProps, StrictDOMInputProps, StrictDOMLabelProps, StrictDOMListItemProps, StrictDOMOptionGroupProps, StrictDOMOptionProps, StrictDOMProps, StrictDOMSelectProps, StrictDOMTextAreaProps, StrictDOMVoidProps } from './props.js';
+import type { StackNonStyleProps, ThestralUIElement, ThestralUITextElement, TextNonStyleProps, WithThemeAndShorthands } from '../types/types.js';
+import type { ThestralUIStyleProps } from './styleTypes.js';
+/** regular ThestralUI non-style props win when the strict DOM contract names the same prop */
+type MergeHTMLProps<DOMProps, ThestralUIProps, ThestralUINonStyleProps> = Omit<DOMProps, keyof ThestralUINonStyleProps> & ThestralUIProps;
+/**
+ * The html.* style surface: the web contract from `./styleTypes` (not the
+ * react-native-typed `StackStyleBase` / `TextStylePropsBase`) with theme
+ * values, shorthands and clause forms, over the regular ThestralUI non-style
+ * props per backing kind.
+ */
+type HtmlStyle = WithThemeAndShorthands<ThestralUIStyleProps>;
+type HtmlTextProps = TextNonStyleProps & HtmlStyle;
+type HtmlViewProps = StackNonStyleProps & HtmlStyle;
+export declare const html: {
+    a: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMAnchorProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMAnchorProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    article: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    aside: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    b: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    bdi: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    bdo: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    blockquote: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    br: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMVoidProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMVoidProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    button: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMButtonProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMButtonProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    code: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    del: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    div: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    em: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    fieldset: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    footer: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    form: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    h1: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    h2: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    h3: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    h4: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    h5: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    h6: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    header: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    hr: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMVoidProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMVoidProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    i: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    img: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMImageProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMImageProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    input: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMInputProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMInputProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    ins: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    kbd: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    label: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMLabelProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMLabelProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    li: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMListItemProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMListItemProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    main: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    mark: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    nav: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    ol: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    optgroup: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMOptionGroupProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMOptionGroupProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    option: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMOptionProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMOptionProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    p: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    pre: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    s: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    section: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    select: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMSelectProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMSelectProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+    span: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    strong: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    sub: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    sup: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    textarea: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMTextAreaProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMTextAreaProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    u: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
+    ul: import("../types/types.js").ThestralUIComponent<MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>, ThestralUIElement, MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>, ThestralUIStyleProps, {}>;
+};
+export {};
+//# sourceMappingURL=html.d.ts.map

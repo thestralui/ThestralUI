@@ -9,7 +9,7 @@ import type { StylePiece, TextStyle, ThemeParsed, GetStyleState } from './types/
 import type { AtomicSlotEntry, DirectAtomicState } from '../runtime/atomicSlotCache'
 import { getConfigRevisionState } from './grammarConfig'
 import { getMedia } from './media/mediaState'
-import { normalizeColor } from '../../../core/src/style/to-css/normalizeColor'
+import { normalizeColor } from '../runtime/environment'
 import { isVariable } from './resolveVariableValue'
 import type { Condition } from './styleCondition'
 

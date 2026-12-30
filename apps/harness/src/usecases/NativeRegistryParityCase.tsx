@@ -3,13 +3,13 @@ import {
   setNativeStyleEngine,
   setNativeStyleEngineFlushListener,
   type NativeViewStateUpdate,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import {
   getStats,
   getViewState,
   isAvailable,
   processStyleColors,
-} from '@thestralui/native-registry'
+} from '@thestralui/nitro-style-engine'
 import { Profiler, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Dimensions,

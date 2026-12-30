@@ -1,5 +1,5 @@
 import { checkedRuntime } from './runtime'
-import type { ResolvedTransition } from '../../../core/src/motion/resolveTransition'
+import type { ResolvedTransition } from '@thestralui/core/motion/resolveTransition'
 
 export type TransitionResolver = {
   resolve: (value: any, options: { animations?: any }) => ResolvedTransition

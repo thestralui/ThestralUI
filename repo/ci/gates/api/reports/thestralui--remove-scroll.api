@@ -1,8 +1,0 @@
-# @thestralui/remove-scroll
-
-[. types] types/index.d.ts
-RemoveScroll = RemoveScroll: (props: RemoveScrollProps) => ReactNode
-RemoveScrollProps = export type RemoveScrollProps = {
-	enabled?: boolean;
-	children?: React.ReactNode;
-};

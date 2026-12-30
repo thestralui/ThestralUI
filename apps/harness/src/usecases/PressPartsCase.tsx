@@ -1,4 +1,4 @@
-import { isWeb } from '@thestralui/constants'
+import { isWeb } from 'thestralui/styling'
 import { useState } from 'react'
 import {
   Button,

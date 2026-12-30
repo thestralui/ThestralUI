@@ -21,7 +21,7 @@ Configure the registry as described in [Installing ThestralUI in an app](/docs/i
 below, alongside the CLI and the other bundler integrations:
 
 ```bash
-npm install --save-exact thestralui@npm:@thestralui/thestralui @thestralui/config
+npm install --save-exact thestralui@npm:@thestralui/thestralui
 npm install --save-dev @thestralui/cli
 ```
 
@@ -30,7 +30,7 @@ npm install --save-dev @thestralui/cli
 Create a `thestralui.config.ts` file in your project root:
 
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 const thestraluiConfig = createThestralUI(defaultConfig)
@@ -71,7 +71,7 @@ export default {
   },
 
   optimizeDeps: {
-    include: ['@thestralui/core', '@thestralui/config'],
+    include: ['thestralui/styling', 'thestralui/presets/v6'],
   },
 
   build: {

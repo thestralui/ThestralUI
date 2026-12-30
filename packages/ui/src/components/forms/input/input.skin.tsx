@@ -13,13 +13,16 @@ import {
 } from '../../../styling/types/types'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { resolveSizing } from '../../../styling/resolveSizing'
-import { type Variable } from '../../../../../core/src/style/config/schema'
+import { type Variable } from '@thestralui/core/style/config/schema'
 import { isWeb as runtimeIsWeb } from '../../../runtime/environment'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { styled } from '../../../styling/styled'
 import { Theme } from '../../../styling/theme/Theme'
 import { nativeControlTarget } from '../../native-control-target'
-import { Input as UiInput, TextArea as UiTextArea } from './index'
+import {
+  Input as UiInput,
+  TextArea as UiTextArea,
+} from '@thestralui/ui/components/forms/input/index'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||

@@ -1,0 +1,13 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/repo/build/private-ui.ts",
+        "$TURBO_ROOT$/apps/harness/src/adapters/**",
+        "$TURBO_ROOT$/packages/integrations/rendering/legend-list/src/**"
+      ]
+    }
+  }
+}

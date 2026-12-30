@@ -59,9 +59,9 @@
     "test:web": "bun run build && vitest --run test"
   },
   "dependencies": {
-    "@thestralui/normalize-css-color": "workspace:*",
-    "@thestralui/style-grammar": "workspace:*",
-    "sucrase": "3.35.1"
+    "@thestralui/core": "workspace:*",
+    "sucrase": "3.35.1",
+    "thestralui": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

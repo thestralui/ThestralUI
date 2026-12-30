@@ -1,19 +1,19 @@
-import type { ShareRequest, ShareResult } from '../../../../../contracts/src/device/share'
+import type { ShareRequest, ShareResult } from '@thestralui/contracts/device/share'
 export type {
   ShareRequest,
   ShareResult,
   ShareOption,
-} from '../../../../../contracts/src/device/share'
+} from '@thestralui/contracts/device/share'
 import type {
   AlertRequest,
   DialogRequest,
   DialogResult,
-} from '../../../../../contracts/src/system-ui/presentations'
+} from '@thestralui/contracts/system-ui/presentations'
 export type {
   AlertRequest,
   DialogRequest,
   DialogResult,
-} from '../../../../../contracts/src/system-ui/presentations'
+} from '@thestralui/contracts/system-ui/presentations'
 import type { useControlTypography } from '../../../styling/typography/useControlTypography'
 
 export type PresentationTypography = Record<

@@ -29,11 +29,8 @@ arrow navigation with a hardware keyboard.
 
 ## Installation
 
-FocusScope and RovingFocusGroup ship in their own packages:
-
-```bash
-npm install @thestralui/focus-scope @thestralui/roving-focus
-```
+Import `FocusScope` and `RovingFocusGroup` from `thestralui/unstyled`. Call
+`createThestralUI` before rendering, including in a standalone browser root.
 
 ## Focus trapping (FocusScope)
 
@@ -41,7 +38,7 @@ Wrap any content that needs focus containment or trapping:
 
 ```tsx
 import { Button, XStack } from 'thestralui'
-import { FocusScope } from '@thestralui/focus-scope'
+import { FocusScope } from 'thestralui/unstyled'
 
 export default () => (
   <FocusScope loop trapped>
@@ -62,7 +59,7 @@ Use `trapped` to prevent focus from escaping the scope (ideal for modals, dialog
 
 ```tsx
 import { Button, Dialog, XStack, YStack } from 'thestralui'
-import { FocusScope } from '@thestralui/focus-scope'
+import { FocusScope } from 'thestralui/unstyled'
 
 export default () => (
   <Dialog>
@@ -95,7 +92,7 @@ Use `noFocus` to disallow focus entirely while the scope is active: focus can la
 
 ```tsx
 import { Button, Input, XStack } from 'thestralui'
-import { FocusScope } from '@thestralui/focus-scope'
+import { FocusScope } from 'thestralui/unstyled'
 
 export default () => (
   <FocusScope noFocus>
@@ -113,7 +110,7 @@ Enable `loop` to cycle focus between first and last elements:
 
 ```tsx
 import { Button, XStack } from 'thestralui'
-import { FocusScope } from '@thestralui/focus-scope'
+import { FocusScope } from 'thestralui/unstyled'
 
 export default () => (
   <FocusScope loop>
@@ -133,7 +130,7 @@ Use `focusOnIdle` to prevent reflows during animations:
 
 ```tsx
 import { Button, XStack } from 'thestralui'
-import { FocusScope } from '@thestralui/focus-scope'
+import { FocusScope } from 'thestralui/unstyled'
 
 export default () => (
   <FocusScope
@@ -154,7 +151,7 @@ Use the controller pattern for managing focus from parent components:
 
 ```tsx
 import { Button, XStack, YStack } from 'thestralui'
-import { FocusScope, FocusScopeController } from '@thestralui/focus-scope'
+import { FocusScope, FocusScopeController } from 'thestralui/unstyled'
 import { useState } from 'react'
 
 export default () => {

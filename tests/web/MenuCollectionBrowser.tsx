@@ -1,10 +1,10 @@
-import { createCollection } from '@thestralui/collection'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createCollection } from 'thestralui/unstyled'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   ThestralUIProvider,
   type ThestralUIElement,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { createRef, useImperativeHandle, type Ref } from 'react'
 import { spyOn } from '@vitest/spy'
 import { flushSync } from 'react-dom'

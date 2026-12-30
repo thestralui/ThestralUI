@@ -1,0 +1,3 @@
+export { createFrontendHTML, createFrontendStyled, createFrontendViews, mergeFrontendCondition, plainValueToPayload, regularStyleFrontend, } from './styling/internal-runtime.js';
+export type { FrontendComponent, FrontendHTMLTag, FrontendClassPlan, FrontendClassPlanEntry, FrontendClassSink, FrontendStaticConfig, StyleFrontend, StyleFrontendConfig, } from './styling/internal-runtime.js';
+//# sourceMappingURL=internal-runtime.d.ts.map

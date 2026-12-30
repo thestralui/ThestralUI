@@ -1,5 +1,5 @@
 import { isAndroid } from '../environment/constants'
-import { mediaSize } from '../../../../core/src/geometry/media-size'
+import { mediaSize } from '@thestralui/core/geometry/media-size'
 
 export function androidMediaSize(value: unknown, frame: Record<string, unknown>) {
   if (!isAndroid || typeof value !== 'number' || !Number.isInteger(value) || value <= 0)

@@ -110,7 +110,7 @@ export type ViewStyle = {
   TransformStyles
 
 export type ViewProps = {
-  children?: any | null
+  children?: React.ReactNode
   dir?: 'ltr' | 'rtl'
   focusable?: boolean | null
   lang?: string

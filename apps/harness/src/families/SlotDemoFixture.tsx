@@ -1,4 +1,4 @@
-import { Slot, Slottable } from '@thestralui/core'
+import { Slot, Slottable } from 'thestralui/styling'
 import { useState } from 'react'
 import { Button, Text, YStack } from 'thestralui'
 

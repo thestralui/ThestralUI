@@ -1,10 +1,10 @@
-import type { StyleTokenProvenance } from '../../../core/src/style/resolve/provenance'
+import type { StyleTokenProvenance } from '@thestralui/core/style/resolve/provenance'
 export type {
   StyleTokenBinding,
   StyleTokenProvenance,
   StyleDebugTier,
   StyleDebugReceipt,
-} from '../../../core/src/style/resolve/provenance'
+} from '@thestralui/core/style/resolve/provenance'
 
 // developer-tools contract: exact token provenance for a component's final
 // winning native style object. thestralui only records it in development when

@@ -9,7 +9,7 @@
  */
 
 import { dimensions } from './dimensions-api'
-export type { WindowSize as DisplayMetrics } from '../../../../contracts/src/environment/viewport'
+export type { WindowSize as DisplayMetrics } from '@thestralui/contracts/environment/viewport'
 
 const layout = dimensions(false)
 export class Dimensions {

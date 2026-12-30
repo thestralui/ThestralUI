@@ -2,7 +2,6 @@
 
 import { Text } from '../../../styling/types/native-view'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
-import { isAndroid, isIos } from '../../../runtime/environment'
 import { styled } from '../../../styling/styled'
 import { type TextProps } from '../../../styling/types/types'
 import { useBodyTextStyle } from './body-text-provider'
@@ -13,7 +12,7 @@ const SkinText = createText()
 export { SkinText as Text }
 function createText() {
   const StyledText =
-    isAndroid || isIos
+    process.env.THESTRALUI_TARGET === 'native'
       ? createStyledHOC(
           TextFrame,
           (props: TextProps, ref) => {

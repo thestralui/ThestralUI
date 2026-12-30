@@ -1,0 +1,28 @@
+{
+  "name": "@thestralui/test-system",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "source": "src/index.ts",
+  "files": [
+    "src",
+    "types",
+    "dist"
+  ],
+  "sideEffects": false,
+  "main": "dist/cjs/index.cjs",
+  "module": "dist/esm/index.mjs",
+  "types": "./types/index.d.ts",
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean": "thestralui-build clean",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "dependencies": {
+    "thestralui": "workspace:*"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  },
+  "private": true
+}

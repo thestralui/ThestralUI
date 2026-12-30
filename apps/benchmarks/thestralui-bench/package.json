@@ -11,13 +11,11 @@
     "build:cluster": "vite build --mode cluster"
   },
   "dependencies": {
-    "@thestralui/animations-css": "workspace:*",
-    "@thestralui/helpers": "workspace:*",
     "@thestralui/vite-plugin": "workspace:*",
     "@thestralui/web": "workspace:*",
-    "thestralui": "workspace:*",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "thestralui": "workspace:*"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.0",

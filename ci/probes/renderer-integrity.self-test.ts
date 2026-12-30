@@ -15,12 +15,12 @@ import { proveGateRejection, runCanaryProbe } from './self-test'
 
 const root = await mkdtemp(join(tmpdir(), 'thestralui-privacy-'))
 try {
-  const workspace = 'code/ui/components-test'
+  const workspace = 'tests/components'
   const dir = join(root, workspace)
   await mkdir(dir, { recursive: true })
   await symlink(resolve('node_modules'), join(root, 'node_modules'), 'dir')
-  await symlink(resolve('code/core'), join(root, 'code/core'), 'dir')
-  await symlink(resolve('code/packages'), join(root, 'code/packages'), 'dir')
+  await symlink(resolve('packages'), join(root, 'packages'), 'dir')
+  await symlink(resolve('tests/support'), join(root, 'tests/support'), 'dir')
   await copyFile(join(workspace, 'package.json'), join(dir, 'package.json'))
   const name = 'RendererIntegrity.web.test.tsx'
   const clean = await readFile(join(workspace, name), 'utf8')

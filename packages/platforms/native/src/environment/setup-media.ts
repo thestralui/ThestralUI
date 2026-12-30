@@ -1,4 +1,4 @@
-import type { MatchMedia } from '../../../../contracts/src/environment/viewport'
+import type { MatchMedia } from '@thestralui/contracts/environment/viewport'
 
 export function createMediaSetup(
   register: (match: MatchMedia) => void,

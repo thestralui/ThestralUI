@@ -3,7 +3,7 @@
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 
 import { ControlSymbol } from '../../media/icon/control-symbol'
-import { formatControlMessage } from '../../../../../core/src/messages'
+import { formatControlMessage } from '@thestralui/core/messages'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { View } from '../../../styling/types/native-view'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'

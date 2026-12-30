@@ -6,13 +6,14 @@ import type {
   TextStyle,
   ViewStyle,
 } from 'react-native'
-import type { TabRouter, SFSymbol } from '../../visual/native/NavigationCases'
-import {
-  revealTab,
-  isTabAnchor,
-} from '../../../../packages/platforms/web/src/overlay/navigation-focus'
-export type { SFSymbol } from '../../visual/native/NavigationCases'
+import type { TabRouter } from '@thestralui/private-ui/navigation-tabs'
+import { revealTab, isTabAnchor } from '@thestralui/web/overlay/navigation-focus'
 import { getTabScreenOptions } from './reactNavigation'
+
+type IconProps = React.ComponentProps<
+  typeof import('expo-router/native-tabs').NativeTabs.Trigger.Icon
+>
+export type SFSymbol = Extract<Extract<IconProps, { sf?: unknown }>['sf'], string>
 
 type NavigationIconRenderer = (state: {
   focused: boolean
@@ -45,7 +46,7 @@ type TabBarProps = {
 }
 
 /** Structural contracts for the two navigators and their direct route declarations. */
-export interface ExpoTabHosts<Name extends string = SFSymbol> {
+export interface ExpoTabHosts {
   Tabs: Host<{
     activityEnabled: boolean
     tabBar?: (props: TabBarProps) => ReactNode
@@ -101,7 +102,7 @@ export interface ExpoTabHosts<Name extends string = SFSymbol> {
       accessibilityLabel: string
     }> & {
       Label: ComponentType<{ children?: string; hidden?: boolean }>
-      Icon: ComponentType<{ sf: Name | { default: Name; selected: Name } }>
+      Icon: ComponentType<{ sf: SFSymbol | { default: SFSymbol; selected: SFSymbol } }>
       Badge: ComponentType<{ children?: string }>
     }
   }
@@ -138,10 +139,7 @@ function isTabPress(
   )
 }
 
-export function createTabRouter<Name extends string = SFSymbol>({
-  Tabs,
-  NativeTabs,
-}: ExpoTabHosts<Name>): TabRouter {
+export function createTabRouter({ Tabs, NativeTabs }: ExpoTabHosts): TabRouter {
   function routes(
     items: Parameters<TabRouter['material']>[0]['items'],
     drawn?: Parameters<TabRouter['drawn']>[0]
@@ -278,10 +276,10 @@ export function createTabRouter<Name extends string = SFSymbol>({
                   sf={
                     item.selectedSymbol
                       ? {
-                          default: item.symbol as Name,
-                          selected: item.selectedSymbol as Name,
+                          default: item.symbol as SFSymbol,
+                          selected: item.selectedSymbol as SFSymbol,
                         }
-                      : (item.symbol as Name)
+                      : (item.symbol as SFSymbol)
                   }
                 />
               )}

@@ -38,12 +38,12 @@ export function FrenchCloseButton() {
 
 The close control reads its label from the nearest message provider. The English catalog supplies any messages the enclosing providers omit.
 
-Import `useMessages` from `@thestralui/core` to read the current subtree’s
-`Readonly<MessageCatalog>`. Both `thestralui` and `@thestralui/core` export the
+Import `useMessages` from `thestralui/styling` to read the current subtree’s
+`Readonly<MessageCatalog>`. Both `thestralui` and `thestralui/styling` export the
 `MessageCatalog` type. Use `Partial<MessageCatalog>` to check the keys in a
 translation passed to `MessageProvider`.
 
-A custom close control can spread `getPressLabelProps(children, fallback)` from `@thestralui/core` onto its press host. Pass a localized fallback for the default icon and place any caller-supplied label after these props.
+A custom close control can spread `getPressLabelProps(children, fallback)` from `thestralui/styling` onto its press host. Pass a localized fallback for the default icon and place any caller-supplied label after these props.
 
 ### MessageProvider
 

@@ -98,23 +98,23 @@ export function rosterSuites(root = process.cwd()): Suite[] {
       const platform = path.match(/\.(native|ios|tvos|androidtv|android)\.test\./)?.[1]
       if (
         [
-          'code/core/core-test',
-          'code/ui/components-test',
-          'code/ui/native-nav-theme',
+          'tests/core',
+          'tests/components',
+          'tests/navigation',
           'tests/compiler/static',
-          'code/core/monorepo-test',
-          'code/ui/text-test',
+          'tests/monorepo',
+          'tests/text',
         ].includes(pkg)
       ) {
         options.push(
           '--config',
-          relative(cwd, join(root, 'code/packages/vite-plugin-internal/src')) +
+          relative(cwd, join(root, 'tests/support/vite-plugin-internal/src')) +
             '/' +
             (pkg === 'tests/compiler/static' ? 'vite.config.cjs.ts' : 'vite.config.ts')
         )
         env.THESTRALUI_TARGET = platform ? 'native' : 'web'
         if (platform && platform !== 'native') env.TEST_NATIVE_PLATFORM = platform
-        if (pkg === 'code/ui/components-test' && !platform) env.TEST_ENVIRONMENT = 'jsdom'
+        if (pkg === 'tests/components' && !platform) env.TEST_ENVIRONMENT = 'jsdom'
         if (pkg === 'tests/compiler/static') env.INCLUDE_CSS_COLOR_NAMES = '1'
         if (file.endsWith('/tests/bailoutMetric.web.test.tsx')) {
           Object.assign(env, {
@@ -131,7 +131,7 @@ export function rosterSuites(root = process.cwd()): Suite[] {
         path === 'tests/turbopack.test.ts'
       ) {
         options.push('--config', 'vitest.roster.config.ts')
-      } else if (pkg === 'code/core/tailwind' && platform) {
+      } else if (pkg === 'tests/tailwind' && platform) {
         options.push('--config', 'vitest.native.config.ts')
       } else if (pkg === 'devtools/bundlers/vite') {
         options.push('--config', 'vite.test.config.ts')
@@ -143,11 +143,12 @@ export function rosterSuites(root = process.cwd()): Suite[] {
       }
       if (file.includes('.test-d.')) {
         options.push('--typecheck')
-        if (pkg === 'code/core/dom')
+        if (pkg === 'packages/core')
           options.push('--typecheck.tsconfig', 'tsconfig.test.json')
       }
     }
-    if (runner === 'playwright' && pkg === 'code/sandbox') env.TEST_MODE = 'both'
+    if (runner === 'playwright' && pkg === 'tests/support/sandbox-ui')
+      env.TEST_MODE = 'both'
     for (const project of runner === 'detox'
       ? ['ios', 'android']
       : [runner === 'vitest' ? 'unit' : '']) {
@@ -167,7 +168,7 @@ export function rosterSuites(root = process.cwd()): Suite[] {
       groups.set(key, suite)
       suite.files.push(file)
       suite.args.push(path)
-      if (file === 'code/core/core-test/getSplitStyles.tokenProvenance.native.test.tsx') {
+      if (file === 'tests/core/getSplitStyles.tokenProvenance.native.test.tsx') {
         groups.set(file, {
           runner,
           cwd,

@@ -1,4 +1,0 @@
-# @thestralui/simple-hash
-
-[. types] types/index.d.ts
-simpleHash = simpleHash: (strIn: string, hashMin?: number | "strict") => string

@@ -1,10 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import {
   ScrollView,
   type ScrollViewRef,
   type WebScrollEvent,
-} from '@thestralui/scroll-view'
+} from '@thestralui/ui/components/layout/scroll-view/index'
 import { createRef } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'

@@ -4,13 +4,13 @@ import { extractForNative } from './lib/extract'
 
 process.env.THESTRALUI_TARGET = 'native'
 
-const options = { options: { components: ['@thestralui/core', '@thestralui/tailwind'] } }
+const options = { options: { components: ['thestralui/styling', 'thestralui/tailwind'] } }
 
 // a number prop whose value maps 1:1 to its style key passes through as is
 test('an arithmetic width lowers to a passthrough style key', async () => {
   const output = await extractForNative(
     [
-      "import { View } from '@thestralui/core'",
+      "import { View } from 'thestralui/styling'",
       'export function Row({ index }: { index: number }) {',
       '  return <View height={12} width={80 + ((index * 17) % 60)} />',
       '}',
@@ -28,7 +28,7 @@ test('an arithmetic width lowers to a passthrough style key', async () => {
 test('an arithmetic scale stays on the runtime path', async () => {
   const output = await extractForNative(
     [
-      "import { View } from '@thestralui/core'",
+      "import { View } from 'thestralui/styling'",
       'export function Row({ index }: { index: number }) {',
       '  return <View height={12} scale={1 + index / 10} />',
       '}',
@@ -45,7 +45,7 @@ test('an arithmetic scale stays on the runtime path', async () => {
 test('a static array member lowers to a lookup of resolved styles', async () => {
   const output = await extractForNative(
     [
-      "import { View } from '@thestralui/core'",
+      "import { View } from 'thestralui/styling'",
       "const colors = ['rgb(1,2,3)', 'rgb(4,5,6)']",
       'export function Row({ index }: { index: number }) {',
       '  return <View width={44} backgroundColor={colors[index % colors.length]} />',
@@ -64,7 +64,7 @@ test('a static array member lowers to a lookup of resolved styles', async () => 
 test('a className template over a static array lowers per class string', async () => {
   const output = await extractForNative(
     [
-      "import { View } from '@thestralui/tailwind'",
+      "import { View } from 'thestralui/tailwind'",
       "const sizes = ['w-6', 'w-8']",
       'export function Row({ index }: { index: number }) {',
       `  return <View className={\`h-4 \${sizes[index % 2]}\`} />`,

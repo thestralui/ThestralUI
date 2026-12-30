@@ -60,7 +60,7 @@ export async function buildBrowserPages(root: string) {
     join(root, 'vite.layered.mts'),
     `
     import base from './vite.config.mts'
-    import { thestraluiPlugin } from '@thestralui/tailwind/vite'
+    import { thestraluiPlugin } from '@thestralui/vite-plugin/tailwind'
     export default { ...base, plugins: [thestraluiPlugin()] }
   `
   )

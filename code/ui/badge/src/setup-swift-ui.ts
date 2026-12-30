@@ -1,1 +1,0 @@
-export { decorateBadge } from './swiftUIBadge'

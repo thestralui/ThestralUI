@@ -57,7 +57,7 @@ test('directory types and conditional exports resolve to the same installed decl
     const manifest = { types: './src', exports: { '.': { types: './src/index.ts' } } }
     const file = join(packed, 'package.json')
     await writeFile(file, JSON.stringify(manifest))
-    const pkg = { name: 'test', version: '1.0.0', dir: 'code/test', packed }
+    const pkg = { name: 'test', version: '1.0.0', dir: 'packages/test', packed }
     expect(declarationEntries(pkg).map((entry) => entry.path)).toEqual([
       join(packed, 'src/index.ts'),
     ])
@@ -75,15 +75,23 @@ test('directory types and conditional exports resolve to the same installed decl
 test('only the generated, type-only RN Object base is exempt from component inference', async () => {
   const packed = await mkdtemp(join(tmpdir(), 'native-object-base-'))
   try {
-    const dir = 'code/core/react-native-types'
-    const pkg = { name: '@thestralui/react-native-types', version: '1.0.0', dir, packed }
-    const src = join(packed, 'src')
-    await mkdir(src)
+    const dir = 'packages/ui'
+    const pkg = {
+      name: '@thestralui/ui',
+      version: '1.0.0',
+      dir,
+      packed,
+    }
+    const src = join(packed, 'types/styling/types/native')
+    await mkdir(src, { recursive: true })
     await writeFile(
       join(packed, 'package.json'),
       JSON.stringify({
         exports: {
-          '.': { legacy: { types: './src/legacy.d.ts' }, types: './src/index.d.ts' },
+          './styling/types/native/index': {
+            legacy: { types: './types/styling/types/native/legacy.d.ts' },
+            types: './types/styling/types/native/index.d.ts',
+          },
         },
       })
     )
@@ -98,7 +106,7 @@ test('only the generated, type-only RN Object base is exempt from component infe
     expect(await inspect()).toEqual([])
     await writeFile(generated, base + '; export declare const Other: typeof Object')
     expect((await inspect()).map((v) => v.snippet)).toEqual(
-      Array(2).fill(pkg.name + ' . Other(props)')
+      Array(2).fill(pkg.name + ' ./styling/types/native/index Other(props)')
     )
     await writeFile(
       generated,
@@ -113,7 +121,9 @@ test('only the generated, type-only RN Object base is exempt from component infe
     ).toHaveLength(2)
     await writeFile(generated, base)
     await writeFile(join(src, 'legacy.d.ts'), "export * from './generated.js'")
-    expect((await inspect()).map((v) => v.path)).toEqual([dir + '/src/legacy.d.ts'])
+    expect((await inspect()).map((v) => v.path)).toEqual([
+      dir + '/types/styling/types/native/legacy.d.ts',
+    ])
   } finally {
     await rm(packed, { recursive: true, force: true })
   }

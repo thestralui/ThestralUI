@@ -1,27 +1,19 @@
-import { createContext, useContext, useSyncExternalStore } from 'react'
-import type { RulesToInsert } from '../../../../contracts/src/styling/style-output'
+import type { RulesToInsert } from '@thestralui/contracts/styling/style-output'
 import { insertRules } from '../styling/style-output'
-export type { StyleObject } from '../../../../core/src/style/to-css/types'
-export { getStyleTags } from '../server/style-tags'
+import type { StyleObject } from '@thestralui/core/style/to-css/types'
+export type { StyleObject }
+export { getStyleTags, getCachedStyleTag } from '@thestralui/web/server/style-tags'
 
-export const HostStyleContext = createContext<{
-  body: { style?: object }
-  clientOnly?: boolean
-}>({ body: {} })
+export let useTypography: (role: 'body') => { style?: object }
+export let useDidFinishSSR: () => boolean
+export let hostAtomicStyles: (style: Record<string, unknown>) => StyleObject[]
 
-export function useTypography(role: 'body') {
-  return useContext(HostStyleContext)[role]
-}
-
-const subscribe = () => () => {}
-export function useDidFinishSSR() {
-  const clientOnly = useContext(HostStyleContext).clientOnly
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false
-  )
-  return clientOnly || hydrated
+export function bindHostStyles(host: {
+  useTypography: typeof useTypography
+  useDidFinishSSR: typeof useDidFinishSSR
+  hostAtomicStyles: typeof hostAtomicStyles
+}) {
+  ;({ useTypography, useDidFinishSSR, hostAtomicStyles } = host)
 }
 
 export function insertStyleRules(rules: RulesToInsert) {

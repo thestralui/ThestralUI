@@ -1,6 +1,6 @@
 # kbd public props
 
-## `@thestralui/kbd:Kbd`
+## `@thestralui/private-ui/kbd:Kbd`
 
 Inherits [thestralui:Text](../../shared/base-text.generated.md).
 

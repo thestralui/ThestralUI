@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { ListItem } from 'thestralui'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'

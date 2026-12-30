@@ -24,11 +24,7 @@ package: group
 
 ## Installation
 
-Group is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/group
-```
+Group is included in `thestralui`.
 
 ## Usage
 
@@ -150,7 +146,7 @@ For full control, use the `useGroupItem` hook directly in your custom component:
 
 ```tsx
 import { cloneElement, type ReactElement } from 'react'
-import { useGroupItem, type GroupItemProps } from '@thestralui/group'
+import { useGroupItem, type GroupItemProps } from 'thestralui/group'
 
 function MyItem({ children, forcePlacement }: {
   children: ReactElement<{ disabled?: boolean }>

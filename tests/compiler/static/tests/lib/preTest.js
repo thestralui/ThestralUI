@@ -1,19 +1,22 @@
 import { rmSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 
 import webpack from 'webpack'
+import { excludedModuleSource } from '@thestralui/compiler'
 
 import { externalizeModules } from './externalizeModules.js'
 import { specDir } from './test-constants.js'
 
+const require = createRequire(import.meta.url)
 const outFileWebpack = 'out-webpack.js'
 
 const alias = {
   'react-native$': 'react-native-web',
-  'react-native-reanimated$': '@thestralui/proxy-worm',
-  'react-native-gesture-handler$': '@thestralui/proxy-worm',
-  'react-native-safe-area-context$': '@thestralui/fake-react-native',
-  'react-native-svg': '@thestralui/react-native-svg',
+  'react-native-reanimated$': `data:text/javascript,${encodeURIComponent(excludedModuleSource('cjs'))}`,
+  'react-native-gesture-handler$': `data:text/javascript,${encodeURIComponent(excludedModuleSource('cjs'))}`,
+  'react-native-safe-area-context$': '@thestralui/test-native',
+  'react-native-svg': '@thestralui/web/svg',
 
   'react/jsx-dev-runtime': path.resolve(
     require.resolve('react/jsx-dev-runtime').replace('.web.js', '.js')

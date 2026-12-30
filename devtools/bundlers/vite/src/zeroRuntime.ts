@@ -1,4 +1,4 @@
-import Static from '@thestralui/static'
+import Static from '@thestralui/compiler'
 import type {
   IslandThemeBridge,
   ThestralUIOptions,
@@ -7,7 +7,7 @@ import type {
   ZeroIsland,
   ZeroRuntimeResolved,
   ZeroViolationSite,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 import { gzipSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -19,8 +19,8 @@ const nodeRequire = createRequire(
 )
 const { finalizeIslandScript } = nodeRequire(
   path.join(
-    path.dirname(nodeRequire.resolve('@thestralui/static/package.json')),
-    'src/node/island-script.cjs'
+    path.dirname(nodeRequire.resolve('@thestralui/compiler/package.json')),
+    'src/static/node/island-script.cjs'
   )
 ) as {
   finalizeIslandScript(
@@ -138,6 +138,7 @@ export async function buildIsland(input: {
 }): Promise<{ file: string; hash: string }> {
   const { build } = await import('vite')
 
+  const linked = Static.linkIslandHosts(input.root)
   const islandOutDir = path.join(input.outDir, ZERO_ISLAND_DIRNAME)
   await build({
     configFile: false,
@@ -153,6 +154,14 @@ export async function buildIsland(input: {
     },
     esbuild: { jsx: 'automatic', jsxDev: false },
     plugins: [
+      {
+        name: 'thestralui-island-hosts',
+        enforce: 'pre',
+        load(id) {
+          const output = linked.get(id)
+          if (output) return { code: output.code, map: JSON.stringify(output.map) }
+        },
+      },
       input.createPlugins({
         ...input.controller.options,
         outputCSS: null,

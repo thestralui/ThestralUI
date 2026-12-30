@@ -1,4 +1,4 @@
-import { breakpoints } from '@thestralui/config/v6-base'
+import { breakpoints } from 'thestralui/presets/v6'
 import { useWindowDimensions } from '../components/fixtureHosts'
 import { Square, Text, useMedia, XStack, YStack } from 'thestralui'
 

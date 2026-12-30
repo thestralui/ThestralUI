@@ -16,11 +16,10 @@
     "watch": "thestralui-build --skip-types --watch"
   },
   "dependencies": {
-    "@thestralui/animations-css": "workspace:*",
-    "@thestralui/config": "workspace:*",
     "@thestralui/font-inter": "workspace:*",
-    "@thestralui/shorthands": "workspace:*",
+    "@thestralui/presets": "workspace:*",
     "@thestralui/themes": "workspace:*",
+    "@thestralui/web": "workspace:*",
     "thestralui": "workspace:*"
   },
   "devDependencies": {

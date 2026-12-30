@@ -71,7 +71,7 @@ test('S-27 defaults preserve the host reset and reject unrelated unlayered rules
   const browser = await launchChromium()
   try {
     const page = await browser.newPage()
-    const file = 'code/core/config/src/v6.ts'
+    const file = 'packages/thestralui/src/entries/presets/v6.ts'
     const css = emit('layer', 'v6')
     const layered = emit('layer', 'v6', 'thestralui')
     const inspect = async (input: string, configured = layered) =>
@@ -97,7 +97,8 @@ test('S-27 defaults preserve the host reset and reject unrelated unlayered rules
 test('the generated CSS registry leaves SVG paint registered on the common style path', async () => {
   const { cssStyleProps } =
     await import('../../packages/core/src/style/vocabulary/cssStyleProps')
-  const { stylePropsAll } = await import('../../code/core/helpers/src/validStyleProps')
+  const { stylePropsAll } =
+    await import('../../packages/thestralui/src/setup/properties/validStyleProps')
   for (const key of ['fill', 'stroke', 'strokeWidth'] as const) {
     expect(key in cssStyleProps).toBe(false)
     expect(stylePropsAll[key]).toBe(true)

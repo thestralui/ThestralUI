@@ -157,15 +157,18 @@ export default {
   async run() {
     const files = globSync(
       [
-        'code/ui/*/src/**/*.{ts,tsx,js,jsx,css}',
-        'code/core/{core,web}/src/views/**/*.{ts,tsx,js,jsx}',
-        'code/core/helpers-thestralui/src/**/*.{ts,tsx,js,jsx}',
-        'code/packages/*/src/**/*.{tsx,jsx}',
-        'code/packages/{element,logo,local-icons,next-theme,react-native*,sandbox-ui}/src/**/*.{ts,js,css}',
+        'packages/ui/src/**/*.{ts,tsx,js,jsx,css}',
+        'packages/{thestralui/src/setup/styling/views,ui/src/styling,platforms/web/src/rendering}/**/*.{ts,tsx,js,jsx}',
+        'packages/thestralui/src/**/*.{ts,tsx,js,jsx}',
+        'packages/{platforms/*,core,contracts}/src/**/*.{ts,tsx,js,jsx,css}',
+        'packages/integrations/*/*/src/**/*.{ts,js,css}',
+        'tests/packages/{field,input,progress,react-native-web-lite}/src/**/*.{ts,tsx,js,jsx,css}',
+        'tests/support/sandbox-ui/src/**/*.{tsx,jsx}',
+        '{packages/ui,packages/thestralui,packages/platforms/web,packages/content/icons,tests/support/sandbox-ui}/src/**/*.{ts,js,css}',
         'apps/starters/**/*.{tsx,jsx}',
         'tests/consumers/{native,web}/**/*.{tsx,jsx}',
         'apps/{harness,expo-go}/src/**/*.{tsx,jsx,ts,js}',
-        'code/{core,packages,ui}/*/{ios,android/src/main}/**/*.{swift,m,mm,kt,java,xml,strings}',
+        'packages/integrations/*/*/{ios,android/src/main}/**/*.{swift,m,mm,kt,java,xml,strings}',
       ],
       {
         nodir: true,

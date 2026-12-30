@@ -1,4 +1,5 @@
-import { reservedThemeProps, simpleHash } from '../helpers'
+import { reservedThemeProps } from '@thestralui/core/theme/reservedThemeProps'
+import { simpleHash } from '@thestralui/core/style/hash'
 import { platformMatches } from '../../runtime/environment'
 import {
   grammarPlatformNames,

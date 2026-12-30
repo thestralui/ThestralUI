@@ -39,7 +39,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 
 | State | Scenario |
 | --- | --- |
-| toggles a directly styled checkbox on native | [Checkbox.native.test.tsx](../../../../code/ui/components-test/Checkbox.native.test.tsx) |
+| toggles a directly styled checkbox on native | [Checkbox.native.test.tsx](../../../../tests/components/Checkbox.native.test.tsx) |
 | theme passes through createStyledHOC | [StyledCheckboxTheme.test.tsx](../../../../tests/web/StyledCheckboxTheme.test.tsx) |
 | Checkbox turns off optional reminders | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
@@ -54,7 +54,7 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Fixture — [CheckboxFixture.tsx](../../../../apps/harness/src/families/CheckboxFixture.tsx)
-- Test — [Checkbox.native.test.tsx](../../../../code/ui/components-test/Checkbox.native.test.tsx)
+- Test — [Checkbox.native.test.tsx](../../../../tests/components/Checkbox.native.test.tsx)
 - Test — [StyledCheckboxTheme.test.tsx](../../../../tests/web/StyledCheckboxTheme.test.tsx)
 - Fixture — [CheckboxDemoFixture.tsx](../../../../apps/harness/src/families/CheckboxDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

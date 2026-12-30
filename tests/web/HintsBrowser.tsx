@@ -1,11 +1,11 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import {
   Tooltip,
   TooltipGroup,
   TooltipSimple,
   closeOpenTooltips,
-} from '@thestralui/tooltip'
+} from '@thestralui/ui/components/overlays/tooltip/index'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { createRef, type ReactNode } from 'react'

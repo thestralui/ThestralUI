@@ -11,12 +11,12 @@ description: Generate typed themes from color tokens and a recipe tree
 
 The default recipe helpers live in `@thestralui/themes/builder`. The generated
 default themes live in `@thestralui/themes`, so applications using
-`@thestralui/config/v6` do not run the generator at startup.
+`thestralui/presets/v6` do not run the generator at startup.
 
 ## Start with the default themes
 
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI(defaultConfig)

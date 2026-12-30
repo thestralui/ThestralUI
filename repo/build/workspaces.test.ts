@@ -64,19 +64,19 @@ test('discovers recursive and exact workspaces once and preserves independent la
 })
 
 test('fails closed on empty discovery, ambiguous names and malformed manifests', () => {
-  const { root, add } = fixture(['code/**/*'])
+  const { root, add } = fixture(['packages/**/*', 'devtools/**/*'])
   expect(() => discoverWorkspaces(root)).toThrow('No workspace packages')
-  add('code/core/types', 'library')
-  add('code/ui/types', 'library')
+  add('devtools/compiler', 'library')
+  add('packages/ui/types', 'library')
   expect(() => discoverWorkspaces(root)).toThrow('Duplicate workspace')
-  writeFileSync(join(root, 'code/ui/types/package.json'), '{')
+  writeFileSync(join(root, 'packages/ui/types/package.json'), '{')
   expect(() => discoverWorkspaces(root)).toThrow(SyntaxError)
 })
 
 test('maps standalone starters without adding their nested packages to the release', () => {
   const { root, add } = fixture(['packages/**/*', 'apps/*', 'apps/starters/remix'])
   add('packages/library/ui', 'thestralui')
-  add('packages/library/config', '@thestralui/config')
+  add('packages/library/presets', '@thestralui/presets')
   add('apps/starters/remix', '@thestralui/remix-starter', true, {
     dependencies: { thestralui: 'workspace:*' },
   })
@@ -88,11 +88,11 @@ test('maps standalone starters without adding their nested packages to the relea
     dependencies: { design: 'workspace:*' },
   })
   add('apps/starters/expo-next/packages/design', 'design', true, {
-    devDependencies: { '@thestralui/config': 'workspace:*' },
+    devDependencies: { '@thestralui/presets': 'workspace:*' },
   })
   expect(discoverWorkspaces(root).map((pkg) => pkg.name)).toEqual([
     '@thestralui/remix-starter',
-    '@thestralui/config',
+    '@thestralui/presets',
     'thestralui',
   ])
   expect(() => starterMap(root)).toThrow('Missing starter patch')
@@ -106,7 +106,7 @@ test('maps standalone starters without adding their nested packages to the relea
   })
   expect(manifests).toEqual({
     thestralui: 'packages/library/ui/package.json',
-    '@thestralui/config': 'packages/library/config/package.json',
+    '@thestralui/presets': 'packages/library/presets/package.json',
   })
 })
 
@@ -120,7 +120,7 @@ test('root globs admit new nested suites while preserving independent fixtures',
   add('tests/conformance/new-suite', 'conformance', true)
   add('tests/conformance/tailwind', 'tailwind', true)
   add('tests/conformance/web', 'web', true)
-  add('tests/perf/web/v2-control', 'control', true)
+  add('devtools/cli/tests/package-migration/v2-control', 'control', true)
   expect(discoverWorkspaces(root).map((pkg) => pkg.name)).toEqual([
     'conformance',
     'nested',

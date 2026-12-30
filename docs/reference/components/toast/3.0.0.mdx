@@ -31,11 +31,7 @@ Toast ships with `thestralui`: there's nothing extra to install:
 import { Toast, toast } from 'thestralui/toast'
 ```
 
-If you're using the unstyled primitives directly, it's also published on its own:
-
-```bash
-npm install @thestralui/toast
-```
+Import the unstyled primitives from `thestralui/unstyled`.
 
 Native OS toasts are opt-in. By default toasts render as in-app ThestralUI views on
 every platform, so adding Toast to your app never pulls in a native dependency.
@@ -303,7 +299,7 @@ Toasts can be swiped away. The direction is auto-detected based on position:
 - **Web:** Left/right positioned toasts swipe toward their edge, center toasts swipe horizontally
 - **Native:** All positions swipe vertically (up/down) to avoid conflicting with iOS/Android navigation back gesture
 
-When `react-native-gesture-handler` is set up via `@thestralui/native/setup-gesture-handler`, the toast uses native gesture coordination (`activeOffsetY`, `failOffsetX`) to prevent ScrollView from scrolling while swiping.
+When `react-native-gesture-handler` is set up via `setupGestureHandler()` from `thestralui/gesture-handler`, the toast uses native gesture coordination (`activeOffsetY`, `failOffsetX`) to prevent ScrollView from scrolling while swiping.
 
 ### Native toasts
 
@@ -318,7 +314,8 @@ npm install burnt
 ```
 
 ```tsx
-import '@thestralui/native/setup-burnt'
+import { setupBurnt } from 'thestralui/native'
+setupBurnt()
 ```
 
 Use the same root on both platforms.

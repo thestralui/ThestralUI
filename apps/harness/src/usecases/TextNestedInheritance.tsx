@@ -1,4 +1,4 @@
-import { Text as CoreText } from '@thestralui/core'
+import { Text as CoreText } from 'thestralui/styling'
 import { H1, isWeb, styled, Text, YStack } from 'thestralui'
 
 const Strong = styled(Text, { fontWeight: 'bold' })

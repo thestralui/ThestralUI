@@ -4,14 +4,14 @@ import {
   CollapsibleContentFrame as PackageCollapsibleContentFrame,
   CollapsibleTrigger as PackageCollapsibleTrigger,
   CollapsibleTriggerFrame as PackageCollapsibleTriggerFrame,
-} from '@thestralui/collapsible'
+} from '@thestralui/ui/components/data-display/collapsible/index'
 import {
   Collapsible as UiCollapsible,
   CollapsibleContent as UiCollapsibleContent,
   CollapsibleContentFrame as UiCollapsibleContentFrame,
   CollapsibleTrigger as UiCollapsibleTrigger,
   CollapsibleTriggerFrame as UiCollapsibleTriggerFrame,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Collapsible as BundleCollapsible,
   CollapsibleContent as BundleCollapsibleContent,

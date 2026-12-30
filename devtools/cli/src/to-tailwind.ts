@@ -1,5 +1,6 @@
 import { readFile, stat, writeFile } from 'node:fs/promises'
 import { extname, relative, resolve, sep } from 'node:path'
+import { findParseError, thestraluiToTailwind } from './tailwind'
 import { bundledDefaultGrammarConfig } from './to-tailwind-default-config'
 
 type GlobOptions = {
@@ -37,8 +38,6 @@ type ToTailwindResult = {
   changed: number
   written: number
 }
-
-type Transform = (source: string, options?: TransformConfig) => string
 
 const codeFileExtensions = new Set(['.js', '.jsx', '.ts', '.tsx'])
 const defaultFileGlob = '**/*.{js,jsx,ts,tsx}'
@@ -101,14 +100,6 @@ export async function toTailwind({
 
   // TRANSACTIONAL parse check: abort BEFORE any transform/write if any file has parse errors,
   // so malformed source is never normalized/partially rewritten.
-  const { findParseError } = require('@thestralui/to-tailwind') as {
-    findParseError?: (source: string) => string | null
-  }
-  if (typeof findParseError !== 'function') {
-    throw new Error(
-      '@thestralui/to-tailwind did not export findParseError — aborting because transactional parse safety is unavailable'
-    )
-  }
   const sources = new Map<string, string>()
   for (const file of files) {
     const source = await readFile(file, 'utf8')
@@ -121,7 +112,6 @@ export async function toTailwind({
     }
   }
 
-  const thestraluiToTailwind = loadThestralUIToTailwind()
   let changed = 0
   let written = 0
 
@@ -298,16 +288,4 @@ async function loadTransformConfig(
     transformConfig: { tokens, fonts, themes, media, shorthands },
     usedDefault: false,
   }
-}
-
-function loadThestralUIToTailwind(): Transform {
-  const { thestraluiToTailwind } = require('@thestralui/to-tailwind') as {
-    thestraluiToTailwind?: Transform
-  }
-
-  if (typeof thestraluiToTailwind !== 'function') {
-    throw new Error('@thestralui/to-tailwind did not export thestraluiToTailwind')
-  }
-
-  return thestraluiToTailwind
 }

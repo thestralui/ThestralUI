@@ -8,7 +8,9 @@
   },
   "dependencies": {
     "@thestralui/cli": "workspace:*",
-    "@thestralui/config": "workspace:*",
     "thestralui": "workspace:*"
+  },
+  "devDependencies": {
+    "@thestralui/compiler": "workspace:*"
   }
 }

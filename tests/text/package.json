@@ -1,0 +1,17 @@
+{
+  "name": "@thestralui/text-test",
+  "version": "3.3.3",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/cjs",
+  "module": "dist/esm",
+  "scripts": {
+    "test": "THESTRALUI_TARGET=web vitest --config ../support/vite-plugin-internal/src/vite.config.ts --run"
+  },
+  "devDependencies": {
+    "@thestralui/private-ui": "workspace:*",
+    "thestralui": "workspace:*",
+    "vitest": "4.1.11"
+  }
+}

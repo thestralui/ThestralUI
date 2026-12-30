@@ -65,7 +65,7 @@ async function main() {
       assert.ok(!article.textContent?.includes(requests[1 - i].label), 'foreign locale')
       if (section.dataset.color !== request.color) {
         violations.push({
-          path: 'code/core/web/src/hooks/useThemeState.ts',
+          path: 'packages/ui/src/styling/theme/useThemeState.ts',
           rule: 'ssr-config-isolation',
           snippet: `${request.locale} ${request.theme}: expected ${request.color}, received ${section.dataset.color}`,
         })

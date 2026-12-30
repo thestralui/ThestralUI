@@ -1,6 +1,6 @@
 'use client'
 
-import { getStyleNonce } from '../server/node/request-store'
+import { getStyleNonce } from '@thestralui/web/server/node/request-store'
 
 export function updateStyle(id: string, rules: string[]) {
   if (typeof document === 'undefined') return

@@ -1,8 +1,8 @@
 import { thestraluiPlugin } from '@thestralui/vite-plugin'
 import type { PluginOption } from 'vite'
-import { createThestralUI, type CreateThestralUIProps } from '@thestralui/core'
-import type { OpaqueColorValue } from '@thestralui/react-native-types/legacy'
-import type { NativeColorValue } from '@thestralui/react-native-types'
+import { createThestralUI, type CreateThestralUIProps } from 'thestralui/styling'
+import type { OpaqueColorValue } from '@thestralui/ui/styling/types/native/legacy'
+import type { NativeColorValue } from '@thestralui/ui/styling/types/native/index'
 
 declare const nativeColor: OpaqueColorValue
 declare const modernNativeColor: NativeColorValue

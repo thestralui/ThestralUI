@@ -1,4 +1,4 @@
-import '@thestralui/core/reset.css'
+import 'thestralui/reset.css'
 
 import { createRoot, hydrateRoot } from 'react-dom/client'
 

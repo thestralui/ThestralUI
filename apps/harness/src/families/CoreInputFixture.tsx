@@ -1,4 +1,4 @@
-import { ControlInput, LayoutMeasurementController } from '@thestralui/core'
+import { ControlInput, LayoutMeasurementController } from 'thestralui/styling'
 import { useId, useState } from 'react'
 
 export function CoreInputFixture() {

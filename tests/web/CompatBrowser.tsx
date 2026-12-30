@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/web'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import {
   Dimensions,
   Text,
@@ -12,7 +12,7 @@ import {
   PanResponder,
   Keyboard,
   Linking,
-} from '@thestralui/react-native-web'
+} from 'thestralui/react-native-web'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { useRef } from 'react'

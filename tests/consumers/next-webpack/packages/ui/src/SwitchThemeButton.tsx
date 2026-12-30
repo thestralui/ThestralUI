@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, useIsomorphicLayoutEffect } from 'thestralui'
-import { useThemeSetting, useRootTheme } from '@thestralui/next-theme'
+import { useThemeSetting, useRootTheme } from 'thestralui/theme-persistence'
 
 export const SwitchThemeButton = () => {
   const themeSetting = useThemeSetting()

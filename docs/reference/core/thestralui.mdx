@@ -5,7 +5,7 @@ description: Choose an entry point, configure the provider, and build a reusable
 
 Import `View`, `Text`, `styled`, and the component kit from `thestralui`.
 If your app only needs the styling primitives, you can import them from
-`@thestralui/core`. The [package exports](/docs/core/exports/) list the
+`thestralui/styling`. The [package exports](/docs/core/exports/) list the
 available entry points.
 
 ## Configure the app
@@ -15,7 +15,7 @@ and animations. Create the configuration once and pass it to
 [ThestralUIProvider](/docs/core/thestralui-provider/) at the root of the app.
 
 ```tsx
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI, ThestralUIProvider, Text, View } from 'thestralui'
 
 const config = createThestralUI(defaultConfig)

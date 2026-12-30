@@ -1,3 +1,5 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+
 import {
   emptyTitle,
   emptyDescription,
@@ -97,7 +99,7 @@ const textStyles = {
 const EmptyTitle = styled(Text, {
   ...textStyles,
   displayName: 'EmptyTitle',
-  ...(isWeb ? { render: 'h2' } : { accessibilityRole: 'header' }),
+  ...(isWeb ? { render: htmlTemplates.h2.type } : { accessibilityRole: 'header' }),
   fontFamily: 'heading',
   fontWeight: titleWeight,
   variants: {
@@ -111,7 +113,7 @@ const EmptyTitle = styled(Text, {
 const EmptyDescription = styled(Text, {
   ...textStyles,
   displayName: 'EmptyDescription',
-  ...(isWeb && { render: 'p' }),
+  ...(isWeb && { render: htmlTemplates.p.type }),
   fontFamily: 'body',
 })
 

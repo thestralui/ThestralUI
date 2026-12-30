@@ -5,7 +5,7 @@
 Main configuration function:
 
 ```tsx
-import { createThestralUI } from '@thestralui/core'
+import { createThestralUI } from 'thestralui/styling'
 
 const config = createThestralUI({
   tokens,
@@ -28,9 +28,9 @@ Tailwind-style media keys (`sm`/`max-sm`), and the v6 shorthands. It bundles no
 animations; add a driver preset from a sub-entry:
 
 ```tsx
-import { createThestralUI } from '@thestralui/core'
-import { defaultConfig } from '@thestralui/config/v6'
-import { animationsCSS } from '@thestralui/config/animations-css'
+import { createThestralUI } from 'thestralui/styling'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { animationsCSS } from 'thestralui/animations/css'
 // or: animations-rn / animations-reanimated / animations-motion
 
 export default createThestralUI({
@@ -39,7 +39,7 @@ export default createThestralUI({
 })
 ```
 
-`@thestralui/config/v5` still exists for apps that have not moved to the v6
+`thestralui/presets/v5` still exists for apps that have not moved to the v6
 scales, but new projects should use v6.
 
 ## Tokens
@@ -140,7 +140,7 @@ Usage:
 ## Fonts
 
 ```tsx
-import { createFont } from '@thestralui/core'
+import { createFont } from 'thestralui/styling'
 
 const bodyFont = createFont({
   family: 'Inter, system-ui, sans-serif',
@@ -220,7 +220,7 @@ The v6 shorthands are Tailwind-aligned. Notable: `bg` maps to `background`
 prefixes:
 
 ```tsx
-import { shorthands } from '@thestralui/shorthands/v6'
+import { shorthands } from '@thestralui/presets/shorthands/v6'
 
 // the full v6 set:
 // text: textAlign          items: alignItems       justify: justifyContent

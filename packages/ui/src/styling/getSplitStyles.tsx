@@ -58,12 +58,12 @@ import {
   classifyBorderComponents,
   splitComponents,
   startsValueFunction,
-} from '../../../core/src/style/expand/families/borderComponents'
+} from '@thestralui/core/style/expand/families/borderComponents'
 import {
   borderTargets,
   expandBorder,
   expandTextDecoration,
-} from '../../../core/src/style/expand/families/decorationRules'
+} from '@thestralui/core/style/expand/families/decorationRules'
 import { fixStyles } from './expandStyles'
 import { getConfigRevisionState } from './grammarConfig'
 import { getMedia } from './media/mediaState'
@@ -98,11 +98,11 @@ import {
   shouldInsertStyleRules,
 } from '../runtime/ports/styleOutput'
 import { log } from './log'
-import { normalizeColor } from '../../../core/src/style/to-css/normalizeColor'
+import { normalizeColor } from '../runtime/environment'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 import { resolveTextMetrics } from './typography/nativeTextMetrics'
 import { isThestralUIElement } from './isThestralUIElement'
-import { parseNativeStyle } from '../../../core/src/style/to-native/parseNativeStyle'
+import { parseNativeStyle } from '@thestralui/core/style/to-native/parseNativeStyle'
 import { containsAction } from './pressLabels'
 import { resolveNativeUnits } from '../runtime/ports/resolveNativeUnits'
 import { resolveVariableValue } from './resolveVariableValue'
@@ -113,7 +113,7 @@ import {
   type StyleDebugReceipt,
   type StyleTokenProvenance,
 } from './styleProvenance'
-import { THEME_REF_PREFIX } from '../../../core/src/theme/themeRef'
+import { THEME_REF_PREFIX } from '@thestralui/core/theme/themeRef'
 import { transformsToString } from './transformsToString'
 import {
   isStylePiece,
@@ -122,11 +122,8 @@ import {
   createStylePiece,
 } from './style'
 import {
-  writeStyleSlot,
   recordNormalize,
   recordRetract,
-  recordContribution,
-  resolveStyleSlots,
   resolveInlineStyleSlots,
   claimStyleLayer,
   styleGroup,
@@ -135,15 +132,13 @@ import {
   recordInline,
   recordCSS,
   recordDefault,
-} from '../../../core/src/style/resolve/precedence'
+} from '@thestralui/core/style/resolve/precedence'
 import {
   isValidStyleKey,
   effectiveLifecycleKeys,
   numericUnitValue,
   resolveNumericValue,
-} from '../../../core/src/style/resolve/style'
-import { styleSlot, webStyleProperty } from '../../../core/src/style/resolve/styleSlot'
-import { webFlex, webShadow, writeWebTransform } from './webStyleValues'
+} from '@thestralui/core/style/resolve/style'
 
 export type {
   StyleDebugReceipt,
@@ -434,6 +429,7 @@ function contributeProp(
       // slot instead of replacing it: styled(Hoc, { flexWrap }) keeps the
       // frame's flexDirection
       if (hocSlots) {
+        const grammar = getConfigRevisionState(styleState.conf)
         const slots = (direct.flatSlots ||= new Map())
         const markerLayer = pass[passSourceLayer]
         for (const [slot, entries] of hocSlots) {
@@ -470,7 +466,7 @@ function contributeProp(
                 contributeValue(styleState, property, value, entry[6], false, entry[3])
               else emitValue(styleState, property, value, null, entry[6], false)
             } else {
-              writeStyleSlot(slots, slot, [...entry], pass[passSourceLayer])
+              grammar.writeStyleSlot(slots, slot, [...entry], pass[passSourceLayer])
             }
           }
         }
@@ -1073,7 +1069,7 @@ function contributeProp(
 
   if (!isProd && process.env.NODE_ENV === 'development' && debug === 'verbose') {
     try {
-      log(` ✔️ expand complete`, keyInit)
+      log(` expand complete`, keyInit)
       log('style', { ...styleState.style })
       log('viewProps', { ...viewProps })
       log('transforms', styleState.transformAccumulator)
@@ -2061,11 +2057,9 @@ function applyStylePieceClasses(
   piece: StylePiece,
   sourceLayer: number
 ) {
+  const grammar = getConfigRevisionState(styleState.conf)
   let compiled = styleStore().compiled.get(piece)
-  if (
-    compiled?.generation !== getConfigRevisionState(styleState.conf) &&
-    canGenerateCSS
-  ) {
+  if (compiled?.generation !== grammar && canGenerateCSS) {
     compileStylePieceRuntime(piece, sourceLayer === sourceLayerBase ? 'base' : 'style')
     compiled = styleStore().compiled.get(piece)
   }
@@ -2077,7 +2071,7 @@ function applyStylePieceClasses(
         const property = entry[0]
         const conditional = !!entry[2]
         if (!ownsSourceLayer(styleState, property, conditional)) continue
-        writeStyleSlot(slots, slot, [...entry], sourceLayer)
+        grammar.writeStyleSlot(slots, slot, [...entry], sourceLayer)
       }
     }
     if (compiled.programStates) {
@@ -2373,7 +2367,7 @@ function writeStyleRecord(
   conditionOverride = -1
 ) {
   const direct = state as DirectState
-  recordContribution(
+  getConfigRevisionState(state.conf).recordContribution(
     (direct.flatSlots ||= new Map()),
     property,
     value,
@@ -2418,7 +2412,11 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
     const offset = shadow[1] || { width: 0, height: 0 }
     const color = normalizeColor(shadow[0], shadow[2] ?? 1)
     if (color) {
-      const next = webShadow(offset, shadow[3], color)
+      const next = getConfigRevisionState(state.conf).webStylePiece!.webShadow(
+        offset,
+        shadow[3],
+        color
+      )
       emitProperty(
         state,
         'boxShadow',
@@ -2466,7 +2464,7 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
       (state.props.asChild && isThestralUIElement(state.props.children))
         ? (direct.flatCapturedSlots ||= new Map())
         : undefined
-    resolveStyleSlots(
+    getConfigRevisionState(state.conf).webStylePiece!.resolveStyleSlots(
       slots,
       state.flatShouldDoClasses,
       capture,
@@ -2844,7 +2842,7 @@ function emitWebTextShadow(
     emitProperty(
       state,
       'textShadow',
-      webShadow(
+      getConfigRevisionState(state.conf).webStylePiece!.webShadow(
         parts.textShadowOffset ?? base.textShadowOffset,
         parts.textShadowRadius ?? base.textShadowRadius,
         color
@@ -2898,7 +2896,7 @@ function emitValue(
   }
 
   if (process.env.THESTRALUI_TARGET === 'web') {
-    property = webStyleProperty(property)
+    property = grammar.webStylePiece!.webStyleProperty(property)
     if (property === 'backdropFilter') {
       emitValue(state, 'WebkitBackdropFilter', raw, cursor, originalValue, contextOnly)
     }
@@ -3090,7 +3088,7 @@ function emitValue(
       emitProperty(state, property, value, cursor, originalValue, contextOnly)
       return
     }
-    writeWebTransform(
+    grammar.webStylePiece!.writeWebTransform(
       state,
       property,
       value,
@@ -3186,7 +3184,7 @@ function emitValue(
     property === 'flex' &&
     typeof value === 'number'
   ) {
-    value = webFlex(value, state.conf.settings.styleCompat)
+    value = grammar.webStylePiece!.webFlex(value, state.conf.settings.styleCompat)
   }
 
   if (
@@ -3636,10 +3634,15 @@ function clearDirectStyle(state: GetStyleState, property: string) {
     state.nativeLineHeight = undefined
   const direct = state as DirectState
   if (direct.flatDynamicColors) delete direct.flatDynamicColors[property]
-  if (process.env.THESTRALUI_TARGET === 'web') property = webStyleProperty(property)
-  const propertyKind = getConfigRevisionState(state.conf).propertyKind(property)
+  const grammar = getConfigRevisionState(state.conf)
+  if (process.env.THESTRALUI_TARGET === 'web')
+    property = grammar.webStylePiece!.webStyleProperty(property)
+  const propertyKind = grammar.propertyKind(property)
   const atomicKey = styleGroup(property, propertyKind)
-  const slot = process.env.THESTRALUI_TARGET === 'web' ? styleSlot(atomicKey) : atomicKey
+  const slot =
+    process.env.THESTRALUI_TARGET === 'web'
+      ? grammar.webStylePiece!.styleSlot(atomicKey)
+      : atomicKey
   direct.flatAtomics?.delete(slot)
   if (direct.flatSlots) clearStyleSlot(direct.flatSlots, atomicKey, slot)
   if (atomicKey === 'transform') state.transformAccumulator = undefined
@@ -3705,4 +3708,4 @@ const variableToFontNameCache = new WeakMap<Variable, string>()
 
 // the prop -> token-category tables live in their own module; re-exported
 // here because they have always been part of this module's public surface
-export * from '../../../core/src/style/vocabulary/runtimeTokens'
+export * from '@thestralui/core/style/vocabulary/runtimeTokens'

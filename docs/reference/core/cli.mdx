@@ -84,7 +84,7 @@ The CLI automatically handles platform-specific files:
 Create a `thestralui.build.ts` config file in your project root:
 
 ```ts
-import type { ThestralUIBuildOptions } from 'thestralui'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   config: './thestralui.config.ts',
@@ -255,8 +255,21 @@ Names are PascalCase (`ChevronDown`) or the source's kebab-case file name
 (`chevron-down`). `Name=source-name` keeps your component name while drawing a
 different source icon, so a set can move between libraries without changing
 its imports: `icons add Search=magnifying-glass --from phosphor`. Library versions are pinned per CLI release. The generated
-components need `react-native-svg` and `@thestralui/helpers-icon`. See
+components need `react-native-svg` and `thestralui/styling`. See
 [Lucide Icons](/docs/components/lucide-icons) for usage.
+
+### migrate-packages
+
+Preview import and dependency changes from the project root. Add `--write`
+to apply them. Review the output before regenerating the lockfile.
+
+```bash
+npx @thestralui/cli migrate-packages .
+npx @thestralui/cli migrate-packages . --write
+```
+
+See the [package migration guide](/docs/guides/migrating-packages/) for
+setup, optional integrations and changes to public APIs.
 
 ### migrate
 

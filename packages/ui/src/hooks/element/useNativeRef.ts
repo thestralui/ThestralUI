@@ -1,7 +1,9 @@
+'use client'
+
 import { useComposedRefs } from '../../runtime/refs'
 import * as React from 'react'
 import type { TextInputInstance as TextInput } from '../../runtime/input-ref'
-import type { ThestralUINativeElement } from '../../runtime/element-refs'
+import type { ThestralUINativeElement } from './types'
 
 /**
  * Creates a ref for native-only code that properly types to View.

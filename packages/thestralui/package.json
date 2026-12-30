@@ -1,0 +1,330 @@
+{
+  "name": "thestralui",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "thestralui"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css",
+    "**/setup/runtime.*",
+    "**/setup/integrations/**",
+    "**/setup/private.mjs"
+  ],
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*",
+    "reset.css",
+    "reset.d.css.ts"
+  ],
+  "main": "./dist/esm/entries/index.mjs",
+  "module": "./dist/esm/entries/index.mjs",
+  "types": "./types/entries/index.d.ts",
+  "source": "src/entries/index.ts",
+  "exports": {
+    ".": {
+      "types": "./types/entries/index.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/index.mjs",
+        "require": "./dist/esm/entries/index.mjs",
+        "default": "./dist/esm/entries/index.mjs"
+      },
+      "react-native": "./dist/esm/entries/index.native.js",
+      "browser": "./dist/esm/entries/index.mjs",
+      "module": "./dist/esm/entries/index.mjs",
+      "import": "./dist/esm/entries/index.mjs",
+      "require": "./dist/esm/entries/index.mjs",
+      "default": "./dist/esm/entries/index.mjs"
+    },
+    "./animations/css": {
+      "types": "./types/entries/animations/css.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/animations/css.mjs",
+        "require": "./dist/esm/entries/animations/css.mjs",
+        "default": "./dist/esm/entries/animations/css.mjs"
+      },
+      "react-native": "./dist/esm/entries/animations/css.native.js",
+      "browser": "./dist/esm/entries/animations/css.mjs",
+      "module": "./dist/esm/entries/animations/css.mjs",
+      "import": "./dist/esm/entries/animations/css.mjs",
+      "require": "./dist/esm/entries/animations/css.mjs",
+      "default": "./dist/esm/entries/animations/css.mjs"
+    },
+    "./animations/reanimated": {
+      "types": "./types/entries/animations/reanimated.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/animations/reanimated.compiler.mjs",
+        "require": "./dist/esm/entries/animations/reanimated.compiler.mjs",
+        "default": "./dist/esm/entries/animations/reanimated.compiler.mjs"
+      },
+      "react-native": "./dist/esm/entries/animations/reanimated.native.js",
+      "browser": "./dist/esm/entries/animations/reanimated.mjs",
+      "module": "./dist/esm/entries/animations/reanimated.mjs",
+      "import": "./dist/esm/entries/animations/reanimated.mjs",
+      "require": "./dist/esm/entries/animations/reanimated.mjs",
+      "default": "./dist/esm/entries/animations/reanimated.mjs"
+    },
+    "./animations/rn": {
+      "types": "./types/entries/animations/rn.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/animations/rn.compiler.mjs",
+        "require": "./dist/esm/entries/animations/rn.compiler.mjs",
+        "default": "./dist/esm/entries/animations/rn.compiler.mjs"
+      },
+      "react-native": "./dist/esm/entries/animations/rn.native.js",
+      "browser": "./dist/esm/entries/animations/rn.mjs",
+      "module": "./dist/esm/entries/animations/rn.mjs",
+      "import": "./dist/esm/entries/animations/rn.mjs",
+      "require": "./dist/esm/entries/animations/rn.mjs",
+      "default": "./dist/esm/entries/animations/rn.mjs"
+    },
+    "./dom": {
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/dom.mjs",
+        "require": "./dist/esm/entries/dom.mjs",
+        "default": "./dist/esm/entries/dom.mjs"
+      },
+      "react-native": {
+        "types": "./types/entries/dom.native.d.ts",
+        "default": "./dist/esm/entries/dom.native.js"
+      },
+      "types": "./types/entries/dom.d.ts",
+      "browser": "./dist/esm/entries/dom.mjs",
+      "module": "./dist/esm/entries/dom.mjs",
+      "import": "./dist/esm/entries/dom.mjs",
+      "require": "./dist/esm/entries/dom.mjs",
+      "default": "./dist/esm/entries/dom.mjs"
+    },
+    "./glass/native-button": {
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/glass/native-button.mjs",
+        "require": "./dist/esm/entries/glass/native-button.mjs",
+        "default": "./dist/esm/entries/glass/native-button.mjs"
+      },
+      "react-native": {
+        "types": "./types/entries/glass/native-button.native.d.ts",
+        "default": "./dist/esm/entries/glass/native-button.native.js"
+      },
+      "types": "./types/entries/glass/native-button.d.ts",
+      "browser": "./dist/esm/entries/glass/native-button.mjs",
+      "module": "./dist/esm/entries/glass/native-button.mjs",
+      "import": "./dist/esm/entries/glass/native-button.mjs",
+      "require": "./dist/esm/entries/glass/native-button.mjs",
+      "default": "./dist/esm/entries/glass/native-button.mjs"
+    },
+    "./native": {
+      "types": "./types/entries/native.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/native.mjs",
+        "require": "./dist/esm/entries/native.mjs",
+        "default": "./dist/esm/entries/native.mjs"
+      },
+      "react-native": "./dist/esm/entries/native.native.js",
+      "browser": "./dist/esm/entries/native.mjs",
+      "module": "./dist/esm/entries/native.mjs",
+      "import": "./dist/esm/entries/native.mjs",
+      "require": "./dist/native.cjs",
+      "default": "./dist/esm/entries/native.mjs"
+    },
+    "./presets/v6": {
+      "types": "./types/entries/presets/v6.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/presets/v6.mjs",
+        "require": "./dist/esm/entries/presets/v6.mjs",
+        "default": "./dist/esm/entries/presets/v6.mjs"
+      },
+      "react-native": "./dist/esm/entries/presets/v6.native.js",
+      "browser": "./dist/esm/entries/presets/v6.mjs",
+      "module": "./dist/esm/entries/presets/v6.mjs",
+      "import": "./dist/esm/entries/presets/v6.mjs",
+      "require": "./dist/esm/entries/presets/v6.mjs",
+      "default": "./dist/esm/entries/presets/v6.mjs"
+    },
+    "./react-native-web": {
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/react-native-web.mjs",
+        "require": "./dist/esm/entries/react-native-web.mjs",
+        "default": "./dist/esm/entries/react-native-web.mjs"
+      },
+      "react-native": {
+        "types": "./types/entries/react-native-web.native.d.ts",
+        "default": "./dist/esm/entries/react-native-web.native.js"
+      },
+      "types": "./types/entries/react-native-web.d.ts",
+      "browser": "./dist/esm/entries/react-native-web.mjs",
+      "module": "./dist/esm/entries/react-native-web.mjs",
+      "import": "./dist/esm/entries/react-native-web.mjs",
+      "require": "./dist/esm/entries/react-native-web.mjs",
+      "default": "./dist/esm/entries/react-native-web.mjs"
+    },
+    "./slider": {
+      "types": "./types/entries/slider.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/slider.mjs",
+        "require": "./dist/esm/entries/slider.mjs",
+        "default": "./dist/esm/entries/slider.mjs"
+      },
+      "react-native": "./dist/esm/entries/slider.native.js",
+      "browser": "./dist/esm/entries/slider.mjs",
+      "module": "./dist/esm/entries/slider.mjs",
+      "import": "./dist/esm/entries/slider.mjs",
+      "require": "./dist/esm/entries/slider.mjs",
+      "default": "./dist/esm/entries/slider.mjs"
+    },
+    "./styling": {
+      "types": "./types/entries/styling.d.ts",
+      "thestralui-compiler": {
+        "react-native": {
+          "require": "./dist/styling.native.cjs",
+          "default": "./dist/esm/entries/styling.mjs"
+        },
+        "import": "./dist/esm/entries/styling.mjs",
+        "require": "./dist/esm/entries/styling.mjs",
+        "default": "./dist/esm/entries/styling.mjs"
+      },
+      "react-native": "./dist/esm/entries/styling.native.js",
+      "browser": "./dist/esm/entries/styling.mjs",
+      "module": "./dist/esm/entries/styling.mjs",
+      "import": "./dist/esm/entries/styling.mjs",
+      "require": "./dist/esm/entries/styling.mjs",
+      "default": "./dist/esm/entries/styling.mjs"
+    },
+    "./unstyled": {
+      "types": "./types/entries/unstyled.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/entries/unstyled.mjs",
+        "require": "./dist/esm/entries/unstyled.mjs",
+        "default": "./dist/esm/entries/unstyled.mjs"
+      },
+      "react-native": "./dist/esm/entries/unstyled.native.js",
+      "browser": "./dist/esm/entries/unstyled.mjs",
+      "module": "./dist/esm/entries/unstyled.mjs",
+      "import": "./dist/esm/entries/unstyled.mjs",
+      "require": "./dist/esm/entries/unstyled.mjs",
+      "default": "./dist/esm/entries/unstyled.mjs"
+    },
+    "./accordion": "./types/entries/accordion.js",
+    "./adapt": "./types/entries/adapt.js",
+    "./alert-dialog": "./types/entries/alert-dialog.js",
+    "./animations/motion": "./types/entries/animations/motion.js",
+    "./avatar": "./types/entries/avatar.js",
+    "./button": "./types/entries/button.js",
+    "./card": "./types/entries/card.js",
+    "./checkbox": "./types/entries/checkbox.js",
+    "./collapsible": "./types/entries/collapsible.js",
+    "./compiled": "./types/entries/compiled.js",
+    "./dialog": "./types/entries/dialog.js",
+    "./facets": "./types/entries/facets.js",
+    "./field": "./types/entries/field.js",
+    "./form": "./types/entries/form.js",
+    "./gesture-handler": "./types/entries/gesture-handler.js",
+    "./glass": "./types/entries/glass/index.js",
+    "./glass/action": "./types/entries/glass/action.js",
+    "./glass/native": "./types/entries/glass/native.js",
+    "./glass/same-style": "./types/entries/glass/same-style.js",
+    "./gradient": "./types/entries/gradient.js",
+    "./grid": "./types/entries/grid.js",
+    "./group": "./types/entries/group.js",
+    "./hooks": "./types/entries/hooks.js",
+    "./icons": "./types/entries/icons/index.js",
+    "./icons/all": "./types/entries/icons/all.js",
+    "./image": "./types/entries/image.js",
+    "./input": "./types/entries/input.js",
+    "./label": "./types/entries/label.js",
+    "./linear-gradient": "./types/entries/gradient.js",
+    "./list-item": "./types/entries/list-item.js",
+    "./menu": "./types/entries/menu.js",
+    "./package.json": "./package.json",
+    "./performance": "./types/entries/performance.js",
+    "./popover": "./types/entries/popover.js",
+    "./presets/v5": "./types/entries/presets/v5.js",
+    "./presets/v5-subtle": "./types/entries/presets/v5-subtle.js",
+    "./progress": "./types/entries/progress.js",
+    "./provider": "./types/entries/provider.js",
+    "./radio-group": "./types/entries/radio-group.js",
+    "./reset.css": "./reset.css",
+    "./scroll-view": "./types/entries/scroll-view.js",
+    "./select": "./types/entries/select.js",
+    "./separator": "./types/entries/separator.js",
+    "./shapes": "./types/entries/shapes.js",
+    "./sheet": "./types/entries/sheet.js",
+    "./spacer": "./types/entries/spacer.js",
+    "./spinner": "./types/entries/spinner.js",
+    "./stack": "./types/entries/stack.js",
+    "./surface": "./types/entries/surface.js",
+    "./switch": "./types/entries/switch.js",
+    "./tabs": "./types/entries/tabs.js",
+    "./tailwind": "./types/entries/tailwind.js",
+    "./text": "./types/entries/text.js",
+    "./theme-persistence": "./types/entries/theme-persistence.js",
+    "./toast": "./types/entries/toast.js",
+    "./toggle-group": "./types/entries/toggle-group.js",
+    "./tooltip": "./types/entries/tooltip.js",
+    "./visually-hidden": "./types/entries/visually-hidden.js",
+    "./web": "./types/entries/web.js"
+  },
+  "imports": {
+    "#runtime/*": {
+      "thestralui-compiler": "./dist/esm/*.mjs",
+      "react-native": "./dist/esm/*.native.js",
+      "default": "./dist/esm/*.mjs"
+    },
+    "#assembly/*": {
+      "thestralui-compiler": "./dist/esm/*.mjs",
+      "react-native": "./dist/esm/*.mjs",
+      "browser": "./dist/esm/selected/*.mjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build",
+    "test:registry": "bun test test/registry.test.ts",
+    "test": "node --test test/native/*.test.cjs && bun run test:registry",
+    "afterBuild": "node ../../repo/build/native-bundles.ts",
+    "afterEmit": "node ../../repo/build/web-bundles.ts"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "vitest": "4.1.11",
+    "typescript": "7.0.2",
+    "react-native": "0.88.0",
+    "@thestralui/build-native": "workspace:*"
+  },
+  "dependencies": {
+    "@thestralui/burnt": "workspace:*",
+    "@thestralui/contracts": "workspace:*",
+    "@thestralui/core": "workspace:*",
+    "@thestralui/expo-blur": "workspace:*",
+    "@thestralui/expo-modules": "workspace:*",
+    "@thestralui/expo-ui": "workspace:*",
+    "@thestralui/floating-ui": "workspace:*",
+    "@thestralui/gesture-handler": "workspace:*",
+    "@thestralui/icons": "workspace:*",
+    "@thestralui/motion": "workspace:*",
+    "@thestralui/native": "workspace:*",
+    "@thestralui/nitro-style-engine": "workspace:*",
+    "@thestralui/one-portal": "workspace:*",
+    "@thestralui/presets": "workspace:*",
+    "@thestralui/react-native-screens": "workspace:*",
+    "@thestralui/react-native-svg": "workspace:*",
+    "@thestralui/reanimated": "workspace:*",
+    "@thestralui/safe-area-context": "workspace:*",
+    "@thestralui/tailwind": "workspace:*",
+    "@thestralui/teleport": "workspace:*",
+    "@thestralui/themes": "workspace:*",
+    "@thestralui/ui": "workspace:*",
+    "@thestralui/web": "workspace:*",
+    "@thestralui/zeego": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}

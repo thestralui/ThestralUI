@@ -10,7 +10,7 @@ export type UnprefixedCSSProperties<Length = string | number> = Omit<
  * every `html.*` tag is typed against, owned by ThestralUI rather than borrowed
  * from react-native.
  *
- * `@thestralui/core/dom` is the one entry that must typecheck in a project with no
+ * `thestralui/dom` is the one entry that must typecheck in a project with no
  * react-native installed, so nothing here may reference it. The regular
  * `View`/`Text` props combine react-native's style types with the canonical CSS
  * properties (see `StackStyleBase` / `TextStylePropsBase` in `../types`). This

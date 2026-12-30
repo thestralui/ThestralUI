@@ -1,5 +1,5 @@
-import { shorthands } from '@thestralui/shorthands'
-import { createFont, createTokens, isAndroid } from '@thestralui/web'
+import { shorthands } from '@thestralui/presets/shorthands'
+import { createFont, createTokens, isAndroid } from 'thestralui/styling'
 import { animations } from './animations'
 
 // basic fallback theme just to have compiler load in decent tate

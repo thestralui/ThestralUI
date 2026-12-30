@@ -1,8 +1,8 @@
 import {
   objectFromEntries,
   objectKeys,
-} from '../../../../../../code/core/config-v5/src/create-theme/helpers'
-import type { BuildTemplates } from '../../../../../../code/core/config-v5/src/theme-builder/types'
+} from '@thestralui/core/theme/create-theme/helpers'
+import type { BuildTemplates } from '@thestralui/core/theme/theme-builder/types'
 
 const getTemplates = () => {
   const lightTemplates = getBaseTemplates('light')
@@ -73,7 +73,7 @@ const getBaseTemplates = (scheme: 'dark' | 'light') => {
     color08: -5,
     // the background, color, etc keys here work like generics - they make it so you
     // can publish components for others to use without mandating a specific color scale
-    // the @thestralui/button Button component looks for `background`, so you set the
+    // the thestralui/button Button component looks for `background`, so you set the
     // dark_red_Button theme to have a stronger background than the dark_red theme.
     background: bgIndex,
     backgroundHover: bgIndex + increaseContrast * 2,

@@ -9,7 +9,7 @@ import {
   type CandidateFactory,
   type HostResolvedProject,
   type ProjectInput,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import { assertCandidateCorrectness } from './correctness'
 import {
   measureCandidateMemory,

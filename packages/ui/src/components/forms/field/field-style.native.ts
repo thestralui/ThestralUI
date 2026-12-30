@@ -1,3 +1,4 @@
+import { PlatformColor } from '../../../styling/ports/native-host'
 import { isAndroid } from '../../../runtime/environment'
 import { nativeControlTarget } from '../../native-control-target'
 
@@ -20,7 +21,7 @@ export const inlineLabelStyle = isAndroid
       hitSlop: { top: 12, bottom: 12 },
       fontSize: body.size,
       fontFamily: body.family,
-      color:
-        require('../../../styling/ports/native-host').PlatformColor?.('labelColor') ??
-        'color',
+      get color() {
+        return PlatformColor?.('labelColor') ?? 'color'
+      },
     }

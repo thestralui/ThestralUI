@@ -15,10 +15,10 @@ import {
 } from '../../release/v3-release-dry-run-lib'
 
 const roots = [
-  '@thestralui/button',
-  '@thestralui/checkbox',
-  '@thestralui/switch',
-  '@thestralui/config',
+  'thestralui',
+  '@thestralui/ui',
+  '@thestralui/native',
+  '@thestralui/presets',
 ]
 const consumer = join(import.meta.dir, '../../../tests/packed-consumers/native/device')
 type Archive = Pick<PackedArtifact, 'name' | 'tarball' | 'sha256'>

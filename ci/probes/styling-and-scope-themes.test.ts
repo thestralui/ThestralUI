@@ -40,16 +40,16 @@ async function checkMutation(gate: string, source: string, expected: RegExp[]) {
   try {
     const dir = join(root, 'ci/probes')
     await mkdir(dir, { recursive: true })
-    await mkdir(join(root, 'code/core/themes/src'), { recursive: true })
+    await mkdir(join(root, 'packages/content/themes/src'), { recursive: true })
     await mkdir(join(root, 'packages/content/presets/src'), { recursive: true })
     await symlink(join(import.meta.dir, gate + '.gate.ts'), join(dir, gate + '.gate.ts'))
     for (const path of [
       themePath,
       'packages/content/themes/src/generated-v5.ts',
       'packages/content/themes/src/generated-v5-subtle.ts',
-      'code/core/config/src/v5.ts',
-      'code/core/config/src/v5-subtle.ts',
-      'code/core/config/src/v6.ts',
+      'packages/content/presets/src/v5.ts',
+      'packages/content/presets/src/v5-subtle.ts',
+      'packages/content/presets/src/v6.ts',
     ]) {
       const file = join(root, path)
       await mkdir(dirname(file), { recursive: true })

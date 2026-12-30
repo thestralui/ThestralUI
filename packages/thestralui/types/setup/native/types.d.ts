@@ -1,0 +1,47 @@
+import type { SafeAreaInsets, SafeAreaFrame, SafeAreaMetrics } from '@thestralui/contracts/environment/insets';
+export type { SafeAreaInsets, SafeAreaFrame, SafeAreaMetrics, } from '@thestralui/contracts/environment/insets';
+export type { NativePortalProps, NativePortalHostProps, NativePortalProviderProps, } from '@thestralui/contracts/overlay/portal';
+import type { ViewProps } from '@thestralui/ui/styling/types/native/index';
+export type NativePortalState = {
+    enabled: boolean;
+    type: 'teleport' | 'legacy' | null;
+};
+export interface GestureState {
+    enabled: boolean;
+    Gesture: any;
+    GestureDetector: any;
+    ScrollView: any;
+    RootView: any;
+}
+export interface SafeAreaState {
+    didSetup: boolean;
+    enabled: boolean;
+    useSafeAreaInsets: (() => SafeAreaInsets) | null;
+    useSafeAreaFrame: (() => SafeAreaFrame) | null;
+    initialMetrics: SafeAreaMetrics | null;
+}
+export interface BurntState {
+    enabled: boolean;
+    toast: ((options: any) => void) | null;
+    dismissAllAlerts: (() => void) | null;
+}
+export interface KeyboardControllerState {
+    enabled: boolean;
+    KeyboardProvider: any;
+    KeyboardAwareScrollView: any;
+    useKeyboardHandler: any;
+    useReanimatedKeyboardAnimation: any;
+    KeyboardController: any;
+    KeyboardEvents: any;
+    KeyboardStickyView: any;
+}
+export interface PressBoundaryProps extends ViewProps {
+    enabled?: boolean;
+    /**
+     * Alias for enabling the boundary. The behavior is limited to ThestralUI's
+     * shared press ownership and does not patch arbitrary RN bubbling.
+     */
+    stopPropagation?: boolean;
+    debugName?: string | null;
+}
+//# sourceMappingURL=types.d.ts.map

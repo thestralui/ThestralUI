@@ -1,5 +1,5 @@
 import { getBrowserWindow } from './browserMedia'
-import type { Frames } from '../../../../contracts/src/environment/frames'
+import type { Frames } from '@thestralui/contracts/environment/frames'
 
 // Read the current clock for every request. A renderer can replace its
 // scheduler between roots, including during server hydration.

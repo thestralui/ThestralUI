@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
-import type { TargetKey } from '../../../../contracts/src/input/hardware-keys'
+import type { TargetKey } from '@thestralui/contracts/input/hardware-keys'
 
 interface KeyboardTargets {
   registerKeyboardTarget?(

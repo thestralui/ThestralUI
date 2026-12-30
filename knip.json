@@ -8,6 +8,7 @@
         "repo/ci/architecture/check.ts",
         "repo/build/types/*.mjs",
         "repo/build/content/*.{ts,mjs}",
+        "tests/hydration/App.tsx",
         "tests/perf/native-timing/*.ts",
         "tests/web/stylesheet/*.ts"
       ],
@@ -15,6 +16,7 @@
         "repo/**/*.{ts,js,mjs}",
         "devtools/registry/**/*.ts",
         "ci/**/*.{ts,js,mjs}",
+        "tests/hydration/App.tsx",
         "tests/perf/native-timing/**/*.ts",
         "tests/web/stylesheet/**/*.ts"
       ],

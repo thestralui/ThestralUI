@@ -9,7 +9,6 @@
     "smoke": "playwright test tests/smoke.spec.ts"
   },
   "dependencies": {
-    "@thestralui/config": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.0",

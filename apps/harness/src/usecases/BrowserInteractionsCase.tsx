@@ -11,7 +11,7 @@ import {
   Spinner,
   YStack,
 } from 'thestralui'
-import { Toast, toast } from '@thestralui/toast'
+import { Toast, toast } from 'thestralui/unstyled'
 
 export function BrowserInteractionsCase() {
   const scenario = new URLSearchParams(location.search).get('scenario')

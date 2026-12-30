@@ -8,17 +8,13 @@ description: Set up tokens, themes, fonts, media queries, shorthands, settings, 
   shorthands, settings, and sizing to every ThestralUI component.
 </IntroParagraph>
 
-Start with [`@thestralui/config/v6`](/docs/core/config-v6) for default tokens,
+Start with [`thestralui/presets/v6`](/docs/core/config-v6) for default tokens,
 Tailwind-aligned shorthands, and themes.
 
 Create a `thestralui.config.ts` file:
 
-```bash
-npm install @thestralui/config
-```
-
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI({
@@ -54,7 +50,7 @@ That is a working setup. Import `thestralui.config.ts` once, near the root. Othe
 reach the config through style props and hooks like `useMedia` and `useTheme`.
 
 This guide imports from `thestralui`. If you only use the style library, swap the
-imports for `@thestralui/core`, which is a strict subset.
+imports for `thestralui/styling`, which is a strict subset.
 
 ## The shape of createThestralUI
 

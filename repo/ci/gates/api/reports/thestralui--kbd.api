@@ -1,7 +1,0 @@
-# @thestralui/kbd
-
-[. types] types/index.d.ts
-Kbd = Kbd: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, Omit<import("@thestralui/core").RNThestralUITextNonStyleProps, keyof KeyOptions> & KeyOptions, import("@thestralui/core").TextStylePropsBase, Omit<{
-    size?: "large" | "medium" | "small" | undefined;
-}, keyof KeyOptions>, import("@thestralui/core").StaticConfigPublic>
-KbdProps = export type KbdProps = GetProps<typeof KbdFrame> & KeyOptions;

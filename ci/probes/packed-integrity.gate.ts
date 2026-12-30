@@ -84,7 +84,10 @@ export async function inspectPackedArchive(
   const bytes = await Bun.file(archive).arrayBuffer()
   const files = await new Bun.Archive(bytes).files()
   let releases: Record<string, { version: string }> | undefined
-  if (packagePath === 'repo/ci/gates/api/release-declarations.tar.gz') {
+  if (
+    packagePath ===
+    'devtools/cli/tests/package-migration/release/release-declarations.tar.gz'
+  ) {
     const lock = await Bun.file(join(dirname(archive), 'releases.json')).json()
     if (Bun.CryptoHasher.hash('sha256', bytes, 'hex') !== lock.declarationsSha256)
       throw Error('Release declaration archive digest mismatch')

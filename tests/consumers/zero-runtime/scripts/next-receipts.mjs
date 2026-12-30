@@ -8,7 +8,7 @@ import { randomBytes } from 'node:crypto'
 import { copyFileSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import path from 'node:path'
-import { hashZeroIdentity } from '@thestralui/static'
+import { hashZeroIdentity } from '@thestralui/compiler'
 import { assertMultiFileRules } from './multiFileRules.mjs'
 
 const { root, revision, publish } = createReceiptProject()

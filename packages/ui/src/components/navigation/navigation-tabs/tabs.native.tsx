@@ -18,7 +18,7 @@ import {
   ExpandedSplit,
   NativeScrollRegistration,
 } from '../navigation-stack/navigation-layout'
-import { Platform, StyleSheet } from '../navigation-stack/navigation-primitives'
+import { Platform } from '../navigation-stack/navigation-primitives'
 import {
   SafeAreaProvider,
   SafeAreaView,
@@ -200,6 +200,6 @@ export type { NavigationSplitViewProps } from '../navigation-split-view/navigati
 export { NavigationSplitView } from '../navigation-split-view/navigation-split-view.parts.native'
 export { NavigationSidebar } from '../navigation-sidebar/navigation-sidebar.parts.native'
 
-const styles = StyleSheet.create({
+const styles = {
   detail: { flex: 1, minWidth: 0 },
-})
+} as const

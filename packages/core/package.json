@@ -1,0 +1,159 @@
+{
+  "name": "@thestralui/core",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "core"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "thestralui-build": {
+    "outputs": [
+      "esm",
+      "cjs",
+      "types"
+    ]
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./style-grammar": {
+      "types": "./types/style/grammar/runtime.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/style/grammar/runtime.mjs",
+        "require": "./dist/cjs/style/grammar/runtime.cjs",
+        "default": "./dist/esm/style/grammar/runtime.mjs"
+      },
+      "react-native": "./dist/esm/style/grammar/runtime.native.js",
+      "browser": "./dist/esm/style/grammar/runtime.mjs",
+      "module": "./dist/esm/style/grammar/runtime.mjs",
+      "import": "./dist/esm/style/grammar/runtime.mjs",
+      "require": "./dist/cjs/style/grammar/runtime.cjs",
+      "default": "./dist/esm/style/grammar/runtime.mjs"
+    },
+    "./style-grammar/runtime": {
+      "types": "./types/style/grammar/runtime.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/style/grammar/runtime.mjs",
+        "require": "./dist/cjs/style/grammar/runtime.cjs",
+        "default": "./dist/esm/style/grammar/runtime.mjs"
+      },
+      "react-native": "./dist/esm/style/grammar/runtime.native.js",
+      "browser": "./dist/esm/style/grammar/runtime.mjs",
+      "module": "./dist/esm/style/grammar/runtime.mjs",
+      "import": "./dist/esm/style/grammar/runtime.mjs",
+      "require": "./dist/cjs/style/grammar/runtime.cjs",
+      "default": "./dist/esm/style/grammar/runtime.mjs"
+    },
+    "./style-grammar/transitions": {
+      "types": "./types/style/grammar/transitions.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/style/grammar/transitions.mjs",
+        "require": "./dist/cjs/style/grammar/transitions.cjs",
+        "default": "./dist/esm/style/grammar/transitions.mjs"
+      },
+      "react-native": "./dist/esm/style/grammar/transitions.native.js",
+      "browser": "./dist/esm/style/grammar/transitions.mjs",
+      "module": "./dist/esm/style/grammar/transitions.mjs",
+      "import": "./dist/esm/style/grammar/transitions.mjs",
+      "require": "./dist/cjs/style/grammar/transitions.cjs",
+      "default": "./dist/esm/style/grammar/transitions.mjs"
+    },
+    "./style-grammar/token-categories": {
+      "types": "./types/style/grammar/tokenCategories.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/style/grammar/tokenCategories.mjs",
+        "require": "./dist/cjs/style/grammar/tokenCategories.cjs",
+        "default": "./dist/esm/style/grammar/tokenCategories.mjs"
+      },
+      "react-native": "./dist/esm/style/grammar/tokenCategories.native.js",
+      "browser": "./dist/esm/style/grammar/tokenCategories.mjs",
+      "module": "./dist/esm/style/grammar/tokenCategories.mjs",
+      "import": "./dist/esm/style/grammar/tokenCategories.mjs",
+      "require": "./dist/cjs/style/grammar/tokenCategories.cjs",
+      "default": "./dist/esm/style/grammar/tokenCategories.mjs"
+    },
+    "./style-grammar/tooling": {
+      "types": "./types/style/grammar/tooling.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/style/grammar/tooling.mjs",
+        "require": "./dist/cjs/style/grammar/tooling.cjs",
+        "default": "./dist/esm/style/grammar/tooling.mjs"
+      },
+      "react-native": "./dist/esm/style/grammar/tooling.native.js",
+      "browser": "./dist/esm/style/grammar/tooling.mjs",
+      "module": "./dist/esm/style/grammar/tooling.mjs",
+      "import": "./dist/esm/style/grammar/tooling.mjs",
+      "require": "./dist/cjs/style/grammar/tooling.cjs",
+      "default": "./dist/esm/style/grammar/tooling.mjs"
+    },
+    "./style-grammar/v6-themes": {
+      "types": "./types/theme/v6ThemeNames.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/theme/v6ThemeNames.mjs",
+        "require": "./dist/cjs/theme/v6ThemeNames.cjs",
+        "default": "./dist/esm/theme/v6ThemeNames.mjs"
+      },
+      "react-native": "./dist/esm/theme/v6ThemeNames.native.js",
+      "browser": "./dist/esm/theme/v6ThemeNames.mjs",
+      "module": "./dist/esm/theme/v6ThemeNames.mjs",
+      "import": "./dist/esm/theme/v6ThemeNames.mjs",
+      "require": "./dist/cjs/theme/v6ThemeNames.cjs",
+      "default": "./dist/esm/theme/v6ThemeNames.mjs"
+    },
+    "./html": {
+      "types": "./types/html/index.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/html/index.mjs",
+        "require": "./dist/cjs/html/index.cjs",
+        "default": "./dist/esm/html/index.mjs"
+      },
+      "react-native": "./dist/esm/html/index.native.js",
+      "browser": "./dist/esm/html/index.mjs",
+      "module": "./dist/esm/html/index.mjs",
+      "import": "./dist/esm/html/index.mjs",
+      "require": "./dist/cjs/html/index.cjs",
+      "default": "./dist/esm/html/index.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build",
+    "bench": "bun ../../apps/benchmarks/parse-cost.mjs",
+    "generate:rust": "bun scripts/generateRustGrammar.ts",
+    "check:rust": "bun scripts/generateRustGrammar.ts --check",
+    "test": "vitest --run src && bun run test:types",
+    "test:web": "bun run test:types && vitest --run src",
+    "test:types": "tsc --noEmit --pretty false -p ../../tests/packages/dom/tsconfig.test.json",
+    "bench:native": "bun --preload ../../apps/benchmarks/stub-react-native.mjs ../../apps/benchmarks/native-element-cost.mjs"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "vitest": "4.1.11",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {}
+}

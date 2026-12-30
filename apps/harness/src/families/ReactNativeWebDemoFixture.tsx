@@ -7,7 +7,7 @@ import {
   Switch,
   TextInput,
   View,
-} from '@thestralui/react-native-web'
+} from 'thestralui/react-native-web'
 import { useCallback, useMemo, useState } from 'react'
 import { Text, XStack, YStack } from 'thestralui'
 import { TEST_IMAGE_WIDE } from '../usecases/testImage'
@@ -62,9 +62,9 @@ export function ReactNativeWebDemoFixture() {
       </ScrollView>
       <XStack items="center" gap="2">
         <Switch
-          accessibilityLabel="Show swatch"
+          aria-label="Show swatch"
           value={showArt}
-          onValueChange={(visible) => {
+          onValueChange={(visible: boolean) => {
             setLoading(visible)
             setShowArt(visible)
           }}

@@ -1,5 +1,5 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI } from 'thestralui/styling'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server.browser'
 import { ThestralUIProvider, useTheme } from 'thestralui'

@@ -9,8 +9,8 @@ test('S-06 checks the accessible name of each authored form control', () => {
   const file = join(root, 'example.tsx')
   const config = join(root, 'oxlint.json')
   const head = `import React, { useId as newId } from 'react'
-import { Input as Entry } from '@thestralui/input'
-import { Label as Caption } from '@thestralui/label'
+import { Input as Entry } from 'thestralui/input'
+import { Label as Caption } from 'thestralui/label'
 import * as T from 'thestralui'
 import { Checkbox as ForeignCheckbox } from 'example-ui'
 import { useId as otherId } from 'example-hooks'

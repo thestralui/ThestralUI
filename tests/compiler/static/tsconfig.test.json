@@ -1,26 +1,5 @@
 {
   "extends": "../../../tsconfig.test.json",
-  "compilerOptions": {
-    "paths": {
-      "thestralui": [
-        "../../../code/ui/thestralui"
-      ],
-      "@thestralui/*": [
-        "../../../code/core/*",
-        "../../../code/ui/*",
-        "../../../code/packages/*"
-      ],
-      "@thestralui/web": [
-        "../../../code/core/web/src"
-      ],
-      "@thestralui/web/types/*": [
-        "../../../code/core/web/src/*"
-      ],
-      "@thestralui/web/theme-update": [
-        "../../../code/core/web/src/theme-update"
-      ]
-    }
-  },
   "include": [
     "tests/**/*.ts",
     "tests/**/*.tsx"

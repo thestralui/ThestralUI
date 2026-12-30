@@ -1,4 +1,4 @@
-import type { ToastOptions } from '../../../../contracts/src/system-ui/toasts'
+import type { ToastOptions } from '@thestralui/contracts/system-ui/toasts'
 
 type IndicatorOptions = Pick<ToastOptions, 'message' | 'duration'> & {
   burntOptions?: Omit<ToastOptions, 'message' | 'duration' | 'notificationOptions'>

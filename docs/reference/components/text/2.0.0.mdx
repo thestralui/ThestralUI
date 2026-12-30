@@ -21,17 +21,12 @@ package: text
   ]}
 />
 
-The base `Text` component is included in `@thestralui/core`. This
-package is optional and adds `SizableText` and `Paragraph`, which extend `Text` with the
-`size` prop and theme-aware defaults.
+The base `Text` component is included in `thestralui/styling`.
+`SizableText` and `Paragraph` extend `Text` with the `size` prop and theme-aware defaults.
 
 ## Installation
 
-If you're using `thestralui`, `SizableText` and `Paragraph` are already included. Otherwise, install independently:
-
-```bash
-npm install @thestralui/text
-```
+The [UI kit](/docs/intro/installation/) includes `SizableText` and `Paragraph`.
 
 ## Usage
 
@@ -51,10 +46,10 @@ export default () => (
 
 Text in ThestralUI matches Text in react-native-web, with the added [ThestralUI props](/docs/core/style-props).
 
-Import `Text` from `@thestralui/core` for a plain base. The `thestralui` export adds the current theme’s text color. Use `SizableText` or `Paragraph` for configured typography.
+Import `Text` from `thestralui/styling` for a plain base. The `thestralui` export adds the current theme’s text color. Use `SizableText` or `Paragraph` for configured typography.
 
 ```tsx
-import { Text } from '@thestralui/core'
+import { Text } from 'thestralui/styling'
 
 export default () => (
   <>
@@ -75,7 +70,7 @@ export default () => (
 
 ThestralUI lets you define font sizing, spacing, line height, letter spacing and other properties with `createFont`, of which you can have many different configurations. We've found a nice pattern is to "align" all your keys across these sub-objects.
 
-SizableText adds a `size` property whose variant is a [`styled.dynamic`](/docs/core/variants#dynamic-variants) callback, with a [component resolver](/docs/core/styled#component-resolvers-resolve) that looks for a matching key on each of these properties (using `@thestralui/get-font-sized`):
+SizableText adds a `size` property whose variant is a [`styled.dynamic`](/docs/core/variants#dynamic-variants) callback, with a [component resolver](/docs/core/styled#component-resolvers-resolve) that looks for a matching key on each of these properties (using `thestralui/styling`):
 
 - color
 - fontStyle
@@ -92,7 +87,7 @@ So, if you've defined `small`, `medium` and `large` keys on each createFont cate
 <SizableText size="small" />
 ```
 
-[Source code for SizableText](https://github.com/thestralui/ThestralUI/tree/main/code/ui/text).
+[Source code for SizableText](https://github.com/thestralui/ThestralUI/tree/main/packages/ui/src/components/typography/text).
 
 ## Paragraph
 
@@ -117,10 +112,10 @@ export const Paragraph = styled(SizableText, {
 
 ## Inline text elements
 
-For semantic inline text styling, `@thestralui/text` exports `Strong`, `Em`, and `Span`:
+For semantic inline text styling, `thestralui/text` exports `Strong`, `Em`, and `Span`:
 
 ```tsx
-import { Strong, Em, Span, Paragraph } from '@thestralui/text'
+import { Strong, Em, Span, Paragraph } from 'thestralui/text'
 
 export default () => (
   <Paragraph>
@@ -176,7 +171,7 @@ export default () => (
 
 On web, multi-line clamping uses `-webkit-line-clamp` with `-webkit-box` display. On native, it passes `numberOfLines` directly to the React Native Text component.
 
-The `numberOfLines` prop is supported on the base `Text` component from `@thestralui/core`
+The `numberOfLines` prop is supported on the base `Text` component from `thestralui/styling`
 as well as `SizableText` and `Paragraph`. The `ellipsis` prop is a shorthand for
 `numberOfLines={1}`.
 
@@ -184,7 +179,7 @@ as well as `SizableText` and `Paragraph`. The `ellipsis` prop is a shorthand for
 
 ### Text
 
-The base text component from `@thestralui/core`. Accepts all [ThestralUI style props](/docs/core/style-props) for text elements.
+The base text component from `thestralui/styling`. Accepts all [ThestralUI style props](/docs/core/style-props) for text elements.
 
 <PropsTable
   inherits="style view text accessibility events"

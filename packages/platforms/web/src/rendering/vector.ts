@@ -1,4 +1,4 @@
-import type { Vector } from '../../../../contracts/src/rendering/vector'
+import type { Vector } from '@thestralui/contracts/rendering/vector'
 import { createElement, forwardRef, type SVGProps } from 'react'
 
 type SvgTag = keyof SVGElementTagNameMap | 'shape'

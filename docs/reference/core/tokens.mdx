@@ -26,7 +26,7 @@ const tokens = createTokens({
 After you pass that into `createThestralUI`, you can access your tokens from anywhere using `getTokens`:
 
 ```tsx
-import { getTokens } from '@thestralui/core'
+import { getTokens } from 'thestralui/styling'
 
 getTokens().size.small
 ```
@@ -63,7 +63,7 @@ resolve to the default size, and that default size is `4`.
 <Button size="4">Save</Button>
 ```
 
-`@thestralui/get-token` also no longer performs runtime token stepping. `getSize`,
+`thestralui/styling` also no longer performs runtime token stepping. `getSize`,
 `getSpace`, and `getRadius` resolve the same key you pass in. The old
 `stepTokenUpOrDown`, `getTokenRelative`, and options such as `shift`, `bounds`,
 and `excludeHalfSteps` are removed.
@@ -153,7 +153,7 @@ export default () => (
 This, like all token values, works the same with `styled`:
 
 ```tsx
-import { styled, View } from '@thestralui/core'
+import { styled, View } from 'thestralui/styling'
 
 export const MyView = styled(View, {
   width: 'icon.small',
@@ -163,7 +163,7 @@ export const MyView = styled(View, {
 When creating custom tokens, you can use the `px` helper to ensure values get proper pixel units on web while remaining as raw numbers on native:
 
 ```tsx
-import { createTokens, px } from '@thestralui/core'
+import { createTokens, px } from 'thestralui/styling'
 
 const tokens = createTokens({
   customSize: {

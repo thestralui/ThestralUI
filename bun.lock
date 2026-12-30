@@ -16,6 +16,7 @@
         "@react-navigation/native-stack": "8.0.0-alpha.59",
         "@testing-library/dom": "^10.4.0",
         "@thestralui/cli": "workspace:*",
+        "@thestralui/motion": "workspace:*",
         "@types/babel__core": "7.20.5",
         "@types/jest": "29.5.14",
         "@types/jsdom": "28.0.3",
@@ -58,16 +59,7 @@
       "version": "4.0.0",
       "dependencies": {
         "@legendapp/list": "3.9.2",
-        "@thestralui/alert": "workspace:*",
-        "@thestralui/aspect-ratio": "workspace:*",
-        "@thestralui/badge": "workspace:*",
-        "@thestralui/breadcrumbs": "workspace:*",
-        "@thestralui/chip": "workspace:*",
-        "@thestralui/config": "workspace:*",
-        "@thestralui/empty": "workspace:*",
-        "@thestralui/fast-list": "workspace:*",
-        "@thestralui/kbd": "workspace:*",
-        "@thestralui/skeleton": "workspace:*",
+        "@thestralui/private-ui": "workspace:*",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "thestralui": "workspace:*",
@@ -92,7 +84,6 @@
       "name": "@thestralui/test-app-go",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/config": "workspace:*",
         "expo": "58.0.14",
         "expo-asset": "~58.0.16",
         "expo-font": "~58.0.8",
@@ -110,49 +101,17 @@
       "dependencies": {
         "@expo/ui": "~58.0.20",
         "@legendapp/list": "3.9.2",
-        "@thestralui/alert": "workspace:*",
-        "@thestralui/animate-presence": "workspace:*",
-        "@thestralui/animations-css": "workspace:*",
-        "@thestralui/animations-motion": "workspace:*",
-        "@thestralui/animations-react-native": "workspace:*",
-        "@thestralui/animations-reanimated": "workspace:*",
-        "@thestralui/aspect-ratio": "workspace:*",
-        "@thestralui/badge": "workspace:*",
-        "@thestralui/breadcrumbs": "workspace:*",
-        "@thestralui/chip": "workspace:*",
-        "@thestralui/config": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/context-menu": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/dialog": "workspace:*",
-        "@thestralui/dismissable": "workspace:*",
-        "@thestralui/empty": "workspace:*",
-        "@thestralui/fast-list": "workspace:*",
-        "@thestralui/focus-scope": "workspace:*",
+        "@thestralui/expo-modules": "workspace:*",
+        "@thestralui/expo-ui": "workspace:*",
         "@thestralui/font-inter": "workspace:*",
-        "@thestralui/get-token": "workspace:*",
-        "@thestralui/glass": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-        "@thestralui/image": "workspace:*",
-        "@thestralui/input": "workspace:*",
-        "@thestralui/kbd": "workspace:*",
-        "@thestralui/local-icons": "workspace:*",
-        "@thestralui/menu": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/native-nav-theme": "workspace:*",
-        "@thestralui/native-registry": "workspace:*",
-        "@thestralui/popover": "workspace:*",
+        "@thestralui/motion": "workspace:*",
+        "@thestralui/nitro-style-engine": "workspace:*",
+        "@thestralui/private-ui": "workspace:*",
+        "@thestralui/react-native-screens": "workspace:*",
         "@thestralui/react-native-svg": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/sheet": "workspace:*",
-        "@thestralui/skeleton": "workspace:*",
-        "@thestralui/tabs-headless": "workspace:*",
-        "@thestralui/tailwind": "workspace:*",
-        "@thestralui/theme": "workspace:*",
+        "@thestralui/test-timer": "workspace:*",
         "@thestralui/themes": "workspace:*",
-        "@thestralui/timer": "workspace:*",
-        "@thestralui/toast": "workspace:*",
-        "@thestralui/use-keyboard-visible": "workspace:*",
+        "@thestralui/ui": "workspace:*",
         "@thestralui/web": "workspace:*",
         "burnt": "^0.13.0",
         "expo": "58.0.14",
@@ -188,6 +147,7 @@
         "@playwright/test": "1.65.2",
         "@pmmmwh/react-refresh-webpack-plugin": "^0.5.10",
         "@react-native/js-polyfills": "0.88.0",
+        "@thestralui/compiler": "workspace:*",
         "@thestralui/metro-plugin": "workspace:*",
         "@types/jest": "29.5.14",
         "@types/pngjs": "^6.0.5",
@@ -212,13 +172,37 @@
         "webpack-dev-server": "^5.2.5",
       },
     },
+    "apps/harness/private-ui": {
+      "name": "@thestralui/private-ui",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/react-native-screens": "workspace:*",
+        "@thestralui/ui": "workspace:*",
+        "@thestralui/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@legendapp/list": "3.9.2",
+        "expo-router": "58.0.23",
+        "react": "19.3.0",
+        "react-native": "0.88.0",
+        "typescript": "7.0.2",
+      },
+      "peerDependencies": {
+        "@legendapp/list": "^3.9.2",
+        "expo-router": ">=58",
+        "react": ">=19",
+      },
+      "optionalPeers": [
+        "@legendapp/list",
+        "expo-router",
+      ],
+    },
     "apps/starters/remix": {
       "name": "@thestralui/remix-starter",
       "version": "3.3.3",
       "dependencies": {
         "@react-router/node": "^7.18.0",
         "@react-router/serve": "^7.18.0",
-        "@thestralui/config": "workspace:*",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "react-router": "^7.18.0",
@@ -239,13 +223,8 @@
       "name": "zero-runtime-starter",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/animations-css": "workspace:*",
-        "@thestralui/config": "workspace:*",
         "@thestralui/core": "workspace:*",
-        "@thestralui/sheet": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
-        "@thestralui/use-presence": "workspace:*",
+        "@thestralui/ui": "workspace:*",
         "@thestralui/web": "workspace:*",
         "thestralui": "workspace:*",
       },
@@ -254,2885 +233,28 @@
         "@babel/preset-react": "^7.24.7",
         "@babel/preset-typescript": "^7.26.0",
         "@playwright/test": "1.65.2",
+        "@thestralui/compiler": "workspace:*",
         "@thestralui/metro-plugin": "workspace:*",
-        "@thestralui/next-plugin": "workspace:*",
-        "@thestralui/static": "workspace:*",
         "@thestralui/vite-plugin": "workspace:*",
         "esbuild": "0.28.1",
         "metro": "0.84.4",
         "metro-config": "0.84.4",
         "next": "16.4.6",
         "react-dom": "19.3.0",
+        "thestralui-loader": "workspace:*",
         "vite": "^8.2.2",
       },
       "peerDependencies": {
         "react-dom": "*",
-      },
-    },
-    "code/core/animation-helpers": {
-      "name": "@thestralui/animation-helpers",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/style-grammar": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/animations-css": {
-      "name": "@thestralui/animations-css",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/cubic-bezier-animator": "workspace:*",
-        "@thestralui/use-presence": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-      },
-    },
-    "code/core/animations-motion": {
-      "name": "@thestralui/animations-motion",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/use-presence": "workspace:*",
-        "@thestralui/web": "workspace:*",
-        "motion": ">=12.35.1",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/animations-react-native": {
-      "name": "@thestralui/animations-react-native",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/use-presence": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-web": "*",
-      },
-    },
-    "code/core/animations-reanimated": {
-      "name": "@thestralui/animations-reanimated",
-      "version": "4.1.0",
-      "dependencies": {
-        "@react-native/normalize-colors": "0.86.2",
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/normalize-css-color": "workspace:*",
-        "@thestralui/use-presence": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "react-native-reanimated": "4.7.1",
-        "react-native-worklets": "0.13.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-reanimated": "4.7.1",
-        "react-native-worklets": "0.13.0",
-      },
-    },
-    "code/core/assert": {
-      "name": "@thestralui/assert",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/calc": {
-      "name": "@thestralui/calc",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/compose-refs": {
-      "name": "@thestralui/compose-refs",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/config": {
-      "name": "@thestralui/config",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/animations-css": "workspace:*",
-        "@thestralui/animations-motion": "workspace:*",
-        "@thestralui/animations-react-native": "workspace:*",
-        "@thestralui/animations-reanimated": "workspace:*",
-        "@thestralui/create-system-font": "workspace:*",
-        "@thestralui/shorthands": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
-        "@thestralui/themes": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/config-base": {
-      "name": "@thestralui/config-base",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/config-default": {
-      "name": "@thestralui/config-default",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/animations-css": "workspace:*",
-        "@thestralui/animations-reanimated": "workspace:*",
-        "@thestralui/shorthands": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/config-v5": {
-      "name": "@thestralui/config-v5",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/colors": "workspace:*",
-        "@thestralui/web": "workspace:*",
-        "color2k": "^2.0.2",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/constants": {
-      "name": "@thestralui/constants",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/core": {
-      "name": "@thestralui/core",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/react-native-media-driver": "workspace:*",
-        "@thestralui/react-native-use-responder-events": "workspace:*",
-        "@thestralui/use-element-layout": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "@thestralui/native-bundle": "workspace:*",
-        "@thestralui/react-native-web-lite": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "typescript": "7.0.2",
-      },
-      "peerDependencies": {
-        "expo-modules-core": "*",
-        "react": ">=19",
-      },
-      "optionalPeers": [
-        "expo-modules-core",
-      ],
-    },
-    "code/core/core-test": {
-      "name": "@thestralui/core-test",
-      "version": "3.3.3",
-      "devDependencies": {
-        "@testing-library/react": "^16.1.0",
-        "@testing-library/react-native": "12.9.0",
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/config": "workspace:*",
-        "@thestralui/config-default": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/dialog": "workspace:*",
-        "@thestralui/fake-react-native": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "csstype": "^3.0.10",
-        "react": "19.3.0",
-        "typescript": "7.0.2",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/create-context": {
-      "name": "@thestralui/create-context",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/create-system-font": {
-      "name": "@thestralui/create-system-font",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/create-theme": {
-      "name": "@thestralui/create-theme",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "vitest": "4.1.11",
-      },
-    },
-    "code/core/cubic-bezier-animator": {
-      "name": "@thestralui/cubic-bezier-animator",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/dom": {
-      "name": "@thestralui/dom",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/floating": {
-      "name": "@thestralui/floating",
-      "version": "4.1.0",
-      "dependencies": {
-        "@floating-ui/react-dom": "^2.1.6",
-        "@floating-ui/react-native": "^0.10.7",
-        "@thestralui/use-event": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-      },
-    },
-    "code/core/font": {
-      "name": "@thestralui/font",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/font-size": {
-      "name": "@thestralui/font-size",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/generate-themes": {
-      "name": "@thestralui/generate-themes",
-      "version": "4.1.0",
-      "dependencies": {
-        "esbuild-register": "^3.6.0",
-        "fs-extra": "^11.2.0",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/get-font-sized": {
-      "name": "@thestralui/get-font-sized",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/get-token": {
-      "name": "@thestralui/get-token",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/helpers": {
-      "name": "@thestralui/helpers",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/simple-hash": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/helpers-icon": {
-      "name": "@thestralui/helpers-icon",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/font-size": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native-svg": "15.16.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/helpers-thestralui": {
-      "name": "@thestralui/helpers-thestralui",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/font-size": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@testing-library/react": "^16.1.0",
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-        "react-native": "0.88.0",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "expo-modules-core": "*",
-        "react": ">=19",
-      },
-      "optionalPeers": [
-        "expo-modules-core",
-      ],
-    },
-    "code/core/monorepo-test": {
-      "name": "@thestralui/monorepo-test",
-      "version": "3.3.3",
-      "devDependencies": {
-        "vitest": "4.1.11",
-      },
-    },
-    "code/core/native": {
-      "name": "@thestralui/native",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-      },
-      "devDependencies": {
-        "@expo/ui": "~58.0.20",
-        "@thestralui/build": "workspace:*",
-        "burnt": "^0.13.0",
-        "expo": "58.0.14",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "react-native-gesture-handler": "3.3.0",
-        "react-native-keyboard-controller": "1.22.7",
-        "react-native-safe-area-context": "5.10.1",
-        "react-native-teleport": "^1.0.0",
-        "react-native-web": "~0.21.4",
-        "react-native-worklets-core": "^1.0.0",
-        "zeego": "^3.0.0",
-      },
-      "peerDependencies": {
-        "@expo/ui": "*",
-        "burnt": "*",
-        "expo": "*",
-        "expo-modules-core": "*",
-        "one": "*",
-        "react": "*",
-        "react-native": "*",
-        "react-native-gesture-handler": "*",
-        "react-native-keyboard-controller": "*",
-        "react-native-safe-area-context": "*",
-        "react-native-teleport": "*",
-        "react-native-web": "*",
-        "react-native-worklets-core": "*",
-        "zeego": "*",
-      },
-      "optionalPeers": [
-        "@expo/ui",
-        "burnt",
-        "expo",
-        "expo-modules-core",
-        "one",
-        "react-native",
-        "react-native-gesture-handler",
-        "react-native-keyboard-controller",
-        "react-native-safe-area-context",
-        "react-native-teleport",
-        "react-native-web",
-        "react-native-worklets-core",
-        "zeego",
-      ],
-    },
-    "code/core/native-registry": {
-      "name": "@thestralui/native-registry",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "nitrogen": "^0.36.5",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "react-native-nitro-modules": "0.37.1",
-        "typescript": "7.0.2",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": "*",
-        "react-native": ">=0.81.0",
-        "react-native-nitro-modules": ">=0.36.0",
-      },
-      "optionalPeers": [
-        "react-native-nitro-modules",
-      ],
-    },
-    "code/core/normalize-css-color": {
-      "name": "@thestralui/normalize-css-color",
-      "version": "4.1.0",
-      "dependencies": {
-        "@react-native/normalize-color": "^2.1.0",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/polyfill-dev": {
-      "name": "@thestralui/polyfill-dev",
-      "version": "4.1.0",
-    },
-    "code/core/proxy-worm": {
-      "name": "@thestralui/proxy-worm",
-      "version": "4.1.0",
-      "peerDependencies": {
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "react-native",
-      ],
-    },
-    "code/core/react-native-media-driver": {
-      "name": "@thestralui/react-native-media-driver",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react-native-web": "*",
-      },
-    },
-    "code/core/react-native-pan-responder": {
-      "name": "@thestralui/react-native-pan-responder",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/react-native-use-responder-events": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/react-native-types": {
-      "name": "@thestralui/react-native-types",
-      "version": "4.1.0",
-      "devDependencies": {
-        "react-native": "0.88.0",
-        "typescript": "7.0.2",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/react-native-use-pressable": {
-      "name": "@thestralui/react-native-use-pressable",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/react-native-use-responder-events": {
-      "name": "@thestralui/react-native-use-responder-events",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/react-native-web-internals": {
-      "name": "@thestralui/react-native-web-internals",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/normalize-css-color": "workspace:*",
-        "@thestralui/react-native-use-pressable": "workspace:*",
-        "@thestralui/react-native-use-responder-events": "workspace:*",
-        "@thestralui/use-element-layout": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@testing-library/react": "^16.1.0",
-        "@thestralui/build": "workspace:*",
-        "jsdom": "28.1.0",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-      },
-    },
-    "code/core/shorthands": {
-      "name": "@thestralui/shorthands",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/simple-hash": {
-      "name": "@thestralui/simple-hash",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/start-transition": {
-      "name": "@thestralui/start-transition",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/style-grammar": {
-      "name": "@thestralui/style-grammar",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "vitest": "4.1.11",
-      },
-    },
-    "code/core/tailwind": {
-      "name": "@thestralui/tailwind",
-      "version": "4.1.0",
-      "dependencies": {
-        "@tailwindcss/oxide": "4.3.0",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
-      },
-      "devDependencies": {
-        "@tailwindcss/node": "4.3.0",
-        "@thestralui/build": "workspace:*",
-        "@thestralui/config": "workspace:*",
-        "@thestralui/config-default": "workspace:*",
-        "@thestralui/fake-react-native": "workspace:*",
-        "@thestralui/react-native-web-lite": "workspace:*",
-        "@thestralui/static": "workspace:*",
-        "@thestralui/to-tailwind": "workspace:*",
-        "@thestralui/vite-plugin": "workspace:*",
-        "@thestralui/web": "workspace:*",
-        "react": "19.3.0",
-        "typescript": "7.0.2",
-        "vite": "^8.2.2",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "@thestralui/vite-plugin": "workspace:*",
-        "react": ">=19",
-        "tailwindcss": "4.3.0",
-        "vite": "^8.0.3",
-      },
-      "optionalPeers": [
-        "@thestralui/vite-plugin",
-        "tailwindcss",
-        "vite",
-      ],
-    },
-    "code/core/test-design-system": {
-      "name": "@thestralui/test-design-system",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/theme": {
-      "name": "@thestralui/theme",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/start-transition": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/theme-base": {
-      "name": "@thestralui/theme-base",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/core/themes": {
-      "name": "@thestralui/themes",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/create-theme": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "@thestralui/cli": "workspace:*",
-        "vitest": "4.1.11",
-      },
-    },
-    "code/core/types": {
-      "name": "@thestralui/types",
-      "version": "4.1.0",
-    },
-    "code/core/use-callback-ref": {
-      "name": "@thestralui/use-callback-ref",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-constant": {
-      "name": "@thestralui/use-constant",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-controllable-state": {
-      "name": "@thestralui/use-controllable-state",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/start-transition": "workspace:*",
-        "@thestralui/use-event": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-debounce": {
-      "name": "@thestralui/use-debounce",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-did-finish-ssr": {
-      "name": "@thestralui/use-did-finish-ssr",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-direction": {
-      "name": "@thestralui/use-direction",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-element-layout": {
-      "name": "@thestralui/use-element-layout",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-escape-keydown": {
-      "name": "@thestralui/use-escape-keydown",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/use-callback-ref": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-event": {
-      "name": "@thestralui/use-event",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-force-update": {
-      "name": "@thestralui/use-force-update",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-keyboard-visible": {
-      "name": "@thestralui/use-keyboard-visible",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-web": "*",
-      },
-    },
-    "code/core/use-presence": {
-      "name": "@thestralui/use-presence",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-previous": {
-      "name": "@thestralui/use-previous",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/use-window-dimensions": {
-      "name": "@thestralui/use-window-dimensions",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/core/web": {
-      "name": "@thestralui/web",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/dom": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/is-equal-shallow": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/normalize-css-color": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
-        "@thestralui/types": "workspace:*",
-        "@thestralui/use-did-finish-ssr": "workspace:*",
-        "@thestralui/use-event": "workspace:*",
-        "csstype": "^3.0.10",
-      },
-      "devDependencies": {
-        "@testing-library/react": "^16.1.0",
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-        "react-native": "0.88.0",
-        "typescript": "7.0.2",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-      },
-    },
-    "code/packages/code-to-html": {
-      "name": "@thestralui/code-to-html",
-      "version": "4.1.0",
-      "dependencies": {
-        "hast-util-to-html": "^8.0.3",
-        "hast-util-to-string": "^2.0.0",
-        "parse-numeric-range": "^1.3.0",
-        "refractor": "^4.7.0",
-        "rehype": "^12.0.1",
-        "rehype-parse": "^8.0.4",
-        "rehype-slug": "^5.0.1",
-        "unified": "^10.1.2",
-        "url": "^0.11.0",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/packages/conditional-hooks": {
-      "name": "@thestralui/conditional-hooks",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/packages/element": {
-      "name": "@thestralui/element",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-      "peerDependencies": {
-        "react": "*",
-      },
-    },
-    "code/packages/fake-react-native": {
-      "name": "@thestralui/fake-react-native",
-      "version": "4.1.0",
-      "peerDependencies": {
-        "@babel/core": "*",
-        "@react-native/babel-preset": "*",
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "@babel/core",
-        "@react-native/babel-preset",
-        "react-native",
-      ],
-    },
-    "code/packages/is-equal-shallow": {
-      "name": "@thestralui/is-equal-shallow",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/packages/local-icons": {
-      "name": "@thestralui/local-icons",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/helpers-icon": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "@thestralui/cli": "workspace:*",
-        "react": "19.3.0",
-        "react-native-svg": "15.16.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/packages/logo": {
-      "name": "@thestralui/logo",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/shapes": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-element-layout": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/packages/next-theme": {
-      "name": "@thestralui/next-theme",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "next": "16.4.6",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "next": ">=14",
-        "react": ">=19",
-      },
-    },
-    "code/packages/react-native-svg": {
-      "name": "@thestralui/react-native-svg",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react-native-svg": "15.16.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-svg": "^15.16.0",
-      },
-      "optionalPeers": [
-        "react-native-svg",
-      ],
-    },
-    "code/packages/react-native-web-lite": {
-      "name": "@thestralui/react-native-web-lite",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/react-native-use-pressable": "workspace:*",
-        "@thestralui/react-native-web-internals": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-      },
-    },
-    "code/packages/sandbox-ui": {
-      "name": "@thestralui/sandbox-ui",
-      "version": "3.3.3",
-      "dependencies": {
-        "@thestralui/animations-react-native": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/toast": "workspace:*",
-        "expo-constants": "~58.0.12",
-        "expo-image": "~58.0.15",
-        "solito": "^4.3.0",
-        "thestralui": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/packages/thestralui-dev-config": {
-      "name": "@thestralui/thestralui-dev-config",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animations-css": "workspace:*",
-        "@thestralui/animations-motion": "workspace:*",
-        "@thestralui/animations-reanimated": "workspace:*",
-        "@thestralui/colors": "workspace:*",
-        "@thestralui/config": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/font-cherry-bomb": "workspace:*",
-        "@thestralui/font-inter": "workspace:*",
-        "@thestralui/themes": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/packages/timer": {
-      "name": "@thestralui/timer",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "code/packages/use-async": {
-      "name": "@thestralui/use-async",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/packages/use-store": {
-      "name": "@thestralui/use-store",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/simple-hash": "workspace:*",
-      },
-      "devDependencies": {
-        "@testing-library/react": "^16.1.0",
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/packages/vite-plugin-internal": {
-      "name": "@thestralui/vite-plugin-internal",
-      "version": "3.3.3",
-      "dependencies": {
-        "@thestralui/vite-plugin": "workspace:*",
-      },
-      "devDependencies": {
-        "@babel/core": "^7.25.2",
-        "@react-native/babel-preset": "0.88.0",
-        "@thestralui/build": "workspace:*",
-        "@thestralui/config-default": "workspace:*",
-        "@thestralui/fake-react-native": "workspace:*",
-        "happy-dom": "20.8.9",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "vitest": "4.1.11",
-        "vitest-axe": "^0.1.0",
-        "vitest-react-native": "^0.1.5",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/accordion": {
-      "name": "@thestralui/accordion",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/collapsible": "workspace:*",
-        "@thestralui/collection": "workspace:*",
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/adapt": {
-      "name": "@thestralui/adapt",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/web": "workspace:*",
-        "@thestralui/z-index-stack": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/alert": {
-      "name": "@thestralui/alert",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "react-native",
-      ],
-    },
-    "code/ui/alert-dialog": {
-      "name": "@thestralui/alert-dialog",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/dialog": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-web": "*",
-      },
-    },
-    "code/ui/animate": {
-      "name": "@thestralui/animate",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animate-presence": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/animate-presence": {
-      "name": "@thestralui/animate-presence",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/use-constant": "workspace:*",
-        "@thestralui/use-force-update": "workspace:*",
-        "@thestralui/use-presence": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/aspect-ratio": {
-      "name": "@thestralui/aspect-ratio",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/avatar": {
-      "name": "@thestralui/avatar",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/image": "workspace:*",
-        "@thestralui/shapes": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/badge": {
-      "name": "@thestralui/badge",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/list-item": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "@expo/ui": "*",
-        "react": ">=19",
-      },
-      "optionalPeers": [
-        "@expo/ui",
-      ],
-    },
-    "code/ui/breadcrumbs": {
-      "name": "@thestralui/breadcrumbs",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/button": {
-      "name": "@thestralui/button",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/card": {
-      "name": "@thestralui/card",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/checkbox": {
-      "name": "@thestralui/checkbox",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/checkbox-headless": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/label": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/checkbox-headless": {
-      "name": "@thestralui/checkbox-headless",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/label": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/chip": {
-      "name": "@thestralui/chip",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/glass": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-        "@thestralui/roving-focus": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/collapsible": {
-      "name": "@thestralui/collapsible",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animate-presence": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/collection": {
-      "name": "@thestralui/collection",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/components-test": {
-      "name": "@thestralui/components-test",
-      "version": "3.3.3",
-      "devDependencies": {
-        "@testing-library/jest-dom": "^6.6.3",
-        "@testing-library/react": "^16.1.0",
-        "@testing-library/react-native": "12.9.0",
-        "@thestralui/alert": "workspace:*",
-        "@thestralui/breadcrumbs": "workspace:*",
-        "@thestralui/chip": "workspace:*",
-        "@thestralui/empty": "workspace:*",
-        "@thestralui/fake-react-native": "workspace:*",
-        "@thestralui/kbd": "workspace:*",
-        "csstype": "^3.0.10",
-        "jsdom": "28.1.0",
-        "react": "19.3.0",
-        "typescript": "7.0.2",
-        "vitest": "4.1.11",
-        "vitest-axe": "^0.1.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/context-menu": {
-      "name": "@thestralui/context-menu",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-menu": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/image": "workspace:*",
-        "@thestralui/popper": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/create-menu": {
-      "name": "@thestralui/create-menu",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animate": "workspace:*",
-        "@thestralui/animate-presence": "workspace:*",
-        "@thestralui/collection": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/dismissable": "workspace:*",
-        "@thestralui/focus-guard": "workspace:*",
-        "@thestralui/focus-scope": "workspace:*",
-        "@thestralui/image": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/popper": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/remove-scroll": "workspace:*",
-        "@thestralui/roving-focus": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/use-callback-ref": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/dialog": {
-      "name": "@thestralui/dialog",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/adapt": "workspace:*",
-        "@thestralui/animate": "workspace:*",
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/dismissable": "workspace:*",
-        "@thestralui/focus-scope": "workspace:*",
-        "@thestralui/get-font-sized": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/remove-scroll": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/sheet": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/web": "workspace:*",
-        "@thestralui/z-index-stack": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/dismissable": {
-      "name": "@thestralui/dismissable",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/use-escape-keydown": "workspace:*",
-        "@thestralui/use-event": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "react-native",
-      ],
-    },
-    "code/ui/empty": {
-      "name": "@thestralui/empty",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/fast-list": {
-      "name": "@thestralui/fast-list",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@legendapp/list": "3.9.2",
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "@legendapp/list": "^3.9.2",
-        "react": ">=19",
-      },
-      "optionalPeers": [
-        "@legendapp/list",
-      ],
-    },
-    "code/ui/field": {
-      "name": "@thestralui/field",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/form": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/focus-guard": {
-      "name": "@thestralui/focus-guard",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/focus-scope": {
-      "name": "@thestralui/focus-scope",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/use-async": "workspace:*",
-        "@thestralui/use-event": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/focusable": {
-      "name": "@thestralui/focusable",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/form": {
-      "name": "@thestralui/form",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/glass": {
-      "name": "@thestralui/glass-runtime",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/button": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/dialog": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-        "@thestralui/image": "workspace:*",
-        "@thestralui/input": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/normalize-css-color": "workspace:*",
-        "@thestralui/popover": "workspace:*",
-        "@thestralui/react-native-svg": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/use-window-dimensions": "workspace:*",
-        "@thestralui/web": "workspace:*",
-        "parse5": "8.0.1",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "expo-blur": "*",
-        "expo-glass-effect": "*",
-        "expo-modules-core": "*",
-        "react": ">=19",
-        "react-native-share": ">=12",
-        "react-native-web": "*",
-      },
-      "optionalPeers": [
-        "expo-blur",
-        "expo-glass-effect",
-        "expo-modules-core",
-        "react-native-share",
-      ],
-    },
-    "code/ui/glass-entry": {
-      "name": "@thestralui/glass",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/glass-runtime": "workspace:*",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/group": {
-      "name": "@thestralui/group",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/image": {
-      "name": "@thestralui/image",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/react-native-web-internals": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-web": "*",
-      },
-    },
-    "code/ui/input": {
-      "name": "@thestralui/input",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/element": "workspace:*",
-        "@thestralui/field": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/kbd": {
-      "name": "@thestralui/kbd",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/visually-hidden": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/label": {
-      "name": "@thestralui/label",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/linear-gradient": {
-      "name": "@thestralui/linear-gradient",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/normalize-css-color": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-web": "*",
-      },
-    },
-    "code/ui/list-item": {
-      "name": "@thestralui/list-item",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/get-font-sized": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "react-native",
-      ],
-    },
-    "code/ui/menu": {
-      "name": "@thestralui/menu",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-menu": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/image": "workspace:*",
-        "@thestralui/popper": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "react-native",
-      ],
-    },
-    "code/ui/native-nav-theme": {
-      "name": "@thestralui/native-nav-theme",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/glass": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/react-native-svg": "workspace:*",
-        "@thestralui/react-native-web-lite": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "react-native-safe-area-context": "5.10.1",
-        "react-test-renderer": "19.3.0",
-        "typescript": "7.0.2",
-        "vitest": "4.1.11",
-      },
-      "peerDependencies": {
-        "@react-navigation/bottom-tabs": "^7 || ^8.0.0-0",
-        "@react-navigation/native": "^7 || ^8.0.0-0",
-        "@react-navigation/native-stack": "^7 || ^8.0.0-0",
-        "expo-modules-core": "*",
-        "react": ">=19",
-        "react-dom": ">=19",
-        "react-native-safe-area-context": ">=5.4",
-        "react-native-screens": "^4",
-      },
-      "optionalPeers": [
-        "@react-navigation/bottom-tabs",
-        "@react-navigation/native",
-        "@react-navigation/native-stack",
-        "expo-modules-core",
-        "react-dom",
-        "react-native-safe-area-context",
-        "react-native-screens",
-      ],
-    },
-    "code/ui/popover": {
-      "name": "@thestralui/popover",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/adapt": "workspace:*",
-        "@thestralui/animate": "workspace:*",
-        "@thestralui/animate-presence": "workspace:*",
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/dismissable": "workspace:*",
-        "@thestralui/floating": "workspace:*",
-        "@thestralui/focus-scope": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/popper": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/remove-scroll": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/sheet": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/popper": {
-      "name": "@thestralui/popper",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/floating": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/start-transition": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-      },
-    },
-    "code/ui/portal": {
-      "name": "@thestralui/portal",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/polyfill-dev": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-        "@thestralui/z-index-stack": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-      },
-    },
-    "code/ui/progress": {
-      "name": "@thestralui/progress",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/get-token": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/radio-group": {
-      "name": "@thestralui/radio-group",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/label": "workspace:*",
-        "@thestralui/radio-headless": "workspace:*",
-        "@thestralui/roving-focus": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/radio-headless": {
-      "name": "@thestralui/radio-headless",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/label": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/react-native-web": {
-      "name": "@thestralui/react-native-web",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/react-native-pan-responder": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/react-native-use-pressable": "workspace:*",
-        "@thestralui/react-native-use-responder-events": "workspace:*",
-        "@thestralui/react-native-web-lite": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "react-native",
-      ],
-    },
-    "code/ui/remove-scroll": {
-      "name": "@thestralui/remove-scroll",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/roving-focus": {
-      "name": "@thestralui/roving-focus",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/collection": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-      },
-    },
-    "code/ui/scroll-view": {
-      "name": "@thestralui/scroll-view",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/native": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/select": {
-      "name": "@thestralui/select",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/adapt": "workspace:*",
-        "@thestralui/animate-presence": "workspace:*",
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/dismissable": "workspace:*",
-        "@thestralui/floating": "workspace:*",
-        "@thestralui/focus-scope": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/label": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/remove-scroll": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": "*",
-      },
-    },
-    "code/ui/separator": {
-      "name": "@thestralui/separator",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/shapes": {
-      "name": "@thestralui/shapes",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/sheet": {
-      "name": "@thestralui/sheet",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/adapt": "workspace:*",
-        "@thestralui/animate-presence": "workspace:*",
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/focus-scope": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/react-native-pan-responder": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/react-native-use-responder-events": "workspace:*",
-        "@thestralui/remove-scroll": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-constant": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/web": "workspace:*",
-        "@thestralui/z-index-stack": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "react-native-safe-area-context": "5.10.1",
-      },
-      "peerDependencies": {
-        "expo-modules-core": "*",
-        "react": ">=19",
-        "react-native-safe-area-context": "*",
-        "react-native-screens": ">=4.30.0",
-        "react-native-web": "*",
-      },
-      "optionalPeers": [
-        "expo-modules-core",
-        "react-native-safe-area-context",
-        "react-native-screens",
-      ],
-    },
-    "code/ui/skeleton": {
-      "name": "@thestralui/skeleton",
-      "version": "4.0.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/slider": {
-      "name": "@thestralui/slider",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/react-native-use-responder-events": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-web": "*",
-      },
-    },
-    "code/ui/spacer": {
-      "name": "@thestralui/spacer",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/spinner": {
-      "name": "@thestralui/spinner",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "react-native",
-      ],
-    },
-    "code/ui/stacks": {
-      "name": "@thestralui/stacks",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "react-native",
-      ],
-    },
-    "code/ui/switch": {
-      "name": "@thestralui/switch",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/switch-headless": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/switch-headless": {
-      "name": "@thestralui/switch-headless",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/label": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/use-previous": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/tabs": {
-      "name": "@thestralui/tabs",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/group": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/roving-focus": "workspace:*",
-        "@thestralui/tabs-headless": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/tabs-headless": {
-      "name": "@thestralui/tabs-headless",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/text": {
-      "name": "@thestralui/text",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/get-font-sized": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native": "*",
-      },
-      "optionalPeers": [
-        "react-native",
-      ],
-    },
-    "code/ui/text-test": {
-      "name": "@thestralui/text-test",
-      "version": "3.3.3",
-      "devDependencies": {
-        "@thestralui/text": "workspace:*",
-        "vitest": "4.1.11",
-      },
-    },
-    "code/ui/thestralui": {
-      "name": "thestralui",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/accordion": "workspace:*",
-        "@thestralui/adapt": "workspace:*",
-        "@thestralui/alert-dialog": "workspace:*",
-        "@thestralui/animate": "workspace:*",
-        "@thestralui/animate-presence": "workspace:*",
-        "@thestralui/avatar": "workspace:*",
-        "@thestralui/button": "workspace:*",
-        "@thestralui/card": "workspace:*",
-        "@thestralui/checkbox": "workspace:*",
-        "@thestralui/checkbox-headless": "workspace:*",
-        "@thestralui/collapsible": "workspace:*",
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/context-menu": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/create-menu": "workspace:*",
-        "@thestralui/dialog": "workspace:*",
-        "@thestralui/dismissable": "workspace:*",
-        "@thestralui/element": "workspace:*",
-        "@thestralui/field": "workspace:*",
-        "@thestralui/focus-scope": "workspace:*",
-        "@thestralui/font-size": "workspace:*",
-        "@thestralui/form": "workspace:*",
-        "@thestralui/get-font-sized": "workspace:*",
-        "@thestralui/glass": "workspace:*",
-        "@thestralui/group": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-        "@thestralui/image": "workspace:*",
-        "@thestralui/input": "workspace:*",
-        "@thestralui/label": "workspace:*",
-        "@thestralui/linear-gradient": "workspace:*",
-        "@thestralui/list-item": "workspace:*",
-        "@thestralui/menu": "workspace:*",
-        "@thestralui/native-registry": "workspace:*",
-        "@thestralui/polyfill-dev": "workspace:*",
-        "@thestralui/popover": "workspace:*",
-        "@thestralui/popper": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/progress": "workspace:*",
-        "@thestralui/radio-group": "workspace:*",
-        "@thestralui/react-native-media-driver": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
-        "@thestralui/react-native-web": "workspace:*",
-        "@thestralui/roving-focus": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/select": "workspace:*",
-        "@thestralui/separator": "workspace:*",
-        "@thestralui/shapes": "workspace:*",
-        "@thestralui/sheet": "workspace:*",
-        "@thestralui/slider": "workspace:*",
-        "@thestralui/spacer": "workspace:*",
-        "@thestralui/spinner": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/switch": "workspace:*",
-        "@thestralui/switch-headless": "workspace:*",
-        "@thestralui/tabs": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/theme": "workspace:*",
-        "@thestralui/toast": "workspace:*",
-        "@thestralui/toggle-group": "workspace:*",
-        "@thestralui/tooltip": "workspace:*",
-        "@thestralui/ui": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-debounce": "workspace:*",
-        "@thestralui/use-force-update": "workspace:*",
-        "@thestralui/use-window-dimensions": "workspace:*",
-        "@thestralui/visually-hidden": "workspace:*",
-        "@thestralui/web": "workspace:*",
-        "@thestralui/z-index-stack": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "react-native-web": "~0.21.4",
-      },
-      "peerDependencies": {
-        "expo-blur": "*",
-        "expo-glass-effect": "*",
-        "expo-modules-core": "*",
-        "react": ">=19",
-        "react-native-safe-area-context": "*",
-        "react-native-screens": "*",
-      },
-      "optionalPeers": [
-        "expo-blur",
-        "expo-glass-effect",
-        "expo-modules-core",
-        "react-native-safe-area-context",
-        "react-native-screens",
-      ],
-    },
-    "code/ui/toast": {
-      "name": "@thestralui/toast",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/animate-presence": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/get-font-sized": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-safe-area-context": ">=5.6",
-      },
-      "optionalPeers": [
-        "react-native-safe-area-context",
-      ],
-    },
-    "code/ui/toggle-group": {
-      "name": "@thestralui/toggle-group",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/roving-focus": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-direction": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/tooltip": {
-      "name": "@thestralui/tooltip",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/floating": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/native": "workspace:*",
-        "@thestralui/popover": "workspace:*",
-        "@thestralui/popper": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/ui": {
-      "name": "@thestralui/ui",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/accordion": "workspace:*",
-        "@thestralui/adapt": "workspace:*",
-        "@thestralui/alert-dialog": "workspace:*",
-        "@thestralui/animate": "workspace:*",
-        "@thestralui/animate-presence": "workspace:*",
-        "@thestralui/avatar": "workspace:*",
-        "@thestralui/button": "workspace:*",
-        "@thestralui/card": "workspace:*",
-        "@thestralui/checkbox": "workspace:*",
-        "@thestralui/collapsible": "workspace:*",
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/context-menu": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/create-menu": "workspace:*",
-        "@thestralui/dialog": "workspace:*",
-        "@thestralui/element": "workspace:*",
-        "@thestralui/field": "workspace:*",
-        "@thestralui/focusable": "workspace:*",
-        "@thestralui/font-size": "workspace:*",
-        "@thestralui/form": "workspace:*",
-        "@thestralui/get-font-sized": "workspace:*",
-        "@thestralui/get-token": "workspace:*",
-        "@thestralui/group": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
-        "@thestralui/image": "workspace:*",
-        "@thestralui/input": "workspace:*",
-        "@thestralui/label": "workspace:*",
-        "@thestralui/list-item": "workspace:*",
-        "@thestralui/menu": "workspace:*",
-        "@thestralui/popover": "workspace:*",
-        "@thestralui/popper": "workspace:*",
-        "@thestralui/portal": "workspace:*",
-        "@thestralui/progress": "workspace:*",
-        "@thestralui/radio-group": "workspace:*",
-        "@thestralui/react-native-media-driver": "workspace:*",
-        "@thestralui/scroll-view": "workspace:*",
-        "@thestralui/select": "workspace:*",
-        "@thestralui/separator": "workspace:*",
-        "@thestralui/shapes": "workspace:*",
-        "@thestralui/sheet": "workspace:*",
-        "@thestralui/slider": "workspace:*",
-        "@thestralui/spacer": "workspace:*",
-        "@thestralui/spinner": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/switch": "workspace:*",
-        "@thestralui/tabs": "workspace:*",
-        "@thestralui/text": "workspace:*",
-        "@thestralui/theme": "workspace:*",
-        "@thestralui/toast": "workspace:*",
-        "@thestralui/toggle-group": "workspace:*",
-        "@thestralui/tooltip": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
-        "@thestralui/use-debounce": "workspace:*",
-        "@thestralui/use-force-update": "workspace:*",
-        "@thestralui/use-window-dimensions": "workspace:*",
-        "@thestralui/visually-hidden": "workspace:*",
-        "@thestralui/z-index-stack": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-        "react-native": "0.88.0",
-        "react-native-web": "~0.21.4",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-native-safe-area-context": "*",
-      },
-      "optionalPeers": [
-        "react-native-safe-area-context",
-      ],
-    },
-    "code/ui/visually-hidden": {
-      "name": "@thestralui/visually-hidden",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/web": "workspace:*",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-      },
-    },
-    "code/ui/z-index-stack": {
-      "name": "@thestralui/z-index-stack",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "react": "19.3.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
       },
     },
     "devtools/bundlers/metro": {
       "name": "@thestralui/metro-plugin",
       "version": "4.1.0",
       "dependencies": {
+        "@babel/plugin-transform-modules-commonjs": "7.29.7",
         "@jridgewell/trace-mapping": "0.3.31",
-        "@thestralui/compiler-core": "workspace:*",
-        "@thestralui/static": "workspace:*",
+        "@thestralui/compiler": "workspace:*",
         "get-tsconfig": "^4.14.0",
         "ignore": "^5.3.2",
       },
@@ -3146,39 +268,17 @@
         "metro-resolver": ">=0.84.4 <0.88.0",
       },
     },
-    "devtools/bundlers/next": {
-      "name": "@thestralui/next-plugin",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/proxy-worm": "workspace:*",
-        "@thestralui/react-native-svg": "workspace:*",
-        "@thestralui/static": "workspace:*",
-        "browserslist": "^4.28.1",
-        "css-loader": "^6.7.4",
-        "esbuild-loader": "^4.2.2",
-        "file-loader": "^6.2.0",
-        "thestralui-loader": "workspace:*",
-        "url-loader": "^4.1.1",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "next": "16.4.6",
-        "webpack": "^5.88.2",
-      },
-      "peerDependencies": {
-        "next": ">=13",
-      },
-    },
     "devtools/bundlers/vite": {
       "name": "@thestralui/vite-plugin",
       "version": "4.1.0",
       "dependencies": {
-        "@thestralui/proxy-worm": "workspace:*",
-        "@thestralui/react-native-svg": "workspace:*",
-        "@thestralui/react-native-web-lite": "workspace:*",
-        "@thestralui/static": "workspace:*",
-        "@thestralui/types": "workspace:*",
+        "@tailwindcss/oxide": "4.3.0",
+        "@thestralui/compiler": "workspace:*",
+        "@thestralui/core": "workspace:*",
+        "@thestralui/tailwind": "workspace:*",
+        "@thestralui/web": "workspace:*",
         "react-native-web": "~0.21.4",
+        "thestralui": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3186,9 +286,11 @@
         "vitest": "4.1.11",
       },
       "peerDependencies": {
+        "tailwindcss": "4.3.0",
         "vite": "^8.0.3",
       },
       "optionalPeers": [
+        "tailwindcss",
         "vite",
       ],
     },
@@ -3218,10 +320,10 @@
       "name": "thestralui-loader",
       "version": "4.1.0",
       "dependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/static": "workspace:*",
-        "@thestralui/types": "workspace:*",
+        "@thestralui/compiler": "workspace:*",
+        "@thestralui/web": "workspace:*",
         "esbuild-loader": "^4.2.2",
+        "thestralui": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3235,12 +337,16 @@
         "thestralui": "dist/index.cjs",
       },
       "dependencies": {
-        "@thestralui/generate-themes": "workspace:*",
+        "@babel/generator": "^7.25.5",
+        "@babel/parser": "^7.25.4",
+        "@babel/traverse": "^7.25.4",
+        "@babel/types": "^7.25.4",
+        "@thestralui/compiler": "workspace:*",
+        "@thestralui/core": "workspace:*",
         "@thestralui/language-service": "workspace:*",
         "@thestralui/metro-plugin": "workspace:*",
-        "@thestralui/static": "workspace:*",
-        "@thestralui/to-tailwind": "workspace:*",
-        "@thestralui/types": "workspace:*",
+        "@thestralui/presets": "workspace:*",
+        "@thestralui/tailwind": "workspace:*",
         "@thestralui/vite-plugin": "workspace:*",
         "arg": "^5.0.2",
         "chalk": "^4.1.2",
@@ -3251,112 +357,35 @@
         "micromatch": "^4.0.7",
         "open": "10.2.0",
         "prompts": "2.1.0",
+        "thestralui": "workspace:*",
         "ts-morph": "^28.0.0",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
-        "vitest": "4.1.11",
-      },
-    },
-    "devtools/cli/codemod-flat-values": {
-      "name": "@thestralui/codemod-flat-values",
-      "version": "4.1.0",
-      "bin": {
-        "thestralui-codemod-flat-values": "dist/index.mjs",
-      },
-      "dependencies": {
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/shorthands": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
-        "ts-morph": "^28.0.0",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "typescript": "7.0.2",
-      },
-    },
-    "devtools/cli/helpers-node": {
-      "name": "@thestralui/helpers-node",
-      "version": "4.1.0",
-      "dependencies": {
-        "@thestralui/types": "workspace:*",
-        "fs-extra": "^11.2.0",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "devtools/cli/to-tailwind": {
-      "name": "@thestralui/to-tailwind",
-      "version": "4.1.0",
-      "dependencies": {
-        "@babel/generator": "^7.25.5",
-        "@babel/parser": "^7.25.4",
-        "@babel/traverse": "^7.25.4",
-        "@babel/types": "^7.25.4",
-        "@thestralui/shorthands": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
-      },
-      "devDependencies": {
         "vitest": "4.1.11",
       },
     },
     "devtools/compiler": {
-      "name": "@thestralui/compiler-core",
-      "version": "4.1.0",
-      "dependencies": {
-        "@jridgewell/gen-mapping": "0.3.13",
-        "magic-string": "0.30.21",
-        "yuku-analyzer": "0.6.1",
-      },
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-        "typescript": "7.0.2",
-      },
-    },
-    "devtools/compiler/babel": {
-      "name": "@thestralui/babel-plugin-fully-specified",
+      "name": "@thestralui/compiler",
       "version": "4.1.0",
       "dependencies": {
         "@babel/core": "^7.25.2",
         "@babel/types": "^7.25.4",
-      },
-      "devDependencies": {
-        "vitest": "4.1.11",
-      },
-    },
-    "devtools/compiler/node/cli-color": {
-      "name": "@thestralui/cli-color",
-      "version": "4.1.0",
-      "devDependencies": {
-        "@thestralui/build": "workspace:*",
-      },
-    },
-    "devtools/compiler/static": {
-      "name": "@thestralui/static",
-      "version": "4.1.0",
-      "dependencies": {
+        "@jridgewell/gen-mapping": "0.3.13",
         "@swc/core": "^1.14.0",
-        "@thestralui/animation-helpers": "workspace:*",
-        "@thestralui/cli-color": "workspace:*",
-        "@thestralui/compiler-core": "workspace:*",
         "@thestralui/core": "workspace:*",
-        "@thestralui/dom": "workspace:*",
-        "@thestralui/generate-themes": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
-        "@thestralui/react-native-web-internals": "workspace:*",
-        "@thestralui/react-native-web-lite": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
-        "@thestralui/types": "workspace:*",
         "@thestralui/web": "workspace:*",
         "esbuild": "0.28.1",
         "esbuild-register": "^3.6.0",
         "fast-glob": "^3.2.11",
         "fs-extra": "^11.2.0",
         "get-tsconfig": "^4.14.0",
-        "js-yaml": "^4.1.0",
         "lightningcss": "1.33.0",
+        "magic-string": "0.30.21",
         "react-native-web": "~0.21.4",
+        "thestralui": "workspace:*",
+        "yaml": "2.8.3",
+        "yuku-analyzer": "0.6.1",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3365,6 +394,7 @@
         "react": "19.3.0",
         "react-native": "0.88.0",
         "typescript": "7.0.2",
+        "vitest": "4.1.11",
       },
       "peerDependencies": {
         "react": ">=19",
@@ -3396,9 +426,9 @@
       "name": "@thestralui/language-service",
       "version": "4.1.0",
       "dependencies": {
-        "@thestralui/normalize-css-color": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
+        "@thestralui/core": "workspace:*",
         "sucrase": "3.35.1",
+        "thestralui": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3467,8 +497,8 @@
       "name": "@thestralui/eslint-plugin",
       "version": "4.1.0",
       "dependencies": {
+        "@thestralui/core": "workspace:*",
         "@thestralui/language-service": "workspace:*",
-        "@thestralui/style-grammar": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3506,6 +536,7 @@
       },
       "dependencies": {
         "@babel/core": "^7.25.2",
+        "@babel/plugin-transform-destructuring": "7.29.7",
         "@babel/preset-typescript": "^7.26.0",
         "@swc/core": "^1.14.0",
         "@types/fs-extra": "^9.0.13",
@@ -3572,7 +603,7 @@
       },
     },
     "devtools/package-build/native-bundle": {
-      "name": "@thestralui/native-bundle",
+      "name": "@thestralui/build-native",
       "version": "4.1.0",
       "dependencies": {
         "vite": "^8.2.2",
@@ -3671,11 +702,438 @@
         "@thestralui/build": "workspace:*",
       },
     },
-    "packages/content/palettes": {
-      "name": "@thestralui/colors",
+    "packages/content/icons": {
+      "name": "@thestralui/icons",
       "version": "4.1.0",
       "devDependencies": {
         "@thestralui/build": "workspace:*",
+      },
+    },
+    "packages/content/palettes": {
+      "name": "@thestralui/palettes",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+    },
+    "packages/content/presets": {
+      "name": "@thestralui/presets",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/core": "workspace:*",
+        "@thestralui/themes": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+    },
+    "packages/content/themes": {
+      "name": "@thestralui/themes",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/core": "workspace:*",
+        "@thestralui/palettes": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+    },
+    "packages/contracts": {
+      "name": "@thestralui/contracts",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+      },
+    },
+    "packages/core": {
+      "name": "@thestralui/core",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "typescript": "7.0.2",
+        "vitest": "4.1.11",
+      },
+    },
+    "packages/integrations/environment/safe-area-context": {
+      "name": "@thestralui/safe-area-context",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "react-native-safe-area-context": "5.10.1",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+        "react-native-safe-area-context": "*",
+      },
+      "optionalPeers": [
+        "react-native-safe-area-context",
+      ],
+    },
+    "packages/integrations/input/gesture-handler": {
+      "name": "@thestralui/gesture-handler",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "react-native-gesture-handler": "3.3.0",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+        "react-native-gesture-handler": "*",
+      },
+      "optionalPeers": [
+        "react-native-gesture-handler",
+      ],
+    },
+    "packages/integrations/motion/motion": {
+      "name": "@thestralui/motion",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "motion": "*",
+        "react": ">=19",
+      },
+      "optionalPeers": [
+        "motion",
+      ],
+    },
+    "packages/integrations/motion/reanimated": {
+      "name": "@thestralui/reanimated",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+        "react-native": ">=0.81.0",
+        "react-native-reanimated": "4.7.1",
+        "react-native-worklets": "0.13.0",
+      },
+      "optionalPeers": [
+        "react-native",
+        "react-native-reanimated",
+        "react-native-worklets",
+      ],
+    },
+    "packages/integrations/overlay/floating-ui": {
+      "name": "@thestralui/floating-ui",
+      "version": "4.1.0",
+      "dependencies": {
+        "@floating-ui/react-dom": "^2.1.6",
+        "@floating-ui/react-native": "^0.10.7",
+        "@thestralui/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+      },
+    },
+    "packages/integrations/overlay/one-portal": {
+      "name": "@thestralui/one-portal",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "one": "*",
+      },
+      "optionalPeers": [
+        "one",
+      ],
+    },
+    "packages/integrations/overlay/teleport": {
+      "name": "@thestralui/teleport",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "react-native-teleport": "^1.0.0",
+      },
+      "peerDependencies": {
+        "react-native-teleport": "*",
+      },
+      "optionalPeers": [
+        "react-native-teleport",
+      ],
+    },
+    "packages/integrations/rendering/react-native-svg": {
+      "name": "@thestralui/react-native-svg",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "react-native-svg": "^15.16.0",
+      },
+      "optionalPeers": [
+        "react-native-svg",
+      ],
+    },
+    "packages/integrations/styling/nitro-style-engine": {
+      "name": "@thestralui/nitro-style-engine",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "nitrogen": "^0.36.5",
+        "react-native-nitro-modules": "0.37.1",
+        "vitest": "4.1.11",
+      },
+      "peerDependencies": {
+        "react-native": ">=0.81.0",
+        "react-native-nitro-modules": ">=0.36.0",
+      },
+      "optionalPeers": [
+        "react-native",
+        "react-native-nitro-modules",
+      ],
+    },
+    "packages/integrations/styling/tailwind": {
+      "name": "@thestralui/tailwind",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "react-native": ">=0.81.0",
+      },
+      "optionalPeers": [
+        "react-native",
+      ],
+    },
+    "packages/integrations/system-ui/burnt": {
+      "name": "@thestralui/burnt",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "burnt": "^0.13.0",
+      },
+      "peerDependencies": {
+        "burnt": "*",
+      },
+      "optionalPeers": [
+        "burnt",
+      ],
+    },
+    "packages/integrations/system-ui/expo-blur": {
+      "name": "@thestralui/expo-blur",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "expo-blur": "*",
+      },
+      "optionalPeers": [
+        "expo-blur",
+      ],
+    },
+    "packages/integrations/system-ui/expo-modules": {
+      "name": "@thestralui/expo-modules",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "expo": "*",
+        "expo-glass-effect": "*",
+        "expo-modules-core": "*",
+        "react": ">=19",
+      },
+      "optionalPeers": [
+        "expo",
+        "expo-glass-effect",
+        "expo-modules-core",
+      ],
+    },
+    "packages/integrations/system-ui/expo-ui": {
+      "name": "@thestralui/expo-ui",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@expo/ui": "~58.0.20",
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "@expo/ui": "*",
+        "react": ">=19",
+        "react-native": ">=0.81.0",
+      },
+      "optionalPeers": [
+        "@expo/ui",
+        "react-native",
+      ],
+    },
+    "packages/integrations/system-ui/react-native-screens": {
+      "name": "@thestralui/react-native-screens",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+        "react-native-screens": "^4",
+      },
+      "optionalPeers": [
+        "react-native-screens",
+      ],
+    },
+    "packages/integrations/system-ui/zeego": {
+      "name": "@thestralui/zeego",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "zeego": "^3.0.0",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+        "zeego": "*",
+      },
+      "optionalPeers": [
+        "zeego",
+      ],
+    },
+    "packages/platforms/native": {
+      "name": "@thestralui/native",
+      "version": "4.1.0",
+      "dependencies": {
+        "@react-native/normalize-color": "^2.1.0",
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "react-native": "0.88.0",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+        "react-native": ">=0.81.0",
+      },
+      "optionalPeers": [
+        "react-native",
+      ],
+    },
+    "packages/platforms/web": {
+      "name": "@thestralui/web",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+        "parse5": "8.0.1",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "jsdom": "28.1.0",
+        "vitest": "4.1.11",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+        "react-dom": ">=19",
+      },
+    },
+    "packages/thestralui": {
+      "name": "thestralui",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/burnt": "workspace:*",
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+        "@thestralui/expo-blur": "workspace:*",
+        "@thestralui/expo-modules": "workspace:*",
+        "@thestralui/expo-ui": "workspace:*",
+        "@thestralui/floating-ui": "workspace:*",
+        "@thestralui/gesture-handler": "workspace:*",
+        "@thestralui/icons": "workspace:*",
+        "@thestralui/motion": "workspace:*",
+        "@thestralui/native": "workspace:*",
+        "@thestralui/nitro-style-engine": "workspace:*",
+        "@thestralui/one-portal": "workspace:*",
+        "@thestralui/presets": "workspace:*",
+        "@thestralui/react-native-screens": "workspace:*",
+        "@thestralui/react-native-svg": "workspace:*",
+        "@thestralui/reanimated": "workspace:*",
+        "@thestralui/safe-area-context": "workspace:*",
+        "@thestralui/tailwind": "workspace:*",
+        "@thestralui/teleport": "workspace:*",
+        "@thestralui/themes": "workspace:*",
+        "@thestralui/ui": "workspace:*",
+        "@thestralui/web": "workspace:*",
+        "@thestralui/zeego": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "@thestralui/build-native": "workspace:*",
+        "react-native": "0.88.0",
+        "typescript": "7.0.2",
+        "vitest": "4.1.11",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+      },
+    },
+    "packages/ui": {
+      "name": "@thestralui/ui",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "react": "19.3.0",
+      },
+      "peerDependencies": {
+        "react": ">=19",
       },
     },
     "tests/compiler/analyzer": {
@@ -3683,7 +1141,7 @@
       "version": "3.3.3",
       "dependencies": {
         "@jridgewell/trace-mapping": "0.3.31",
-        "@thestralui/compiler-core": "workspace:*",
+        "@thestralui/compiler": "workspace:*",
         "magic-string": "0.30.21",
       },
       "devDependencies": {
@@ -3696,9 +1154,9 @@
       "version": "3.3.3",
       "devDependencies": {
         "@testing-library/react": "^16.1.0",
+        "@thestralui/compiler": "workspace:*",
         "@thestralui/sandbox-ui": "workspace:*",
-        "@thestralui/static": "workspace:*",
-        "@thestralui/test-design-system": "workspace:*",
+        "@thestralui/test-system": "workspace:*",
         "@types/node": "^22.1.0",
         "@types/webpack": "^4.41.26",
         "css-loader": "^6.7.4",
@@ -3717,12 +1175,33 @@
         "react-native-web": "*",
       },
     },
+    "tests/components": {
+      "name": "@thestralui/components-test",
+      "version": "3.3.3",
+      "devDependencies": {
+        "@testing-library/jest-dom": "^6.6.3",
+        "@testing-library/react": "^16.1.0",
+        "@testing-library/react-native": "12.9.0",
+        "@thestralui/expo-ui": "workspace:*",
+        "@thestralui/private-ui": "workspace:*",
+        "@thestralui/test-config": "workspace:*",
+        "@thestralui/test-native": "workspace:*",
+        "csstype": "^3.0.10",
+        "jsdom": "28.1.0",
+        "react": "19.3.0",
+        "thestralui": "workspace:*",
+        "typescript": "7.0.2",
+        "vitest": "4.1.11",
+        "vitest-axe": "^0.1.0",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+      },
+    },
     "tests/conformance/native": {
       "name": "@thestralui/comparison-conformance-native",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/config": "workspace:*",
-        "@thestralui/tailwind": "workspace:*",
         "expo": "58.0.14",
         "expo-linking": "~58.0.13",
         "react": "19.3.0",
@@ -3737,22 +1216,20 @@
       "version": "3.3.3",
       "dependencies": {
         "@thestralui/cli": "workspace:*",
-        "@thestralui/config": "workspace:*",
         "thestralui": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/compiler": "workspace:*",
       },
     },
     "tests/consumers/integration": {
       "name": "integration",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/animations-css": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/linear-gradient": "workspace:*",
+        "@thestralui/presets": "workspace:*",
         "@thestralui/react-native-svg": "workspace:*",
-        "@thestralui/react-native-web-lite": "workspace:*",
-        "@thestralui/shorthands": "workspace:*",
-        "@thestralui/tailwind": "workspace:*",
         "@thestralui/themes": "workspace:*",
+        "@thestralui/web": "workspace:*",
         "thestralui": "workspace:*",
       },
       "devDependencies": {
@@ -3773,12 +1250,12 @@
       "name": "@thestralui/next-site",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/local-icons": "workspace:*",
         "@types/d3-scale": "^4.0.2",
         "@types/lodash-es": "^4.17.6",
         "@types/uuid": "^8.3.4",
         "next": "16.4.6",
         "react-native": "0.88.0",
+        "thestralui": "workspace:*",
       },
       "devDependencies": {
         "@babel/preset-react": "^7.24.7",
@@ -3786,6 +1263,7 @@
         "@playwright/test": "1.65.2",
         "@thestralui/build": "workspace:*",
         "@thestralui/cli": "workspace:*",
+        "@thestralui/compiler": "workspace:*",
         "thestralui-loader": "workspace:*",
       },
     },
@@ -3793,17 +1271,16 @@
       "name": "test-next-turbopack",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/config": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "@thestralui/next-theme": "workspace:*",
         "next": "16.4.6",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "react-native-web": "~0.21.4",
+        "thestralui": "workspace:*",
       },
       "devDependencies": {
         "@playwright/test": "1.65.2",
         "@thestralui/cli": "workspace:*",
+        "@thestralui/compiler": "workspace:*",
         "@types/node": "^22.1.0",
         "@types/react": "~19.3.0",
         "vitest": "4.1.11",
@@ -3817,6 +1294,7 @@
         "thestralui": "workspace:*",
       },
       "devDependencies": {
+        "@thestralui/compiler": "workspace:*",
         "vitest": "4.1.11",
       },
     },
@@ -3826,17 +1304,17 @@
       "dependencies": {
         "@my/ui": "workspace:^",
         "@react-navigation/native": "8.0.0-alpha.51",
-        "@thestralui/animations-react-native": "workspace:*",
-        "@thestralui/colors": "workspace:*",
         "@thestralui/font-inter": "workspace:*",
-        "@thestralui/local-icons": "workspace:*",
-        "@thestralui/shorthands": "workspace:*",
+        "@thestralui/native": "workspace:*",
+        "@thestralui/palettes": "workspace:*",
+        "@thestralui/presets": "workspace:*",
         "@thestralui/themes": "workspace:*",
         "burnt": "^0.13.0",
         "expo-constants": "~58.0.12",
         "expo-linking": "~58.0.13",
         "react-native-safe-area-context": "5.10.1",
         "solito": "^4.3.0",
+        "thestralui": "workspace:*",
       },
       "devDependencies": {
         "@types/react": "~19.3.0",
@@ -3847,11 +1325,10 @@
       "name": "@my/config",
       "version": "2.0.0-rc.0-1769885482630",
       "dependencies": {
-        "@thestralui/animations-css": "workspace:*",
-        "@thestralui/config": "workspace:*",
         "@thestralui/font-inter": "workspace:*",
-        "@thestralui/shorthands": "workspace:*",
+        "@thestralui/presets": "workspace:*",
         "@thestralui/themes": "workspace:*",
+        "@thestralui/web": "workspace:*",
         "thestralui": "workspace:*",
       },
       "devDependencies": {
@@ -3863,8 +1340,6 @@
       "version": "2.0.0-rc.0-1769885482630",
       "dependencies": {
         "@my/config": "workspace:^",
-        "@thestralui/next-theme": "workspace:*",
-        "@thestralui/toast": "workspace:*",
         "expo-constants": "~58.0.12",
         "thestralui": "workspace:*",
       },
@@ -3880,39 +1355,204 @@
       "name": "zero-runtime-fixture",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/config": "workspace:*",
         "@thestralui/core": "workspace:*",
-        "@thestralui/dom": "workspace:*",
-        "@thestralui/sheet": "workspace:*",
-        "@thestralui/tailwind": "workspace:*",
-        "@thestralui/web": "workspace:*",
         "thestralui": "workspace:*",
       },
       "devDependencies": {
         "@babel/preset-react": "^7.24.7",
         "@babel/preset-typescript": "^7.26.0",
         "@playwright/test": "1.65.2",
+        "@thestralui/compiler": "workspace:*",
         "@thestralui/metro-plugin": "workspace:*",
-        "@thestralui/next-plugin": "workspace:*",
         "@thestralui/vite-plugin": "workspace:*",
         "metro": "0.84.4",
         "metro-config": "0.84.4",
         "next": "16.4.6",
         "react-dom": "19.3.0",
+        "thestralui-loader": "workspace:*",
         "vite": "^8.2.2",
       },
       "peerDependencies": {
         "react-dom": "*",
       },
     },
+    "tests/core": {
+      "name": "@thestralui/core-test",
+      "version": "3.3.3",
+      "devDependencies": {
+        "@testing-library/react": "^16.1.0",
+        "@testing-library/react-native": "12.9.0",
+        "@thestralui/motion": "workspace:*",
+        "@thestralui/private-ui": "workspace:*",
+        "@thestralui/test-config": "workspace:*",
+        "@thestralui/test-native": "workspace:*",
+        "@thestralui/ui": "workspace:*",
+        "csstype": "^3.0.10",
+        "react": "19.3.0",
+        "thestralui": "workspace:*",
+        "typescript": "7.0.2",
+        "vitest": "4.1.11",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+      },
+    },
+    "tests/monorepo": {
+      "name": "@thestralui/monorepo-test",
+      "version": "3.3.3",
+      "devDependencies": {
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/navigation": {
+      "name": "@thestralui/navigation-test",
+      "version": "4.0.0",
+      "dependencies": {
+        "@thestralui/native": "workspace:*",
+        "@thestralui/react-native-svg": "workspace:*",
+        "@thestralui/ui": "workspace:*",
+        "@thestralui/web": "workspace:*",
+        "thestralui": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "@thestralui/private-ui": "workspace:*",
+        "@thestralui/react-native-screens": "workspace:*",
+        "expo-router": "58.0.23",
+        "react": "19.3.0",
+        "react-native": "0.88.0",
+        "react-native-safe-area-context": "5.10.1",
+        "react-test-renderer": "19.3.0",
+        "typescript": "7.0.2",
+        "vitest": "4.1.11",
+      },
+      "peerDependencies": {
+        "@react-navigation/bottom-tabs": "^7 || ^8.0.0-0",
+        "@react-navigation/native": "^7 || ^8.0.0-0",
+        "@react-navigation/native-stack": "^7 || ^8.0.0-0",
+        "expo-modules-core": "*",
+        "react": ">=19",
+        "react-dom": ">=19",
+        "react-native-safe-area-context": ">=5.4",
+        "react-native-screens": "^4",
+      },
+      "optionalPeers": [
+        "@react-navigation/bottom-tabs",
+        "@react-navigation/native",
+        "@react-navigation/native-stack",
+        "expo-modules-core",
+        "react-dom",
+        "react-native-safe-area-context",
+        "react-native-screens",
+      ],
+    },
+    "tests/packages/config": {
+      "name": "@thestralui/config-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/presets": "workspace:*",
+        "@thestralui/themes": "workspace:*",
+        "thestralui": "workspace:*",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/packages/config-v5": {
+      "name": "@thestralui/config-v5-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/themes": "workspace:*",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/packages/create-system-font": {
+      "name": "@thestralui/create-system-font-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/presets": "workspace:*",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/packages/create-theme": {
+      "name": "@thestralui/create-theme-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/core": "workspace:*",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/packages/field": {
+      "name": "@thestralui/field-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "react": "19.3.0",
+        "react-native": "0.88.0",
+        "thestralui": "workspace:*",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/packages/helpers-thestralui": {
+      "name": "@thestralui/helpers-thestralui-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@testing-library/react": "^16.1.0",
+        "@thestralui/ui": "workspace:*",
+        "react": "19.3.0",
+        "react-dom": "19.3.0",
+        "react-native": "0.88.0",
+        "thestralui": "workspace:*",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/packages/input": {
+      "name": "@thestralui/input-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/ui": "workspace:*",
+        "react": "19.3.0",
+        "react-native": "0.88.0",
+        "thestralui": "workspace:*",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/packages/react-native-types": {
+      "name": "@thestralui/react-native-types-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/ui": "workspace:*",
+        "react-native": "0.88.0",
+        "typescript": "7.0.2",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/packages/themes": {
+      "name": "@thestralui/themes-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/themes": "workspace:*",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/packages/web": {
+      "name": "@thestralui/styling-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@testing-library/react": "^16.1.0",
+        "@thestralui/compiler": "workspace:*",
+        "@thestralui/core": "workspace:*",
+        "@thestralui/ui": "workspace:*",
+        "csstype": "^3.0.10",
+        "react": "19.3.0",
+        "react-dom": "19.3.0",
+        "react-native": "0.88.0",
+        "thestralui": "workspace:*",
+        "typescript": "7.0.2",
+        "vitest": "4.1.11",
+      },
+    },
     "tests/packed-consumers/v3-canary": {
       "name": "@thestralui/v3-canary",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/config": "workspace:*",
-        "@thestralui/select": "workspace:*",
-        "@thestralui/sheet": "workspace:*",
-        "@thestralui/tailwind": "workspace:*",
         "expo": "58.0.14",
         "react": "19.3.0",
         "react-dom": "19.3.0",
@@ -3924,7 +1564,6 @@
         "@babel/core": "^7.25.2",
         "@playwright/test": "1.65.2",
         "@react-native/js-polyfills": "0.88.0",
-        "@thestralui/fake-react-native": "workspace:*",
         "@thestralui/metro-plugin": "workspace:*",
         "@thestralui/vite-plugin": "workspace:*",
         "@types/node": "^22.1.0",
@@ -3944,7 +1583,6 @@
       "name": "@thestralui/registry-blank-expo",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/config": "workspace:*",
         "expo": "58.0.14",
         "react": "19.3.0",
         "react-dom": "19.3.0",
@@ -3957,8 +1595,8 @@
       "devDependencies": {
         "@babel/core": "^7.25.2",
         "@react-native/js-polyfills": "0.88.0",
-        "@thestralui/fake-react-native": "workspace:*",
         "@thestralui/metro-plugin": "workspace:*",
+        "@thestralui/test-native": "workspace:*",
         "@types/node": "^22.1.0",
         "@types/react": "~19.3.0",
         "babel-preset-expo": "~58.0.17",
@@ -3971,7 +1609,6 @@
       "name": "@thestralui/registry-blank-web",
       "version": "3.3.3",
       "dependencies": {
-        "@thestralui/config": "workspace:*",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "react-native": "0.88.0",
@@ -3986,6 +1623,126 @@
         "@vitejs/plugin-react": "^6.0.0",
         "typescript": "7.0.2",
         "vite": "^8.2.2",
+      },
+    },
+    "tests/support/config-default": {
+      "name": "@thestralui/test-config",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/presets": "workspace:*",
+        "@thestralui/ui": "workspace:*",
+        "thestralui": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+    },
+    "tests/support/fake-react-native": {
+      "name": "@thestralui/test-native",
+      "version": "4.1.0",
+      "devDependencies": {
+        "thestralui": "workspace:*",
+      },
+      "peerDependencies": {
+        "@babel/core": "*",
+        "@react-native/babel-preset": "*",
+        "react-native": "*",
+      },
+      "optionalPeers": [
+        "@babel/core",
+        "@react-native/babel-preset",
+        "react-native",
+      ],
+    },
+    "tests/support/sandbox-ui": {
+      "name": "@thestralui/sandbox-ui",
+      "version": "3.3.3",
+      "dependencies": {
+        "@thestralui/native": "workspace:*",
+        "expo-constants": "~58.0.12",
+        "expo-image": "~58.0.15",
+        "solito": "^4.3.0",
+        "thestralui": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "react": "19.3.0",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+      },
+    },
+    "tests/support/test-design-system": {
+      "name": "@thestralui/test-system",
+      "version": "4.1.0",
+      "dependencies": {
+        "thestralui": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+    },
+    "tests/support/timer": {
+      "name": "@thestralui/test-timer",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+    },
+    "tests/support/vite-plugin-internal": {
+      "name": "@thestralui/vite-plugin-internal",
+      "version": "3.3.3",
+      "dependencies": {
+        "@thestralui/vite-plugin": "workspace:*",
+      },
+      "devDependencies": {
+        "@babel/core": "^7.25.2",
+        "@react-native/babel-preset": "0.88.0",
+        "@thestralui/build": "workspace:*",
+        "@thestralui/test-config": "workspace:*",
+        "@thestralui/test-native": "workspace:*",
+        "@thestralui/web": "workspace:*",
+        "happy-dom": "20.8.9",
+        "react": "19.3.0",
+        "react-native": "0.88.0",
+        "vitest": "4.1.11",
+        "vitest-axe": "^0.1.0",
+        "vitest-react-native": "^0.1.5",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+      },
+    },
+    "tests/tailwind": {
+      "name": "@thestralui/tailwind-test",
+      "version": "4.1.0",
+      "devDependencies": {
+        "@tailwindcss/node": "4.3.0",
+        "@tailwindcss/oxide": "4.3.0",
+        "@thestralui/cli": "workspace:*",
+        "@thestralui/compiler": "workspace:*",
+        "@thestralui/contracts": "workspace:*",
+        "@thestralui/core": "workspace:*",
+        "@thestralui/tailwind": "workspace:*",
+        "@thestralui/test-config": "workspace:*",
+        "@thestralui/test-native": "workspace:*",
+        "@thestralui/ui": "workspace:*",
+        "@thestralui/vite-plugin": "workspace:*",
+        "@thestralui/web": "workspace:*",
+        "react": "19.3.0",
+        "thestralui": "workspace:*",
+        "typescript": "7.0.2",
+        "vite": "^8.2.2",
+        "vitest": "4.1.11",
+      },
+    },
+    "tests/text": {
+      "name": "@thestralui/text-test",
+      "version": "3.3.3",
+      "devDependencies": {
+        "@thestralui/private-ui": "workspace:*",
+        "thestralui": "workspace:*",
+        "vitest": "4.1.11",
       },
     },
   },
@@ -5138,139 +2895,53 @@
 
     "@testing-library/react-native": ["@testing-library/react-native@12.9.0", "", { "dependencies": { "jest-matcher-utils": "^29.7.0", "pretty-format": "^29.7.0", "redent": "^3.0.0" }, "peerDependencies": { "jest": ">=28.0.0", "react": ">=16.8.0", "react-native": ">=0.59", "react-test-renderer": ">=16.8.0" }, "optionalPeers": ["jest"] }, "sha512-wIn/lB1FjV2N4Q7i9PWVRck3Ehwq5pkhAef5X5/bmQ78J/NoOsGbVY2/DG5Y9Lxw+RfE+GvSEh/fe5Tz6sKSvw=="],
 
-    "@thestralui/accordion": ["@thestralui/accordion@workspace:code/ui/accordion"],
-
-    "@thestralui/adapt": ["@thestralui/adapt@workspace:code/ui/adapt"],
-
-    "@thestralui/alert": ["@thestralui/alert@workspace:code/ui/alert"],
-
-    "@thestralui/alert-dialog": ["@thestralui/alert-dialog@workspace:code/ui/alert-dialog"],
-
     "@thestralui/analyzer-spike": ["@thestralui/analyzer-spike@workspace:tests/compiler/analyzer"],
-
-    "@thestralui/animate": ["@thestralui/animate@workspace:code/ui/animate"],
-
-    "@thestralui/animate-presence": ["@thestralui/animate-presence@workspace:code/ui/animate-presence"],
-
-    "@thestralui/animation-helpers": ["@thestralui/animation-helpers@workspace:code/core/animation-helpers"],
-
-    "@thestralui/animations-css": ["@thestralui/animations-css@workspace:code/core/animations-css"],
-
-    "@thestralui/animations-motion": ["@thestralui/animations-motion@workspace:code/core/animations-motion"],
-
-    "@thestralui/animations-react-native": ["@thestralui/animations-react-native@workspace:code/core/animations-react-native"],
-
-    "@thestralui/animations-reanimated": ["@thestralui/animations-reanimated@workspace:code/core/animations-reanimated"],
-
-    "@thestralui/aspect-ratio": ["@thestralui/aspect-ratio@workspace:code/ui/aspect-ratio"],
-
-    "@thestralui/assert": ["@thestralui/assert@workspace:code/core/assert"],
-
-    "@thestralui/avatar": ["@thestralui/avatar@workspace:code/ui/avatar"],
-
-    "@thestralui/babel-plugin-fully-specified": ["@thestralui/babel-plugin-fully-specified@workspace:devtools/compiler/babel"],
-
-    "@thestralui/badge": ["@thestralui/badge@workspace:code/ui/badge"],
-
-    "@thestralui/breadcrumbs": ["@thestralui/breadcrumbs@workspace:code/ui/breadcrumbs"],
 
     "@thestralui/build": ["@thestralui/build@workspace:devtools/package-build"],
 
-    "@thestralui/button": ["@thestralui/button@workspace:code/ui/button"],
+    "@thestralui/build-native": ["@thestralui/build-native@workspace:devtools/package-build/native-bundle"],
 
-    "@thestralui/calc": ["@thestralui/calc@workspace:code/core/calc"],
-
-    "@thestralui/card": ["@thestralui/card@workspace:code/ui/card"],
-
-    "@thestralui/checkbox": ["@thestralui/checkbox@workspace:code/ui/checkbox"],
-
-    "@thestralui/checkbox-headless": ["@thestralui/checkbox-headless@workspace:code/ui/checkbox-headless"],
-
-    "@thestralui/chip": ["@thestralui/chip@workspace:code/ui/chip"],
+    "@thestralui/burnt": ["@thestralui/burnt@workspace:packages/integrations/system-ui/burnt"],
 
     "@thestralui/cli": ["@thestralui/cli@workspace:devtools/cli"],
 
-    "@thestralui/cli-color": ["@thestralui/cli-color@workspace:devtools/compiler/node/cli-color"],
-
-    "@thestralui/code-to-html": ["@thestralui/code-to-html@workspace:code/packages/code-to-html"],
-
-    "@thestralui/codemod-flat-values": ["@thestralui/codemod-flat-values@workspace:devtools/cli/codemod-flat-values"],
-
-    "@thestralui/collapsible": ["@thestralui/collapsible@workspace:code/ui/collapsible"],
-
-    "@thestralui/collection": ["@thestralui/collection@workspace:code/ui/collection"],
-
-    "@thestralui/colors": ["@thestralui/colors@workspace:packages/content/palettes"],
-
     "@thestralui/comparison-conformance-native": ["@thestralui/comparison-conformance-native@workspace:tests/conformance/native"],
+
+    "@thestralui/compiler": ["@thestralui/compiler@workspace:devtools/compiler"],
 
     "@thestralui/compiler-condition-fixture": ["@thestralui/compiler-condition-fixture@workspace:devtools/bundlers/vite/test/fixtures/module-runner/packages/compiler-condition-fixture"],
 
-    "@thestralui/compiler-core": ["@thestralui/compiler-core@workspace:devtools/compiler"],
+    "@thestralui/components-test": ["@thestralui/components-test@workspace:tests/components"],
 
-    "@thestralui/components-test": ["@thestralui/components-test@workspace:code/ui/components-test"],
+    "@thestralui/config-test": ["@thestralui/config-test@workspace:tests/packages/config"],
 
-    "@thestralui/compose-refs": ["@thestralui/compose-refs@workspace:code/core/compose-refs"],
-
-    "@thestralui/conditional-hooks": ["@thestralui/conditional-hooks@workspace:code/packages/conditional-hooks"],
-
-    "@thestralui/config": ["@thestralui/config@workspace:code/core/config"],
-
-    "@thestralui/config-base": ["@thestralui/config-base@workspace:code/core/config-base"],
-
-    "@thestralui/config-default": ["@thestralui/config-default@workspace:code/core/config-default"],
-
-    "@thestralui/config-v5": ["@thestralui/config-v5@workspace:code/core/config-v5"],
+    "@thestralui/config-v5-test": ["@thestralui/config-v5-test@workspace:tests/packages/config-v5"],
 
     "@thestralui/configs-test": ["@thestralui/configs-test@workspace:tests/consumers/configs"],
 
-    "@thestralui/constants": ["@thestralui/constants@workspace:code/core/constants"],
+    "@thestralui/contracts": ["@thestralui/contracts@workspace:packages/contracts"],
 
-    "@thestralui/context-menu": ["@thestralui/context-menu@workspace:code/ui/context-menu"],
+    "@thestralui/core": ["@thestralui/core@workspace:packages/core"],
 
-    "@thestralui/core": ["@thestralui/core@workspace:code/core/core"],
+    "@thestralui/core-test": ["@thestralui/core-test@workspace:tests/core"],
 
-    "@thestralui/core-test": ["@thestralui/core-test@workspace:code/core/core-test"],
+    "@thestralui/create-system-font-test": ["@thestralui/create-system-font-test@workspace:tests/packages/create-system-font"],
 
-    "@thestralui/create-context": ["@thestralui/create-context@workspace:code/core/create-context"],
-
-    "@thestralui/create-menu": ["@thestralui/create-menu@workspace:code/ui/create-menu"],
-
-    "@thestralui/create-system-font": ["@thestralui/create-system-font@workspace:code/core/create-system-font"],
-
-    "@thestralui/create-theme": ["@thestralui/create-theme@workspace:code/core/create-theme"],
-
-    "@thestralui/cubic-bezier-animator": ["@thestralui/cubic-bezier-animator@workspace:code/core/cubic-bezier-animator"],
-
-    "@thestralui/dialog": ["@thestralui/dialog@workspace:code/ui/dialog"],
-
-    "@thestralui/dismissable": ["@thestralui/dismissable@workspace:code/ui/dismissable"],
+    "@thestralui/create-theme-test": ["@thestralui/create-theme-test@workspace:tests/packages/create-theme"],
 
     "@thestralui/docs-site": ["@thestralui/docs-site@workspace:apps/docs-site"],
 
-    "@thestralui/dom": ["@thestralui/dom@workspace:code/core/dom"],
-
-    "@thestralui/element": ["@thestralui/element@workspace:code/packages/element"],
-
-    "@thestralui/empty": ["@thestralui/empty@workspace:code/ui/empty"],
-
     "@thestralui/eslint-plugin": ["@thestralui/eslint-plugin@workspace:devtools/eslint-plugin"],
 
-    "@thestralui/fake-react-native": ["@thestralui/fake-react-native@workspace:code/packages/fake-react-native"],
+    "@thestralui/expo-blur": ["@thestralui/expo-blur@workspace:packages/integrations/system-ui/expo-blur"],
 
-    "@thestralui/fast-list": ["@thestralui/fast-list@workspace:code/ui/fast-list"],
+    "@thestralui/expo-modules": ["@thestralui/expo-modules@workspace:packages/integrations/system-ui/expo-modules"],
 
-    "@thestralui/field": ["@thestralui/field@workspace:code/ui/field"],
+    "@thestralui/expo-ui": ["@thestralui/expo-ui@workspace:packages/integrations/system-ui/expo-ui"],
 
-    "@thestralui/floating": ["@thestralui/floating@workspace:code/core/floating"],
+    "@thestralui/field-test": ["@thestralui/field-test@workspace:tests/packages/field"],
 
-    "@thestralui/focus-guard": ["@thestralui/focus-guard@workspace:code/ui/focus-guard"],
-
-    "@thestralui/focus-scope": ["@thestralui/focus-scope@workspace:code/ui/focus-scope"],
-
-    "@thestralui/focusable": ["@thestralui/focusable@workspace:code/ui/focusable"],
-
-    "@thestralui/font": ["@thestralui/font@workspace:code/core/font"],
+    "@thestralui/floating-ui": ["@thestralui/floating-ui@workspace:packages/integrations/overlay/floating-ui"],
 
     "@thestralui/font-cherry-bomb": ["@thestralui/font-cherry-bomb@workspace:packages/content/fonts/cherry-bomb"],
 
@@ -5290,49 +2961,15 @@
 
     "@thestralui/font-silkscreen": ["@thestralui/font-silkscreen@workspace:packages/content/fonts/silkscreen"],
 
-    "@thestralui/font-size": ["@thestralui/font-size@workspace:code/core/font-size"],
+    "@thestralui/gesture-handler": ["@thestralui/gesture-handler@workspace:packages/integrations/input/gesture-handler"],
 
-    "@thestralui/form": ["@thestralui/form@workspace:code/ui/form"],
+    "@thestralui/helpers-thestralui-test": ["@thestralui/helpers-thestralui-test@workspace:tests/packages/helpers-thestralui"],
 
-    "@thestralui/generate-themes": ["@thestralui/generate-themes@workspace:code/core/generate-themes"],
+    "@thestralui/icons": ["@thestralui/icons@workspace:packages/content/icons"],
 
-    "@thestralui/get-font-sized": ["@thestralui/get-font-sized@workspace:code/core/get-font-sized"],
-
-    "@thestralui/get-token": ["@thestralui/get-token@workspace:code/core/get-token"],
-
-    "@thestralui/glass": ["@thestralui/glass@workspace:code/ui/glass-entry"],
-
-    "@thestralui/glass-runtime": ["@thestralui/glass-runtime@workspace:code/ui/glass"],
-
-    "@thestralui/group": ["@thestralui/group@workspace:code/ui/group"],
-
-    "@thestralui/helpers": ["@thestralui/helpers@workspace:code/core/helpers"],
-
-    "@thestralui/helpers-icon": ["@thestralui/helpers-icon@workspace:code/core/helpers-icon"],
-
-    "@thestralui/helpers-node": ["@thestralui/helpers-node@workspace:devtools/cli/helpers-node"],
-
-    "@thestralui/helpers-thestralui": ["@thestralui/helpers-thestralui@workspace:code/core/helpers-thestralui"],
-
-    "@thestralui/image": ["@thestralui/image@workspace:code/ui/image"],
-
-    "@thestralui/input": ["@thestralui/input@workspace:code/ui/input"],
-
-    "@thestralui/is-equal-shallow": ["@thestralui/is-equal-shallow@workspace:code/packages/is-equal-shallow"],
-
-    "@thestralui/kbd": ["@thestralui/kbd@workspace:code/ui/kbd"],
-
-    "@thestralui/label": ["@thestralui/label@workspace:code/ui/label"],
+    "@thestralui/input-test": ["@thestralui/input-test@workspace:tests/packages/input"],
 
     "@thestralui/language-service": ["@thestralui/language-service@workspace:devtools/editor/language-service"],
-
-    "@thestralui/linear-gradient": ["@thestralui/linear-gradient@workspace:code/ui/linear-gradient"],
-
-    "@thestralui/list-item": ["@thestralui/list-item@workspace:code/ui/list-item"],
-
-    "@thestralui/local-icons": ["@thestralui/local-icons@workspace:code/packages/local-icons"],
-
-    "@thestralui/logo": ["@thestralui/logo@workspace:code/packages/logo"],
 
     "@thestralui/lsp": ["@thestralui/lsp@workspace:devtools/editor/lsp/npm/thestralui-lsp"],
 
@@ -5352,63 +2989,37 @@
 
     "@thestralui/lsp-win32-x64": ["@thestralui/lsp-win32-x64@workspace:devtools/editor/lsp/npm/lsp-win32-x64"],
 
-    "@thestralui/menu": ["@thestralui/menu@workspace:code/ui/menu"],
-
     "@thestralui/metro-plugin": ["@thestralui/metro-plugin@workspace:devtools/bundlers/metro"],
 
-    "@thestralui/monorepo-test": ["@thestralui/monorepo-test@workspace:code/core/monorepo-test"],
+    "@thestralui/monorepo-test": ["@thestralui/monorepo-test@workspace:tests/monorepo"],
 
-    "@thestralui/native": ["@thestralui/native@workspace:code/core/native"],
+    "@thestralui/motion": ["@thestralui/motion@workspace:packages/integrations/motion/motion"],
 
-    "@thestralui/native-bundle": ["@thestralui/native-bundle@workspace:devtools/package-build/native-bundle"],
+    "@thestralui/native": ["@thestralui/native@workspace:packages/platforms/native"],
 
     "@thestralui/native-ci": ["@thestralui/native-ci@workspace:devtools/native-ci"],
 
-    "@thestralui/native-nav-theme": ["@thestralui/native-nav-theme@workspace:code/ui/native-nav-theme"],
-
-    "@thestralui/native-registry": ["@thestralui/native-registry@workspace:code/core/native-registry"],
-
-    "@thestralui/next-plugin": ["@thestralui/next-plugin@workspace:devtools/bundlers/next"],
+    "@thestralui/navigation-test": ["@thestralui/navigation-test@workspace:tests/navigation"],
 
     "@thestralui/next-site": ["@thestralui/next-site@workspace:tests/consumers/next-site"],
 
-    "@thestralui/next-theme": ["@thestralui/next-theme@workspace:code/packages/next-theme"],
+    "@thestralui/nitro-style-engine": ["@thestralui/nitro-style-engine@workspace:packages/integrations/styling/nitro-style-engine"],
 
-    "@thestralui/normalize-css-color": ["@thestralui/normalize-css-color@workspace:code/core/normalize-css-color"],
+    "@thestralui/one-portal": ["@thestralui/one-portal@workspace:packages/integrations/overlay/one-portal"],
 
-    "@thestralui/polyfill-dev": ["@thestralui/polyfill-dev@workspace:code/core/polyfill-dev"],
+    "@thestralui/palettes": ["@thestralui/palettes@workspace:packages/content/palettes"],
 
-    "@thestralui/popover": ["@thestralui/popover@workspace:code/ui/popover"],
+    "@thestralui/presets": ["@thestralui/presets@workspace:packages/content/presets"],
 
-    "@thestralui/popper": ["@thestralui/popper@workspace:code/ui/popper"],
+    "@thestralui/private-ui": ["@thestralui/private-ui@workspace:apps/harness/private-ui"],
 
-    "@thestralui/portal": ["@thestralui/portal@workspace:code/ui/portal"],
+    "@thestralui/react-native-screens": ["@thestralui/react-native-screens@workspace:packages/integrations/system-ui/react-native-screens"],
 
-    "@thestralui/progress": ["@thestralui/progress@workspace:code/ui/progress"],
+    "@thestralui/react-native-svg": ["@thestralui/react-native-svg@workspace:packages/integrations/rendering/react-native-svg"],
 
-    "@thestralui/proxy-worm": ["@thestralui/proxy-worm@workspace:code/core/proxy-worm"],
+    "@thestralui/react-native-types-test": ["@thestralui/react-native-types-test@workspace:tests/packages/react-native-types"],
 
-    "@thestralui/radio-group": ["@thestralui/radio-group@workspace:code/ui/radio-group"],
-
-    "@thestralui/radio-headless": ["@thestralui/radio-headless@workspace:code/ui/radio-headless"],
-
-    "@thestralui/react-native-media-driver": ["@thestralui/react-native-media-driver@workspace:code/core/react-native-media-driver"],
-
-    "@thestralui/react-native-pan-responder": ["@thestralui/react-native-pan-responder@workspace:code/core/react-native-pan-responder"],
-
-    "@thestralui/react-native-svg": ["@thestralui/react-native-svg@workspace:code/packages/react-native-svg"],
-
-    "@thestralui/react-native-types": ["@thestralui/react-native-types@workspace:code/core/react-native-types"],
-
-    "@thestralui/react-native-use-pressable": ["@thestralui/react-native-use-pressable@workspace:code/core/react-native-use-pressable"],
-
-    "@thestralui/react-native-use-responder-events": ["@thestralui/react-native-use-responder-events@workspace:code/core/react-native-use-responder-events"],
-
-    "@thestralui/react-native-web": ["@thestralui/react-native-web@workspace:code/ui/react-native-web"],
-
-    "@thestralui/react-native-web-internals": ["@thestralui/react-native-web-internals@workspace:code/core/react-native-web-internals"],
-
-    "@thestralui/react-native-web-lite": ["@thestralui/react-native-web-lite@workspace:code/packages/react-native-web-lite"],
+    "@thestralui/reanimated": ["@thestralui/reanimated@workspace:packages/integrations/motion/reanimated"],
 
     "@thestralui/registry-blank-expo": ["@thestralui/registry-blank-expo@workspace:tests/registry/blank-expo"],
 
@@ -5416,131 +3027,51 @@
 
     "@thestralui/remix-starter": ["@thestralui/remix-starter@workspace:apps/starters/remix"],
 
-    "@thestralui/remove-scroll": ["@thestralui/remove-scroll@workspace:code/ui/remove-scroll"],
+    "@thestralui/safe-area-context": ["@thestralui/safe-area-context@workspace:packages/integrations/environment/safe-area-context"],
 
-    "@thestralui/roving-focus": ["@thestralui/roving-focus@workspace:code/ui/roving-focus"],
-
-    "@thestralui/sandbox-ui": ["@thestralui/sandbox-ui@workspace:code/packages/sandbox-ui"],
-
-    "@thestralui/scroll-view": ["@thestralui/scroll-view@workspace:code/ui/scroll-view"],
-
-    "@thestralui/select": ["@thestralui/select@workspace:code/ui/select"],
-
-    "@thestralui/separator": ["@thestralui/separator@workspace:code/ui/separator"],
-
-    "@thestralui/shapes": ["@thestralui/shapes@workspace:code/ui/shapes"],
-
-    "@thestralui/sheet": ["@thestralui/sheet@workspace:code/ui/sheet"],
-
-    "@thestralui/shorthands": ["@thestralui/shorthands@workspace:code/core/shorthands"],
-
-    "@thestralui/simple-hash": ["@thestralui/simple-hash@workspace:code/core/simple-hash"],
-
-    "@thestralui/skeleton": ["@thestralui/skeleton@workspace:code/ui/skeleton"],
-
-    "@thestralui/slider": ["@thestralui/slider@workspace:code/ui/slider"],
-
-    "@thestralui/spacer": ["@thestralui/spacer@workspace:code/ui/spacer"],
-
-    "@thestralui/spinner": ["@thestralui/spinner@workspace:code/ui/spinner"],
-
-    "@thestralui/stacks": ["@thestralui/stacks@workspace:code/ui/stacks"],
-
-    "@thestralui/start-transition": ["@thestralui/start-transition@workspace:code/core/start-transition"],
-
-    "@thestralui/static": ["@thestralui/static@workspace:devtools/compiler/static"],
+    "@thestralui/sandbox-ui": ["@thestralui/sandbox-ui@workspace:tests/support/sandbox-ui"],
 
     "@thestralui/static-tests": ["@thestralui/static-tests@workspace:tests/compiler/static"],
 
-    "@thestralui/style-grammar": ["@thestralui/style-grammar@workspace:code/core/style-grammar"],
+    "@thestralui/styling-test": ["@thestralui/styling-test@workspace:tests/packages/web"],
 
-    "@thestralui/switch": ["@thestralui/switch@workspace:code/ui/switch"],
+    "@thestralui/tailwind": ["@thestralui/tailwind@workspace:packages/integrations/styling/tailwind"],
 
-    "@thestralui/switch-headless": ["@thestralui/switch-headless@workspace:code/ui/switch-headless"],
+    "@thestralui/tailwind-test": ["@thestralui/tailwind-test@workspace:tests/tailwind"],
 
-    "@thestralui/tabs": ["@thestralui/tabs@workspace:code/ui/tabs"],
-
-    "@thestralui/tabs-headless": ["@thestralui/tabs-headless@workspace:code/ui/tabs-headless"],
-
-    "@thestralui/tailwind": ["@thestralui/tailwind@workspace:code/core/tailwind"],
+    "@thestralui/teleport": ["@thestralui/teleport@workspace:packages/integrations/overlay/teleport"],
 
     "@thestralui/test-app": ["@thestralui/test-app@workspace:apps/harness"],
 
     "@thestralui/test-app-go": ["@thestralui/test-app-go@workspace:apps/expo-go"],
 
-    "@thestralui/test-design-system": ["@thestralui/test-design-system@workspace:code/core/test-design-system"],
+    "@thestralui/test-config": ["@thestralui/test-config@workspace:tests/support/config-default"],
 
-    "@thestralui/text": ["@thestralui/text@workspace:code/ui/text"],
+    "@thestralui/test-native": ["@thestralui/test-native@workspace:tests/support/fake-react-native"],
 
-    "@thestralui/text-test": ["@thestralui/text-test@workspace:code/ui/text-test"],
+    "@thestralui/test-system": ["@thestralui/test-system@workspace:tests/support/test-design-system"],
 
-    "@thestralui/theme": ["@thestralui/theme@workspace:code/core/theme"],
+    "@thestralui/test-timer": ["@thestralui/test-timer@workspace:tests/support/timer"],
 
-    "@thestralui/theme-base": ["@thestralui/theme-base@workspace:code/core/theme-base"],
+    "@thestralui/text-test": ["@thestralui/text-test@workspace:tests/text"],
 
-    "@thestralui/themes": ["@thestralui/themes@workspace:code/core/themes"],
+    "@thestralui/themes": ["@thestralui/themes@workspace:packages/content/themes"],
 
-    "@thestralui/thestralui-dev-config": ["@thestralui/thestralui-dev-config@workspace:code/packages/thestralui-dev-config"],
+    "@thestralui/themes-test": ["@thestralui/themes-test@workspace:tests/packages/themes"],
 
-    "@thestralui/timer": ["@thestralui/timer@workspace:code/packages/timer"],
-
-    "@thestralui/to-tailwind": ["@thestralui/to-tailwind@workspace:devtools/cli/to-tailwind"],
-
-    "@thestralui/toast": ["@thestralui/toast@workspace:code/ui/toast"],
-
-    "@thestralui/toggle-group": ["@thestralui/toggle-group@workspace:code/ui/toggle-group"],
-
-    "@thestralui/tooltip": ["@thestralui/tooltip@workspace:code/ui/tooltip"],
-
-    "@thestralui/types": ["@thestralui/types@workspace:code/core/types"],
-
-    "@thestralui/ui": ["@thestralui/ui@workspace:code/ui/ui"],
-
-    "@thestralui/use-async": ["@thestralui/use-async@workspace:code/packages/use-async"],
-
-    "@thestralui/use-callback-ref": ["@thestralui/use-callback-ref@workspace:code/core/use-callback-ref"],
-
-    "@thestralui/use-constant": ["@thestralui/use-constant@workspace:code/core/use-constant"],
-
-    "@thestralui/use-controllable-state": ["@thestralui/use-controllable-state@workspace:code/core/use-controllable-state"],
-
-    "@thestralui/use-debounce": ["@thestralui/use-debounce@workspace:code/core/use-debounce"],
-
-    "@thestralui/use-did-finish-ssr": ["@thestralui/use-did-finish-ssr@workspace:code/core/use-did-finish-ssr"],
-
-    "@thestralui/use-direction": ["@thestralui/use-direction@workspace:code/core/use-direction"],
-
-    "@thestralui/use-element-layout": ["@thestralui/use-element-layout@workspace:code/core/use-element-layout"],
-
-    "@thestralui/use-escape-keydown": ["@thestralui/use-escape-keydown@workspace:code/core/use-escape-keydown"],
-
-    "@thestralui/use-event": ["@thestralui/use-event@workspace:code/core/use-event"],
-
-    "@thestralui/use-force-update": ["@thestralui/use-force-update@workspace:code/core/use-force-update"],
-
-    "@thestralui/use-keyboard-visible": ["@thestralui/use-keyboard-visible@workspace:code/core/use-keyboard-visible"],
-
-    "@thestralui/use-presence": ["@thestralui/use-presence@workspace:code/core/use-presence"],
-
-    "@thestralui/use-previous": ["@thestralui/use-previous@workspace:code/core/use-previous"],
-
-    "@thestralui/use-store": ["@thestralui/use-store@workspace:code/packages/use-store"],
-
-    "@thestralui/use-window-dimensions": ["@thestralui/use-window-dimensions@workspace:code/core/use-window-dimensions"],
+    "@thestralui/ui": ["@thestralui/ui@workspace:packages/ui"],
 
     "@thestralui/user-no-external-fixture": ["@thestralui/user-no-external-fixture@workspace:devtools/bundlers/vite/test/fixtures/module-runner/packages/user-no-external-fixture"],
 
     "@thestralui/v3-canary": ["@thestralui/v3-canary@workspace:tests/packed-consumers/v3-canary"],
 
-    "@thestralui/visually-hidden": ["@thestralui/visually-hidden@workspace:code/ui/visually-hidden"],
-
     "@thestralui/vite-plugin": ["@thestralui/vite-plugin@workspace:devtools/bundlers/vite"],
 
-    "@thestralui/vite-plugin-internal": ["@thestralui/vite-plugin-internal@workspace:code/packages/vite-plugin-internal"],
+    "@thestralui/vite-plugin-internal": ["@thestralui/vite-plugin-internal@workspace:tests/support/vite-plugin-internal"],
 
-    "@thestralui/web": ["@thestralui/web@workspace:code/core/web"],
+    "@thestralui/web": ["@thestralui/web@workspace:packages/platforms/web"],
 
-    "@thestralui/z-index-stack": ["@thestralui/z-index-stack@workspace:code/ui/z-index-stack"],
+    "@thestralui/zeego": ["@thestralui/zeego@workspace:packages/integrations/system-ui/zeego"],
 
     "@ts-morph/common": ["@ts-morph/common@0.29.0", "", { "dependencies": { "minimatch": "^10.0.1", "path-browserify": "^1.0.1", "tinyglobby": "^0.2.14" } }, "sha512-35oUmphHbJvQ/+UTwFNme/t2p3FoKiGJ5auTjjpNTop2dyREspirjMy82PLSC1pnDJ8ah1GU98hwpVt64YXQsg=="],
 
@@ -7712,7 +5243,7 @@
 
     "thenify-all": ["thenify-all@1.6.0", "", { "dependencies": { "thenify": ">= 3.1.0 < 4" } }, "sha512-RNxQH/qI8/t3thXJDwcstUO4zeqo64+Uy/+sNVRBx4Xn2OX+OZ9oP+iJnNFqplFra2ZUVeKCSa2oVWi3T4uVmA=="],
 
-    "thestralui": ["thestralui@workspace:code/ui/thestralui"],
+    "thestralui": ["thestralui@workspace:packages/thestralui"],
 
     "thestralui-build-test-inferred-native-props": ["thestralui-build-test-inferred-native-props@workspace:devtools/package-build/__tests__/fixtures/inferred-native-props"],
 

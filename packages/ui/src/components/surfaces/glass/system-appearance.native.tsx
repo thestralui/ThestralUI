@@ -29,22 +29,29 @@ function materialHost() {
   return platform === 'android' ? modules.ThestralMaterial : undefined
 }
 
-const frames = createFrameClock(
-  (callback) => renderer.requestFrame(callback),
-  (frame) => renderer.cancelFrame(frame),
-  () => AppState
-)
+function selectionReveal() {
+  const frames = createFrameClock(
+    (callback) => renderer.requestFrame(callback),
+    (frame) => renderer.cancelFrame(frame),
+    () => AppState
+  )
 
+  return createSelectionReveal<ViewInstance>(
+    materialHost,
+    (node) => findNodeHandle(node),
+    frames.requestFrame,
+    frames.cancelFrame
+  )
+}
+let reveal: ReturnType<typeof selectionReveal> | undefined
 /** Attach to the selected choice when changing it can reflow the form. */
 export const useMaterialSelectionReveal: (
   value?: string,
   related?: readonly RefObject<ViewInstance | null>[]
-) => RefObject<ViewInstance | null> | undefined = createSelectionReveal<ViewInstance>(
-  materialHost,
-  (node) => findNodeHandle(node),
-  frames.requestFrame,
-  frames.cancelFrame
-)
+) => RefObject<ViewInstance | null> | undefined = (value, related) => {
+  reveal ??= selectionReveal()
+  return reveal(value, related)
+}
 
 export function requestReaderFocus(
   node: Parameters<typeof AccessibilityInfo.sendAccessibilityEvent>[0]

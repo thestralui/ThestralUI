@@ -11,4 +11,6 @@ export type SectionReaderProps = PropsWithChildren<{
   keepRowsVisible?: boolean
 }>
 
-export const SectionReaderGroup: ComponentType<SectionReaderProps> | undefined = undefined
+export function getSectionReaderGroup(): ComponentType<SectionReaderProps> | undefined {
+  return undefined
+}

@@ -1,6 +1,6 @@
 import { ComponentCard, ComponentLayout } from '../../src/usecases/NativeComponentsFit'
 import { componentExamples } from '../../src/usecases/nativeComponentNames'
-import { Glass, isSystemGlassPlatform } from '@thestralui/glass'
+import { Glass, isSystemGlassPlatform } from 'thestralui/glass'
 import {
   ActionPresentationProvider,
   ContextMenu,
@@ -12,7 +12,7 @@ import {
   SystemFilterChip,
   useActionPresentation,
   type MenuItem,
-} from '@thestralui/glass/action'
+} from 'thestralui/glass/action'
 import {
   CardInteraction,
   Chart,
@@ -29,7 +29,7 @@ import {
   SystemServiceButton,
   SystemSymbol,
   WebView,
-} from '@thestralui/glass/native'
+} from 'thestralui/glass/native'
 import { useEffect, useState } from 'react'
 import {
   AccessibilityInfo,

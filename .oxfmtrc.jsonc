@@ -9,7 +9,7 @@
   "trailingComma": "es5",
   "endOfLine": "lf",
   "ignorePatterns": [
-    "code/**/build/**",
+    "packages/**/build/**",
     "devtools/package-build/*.{js,ts}",
     "devtools/package-build/__tests__/**",
     "apps/**/build/**",

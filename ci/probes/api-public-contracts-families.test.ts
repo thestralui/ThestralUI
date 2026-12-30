@@ -24,38 +24,38 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
       join(import.meta.dir, name + '.gate.ts'),
       join(root, 'ci/probes', name + '.gate.ts')
     )
-    for (const [id, pkg] of [
-      ['core', '@thestralui/core'],
-      ['button', 'thestralui'],
-    ]) {
-      await put(
-        'code/' + id + '/package.json',
-        JSON.stringify({
-          name: pkg,
-          version: '1.0.0',
-          files: ['index.d.ts'],
-          exports: {
-            ...(id === 'button' && {
-              './parts': { types: './index.d.ts', default: './index.js' },
-            }),
-            '.': {
-              types: './index.d.ts',
-              browser: './index.js',
-              'react-native': './index.js',
-            },
+    await put(
+      'packages/thestralui/package.json',
+      JSON.stringify({
+        name: 'thestralui',
+        version: '1.0.0',
+        files: ['index.d.ts', 'styling.d.ts'],
+        exports: {
+          './parts': { types: './index.d.ts', default: './index.js' },
+          './styling': {
+            types: './styling.d.ts',
+            browser: './styling.js',
+            'react-native': './styling.js',
           },
-        })
-      )
-      await put(
-        'code/' + id + '/index.d.ts',
-        id === 'core'
-          ? 'export declare const token: string\nexport declare function Button(props: { mode: "small" | "large" }): null\n'
-          : "export { Button } from '@thestralui/core'\n"
-      )
-    }
+          '.': {
+            types: './index.d.ts',
+            browser: './index.js',
+            'react-native': './index.js',
+          },
+        },
+      })
+    )
+    await put(
+      'packages/thestralui/styling.d.ts',
+      'export declare const token: string\nexport declare function Button(props: { mode: "small" | "large" }): null\n'
+    )
+    await put(
+      'packages/thestralui/index.d.ts',
+      "export { Button } from 'thestralui/styling'\n"
+    )
     const doc = 'docs/reference/components/button/1.0.0.mdx'
     const story = 'apps/harness/src/families/ButtonFixture.tsx'
-    const suite = 'code/ui/components-test/Button.test.tsx'
+    const suite = 'tests/components/Button.test.tsx'
     const usage =
       "import { Button as Binding } from 'thestralui'\nBinding({mode:'small'})\n"
     await put(story, usage.replace("from 'thestralui'", "from 'thestralui/parts'"))
@@ -73,8 +73,9 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
         owner: 'thestral-ui',
         exports: [
           'thestralui:Button',
-          '@thestralui/core:Button',
-          '@thestralui/core:token',
+          'thestralui/styling:Button',
+          'thestralui/parts:Button',
+          'thestralui/styling:token',
         ],
         doc,
         stories: [story],
@@ -113,7 +114,7 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
       [
         '# button public props',
         '',
-        '## `thestralui:Button`, `@thestralui/core:Button`',
+        '## `thestralui:Button`, `thestralui/styling:Button`, `thestralui/parts:Button`',
         '',
         '| Property | Type |',
         '| --- | --- |',
@@ -222,9 +223,9 @@ function checkReference(table: string) {
   const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(source)!)
   const bindings = readBindings(
     checker,
-    ['thestralui', '@thestralui/core'].map((name) => ({
-      pkg: { name, version: '1', dir: 'code/core', packed: '.' },
-      subpath: '.',
+    ['.', './styling'].map((subpath) => ({
+      pkg: { name: 'thestralui', version: '1', dir: 'packages/thestralui', packed: '.' },
+      subpath,
       path: filename,
       conditions: [],
       file: source,

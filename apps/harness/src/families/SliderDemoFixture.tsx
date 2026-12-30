@@ -11,7 +11,7 @@ import {
   Range as PackageRange,
   Thumb as PackageThumb,
   Track as PackageTrack,
-} from '@thestralui/slider'
+} from '@thestralui/ui/components/forms/slider/index'
 import {
   Slider as UiSlider,
   SliderActive as UiSliderActive,
@@ -25,7 +25,7 @@ import {
   Range as UiRange,
   Thumb as UiThumb,
   Track as UiTrack,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Slider as BundleSlider,
   SliderActive as BundleSliderActive,

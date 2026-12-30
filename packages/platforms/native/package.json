@@ -1,0 +1,484 @@
+{
+  "name": "@thestralui/native",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "platforms/native"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "thestralui-build": {
+    "outputs": [
+      "esm",
+      "cjs",
+      "types"
+    ]
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./animations": {
+      "types": "./types/motion/animated-driver.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/motion/animated-driver.mjs",
+        "require": "./dist/cjs/motion/animated-driver.cjs",
+        "default": "./dist/esm/motion/animated-driver.mjs"
+      },
+      "react-native": "./dist/esm/motion/animated-driver.native.js",
+      "browser": "./dist/esm/motion/animated-driver.mjs",
+      "module": "./dist/esm/motion/animated-driver.mjs",
+      "import": "./dist/esm/motion/animated-driver.mjs",
+      "require": "./dist/cjs/motion/animated-driver.cjs",
+      "default": "./dist/esm/motion/animated-driver.mjs"
+    },
+    "./device/*": {
+      "types": "./types/device/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/device/*.mjs",
+        "require": "./dist/cjs/device/*.cjs",
+        "default": "./dist/esm/device/*.mjs"
+      },
+      "react-native": "./dist/esm/device/*.native.js",
+      "browser": "./dist/esm/device/*.mjs",
+      "module": "./dist/esm/device/*.mjs",
+      "import": "./dist/esm/device/*.mjs",
+      "require": "./dist/cjs/device/*.cjs",
+      "default": "./dist/esm/device/*.mjs"
+    },
+    "./environment/*": {
+      "types": "./types/environment/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/environment/*.mjs",
+        "require": "./dist/cjs/environment/*.cjs",
+        "default": "./dist/esm/environment/*.mjs"
+      },
+      "react-native": "./dist/esm/environment/*.native.js",
+      "browser": "./dist/esm/environment/*.mjs",
+      "module": "./dist/esm/environment/*.mjs",
+      "import": "./dist/esm/environment/*.mjs",
+      "require": "./dist/cjs/environment/*.cjs",
+      "default": "./dist/esm/environment/*.mjs"
+    },
+    "./input/*": {
+      "types": "./types/input/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/input/*.mjs",
+        "require": "./dist/cjs/input/*.cjs",
+        "default": "./dist/esm/input/*.mjs"
+      },
+      "react-native": "./dist/esm/input/*.native.js",
+      "browser": "./dist/esm/input/*.mjs",
+      "module": "./dist/esm/input/*.mjs",
+      "import": "./dist/esm/input/*.mjs",
+      "require": "./dist/cjs/input/*.cjs",
+      "default": "./dist/esm/input/*.mjs"
+    },
+    "./motion/*": {
+      "types": "./types/motion/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/motion/*.mjs",
+        "require": "./dist/cjs/motion/*.cjs",
+        "default": "./dist/esm/motion/*.mjs"
+      },
+      "react-native": "./dist/esm/motion/*.native.js",
+      "browser": "./dist/esm/motion/*.mjs",
+      "module": "./dist/esm/motion/*.mjs",
+      "import": "./dist/esm/motion/*.mjs",
+      "require": "./dist/cjs/motion/*.cjs",
+      "default": "./dist/esm/motion/*.mjs"
+    },
+    "./overlay/*": {
+      "types": "./types/overlay/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/overlay/*.mjs",
+        "require": "./dist/cjs/overlay/*.cjs",
+        "default": "./dist/esm/overlay/*.mjs"
+      },
+      "react-native": "./dist/esm/overlay/*.native.js",
+      "browser": "./dist/esm/overlay/*.mjs",
+      "module": "./dist/esm/overlay/*.mjs",
+      "import": "./dist/esm/overlay/*.mjs",
+      "require": "./dist/cjs/overlay/*.cjs",
+      "default": "./dist/esm/overlay/*.mjs"
+    },
+    "./rendering/androidMediaSize": {
+      "types": "./types/rendering/androidMediaSize.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/androidMediaSize.mjs",
+        "require": "./dist/cjs/rendering/androidMediaSize.cjs",
+        "default": "./dist/esm/rendering/androidMediaSize.mjs"
+      },
+      "react-native": "./dist/esm/rendering/androidMediaSize.native.js",
+      "browser": "./dist/esm/rendering/androidMediaSize.mjs",
+      "module": "./dist/esm/rendering/androidMediaSize.mjs",
+      "import": "./dist/esm/rendering/androidMediaSize.mjs",
+      "require": "./dist/cjs/rendering/androidMediaSize.cjs",
+      "default": "./dist/esm/rendering/androidMediaSize.mjs"
+    },
+    "./rendering/base-views": {
+      "types": "./types/rendering/base-views.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/base-views.mjs",
+        "require": "./dist/cjs/rendering/base-views.cjs",
+        "default": "./dist/esm/rendering/base-views.mjs"
+      },
+      "react-native": "./dist/esm/rendering/base-views.native.js",
+      "browser": "./dist/esm/rendering/base-views.mjs",
+      "module": "./dist/esm/rendering/base-views.mjs",
+      "import": "./dist/esm/rendering/base-views.mjs",
+      "require": "./dist/cjs/rendering/base-views.cjs",
+      "default": "./dist/esm/rendering/base-views.mjs"
+    },
+    "./rendering/control-labels": {
+      "types": "./types/rendering/control-labels.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/control-labels.mjs",
+        "require": "./dist/cjs/rendering/control-labels.cjs",
+        "default": "./dist/esm/rendering/control-labels.mjs"
+      },
+      "react-native": "./dist/esm/rendering/control-labels.native.js",
+      "browser": "./dist/esm/rendering/control-labels.mjs",
+      "module": "./dist/esm/rendering/control-labels.mjs",
+      "import": "./dist/esm/rendering/control-labels.mjs",
+      "require": "./dist/cjs/rendering/control-labels.cjs",
+      "default": "./dist/esm/rendering/control-labels.mjs"
+    },
+    "./rendering/document": {
+      "types": "./types/rendering/document.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/document.mjs",
+        "require": "./dist/cjs/rendering/document.cjs",
+        "default": "./dist/esm/rendering/document.mjs"
+      },
+      "react-native": "./dist/esm/rendering/document.native.js",
+      "browser": "./dist/esm/rendering/document.mjs",
+      "module": "./dist/esm/rendering/document.mjs",
+      "import": "./dist/esm/rendering/document.mjs",
+      "require": "./dist/cjs/rendering/document.cjs",
+      "default": "./dist/esm/rendering/document.mjs"
+    },
+    "./rendering/gradient": {
+      "types": "./types/rendering/gradient.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/gradient.mjs",
+        "require": "./dist/cjs/rendering/gradient.cjs",
+        "default": "./dist/esm/rendering/gradient.mjs"
+      },
+      "react-native": "./dist/esm/rendering/gradient.native.js",
+      "browser": "./dist/esm/rendering/gradient.mjs",
+      "module": "./dist/esm/rendering/gradient.mjs",
+      "import": "./dist/esm/rendering/gradient.mjs",
+      "require": "./dist/cjs/rendering/gradient.cjs",
+      "default": "./dist/esm/rendering/gradient.mjs"
+    },
+    "./rendering/html-events": {
+      "types": "./types/rendering/html-events.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/html-events.mjs",
+        "require": "./dist/cjs/rendering/html-events.cjs",
+        "default": "./dist/esm/rendering/html-events.mjs"
+      },
+      "react-native": "./dist/esm/rendering/html-events.native.js",
+      "browser": "./dist/esm/rendering/html-events.mjs",
+      "module": "./dist/esm/rendering/html-events.mjs",
+      "import": "./dist/esm/rendering/html-events.mjs",
+      "require": "./dist/cjs/rendering/html-events.cjs",
+      "default": "./dist/esm/rendering/html-events.mjs"
+    },
+    "./rendering/html": {
+      "types": "./types/rendering/html.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/html.mjs",
+        "require": "./dist/cjs/rendering/html.cjs",
+        "default": "./dist/esm/rendering/html.mjs"
+      },
+      "react-native": "./dist/esm/rendering/html.native.js",
+      "browser": "./dist/esm/rendering/html.mjs",
+      "module": "./dist/esm/rendering/html.mjs",
+      "import": "./dist/esm/rendering/html.mjs",
+      "require": "./dist/cjs/rendering/html.cjs",
+      "default": "./dist/esm/rendering/html.mjs"
+    },
+    "./rendering/image-requests": {
+      "types": "./types/rendering/image-requests.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/image-requests.mjs",
+        "require": "./dist/cjs/rendering/image-requests.cjs",
+        "default": "./dist/esm/rendering/image-requests.mjs"
+      },
+      "react-native": "./dist/esm/rendering/image-requests.native.js",
+      "browser": "./dist/esm/rendering/image-requests.mjs",
+      "module": "./dist/esm/rendering/image-requests.mjs",
+      "import": "./dist/esm/rendering/image-requests.mjs",
+      "require": "./dist/cjs/rendering/image-requests.cjs",
+      "default": "./dist/esm/rendering/image-requests.mjs"
+    },
+    "./rendering/image-sources": {
+      "types": "./types/rendering/image-sources.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/image-sources.mjs",
+        "require": "./dist/cjs/rendering/image-sources.cjs",
+        "default": "./dist/esm/rendering/image-sources.mjs"
+      },
+      "react-native": "./dist/esm/rendering/image-sources.native.js",
+      "browser": "./dist/esm/rendering/image-sources.mjs",
+      "module": "./dist/esm/rendering/image-sources.mjs",
+      "import": "./dist/esm/rendering/image-sources.mjs",
+      "require": "./dist/cjs/rendering/image-sources.cjs",
+      "default": "./dist/esm/rendering/image-sources.mjs"
+    },
+    "./rendering/image": {
+      "types": "./types/rendering/image.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/image.mjs",
+        "require": "./dist/cjs/rendering/image.cjs",
+        "default": "./dist/esm/rendering/image.mjs"
+      },
+      "react-native": "./dist/esm/rendering/image.native.js",
+      "browser": "./dist/esm/rendering/image.mjs",
+      "module": "./dist/esm/rendering/image.mjs",
+      "import": "./dist/esm/rendering/image.mjs",
+      "require": "./dist/cjs/rendering/image.cjs",
+      "default": "./dist/esm/rendering/image.mjs"
+    },
+    "./rendering/keyboard-layout": {
+      "types": "./types/rendering/keyboard-layout.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/keyboard-layout.mjs",
+        "require": "./dist/cjs/rendering/keyboard-layout.cjs",
+        "default": "./dist/esm/rendering/keyboard-layout.mjs"
+      },
+      "react-native": "./dist/esm/rendering/keyboard-layout.native.js",
+      "browser": "./dist/esm/rendering/keyboard-layout.mjs",
+      "module": "./dist/esm/rendering/keyboard-layout.mjs",
+      "import": "./dist/esm/rendering/keyboard-layout.mjs",
+      "require": "./dist/cjs/rendering/keyboard-layout.cjs",
+      "default": "./dist/esm/rendering/keyboard-layout.mjs"
+    },
+    "./rendering/mobile-control": {
+      "types": "./types/rendering/mobile-control.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/mobile-control.mjs",
+        "require": "./dist/cjs/rendering/mobile-control.cjs",
+        "default": "./dist/esm/rendering/mobile-control.mjs"
+      },
+      "react-native": "./dist/esm/rendering/mobile-control.native.js",
+      "browser": "./dist/esm/rendering/mobile-control.mjs",
+      "module": "./dist/esm/rendering/mobile-control.mjs",
+      "import": "./dist/esm/rendering/mobile-control.mjs",
+      "require": "./dist/cjs/rendering/mobile-control.cjs",
+      "default": "./dist/esm/rendering/mobile-control.mjs"
+    },
+    "./rendering/optimized-view": {
+      "types": "./types/rendering/optimized-view.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/optimized-view.mjs",
+        "require": "./dist/cjs/rendering/optimized-view.cjs",
+        "default": "./dist/esm/rendering/optimized-view.mjs"
+      },
+      "react-native": "./dist/esm/rendering/optimized-view.native.js",
+      "browser": "./dist/esm/rendering/optimized-view.mjs",
+      "module": "./dist/esm/rendering/optimized-view.mjs",
+      "import": "./dist/esm/rendering/optimized-view.mjs",
+      "require": "./dist/cjs/rendering/optimized-view.cjs",
+      "default": "./dist/esm/rendering/optimized-view.mjs"
+    },
+    "./rendering/refresh-control": {
+      "types": "./types/rendering/refresh-control.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/refresh-control.mjs",
+        "require": "./dist/cjs/rendering/refresh-control.cjs",
+        "default": "./dist/esm/rendering/refresh-control.mjs"
+      },
+      "react-native": "./dist/esm/rendering/refresh-control.native.js",
+      "browser": "./dist/esm/rendering/refresh-control.mjs",
+      "module": "./dist/esm/rendering/refresh-control.mjs",
+      "import": "./dist/esm/rendering/refresh-control.mjs",
+      "require": "./dist/cjs/rendering/refresh-control.cjs",
+      "default": "./dist/esm/rendering/refresh-control.mjs"
+    },
+    "./rendering/scroll-region": {
+      "types": "./types/rendering/scroll-region.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/scroll-region.mjs",
+        "require": "./dist/cjs/rendering/scroll-region.cjs",
+        "default": "./dist/esm/rendering/scroll-region.mjs"
+      },
+      "react-native": "./dist/esm/rendering/scroll-region.native.js",
+      "browser": "./dist/esm/rendering/scroll-region.mjs",
+      "module": "./dist/esm/rendering/scroll-region.mjs",
+      "import": "./dist/esm/rendering/scroll-region.mjs",
+      "require": "./dist/cjs/rendering/scroll-region.cjs",
+      "default": "./dist/esm/rendering/scroll-region.mjs"
+    },
+    "./rendering/selection-reveal": {
+      "types": "./types/rendering/selection-reveal.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/selection-reveal.mjs",
+        "require": "./dist/cjs/rendering/selection-reveal.cjs",
+        "default": "./dist/esm/rendering/selection-reveal.mjs"
+      },
+      "react-native": "./dist/esm/rendering/selection-reveal.native.js",
+      "browser": "./dist/esm/rendering/selection-reveal.mjs",
+      "module": "./dist/esm/rendering/selection-reveal.mjs",
+      "import": "./dist/esm/rendering/selection-reveal.mjs",
+      "require": "./dist/cjs/rendering/selection-reveal.cjs",
+      "default": "./dist/esm/rendering/selection-reveal.mjs"
+    },
+    "./rendering/setElementProps": {
+      "types": "./types/rendering/setElementProps.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/setElementProps.mjs",
+        "require": "./dist/cjs/rendering/setElementProps.cjs",
+        "default": "./dist/esm/rendering/setElementProps.mjs"
+      },
+      "react-native": "./dist/esm/rendering/setElementProps.native.js",
+      "browser": "./dist/esm/rendering/setElementProps.mjs",
+      "module": "./dist/esm/rendering/setElementProps.mjs",
+      "import": "./dist/esm/rendering/setElementProps.mjs",
+      "require": "./dist/cjs/rendering/setElementProps.cjs",
+      "default": "./dist/esm/rendering/setElementProps.mjs"
+    },
+    "./rendering/sheet-rows": {
+      "types": "./types/rendering/sheet-rows.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/sheet-rows.mjs",
+        "require": "./dist/cjs/rendering/sheet-rows.cjs",
+        "default": "./dist/esm/rendering/sheet-rows.mjs"
+      },
+      "react-native": "./dist/esm/rendering/sheet-rows.native.js",
+      "browser": "./dist/esm/rendering/sheet-rows.mjs",
+      "module": "./dist/esm/rendering/sheet-rows.mjs",
+      "import": "./dist/esm/rendering/sheet-rows.mjs",
+      "require": "./dist/cjs/rendering/sheet-rows.cjs",
+      "default": "./dist/esm/rendering/sheet-rows.mjs"
+    },
+    "./rendering/tab-bounds": {
+      "types": "./types/rendering/tab-bounds.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/tab-bounds.mjs",
+        "require": "./dist/cjs/rendering/tab-bounds.cjs",
+        "default": "./dist/esm/rendering/tab-bounds.mjs"
+      },
+      "react-native": "./dist/esm/rendering/tab-bounds.native.js",
+      "browser": "./dist/esm/rendering/tab-bounds.mjs",
+      "module": "./dist/esm/rendering/tab-bounds.mjs",
+      "import": "./dist/esm/rendering/tab-bounds.mjs",
+      "require": "./dist/cjs/rendering/tab-bounds.cjs",
+      "default": "./dist/esm/rendering/tab-bounds.mjs"
+    },
+    "./rendering/text-input": {
+      "types": "./types/rendering/text-input.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/text-input.mjs",
+        "require": "./dist/cjs/rendering/text-input.cjs",
+        "default": "./dist/esm/rendering/text-input.mjs"
+      },
+      "react-native": "./dist/esm/rendering/text-input.native.js",
+      "browser": "./dist/esm/rendering/text-input.mjs",
+      "module": "./dist/esm/rendering/text-input.mjs",
+      "import": "./dist/esm/rendering/text-input.mjs",
+      "require": "./dist/cjs/rendering/text-input.cjs",
+      "default": "./dist/esm/rendering/text-input.mjs"
+    },
+    "./rendering/text-layout": {
+      "types": "./types/rendering/text-layout.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/text-layout.mjs",
+        "require": "./dist/cjs/rendering/text-layout.cjs",
+        "default": "./dist/esm/rendering/text-layout.mjs"
+      },
+      "react-native": "./dist/esm/rendering/text-layout.native.js",
+      "browser": "./dist/esm/rendering/text-layout.mjs",
+      "module": "./dist/esm/rendering/text-layout.mjs",
+      "import": "./dist/esm/rendering/text-layout.mjs",
+      "require": "./dist/cjs/rendering/text-layout.cjs",
+      "default": "./dist/esm/rendering/text-layout.mjs"
+    },
+    "./styling/*": {
+      "types": "./types/styling/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/styling/*.mjs",
+        "require": "./dist/cjs/styling/*.cjs",
+        "default": "./dist/esm/styling/*.mjs"
+      },
+      "react-native": "./dist/esm/styling/*.native.js",
+      "browser": "./dist/esm/styling/*.mjs",
+      "module": "./dist/esm/styling/*.mjs",
+      "import": "./dist/esm/styling/*.mjs",
+      "require": "./dist/cjs/styling/*.cjs",
+      "default": "./dist/esm/styling/*.mjs"
+    },
+    "./system-ui/*": {
+      "types": "./types/system-ui/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/system-ui/*.mjs",
+        "require": "./dist/cjs/system-ui/*.cjs",
+        "default": "./dist/esm/system-ui/*.mjs"
+      },
+      "react-native": "./dist/esm/system-ui/*.native.js",
+      "browser": "./dist/esm/system-ui/*.mjs",
+      "module": "./dist/esm/system-ui/*.mjs",
+      "import": "./dist/esm/system-ui/*.mjs",
+      "require": "./dist/cjs/system-ui/*.cjs",
+      "default": "./dist/esm/system-ui/*.mjs"
+    },
+    "./input/navigation-shortcut.native": {
+      "types": "./types/input/navigation-shortcut.native.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/input/navigation-shortcut.native.js",
+        "require": "./dist/cjs/input/navigation-shortcut.native.cjs",
+        "default": "./dist/esm/input/navigation-shortcut.native.js"
+      },
+      "react-native": "./dist/esm/input/navigation-shortcut.native.js",
+      "import": "./dist/esm/input/navigation-shortcut.native.js",
+      "require": "./dist/cjs/input/navigation-shortcut.native.cjs",
+      "default": "./dist/esm/input/navigation-shortcut.native.js"
+    },
+    "./rendering/primitives.native": {
+      "types": {
+        "react-native": "./types/rendering/primitives.native.d.ts",
+        "thestralui-compiler": "./types/rendering/primitives.native.d.ts"
+      },
+      "react-native": {
+        "import": "./dist/esm/rendering/primitives.native.js",
+        "require": "./dist/cjs/rendering/primitives.native.cjs",
+        "default": "./dist/esm/rendering/primitives.native.js"
+      },
+      "import": "./dist/esm/rendering/primitives.native.js",
+      "require": "./dist/cjs/rendering/primitives.native.cjs",
+      "default": "./dist/esm/rendering/primitives.native.js"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "react-native": "0.88.0"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*",
+    "@thestralui/core": "workspace:*",
+    "@react-native/normalize-color": "^2.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-native": ">=0.81.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  }
+}

@@ -1,17 +1,17 @@
-import { simpleHash } from '../../../core/src/style/hash'
-import { type StyleObject } from '../../../core/src/style/to-css/types'
+import { simpleHash } from '@thestralui/core/style/hash'
+import { type StyleObject } from '@thestralui/core/style/to-css/types'
 import {
   directStyleSignature,
   sharedProperty,
   emitAtomicSlot,
   type AtomicSlotEntry,
   type SlotIdentity,
-} from '../../../core/src/style/to-css/atomicRules'
+} from '@thestralui/core/style/to-css/atomicRules'
 export {
   getShortProp,
   type AtomicSlotEntry,
   type SlotIdentity,
-} from '../../../core/src/style/to-css/atomicRules'
+} from '@thestralui/core/style/to-css/atomicRules'
 
 // outputCSS owns only config rules, so a compiled build keeps runtime CSS. a
 // zero-runtime island is the one component runtime whose artifact holds every

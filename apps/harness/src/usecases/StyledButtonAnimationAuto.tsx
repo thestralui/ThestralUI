@@ -1,5 +1,5 @@
 import { cloneElement, type ReactElement } from 'react'
-import { getSize, getSpace } from '@thestralui/get-token'
+import { getSize, getSpace } from 'thestralui/styling'
 import {
   Text,
   View,
@@ -8,7 +8,7 @@ import {
   useTheme,
   withStaticProperties,
   type SizeTokens,
-} from '@thestralui/web'
+} from 'thestralui/styling'
 
 export const ButtonContext = createStyledContext<{ size: SizeTokens }>({ size: '5' })
 const tokenKey = (size: SizeTokens) => (size === true ? '4' : size)

@@ -1,4 +1,0 @@
-# @thestralui/use-callback-ref
-
-[. types] types/index.d.ts
-useCallbackRef = export declare function useCallbackRef<T extends (...args: any[]) => any>(callback: T | undefined): T;

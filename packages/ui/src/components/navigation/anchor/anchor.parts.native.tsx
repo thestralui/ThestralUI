@@ -1,3 +1,4 @@
+import { PlatformColor } from '../../../styling/ports/native-host'
 import { openLink } from '../../../runtime/ports/links'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import {
@@ -52,9 +53,7 @@ export const Anchor = createStyledHOC(
     const linkColor = isAndroid
       ? (getNativeCapabilities().modules.ThestralMaterialControls?.systemColors?.(dark)
           ?.systemLink ?? fallback)
-      : (require('../../../styling/ports/native-host').PlatformColor?.(
-          'systemBlueColor'
-        ) ?? fallback)
+      : (PlatformColor?.('systemBlueColor') ?? fallback)
     const activate: NonNullable<AnchorProps['onPress']> = (event) => {
       props.onPress?.(event)
       if (
@@ -105,7 +104,7 @@ export const Anchor = createStyledHOC(
     }
     return (
       <AnchorFrame
-        color={linkColor}
+        color={linkColor as AnchorProps['color']}
         role={actionable ? 'link' : undefined}
         {...(isAndroid && { focusable: interactive })}
         {...props}

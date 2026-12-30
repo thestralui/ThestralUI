@@ -9,7 +9,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
   AlertDialogDestructive,
-} from '@thestralui/alert-dialog'
+} from '@thestralui/ui/components/overlays/alert-dialog/index'
 import {
   AlertDialog as UiAlertDialog,
   AlertDialogTrigger as UiAlertDialogTrigger,
@@ -21,7 +21,7 @@ import {
   AlertDialogCancel as UiAlertDialogCancel,
   AlertDialogAction as UiAlertDialogAction,
   AlertDialogDestructive as UiAlertDialogDestructive,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   AlertDialog as BundleAlertDialog,
   AlertDialogTrigger as BundleAlertDialogTrigger,

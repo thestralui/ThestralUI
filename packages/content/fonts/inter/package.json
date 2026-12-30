@@ -47,6 +47,12 @@
     "./otf/Inter-ThinItalic.otf": "./otf/Inter-ThinItalic.otf",
     ".": {
       "types": "./types/index.d.ts",
+      "thestralui-compiler": {
+        "react-native": "./dist/esm/index.native.js",
+        "import": "./dist/esm/index.mjs",
+        "require": "./dist/cjs/index.cjs",
+        "default": "./dist/esm/index.mjs"
+      },
       "react-native": "./dist/esm/index.native.js",
       "browser": "./dist/esm/index.mjs",
       "module": "./dist/esm/index.mjs",

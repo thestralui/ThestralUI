@@ -18,11 +18,7 @@ package: list-item
 
 ## Installation
 
-ListItem is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/list-item
-```
+ListItem is included in `thestralui`.
 
 ## Usage
 
@@ -30,7 +26,7 @@ Basic usage involves providing children or using the `title` and `subTitle` prop
 
 ```tsx
 import { ListItem, Separator, YGroup } from 'thestralui'
-import { ChevronRight } from '@thestralui/lucide-icons-2' // Example icon
+import { ChevronRight } from 'thestralui/icons' // Example icon
 
 export default () => (
   <YGroup
@@ -73,7 +69,7 @@ Use the `title` and `subTitle` props for a structured layout. These props accept
 
 ```tsx
 import { ListItem, Avatar } from 'thestralui'
-import { User } from '@thestralui/lucide-icons-2'
+import { User } from 'thestralui/icons'
 
 export default () => (
   <ListItem
@@ -101,7 +97,7 @@ Icons can be passed to `icon` (before content) or `iconAfter` (after content) pr
 
 ```tsx
 import { ListItem } from 'thestralui'
-import { Star, Settings } from '@thestralui/lucide-icons-2'
+import { Star, Settings } from 'thestralui/icons'
 
 export default () => (
   <>
@@ -142,7 +138,7 @@ Use `ListItem.Apply` to pass `color`, `size`, and `variant` to multiple children
 
 ```tsx
 import { ListItem, YGroup } from 'thestralui'
-import { Trash } from '@thestralui/lucide-icons-2'
+import { Trash } from 'thestralui/icons'
 
 export default () => (
   <YGroup>
@@ -166,7 +162,7 @@ For customization, ThestralUI exports the building blocks: `ListItem.Frame`, `Li
 
 ```tsx
 import { YStack, ListItem as ThestralUIListItem } from 'thestralui'
-import { GetProps, styled } from '@thestralui/web'
+import { GetProps, styled } from 'thestralui/styling'
 
 const CustomFrame = styled(ThestralUIListItem.Frame, {
   padding: '5',

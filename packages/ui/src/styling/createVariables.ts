@@ -1,12 +1,12 @@
 import { isWeb } from '../runtime/environment'
-import { simpleHash } from './helpers'
+import { simpleHash } from '@thestralui/core/style/hash'
 import { createVariable } from './createVariable'
 import {
   buildTokenTree,
   type DeepVariableObject,
   type DeepTokenObject,
-} from '../../../core/src/style/config/tokens'
-export type { DeepVariableObject } from '../../../core/src/style/config/tokens'
+} from '@thestralui/core/style/config/tokens'
+export type { DeepVariableObject } from '@thestralui/core/style/config/tokens'
 
 const cache = new WeakMap()
 

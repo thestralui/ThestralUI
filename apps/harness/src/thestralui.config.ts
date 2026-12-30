@@ -1,10 +1,14 @@
-import { createAnimations as createAnimationsCSS } from '@thestralui/animations-css/extras'
-import { createAnimations as createAnimationsMotion } from '@thestralui/animations-motion'
-import { createAnimations as createAnimationsNative } from '@thestralui/animations-react-native'
-import { createAnimations as createAnimationsReanimated } from '@thestralui/animations-reanimated'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, isWeb } from '@thestralui/core'
-import type { InferThestralUIConfig } from '@thestralui/web'
+import { deviceOptions, motionHost } from './adapters/device-options'
+import { createAnimations as createAnimationsCSS } from 'thestralui/animations/css'
+import {
+  createAnimations as createAnimationsMotion,
+  setupMotion,
+} from 'thestralui/animations/motion'
+import { createAnimations as createAnimationsNative } from 'thestralui/animations/rn'
+import { createAnimations as createAnimationsReanimated } from 'thestralui/animations/reanimated'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, isWeb } from 'thestralui/styling'
+import type { InferThestralUIConfig } from 'thestralui/styling'
 import { themeDev, type ThestralUIThemes } from './themes/theme.dev'
 
 // the test app runs on the shipped default config so the cases exercise
@@ -41,6 +45,7 @@ const animationsCSS = createAnimationsCSS({
   medium: 'ease-in 400ms',
 })
 
+if (motionHost) setupMotion(motionHost)
 const animationsMotion = createAnimationsMotion({
   '0ms': {
     duration: 0,
@@ -342,6 +347,7 @@ type TestConfigInput = Omit<
 
 const config: InferThestralUIConfig<TestConfigInput> = createThestralUI<TestConfigInput>({
   ...defaultConfig,
+  ...deviceOptions,
   fonts,
   themes,
   settings: {

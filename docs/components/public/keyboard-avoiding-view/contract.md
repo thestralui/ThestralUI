@@ -28,8 +28,8 @@ Keep a form's trailing action reachable while a native software keyboard is open
 
 | State | Scenario |
 | --- | --- |
-| iOS combines token padding with the larger of safe area and keyboard overlap | [iOS form layout](../../../../code/ui/components-test/KeyboardAvoidingView.native.test.tsx) |
-| Android measures partial overlap and clears it when adjustResize shrinks the host | [Android form layout](../../../../code/ui/components-test/KeyboardAvoidingView.native.test.tsx) |
+| iOS combines token padding with the larger of safe area and keyboard overlap | [iOS form layout](../../../../tests/components/KeyboardAvoidingView.native.test.tsx) |
+| Android measures partial overlap and clears it when adjustResize shrinks the host | [Android form layout](../../../../tests/components/KeyboardAvoidingView.native.test.tsx) |
 | a smaller visual viewport leaves the web form layout unchanged | [Mobile web form](../../../../tests/web/KeyboardAvoidingView.test.tsx) |
 
 ## Tokens
@@ -44,5 +44,5 @@ The consumer's space tokens set the form padding and the gap between its fields 
 
 - [PIN demo](../../../../apps/harness/src/families/KeyboardAvoidingViewFixture.tsx)
 - [Mobile web form](../../../../tests/web/KeyboardAvoidingView.test.tsx)
-- [Native keyboard and layout tests](../../../../code/ui/components-test/KeyboardAvoidingView.native.test.tsx)
+- [Native keyboard and layout tests](../../../../tests/components/KeyboardAvoidingView.native.test.tsx)
 - [Maestro form submission flow](../../../../tests/e2e/maestro/harness/flows/KeyboardAvoidingView.yaml)

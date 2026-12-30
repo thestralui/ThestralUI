@@ -4,7 +4,7 @@
  *
  * ThestralUI's props are typed against react-native's, but on web nothing should
  * need react-native to be installed for `tsc` to resolve them. The types it does
- * need are inlined in `@thestralui/react-native-types`, so anything genuinely
+ * need are inlined in `@thestralui/ui/styling/types/native/index`, so anything genuinely
  * native belongs in a `.native` file, which the published `types` entry never
  * reaches. `ALLOWED` below is the list of entries that are exceptions, each with
  * the reason.
@@ -66,8 +66,12 @@ function readWorkspacePackages(): Map<string, PackageInfo> {
  * exclusively where react-native IS installed, so it is allowed to name it.
  */
 export function typesTarget(exportValue: any): string | null {
+  if (typeof exportValue === 'string' && /^\.\/types\/.+\.js$/.test(exportValue)) {
+    return exportValue.slice(0, -3) + '.d.ts'
+  }
   if (!exportValue || typeof exportValue !== 'object') return null
-  return typeof exportValue.types === 'string' ? exportValue.types : null
+  const types = exportValue.types
+  return typeof types === 'string' ? types : (types?.default ?? null)
 }
 
 /**
@@ -78,7 +82,7 @@ export function typesTarget(exportValue: any): string | null {
 function makeResolver(packages: Map<string, PackageInfo>) {
   return (spec: string, fromFile: string): string | null => {
     if (spec.startsWith('.')) {
-      const base = resolve(dirname(fromFile), spec)
+      const base = resolve(dirname(fromFile), spec.replace(/\.[cm]?js$/, ''))
       return [`${base}.d.ts`, `${base}/index.d.ts`].find(existsSync) ?? null
     }
     const scoped = spec.startsWith('@')
@@ -88,8 +92,23 @@ function makeResolver(packages: Map<string, PackageInfo>) {
     if (!pkg) return null
     const subpath = parts.slice(scoped ? 2 : 1).join('/')
     const key = subpath ? `./${subpath}` : '.'
+    const exports = pkg.json.exports ?? {}
+    const wildcard = Object.keys(exports)
+      .filter((k) => {
+        if (!k.includes('*')) return false
+        const [before, after] = k.split('*')
+        return key.startsWith(before) && key.endsWith(after)
+      })
+      .sort((a, b) => b.length - a.length)[0]
     const target =
-      typesTarget(pkg.json?.exports?.[key]) ?? (key === '.' && pkg.json.types)
+      key in exports
+        ? typesTarget(exports[key])
+        : wildcard
+          ? typesTarget(exports[wildcard])?.replace(
+              '*',
+              key.slice(wildcard.indexOf('*'), key.length - wildcard.split('*')[1].length)
+            )
+          : key === '.' && pkg.json.types
     if (typeof target !== 'string') return null
     const file = resolve(pkg.dir, target)
     return existsSync(file) ? file : null
@@ -213,12 +232,12 @@ function expandWildcard(pkgDir: string, target: string): string[] {
   const dir = resolve(pkgDir, prefix.slice(0, slash + 1))
   const base = prefix.slice(slash + 1)
   if (!existsSync(dir)) return []
-  return readdirSync(dir, { withFileTypes: true })
+  return readdirSync(dir, { withFileTypes: true, recursive: true })
     .filter(
       (entry) =>
         entry.isFile() && entry.name.startsWith(base) && entry.name.endsWith(suffix)
     )
-    .map((entry) => join(dir, entry.name))
+    .map((entry) => join(entry.parentPath, entry.name))
 }
 
 type Entry = { id: string; pkg: string; file: string }
@@ -306,7 +325,7 @@ if (failed.length) {
   console.error(
     `\n  The edge is usually transitive: one file in the closure imports a module` +
       `\n  that names react-native several hops out. Move the value behind a` +
-      `\n  \`.native\` sibling, or take the type from @thestralui/react-native-types,` +
+      `\n  \`.native\` sibling, or take the type from @thestralui/ui/styling/types/native/index,` +
       `\n  which inlines the same declarations react-native ships.` +
       `\n  If the entry genuinely is about react-native, add it to ALLOWED with a reason.\n`
   )

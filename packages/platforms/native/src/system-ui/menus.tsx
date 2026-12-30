@@ -1,5 +1,5 @@
 import { type ComponentType, useState } from 'react'
-import type { MenuAction, MenuViewProps } from '../../../../contracts/src/system-ui/menus'
+import type { MenuAction, MenuViewProps } from '@thestralui/contracts/system-ui/menus'
 
 // Android can only display named symbols. Leave other image sources to the
 // selected renderer without inspecting its asset handles.

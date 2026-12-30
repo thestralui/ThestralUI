@@ -169,7 +169,7 @@ export type EventRow = {
 }
 
 export type NativeBackingRow = {
-  /** primitive exported from `@thestralui/dom/native`, injected by the compiler */
+  /** primitive exported from `thestralui/dom`, injected by the compiler */
   primitive: string
   /** react native host component the primitive renders */
   host: string

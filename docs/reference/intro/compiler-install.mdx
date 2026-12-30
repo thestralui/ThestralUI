@@ -37,7 +37,7 @@ Without it, you'd need to duplicate options across your metro, babel, vite,
 or webpack configs.
 
 ```ts fileName="thestralui.build.ts"
-import type { ThestralUIBuildOptions } from 'thestralui'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   config: './thestralui.config.ts',
@@ -70,7 +70,7 @@ style tables for eligible flattened Fabric views. Enable that experimental
 output in `thestralui.build.ts`.
 
 ```ts
-import type { ThestralUIBuildOptions } from 'thestralui'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   config: './thestralui.config.ts',
@@ -257,29 +257,19 @@ Next.js with Turbopack (the default) works best with the CLI approach: create a
 `thestralui.build.ts` and use `thestralui build` to optimize production builds. No
 bundler plugin needed.
 
-For older Webpack-based Next.js setups, add `@thestralui/next-plugin` and configure
-your `next.config.js`:
+For a Next.js app with webpack, use the loader plugin. Install `thestralui-loader` as a development dependency and extend the webpack
+configuration in `next.config.mjs`. Preserve any plugins the app already uses.
 
 ```js
-const { withThestralUI } = require('@thestralui/next-plugin')
+import { thestraluiWebpackPlugins } from 'thestralui-loader'
 
-module.exports = function (name, { defaultConfig }) {
-  const thestraluiPlugin = withThestralUI({
-    // reads from thestralui.build.ts automatically, or pass inline:
-    config: './thestralui.config.ts',
-    components: ['thestralui'],
-    disableExtraction: process.env.NODE_ENV === 'development',
-    excludeReactNativeWebExports: ['Switch', 'ProgressBar', 'Picker'],
-  })
-  return {
-    ...defaultConfig,
-    ...thestraluiPlugin(defaultConfig),
-  }
+export default {
+  webpack(config, { isServer, dev, webpack }) {
+    config.plugins.push(...thestraluiWebpackPlugins({ isServer, dev, webpack }))
+    return config
+  },
 }
 ```
-
-Note: If running into issues, the environment variable `IGNORE_TS_CONFIG_PATHS`
-to "true" can fix issues with ThestralUI being resolved incorrectly.
 
 See the [Next.js Guide](/docs/guides/next-js) for more details on setting up
 your app.
@@ -631,7 +621,7 @@ You can disable the compiler optimization for a single component with the
 boolean property `disableOptimization`:
 
 ```tsx
-import { html } from '@thestralui/core'
+import { html } from 'thestralui/styling'
 
 export default () => <html.div disableOptimization />
 ```

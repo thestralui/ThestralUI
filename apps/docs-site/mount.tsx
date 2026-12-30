@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import type { ComponentType } from 'react'
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI, ThestralUIProvider } from 'thestralui'
 
 const config = createThestralUI(defaultConfig)

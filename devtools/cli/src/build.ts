@@ -1,8 +1,8 @@
 /// <reference path="./vendor.d.ts" />
 
-import { loadThestralUIBuildConfigSync } from '@thestralui/static'
-import { createPrecompiler } from './precompile'
-import type { CLIResolvedOptions } from '@thestralui/types'
+import { loadThestralUIBuildConfigSync } from '@thestralui/compiler'
+import { createPrecompiler } from '@thestralui/compiler/node/precompile'
+import type { CLIResolvedOptions } from '@thestralui/compiler/config'
 import chokidar from 'chokidar'
 import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'fs-extra'
 import MicroMatch from 'micromatch'

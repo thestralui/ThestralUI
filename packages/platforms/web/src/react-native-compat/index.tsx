@@ -1,5 +1,3 @@
-import { createContext } from 'react'
-
 export {
   AccessibilityUtil,
   canUseDOM,
@@ -100,12 +98,6 @@ export { useColorScheme } from '../environment/useColorScheme/index'
 export { useLocaleContext } from './useLocaleContext/index'
 export { useWindowDimensions } from '../environment/useWindowDimensions/index'
 
-export function requireNativeComponent(_name: string) {
-  return function FakeComponent() {
-    return null
-  }
-}
-
 export const findNodeHandle = (_component: any) => {
   throw new Error('not supported - use ref instead')
 }
@@ -114,4 +106,4 @@ export const findNodeHandle = (_component: any) => {
 
 export { unstable_batchedUpdates } from 'react-dom'
 
-export const RootTagContext = createContext(null)
+export { RootTagContext } from './root-tag'

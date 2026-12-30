@@ -1,4 +1,4 @@
-import type { NativeValue } from '../../../../../core/src/controls/platform'
+import type { NativeValue } from '@thestralui/core/controls/platform'
 import type {
   ThestralUIChangeEventDetails,
   ThestralUIEventDetails,

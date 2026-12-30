@@ -169,7 +169,7 @@ export default {
     const violations: Violation[] = []
     let files = 0
     const sources = new Bun.Glob(
-      '{code/core/*,code/ui/*,packages/content/*,packages/content/fonts/*,devtools/cli,devtools/cli/*,devtools/create-thestralui,devtools/editor/language-service,devtools/editor/vscode,devtools/eslint-plugin}/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'
+      '{packages,devtools}/**/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'
     )
     for await (const path of sources.scan('.')) {
       if (
@@ -181,7 +181,7 @@ export default {
       scan(path, await readFile(path, 'utf8'), violations)
       files++
     }
-    if (!files) throw Error('No code/ui or code/core component sources found')
+    if (!files) throw Error('No packages/ui or packages/core component sources found')
     return { violations, notes: [`Scanned ${files} source files.`] }
   },
 } satisfies Gate

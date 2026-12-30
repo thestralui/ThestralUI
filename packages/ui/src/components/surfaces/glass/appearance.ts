@@ -1,5 +1,5 @@
 export { makePreferenceStore } from '../../../hooks/preferences'
-export type { SystemPreferences } from '../../../../../contracts/src/environment/preferences'
+export type { SystemPreferences } from '@thestralui/contracts/environment/preferences'
 
 export type HapticFeedback =
   | 'selection'

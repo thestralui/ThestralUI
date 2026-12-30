@@ -1,10 +1,11 @@
+import { getConfig } from 'thestralui/styling'
 import { useEffect, useRef, useState } from 'react'
 import { Keyboard } from 'react-native'
 import ActionSheet, {
   type ActionSheetRef,
   ScrollView as ReferenceScroll,
 } from 'react-native-actions-sheet'
-import { getGestureHandler, isKeyboardControllerEnabled } from '@thestralui/native'
+import { getGestureHandler } from 'thestralui/native'
 import { Button, Input, Sheet, Text, XStack, YStack } from 'thestralui'
 import { SheetIntegrationStatus } from '../components/SheetIntegrationStatus'
 
@@ -63,7 +64,7 @@ export function SheetKeyboardDragCase() {
         <SheetIntegrationStatus
           testID="sheet-keyboard-drag-kbc-status"
           name="KBC"
-          enabled={isKeyboardControllerEnabled()}
+          enabled={!!getConfig().afterKeyboardDismiss}
         />
       </XStack>
       <Text testID="sheet-keyboard-drag-instructions">

@@ -15,7 +15,6 @@ import {
 } from '../navigation-stack/navigation-typography'
 import { createNavigationScrollHook } from '../navigation-stack/navigation-scroll'
 import { useStackHosts } from '../navigation-stack/stack-hosts'
-import { Platform } from '../navigation-stack/navigation-primitives'
 import type {
   NavigationBarProps,
   NavigationSearchFieldProps,
@@ -37,8 +36,8 @@ export {
   NavigationScrollGroups,
 } from '../navigation-stack/navigation-scroll-groups'
 
-export const usesSystemNavigationBar = Platform.OS !== 'web'
-export const useNavigationScrollToTop = createNavigationScrollHook(Platform.OS === 'ios')
+export const usesSystemNavigationBar = true
+export const useNavigationScrollToTop = createNavigationScrollHook(true)
 
 function SystemNavigationBar(props: NavigationBarProps) {
   const { Header, useIsFirstRoute, useIsFocused } = useStackHosts()

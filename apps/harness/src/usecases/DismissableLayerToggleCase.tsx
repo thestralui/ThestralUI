@@ -1,4 +1,4 @@
-import { Dismissable } from '@thestralui/dismissable'
+import { Dismissable } from 'thestralui/unstyled'
 import { useState } from 'react'
 import { Button, Text, View, YStack } from 'thestralui'
 

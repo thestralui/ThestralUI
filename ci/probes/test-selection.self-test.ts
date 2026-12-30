@@ -5,7 +5,7 @@ import { proveGateRejection, runFixtureGate, withSourceFixture } from './self-te
 
 const gate = 'test-selection'
 withSourceFixture(gate, (root) => {
-  const dir = join(root, 'code/__tests__')
+  const dir = join(root, 'packages/core/src/__tests__')
   mkdirSync(dir, { recursive: true })
   const clean = [
     "import * as vitest from 'vitest'",

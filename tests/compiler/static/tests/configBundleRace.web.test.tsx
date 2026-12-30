@@ -9,7 +9,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { esbundleThestralUIConfig } from '@thestralui/static'
+import { esbundleThestralUIConfig } from '@thestralui/compiler'
 
 // regression: the temp file esbundleThestralUIConfig renames into place used to be
 // named by pid alone. config bundling runs in a piscina pool whose worker

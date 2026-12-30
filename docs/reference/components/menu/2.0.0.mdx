@@ -26,11 +26,7 @@ Menu displays a list of actions or options in a floating panel triggered by a bu
 
 ## Installation
 
-Menu is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/menu
-```
+Menu is included in `thestralui`.
 
 For Expo 57 and React Native 0.86, use the Expo UI adapter:
 
@@ -41,7 +37,8 @@ npm install @expo/ui
 Then add the setup import at your app entry point:
 
 ```tsx
-import '@thestralui/native/setup-expo-ui-menu'
+import { setupExpoUIMenu } from 'thestralui/native'
+setupExpoUIMenu()
 ```
 
 The Zeego adapter remains available for apps on compatible React Native versions:
@@ -51,7 +48,8 @@ npm install @react-native-menu/menu react-native-ios-context-menu react-native-i
 ```
 
 ```tsx
-import '@thestralui/native/setup-zeego'
+import { setupZeego } from 'thestralui/native'
+setupZeego()
 ```
 
 On native, `Menu.Trigger` coordinates with parent ThestralUI pressables
@@ -67,7 +65,7 @@ handlers just to prevent a parent `press:` clause from activating.
 Import all parts and piece them together.
 
 ```tsx
-import { Menu } from 'thestralui' // or '@thestralui/menu'
+import { Menu } from 'thestralui' // or 'thestralui/menu'
 
 export default () => (
   <Menu>
@@ -522,7 +520,7 @@ export const FavoriteIcon = () => (
 ### Menu.ItemImage
 
 A component to render an item image. For native menus, it only works on iOS. It
-takes the same props as `@thestralui/image`.
+takes the same props as `thestralui/image`.
 
 ### Menu.ItemSubtitle
 

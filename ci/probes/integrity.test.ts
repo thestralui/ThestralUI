@@ -42,7 +42,7 @@ async function fixture(
       join(import.meta.dir, gate.name + '.gate.ts'),
       join(dir, gate.name + '.gate.ts')
     )
-    const pkg = join(root, 'code/example')
+    const pkg = join(root, 'packages/example')
     await mkdir(pkg, { recursive: true })
     await writeFile(
       join(pkg, 'package.json'),
@@ -73,13 +73,13 @@ async function fixture(
 test('S-28 / P-52 detect every provider, high entropy and private names without logging secrets', async () => {
   await fixture(source, async (root) => {
     await writeFile(
-      join(root, 'code/example/candidates.bin'),
+      join(root, 'packages/example/candidates.bin'),
       Buffer.from('\0' + Object.values(synthetic).join('\n'))
     )
     for (const path of ['.env.staging', '.envrc', 'id_ed25519', 'id_rsa', 'sample.p12'])
       await writeFile(join(root, path), '')
     await writeFile(
-      join(root, 'code/example/required.test.ts'),
+      join(root, 'packages/example/required.test.ts'),
       "describe.only('one', () => {})\nit['skip']('two', () => {})"
     )
     const diff = compare((await source.run(root)).violations, { entries: [] })
@@ -94,7 +94,7 @@ test('S-28 / P-52 detect every provider, high entropy and private names without 
 
 test('S-29 / P-52 inspect the actual pack, its inline and indexed maps and cached archive members', async () => {
   await fixture(packed, async (root) => {
-    const pkg = join(root, 'code/example')
+    const pkg = join(root, 'packages/example')
     const fixtures = join(pkg, 'fixtures')
     await mkdir(fixtures)
     await writeFile(join(fixtures, 'sample.ts'), '')
@@ -145,10 +145,12 @@ test('S-29 / P-52 inspect the actual pack, its inline and indexed maps and cache
 
 test('the packed gate scans each member of the pinned release declaration bundle', async () => {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-release-declarations-'))
-  const name = 'repo/ci/gates/api/release-declarations.tar.gz'
+  const name = 'devtools/cli/tests/package-migration/release/release-declarations.tar.gz'
   const archive = join(root, name)
   try {
-    await mkdir(join(root, 'repo/ci/gates/api'), { recursive: true })
+    await mkdir(join(root, 'devtools/cli/tests/package-migration/release'), {
+      recursive: true,
+    })
     await Bun.Archive.write(
       archive,
       {
@@ -165,7 +167,10 @@ test('the packed gate scans each member of the pinned release declaration bundle
       ),
       packages: { widget: { version: '1.0.0' } },
     }
-    await writeFile(join(root, 'repo/ci/gates/api/releases.json'), JSON.stringify(pin))
+    await writeFile(
+      join(root, 'devtools/cli/tests/package-migration/release/releases.json'),
+      JSON.stringify(pin)
+    )
     expect(await inspectPackedArchive(archive, name)).toEqual([])
     await Bun.Archive.write(
       archive,

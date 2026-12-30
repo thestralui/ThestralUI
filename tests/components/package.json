@@ -1,0 +1,41 @@
+{
+  "name": "@thestralui/components-test",
+  "version": "3.3.3",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "module": "dist/esm",
+  "scripts": {
+    "check:types": "tsc --noEmit --pretty false -p tsconfig.json --tsBuildInfoFile ./dist/fixtures.tsbuildinfo && tsc -p contracts/tsconfig.json && tsc -p contracts/mobile/tsconfig.json",
+    "test:integrity": "DISABLE_REACT_NATIVE=1 TEST_ENVIRONMENT=jsdom THESTRALUI_TARGET=web vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts RendererIntegrity.web.test.tsx",
+    "test:web": "DISABLE_REACT_NATIVE=1 TEST_ENVIRONMENT=jsdom THESTRALUI_TARGET=web vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts *.web.test.tsx",
+    "test:native-glass": "THESTRALUI_TARGET=native vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts Glass.native.test.tsx GlassButton.native.test.tsx",
+    "test:native": "THESTRALUI_TARGET=native vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts *.native.test.tsx",
+    "test:android": "TEST_NATIVE_PLATFORM=android THESTRALUI_TARGET=native vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts *.android.test.tsx",
+    "test": "bun run check:types && bun run test:native && bun run test:android",
+    "test:a11y": "bun run test:a11y:web && bun run test:a11y:native && bun run test:a11y:android",
+    "test:a11y:web": "DISABLE_REACT_NATIVE=1 TEST_ENVIRONMENT=jsdom THESTRALUI_TARGET=web vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts A11yFieldSemantics.web.test.tsx A11yDialogReturn.web.test.tsx ReducedMotion.web.test.tsx ToastLiveRegion.web.test.tsx",
+    "test:a11y:native": "THESTRALUI_TARGET=native vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts A11yDialogReturn.native.test.tsx ReducedMotion.native.test.tsx",
+    "test:a11y:android": "TEST_NATIVE_PLATFORM=android THESTRALUI_TARGET=native vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts ToastLiveRegion.android.test.tsx"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/react-native": "12.9.0",
+    "@thestralui/expo-ui": "workspace:*",
+    "@thestralui/private-ui": "workspace:*",
+    "@thestralui/test-native": "workspace:*",
+    "csstype": "^3.0.10",
+    "jsdom": "28.1.0",
+    "react": "19.3.0",
+    "thestralui": "workspace:*",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11",
+    "vitest-axe": "^0.1.0",
+    "@thestralui/test-config": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}

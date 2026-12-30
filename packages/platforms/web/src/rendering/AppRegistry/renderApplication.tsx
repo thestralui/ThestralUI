@@ -8,6 +8,7 @@
  * @flow
  */
 
+import { getCachedStyleTag } from '../host-styles'
 import type { ComponentType, ReactNode } from 'react'
 import React from 'react'
 import { StyleSheet } from '../dom'
@@ -62,14 +63,7 @@ export function getApplication(
   )
   const getStyleElement = (props: React.ComponentProps<'style'> = {}) => {
     const sheet = StyleSheet.getSheet()
-    // Only the generated sheet may supply style content.
-    const styleProps = { ...props }
-    delete styleProps.dangerouslySetInnerHTML
-    return (
-      <style {...styleProps} id={sheet.id}>
-        {sheet.textContent}
-      </style>
-    )
+    return getCachedStyleTag(sheet.textContent, { ...props, id: sheet.id })
   }
   return { element, getStyleElement }
 }

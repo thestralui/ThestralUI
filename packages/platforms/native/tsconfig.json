@@ -2,20 +2,24 @@
   "extends": "../../../tsconfig.json",
   "compilerOptions": {
     "composite": true,
-    "allowJs": true,
     "rootDir": "./src",
-    "outDir": "./dist",
+    "outDir": "./types",
     "emitDeclarationOnly": true
   },
   "include": [
     "src"
   ],
+  "exclude": [
+    "**/__tests__",
+    "**/*.test.*",
+    "**/*.test-d.*"
+  ],
   "references": [
     {
-      "path": "../../core"
+      "path": "../../contracts"
     },
     {
-      "path": "../../contracts"
+      "path": "../../core"
     }
   ]
 }

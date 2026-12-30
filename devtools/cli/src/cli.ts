@@ -22,7 +22,7 @@ const COMMAND_MAP = {
         loadThestralUIOptions: flags['--strict'] && !flags['--deps-only'],
       })
       if (!flags['--styles-only']) {
-        const { checkDeps } = require('@thestralui/static/checkDeps')
+        const { checkDeps } = require('@thestralui/compiler/checkDeps')
         await checkDeps(options.paths.root)
       }
       if (flags['--deps-only']) return
@@ -30,7 +30,7 @@ const COMMAND_MAP = {
         if (!options.thestraluiOptions.config) {
           throw new Error('Strict style checking requires a ThestralUI config.')
         }
-        const { loadThestralUI } = require('@thestralui/static/loadThestralUI')
+        const { loadThestralUI } = require('@thestralui/compiler/loadThestralUI')
         process.env.THESTRALUI_KEEP_THEMES = '1'
         const loaded = await loadThestralUI(
           { ...options.thestraluiOptions, platform: 'web' },
@@ -76,7 +76,7 @@ const COMMAND_MAP = {
         debug: flags['--debug'] ? (flags['--verbose'] ? 'verbose' : true) : false,
         loadThestralUIOptions: true,
       })
-      const { loadThestralUI } = require('@thestralui/static/loadThestralUI')
+      const { loadThestralUI } = require('@thestralui/compiler/loadThestralUI')
       process.env.THESTRALUI_KEEP_THEMES = '1'
       await loadThestralUI({ ...options.thestraluiOptions, platform: 'web' }, true)
     },
@@ -103,7 +103,7 @@ const COMMAND_MAP = {
         options.thestraluiOptions.outputCSS ||
         './thestralui.generated.css'
 
-      const { loadThestralUI } = require('@thestralui/static/loadThestralUI')
+      const { loadThestralUI } = require('@thestralui/compiler/loadThestralUI')
       process.env.THESTRALUI_KEEP_THEMES = '1'
       await loadThestralUI({
         ...options.thestraluiOptions,
@@ -138,7 +138,7 @@ const COMMAND_MAP = {
       const {
         generateThemes,
         writeGeneratedThemes,
-      } = require('@thestralui/generate-themes')
+      } = require('@thestralui/compiler/generate-themes')
 
       try {
         const generated = await generateThemes(inPath)
@@ -301,6 +301,40 @@ $ thestralui migrate --from v1`,
       printMigrationPrompt({
         from: flags['--from'] || fromArg,
       })
+    },
+  },
+
+  'migrate-packages': {
+    shorthands: [],
+    description: 'Migrate package dependencies and imports. Preview changes by default.',
+    usage: '$ thestralui migrate-packages [directory] [--write] [--private]',
+    flags: { '--help': Boolean, '--write': Boolean, '--private': Boolean },
+    async run() {
+      const { _, ...flags } = arg(this.flags)
+      if (_.length > 2) throw Error('Supply a single project directory.')
+      const { migratePackages } = require('./package-migration/index')
+      migratePackages(_[1] ?? process.cwd(), {
+        write: flags['--write'],
+        privateUI: flags['--private'],
+      })
+    },
+  },
+
+  'codemod-flat-values': {
+    shorthands: [],
+    description: 'Convert ThestralUI style syntax to flat property values.',
+    usage: '$ thestralui codemod-flat-values [options] <files or directories...>',
+    flags: {
+      '--help': Boolean,
+      '--write': Boolean,
+      '--line-height-only': Boolean,
+      '--source-semantics': String,
+      '--report': String,
+      '--json': String,
+    },
+    async run() {
+      const { runFlatValues } = require('./codemod-flat-values/index')
+      runFlatValues(process.argv.slice(3))
     },
   },
 

@@ -13,11 +13,11 @@ export async function withTypeFixture(
 ) {
   const root = await mkdtemp(join(tmpdir(), 'api-public-contracts-probe-'))
   try {
-    const pkg = join(root, 'code/ui/thestralui')
+    const pkg = join(root, 'packages/thestralui')
     await mkdir(pkg, { recursive: true })
     await writeFile(
       join(root, 'package.json'),
-      JSON.stringify({ name: 'fixture', private: true, workspaces: ['code/ui/*'] })
+      JSON.stringify({ name: 'fixture', private: true, workspaces: ['packages/*'] })
     )
     await writeFile(
       join(pkg, 'package.json'),
@@ -42,7 +42,7 @@ export async function withTypeFixture(
       export default {...original,async run(){
         const consumer=join(process.cwd(),'install')
         const packages=[]
-        for(const [name,dir] of [['thestralui','code/ui/thestralui'],['@thestralui/core','code/core/core']]){
+        for(const [name,dir] of [['thestralui','packages/thestralui']]){
           if(!existsSync(join(dir,'package.json'))) continue
           const packed=join(consumer,'node_modules',name)
           mkdirSync(packed,{recursive:true})

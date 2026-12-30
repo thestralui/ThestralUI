@@ -1,0 +1,48 @@
+import { fixturePalette } from './fixturePalette'
+import { View, YStack, styled } from 'thestralui'
+
+// no `export * from '@thestralui/ui/components/overlays/toast/index'`: thestralui already re-exports the toast
+// surface, and starring both makes Toast ambiguous (ES drops ambiguous star
+// exports entirely, so it'd silently disappear from this package)
+export * from 'thestralui'
+export * from './SandboxHeading'
+export * from './views'
+
+// test breaking exports
+// export * from './TestSolito'
+// export * from './TestExpoVectorIcons'
+// export { Image as ExpoImage } from 'expo-image'
+// export * from 'expo-constants'
+
+export const SimpleTest = styled(View, {
+  width: 100,
+  height: 100,
+  backgroundColor: `${fixturePalette.surface} press:${fixturePalette.pressed}`,
+})
+
+export const Test14Component = styled(YStack, {
+  displayName: 'MyComponent',
+
+  variants: {
+    fullbleed: {
+      true: {},
+      false: {
+        padding: '4',
+      },
+    },
+  } as const,
+
+  defaultVariants: {
+    fullbleed: false,
+  },
+})
+
+export const TestBorderExtraction = styled(YStack, {
+  theme: 'contentContainer',
+  backgroundColor: 'background',
+  borderColor: 'border-color',
+  borderWidth: 1,
+  borderRadius: '10',
+  height: '10',
+  width: '10',
+})

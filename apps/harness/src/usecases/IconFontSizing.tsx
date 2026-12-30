@@ -1,4 +1,4 @@
-import { Moon } from '@thestralui/local-icons'
+import { Moon } from 'thestralui/icons'
 import { Button, YStack } from 'thestralui'
 
 export function IconFontSizing() {

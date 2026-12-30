@@ -101,7 +101,7 @@ function buildTestApp(root: string, apk: string, canary: boolean) {
   app.expo.android.package = appId
   writeFileSync(manifestPath, JSON.stringify(app))
 
-  const env = {
+  const env: NodeJS.ProcessEnv = {
     ...process.env,
     CI: '1',
     NODE_ENV: 'production',
@@ -230,8 +230,8 @@ function buildTestApp(root: string, apk: string, canary: boolean) {
   )
   return {
     ...apkIdentity(apk),
-    nativeSha256: packageHash(join(root, 'code/core/native/dist')),
-    tokensSha256: packageHash(join(root, 'code/core/config/dist')),
+    nativeSha256: packageHash(join(root, 'packages/platforms/native/dist')),
+    tokensSha256: packageHash(join(root, 'packages/content/presets/dist')),
   }
 }
 

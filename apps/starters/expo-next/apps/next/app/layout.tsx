@@ -1,4 +1,4 @@
-import '@thestralui/core/reset.css'
+import 'thestralui/reset.css'
 import '@starter/design/styles.css'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'

@@ -1,0 +1,65 @@
+{
+  "name": "@thestralui/navigation-test",
+  "private": true,
+  "type": "module",
+  "version": "4.0.0",
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "@thestralui/private-ui": "workspace:*",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "react-native-safe-area-context": "5.10.1",
+    "react-test-renderer": "19.3.0",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11",
+    "@thestralui/react-native-screens": "workspace:*",
+    "expo-router": "58.0.23"
+  },
+  "dependencies": {
+    "@thestralui/react-native-svg": "workspace:*",
+    "@thestralui/web": "workspace:*",
+    "@thestralui/native": "workspace:*",
+    "@thestralui/ui": "workspace:*",
+    "thestralui": "workspace:*"
+  },
+  "peerDependencies": {
+    "@react-navigation/bottom-tabs": "^7 || ^8.0.0-0",
+    "@react-navigation/native": "^7 || ^8.0.0-0",
+    "@react-navigation/native-stack": "^7 || ^8.0.0-0",
+    "expo-modules-core": "*",
+    "react": ">=19",
+    "react-dom": ">=19",
+    "react-native-safe-area-context": ">=5.4",
+    "react-native-screens": "^4"
+  },
+  "peerDependenciesMeta": {
+    "@react-navigation/bottom-tabs": {
+      "optional": true
+    },
+    "@react-navigation/native": {
+      "optional": true
+    },
+    "@react-navigation/native-stack": {
+      "optional": true
+    },
+    "expo-modules-core": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-native-safe-area-context": {
+      "optional": true
+    },
+    "react-native-screens": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "bun run test:types && bun run test:web && bun run test:ios && bun run test:android",
+    "test:web": "THESTRALUI_TARGET=web vitest --run --config test/vitest.native.config.ts",
+    "test:ios": "TEST_NATIVE_PLATFORM=ios THESTRALUI_TARGET=native vitest --run --config test/vitest.native.config.ts",
+    "test:android": "TEST_NATIVE_PLATFORM=android THESTRALUI_TARGET=native vitest --run --config test/vitest.native.config.ts",
+    "test:types": "tsc --noEmit"
+  }
+}

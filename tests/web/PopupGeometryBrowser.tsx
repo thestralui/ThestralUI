@@ -1,8 +1,13 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Popover } from '@thestralui/popover'
-import { Popper, PopperAnchor, PopperContent, type PopperProps } from '@thestralui/popper'
-import { Tooltip } from '@thestralui/tooltip'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import {
+  Popper,
+  PopperAnchor,
+  PopperContent,
+  type PopperProps,
+} from 'thestralui/unstyled'
+import { Tooltip } from '@thestralui/ui/components/overlays/tooltip/index'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

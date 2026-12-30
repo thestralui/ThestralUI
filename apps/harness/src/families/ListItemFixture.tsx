@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from '@thestralui/local-icons'
+import { Check, ChevronRight } from 'thestralui/icons'
 import { useContext, type ComponentProps } from 'react'
 import { ListItem, ListItemAccessoryContext, Separator, YGroup } from 'thestralui'
 

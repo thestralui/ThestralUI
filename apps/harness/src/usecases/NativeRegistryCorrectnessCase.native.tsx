@@ -1,5 +1,5 @@
-import { setNativeStyleEngine } from '@thestralui/core'
-import { getStats } from '@thestralui/native-registry'
+import { setNativeStyleEngine } from 'thestralui/styling'
+import { getStats } from '@thestralui/nitro-style-engine'
 import { memo, useEffect, useRef, useState } from 'react'
 import {
   FlatList,
@@ -12,13 +12,13 @@ import {
 import { Theme } from 'thestralui'
 import { createRegistryProbe, waitFrames } from './registryProbe'
 import { useRestoreNativeStyleEngine } from './useRestoreNativeStyleEngine'
-declare namespace __ThestralUINativeStyle1469 {
+declare namespace __ThestralUINativeStyle1474 {
   export let _: Record<string, string | number> | undefined
 }
-function __ThestralUINativeStyle1469() {
+function __ThestralUINativeStyle1474() {
   return (
-    __ThestralUINativeStyle1469._ ??
-    (__ThestralUINativeStyle1469._ = {
+    __ThestralUINativeStyle1474._ ??
+    (__ThestralUINativeStyle1474._ = {
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
@@ -30,8 +30,8 @@ function __ThestralUINativeStyle1469() {
     })
   )
 }
-__ThestralUINativeStyle1469()
-const __ThestralUINativeMapping1469 = {
+__ThestralUINativeStyle1474()
+const __ThestralUINativeMapping1474 = {
   backgroundColor: 'background',
   borderTopColor: 'color',
   borderRightColor: 'color',
@@ -39,10 +39,10 @@ const __ThestralUINativeMapping1469 = {
   borderLeftColor: 'color',
 }
 const __ThestralUINativeHostView = require('react-native').unstable_NativeView
-const __ThestralUINativeFastView1469 = require('@thestralui/core')._withNativeStyle(
+const __ThestralUINativeFastView1474 = require('thestralui/compiled')._withNativeStyle(
   __ThestralUINativeHostView,
-  __ThestralUINativeStyle1469._ ?? __ThestralUINativeStyle1469(),
-  __ThestralUINativeMapping1469,
+  __ThestralUINativeStyle1474._ ?? __ThestralUINativeStyle1474(),
+  __ThestralUINativeMapping1474,
   'view'
 )
 
@@ -82,8 +82,8 @@ function Action({
   )
 }
 const Swatch = memo(function Swatch({ id, label }: { id: string; label?: string }) {
-  return __ThestralUINativeFastView1469.inline(
-    <__ThestralUINativeFastView1469
+  return __ThestralUINativeFastView1474.inline(
+    <__ThestralUINativeFastView1474
       testID={testId(id)}
       accessible={label !== undefined}
       accessibilityLabel={label}

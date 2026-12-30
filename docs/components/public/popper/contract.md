@@ -30,7 +30,7 @@ Popper measures an anchor and positions floating content and its arrow relative 
 
 | State | Scenario |
 | --- | --- |
-| an asChild consumer can reject a sibling hover | [PopperHoverGuard.web.test.tsx](../../../../code/ui/components-test/PopperHoverGuard.web.test.tsx) |
+| an asChild consumer can reject a sibling hover | [PopperHoverGuard.web.test.tsx](../../../../tests/components/PopperHoverGuard.web.test.tsx) |
 | Popper positions a hint below the account name | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
@@ -43,6 +43,6 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-- Test — [PopperHoverGuard.web.test.tsx](../../../../code/ui/components-test/PopperHoverGuard.web.test.tsx)
+- Test — [PopperHoverGuard.web.test.tsx](../../../../tests/components/PopperHoverGuard.web.test.tsx)
 - Fixture — [PopperDemoFixture.tsx](../../../../apps/harness/src/families/PopperDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

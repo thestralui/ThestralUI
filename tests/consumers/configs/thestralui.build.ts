@@ -1,4 +1,4 @@
-import type { ThestralUIBuildOptions } from '@thestralui/core'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   config: './thestralui.config.ts',

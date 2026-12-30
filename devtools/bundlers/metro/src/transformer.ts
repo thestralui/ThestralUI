@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { isAbsolute, join, resolve } from 'node:path'
 
 import {
@@ -21,6 +22,10 @@ import {
 import { isCompilerSourceFile } from './metroResolver'
 import { applyMetroCompilerPlan, type MetroCompilerLoweringResult } from './lowering'
 
+const requireFromPlugin = createRequire(
+  typeof __filename === 'string' ? __filename : import.meta.url
+)
+
 export interface MetroCompilerTransformerOptions {
   cacheBaseRoot: string
   originalBabelTransformerPath: string
@@ -39,6 +44,28 @@ export interface MetroCompilerTransformMetadata {
   cacheHit: boolean
   diagnostics: MetroCompilerDiagnostic[]
   lowering?: MetroCompilerLoweringResult
+}
+
+// Metro drops unreferenced function initializers together with their local
+// declarations, even when setup still assigns to them. Preserve the declaration
+// in linked island code where tree shaking has removed every reader.
+function preserveIslandWrites({ types }: { types: any }) {
+  return {
+    visitor: {
+      VariableDeclarator(path: any) {
+        const { id, init } = path.node
+        if (
+          !types.isIdentifier(id) ||
+          !(types.isFunctionExpression(init) || types.isArrowFunctionExpression(init))
+        )
+          return
+        const binding = path.scope.getBinding(id.name)
+        if (binding && !binding.referenced && !binding.constant) {
+          path.node.init = types.parenthesizedExpression(init)
+        }
+      },
+    },
+  }
 }
 
 export function createMetroCompilerTransformer(config: MetroCompilerTransformerOptions): {
@@ -80,6 +107,10 @@ export function createMetroCompilerTransformer(config: MetroCompilerTransformerO
   // Metro has no define mechanism, so inline the integration-owned build
   // literals at the transform level.
   const runtimeLiteral = config.runtimeLiteral ?? 'full'
+  const islandModules =
+    runtimeLiteral === 'island'
+      ? requireFromPlugin.resolve('@babel/plugin-transform-modules-commonjs')
+      : undefined
   const envLiterals = new Map<string, string>([['THESTRALUI_RUNTIME', runtimeLiteral]])
   if (config.didOutputCSSLiteral) {
     envLiterals.set('THESTRALUI_DID_OUTPUT_CSS', config.didOutputCSSLiteral)
@@ -112,6 +143,11 @@ export function createMetroCompilerTransformer(config: MetroCompilerTransformerO
       }
       const platform =
         typeof args.options.platform === 'string' ? args.options.platform : 'default'
+      if (islandModules && platform === 'web' && args.options.experimentalImportSupport) {
+        // Metro's experimental module transform copies named exports at module
+        // evaluation. Island setup assigns the host implementations later.
+        args.plugins.push(islandModules, preserveIslandWrites)
+      }
       const cache = new MetroCompilerCache(join(config.cacheBaseRoot, platform))
       let thestralui: MetroCompilerTransformMetadata = {
         cacheHit: false,
@@ -186,7 +222,7 @@ export function createMetroCompilerTransformer(config: MetroCompilerTransformerO
       return createHash('sha256')
         .update(`thestralui-metro-compiler-v${METRO_COMPILER_CACHE_VERSION}`)
         .update('\0')
-        .update(runtimeLiteral)
+        .update(islandModules ? 'island-live-bindings-v1' : runtimeLiteral)
         .update('\0')
         .update(config.didOutputCSSLiteral ?? '')
         .update('\0')

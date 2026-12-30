@@ -1,4 +1,4 @@
-import { grammarEntries } from '../../../../core/src/style/tooling/registry'
+import { grammarEntries } from '@thestralui/core/style/tooling/registry'
 
 export const propToTailwindPrefix: Readonly<Record<string, string>> = Object.freeze(
   Object.fromEntries(
@@ -51,8 +51,8 @@ export const defaultMediaKeys: readonly string[] = [
   'pointerCoarse',
 ]
 
-import type { GrammarDecision } from '../../../../core/src/style/tooling/table'
-export type { GrammarDecision } from '../../../../core/src/style/tooling/table'
+import type { GrammarDecision } from '@thestralui/core/style/tooling/table'
+export type { GrammarDecision } from '@thestralui/core/style/tooling/table'
 
 export const grammarDecisions: readonly GrammarDecision[] = [
   {

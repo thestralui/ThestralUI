@@ -30,7 +30,7 @@ test.each([
         await cp(baseline, join(root, baseline))
       }
       const before = runFixtureGate(root, [gate])
-      const path = join(root, 'code/ui/components-test', file)
+      const path = join(root, 'tests/components', file)
       const contents = await readFile(path, 'utf8')
       expect(contents).toContain(original)
       await writeFile(path, contents.replace(original, mutation))
@@ -43,7 +43,7 @@ test.each([
 test('touch-target-native reports the Vitest exit code and setup error', async () => {
   const gate = 'touch-target-native'
   await withGateFixture('ci/probes/fixtures/source', gate, async (root) => {
-    await mkdir(join(root, 'code/ui/components-test'), { recursive: true })
+    await mkdir(join(root, 'tests/components'), { recursive: true })
     await writeFile(
       join(root, 'bun'),
       "#!/bin/sh\nprintf '\\nVitest starting\\n'\necho 'Setup failed' >&2\nexit 7\n",

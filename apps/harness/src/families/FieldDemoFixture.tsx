@@ -11,7 +11,7 @@ import {
   FieldLabelFrame as PackageFieldLabelFrame,
   FieldStateContext as PackageFieldStateContext,
   FieldStyledContext as PackageFieldStyledContext,
-} from '@thestralui/field'
+} from '@thestralui/ui/components/forms/field/index'
 import {
   Field as UiField,
   FieldControlContext as UiFieldControlContext,
@@ -23,7 +23,7 @@ import {
   FieldLabelFrame as UiFieldLabelFrame,
   FieldStateContext as UiFieldStateContext,
   FieldStyledContext as UiFieldStyledContext,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Field as BundleField,
   FieldControlContext as BundleFieldControlContext,

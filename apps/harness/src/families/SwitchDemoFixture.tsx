@@ -5,14 +5,14 @@ import {
   SwitchStyledContext as PackageSwitchStyledContext,
   SwitchThumb as PackageSwitchThumb,
   SwitchThumbFrame as PackageSwitchThumbFrame,
-} from '@thestralui/switch'
+} from '@thestralui/ui/components/forms/switch/index'
 import {
   Switch as UiSwitch,
   SwitchFrame as UiSwitchFrame,
   SwitchStyledContext as UiSwitchStyledContext,
   SwitchThumb as UiSwitchThumb,
   SwitchThumbFrame as UiSwitchThumbFrame,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Switch as BundleSwitch,
   SwitchFrame as BundleSwitchFrame,

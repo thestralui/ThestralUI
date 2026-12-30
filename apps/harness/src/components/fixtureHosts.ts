@@ -1,4 +1,4 @@
-import { getGestureHandler } from '@thestralui/native'
+import { getGestureHandler } from 'thestralui/native'
 
 export {
   Animated,

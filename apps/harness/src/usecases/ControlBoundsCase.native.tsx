@@ -1,4 +1,4 @@
-import { Check } from '@thestralui/local-icons'
+import { Check } from 'thestralui/icons'
 import { ScrollView, View } from 'react-native'
 import { Checkbox, ListItem, RadioGroup, Slider, Text, ToggleGroup } from 'thestralui'
 

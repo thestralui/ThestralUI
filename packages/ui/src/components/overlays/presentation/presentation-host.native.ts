@@ -1,3 +1,5 @@
+import { shareImages } from '../../../runtime/ports/share-images.android'
+import { getConfigMaybe } from '../../../styling/config'
 import {
   getNativeCapabilities,
   nativeControlFailure,
@@ -50,20 +52,35 @@ export function getWindowAlert(
   )
 }
 
-export const { getDirectShare, shareOptions } = createSharing(
-  () => getNativeCapabilities().platform,
-  () => {
-    const entry = resolveControl('ShareSheet')
-    if (entry.kind === 'native') return getNativeCapabilities().modules[entry.module]
-  },
-  getWindowAlert,
-  (request) => {
-    const { shareImages } =
-      require('../../../runtime/ports/share-images.android') as typeof import('../../../runtime/ports/share-images.android')
-    return shareImages(request)
-  },
-  nativeControlFailure
-)
+type Handlers = ReturnType<typeof createSharing>
+let active: Handlers | undefined
+function sharing(): Handlers {
+  return (active ??= createSharing(
+    () => getNativeCapabilities().platform,
+    () => {
+      const entry = resolveControl('ShareSheet')
+      if (entry.kind === 'native') return getNativeCapabilities().modules[entry.module]
+    },
+    getWindowAlert,
+    (request) => {
+      return shareImages(
+        request,
+        getConfigMaybe()?.shareImageFiles ??
+          (() => {
+            throw new Error(
+              'Pass shareImageFiles to createThestralUI to share Android image attachments.'
+            )
+          })
+      )
+    },
+    nativeControlFailure
+  ))
+}
+
+export const getDirectShare: Handlers['getDirectShare'] = (...args) =>
+  sharing().getDirectShare(...args)
+export const shareOptions: Handlers['shareOptions'] = (...args) =>
+  sharing().shareOptions(...args)
 
 // A reader's long press has no touch coordinates for Android's word picker.
 // Leave physical selection to TextView and select the whole item for this action.

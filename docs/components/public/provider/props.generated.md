@@ -1,19 +1,46 @@
 # provider public props
 
-## `@thestralui/animate-presence:PresenceContext`, `@thestralui/animate-presence:PresenceContext.Provider`, `@thestralui/ui:PresenceContext`, `@thestralui/ui:PresenceContext.Provider`, `thestralui:PresenceContext`, `thestralui:PresenceContext.Provider`
+## `thestralui/hooks:ClientOnly`, `thestralui/native:ClientOnly`, `thestralui/styling:ClientOnly`, `thestralui/unstyled:ClientOnly`, `thestralui/web:ClientOnly`, `thestralui:ClientOnly`
+
+| Property | Type |
+| --- | --- |
+| `enabled?` | `boolean \| undefined` |
+| `children` | `ReactNode` |
+
+## `thestralui/hooks:ClientOnlyContext`, `thestralui/hooks:ClientOnlyContext.Provider`, `thestralui/styling:ClientOnlyContext`, `thestralui/styling:ClientOnlyContext.Provider`, `thestralui/unstyled:ClientOnlyContext`, `thestralui/unstyled:ClientOnlyContext.Provider`
+
+| Property | Type |
+| --- | --- |
+| `children?` | `ReactNode` |
+| `value` | `boolean` |
+
+## `thestralui/hooks:ClientOnlyContext.Consumer`, `thestralui/styling:ClientOnlyContext.Consumer`, `thestralui/unstyled:ClientOnlyContext.Consumer`
+
+| Property | Type |
+| --- | --- |
+| `children` | `(value: boolean) => ReactNode` |
+
+## `thestralui/hooks:DirectionProvider`, `thestralui/hooks:Provider`, `thestralui/unstyled:DirectionProvider`, `thestralui/unstyled:Provider`
+
+| Property | Type |
+| --- | --- |
+| `children?` | `ReactNode` |
+| `dir` | `Direction` |
+
+## `thestralui/hooks:PresenceContext`, `thestralui/hooks:PresenceContext.Provider`, `thestralui/native:PresenceContext`, `thestralui/native:PresenceContext.Provider`, `thestralui/unstyled:PresenceContext`, `thestralui/unstyled:PresenceContext.Provider`, `thestralui/web:PresenceContext`, `thestralui/web:PresenceContext.Provider`, `thestralui:PresenceContext`, `thestralui:PresenceContext.Provider`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `PresenceContextProps \| null` |
 
-## `@thestralui/animate-presence:PresenceContext.Consumer`, `@thestralui/ui:PresenceContext.Consumer`, `thestralui:PresenceContext.Consumer`
+## `thestralui/hooks:PresenceContext.Consumer`, `thestralui/native:PresenceContext.Consumer`, `thestralui/unstyled:PresenceContext.Consumer`, `thestralui/web:PresenceContext.Consumer`, `thestralui:PresenceContext.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: PresenceContextProps \| null) => ReactNode` |
 
-## `@thestralui/animate-presence:ResetPresence`, `@thestralui/ui:ResetPresence`, `thestralui:ResetPresence`
+## `thestralui/hooks:ResetPresence`, `thestralui/native:ResetPresence`, `thestralui/unstyled:ResetPresence`, `thestralui/web:ResetPresence`, `thestralui:ResetPresence`
 
 | Property | Type |
 | --- | --- |
@@ -21,34 +48,14 @@
 | `disable?` | `boolean \| undefined` |
 | `disabled?` | `boolean \| undefined` |
 
-## `@thestralui/core:ClientOnly`, `@thestralui/ui:ClientOnly`, `thestralui:ClientOnly`
-
-| Property | Type |
-| --- | --- |
-| `enabled?` | `boolean \| undefined` |
-| `children` | `ReactNode` |
-
-## `@thestralui/core:ClientOnlyContext`, `@thestralui/core:ClientOnlyContext.Provider`
-
-| Property | Type |
-| --- | --- |
-| `children?` | `ReactNode` |
-| `value` | `boolean` |
-
-## `@thestralui/core:ClientOnlyContext.Consumer`
-
-| Property | Type |
-| --- | --- |
-| `children` | `(value: boolean) => ReactNode` |
-
-## `@thestralui/core:ComponentContext`, `@thestralui/ui:ComponentContext`, `thestralui:ComponentContext`
+## `thestralui/native:ComponentContext`, `thestralui/styling:ComponentContext`, `thestralui/unstyled:ComponentContext`, `thestralui/web:ComponentContext`, `thestralui:ComponentContext`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `ComponentContextValue` |
 
-## `@thestralui/core:ComponentContext.Provider`, `@thestralui/ui:ComponentContext.Provider`, `thestralui:ComponentContext.Provider`
+## `thestralui/native:ComponentContext.Provider`, `thestralui/styling:ComponentContext.Provider`, `thestralui/unstyled:ComponentContext.Provider`, `thestralui/web:ComponentContext.Provider`, `thestralui:ComponentContext.Provider`
 
 | Property | Type |
 | --- | --- |
@@ -65,19 +72,19 @@
 | `nativeOverlayRoot?` | `RefObject<ThestralUIElement \| null> \| undefined` |
 | `parentFontSize?` | `number \| undefined` |
 | `parentLineHeight?` | `` number \| "normal" \| `${number}px` \| undefined `` |
-| `pressAxis?` | `"row" \| "column" \| undefined` |
+| `pressAxis?` | `"column" \| "row" \| undefined` |
 | `pressGap?` | `number \| undefined` |
 | `scope?` | `string \| undefined` |
 | `setParentFocusState?` | `ComponentSetStateShallow \| null \| undefined` |
 | `value` | `ComponentContextValue` |
 
-## `@thestralui/core:ComponentContext.Consumer`, `@thestralui/ui:ComponentContext.Consumer`, `thestralui:ComponentContext.Consumer`
+## `thestralui/native:ComponentContext.Consumer`, `thestralui/styling:ComponentContext.Consumer`, `thestralui/unstyled:ComponentContext.Consumer`, `thestralui/web:ComponentContext.Consumer`, `thestralui:ComponentContext.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: ComponentContextValue) => ReactNode` |
 
-## `@thestralui/core:Configuration`, `@thestralui/ui:Configuration`, `thestralui:Configuration`
+## `thestralui/native:Configuration`, `thestralui/styling:Configuration`, `thestralui/unstyled:Configuration`, `thestralui/web:Configuration`, `thestralui:Configuration`
 
 | Property | Type |
 | --- | --- |
@@ -85,20 +92,20 @@
 | `disableSSR?` | `boolean \| undefined` |
 | `children` | `ReactNode` |
 
-## `@thestralui/core:GroupContext`, `@thestralui/core:GroupContext.Provider`, `@thestralui/ui:GroupContext`, `@thestralui/ui:GroupContext.Provider`, `thestralui:GroupContext`, `thestralui:GroupContext.Provider`
+## `thestralui/native:GroupContext`, `thestralui/native:GroupContext.Provider`, `thestralui/styling:GroupContext`, `thestralui/styling:GroupContext.Provider`, `thestralui/unstyled:GroupContext`, `thestralui/unstyled:GroupContext.Provider`, `thestralui/web:GroupContext`, `thestralui/web:GroupContext.Provider`, `thestralui:GroupContext`, `thestralui:GroupContext.Provider`
 
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
 | `value` | `AllGroupContexts \| null` |
 
-## `@thestralui/core:GroupContext.Consumer`, `@thestralui/ui:GroupContext.Consumer`, `thestralui:GroupContext.Consumer`
+## `thestralui/native:GroupContext.Consumer`, `thestralui/styling:GroupContext.Consumer`, `thestralui/unstyled:GroupContext.Consumer`, `thestralui/web:GroupContext.Consumer`, `thestralui:GroupContext.Consumer`
 
 | Property | Type |
 | --- | --- |
 | `children` | `(value: AllGroupContexts \| null) => ReactNode` |
 
-## `@thestralui/core:ThestralUIProvider`
+## `thestralui/styling:ThestralUIProvider`
 
 | Property | Type |
 | --- | --- |
@@ -112,7 +119,7 @@
 | `children` | `ReactNode` |
 | `config` | `ThestralUIInternalConfig<GenericTokens, GenericThemes, GenericShorthands, GenericMedia, GenericAnimations, GenericFonts, GenericThestralUISettings, GenericSizing, string>` |
 
-## `@thestralui/core:ThestralUIRoot`
+## `thestralui/styling:ThestralUIRoot`
 
 | Property | Type |
 | --- | --- |

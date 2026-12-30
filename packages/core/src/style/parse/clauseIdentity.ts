@@ -7,13 +7,13 @@ import {
   canonicalClauseModifier,
   stateModifierNames,
   isModifierName,
-} from '../vocabulary/states'
+} from '../grammar/stateModifiers'
 
 export {
   canonicalClauseModifier,
   isModifierName,
   stateModifierNames,
-} from '../vocabulary/states'
+} from '../grammar/stateModifiers'
 
 export type ClauseIdentityErrorCode =
   | FlatScanErrorCode

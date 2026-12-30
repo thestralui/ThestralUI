@@ -5,14 +5,14 @@ import {
   CardFrame as PackageCardFrame,
   CardHeader as PackageCardHeader,
   CardFooter as PackageCardFooter,
-} from '@thestralui/card'
+} from '@thestralui/ui/components/surfaces/card/index'
 import {
   Card as UiCard,
   CardBackground as UiCardBackground,
   CardFrame as UiCardFrame,
   CardHeader as UiCardHeader,
   CardFooter as UiCardFooter,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Card as BundleCard,
   CardBackground as BundleCardBackground,

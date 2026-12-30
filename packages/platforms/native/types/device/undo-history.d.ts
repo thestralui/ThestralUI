@@ -1,0 +1,22 @@
+type Direction = 'undo' | 'redo';
+type Replay = {
+    owner: number;
+    id: number;
+    redo: boolean;
+};
+interface UndoBridge {
+    registerUndo?(owner: number, id: number, title: string): Promise<boolean>;
+    performUndo(owner: number, redo: boolean, id: number): Promise<boolean>;
+    clearUndo(owner: number): void;
+    addListener(name: 'onUndoReplay', fn: (event: Replay) => void): {
+        remove(): void;
+    };
+}
+export declare function nativeHistory(bridge?: UndoBridge): {
+    register: (id: number, title: string) => Promise<boolean>;
+    perform: (direction: Direction, id: number) => Promise<boolean>;
+    clear: () => void;
+    subscribe(fn: (id: number, direction: Direction) => void): () => void;
+} | undefined;
+export {};
+//# sourceMappingURL=undo-history.d.ts.map

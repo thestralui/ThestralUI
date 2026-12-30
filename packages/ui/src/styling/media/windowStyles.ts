@@ -1,5 +1,5 @@
 import { use, useSyncExternalStore, type Context } from 'react'
-import type { SafeAreaInsets } from '../../../../contracts/src/environment/insets'
+import type { SafeAreaInsets } from '@thestralui/contracts/environment/insets'
 const noop = () => () => {}
 const empty = () => ''
 export function bindWindowStyles(

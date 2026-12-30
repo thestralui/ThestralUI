@@ -5,7 +5,7 @@ import {
   getVariableValue,
   styled,
   type AnimationDriver,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { useState } from 'react'
 import {
   PixelRatio,

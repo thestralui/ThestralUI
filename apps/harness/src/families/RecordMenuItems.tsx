@@ -1,6 +1,6 @@
-import { Check, ChevronRight, Search } from '@thestralui/local-icons'
+import { Check, ChevronRight, Search } from 'thestralui/icons'
 import { useState } from 'react'
-import { Pressable } from '@thestralui/react-native-web'
+import { Pressable } from 'thestralui/react-native-web'
 import { ContextMenu, Menu, Text, YStack } from 'thestralui'
 
 const row = {

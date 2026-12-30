@@ -1,4 +1,4 @@
-import { defaultOffset } from '../../../../core/src/style/expand/defaultOffset'
+import { defaultOffset } from '@thestralui/core/style/expand/defaultOffset'
 import { getRgba, normalizeColor } from './normalizeColor'
 
 export function normalizeShadow({

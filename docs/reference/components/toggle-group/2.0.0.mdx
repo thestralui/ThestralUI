@@ -24,11 +24,7 @@ package: toggle-group
 
 ## Installation
 
-ToggleGroup is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/toggle-group
-```
+ToggleGroup is included in `thestralui`.
 
 ## Native rendering
 
@@ -271,7 +267,7 @@ You can also use `activeTheme` to apply a theme when active:
 For custom components inside `ToggleGroup.Item` that need to know the active state, use the `useToggleGroupItem` hook:
 
 ```tsx
-import { useToggleGroupItem, ToggleGroup } from '@thestralui/toggle-group'
+import { useToggleGroupItem, ToggleGroup } from 'thestralui/unstyled'
 import { Text } from 'thestralui'
 
 function CustomLabel({ children }: { children: string }) {

@@ -1,7 +1,7 @@
 import {
   useConfiguration,
   type AnimationDriverWithAnimatedNumbers,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { useRef } from 'react'
 import { Button, Paragraph, View, YStack } from 'thestralui'
 

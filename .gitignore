@@ -4,7 +4,9 @@
 # keep types in repo to track them
 # but map can be ignored and just published on npm
 **/types/**/*.d.ts.map
-
+/packages/thestralui/types/entries/**/*.js
+/packages/thestralui/types/entries/**/*.js.map
+**/.thestralui-build-lock/
 
 .turbo
 
@@ -58,6 +60,7 @@ apps/starters/zero-runtime/receipts.json
 apps/harness/ios
 apps/harness/android
 **/android/build/
+**/android/.cxx/
 
 .expo
 .vite-inspect
@@ -73,48 +76,3 @@ zz-typeperf*
 
 # thestralui-build writes these per build and removes them on exit; an interrupted build leaves one behind
 .thestralui-build-tsconfig-*.json
-
-# Local inputs generated from the content packs for the existing publishable packages.
-/code/core/config-default/src/animations.native.ts
-/code/core/config-default/src/animations.ts
-/code/core/config-default/src/css-animation-hooks.ts
-/code/core/config-default/src/index.ts
-/code/core/config-default/src/presets.ts
-/code/core/config-v5/src/theme-builder/defaultComponentThemes.ts
-/code/core/config-v5/src/theme-builder/defaultPalettes.ts
-/code/core/config-v5/src/theme-builder/defaultTemplates.ts
-/code/core/config-v5/src/theme-builder/defaultTemplatesStronger.ts
-/code/core/config-v5/src/theme-builder/defaultTemplatesStrongest.ts
-/code/core/config-v5/src/v5/subtleChildrenThemes.ts
-/code/core/config-v5/src/v5/v5-builder.ts
-/code/core/config-v5/src/v5/v5-subtle-builder.ts
-/code/core/config-v5/src/v5/v5-templates.ts
-/code/core/config-v5/src/v5/v5-themes.ts
-/code/core/config/src/fonts.ts
-/code/core/config/src/media.ts
-/code/core/config/src/settings.ts
-/code/core/config/src/v5-fonts.ts
-/code/core/config/src/v5-preset.ts
-/code/core/config/src/v5-subtle.ts
-/code/core/config/src/v5.ts
-/code/core/config/src/v6-base-preset.ts
-/code/core/config/src/v6-preset.ts
-/code/core/config/src/v6-tailwind-scales.generated.ts
-/code/core/shorthands/src/index.ts
-/code/core/shorthands/src/v4.ts
-/code/core/shorthands/src/v5.ts
-/code/core/shorthands/src/v6.ts
-/code/core/themes/src/defaults.ts
-/code/core/themes/src/generated-v5-subtle.ts
-/code/core/themes/src/generated-v5.ts
-/code/core/themes/src/generated.ts
-/code/core/themes/src/index.ts
-/code/core/themes/src/tailwind-colors.ts
-/code/core/themes/src/themeTypes.ts
-/code/core/themes/src/tokens.ts
-/code/core/themes/src/utils.ts
-/code/core/themes/src/v5-color-scales.generated.ts
-/code/core/themes/src/v5-color-scales.ts
-/code/core/themes/src/v5-subtle.tsx
-/code/core/themes/src/v5-tokens.ts
-/code/core/themes/src/v5.tsx

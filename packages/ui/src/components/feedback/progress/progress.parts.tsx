@@ -125,9 +125,10 @@ const ProgressIndicator = createStyledHOC(
         {...indicatorProps}
         ref={forwardedRef}
         // only the indicator's slide transitions; `width` is a layout jump
-        transition={
-          resized || (!isWeb && !context.width) ? null : { transform: transition }
-        }
+        {...(transition !== undefined && {
+          transition:
+            resized || (!isWeb && !context.width) ? null : { transform: transition },
+        })}
       />
     )
   }
@@ -219,7 +220,7 @@ export const ProgressFrame = styled(YStack, {
 })
 
 export interface ProgressExtraProps {
-  native?: import('../../../../../core/src/controls/platform').NativeValue<
+  native?: import('@thestralui/core/controls/platform').NativeValue<
     'mobile' | 'ios' | 'android'
   >
   tintColor?: ColorTokens | string

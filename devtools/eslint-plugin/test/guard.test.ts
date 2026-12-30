@@ -58,7 +58,7 @@ tester.run('no-host-elements', rules['no-host-elements'], {
   ],
 })
 
-const ui = `import { Button, YStack } from 'thestralui'; import * as T from '@thestralui/ui';`
+const ui = `import { Button, YStack } from 'thestralui'; import * as T from 'thestralui/unstyled';`
 tester.run('no-style-overrides', rules['no-style-overrides'], {
   valid: [
     `${ui} const a = <YStack p="4" gap="6" bg="blue" />`,
@@ -94,7 +94,7 @@ tester.run('require-icon-button-label', rules['require-icon-button-label'], {
   ],
   invalid: [
     {
-      code: `import { Button as Action } from '@thestralui/button'; const a = <Action icon={Pin} />`,
+      code: `import { Button as Action } from 'thestralui/button'; const a = <Action icon={Pin} />`,
       errors: [{ messageId: 'missingLabel' }],
     },
     {
@@ -121,7 +121,7 @@ tester.run('strict-tokens', rules['strict-tokens'], {
   ],
 })
 
-const glass = `import { Glass } from '@thestralui/glass';`
+const glass = `import { Glass } from 'thestralui/glass';`
 tester.run('no-glass-in-list', rules['no-glass-in-list'], {
   valid: [
     `${glass} const a = <Glass><FlatList data={d} renderItem={({ item }) => <Row item={item} />} /></Glass>`,
@@ -147,7 +147,7 @@ tester.run('no-glass-in-list', rules['no-glass-in-list'], {
       errors: [{ messageId: 'glassInList' }],
     },
     {
-      code: `import * as G from '@thestralui/glass'; const a = <YStack>{items.map((i) => <Row key={i}><G.Glass /></Row>)}</YStack>`,
+      code: `import * as G from 'thestralui/glass'; const a = <YStack>{items.map((i) => <Row key={i}><G.Glass /></Row>)}</YStack>`,
       errors: [{ messageId: 'glassInList' }],
     },
   ],
@@ -169,7 +169,7 @@ tester.run('no-nested-glass', rules['no-nested-glass'], {
       errors: [{ messageId: 'nestedGlass' }],
     },
     {
-      code: `import { Glass as Pane } from '@thestralui/glass'; const a = <Pane>{open && <Pane />}</Pane>`,
+      code: `import { Glass as Pane } from 'thestralui/glass'; const a = <Pane>{open && <Pane />}</Pane>`,
       errors: [{ messageId: 'nestedGlass' }],
     },
   ],
@@ -208,7 +208,7 @@ tester.run('no-layered-glass', rules['no-layered-glass'], {
       errors: [{ messageId: 'backdrop' }],
     },
     {
-      code: `import { Glass as Material } from '@thestralui/glass'; function Glass(p) { return <Material {...p}/> } const GlassFill = () => <Glass pos="absolute" />`,
+      code: `import { Glass as Material } from 'thestralui/glass'; function Glass(p) { return <Material {...p}/> } const GlassFill = () => <Glass pos="absolute" />`,
       errors: [{ messageId: 'backdrop' }],
     },
     {

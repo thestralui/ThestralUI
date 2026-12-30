@@ -1,4 +1,4 @@
-import { StackZIndexRoot, useStackedZIndex } from '@thestralui/z-index-stack'
+import { StackZIndexRoot, useStackedZIndex } from 'thestralui/unstyled'
 import { Text, YStack } from 'thestralui'
 
 function Layer({ name }: { name: string }) {

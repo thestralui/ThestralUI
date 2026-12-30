@@ -27,7 +27,7 @@ import {
   visibleMapPins,
   zoomControls,
 } from './map-projection'
-import { formatControlMessage } from '../../../../../core/src/messages'
+import { formatControlMessage } from '@thestralui/core/messages'
 import { minimumControlSize } from '../../overlays/presentation/presentation-metrics'
 import { PresentationButton } from '../../actions/button/presentation-button'
 import { PresentationSurface } from '../../overlays/presentation/presentation-surface'

@@ -5,7 +5,7 @@ import { createFont } from './createFont'
 import type { DeepVariableObject } from './createVariables'
 import { createVariables } from './createVariables'
 import { registerCSSVariable, variableToCSS } from './theme/variable-output'
-import { nativeFontFamily as resolveFamily } from '../runtime/ports/nativeFontFamily'
+import { nativeFontFamily as resolveFamily } from '@thestralui/core/typography/font-family'
 import { fontVariables } from '../runtime/ports/fontVariables'
 import type { GenericFont } from './types/types'
 

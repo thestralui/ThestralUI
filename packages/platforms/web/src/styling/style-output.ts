@@ -1,11 +1,11 @@
-import type { RulesToInsert } from '../../../../contracts/src/styling/style-output'
+import type { RulesToInsert } from '@thestralui/contracts/styling/style-output'
 import {
   hasDocument,
   perDocument,
   createRuntimeSheet,
   getCSSLayer,
 } from './browserStyles'
-import { ruleStore, getStyleNonce } from '../server/node/request-store'
+import { ruleStore, getStyleNonce } from '@thestralui/web/server/node/request-store'
 
 const isProd = process.env.NODE_ENV === 'production'
 

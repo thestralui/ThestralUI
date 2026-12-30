@@ -17,14 +17,10 @@
     "test:streaming": "node -r esbuild-register ../../../node_modules/.bin/playwright test streaming.integration.test.js"
   },
   "dependencies": {
-    "@thestralui/animations-css": "workspace:*",
-    "@thestralui/core": "workspace:*",
-    "@thestralui/linear-gradient": "workspace:*",
+    "@thestralui/presets": "workspace:*",
     "@thestralui/react-native-svg": "workspace:*",
-    "@thestralui/react-native-web-lite": "workspace:*",
-    "@thestralui/shorthands": "workspace:*",
-    "@thestralui/tailwind": "workspace:*",
     "@thestralui/themes": "workspace:*",
+    "@thestralui/web": "workspace:*",
     "thestralui": "workspace:*"
   },
   "devDependencies": {

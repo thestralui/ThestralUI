@@ -16,7 +16,7 @@ export async function starterArchiveOverrides(
 ) {
   const packages = expandInternalPackageClosure(
     await discoverPublicWorkspacePackages(root),
-    ['thestralui', '@thestralui/config', '@thestralui/eslint-plugin']
+    ['thestralui', '@thestralui/eslint-plugin']
   )
   const hashes: Record<string, string> = {}
   const overrides: Record<string, string> = {}

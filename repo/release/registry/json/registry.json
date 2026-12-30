@@ -10,7 +10,6 @@
       "title": "Accordion",
       "description": "v2-look Accordion: theme background, padding, cursor, and hover/focus/press color styling on the unstyled @thestralui/ui Accordion Trigger and Content. The behavior keeps only the Collapsible trigger/content behavior.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -35,7 +34,6 @@
       "title": "AlertDialog",
       "description": "v2-look AlertDialog: scrim background on the Overlay and background/border/padding/radius/shadow on the Content, over the unstyled @thestralui/ui AlertDialog behavior.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "registryDependencies": [
@@ -61,8 +59,6 @@
       "title": "Button",
       "description": "Button with named sizes, circular, outlined, quiet and soft styles, plus leading and trailing icons.",
       "dependencies": [
-        "@thestralui/core",
-        "@thestralui/glass",
         "thestralui"
       ],
       "registryDependencies": [
@@ -97,7 +93,6 @@
       "title": "Card",
       "description": "v2-look Card: theme background over the unstyled @thestralui/ui Card behavior (structural layout + the size mechanism for size-derived radius and Header/Footer padding). Statics: Card.Header, Card.Footer, Card.Background.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -116,8 +111,6 @@
       "title": "Checkbox",
       "description": "v2-look Checkbox: token-based sizing, theme background/border/focus styling, a muted disabled fill with a visible outline, and a centered indicator over the unstyled @thestralui/ui Checkbox behavior.",
       "dependencies": [
-        "@thestralui/core",
-        "@thestralui/helpers-thestralui",
         "thestralui"
       ],
       "registryDependencies": [
@@ -150,7 +143,6 @@
       "title": "Dialog",
       "description": "v2-look Dialog: scrim background on the Overlay and background/border/padding/radius/shadow on the Content, over the unstyled @thestralui/ui Dialog behavior (which keeps only positioning + pointer-event bookkeeping).",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -173,7 +165,6 @@
       "title": "Input",
       "description": "v2-look Input and TextArea: theme palette, border, background, body font, and hover/focus color styling on the unstyled @thestralui/ui Input/TextArea behavior (which keeps only structural sizing + the native outline reset).",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -202,8 +193,6 @@
       "title": "Label",
       "description": "v2-look Label: theme text color + press color feedback, over the unstyled @thestralui/ui Label behavior (label element, flex alignment, selection/cursor resets, the size-derived font mechanism, and the htmlFor/aria wiring).",
       "dependencies": [
-        "@thestralui/core",
-        "@thestralui/text",
         "thestralui"
       ],
       "categories": [
@@ -226,7 +215,6 @@
       "title": "ListItem",
       "description": "v2-look ListItem: theme palette, border, cursor, hover/press color styling, text color, the outlined/active appearance, and disabled dimming, over the unstyled @thestralui/ui ListItem behavior (which keeps structural layout + the size mechanism + the disabled pointer-event block).",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "registryDependencies": [
@@ -261,7 +249,6 @@
       "title": "Popover",
       "description": "v2-look Popover: token-based padding and radius with theme background and arrow border styling, over the unstyled @thestralui/ui Popover behavior.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -284,7 +271,6 @@
       "title": "Progress",
       "description": "v2-look Progress: theme background on the track and indicator + pill radius on the track, over the unstyled @thestralui/ui Progress behavior (clip, size-derived track height, and the indeterminate/complete/loading state machine). Static: Progress.Indicator.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -303,7 +289,6 @@
       "title": "RadioGroup",
       "description": "v2-look RadioGroup: token-based item sizing, theme background/border/focus styling, disabled dimming, and a centered color indicator over the unstyled @thestralui/ui RadioGroup behavior.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -332,9 +317,6 @@
       "title": "Select",
       "description": "v2-look Select: styled trigger/value/icon, viewport with shadow, items with highlight + check indicator, scroll buttons and separators, over the unstyled @thestralui/ui Select behavior. Adapts to a Sheet on native.",
       "dependencies": [
-        "@thestralui/core",
-        "@thestralui/helpers-thestralui",
-        "@thestralui/web",
         "thestralui"
       ],
       "categories": [
@@ -371,7 +353,6 @@
       "title": "Separator",
       "description": "v2-look Separator: theme line color over the unstyled @thestralui/ui Separator behavior (orientation + layout + the collapsed 1px rule, transparent by default). Supports the vertical variant.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -390,7 +371,6 @@
       "title": "Sheet",
       "description": "v2-look Sheet: styled handle (open/closed opacity), dimmed overlay, rounded background, padded container and scroll view, plus the controlled composition, over the unstyled @thestralui/ui Sheet behavior.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -421,7 +401,6 @@
       "title": "Slider",
       "description": "v2-look Slider: track color + radius, active-range fill color + radius, and thumb border/background/hover/press/focus color styling, over the unstyled @thestralui/ui Slider behavior (which keeps fill/clip/positioning + the thumb size mechanism).",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -453,9 +432,6 @@
       "title": "Surface",
       "description": "Surface: a copied panel/well/toolbar fixture with composable chrome and interaction facets plus a relative `level` theme boundary. Nothing is on by default; every facet is opt-in.",
       "dependencies": [
-        "@thestralui/card",
-        "@thestralui/core",
-        "@thestralui/text",
         "thestralui"
       ],
       "registryDependencies": [
@@ -493,7 +469,6 @@
       "title": "Switch",
       "description": "v2-look Switch: token-based frame and thumb sizing with theme background and focus styling, over the unstyled @thestralui/ui Switch behavior.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "registryDependencies": [
@@ -526,7 +501,6 @@
       "title": "Tabs",
       "description": "v2-look Tabs: token-based trigger sizing with theme background, hover/press/focus styling, and disabled dimming over the unstyled @thestralui/ui Tabs behavior.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -552,9 +526,8 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "v2-look Toast (v2 composable API): card background/border/radius/padding/shadow/focus outline, styled title/description text, rounded close button, action/cancel buttons, and the styled parts used by the default Toast.List renderer, over the unstyled @thestralui/toast behavior (state engine, stacking, drag-to-dismiss, timers).",
+      "description": "v2-look Toast (v2 composable API): card background/border/radius/padding/shadow/focus outline, styled title/description text, rounded close button, action/cancel buttons, and the styled parts used by the default Toast.List renderer, over the unstyled thestralui/toast behavior (state engine, stacking, drag-to-dismiss, timers).",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [
@@ -587,7 +560,6 @@
       "title": "ToggleGroup",
       "description": "v2-look ToggleGroup: theme palette, border, hover/press/focus color styling, and the default active (pressed-on) appearance on the unstyled @thestralui/ui ToggleGroup Item. The behavior keeps only structural layout + the size mechanism and emits aria-pressed/data-state.",
       "dependencies": [
-        "@thestralui/core",
         "thestralui"
       ],
       "categories": [

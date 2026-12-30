@@ -1,0 +1,22 @@
+# @thestralui/reanimated
+
+[. types] types/driver.d.ts
+TransitionConfig = export type TransitionConfig = SpringConfig | TimingConfig;
+createAnimatedComponent = export declare function createAnimatedComponent(host: React.ComponentType<any>): React.ComponentType<any>;
+createReanimatedDriver = export declare function createReanimatedDriver<A>(animations: A, { resolve, hasTransition, getTransitionForKey, easingToBezier, useIsomorphicLayoutEffect, useEvent, webHosts, computedStyle, }: Rules): ReanimatedDriver<A>;
+[./clone types] types/clone.d.ts
+cloneAnimationValue = cloneAnimationValue: (value: unknown) => unknown
+[./createAnimationsCompiler types] types/createAnimationsCompiler.d.ts
+createAnimations = export declare function createAnimations<A extends Record<string, TransitionConfig>>(animationsConfig: A): AnimationDriver<A>;
+[./driver types] types/driver.d.ts
+[./index.compiler types] types/index.compiler.d.ts
+createAnimations = export declare function createAnimations<A extends Record<string, TransitionConfig>>(animationsConfig: A): AnimationDriver<A>;
+[./normalize-colors types] types/normalize-colors.d.ts
+[./normalizeColor types] types/normalizeColor.d.ts
+default = export default function normalizeColor(color: string): number | null;
+[./normalizeColor.native types] types/normalizeColor.native.d.ts
+default = function normalizeColor(color: string | number): number | null
+[./textInputHost types] types/textInputHost.d.ts
+createAnimatedTextInput = createAnimatedTextInput: ((animate: (host: ComponentType<any>) => ComponentType<any>) => ComponentType<any>) | undefined
+[./textInputHost.native types] types/textInputHost.native.d.ts
+createAnimatedTextInput = export declare function createAnimatedTextInput(animate: (host: ComponentType<any>) => ComponentType<any>): ComponentType<any>;

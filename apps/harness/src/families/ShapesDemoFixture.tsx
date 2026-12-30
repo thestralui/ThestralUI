@@ -1,5 +1,5 @@
-import { Square } from '@thestralui/shapes'
-import { Square as UISquare } from '@thestralui/ui'
+import { Square } from 'thestralui/shapes'
+import { Square as UISquare } from 'thestralui/unstyled'
 import { Square as BundleSquare, Text, XStack, YStack } from 'thestralui'
 
 export function ShapesDemoFixture() {

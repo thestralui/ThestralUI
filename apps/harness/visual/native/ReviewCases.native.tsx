@@ -1,15 +1,15 @@
-import * as renderList from '../../../../packages/integrations/rendering/legend-list/src/list'
-import { Alert } from '@thestralui/alert'
-import { AspectRatio } from '@thestralui/aspect-ratio'
-import { Badge } from '@thestralui/badge'
-import { Breadcrumbs } from '@thestralui/breadcrumbs'
-import { Chip } from '@thestralui/chip'
-import { Empty } from '@thestralui/empty'
-import { FastList } from '@thestralui/fast-list'
-import { SystemSymbol } from '@thestralui/glass/native'
-import { Kbd } from '@thestralui/kbd'
-import { Backpack, Check } from '@thestralui/local-icons'
-import { Skeleton } from '@thestralui/skeleton'
+import * as renderList from '@thestralui/private-ui/legend-list'
+import { Alert } from '@thestralui/private-ui/alert'
+import { AspectRatio } from '@thestralui/private-ui/aspect-ratio'
+import { Badge } from '@thestralui/private-ui/badge'
+import { Breadcrumbs } from '@thestralui/private-ui/breadcrumbs'
+import { Chip } from '@thestralui/private-ui/chip'
+import { Empty } from '@thestralui/private-ui/empty'
+import { FastList } from '@thestralui/private-ui/fast-list'
+import { SystemSymbol } from 'thestralui/glass/native'
+import { Kbd } from '@thestralui/private-ui/kbd'
+import { Backpack, Check } from 'thestralui/icons'
+import { Skeleton } from '@thestralui/private-ui/skeleton'
 import { useState } from 'react'
 import { Platform, PlatformColor, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -535,7 +535,7 @@ function Sample({ name }: { name: ReviewName }) {
       )
     case 'ReviewBadge': {
       if (!ios) return <Badge count={3} alignSelf="center" />
-      const { decorateBadge } = require('@thestralui/badge/setup-swift-ui')
+      const { decorateBadge } = require('@thestralui/expo-ui/badge')
       const {
         Host,
         List,

@@ -15,7 +15,7 @@ const syntax = ['ts', 'tsx', 'js', 'jsx', 'cjs', 'mjs', 'cts', 'mts']
 export function platformCompilers(platform) {
   const alternatives = new Set(
     globSync(
-      '{code/{core,ui}/*,packages/content/*,packages/content/fonts/*,devtools/{cli,cli/*,create-thestralui,editor/language-service,editor/vscode,eslint-plugin}}/src/**/*.{android,ios,native,web}.{' +
+      '{packages/**,tests/{components,core,monorepo,text,packages/*},devtools/{cli,compiler,create-thestralui,editor/language-service,editor/vscode,eslint-plugin}}/src/**/*.{android,ios,native,web}.{' +
         syntax +
         '}'
     ).map((path) => resolve(path).replace(/\.(?:android|ios|native|web)\.[^.]+$/, ''))

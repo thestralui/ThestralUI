@@ -26,11 +26,7 @@ Sheet is a bottom panel for mobile-friendly dialogs and action menus. It support
 
 ## Installation
 
-Sheet is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/sheet
-```
+Sheet is included in `thestralui`.
 
 <Notice theme="blue">
   For native apps, we recommend [setting up native
@@ -41,7 +37,7 @@ npm install @thestralui/sheet
 ## Anatomy
 
 ```tsx
-import { Sheet } from 'thestralui' // or '@thestralui/sheet'
+import { Sheet } from 'thestralui' // or 'thestralui/sheet'
 
 export default () => (
   <Sheet>
@@ -351,7 +347,7 @@ apply on every driver.
 ## Native system renderers
 
 Use `<Sheet native>` to request a platform presentation. On iOS, a native build
-containing `@thestralui/glass` supplies a UIKit sheet with its system material,
+containing `thestralui/glass` supplies a UIKit sheet with its system material,
 grabber, scroll expansion and keyboard handling. For example,
 `snapPoints={[100, 50]} defaultPosition={1}` opens at the medium detent and can
 expand to large. Place content inside a transparent `Sheet.Container` and use
@@ -364,7 +360,7 @@ A renderer registered at app startup takes precedence. ThestralUI owns open
 and position state, context, Adapt and the lifetime of one content tree.
 
 ```tsx
-import { setupNativeSheet, type NativeSheetRendererProps } from '@thestralui/sheet'
+import { setupNativeSheet, type NativeSheetRendererProps } from 'thestralui/unstyled'
 
 setupNativeSheet('ios', NativeSheetRenderer)
 ```
@@ -424,11 +420,12 @@ For the best gesture experience on iOS and Android, Sheet supports optional inte
 npm install react-native-gesture-handler
 ```
 
-2. Add the setup import to your app entry point (before any ThestralUI imports):
+2. Add the setup import to your app entry point (before rendering the app):
 
 ```tsx
 // App.tsx or index.js
-import '@thestralui/native/setup-gesture-handler'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
+setupGestureHandler()
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 export default function App() {

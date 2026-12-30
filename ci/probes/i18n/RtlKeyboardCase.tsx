@@ -1,5 +1,5 @@
-import { Menu } from '@thestralui/menu'
-import { RovingFocusGroup } from '@thestralui/roving-focus'
+import { Menu } from 'thestralui/menu'
+import { RovingFocusGroup } from 'thestralui/unstyled'
 import { RadioGroup, Slider, Tabs, ToggleGroup } from 'thestralui'
 
 const dir = 'rtl'

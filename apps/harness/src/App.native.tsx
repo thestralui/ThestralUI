@@ -1,5 +1,5 @@
-import { getGestureHandler } from '@thestralui/native'
-import { setupGestureHandler } from '@thestralui/native/setup-gesture-handler'
+import { getGestureHandler } from 'thestralui/native'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
 import { useFonts } from 'expo-font'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect, useState } from 'react'

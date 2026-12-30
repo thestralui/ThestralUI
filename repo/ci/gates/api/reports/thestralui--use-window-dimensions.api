@@ -1,7 +1,0 @@
-# @thestralui/use-window-dimensions
-
-[. types] types/index.d.ts
-configureInitialWindowDimensions = export declare function configureInitialWindowDimensions(next: WindowSize): void;
-useWindowDimensions = export declare function useWindowDimensions({ serverValue }?: {
-	serverValue?: WindowSize;
-}): WindowSize;

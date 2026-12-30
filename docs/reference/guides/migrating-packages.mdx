@@ -1,0 +1,450 @@
+---
+title: Migrating to the consolidated ThestralUI packages
+description: Update dependencies, setup, imports, navigation and theme persistence in an existing app.
+---
+
+Keep your preset, tokens, component skins and animation settings during this upgrade.
+The package layout changes independently of the appearance of your app.
+
+## Migrate an app
+
+Start in a clean checkout. Use the CLI from the same release as the new runtime.
+Run the preview from the app or monorepo root, then inspect the changes after writing.
+
+```sh
+npx @thestralui/cli migrate-packages .
+npx @thestralui/cli migrate-packages . --write
+git diff
+```
+
+The command reads JavaScript and TypeScript imports, re-exports, literal dynamic
+imports, require calls, module augmentations, bundler aliases and workspace
+manifests. Each workspace uses its own dependency declarations. The command keeps
+an existing version pin when several dependencies merge. It reports references
+that need a decision, including local tarballs and packages with no direct replacement.
+If a named import includes a retired binding, the command leaves that declaration
+and its dependency in place and names the binding for review. Check namespace
+imports and re-exports manually when a package split across several entries.
+The command leaves unrelated strings, lockfiles and generated output alone.
+
+Review the reported items before reinstalling. Set every ThestralUI package to the
+same release, replace local tarballs and update any package-manager overrides.
+If you consume the scoped release, keep the local dependency name `thestralui`
+and use `npm:@thestralui/thestralui@<version>` as its value. Use the package
+name in dependency lists and overrides. Paths such as `thestralui/presets/v6`
+and `thestralui/styling` belong in imports.
+
+Regenerate the lockfile, build the app and typecheck both the app and its
+config. Exercise each router and both design modes on every platform you ship.
+
+### Update resolvers and test transforms
+
+Resolve each public subpath through the package's `exports` map. Some entries
+point straight to an ES module with adjacent declarations. Others select an
+implementation by condition. Do not assume every entry is an object with a
+`react-native` key. In Node, enable `thestralui-compiler` when evaluating a
+native config for extraction. CommonJS callers need a Node version that can
+`require` synchronous ES modules, or they can use `import()`.
+
+In React Native Jest projects, keep the `react-native` export condition and
+let the transformer handle both `thestralui/` and `@thestralui/` in
+`node_modules`. Include `.mjs` in the files your transformer reads.
+
+## Change imports
+
+Applications use `thestralui` and its subpaths. The four reused package names
+now have **no root export**. Bare imports, including side-effect imports, fail.
+Tools and integrations that depend directly on a ring must choose a published subpath.
+
+For a browser app, import `createThestralUI` from `thestralui` and use the
+component entries in the table below. The build includes the browser services
+those components use. If an integration imports a component directly from a
+published `@thestralui/ui/components/` subpath, import `createThestralUI` or
+`installThestralUIConfig` from `thestralui/styling` instead. Use it once for
+the whole app. This includes the full set of browser services because direct
+imports bypass the component entries. A raw Dialog portal, for example, needs
+this setup even if the app already renders a provider.
+
+| Former import | Application entry |
+| --- | --- |
+| `@thestralui/core`, `@thestralui/web` | `thestralui/styling` for primitives and style helpers, `thestralui` for setup |
+| `@thestralui/native` | `thestralui/native` for the native facade, or the integration for the feature you use |
+| `@thestralui/ui` | `thestralui/unstyled` |
+| `@thestralui/button`, `@thestralui/sheet` and other scoped component packages | `thestralui/unstyled` preserves the component behavior and types. For a styled control use `thestralui/button`, `thestralui/sheet` or the matching component entry. |
+| `@thestralui/stacks` | Use `thestralui/grid` for `ResponsiveGrid`. Import `ResponsiveGridProps`, `fitVisibleItems` and the stack components from `thestralui/stack`. |
+| `@thestralui/sheet/system-presentation`, `@thestralui/sheet/keyboard-avoiding-view` | Use `thestralui/sheet` for the system presentation and keyboard avoidance APIs. |
+| `@thestralui/context-menu`, `@thestralui/create-menu` | `thestralui/menu` |
+| Behavior parts from the former component packages, including `SelectGroupFrame` and `useButton` | `thestralui/unstyled` keeps these primitives and their types. Review wildcard imports for code that uses both a component and its behavior parts. |
+| `@thestralui/create-system-font` | `@thestralui/presets/system-font/index` provides the system font factory and scales. |
+| `@thestralui/normalize-css-color`, `@thestralui/get-font-sized`, `@thestralui/font`, `@thestralui/helpers-icon` | Use the named exports from `thestralui/styling`. The default CSS color normalizer also lives at `@thestralui/core/color/normalize`. |
+| `@thestralui/linear-gradient` | `thestralui/gradient`. The existing `thestralui/linear-gradient` alias still works. |
+| Headless Checkbox, Radio, Switch and Tabs hooks, and behavior packages such as `@thestralui/focus-scope` | `thestralui/unstyled` |
+| Hook packages such as `@thestralui/use-direction`, `@thestralui/use-event` and `@thestralui/compose-refs` | `thestralui/hooks` |
+| `@thestralui/core/reset.css`, `@thestralui/web/reset.css` | `thestralui/reset.css` |
+| `@thestralui/core/native` | Use `thestralui/styling` for the styling API. Use `thestralui/native` for explicit native hosts and style vocabulary. |
+| `@thestralui/core/reactNativeTypes` | Import `RNTextProps` and `RNViewProps` from `thestralui/styling`. |
+| `@thestralui/core/theme-update`, `@thestralui/web/theme-update` | Import `ThemeUpdate` and `ThemeUpdateProps` from `thestralui` and the style helpers from `thestralui/styling`. |
+| `@thestralui/core/dom`, `@thestralui/web/dom` | `thestralui/dom` |
+| `@thestralui/web/typography` | `thestralui/styling` |
+| `@thestralui/glass`, `@thestralui/glass-runtime` | `thestralui/glass`, with `/native`, `/action`, `/same-style` and `/native-button` subpaths |
+| `@thestralui/local-icons`, `@thestralui/local-icons/all` | `thestralui/icons` and the lazy map at `thestralui/icons/all` |
+| `@thestralui/config/v5`, `/v5-subtle`, `/v6` | `thestralui/presets/v5`, `/v5-subtle`, `/v6` |
+| `@thestralui/config/v6-base`, `@thestralui/config/settings` | `@thestralui/presets/v6-base`, `@thestralui/presets/settings` for driver-free data |
+| `@thestralui/config-v5`, `@thestralui/colors` | `@thestralui/themes/v5-builder`, `@thestralui/palettes` |
+| `@thestralui/config/animations-*` and `@thestralui/config/v5-*` driver aliases | `thestralui/animations/css`, `/rn`, `/motion` or `/reanimated`. The CSS entry selects Reanimated on native. |
+| `@thestralui/tailwind` for primitives, `@thestralui/tailwind/vite` | `thestralui/tailwind`, `@thestralui/vite-plugin/tailwind` |
+| `@thestralui/react-native-web` | `thestralui/react-native-web` |
+| `@thestralui/helpers-thestralui/performance` | `thestralui/performance` |
+| `@thestralui/animations-css/extras`, `@thestralui/animations-css/animated-number` | `thestralui/animations/css` and `@thestralui/web/animated-number` |
+| `@thestralui/animations-css`, `@thestralui/animations-react-native`, `@thestralui/animations-motion`, `@thestralui/animations-reanimated` | Use the named `createAnimations` factory on `thestralui/animations/css`, `/rn`, `/motion` or `/reanimated`. |
+| `@thestralui/checkbox-headless`, `@thestralui/radio-headless`, `@thestralui/switch-headless`, `@thestralui/tabs-headless` | Use `thestralui/checkbox`, `thestralui/radio-group`, `thestralui/switch` and `thestralui/tabs`. |
+| `ThestralUIBuildOptions` from the root or a renderer | Use `import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'`. |
+| `@thestralui/dom` | HTML tables including `NATIVE_INPUT_TYPES` live in `@thestralui/core/html`, `StrictDOM` types, `AriaRole`, `InputType` and `AutoComplete` in `@thestralui/ui/styling/html/props` and native backing tables in `@thestralui/compiler/html/native-backing`. |
+| `@thestralui/style-grammar/runtime`, `/tooling`, `/tooling/candidate` | Use `@thestralui/core/style-grammar/runtime`, `@thestralui/tailwind/tooling` and `@thestralui/tailwind/classifier`. |
+| `@thestralui/native-registry` | Install and import `@thestralui/nitro-style-engine` to use the native style registry. |
+| `@thestralui/use-async` | Use the public async effects from `thestralui/hooks`. They also work before setup. |
+| `@thestralui/native/gesture-handler` | `thestralui/gesture-handler` |
+
+The main package still includes the drawn skins. Keep `SystemFilterChip` imports
+on `thestralui/glass/action`. Keep the conditional native button on
+`thestralui/glass/native-button` so browser builds select its stub.
+
+## Configure one runtime
+
+Call `createThestralUI` once per JavaScript realm. Pass its result to the
+provider. Declare both `ThestralUICustomConfig` and any `TypeOverride` on
+`thestralui`. Remove duplicate augmentations on the old ring names.
+
+```ts
+import { createThestralUI } from 'thestralui'
+import { defaultConfig } from 'thestralui/presets/v6'
+
+export const config = createThestralUI(defaultConfig)
+type AppConfig = typeof config
+
+declare module 'thestralui' {
+  interface ThestralUICustomConfig extends AppConfig {}
+}
+```
+
+Standalone browser roots that render `FocusScope` or `RemoveScroll` also need
+setup. Reuse the app config, or call `createThestralUI({})` once before
+rendering if the standalone root has no tokens or themes.
+
+The stock native preset uses Reanimated. Keep its native peers installed in the
+app. For optional keyboard dismissal and Android image sharing, supply the
+callbacks in the native config. Load each native peer inside its callback so
+the compiler can read the config in Node. Omit callbacks you do not use.
+
+```ts
+import { createThestralUI } from 'thestralui'
+import { defaultConfig } from 'thestralui/presets/v6'
+
+export const config = createThestralUI({
+  ...defaultConfig,
+  async afterKeyboardDismiss() {
+    const { KeyboardController } = await import('react-native-keyboard-controller')
+    await KeyboardController.dismiss()
+  },
+  async shareImageFiles(options) {
+    const { default: Share } = await import('react-native-share')
+    return Share.open(options)
+  },
+})
+```
+
+Replace each native registration import with an explicit call in your native
+entry before rendering the app. Import `setupOnePortal`, `setupTeleport`,
+`setupSafeArea`, `setupZeego`, `setupExpoUIMenu` or `setupBurnt` from
+`thestralui/native` for the integrations you use. Import `setupGestureHandler`
+from `thestralui/gesture-handler`. For example, `import '@thestralui/native/setup-burnt'`
+becomes the following.
+
+```ts
+import { setupBurnt } from 'thestralui/native'
+setupBurnt()
+```
+
+Remove the `@thestralui/native/setup-keyboard-controller` side-effect import.
+Sheet runs `afterKeyboardDismiss` after React Native dismisses the keyboard.
+For Android attachments, `shareImageFiles` receives validated local files or
+image data URLs. Return the chooser promise so cancellation is preserved.
+Text and URL sharing work without the callback. Install and link only the
+libraries you use, then rebuild the native app.
+
+For Expo, replace `@thestralui/native/android-typography` in the `plugins`
+array in your app config with `@thestralui/expo-modules/android-typography`.
+Add `@thestralui/expo-modules` to that app’s dependencies. The codemod does
+not edit plugin lists in `app.json`.
+
+## Register Motion on web
+
+If you use Motion, keep `thestralui` and install `@thestralui/motion` at
+the same release, alongside the `motion` peer. The driver still exports
+`animationsMotion` and `createAnimations`. Register the integration in the
+web config before using either one.
+
+```ts
+import * as motion from '@thestralui/motion'
+import { createThestralUI } from 'thestralui'
+import { animationsMotion, setupMotion } from 'thestralui/animations/motion'
+import { defaultConfig } from 'thestralui/presets/v6'
+
+setupMotion(motion)
+export const config = createThestralUI({ ...defaultConfig, animations: animationsMotion })
+```
+
+Run this code on both the server and the client when using SSR. Repeating
+the call with the same host is safe. Keep the host import and call in a
+web-only module in a universal app. The codemod can add the registration
+to a `*.web.ts` import. Review shared files and dynamic imports manually.
+The compiler can read the preset metadata without registering a host.
+
+## Persist the theme in Next.js
+
+Replace `@thestralui/next-theme` and `NextThemeProvider` with `ThemeProvider` from
+`thestralui/theme-persistence`. Remove `skipNextHead`. Keep the same storage key,
+theme names and mapping so existing preferences survive.
+
+In the App Router, put the provider in a client component in the root layout.
+Its inline script sets the initial class before hydration. For the Pages Router,
+supply the Next.js script wrapper in `pages/_app.tsx`.
+
+```tsx
+import Script from 'next/script'
+import { ThemeProvider } from 'thestralui/theme-persistence'
+
+export function Preferences({ children }: { children: React.ReactNode }) {
+  return (
+    <ThemeProvider
+      renderScript={(source) => (
+        <Script id="next-themes-script" strategy="beforeInteractive">
+          {source}
+        </Script>
+      )}
+    >
+      {children}
+    </ThemeProvider>
+  )
+}
+```
+
+Pass the resolved theme to `ThestralUIProvider`. See the
+[App and Pages Router examples](/docs/guides/next-js/) for the complete
+provider and `useRootTheme` wiring.
+
+## Rebuild compiler output and update tools
+
+Regenerate extracted files and CSS. The compiler now imports
+`_withStableStyle`, `_withNativeStyle` and `createCompiledThemeUpdateState` from
+`thestralui/compiled`, `Theme` from `thestralui/styling`, and DOM primitives from
+`thestralui/dom`. The standalone animated number and browser SVG targets are
+`@thestralui/web/animated-number` and `@thestralui/web/svg`. Keep the island
+loader in the app.
+
+| Previous tool | Replacement |
+| --- | --- |
+| `@thestralui/static`, `@thestralui/compiler-core`, `@thestralui/types` | `@thestralui/compiler`, `@thestralui/compiler/core`, `@thestralui/compiler/config` |
+| `@thestralui/static/loadThestralUI` | `@thestralui/compiler/loadThestralUI` for the Node loader and declarations |
+| `@thestralui/generate-themes`, `@thestralui/babel-plugin-fully-specified` | `@thestralui/compiler/generate-themes` and `@thestralui/compiler/babel` |
+| `@thestralui/vite-plugin-cjs` | `@thestralui/vite-plugin` |
+| `@thestralui/next-plugin` | Configure `thestralui-loader` directly in the webpack section of `next.config.mjs`. |
+| `@thestralui/helpers-node`, `@thestralui/to-tailwind` | `@thestralui/cli/options` and `@thestralui/cli/to-tailwind` |
+| `@thestralui/codemod-flat-values` | Run `thestralui codemod-flat-values --help` for flags and examples. |
+| `tama` | `thestralui` |
+| `thestralui add icon` | `thestralui icons add` |
+| `thestralui add font` | Install and configure the chosen font directly. The generated-font installer has no replacement. |
+| `thestralui update-template`, `ut` | Retired. Update your own template through source control. |
+
+## Removed APIs and packages
+
+| Removed | Migration |
+| --- | --- |
+| `@thestralui/assert` | Use an application assertion or the host's assertion library. |
+| `@thestralui/use-store` | Subscribe to the store with its React binding or React's `useSyncExternalStore`. |
+| `@thestralui/conditional-hooks` | Call hooks unconditionally and put conditional behavior inside the hook or a child component. |
+| `@thestralui/code-to-html` | Choose an app-owned renderer. There is no replacement package. |
+| `@thestralui/thestralui-dev-config` | Keep development settings in the project's own build configuration. |
+| `@thestralui/logo` and `@thestralui/logo/icon` | Supply an application asset. |
+| `@thestralui/native/setup-worklets`, `getWorklets`, `WorkletsAccessor`, `WorkletsState` | Remove the registration import. Use values and types from `react-native-worklets-core` directly where needed. |
+| `@thestralui/next-theme` | Move to [theme persistence](#persist-the-theme-in-nextjs). |
+| `@thestralui/config-base`, `@thestralui/theme-base` | Use the matching preset or theme pack. The old entries only threw on import. |
+| `@thestralui/calc`, `@thestralui/cubic-bezier-animator` | No standalone package remains. Keep application calculations local and use a supported animation driver. |
+| `@thestralui/polyfill-dev` | Remove the side-effect import. Define `__DEV__` in custom builds. |
+| `@thestralui/proxy-worm`, `@thestralui/native-bundle` | These were bundler and package-build internals. Use the bundler plugin or the build command. |
+| `@thestralui/config-default`, `@thestralui/test-design-system`, `@thestralui/fake-react-native`, `@thestralui/timer` | These are repository fixtures. Use your app's config, test doubles and timers. |
+| `thestralui/native-test`, `@thestralui/core/native-test` | Use the native export condition in your test resolver. The workspace test alias is private. |
+| `CreateAnimationsOptions` from `@thestralui/animations-reanimated` | Remove uses of this empty type. The Reanimated factory takes no options argument. The React Native driver's options still apply. |
+| `Axis` and `Box` from `@thestralui/animate-presence`, `@thestralui/ui` or `thestralui` | Declare local `type Axis = { min: number, max: number }` and `type Box = { x: Axis, y: Axis }` when needed. |
+| Native `createRovingFocusGroupScope` | Remove the empty scope call. Group and item own the scope. |
+
+### Browser compatibility imports
+
+Stop reaching through `@thestralui/react-native-web-lite/dist`. For
+`InteractionManager` and `exports/InteractionManager`, use the named
+`InteractionManager` export. For `vendor/react-native/FlatList` and
+`exports/vendor/react-native/FlatList`, use the named `FlatList` export.
+Both come from `@thestralui/web/react-native-compat/index`.
+Replace `modules/requestIdleCallback` with the browser scheduling API when
+available. The following private files have no replacement under either
+`dist/vendor/react-native/` or `dist/exports/vendor/react-native/`.
+
+- `JSEventLoopWatchdog`
+- `LayoutAnimation`
+- `PooledClass`
+- `StaticContainer`
+- `StaticRenderer`
+- `ViewabilityHelper`
+- `infoLog`
+
+### Runtime and diagnostics
+
+Remove reads and writes of the old global hooks. The config APIs and the
+installed adapters own the state for the current realm.
+
+- Read the config through `getConfig`. Remove `__thestraluiConfig`,
+  `__thestraluiEvaluationConfig`, `__thestraluiHasWarnedGlobalFallback` and
+  `__thestraluiPendingCheck`.
+- For the development inspector, import `setupDev` from `thestralui` and call
+  `setupDev({ visualizer: true })`. The inspector no longer assigns
+  `globalThis.ThestralUI`. Use the configured driver for transitions. Remove
+  `__thestraluiDevVisualizer`, `thestraluiAvoidTracking` and
+  `Symbol.for('thestralui.transitionResolver')`.
+- Importing the React Native animation driver no longer supplies a fallback
+  `requestAnimationFrame`. Run setup first or provide a frame scheduler in
+  isolated test hosts.
+- Use the gesture provider, press ownership API and Sheet configuration. Remove
+  `__thestralui_gesture__`, `__thestralui_press_state__`,
+  `__thestralui_gesture_enabled_freeze__`, `__thestralui_sheet_gesture_state__`,
+  `__thestralui_native_gesture_setup_complete` and the undocumented
+  `THESTRALUI_RNGH_PRESS_DELAY` override.
+- Use installed menu, overlay and notification bindings. Remove
+  `__thestralui_native-menu-adapter__`, `__thestralui_portal__`,
+  `__thestralui_native_portal_setup`, `__thestralui_native_burnt_setup`,
+  `__thestralui_native_worklets_setup_complete` and `__thestralui_worklets__`.
+  Read `getPortal().ready` (`PortalAccessor.ready`) from `thestralui/native`.
+  Native menu icon names accept strings.
+- Use the profiling API or an app-local timer. Remove `globalThis.time`,
+  `globalThis.willPrint` and `__TIMER__`.
+
+### Private consumers
+
+The navigation set, FastList, Chip, Badge, Alert, AspectRatio, Breadcrumbs, Empty,
+Kbd and Skeleton remain private. Public apps should supply their own components.
+Workspace consumers with the private bundle can run the codemod with `--private`.
+The bundle is never published.
+
+Replace `@thestralui/native-nav-theme/stack` and `/tabs` with the private
+navigation stack and tabs entries. Pass the Expo Router adapters and native
+screen hosts explicitly. The theme hook returns `theme` and `surfaces`. Derive
+the former `nativeStackScreenOptions` and `tabScreenOptions` with
+`getNativeStackScreenOptions(theme)` and `getTabScreenOptions(theme)`.
+See the [navigation guide](/docs/guides/native-nav-theme/).
+
+For `@thestralui/fast-list`, pass the renderer using
+`renderList={renderList}` after importing
+`* as renderList` from `@thestralui/private-ui/legend-list`. Pass a decorator
+to Badge when using its native SwiftUI appearance. The router and list entries
+no longer infer hosts or install a recycler when a prop is missing.
+
+### Check named imports after migrating
+
+The codemod updates package paths. Review the following imports separately,
+especially when your code re-exports a whole module. A name missing from one
+entry may still be available from a different public entry.
+
+#### Components, animation and setup
+
+- **`@thestralui/animations-react-native`** — `AnimatedText`, `AnimatedView`. On native the driver still implements these components, but the shared declaration for `thestralui/animations/rn` does not expose them. Use `Animated.Text` and `Animated.View` from React Native when you need native animated hosts.
+
+- **`@thestralui/animations-react-native`** — `useAnimatedNumber`, `useAnimatedNumberReaction`, `useAnimatedNumberStyle`, `useAnimatedNumbersStyle`. Import these hooks from `thestralui` for the configured animation driver. The shared declaration for `thestralui/animations/rn` exposes the factory.
+
+- **`@thestralui/card/surface`** — `getSurfaceCardProps`, `getSurfaceFill`, `SurfaceCardProps`. Import these helpers and the type from `thestralui/unstyled`.
+
+- **`@thestralui/helpers-thestralui/ControlSymbol`** — `CloseMark`, `SystemSymbol`, `SymbolEffect`, `SystemSymbolProps`. Import `SystemSymbol`, `SymbolEffect` and `SystemSymbolProps` from `thestralui/glass/native`. Supply your own close icon in place of `CloseMark`.
+
+- **`@thestralui/config/v5-subtle`** — `V5DefaultConfig`. Import the base type from `thestralui/presets/v5`. For the precise subtle preset type, use `typeof defaultConfig` with the subtle preset.
+
+- **`@thestralui/native`** — `isKeyboardControllerEnabled`, `getKeyboardControllerState`, `setKeyboardControllerState`, `KeyboardControllerState`. Remove reads and writes to the shared keyboard controller. Bind `afterKeyboardDismiss` in setup and read any additional controller state from your app’s keyboard library.
+
+- **`@thestralui/next-theme`** — `NextThemeProvider`. Use `ThemeProvider` from `thestralui/theme-persistence` with the router-specific script placement shown above.
+
+- **`@thestralui/normalize-css-color`** — `default`. Use the named `normalizeCSSColor` export from `thestralui/styling`. The default export is available from `@thestralui/core/color/normalize`.
+
+#### Overlay interactions and browser hosts
+
+The former `@thestralui/floating` package exposed the interaction layer used
+by the overlay components. Use the public overlay components for these
+behaviors. If your app implements its own popup, supply its interaction hooks
+and types alongside its positioning logic. The following names are absent
+from the replacement positioning package.
+
+- Context and event handling — `FloatingOverrideContext`, `UseFloatingProps`, `UseFloatingFn`, `UseFloatingOverrideFn`, `useFloatingRaw`, `createFloatingEvents`, `PopupTriggerMap`, `ElementProps`, `FloatingEvents`, `FloatingInteractionContext`, `OpenChangeReason`.
+- Interactions — `useInteractions`, `safePolygon`, `useHover`, `useFocus`, `useRole`, `useClick`, `useListNavigation`, `useTypeahead`, `useInnerOffset`, `inner`.
+- Delays — `FloatingDelayGroup`, `useDelayGroup`, `useDelayGroupContext`, `Delay`.
+- Interaction types — `UseHoverProps`, `HandleCloseFn`, `SafePolygonOptions`, `UseFocusProps`, `UseRoleProps`, `UseClickProps`, `UseListNavigationProps`, `UseTypeaheadProps`, `UseInnerOffsetProps`.
+
+- **`@thestralui/react-native-web-lite` and its `/without-animated` entry** — `requireNativeComponent`. Keep native component discovery inside your native implementation and provide a browser component separately.
+
+- **`@thestralui/react-native-web-lite/navigation`** — `Host`, `ScrollMetrics`, `ScrollProps`, `PressProps`. Use the types of the components passed to your navigation adapter. For example, derive props with `React.ComponentProps<typeof ScrollView>`.
+
+#### Generated code and runtime internals
+
+Rebuild extracted code with the matching compiler. Remove handwritten imports
+of compiler and renderer internals. For app components, use `styled` and
+the public theme and configuration APIs.
+
+- **`@thestralui/core/internal-runtime` and `@thestralui/web/internal-runtime`** — `createFrontendHTML`, `createFrontendStyled`, `createFrontendViews`, `mergeFrontendCondition`, `plainValueToPayload`, `regularStyleFrontend`, `FrontendComponent`, `FrontendHTMLTag`, `FrontendClassPlan`, `FrontendClassPlanEntry`, `FrontendClassSink`, `FrontendStaticConfig`, `StyleFrontend`, `StyleFrontendConfig`. These factories, plans and types belonged to the old styling frontend.
+
+- **`@thestralui/web/internal-runtime`** — `getStyleNonce`, `DocumentMarker`, `createVariables`, `parseFont`, `registerFontVariables`, `fixStyles`, `getThemeCSSRules`, `normalizeValueWithProperty`, `proxyThemeToParents`, `ensureThemeVariable`, `copyAuthoredThemeScheme`, `transformsToString`, `styleToCSS`, `useThemeWithState`. Font, theme and CSS generation now belong to the setup and rendering implementations.
+
+- **`@thestralui/web/internal-runtime`** — `androidMediaSize`, `registerNativeControlLabel`, `useNativeControlLabel`, `useKeyboardTarget`, `TargetKey`, `ChoiceInput`, `listenForReset`. Keep input labels, keyboard targets and form reset handling with the control implementation. For an integration using the Android measurement helper directly, import `androidMediaSize` from `@thestralui/native/rendering/androidMediaSize`.
+
+- **`@thestralui/next-plugin`** — `WithThestralUIProps`, `withThestralUI`. Register the webpack plugin and loader directly as shown above. Remove the wrapper options type.
+
+- **`@thestralui/native-bundle`** — `bundleNative`, `runCLI`, `BundleOptions`. Native bundles are produced by the package build. Remove calls to the old standalone build helper.
+
+- **`@thestralui/proxy-worm/empty-react-native-view`** — `default`. Remove the bundler placeholder. For a test double, supply a view mock in your own test setup.
+
+#### Removed application utilities
+
+- **`@thestralui/assert`** — `assertIsError`. Use a local assertion that narrows the thrown value to an error.
+
+- **`@thestralui/calc`** — `CalcVal`, `calc`. Move the calculation and its value type into your app.
+
+- **`@thestralui/cubic-bezier-animator`** — `animate`. Select a supported animation driver and configure its timing curve.
+
+- **`@thestralui/code-to-html`** — `codeToHTML`. Use your app’s code renderer.
+
+- **`@thestralui/conditional-hooks`** — `conditionalCallback`, `conditionalContext`, `conditionalDebugValue`, `conditionalDeferredValue`, `conditionalEffect`, `conditionalId`, `conditionalImperativeHandle`, `conditionalInsertionEffect`, `conditionalLayoutEffect`, `conditionalMemo`, `conditionalReducer`, `conditionalRef`, `conditionalState`, `conditionalSyncExternalStore`, `conditionalTransition`. Call the corresponding React hooks unconditionally. Move conditional behavior inside the callback or mount a separate component.
+
+- **`@thestralui/logo`** — `ThestralUILogo`, `ThestralUIIconSvg`, `LogoWords`, `LogoIcon`, `getTints`, `useTints`, `setTintFamily`, `TintFamily`, `setNextTintFamily`, `onTintFamilyChange`, `getDocsSection`, `onTintChange`, `setTintIndex`, `setDisableTintTheme`, `getDisableTintTheme`, `InitialPathContext`, `useTint`, `ThemeTint`, `ThemeTintAlt`, `SeasonProvider`. Use your app’s assets, theme state and routing. These were documentation-site features.
+
+- **`@thestralui/logo/icon`** — `LogoIcon`. Supply your own brand icon.
+
+- **`@thestralui/thestralui-dev-config`** — `animations`, `config`. Choose a preset and driver in the app’s configuration.
+
+- **`@thestralui/timer`** — `timer`. Use the host’s timing or profiling API.
+
+The following exports of `@thestralui/use-store` have no standalone
+replacement. Use the React binding for your chosen store or implement its
+subscription with `useSyncExternalStore`.
+
+- Stores and hooks — `configureUseStore`, `Store`, `useStore`, `useStoreDebug`, `createStore`, `useGlobalStore`, `useGlobalStoreSelector`, `createUseStore`, `createUseStoreSelector`, `useStoreSelector`, `getStore`, `getOrCreateStore`, `getStoreInfo`.
+- Tracking and comparison — `UNWRAP_PROXY`, `trackStoresAccess`, `onCreateStore`, `allStores`, `setIsInReaction`, `observe`, `useObserve`, `isEqualSubsetShallow`, `compare`.
+- Types — `CreateStoreListener`, `StoreTracker`, `Selector`, `UseStoreSelector`, `UseStoreOptions`, `StoreInfo`, `UseStoreConfig`, `ComparisonFn`.
+
+#### Test-only imports
+
+Both `@thestralui/core/native-test` and `thestralui/native-test` retire
+their entire export surfaces. Configure your test resolver for the
+`react-native` condition and import the production entries under test.
+Keep mocks in the test project.
+
+- **`@thestralui/config-default`** — `getDefaultThestralUIConfig`, `default`. Create the test config using the same public preset and setup API as your application.
+
+- **`@thestralui/test-design-system`** — `MyStack`, `MySizableText`, `MyMediaVariantText`. Define test components in your fixture.
+
+- **`@thestralui/fake-react-native`** — `Pressable`, `usePressability`, `default`, `Platform`, `PlatformColor`, `StyleSheet`, `Image`, `View`, `Text`, `TextInput`, `ScrollView`, `Dimensions`, `PixelRatio`, `Animated`, `Easing`, `Appearance`, `useColorScheme`, `findNodeHandle`, `unstable_batchedUpdates`, `unstable_TextAncestorContext`, `codegenNativeCommands`, `codegenNativeComponent`. Use your React Native test environment or explicit test doubles. The repository’s fake host is private.
+
+- **`@thestralui/fake-react-native/pressEvent`** — `pressEvent`. Create a press event in your test framework.

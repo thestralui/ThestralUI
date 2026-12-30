@@ -6,7 +6,7 @@ import { YStack } from '../../layout/stack'
 import type { TextParentStyles } from '../../typography/text'
 import { SizableText, textParentProps, wrapChildrenInText } from '../../typography/text'
 import type { ColorTokens, ComponentSize, GetProps } from '../../../styling/types/types'
-import type { NativeValue } from '../../../../../core/src/controls/platform'
+import type { NativeValue } from '@thestralui/core/controls/platform'
 import type { SystemListItem } from '../../../styling/systemComponents'
 import { createStyledContext } from '../../../styling/createStyledContext'
 import { getConfig } from '../../../styling/config'
@@ -20,7 +20,11 @@ import { View } from '../../../styling/View'
 import type { ElementType, FunctionComponent, JSX, ReactNode } from 'react'
 import { Children, cloneElement, createContext, isValidElement, useId } from 'react'
 
-import { accessoryRow, getNativeListItemProps, useChoiceFrame } from './native-list-item'
+import {
+  getAccessoryRow,
+  getNativeListItemProps,
+  useChoiceFrame,
+} from './native-list-item'
 
 const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
 
@@ -309,7 +313,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     context.variant == null &&
     !('variant' in host && host.variant) &&
     !host.asChild
-      ? accessoryRow
+      ? getAccessoryRow()
       : undefined
   const titleStyle = row
     ? {

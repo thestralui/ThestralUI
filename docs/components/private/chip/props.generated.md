@@ -1,6 +1,6 @@
 # chip public props
 
-## `@thestralui/chip:Chip`
+## `@thestralui/private-ui/chip:Chip`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -16,7 +16,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `size?` | `ComponentSize \| undefined` |
 | `value?` | `string \| undefined` |
 
-## `@thestralui/chip:TagGroup`
+## `@thestralui/private-ui/chip:TagGroup`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

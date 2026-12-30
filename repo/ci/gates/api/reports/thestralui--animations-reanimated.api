@@ -1,6 +1,0 @@
-# @thestralui/animations-reanimated
-
-[. types] types/index.d.ts
-CreateAnimationsOptions = export type CreateAnimationsOptions = {};
-TransitionConfig = export type TransitionConfig = SpringConfig | TimingConfig;
-createAnimations = export declare function createAnimations<A extends AnimationsConfig>(animations: A): AnimationDriverWithAnimatedNumbers<A>;

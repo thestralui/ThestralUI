@@ -15,17 +15,17 @@ import {
   unwrapExpression,
   yukuFactory,
   type CompilerTarget,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import {
   createThestralUICompilerHost,
   loadThestralUIFromModules,
   loadThestralUISync,
   type ThestralUIProjectInfo,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 import { beforeAll, describe, expect, onTestFinished, test } from 'vitest'
 
 const configPath = resolve(import.meta.dirname, 'lib/thestralui.config.cjs')
-const coreId = resolvedModuleId('/virtual/@thestralui/core.mjs')
+const coreId = resolvedModuleId('/virtual/thestralui/styling.mjs')
 const extraModuleId = resolvedModuleId('/virtual/e3-extra-components.mjs')
 let projectInfo: ThestralUIProjectInfo
 
@@ -39,7 +39,7 @@ beforeAll(() => {
   projectInfo = loadThestralUISync({
     platform: 'web',
     config: configPath,
-    components: ['@thestralui/core'],
+    components: ['thestralui/styling'],
   })
 })
 
@@ -65,7 +65,7 @@ function compile(
         id,
         source,
         imports: [
-          { specifier: '@thestralui/core', resolvedId: coreId, external: true },
+          { specifier: 'thestralui/styling', resolvedId: coreId, external: true },
           ...(hostOptions?.extraModule
             ? [
                 {
@@ -104,7 +104,7 @@ function compile(
       ...(hostOptions?.extraModule ? [hostOptions.extraModule.component] : []),
     ],
     componentModules: [
-      { moduleName: '@thestralui/core', resolvedId: coreId },
+      { moduleName: 'thestralui/styling', resolvedId: coreId },
       ...(hostOptions?.extraModule
         ? [{ moduleName: hostOptions.extraModule.moduleName, resolvedId: extraModuleId }]
         : []),
@@ -136,7 +136,7 @@ function compactCss(css: string): string {
 describe('E3 shared ThestralUI lowerer', () => {
   test('keeps disableOptimization candidates on the runtime path', () => {
     const source = `
-import { Text } from '@thestralui/core'
+import { Text } from 'thestralui/styling'
 export const App = () => <Text color="red" disableOptimization>runtime</Text>
 `
     for (const target of ['web', 'native'] as const) {
@@ -158,7 +158,7 @@ export const App = () => <Text color="red" disableOptimization>runtime</Text>
   test('preserves ordered className overrides and emits pseudo/media/theme/group/font CSS', () => {
     const source = `
 // π🙂 UTF-16 parity sentinel
-import { Text, View } from '@thestralui/core'
+import { Text, View } from 'thestralui/styling'
 const override = { padding: 14 }
 export const App = () => (
   <View
@@ -204,7 +204,7 @@ export const App = () => (
 
   test('keeps a transition byte-identical for animatedBy css with a single non-CSS driver', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => (
   <View
     animatedBy="css"
@@ -235,7 +235,7 @@ export const App = () => (
 
   test('lowers animatedBy css through a multi-driver CSS entry', async () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => (
   <View
     animatedBy="css"
@@ -312,7 +312,7 @@ export const App = () => (
 
   test('extracts static styles while retaining a dynamic style prop on the ThestralUI component', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ width }) => (
   <View width={width} padding={12} data-partial="dynamic" />
 )
@@ -345,7 +345,7 @@ export const Card = ({ width }) => (
       // import beside the host's cjs require) carries that instance's variant
       // resolver, which reads the second instance's never-configured settings.
       const host = projectInfo.components!.find(
-        (c) => c.moduleName === '@thestralui/core'
+        (c) => c.moduleName === 'thestralui/styling'
       )!
       const view = host.nameToInfo.View!.staticConfig
       const foreignResolver = () => {
@@ -382,7 +382,7 @@ export const Card = () => <Pad pad />
 
   test('flattens proven numeric expressions and finite literal lookups to host styles', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const COLORS = ['rgb(147,197,253)', 'rgb(134,239,172)']
 export const Cards = ({ seed }) => {
   const color = COLORS[seed % COLORS.length]
@@ -433,7 +433,7 @@ export const Cards = ({ seed }) => {
     expect(plan.css).not.toContain('background-color:')
 
     const tokenSource = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const COLORS = ['$invalid-identifier']
 export const Card = ({ seed }) => (
   <View backgroundColor={COLORS[seed % COLORS.length]} padding={12} />
@@ -446,7 +446,7 @@ export const Card = ({ seed }) => (
 
   test('keeps current transition candidates byte-identical for every animation driver', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = () => (
   <View
     animatedBy="css"
@@ -467,7 +467,7 @@ export const Card = () => (
 
   test('flattens an inert animatedBy selector with its static group styles', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = () => (
   <View group="card" animatedBy="css" data-group="parent">
     <View
@@ -503,7 +503,7 @@ export const Card = () => (
 
   test('keeps a dynamic transition candidate byte-identical', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ transition, width }) => (
   <View transition={transition} width={width} padding={12} />
 )
@@ -518,7 +518,7 @@ export const Card = ({ transition, width }) => (
 
   test('retains compiled-jsx runtime props while extracting static siblings', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { jsx } from 'react/jsx-runtime'
 export const Card = ({ width }) => jsx(View, {
   width,
@@ -538,7 +538,7 @@ export const Card = ({ width }) => jsx(View, {
   test('declares generated natives before module-scope elements use them', () => {
     const source = `
 'use client'
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const tree = <View padding={12} />
 export const Card = () => tree
 `
@@ -546,14 +546,25 @@ export const Card = () => tree
 
     expect(plan.stats).toMatchObject({ lowered: 1, bailed: 0 })
     const declaration = output.code.indexOf('require(')
-    expect(declaration).toBeGreaterThan(output.code.indexOf("from '@thestralui/core'"))
+    expect(declaration).toBeGreaterThan(output.code.indexOf("from 'thestralui/styling'"))
     expect(declaration).toBeLessThan(output.code.indexOf('const tree'))
     expect(output.code.startsWith("\n'use client'")).toBe(true)
   })
 
+  test('uses a native token resolver for a web-loaded configuration', () => {
+    const source = `
+import { View } from 'thestralui/styling'
+export const Card = () => <View padding="4" />
+`
+    const native = compile(source, 'native')
+    expect(native.plan.stats).toMatchObject({ lowered: 1, bailed: 0 })
+    expect(native.output.code).toContain('"padding":16')
+    expect(compile(source, 'web').plan.css).toContain('var(--c-space-4)')
+  })
+
   test('leaves native dynamic candidates byte-identical', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ width }) => (
   <View width={width} padding={12} data-runtime="native" />
 )
@@ -569,7 +580,7 @@ export const Card = ({ width }) => (
 
   test('keeps the complete runtime candidate when a dynamic style can overlap extraction', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ paddingLeft }) => (
   <View padding={12} paddingLeft={paddingLeft} data-runtime="precedence" />
 )
@@ -591,7 +602,7 @@ export const Card = ({ paddingLeft }) => (
 
   test('extracts a static transform beside a dynamic transform-family prop', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ x }) => (
   <View x={x} transform={[{ scale: 2 }]} padding={12} />
 )
@@ -608,7 +619,7 @@ export const Card = ({ x }) => (
 
   test('compares logical and physical property ownership before partial extraction', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ width }) => (
   <View width={width} inlineSize={120} opacity={0.5} />
 )
@@ -625,7 +636,7 @@ export const Card = ({ width }) => (
 
   test('compares value-dependent flex and normalized shadow ownership', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ flex, shadowColor }) => (
   <View
     flex={flex}
@@ -651,7 +662,7 @@ export const Card = ({ flex, shadowColor }) => (
 
   test('extracts a static transform beside a compiled dynamic transform-family prop', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { jsx } from 'react/jsx-runtime'
 export const Card = ({ x }) => jsx(View, {
   x,
@@ -671,7 +682,7 @@ export const Card = ({ x }) => jsx(View, {
 
   test('keeps CSS shorthand and longhand collisions on the runtime path', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ border, background, outline, gap }) => (
   <View
     border={border}
@@ -707,7 +718,7 @@ export const Card = ({ border, background, outline, gap }) => (
 
   test('keeps compiled-jsx shorthand and longhand collisions on the runtime path', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { jsx } from 'react/jsx-runtime'
 export const Card = ({ border }) => jsx(View, {
   border,
@@ -727,7 +738,7 @@ export const Card = ({ border }) => jsx(View, {
 
   test('keeps shorthand aliases and logical properties with physical collisions', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ maxWidth, marginLeft }) => (
   <View
     maxW={maxWidth}
@@ -753,7 +764,7 @@ export const Card = ({ maxWidth, marginLeft }) => (
 
   test('flattens CSS transitions from static spreads', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const animated = { transition: 'opacity 150ms ease-out', padding: 12 }
 export const Card = () => <View {...animated} />
 `
@@ -769,7 +780,7 @@ export const Card = () => <View {...animated} />
 
   test('keeps styled defaults and runtime overrides on one runtime path', () => {
     const source = `
-import { View, styled } from '@thestralui/core'
+import { View, styled } from 'thestralui/styling'
 const Card = styled(View, { padding: 8 })
 export const App = ({ width }) => (
   <Card width={width} padding={12} />
@@ -786,7 +797,7 @@ export const App = ({ width }) => (
   test('keeps partial extraction source maps tied to the original module', () => {
     const source = `
 // 🙂 utf-16 sentinel
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ width }) => <View width={width} padding={12} />
 `
     const { output } = compile(source)
@@ -800,7 +811,7 @@ export const Card = ({ width }) => <View width={width} padding={12} />
     ['a static spread', "{...{ backgroundColor: 'white', color: 'blue' }}"],
   ])('lowers View color from %s to CSS without host attributes', (_name, props) => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = () => (
   <View ${props} data-css-color="compiled" />
 )
@@ -838,7 +849,7 @@ export const Card = () => (
 
   test('lowers browser View color to inheritable CSS without a host prop', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = () => (
   <View color="red" data-style-case="direct" />
 )
@@ -854,7 +865,7 @@ export const Card = () => (
 
   test('flattens static spread View color into inheritable CSS', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const inheritedColor = { color: 'blue' }
 export const Card = () => (
   <View {...inheritedColor} data-style-case="spread" />
@@ -871,7 +882,7 @@ export const Card = () => (
 
   test('keeps an unsupported text style prop on the runtime path', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = () => (
   <View backgroundColor="white" textShadowColor="blue" data-invalid-host-style="yes" />
 )
@@ -901,7 +912,7 @@ export const Card = () => (
 
   test('keeps an unsupported text style prop in a static spread on the runtime path', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = () => (
   <View
     {...{ backgroundColor: 'white', textShadowColor: 'blue' }}
@@ -926,7 +937,7 @@ export const Card = () => (
 
   test('keeps an opaque dynamic style object byte-identical', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ style }) => (
   <View padding={12} style={style} data-runtime="opaque-style" />
 )
@@ -942,7 +953,7 @@ export const Card = ({ style }) => (
 
   test('lowers a CSS transition and state styles together', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = () => (
   <View
     transition="opacity 150ms ease-out"
@@ -968,7 +979,7 @@ export const Card = () => (
 
   test('lowers a configured CSS transition preset on a dynamic animated component', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ seed }) => (
   <View
     transition="bouncy"
@@ -998,7 +1009,7 @@ export const Card = ({ seed }) => (
 
   test('keeps a configured transition class beside a conditional host style', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ wide }) => (
   <View
     transition="medium"
@@ -1018,7 +1029,7 @@ export const Card = ({ wide }) => (
 
   test('statically configured CSS animation lowers transform longhands to classes', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = () => (
   <View transition="medium" x={50} y={20} scale={1.1} rotate="5deg" />
 )
@@ -1044,7 +1055,7 @@ export const Card = () => (
 
   test('keeps a non-CSS driver transition byte-identical', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ opacity }) => (
   <View
     transition="spring"
@@ -1074,7 +1085,7 @@ export const Card = ({ opacity }) => (
 
   test('lowers a physics-written spring preset on the CSS driver', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Card = ({ opacity }) => (
   <View
     transition="spring"
@@ -1113,7 +1124,7 @@ export const Card = ({ opacity }) => (
 
   test('materializes local styled definitions before lowering variants and compounds', () => {
     const source = `
-import { View, styled } from '@thestralui/core'
+import { View, styled } from 'thestralui/styling'
 const Card = styled(View, {
   padding: 8,
   variants: {
@@ -1144,7 +1155,7 @@ export const App = () => <Card padding={12} data-styled="yes" />
 
   test('keeps the style prop above variants regardless of authored order', () => {
     const source = (props: string) => `
-import { View, styled } from '@thestralui/core'
+import { View, styled } from 'thestralui/styling'
 const Frame = styled(View, {
   variants: { tone: { active: { opacity: 0.5 } } },
 })
@@ -1164,7 +1175,7 @@ export const App = () => <Frame ${props} />
 
   test('lowers compiled jsx/jsxs and createElement calls through the same plan', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { jsx } from 'react/jsx-runtime'
 import { createElement } from 'react'
 export const JsxApp = () => jsx(View, { padding: 12, 'data-form': 'jsx' })
@@ -1198,7 +1209,7 @@ export const CreateElementApp = () => createElement(
     // mirrors the partial-extraction shapes seen in the github.com/roopism/thestralUI build:
     // bare components mixing one dynamic direct style prop with static ones
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { jsx } from 'react/jsx-runtime'
 export const Cards = ({ width, height, flex, x, opacity }) => (
   <>
@@ -1246,7 +1257,7 @@ export const Compiled = ({ width }) => jsx(View, {
 
   test('lowers nested compiled candidates independently', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { jsx } from 'react/jsx-runtime'
 export const Card = () => jsx(View, {
   padding: 12,
@@ -1276,7 +1287,7 @@ export const Card = () => jsx(View, {
 
   test('registry identity is canonical resolved id plus export name', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => <View padding={12} />
 `
     const id = resolvedModuleId(resolve(import.meta.dirname, 'fixtures/e3-registry.tsx'))
@@ -1287,7 +1298,7 @@ export const App = () => <View padding={12} />
           id,
           source,
           imports: [
-            { specifier: '@thestralui/core', resolvedId: wrongCoreId, external: true },
+            { specifier: 'thestralui/styling', resolvedId: wrongCoreId, external: true },
           ],
         },
       ],
@@ -1296,7 +1307,7 @@ export const App = () => <View padding={12} />
       target: 'web',
       thestraluiConfig: projectInfo.thestraluiConfig!,
       components: projectInfo.components!,
-      componentModules: [{ moduleName: '@thestralui/core', resolvedId: coreId }],
+      componentModules: [{ moduleName: 'thestralui/styling', resolvedId: coreId }],
     })
     const plan = lowerModule({
       module: materializeModule(graph, id),
@@ -1334,7 +1345,7 @@ export const App = () => <Restricted padding={12} data-runtime="yes" />
       ],
     })
     const viewStaticConfig = projectInfo.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View?.staticConfig
     expect(viewStaticConfig).toBeTruthy()
     const host = createThestralUICompilerHost({
@@ -1352,7 +1363,7 @@ export const App = () => <Restricted padding={12} data-runtime="yes" />
         },
       ],
       componentModules: [
-        { moduleName: '@thestralui/core', resolvedId: coreId },
+        { moduleName: 'thestralui/styling', resolvedId: coreId },
         { moduleName: '@fixture/restricted', resolvedId: restrictedId },
       ],
     })
@@ -1381,7 +1392,7 @@ export const App = () => <Restricted padding={12} data-runtime="yes" />
 describe('atomic rule emission', () => {
   test('emits one rule per identifier however many elements use it', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => (
   <>
     <View transition="medium" height={20} />
@@ -1412,7 +1423,7 @@ describe('animation props written in a styled() definition', () => {
   // if it ever stops emitting, the fixture is broken rather than passing.
   test('lowers a configured preset from all three places it can be written', () => {
     const source = `
-import { View, styled } from '@thestralui/core'
+import { View, styled } from 'thestralui/styling'
 const DefinitionCard = styled(View, { transition: 'medium', height: 20 })
 const PlainCard = styled(View, { height: 20 })
 export const App = () => (
@@ -1439,7 +1450,7 @@ export const App = () => (
   test('reports an animation that needs a runtime instead of dropping it', () => {
     for (const definition of [`animation: 'medium'`, `animatePresence: true`]) {
       const source = `
-import { View, styled } from '@thestralui/core'
+import { View, styled } from 'thestralui/styling'
 const Card = styled(View, { ${definition}, height: 20 })
 export const App = () => <Card data-box="definition" />
 `
@@ -1462,7 +1473,7 @@ describe('component-only props read their value, not their presence', () => {
   ] as const) {
     test(`${inert} flattens while ${active} retains`, () => {
       const inertSource = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => <View ${inert} padding={12} data-box="inert" />
 `
       const inertResult = compile(inertSource)
@@ -1473,7 +1484,7 @@ export const App = () => <View ${inert} padding={12} data-box="inert" />
       expect(inertResult.plan.css).toContain('padding:12px')
 
       const activeSource = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => <View ${active} padding={12} data-box="active" />
 `
       const activeResult = compile(activeSource)
@@ -1485,7 +1496,7 @@ export const App = () => <View ${active} padding={12} data-box="active" />
 
   test('reads the same keys out of a statically materialized spread', () => {
     const inert = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const settings = { asChild: false, disableOptimization: false, themeInverse: false, id: 'card' }
 export const App = () => <View {...settings} padding={12} />
 `)
@@ -1503,7 +1514,7 @@ export const App = () => <View {...settings} padding={12} />
       `{ themeInverse: true, id: 'card' }`,
     ]) {
       const result = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const settings = ${active}
 export const App = () => <View {...settings} padding={12} />
 `)
@@ -1514,14 +1525,14 @@ export const App = () => <View {...settings} padding={12} />
 
   test('a duplicate makes the last value decide', () => {
     const inertLast = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => <View asChild {...{ asChild: false }} padding={12} />
 `)
     expect(codes(inertLast.plan)).toEqual([])
     expect(inertLast.plan.stats).toMatchObject({ flattened: 1, bailed: 0 })
 
     const activeLast = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => <View asChild={false} {...{ asChild: true }} padding={12} />
 `)
     expect(codes(activeLast.plan)).toEqual(['local/unsupported-target'])
@@ -1531,7 +1542,7 @@ export const App = () => <View asChild={false} {...{ asChild: true }} padding={1
   test('a value the compiler cannot evaluate keeps every one of them on the runtime path', () => {
     for (const prop of ['asChild', 'disableOptimization', 'theme', 'themeInverse']) {
       const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ flag }) => <View ${prop}={flag} padding={12} />
 `
       const { plan, output } = compile(source)
@@ -1545,7 +1556,7 @@ export const App = ({ flag }) => <View ${prop}={flag} padding={12} />
 describe('template literals carrying a static branch program', () => {
   test('lowers a template-wrapped ternary to per-branch classes', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ active }) => (
   <View backgroundColor={\`\${active ? 'red' : 'blue'}\`} padding={12} />
 )
@@ -1563,11 +1574,11 @@ export const App = ({ active }) => (
 
   test('matches the bare ternary it wraps, including quasis around the hole', () => {
     const bare = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ active }) => <View backgroundColor={active ? 'red' : 'blue'} />
 `)
     const wrapped = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ active }) => <View backgroundColor={\`\${active ? 'red' : 'blue'}\`} />
 `)
     expect(loweredClassNames(bare.output.code)).toEqual(
@@ -1576,13 +1587,13 @@ export const App = ({ active }) => <View backgroundColor={\`\${active ? 'red' : 
     expect(compactCss(bare.plan.css)).toBe(compactCss(wrapped.plan.css))
 
     const composed = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ open }) => (
   <View backgroundColor={\`\${open ? 'red' : 'blue'} hover:green\`} />
 )
 `)
     const expanded = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ open }) => (
   <View backgroundColor={open ? 'red hover:green' : 'blue hover:green'} />
 )
@@ -1596,7 +1607,7 @@ export const App = ({ open }) => (
 
   test('multiplies two holes in one value into a decision tree', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ warm, bright }) => (
   <View backgroundColor={\`rgb(\${warm ? 200 : 10}, 0, \${bright ? 250 : 40})\`} />
 )
@@ -1619,7 +1630,7 @@ export const App = ({ warm, bright }) => (
 
   test('refuses a hole whose falsy side is the operand itself', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ tone }) => <View backgroundColor={\`\${tone && 'red'}\`} padding={12} />
 `
     const { plan, output } = compile(source)
@@ -1633,7 +1644,7 @@ export const App = ({ tone }) => <View backgroundColor={\`\${tone && 'red'}\`} p
 
   test('a later duplicate still wins over the branch program', () => {
     const branchLast = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ active }) => (
   <View {...{ backgroundColor: 'green' }} backgroundColor={\`\${active ? 'red' : 'blue'}\`} />
 )
@@ -1647,7 +1658,7 @@ export const App = ({ active }) => (
     expect(branchLast.output.code).not.toContain('_b-1653391844')
 
     const spreadLast = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ active }) => (
   <View backgroundColor={\`\${active ? 'red' : 'blue'}\`} {...{ backgroundColor: 'green' }} />
 )
@@ -1665,11 +1676,11 @@ describe('opaque dynamic style values', () => {
     // control: the same authored string resolves to two different style values,
     // so no single inline-style emission of the raw expression can be right
     const token = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => <View backgroundColor="$color" />
 `)
     const literal = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = () => <View backgroundColor="rgb(1,2,3)" />
 `)
     expect(compactCss(literal.plan.css)).toContain('background-color:rgb(1,2,3)')
@@ -1677,7 +1688,7 @@ export const App = () => <View backgroundColor="rgb(1,2,3)" />
     expect(compactCss(token.plan.css)).not.toContain('background-color:$color')
 
     const opaque = compile(`
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ color }) => <View backgroundColor={color} padding={12} />
 `)
     expect(codes(opaque.plan)).toEqual([])
@@ -1689,7 +1700,7 @@ export const App = ({ color }) => <View backgroundColor={color} padding={12} />
 
   test('a proven numeric domain still flattens beside it', () => {
     const source = `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const App = ({ seed }) => <View width={seed * 2} padding={12} />
 `
     const { plan, output } = compile(source)

@@ -1,7 +1,0 @@
-# @thestralui/visually-hidden
-
-[. types] types/index.d.ts
-VisuallyHidden = VisuallyHidden: ThestralUIComponent<TamaDefer, ThestralUITextElement, TextNonStyleProps, TextStylePropsBase, {
-	visible?: boolean | undefined;
-	preserveDimensions?: boolean | undefined;
-}>

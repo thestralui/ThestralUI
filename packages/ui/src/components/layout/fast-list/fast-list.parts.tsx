@@ -1,3 +1,6 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+const HostDiv = htmlTemplates.div.type
+
 import type { WebRenderer, WebListProps } from './fast-list.types'
 import { HorizontalRail } from './horizontal-rail'
 import { createCellObserver, atScrollStart } from '../../../runtime/ports/rail'
@@ -58,12 +61,14 @@ export function FastList<Item>(props: FastListProps<Item>) {
     },
     [measure]
   )
-  const measureExtra = (element: React.ReactElement) => <div ref={observe}>{element}</div>
+  const measureExtra = (element: React.ReactElement) => (
+    <HostDiv ref={observe}>{element}</HostDiv>
+  )
   // The recycler positions cells in physical coordinates. Give the item and
   // its trailing separator their own flex row in the list's reading direction.
   const renderHorizontalItem = useCallback(
     (info: Parameters<typeof renderItem>[0]) => (
-      <div
+      <HostDiv
         ref={autoHeight ? observe : undefined}
         dir={direction}
         style={{ display: 'flex', width: 'max-content' }}
@@ -76,7 +81,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
             item={info.item}
           />
         )}
-      </div>
+      </HostDiv>
     ),
     [direction, renderItem, Separator, autoHeight, observe, renderList]
   )

@@ -1,4 +1,4 @@
-import type { Announcements } from '../../../../contracts/src/device/announcements'
+import type { Announcements } from '@thestralui/contracts/device/announcements'
 
 /** Android live regions announce subsequent changes themselves. */
 export function announce(

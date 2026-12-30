@@ -5,7 +5,7 @@ import type { Gate } from './run'
 export default {
   name: 'conflict-markers',
   description:
-    'Reject unresolved Git conflict markers in text files under code/, apps/ and tests/.',
+    'Reject unresolved Git conflict markers in text files under packages/, apps/ and tests/.',
   async run() {
     const files = existsSync('.git')
       ? ['--untracked']
@@ -23,7 +23,7 @@ export default {
         '-E',
         '^(<{7}|>{7})( |$)',
         '--',
-        'code/',
+        'packages/',
         'apps/',
         'tests/',
       ],

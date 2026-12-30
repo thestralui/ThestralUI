@@ -1,4 +1,4 @@
-import { RovingFocusGroup, RovingFocusGroupItem } from '@thestralui/roving-focus'
+import { RovingFocusGroup, RovingFocusGroupItem } from 'thestralui/unstyled'
 import { useState } from 'react'
 import { Button, Text, YStack } from 'thestralui'
 

@@ -1,0 +1,331 @@
+/**
+ * Native event handling - uses RNGH when available, falls back to responder system
+ */
+
+import { composeEventHandlers } from '../properties/index'
+import { getGestureHandler } from '../native/index'
+import React from 'react'
+import { Platform, nativeHost } from '@thestralui/native/rendering/primitives.native'
+import { useMainThreadPressEvents } from './helpers/mainThreadPressEvents.native'
+import type { ThestralUIComponentEvents } from '@thestralui/ui/styling/types/ThestralUIComponentEvents'
+import type {
+  StaticConfig,
+  ThestralUIComponentStateRef,
+} from '@thestralui/ui/styling/types/types'
+
+import { observeMenuPress, observePress } from '@thestralui/gesture-handler/manual'
+import { wrapGesture } from '@thestralui/gesture-handler/detector'
+import { createInputPress } from '@thestralui/ui/styling/state/pressState'
+import { renderer } from '@thestralui/native/environment/renderer'
+
+// Android (new arch + RNGH 2.30) freezes the JS thread when many press clauses
+// components each attach a Gesture.Manual()...onTouchesDown observer (e.g. a
+// sheet with several buttons / inputs). Each handler opts into RNGH's
+// pointer-data pipeline (needsPointerData), and the combined coordination
+// cost recreates the same setJSResponder freeze c345b5fc28 was supposed to
+// have killed. iOS Fabric absorbs the cost; Android Fabric doesn't.
+// Skip the observer + wrap on Android — press-clause visuals fall through to
+// the standard responder path via the synthesized event handlers.
+// computed lazily: the native core bundle is also loaded by the compiler for
+// static extraction, where Platform's init runs after this module's. A
+// top-level read of Platform.OS sees Platform === undefined and crashes the
+// loader. Reading on first call defers until after all module inits complete.
+let isAndroidCache: boolean | undefined
+const getIsAndroid = () => {
+  if (isAndroidCache === undefined) {
+    isAndroidCache = Platform?.OS === 'android'
+  }
+  return isAndroidCache
+}
+
+let isNativeDesktopCache: boolean | undefined
+const getIsNativeDesktop = () => {
+  if (isNativeDesktopCache === undefined) {
+    isNativeDesktopCache = Platform?.OS === 'macos' || Platform?.OS === 'windows'
+  }
+  return isNativeDesktopCache
+}
+
+const responderClaim = () => true
+const responderWrapperStyle = { display: 'contents' } as const
+
+// web events not used on native
+export function getWebEvents() {
+  return {}
+}
+
+// Native hosts collect props in a fresh output object. Only include handlers
+// that are actually present so existing host callbacks are not overwritten.
+function attachFocusEvents(viewProps: any, events: any) {
+  // focus/blur events always attached directly
+  if (events) {
+    if (events.onFocus) {
+      viewProps['onFocus'] = events.onFocus
+    }
+    if (events.onBlur) {
+      viewProps['onBlur'] = events.onBlur
+    }
+    if (getIsNativeDesktop()) {
+      if (events.onMouseEnter) {
+        viewProps['onMouseEnter'] = events.onMouseEnter
+      }
+      if (events.onMouseLeave) {
+        viewProps['onMouseLeave'] = events.onMouseLeave
+      }
+    }
+  }
+}
+
+// A manual observer belongs to one mounted gesture host. Its handlers are
+// stable across renders, but they see only the most recently committed props.
+function createManualPress(isInsideNativeMenu: boolean) {
+  let host: ThestralUIComponentStateRef
+  let callbacks: Partial<ThestralUIComponentEvents> = {}
+  let active = false
+  let held = false
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const clearLongPress = () => {
+    if (timer) clearTimeout(timer)
+    timer = null
+  }
+  const beginPress = (e?: any) => {
+    if (active) return
+    // The manual observer stays mounted while its trigger is disabled.
+    if (isInsideNativeMenu && (host.layoutDisconnected || !callbacks.onPress)) return
+    active = true
+    if (isInsideNativeMenu) {
+      host.cancelNativeMenuPress = () => {
+        clearLongPress()
+        active = false
+        host.cancelNativeMenuPress = undefined
+      }
+      clearLongPress()
+      held = false
+      if (callbacks.onLongPress) {
+        timer = setTimeout(() => {
+          timer = null
+          if (host.layoutDisconnected) return
+          held = true
+          callbacks.onLongPress?.(e ?? {})
+        }, callbacks.delayLongPress ?? 500)
+      }
+    }
+    callbacks.onPressIn?.(e ?? {})
+  }
+  const endPress = (e?: any, firePress = false) => {
+    clearLongPress()
+    if (!active) return
+    active = false
+    if (isInsideNativeMenu) {
+      host.cancelNativeMenuPress = undefined
+      // RNGH can deliver the last sample after a recycled trigger unmounts.
+      if (host.layoutDisconnected) return
+    }
+    if (firePress && !held) callbacks.onPress?.(e ?? {})
+    callbacks.onPressOut?.(e ?? {})
+  }
+
+  function createGesture() {
+    const { Gesture } = getGestureHandler().state
+    if (isInsideNativeMenu) {
+      // Inside native menus on Android: use Manual gesture with manualActivation
+      // so it never goes ACTIVE (which would send ACTION_CANCEL to MenuView).
+      // Press callbacks fire via onTouchesDown/Up instead.
+      return observeMenuPress(Gesture, beginPress, endPress)
+    } else if (!getIsAndroid()) {
+      // press-clause-only (events.onPress was synthesized to drive press state
+      // visuals, no user handler): use Manual + manualActivation. Touch
+      // observation runs on the UI thread for fast press-clause feedback,
+      // but the gesture never activates → never claims responder/ownership,
+      // so a real-handler ancestor still wins arbitration. This is the fix
+      // for nested press scenarios like <Link asChild><View><Button/></View></Link>
+      // where the View carries the merged navigate onPress and the inner
+      // press-styled Button must not steal the press.
+      //
+      // Android: skipped — see isAndroid comment at top. Synthesized
+      // press-clause handlers fall through to viewProps responder events.
+      //
+      // onFinalize is the safety net for a release RNGH never delivers as a
+      // touch event (handler cancelled/failed without a touch-cancel): it
+      // fires on the gesture's own end/cancel and clears the latch.
+      return observePress(Gesture, beginPress, endPress)
+    }
+
+    return null
+  }
+
+  return {
+    createGesture,
+    clearLongPress,
+    update(
+      nextHost: ThestralUIComponentStateRef,
+      events: ThestralUIComponentEvents | null,
+      useResponder: boolean
+    ) {
+      host = nextHost
+      callbacks = events ?? {}
+      // A responder replacing a manual observer will not receive its final
+      // touch. Release any orphaned press exactly once, after commit.
+      if (useResponder) endPress()
+    },
+  }
+}
+
+export function useEvents(
+  events: any,
+  viewProps: any,
+  stateRef: { current: ThestralUIComponentStateRef },
+  staticConfig: StaticConfig,
+  isHOC?: boolean,
+  isInsideNativeMenu?: boolean,
+  debugName?: string | null,
+  hasRealPressEvents?: boolean
+) {
+  const input = React.useMemo(
+    () => (staticConfig.isInput ? createInputPress(composeEventHandlers) : null),
+    [staticConfig.isInput]
+  )
+  const longPress = events?.onLongPress
+  React.useLayoutEffect(() => input?.update(longPress), [input, longPress])
+  React.useLayoutEffect(() => input?.cancel, [input])
+
+  const isHost =
+    !staticConfig.isInput &&
+    !isHOC &&
+    (!staticConfig.Component || typeof staticConfig.Component === 'string')
+  const isUsingRNGH = isHost && getGestureHandler().isEnabled
+  const hasPressEvents = Boolean(events?.onPress)
+  const [hadPressEvents, setHadPressEvents] = React.useState(hasPressEvents)
+  if (hasPressEvents && !hadPressEvents) setHadPressEvents(true)
+
+  // Real handlers use RN's innermost responder arbitration. On Android even
+  // synthetic press feedback must avoid Manual's pointer-data pipeline.
+  const responder =
+    isHost &&
+    (isUsingRNGH
+      ? !isInsideNativeMenu &&
+        Boolean(
+          hasRealPressEvents ||
+          events?.observeUnclaimedPress ||
+          (getIsAndroid() && hasPressEvents)
+        )
+      : hasPressEvents)
+  const responderEvents = useMainThreadPressEvents(
+    events,
+    viewProps,
+    responder,
+    debugName
+  )
+  const observe = isUsingRNGH && (hadPressEvents || hasPressEvents)
+  const manual = React.useMemo(
+    () => (observe ? createManualPress(!!isInsideNativeMenu) : null),
+    [observe, isInsideNativeMenu]
+  )
+  const gesture = React.useMemo(
+    () => (manual && !responder ? manual.createGesture() : null),
+    [manual, responder]
+  )
+  React.useLayoutEffect(() => {
+    const host = stateRef.current
+    if (hasPressEvents) host.hasHadEvents = true
+    if (hasRealPressEvents) host.hasRealPressEvents = true
+    manual?.update(host, hasPressEvents ? events : null, responder)
+  })
+  React.useEffect(() => manual?.clearLongPress, [manual])
+
+  attachFocusEvents(viewProps, events)
+  if (input) {
+    if (events) Object.assign(viewProps, input.handlers(events, viewProps))
+    return null
+  }
+
+  // A composite may return null or swap its host. Forward handlers so the
+  // actual inner View owns the responder and GestureDetector.
+  if (!isHost) {
+    if (events) {
+      const { onPressIn, onPressOut, onPress, onLongPress, delayLongPress } = events
+      Object.assign(viewProps, {
+        onPressIn,
+        onPressOut,
+        onPress,
+        onLongPress,
+        delayLongPress,
+      })
+    }
+    return null
+  }
+
+  Object.assign(viewProps, responderEvents)
+  return gesture
+}
+
+export function wrapWithGestureDetector(
+  content: any,
+  gesture: any,
+  _stateRef: { current: ThestralUIComponentStateRef },
+  isHOC?: boolean,
+  isCompositeComponent?: boolean,
+  hasRealPressEvents?: boolean
+) {
+  // Skip wrapping for HOC and composite components - they pass press events
+  // to the inner component via props instead of using GestureDetector
+  if (isHOC || isCompositeComponent) {
+    return content
+  }
+
+  const gh = getGestureHandler()
+  const { GestureDetector } = gh.state
+
+  // Only wrap when useEvents actually produced an RNGH gesture. Real press
+  // handlers are responder-delivered; wrapping them in a no-op GestureDetector
+  // recreates the same stale Tap/dead-zone failure mode this path avoids.
+  if (!GestureDetector || !gesture) {
+    return content
+  }
+
+  // press-clause-only observers (Manual + manualActivation gesture) must never
+  // claim the responder — otherwise a nested press-styled ThestralUI child would
+  // preempt a real-handler ancestor (e.g. <Link asChild><View><Button/></View></Link>
+  // where the View carries the merged navigate handler and the inner Button
+  // has only press clauses). The Manual gesture observes touches on the UI thread
+  // for fast press-clause visuals without participating in arbitration.
+  if (!hasRealPressEvents) {
+    return wrapGesture(GestureDetector, gesture, content)
+  }
+
+  if (renderer(globalThis).fabric) {
+    // attach responder claim directly to the gesture target. on Fabric this
+    // does not conflict with RNGH because the responder path goes through
+    // nativeFabricUIManager.setIsJSResponder, not UIManager.setJSResponder
+    // (which RNGH intercepts on Paper). avoids a wrapper view, so layout is
+    // unchanged and we don't trip Fabric's display:contents -> ForceFlattenView.
+    // The claim is what blocks a parent RN Pressable from firing when a press
+    // lands on this ThestralUI component (NestedPressExclusive).
+    //
+    // Do NOT also set onResponderTerminationRequest: false here — that would
+    // refuse to release the responder when a parent ScrollView's pan tries to
+    // take over, leaving the press stuck "down" for the whole scroll and
+    // firing onPress on release. The default (allow termination) lets the
+    // ScrollView scroll naturally while the start-claim still blocks parent
+    // Pressables from receiving the touch.
+    const claimed = React.cloneElement(content, {
+      onStartShouldSetResponder: responderClaim,
+    })
+    return wrapGesture(GestureDetector, gesture, claimed)
+  }
+
+  // Paper: keep the hoisted display:contents wrapper. claiming on the gesture
+  // target itself triggers RNGH's setJSResponder coordination conflict and
+  // freezes long lists (c345b5fc28). Same as Fabric, only claim on start —
+  // don't deny termination, or parent ScrollViews can't take the responder
+  // back when the user starts scrolling.
+  return React.createElement(
+    nativeHost.View,
+    {
+      collapsable: false,
+      style: responderWrapperStyle,
+      onStartShouldSetResponder: responderClaim,
+    },
+    wrapGesture(GestureDetector, gesture, content)
+  )
+}

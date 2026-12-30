@@ -36,3 +36,5 @@ export const shorthands = {
   t: 'top',
   z: 'zIndex',
 } as const
+export type Shorthands = typeof shorthands
+export type ShorthandKeys = keyof Shorthands

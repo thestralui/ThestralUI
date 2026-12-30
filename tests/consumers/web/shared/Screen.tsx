@@ -1,9 +1,5 @@
-import {
-  ThestralUIProvider,
-  Text,
-  createThestralUI,
-  useDidFinishSSR,
-} from '@thestralui/core'
+import { ThestralUIProvider, Text, useDidFinishSSR } from 'thestralui/styling'
+import { createThestralUI } from 'thestralui'
 import { useState } from 'react'
 
 const config = createThestralUI({ themes: { light: { color: '#125456' } } })

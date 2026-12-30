@@ -1,4 +1,4 @@
-import { getTokens } from '@thestralui/core'
+import { getTokens } from 'thestralui/styling'
 import { Text, View } from 'thestralui'
 
 /**

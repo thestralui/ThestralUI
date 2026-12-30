@@ -118,7 +118,7 @@ type RadioGroupExtraProps = {
   required?: boolean
   disabled?: boolean
   name?: string
-  native?: import('../../../../../core/src/controls/platform').NativeValue
+  native?: import('@thestralui/core/controls/platform').NativeValue
   accentColor?: string
 }
 

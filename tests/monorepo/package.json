@@ -1,0 +1,16 @@
+{
+  "name": "@thestralui/monorepo-test",
+  "version": "3.3.3",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "roopism",
+  "type": "module",
+  "module": "dist/esm",
+  "scripts": {
+    "test": "vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts"
+  },
+  "devDependencies": {
+    "vitest": "4.1.11"
+  },
+  "sideEffects": false
+}

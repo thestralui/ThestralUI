@@ -12,9 +12,15 @@ function subscribe(listener: () => void) {
   return () => media.removeListener(listener)
 }
 
-export const useHighContrast = () =>
+export let useHighContrast = () =>
   useSyncExternalStore(
     subscribe,
     () => query().matches,
     () => false
   )
+
+export function bindUseHighContrastHost(hosts: {
+  useHighContrast: typeof useHighContrast
+}) {
+  ;({ useHighContrast } = hosts)
+}

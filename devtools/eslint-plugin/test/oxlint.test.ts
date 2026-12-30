@@ -4,10 +4,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  legacyPartComposite,
-  programEligibility,
-} from '@thestralui/style-grammar/tooling'
+import { legacyPartComposite, programEligibility } from '@thestralui/tailwind/tooling'
 
 const packageDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repositoryDir = resolve(packageDir, '../..')

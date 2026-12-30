@@ -1,6 +1,6 @@
 # anchor public props
 
-## `thestralui:Anchor`
+## `thestralui/native:Anchor`, `thestralui/web:Anchor`, `thestralui:Anchor`
 
 Inherits [thestralui:Text](../../shared/base-text.generated.md).
 

@@ -16,6 +16,7 @@
     "thestralui": "workspace:*"
   },
   "devDependencies": {
+    "@thestralui/compiler": "workspace:*",
     "vitest": "4.1.11"
   }
 }

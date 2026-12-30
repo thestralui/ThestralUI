@@ -14,6 +14,10 @@ const StyledImage = styled(View, {
 
 export const Image = createBrowserImage()
 function createBrowserImage() {
+  let requests: ReturnType<typeof createImageRequests> | undefined
+  function operations() {
+    return (requests ??= createImageRequests(() => getSetting('loadImageWithHeaders')))
+  }
   return Object.assign(
     createStyledHOC(
       StyledImage,
@@ -127,6 +131,19 @@ function createBrowserImage() {
         },
       }
     ) as unknown as ImageType,
-    createImageRequests(() => getSetting('loadImageWithHeaders'))
+    {
+      getSize: (...args: unknown[]) =>
+        Reflect.apply(operations().getSize, undefined, args),
+      getSizeWithHeaders: (...args: unknown[]) =>
+        Reflect.apply(operations().getSizeWithHeaders, undefined, args),
+      prefetch: (...args: unknown[]) =>
+        Reflect.apply(operations().prefetch, undefined, args),
+      prefetchWithMetadata: (...args: unknown[]) =>
+        Reflect.apply(operations().prefetchWithMetadata, undefined, args),
+      abortPrefetch: (...args: unknown[]) =>
+        Reflect.apply(operations().abortPrefetch, undefined, args),
+      queryCache: (...args: unknown[]) =>
+        Reflect.apply(operations().queryCache, undefined, args),
+    }
   ) as ImageType
 }

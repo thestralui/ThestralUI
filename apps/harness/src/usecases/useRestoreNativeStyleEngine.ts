@@ -1,4 +1,4 @@
-import { getNativeStyleEngine, setNativeStyleEngine } from '@thestralui/core'
+import { getNativeStyleEngine, setNativeStyleEngine } from 'thestralui/styling'
 import { useLayoutEffect } from 'react'
 
 // Capture the app's engine before a diagnostic screen installs its probe.

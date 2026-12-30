@@ -1,7 +1,7 @@
 // Component twins, window tint and map resolve web or native controls.
 // The Expo Modules binding supplies native views that require registration.
 import type { ComponentType, ReactNode } from 'react'
-import type { ControlHost, NativeControl } from '../../../core/src/controls/decide'
+import type { ControlHost, NativeControl } from '@thestralui/core/controls/decide'
 
 export type HostCatalogue<Value> = Readonly<Record<ControlHost, Value>>
 
@@ -15,7 +15,7 @@ export type ControlSnapshot<Module> = Readonly<{
 
 export type ControlEvent<Payload> = { nativeEvent: Payload }
 
-type ControlProps = {
+export type ControlProps = {
   identifier?: string
   testID?: string
   children?: ReactNode
@@ -25,7 +25,7 @@ type ControlProps = {
   onActivate?(): void
 }
 
-interface MapHostProps {
+export interface MapHostProps {
   mapLabel: string
   places: readonly { id: string; title: string; latitude: number; longitude: number }[]
   camera: { latitude: number; longitude: number; zoom: number }
@@ -37,7 +37,7 @@ interface MapHostProps {
   onSelectPlace?(event: ControlEvent<{ id: string }>): void
 }
 
-type ControlPayloads = {
+export type ControlPayloads = {
   map: MapHostProps
   materialMap: MapHostProps
   windowTint: { controlAccent: unknown }

@@ -33,7 +33,7 @@ test('the canary audit rejects a gate after its rejecting test is removed', asyn
       import { assertGateFails } from ${JSON.stringify(join(import.meta.dir, 'self-test.ts'))}
       test('conflict marker canary', () => assertGateFails(
         ${JSON.stringify(join(import.meta.dir, 'fixtures/source'))}, 'conflict-markers',
-        root => appendFile(join(root, 'code/example.ts'), '<<<<<<< local\\n'), /new .*conflict-marker/
+        root => appendFile(join(root, 'apps/example.ts'), '<<<<<<< local\\n'), /new .*conflict-marker/
       ))
     `
     )

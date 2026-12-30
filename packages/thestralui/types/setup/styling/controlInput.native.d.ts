@@ -1,0 +1,2 @@
+export declare const ControlInput: ({ component, accentColor, ref, onLayout, style, layoutProps, hostProps, pointerEvents, onChange: listener, onSlide, onPress, ...props }: import("@thestralui/ui/styling/controlInput").InputProps) => import("react").ReactElement | null;
+//# sourceMappingURL=controlInput.native.d.ts.map

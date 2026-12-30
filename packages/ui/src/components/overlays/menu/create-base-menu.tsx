@@ -36,7 +36,7 @@ import {
   dispatchDiscreteCustomEvent,
 } from '../../../behaviors/layering/Dismissable'
 import { FocusGuards } from '../../../behaviors/focus/FocusGuard'
-import { FocusScope } from '../../../behaviors/focus/scope/FocusScope.native'
+import { FocusScope } from '../../../behaviors/focus/scope/FocusScope'
 import { Image as ThestralUIImage, type ImageProps } from '../../media/image'
 import type { PopperContentProps } from '../../../behaviors/positioning/Popper'
 import * as PopperPrimitive from '../../../behaviors/positioning/Popper'

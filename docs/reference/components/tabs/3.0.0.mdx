@@ -24,11 +24,7 @@ package: tabs
 
 ## Installation
 
-Tabs is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/tabs
-```
+Tabs is included in `thestralui`.
 
 ## Usage
 
@@ -58,17 +54,13 @@ export default () => (
 
 ### Headless usage
 
-To use headless tabs without `@thestralui/core`, install `@thestralui/tabs-headless`:
-
-```bash
-npm install @thestralui/tabs-headless
-```
+The headless hooks are available from `thestralui/tabs`.
 
 Use `useTabs` for selection, `useTabsList` for the list and a separate pair of hooks for each trigger and panel. Register each mounted trigger once so `triggersCount` follows the list as items come and go. On a DOM button, connect `onPress` to `onClick`.
 
 ```tsx
 import { useEffect } from 'react'
-import { useTab, useTabContent, useTabs, useTabsList } from '@thestralui/tabs-headless'
+import { useTab, useTabContent, useTabs, useTabsList } from 'thestralui/tabs'
 
 type Item = { tabs: ReturnType<typeof useTabs>, value: string }
 

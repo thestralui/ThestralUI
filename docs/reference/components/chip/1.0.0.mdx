@@ -8,7 +8,7 @@ package: chip
 
 A `Chip` represents one choice. Use a `TagGroup` for a set of choices that
 share a selection state and wrap as space changes. Import them from the private
-workspace package `@thestralui/chip`.
+workspace package `@thestralui/private-ui/chip`.
 
 ## Topic filters
 
@@ -30,7 +30,7 @@ callback receives the value to remove from your list of children.
 
 ```tsx
 import { useState } from 'react'
-import { Chip, TagGroup } from '@thestralui/chip'
+import { Chip, TagGroup } from '@thestralui/private-ui/chip'
 
 export function TopicFilters() {
   const [topics, setTopics] = useState(['Design', 'Travel', 'Music'])
@@ -74,7 +74,7 @@ To show a close button, pass `onRemove` to the chip and have the callback
 remove it from your rendered content.
 
 ```tsx
-import { Chip } from '@thestralui/chip'
+import { Chip } from '@thestralui/private-ui/chip'
 import { Text } from 'thestralui'
 
 <Chip defaultSelected icon={<Text>★</Text>}>
@@ -89,7 +89,7 @@ or a compact filter button on iOS. Use `native="ios"` or `native="android"` to
 opt in on one platform. The same selection and disabled props apply.
 
 ```tsx
-import { Chip } from '@thestralui/chip'
+import { Chip } from '@thestralui/private-ui/chip'
 
 export function FavoritesFilter({ onChange }: { onChange: (selected: boolean) => void }) {
   return (

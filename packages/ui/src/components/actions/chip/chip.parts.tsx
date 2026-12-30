@@ -1,3 +1,5 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
 import { createRefComponent } from '../../../runtime/refs/compose-refs'
 import { getTokens } from '../../../styling/config'
@@ -12,7 +14,7 @@ import {
   type GetProps,
   type ThestralUIElement,
 } from '../../../styling/types/types'
-import { type NativeValue } from '../../../../../core/src/controls/platform'
+import { type NativeValue } from '@thestralui/core/controls/platform'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { CloseMark } from '../../media/icon/control-symbol'
 import { RovingFocusGroup } from '../../../behaviors/focus/RovingFocusGroup'
@@ -65,7 +67,7 @@ const Surface = styled(View, {
 
 const Action = styled(View, {
   displayName: 'ChipAction',
-  render: 'button',
+  render: htmlTemplates.button.type,
   role: 'button',
   alignItems: 'center',
   justifyContent: 'center',
@@ -90,7 +92,7 @@ const Label = styled(Text, {
 function DecorativeIcon({ children }: React.PropsWithChildren) {
   return (
     <View
-      render="span"
+      render={htmlTemplates.span.type}
       aria-hidden
       accessible={false}
       importantForAccessibility="no-hide-descendants"

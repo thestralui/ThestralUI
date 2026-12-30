@@ -1,0 +1,14 @@
+{
+  "name": "@thestralui/create-theme-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test tests/createThemes.test.ts",
+    "test:types": "vitest --typecheck --run tests/createThemes.test-d.ts"
+  },
+  "devDependencies": {
+    "@thestralui/core": "workspace:*",
+    "vitest": "4.1.11"
+  }
+}

@@ -1,4 +1,4 @@
-import type { Variable } from '../../../../core/src/style/config/schema'
+import type { Variable } from '@thestralui/core/style/config/schema'
 
 export function fontVariables(
   parsedFont: Record<string, unknown>,

@@ -146,7 +146,7 @@ function canonicalId(source: string) {
     return `${pkg}::${rest.slice(pkg.length + 1).replace(/^dist\/(esm|cjs)\//, '')}`
   }
   const workspace = path.match(
-    /\/(?:core|packages|ui)\/([^/]+)\/dist\/(?:esm|cjs)\/(.*)$/
+    /\/packages\/(?:platforms\/|integrations\/[^/]+\/|content\/)?([^/]+)\/dist\/(?:esm|cjs)\/(.*)$/
   )
   if (workspace) {
     const pkg =
@@ -652,8 +652,8 @@ if (core) {
     const packageName = id.slice(0, id.indexOf('::'))
     if (
       !packageName.startsWith('@thestralui/') ||
-      packageName === '@thestralui/animations-css' ||
-      packageName === '@thestralui/animation-helpers'
+      id.startsWith('@thestralui/web::motion/css-driver.') ||
+      id.startsWith('@thestralui/ui::styling/motion/')
     ) {
       continue
     }

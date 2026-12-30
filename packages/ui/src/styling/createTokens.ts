@@ -1,6 +1,6 @@
 import { createVariables } from './createVariables'
 import type { CreateTokens, Variable } from './types/types'
-import { validateNoTrueTokenKeys } from '../../../core/src/style/config/tokens'
+import { validateNoTrueTokenKeys } from '@thestralui/core/style/config/tokens'
 
 const isProd = process.env.NODE_ENV === 'production'
 

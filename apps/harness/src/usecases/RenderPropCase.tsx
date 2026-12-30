@@ -1,5 +1,5 @@
-import { isWeb } from '@thestralui/constants'
-import { Text, View, html, styled } from '@thestralui/core'
+import { isWeb } from 'thestralui/styling'
+import { Text, View, html, styled } from 'thestralui/styling'
 import { forwardRef, type ComponentProps, type ComponentType } from 'react'
 
 const Action = styled(View, {

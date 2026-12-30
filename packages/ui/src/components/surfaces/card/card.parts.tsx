@@ -4,7 +4,7 @@ import { styled } from '../../../styling/styled'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { isWeb } from '../../../runtime/environment'
-import { type NativeValue } from '../../../../../core/src/controls/platform'
+import { type NativeValue } from '@thestralui/core/controls/platform'
 import {
   shouldRenderNativePlatform,
   guardDrawnControl,
@@ -89,12 +89,16 @@ const NativeCardFrame = createStyledHOC(
 // and consume the platform option without forwarding it to the DOM.
 export const CardFrame = (
   isWeb
-    ? styled(DrawnCard, {
-        displayName: 'Card',
-        // Keep the header and footer above the background inside this card.
-        isolation: 'isolate',
-        variants: { native: {} },
-      })
+    ? styled(
+        DrawnCard,
+        {
+          displayName: 'Card',
+          // Keep the header and footer above the background inside this card.
+          isolation: 'isolate',
+          variants: { native: {} },
+        },
+        { neverFlatten: 'native' }
+      )
     : NativeCardFrame
 ) as typeof NativeCardFrame
 

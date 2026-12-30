@@ -16,7 +16,7 @@ import { AnimatePresence } from '../../../behaviors/presence/AnimatePresence'
 // leaf subpath: the grammar itself belongs to the drivers, not to every sheet
 import { getTransitionResolver } from '../../../runtime/transitionResolver'
 import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
-import { FocusScope } from '../../../behaviors/focus/scope/FocusScope.native'
+import { FocusScope } from '../../../behaviors/focus/scope/FocusScope'
 import { useComposedRefs } from '../../../runtime/refs'
 import { createChangeEventDetails } from '../../../styling/eventDetails'
 import { LayoutMeasurementController } from '../../../runtime/hook-ports'

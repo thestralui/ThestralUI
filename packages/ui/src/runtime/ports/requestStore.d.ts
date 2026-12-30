@@ -1,1 +1,0 @@
-export function getStyleNonce(): string

@@ -41,7 +41,7 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 | Input and TextArea refs resolve to their DOM elements and can focus them | [InputRef.test.tsx](../../../../tests/web/InputRef.test.tsx) |
 | styled input + focus clause | [StyledInputFocusStyle.test.tsx](../../../../tests/web/StyledInputFocusStyle.test.tsx) |
 | candidate slot exposes target context, accessibility label, and native input/press focus path | [AdaptLiveSlotSpike.test.ts](../../../../tests/e2e/native/AdaptLiveSlotSpike.test.ts) |
-| TextArea preserves multi-line editing even with one visible row | [PublicContracts.web.test.tsx](../../../../code/ui/components-test/PublicContracts.web.test.tsx) |
+| TextArea preserves multi-line editing even with one visible row | [PublicContracts.web.test.tsx](../../../../tests/components/PublicContracts.web.test.tsx) |
 | Input tracks the subject and remaining message length | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
@@ -58,6 +58,6 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [InputRef.test.tsx](../../../../tests/web/InputRef.test.tsx)
 - Test — [StyledInputFocusStyle.test.tsx](../../../../tests/web/StyledInputFocusStyle.test.tsx)
 - Test — [AdaptLiveSlotSpike.test.ts](../../../../tests/e2e/native/AdaptLiveSlotSpike.test.ts)
-- Test — [PublicContracts.web.test.tsx](../../../../code/ui/components-test/PublicContracts.web.test.tsx)
+- Test — [PublicContracts.web.test.tsx](../../../../tests/components/PublicContracts.web.test.tsx)
 - Fixture — [InputDemoFixture.tsx](../../../../apps/harness/src/families/InputDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

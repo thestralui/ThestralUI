@@ -16,7 +16,7 @@
 
 ## Purpose
 
-Public Dismissable bindings for @thestralui/dismissable.
+Public Dismissable bindings for thestralui/unstyled.
 
 ## Slots
 

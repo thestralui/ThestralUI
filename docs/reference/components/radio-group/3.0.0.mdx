@@ -23,11 +23,7 @@ package: radio-group
 
 ## Installation
 
-RadioGroup is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/radio-group
-```
+RadioGroup is included in `thestralui`.
 
 ## Usage
 
@@ -48,13 +44,9 @@ export default () => (
 
 ### Headless usage
 
-For a plain DOM button, use `Slot` from `@thestralui/web` to map the headless `onPress` handler to `onClick` and forward the ref.
+For a plain DOM button, use `Slot` from `thestralui/styling` to map the headless `onPress` handler to `onClick` and forward the ref.
 
-```bash
-npm install @thestralui/radio-headless @thestralui/web
-```
-
-The `@thestralui/radio-headless` package provides three hooks for building custom radio groups:
+The `thestralui/radio-group` entry provides three hooks for building custom radio groups:
 
 - `useRadioGroup` - for the container/group
 - `useRadioGroupItem` - for individual radio items
@@ -67,8 +59,8 @@ import {
   useRadioGroupItemIndicator,
   type RadioGroupContextValue,
   type RadioGroupItemContextValue,
-} from '@thestralui/radio-headless'
-import { Slot } from '@thestralui/web'
+} from 'thestralui/radio-group'
+import { Slot } from 'thestralui/styling'
 import { createContext, type ReactNode } from 'react'
 
 // Create contexts for the group and item

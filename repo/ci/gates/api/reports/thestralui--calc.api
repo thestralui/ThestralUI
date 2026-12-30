@@ -1,5 +1,0 @@
-# @thestralui/calc
-
-[. types] types/index.d.ts
-CalcVal = export type CalcVal = string | number | SizeTokens | SpaceTokens | FontSizeTokens | FontLineHeightTokens;
-calc = calc: (...valuesAndOperators: (CalcVal | Operator)[]) => string | number

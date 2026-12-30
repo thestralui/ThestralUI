@@ -160,7 +160,7 @@ async function findImports(location: string): Promise<string[]> {
   const allImports = await scanAllImports()
 
   // Try to find imports for this location
-  // The location might be like "code/core/web" and we stored "./code/core/web"
+  // The location might be like "packages/thestralui" and we stored "./packages/thestralui"
   const normalizedLocation = location.startsWith('./') ? location : `./${location}`
 
   return allImports.get(normalizedLocation) || allImports.get(location) || []

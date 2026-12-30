@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Menu } from '@thestralui/menu'
-import { Tabs } from '@thestralui/tabs'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
 import { createRoot } from 'react-dom/client'
 
 const root = createRoot(document.body.appendChild(document.createElement('div')))

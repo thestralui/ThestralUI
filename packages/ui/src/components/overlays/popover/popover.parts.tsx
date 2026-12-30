@@ -23,7 +23,7 @@ import {
 } from '../../../runtime/environment'
 import type { FrameFocusCaptureProps } from '../../../styling/types/native-view'
 import type { GetRef } from '../../../styling/types/GetRef'
-import type { NativeValue } from '../../../../../core/src/controls/platform'
+import type { NativeValue } from '@thestralui/core/controls/platform'
 import type { ThestralUIElement } from '../../../styling/types/types'
 import type { ViewProps } from '../../../styling/types/native-view'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
@@ -40,7 +40,7 @@ import { Dismissable, DismissableBranch } from '../../../behaviors/layering/Dism
 import { type DismissableProps } from '../../../behaviors/layering/DismissableProps'
 import { FloatingOverrideContext } from '../../../runtime/overlay/positioning'
 import type { FocusScopeProps } from '../../../behaviors/focus/scope/types'
-import { FocusScope } from '../../../behaviors/focus/scope/FocusScope.native'
+import { FocusScope } from '../../../behaviors/focus/scope/FocusScope'
 import { FocusScopeController } from '../../../behaviors/focus/scope/FocusScopeController'
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
@@ -82,8 +82,6 @@ const isWeb =
 type ScopedPopoverProps<P> = Omit<P, 'scope'> & {
   scope?: PopoverScopes
 }
-
-const needsRepropagation = needsPortalRepropagation()
 
 const NativePopoverPlacement = React.createContext<
   Pick<PopoverProps, 'placement' | 'offset'> & { hovered?: boolean }
@@ -826,7 +824,12 @@ type ParentContexts = ReturnType<typeof useParentContexts>
 
 // Capture the parent providers before moving children to a different host.
 // Renderers with native context propagation need no extra subscriptions.
-const usePortalParentContexts = needsRepropagation ? useParentContexts : () => null
+function usePortalParentContexts(scope: string) {
+  const [useContexts] = React.useState(() =>
+    needsPortalRepropagation() ? useParentContexts : () => null
+  )
+  return useContexts(scope)
+}
 
 function RepropagateParentContexts({
   adaptContext,

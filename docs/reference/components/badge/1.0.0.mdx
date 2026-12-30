@@ -29,7 +29,7 @@ accessible label keeps the full count.
 Import Badge from its private workspace package.
 
 ```tsx
-import { Badge } from '@thestralui/badge'
+import { Badge } from '@thestralui/private-ui/badge'
 
 export function ReviewLabel() {
   return <Badge variant="soft">In review</Badge>
@@ -43,7 +43,7 @@ Counts above 99 display `99+` by default. Pass your translation to
 and exposes “120 messages non lus” to screen readers.
 
 ```tsx
-import { Badge } from '@thestralui/badge'
+import { Badge } from '@thestralui/private-ui/badge'
 
 export function UnreadMessages() {
   return (
@@ -60,9 +60,9 @@ the count at the trailing edge. The row keeps its own modifiers and name.
 VoiceOver receives the full count or the accessible label you supply.
 
 ```tsx
-import { decorateBadge } from '@thestralui/badge/setup-swift-ui'
+import { decorateBadge } from '@thestralui/expo-ui/badge'
 import { Host, List, Text } from '@expo/ui/swift-ui'
-import { Badge } from '@thestralui/badge'
+import { Badge } from '@thestralui/private-ui/badge'
 
 export function ReadingList({ saved }: { saved: number }) {
   return (
@@ -87,7 +87,7 @@ it. `top-end` follows the reading direction, placing the dot on the right in
 left-to-right layouts and on the left in right-to-left layouts.
 
 ```tsx
-import { Badge } from '@thestralui/badge'
+import { Badge } from '@thestralui/private-ui/badge'
 import { Avatar, Paragraph, YStack } from 'thestralui'
 
 export function PresenceAvatar() {

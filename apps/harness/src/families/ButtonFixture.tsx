@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from '@thestralui/local-icons'
+import { Check, ChevronRight } from 'thestralui/icons'
 import { Button, Theme, XGroup, XStack, YStack } from 'thestralui'
 
 export function ButtonFixture() {

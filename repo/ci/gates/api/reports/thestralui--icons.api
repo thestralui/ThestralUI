@@ -1,0 +1,148 @@
+# @thestralui/icons
+
+[. types] types/lucide/index.d.ts
+Activity = Activity: Icon
+Airplay = Airplay: Icon
+AlertCircle = AlertCircle: Icon
+AlertTriangle = AlertTriangle: Icon
+AlignCenter = AlignCenter: Icon
+AlignLeft = AlignLeft: Icon
+AlignRight = AlignRight: Icon
+Anchor = Anchor: Icon
+ArrowDown = ArrowDown: Icon
+ArrowDownLeft = ArrowDownLeft: Icon
+ArrowDownRight = ArrowDownRight: Icon
+ArrowLeft = ArrowLeft: Icon
+ArrowLeftRight = ArrowLeftRight: Icon
+ArrowRight = ArrowRight: Icon
+ArrowUp = ArrowUp: Icon
+ArrowUpDown = ArrowUpDown: Icon
+ArrowUpLeft = ArrowUpLeft: Icon
+ArrowUpRight = ArrowUpRight: Icon
+Asterisk = Asterisk: Icon
+Backpack = Backpack: Icon
+BadgeAlert = BadgeAlert: Icon
+Banana = Banana: Icon
+Bell = Bell: Icon
+BellDot = BellDot: Icon
+Bot = Bot: Icon
+Box = Box: Icon
+Boxes = Boxes: Icon
+Calendar = Calendar: Icon
+Check = Check: Icon
+CheckCircle = CheckCircle: Icon
+CheckCircle2 = CircleCheck: Icon
+CheckSquare = CheckSquare: Icon
+ChevronDown = ChevronDown: Icon
+ChevronLeft = ChevronLeft: Icon
+ChevronRight = ChevronRight: Icon
+ChevronUp = ChevronUp: Icon
+ChevronsDownUp = ChevronsDownUp: Icon
+ChevronsUpDown = ChevronsUpDown: Icon
+Circle = Circle: Icon
+CircleCheck = CircleCheck: Icon
+CircleDashed = CircleDashed: Icon
+CircleUserRound = CircleUserRound: Icon
+CircleX = CircleX: Icon
+ClipboardCopy = ClipboardCopy: Icon
+Cloud = Cloud: Icon
+Code = Code: Icon
+Code2 = Code2: Icon
+Cog = Cog: Icon
+Copy = Copy: Icon
+Dices = Dices: Icon
+DollarSign = DollarSign: Icon
+Download = Download: Icon
+Drumstick = Drumstick: Icon
+ExternalLink = ExternalLink: Icon
+Eye = Eye: Icon
+FastForward = FastForward: Icon
+File = File: Icon
+FileCode2 = FileCode2: Icon
+FilePlus = FilePlus: Icon
+FormInput = FormInput: Icon
+Globe = Globe: Icon
+Hand = Hand: Icon
+Heading = Heading: Icon
+Heart = Heart: Icon
+History = History: Icon
+Info = Info: Icon
+Laptop2 = Laptop2: Icon
+Layout = Layout: Icon
+Leaf = Leaf: Icon
+Lightbulb = Lightbulb: Icon
+Link = Link: Icon
+List = List: Icon
+LoaderCircle = LoaderCircle: Icon
+Lock = Lock: Icon
+LogIn = LogIn: Icon
+LogOut = LogOut: Icon
+Mail = Mail: Icon
+Menu = Menu: Icon
+MessageSquareShare = MessageSquareShare: Icon
+Minus = Minus: Icon
+Moon = Moon: Icon
+MoreVertical = MoreVertical: Icon
+MousePointerClick = MousePointerClick: Icon
+NotebookTabs = NotebookTabs: Icon
+Paintbrush = Paintbrush: Icon
+PanelLeft = PanelLeft: Icon
+PanelTop = PanelTop: Icon
+Pause = Pause: Icon
+Pencil = Pencil: Icon
+Play = Play: Icon
+Plus = Plus: Icon
+Puzzle = Puzzle: Icon
+RectangleHorizontal = RectangleHorizontal: Icon
+RefreshCw = RefreshCw: Icon
+Rewind = Rewind: Icon
+RotateCcw = RotateCcw: Icon
+Search = Search: Icon
+Send = Send: Icon
+Settings = Settings: Icon
+Share = Share: Icon
+ShoppingBag = ShoppingBag: Icon
+ShoppingCart = ShoppingCart: Icon
+Star = Star: Icon
+Sun = Sun: Icon
+SunMoon = SunMoon: Icon
+Table = Table: Icon
+TerminalSquare = TerminalSquare: Icon
+TextCursorInput = TextCursorInput: Icon
+Timer = Timer: Icon
+ToggleRight = ToggleRight: Icon
+Trash = Trash: Icon
+Trash2 = Trash: Icon
+Upload = Upload: Icon
+User = User: Icon
+Waves = Waves: Icon
+Workflow = Workflow: Icon
+X = X: Icon
+XCircle = CircleX: Icon
+ZoomIn = ZoomIn: Icon
+ZoomOut = ZoomOut: Icon
+[./figma types] types/figma.d.ts
+Figma = Figma: Icon
+[./icon types] types/icon.d.ts
+Icon = export type Icon = readonly (['path', {
+    d: string;
+}] | ['circle', {
+    cx: string;
+    cy: string;
+    r: string;
+}] | ['line', {
+    x1: string;
+    x2: string;
+    y1: string;
+    y2: string;
+}] | [
+    'rect',
+    {
+        x: string;
+        y: string;
+        width: string;
+        height: string;
+        rx: string;
+        ry?: string;
+    }
+])[];

@@ -2,6 +2,7 @@ import fs, { ensureDir, writeJSON } from 'fs-extra'
 import * as proc from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtemp } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path, { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -375,7 +376,7 @@ async function run() {
           type: 'text',
           name: 'version',
           message: 'Version?',
-          initial: nextVersion,
+          initial: nextVersion ?? undefined,
         })
       }
 
@@ -806,7 +807,7 @@ async function run() {
         // npm answers roughly half of these publishes with `PUT 202 Accepted`
         // instead of 200, and its cli prints `+ name@version` and exits 0 for
         // both. a 202 usually commits within a few minutes, but not always: on
-        // 3.0.0-beta.1173.1 one package of 169, @thestralui/use-escape-keydown,
+        // 3.0.0-beta.1173.1 one package of 169
         // got a 202 the registry never committed. the run went green, the beta
         // looked cut, and every consumer that bumped its pins hit
         // `No version matching "3.0.0-beta.1173.1" found`. the catch block
@@ -857,7 +858,7 @@ async function run() {
 
       // for a non-latest channel (canary/beta/rc/…), point that dist-tag at the
       // latest published version of each skipped package so e.g.
-      // `npm install @thestralui/lucide-icons-2@beta` still resolves
+      // `npm install @thestralui/icons@beta` still resolves
       if (publishTag !== 'latest' && skippedPackages.length > 0 && !process.env.CI) {
         console.info(
           `Updating ${publishTag} dist-tags for ${skippedPackages.length} skipped packages...`
@@ -973,11 +974,15 @@ if (intoIdx !== -1) {
   const targetDir = path.resolve(targetArg.replace(/^~/, process.env.HOME!))
 
   ;(async () => {
-    const packages = discoverWorkspaces().map(({ name, relativeDir, manifest }) => ({
-      name,
-      location: relativeDir,
-      manifest,
-    }))
+    const { destination } =
+      await import('../../devtools/cli/src/package-migration/routes')
+    const packages = discoverWorkspaces()
+      .filter(({ name, lane }) => lane === 'regular' || name === '@thestralui/private-ui')
+      .map(({ name, relativeDir, manifest }) => ({
+        name,
+        location: relativeDir,
+        manifest,
+      }))
     const targetPackages: Array<{
       name: string
       location: string
@@ -1032,8 +1037,63 @@ if (intoIdx !== -1) {
         }
       }
     }
+    // Packing replaces the workspace packages without running an install. A new
+    // runtime dependency can be absent from the previous consumer's lockfile.
+    function installedDependency(from: string, name: string, root: string) {
+      const paths = createRequire(join(from, 'package.json')).resolve.paths(name) ?? []
+      for (const dir of paths) {
+        if (dir !== root && !dir.startsWith(root + path.sep)) continue
+        const candidate = join(dir, name)
+        if (fs.existsSync(join(candidate, 'package.json'))) return candidate
+      }
+    }
+
+    async function supplyDependencies(source: string, target: string) {
+      const { dependencies } = await fs.readJSON(join(target, 'package.json'))
+      for (const name of Object.keys(dependencies ?? {})) {
+        if (
+          installedNames.has(name) ||
+          installedDependency(target, name, targetModulesDir)
+        )
+          continue
+        // Keep the app's existing resolutions, including all peer dependencies.
+        // Missing packages stay local to the package that actually needs them.
+        const origin = installedDependency(source, name, process.cwd())
+        if (!origin) throw new Error(`Missing runtime dependency ${name} in ${source}`)
+        const modules = join(target, 'node_modules')
+        const dest = join(modules, name)
+        for (const dir of new Set([modules, path.dirname(dest), dest])) {
+          if (fs.lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink()) {
+            throw new Error(`Cannot install ${name} through symlink ${dir}`)
+          }
+        }
+        const resolved = await fs.realpath(origin)
+        await fs.copy(resolved, dest, {
+          overwrite: false,
+          errorOnExist: true,
+          filter: (file) => path.basename(file) !== 'node_modules',
+        })
+        await supplyDependencies(resolved, dest)
+      }
+    }
+
     await visit(join(targetDir, 'node_modules'))
-    for (const name of copies.keys()) {
+    // After a migration the manifest can already name the new family while
+    // node_modules still contains the previous individual components.
+    const consumerFile = join(targetDir, 'package.json')
+    const consumer = (await fs.pathExists(consumerFile))
+      ? await fs.readJSON(consumerFile)
+      : {}
+    const declared = new Set(
+      Object.keys({
+        ...consumer.dependencies,
+        ...consumer.devDependencies,
+        ...consumer.optionalDependencies,
+      })
+    )
+    for (const installed of [...copies.keys(), ...declared]) {
+      const name = installedNames.get(installed)
+      if (!name || selected.has(name)) continue
       selected.add(name)
       queue.push(name)
     }
@@ -1167,6 +1227,7 @@ if (intoIdx !== -1) {
               }
               await fs.remove(destDir)
               await fs.move(copyDir, destDir)
+              await supplyDependencies(cwd, await fs.realpath(destDir))
             }
             released++
             console.info(`  ✓ ${name}`)
@@ -1183,6 +1244,22 @@ if (intoIdx !== -1) {
         throw new Error(
           `Local install failed for ${failures.length} of ${targetPackages.length} packages:\n${failures.join('\n')}`
         )
+      }
+
+      // A stale native provider can still be autolinked. Only remove known
+      // retired siblings in the consumer, after every replacement succeeded.
+      const scope = join(targetModulesDir, '@thestralui')
+      if ((await fs.pathExists(scope)) && !(await fs.lstat(scope)).isSymbolicLink()) {
+        for (const folder of await fs.readdir(scope, { withFileTypes: true })) {
+          const name = '@thestralui/' + folder.name
+          if (byName.has(name) || declared.has(name) || destination(name, true) === name)
+            continue
+          const dir = join(scope, folder.name)
+          const file = join(dir, 'package.json')
+          if ((await fs.pathExists(file)) && (await fs.readJSON(file)).name === name) {
+            await fs.remove(dir)
+          }
+        }
       }
 
       console.info(`\n✅ Released ${released} packages into ${targetDir}`)

@@ -1,0 +1,22 @@
+{
+  "name": "@thestralui/styling-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:web": "vitest --run --config ./vitest.config.ts"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.1.0",
+    "@thestralui/compiler": "workspace:*",
+    "@thestralui/core": "workspace:*",
+    "@thestralui/ui": "workspace:*",
+    "csstype": "^3.0.10",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.0",
+    "thestralui": "workspace:*",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11"
+  }
+}

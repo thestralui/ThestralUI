@@ -1,6 +1,26 @@
 # portal public props
 
-## `@thestralui/portal:Portal`, `@thestralui/ui:Portal`, `thestralui:Portal`
+## `thestralui/native:NativePortal`
+
+| Property | Type |
+| --- | --- |
+| `hostName?` | `string \| undefined` |
+| `children` | `ReactNode` |
+
+## `thestralui/native:NativePortalHost`
+
+| Property | Type |
+| --- | --- |
+| `fill?` | `boolean \| undefined` |
+| `name` | `string` |
+
+## `thestralui/native:NativePortalProvider`
+
+| Property | Type |
+| --- | --- |
+| `children` | `ReactNode` |
+
+## `thestralui/native:Portal`, `thestralui/unstyled:Portal`, `thestralui/web:Portal`, `thestralui:Portal`
 
 | Property | Type |
 | --- | --- |
@@ -15,7 +35,7 @@
 | `style?` | `CSSProperties \| undefined` |
 | `zIndex?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"zIndex"> \| undefined>` |
 
-## `@thestralui/portal:PortalHost`, `@thestralui/ui:PortalHost`, `thestralui:PortalHost`
+## `thestralui/native:PortalHost`, `thestralui/unstyled:PortalHost`, `thestralui/web:PortalHost`, `thestralui:PortalHost`
 
 | Property | Type |
 | --- | --- |
@@ -23,7 +43,7 @@
 | `render?` | `((children: ReactNode) => ReactElement<unknown, string \| JSXElementConstructor<any>>) \| undefined` |
 | `name` | `string` |
 
-## `@thestralui/portal:PortalItem`, `@thestralui/ui:PortalItem`, `thestralui:PortalItem`
+## `thestralui/native:PortalItem`, `thestralui/unstyled:PortalItem`, `thestralui/web:PortalItem`, `thestralui:PortalItem`
 
 | Property | Type |
 | --- | --- |
@@ -35,7 +55,7 @@
 | `name?` | `string \| undefined` |
 | `passThrough?` | `boolean \| undefined` |
 
-## `@thestralui/portal:PortalProvider`, `@thestralui/ui:PortalProvider`, `thestralui:PortalProvider`
+## `thestralui/native:PortalProvider`, `thestralui/unstyled:PortalProvider`, `thestralui/web:PortalProvider`, `thestralui:PortalProvider`
 
 | Property | Type |
 | --- | --- |

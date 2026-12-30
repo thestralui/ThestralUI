@@ -1,8 +1,16 @@
 import React from 'react'
-import type { ViewInstance, ViewProps } from 'react-native'
 
-type PressBoundaryProps = ViewProps & {
-  ref?: React.Ref<ViewInstance>
+type BoundaryView<Event, Instance> = {
+  [Key in
+    | 'onTouchStart'
+    | 'onTouchEnd'
+    | 'onTouchCancel'
+    | 'onResponderGrant'
+    | 'onResponderRelease'
+    | 'onResponderTerminate']?: (event: Event) => void
+} & { ref?: React.Ref<Instance> }
+
+type PressBoundaryProps<Event, Instance> = BoundaryView<Event, Instance> & {
   enabled?: boolean
   stopPropagation?: boolean
   debugName?: string | null
@@ -22,11 +30,11 @@ function composeLast<T extends (...args: any[]) => void>(theirs: T | undefined, 
   }
 }
 
-export function createPressBoundary(
+export function createPressBoundary<Event, Instance>(
   claimExternalPressOwnership: (name?: string | null) => object,
   releaseExternalPressOwnership: (token: object, name?: string | null) => void,
-  renderView: (props: ViewProps & { ref?: React.Ref<ViewInstance> }) => React.ReactNode
-): (props: PressBoundaryProps) => React.ReactNode {
+  renderView: (props: BoundaryView<Event, Instance>) => React.ReactNode
+): (props: PressBoundaryProps<Event, Instance>) => React.ReactNode {
   return function PressBoundary({
     ref: forwardedRef,
     enabled,
@@ -39,7 +47,7 @@ export function createPressBoundary(
     onResponderRelease,
     onResponderTerminate,
     ...props
-  }: PressBoundaryProps) {
+  }: PressBoundaryProps<Event, Instance>) {
     const tokenRef = React.useRef<object | null>(null)
     const isEnabled = enabled ?? stopPropagation ?? true
 

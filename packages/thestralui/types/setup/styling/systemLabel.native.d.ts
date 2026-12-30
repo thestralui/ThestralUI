@@ -1,0 +1,2 @@
+export declare const SystemLabel: ({ text, typography, href, dark, accessible, heading, accessibilityLabel, style, ...props }: import("@thestralui/ui/styling/systemLabel").SystemLabelProps) => import("react").JSX.Element;
+//# sourceMappingURL=systemLabel.native.d.ts.map

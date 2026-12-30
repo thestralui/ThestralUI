@@ -5,13 +5,18 @@ const key = Symbol.for('thestralui.runtime')
  */
 export interface Runtime<Config> {
   version: 1
+  requestFrame?: (run: () => void) => number
   config?: Config
   evaluationConfig?: Config
   warned?: boolean
   pending?: boolean
   menuContext?: object
   presentationContext?: object
-  systemUi?: { menus?: object; toasts?: { dispose(): void } }
+  systemUi?: {
+    menus?: object
+    toasts?: { dispose(): void }
+    toastNative?: { next: number; indicator?: object }
+  }
   overlay?: {
     portal?: object
     popovers?: Set<(open: boolean) => void>
@@ -74,6 +79,7 @@ export function getRuntime<Config = unknown>() {
 
 function dispose(this: Runtime<unknown>) {
   this.systemUi?.toasts?.dispose()
+  if (this.systemUi?.toastNative) this.systemUi.toastNative.indicator = undefined
   this.media?.unlisten()
   this.input?.web?.release?.()
   // Driver registration outlives a mounted app, as does the realm slot itself.

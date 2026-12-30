@@ -1,5 +1,0 @@
-# @thestralui/get-font-sized
-
-[. types] types/index.d.ts
-GetFontSizedInput = export type GetFontSizedInput = FontSizeTokens | number | true;
-getFontSized = getFontSized: ReturnType<typeof styled.dynamic<GetFontSizedInput>>

@@ -1,4 +1,4 @@
-import { createFont } from '@thestralui/core'
+import { createFont } from 'thestralui/styling'
 
 export const fonts = {
   body: createFont({

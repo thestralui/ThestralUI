@@ -1,0 +1,4 @@
+import type { MatchMedia } from '@thestralui/ui/styling/types/types';
+export declare const matchMedia: MatchMedia;
+export declare function setupMatchMedia(_: MatchMedia): void;
+//# sourceMappingURL=matchMedia.native.d.ts.map

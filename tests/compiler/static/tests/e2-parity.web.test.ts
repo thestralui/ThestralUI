@@ -12,7 +12,7 @@ import {
   type HostModuleInput,
   type HostResolvedProject,
   type ResolvedModuleId,
-} from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
 import { describe, expect, test } from 'vitest'
 
 type ObservableValue =
@@ -42,7 +42,7 @@ interface ParityCase {
 }
 
 const fixtureDirectory = resolve(import.meta.dirname, 'fixtures')
-const coreId = resolvedModuleId('/node_modules/@thestralui/core/index.ts')
+const coreId = resolvedModuleId('/node_modules/thestralui/src/entries/styling.ts')
 const jsxRuntimeId = resolvedModuleId('/node_modules/react/jsx-runtime.js')
 const reactId = resolvedModuleId('/node_modules/react/index.js')
 
@@ -96,7 +96,7 @@ function newObservation(graph: ProjectGraph, element: ElementIR): ObservableElem
   const definition = element.component.definition
   return {
     component: definition
-      ? `@thestralui/core#${definition.name}`
+      ? `thestralui/styling#${definition.name}`
       : element.component.name,
     entries: element.entries.map((entry) => newEntry(graph, entry)),
   }
@@ -117,7 +117,7 @@ function hostProject(testCase: ParityCase): {
           id: sourceId,
           source: testCase.source,
           imports: [
-            { specifier: '@thestralui/core', resolvedId: coreId },
+            { specifier: 'thestralui/styling', resolvedId: coreId },
             ...(testCase.imports ?? []),
           ],
         },
@@ -139,7 +139,7 @@ function observeNew(testCase: ParityCase): ObservableElement[] {
 const frozenLegacy = {
   literalOrderAndUnicode: [
     {
-      component: '@thestralui/core#View',
+      component: 'thestralui/styling#View',
       entries: [
         { kind: 'prop', name: 'padding', value: 1 },
         { kind: 'prop', name: 'margin', value: 3 },
@@ -150,7 +150,7 @@ const frozenLegacy = {
   ],
   staticConditional: [
     {
-      component: '@thestralui/core#View',
+      component: 'thestralui/styling#View',
       entries: [
         { kind: 'prop', name: 'padding', value: 4 },
         { kind: 'prop', name: 'opacity', value: 0.5 },
@@ -164,7 +164,7 @@ describe('E2 shared IR parity with frozen legacy observations', () => {
     const observations = observeNew({
       name: 'literal-order-and-unicode',
       source: `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Example = <View padding={1} margin={3}>π🙂{7}</View>
 `,
     })
@@ -175,7 +175,7 @@ export const Example = <View padding={1} margin={3}>π🙂{7}</View>
     const observations = observeNew({
       name: 'static-conditional',
       source: `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export const Example = <View padding={true ? 4 : 8} opacity={!true ? 1 : 0.5} />
 `,
     })
@@ -186,7 +186,7 @@ export const Example = <View padding={true ? 4 : 8} opacity={!true ? 1 : 0.5} />
     const observations = observeNew({
       name: 'ordered-spread-deopt',
       source: `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const local = 7
 const spread = { margin: 3 }
 export const Example = <View padding={1} {...spread} padding={local}>π🙂{local}</View>
@@ -194,7 +194,7 @@ export const Example = <View padding={1} {...spread} padding={local}>π🙂{loca
     })
     expect(observations).toEqual([
       {
-        component: '@thestralui/core#View',
+        component: 'thestralui/styling#View',
         entries: [
           { kind: 'prop', name: 'padding', value: 1 },
           { kind: 'spread', value: { margin: 3 } },
@@ -210,7 +210,7 @@ export const Example = <View padding={1} {...spread} padding={local}>π🙂{loca
     const observations = observeNew({
       name: 'dynamic-bailout',
       source: `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 export function Example(props: { value: string }) {
   return <View padding={props.value} />
 }
@@ -218,7 +218,7 @@ export function Example(props: { value: string }) {
     })
     expect(observations).toEqual([
       {
-        component: '@thestralui/core#View',
+        component: 'thestralui/styling#View',
         entries: [{ kind: 'prop', name: 'padding', value: 'dynamic' }],
       },
     ])
@@ -231,7 +231,7 @@ export function Example(props: { value: string }) {
       name: 'cross-file',
       sourcePath: resolve(fixtureDirectory, 'e2-parity-cross-file.tsx'),
       source: `
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 import { importedValue } from './e2-parity-constants.js'
 export const Example = <View padding={importedValue}>{importedValue}</View>
 `,
@@ -255,7 +255,7 @@ export const Example = <View padding={importedValue}>{importedValue}</View>
       name: 'jsx runtime',
       source: `
 import { jsx } from 'react/jsx-runtime'
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const value = 9
 export const Example = jsx(View, { padding: value, children: 'compiled' })
 `,
@@ -265,7 +265,7 @@ export const Example = jsx(View, { padding: value, children: 'compiled' })
       name: 'createElement',
       source: `
 import { createElement } from 'react'
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 const value = 9
 export const Example = createElement(View, { padding: value }, 'compiled')
 `,
@@ -279,7 +279,7 @@ export const Example = createElement(View, { padding: value }, 'compiled')
     })
     expect(observations).toEqual([
       {
-        component: '@thestralui/core#View',
+        component: 'thestralui/styling#View',
         entries: [
           { kind: 'prop', name: 'padding', value: 9 },
           { kind: 'child', value: 'compiled' },

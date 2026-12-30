@@ -29,6 +29,7 @@ import {
 import type { Gate } from './run'
 
 const reference = 'repo/ci/gates/api'
+const releaseHistory = 'devtools/cli/tests/package-migration/release'
 type Migration = {
   package: string
   from: string | null
@@ -220,8 +221,8 @@ function withReference<T>(
   inspect: (packages: PackedPackage[], consumer: string) => T,
   repoRoot = process.cwd()
 ): T {
-  const lock: ReleaseLock = json(join(repoRoot, reference, 'releases.json'))
-  const archive = join(repoRoot, reference, 'release-declarations.tar.gz')
+  const lock: ReleaseLock = json(join(repoRoot, releaseHistory, 'releases.json'))
+  const archive = join(repoRoot, releaseHistory, 'release-declarations.tar.gz')
   if (sha256(readFileSync(archive)) !== lock.declarationsSha256)
     throw Error('Release declaration archive digest mismatch')
   const temp = mkdtempSync(join(tmpdir(), 'thestralui-release-api-'))
@@ -270,7 +271,7 @@ export function verifyReleaseSurfaces(
   requested = new Set(candidates.map((p) => p.name)),
   repoRoot = process.cwd()
 ) {
-  const migrations: Migration[] = json(join(repoRoot, reference, 'migrations.json'))
+  const migrations: Migration[] = json(join(repoRoot, releaseHistory, 'migrations.json'))
   withReference((released, previous) => {
     const installed = join(dirname(previous), 'candidate', 'node_modules')
     const staged = candidates.map((pkg) => {
@@ -1137,7 +1138,7 @@ export function compareContracts(
 }
 
 export async function runApiGate(updateReports = false) {
-  const migrations: Migration[] = json(join(reference, 'migrations.json'))
+  const migrations: Migration[] = json(join(releaseHistory, 'migrations.json'))
   return withPackedPackages(async ({ packages, consumer }) =>
     withReference((released, previous) => {
       linkExternalModules(

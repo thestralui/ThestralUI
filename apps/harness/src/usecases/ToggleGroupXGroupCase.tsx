@@ -1,4 +1,4 @@
-import { AlignLeft, AlignCenter, AlignRight } from '@thestralui/local-icons'
+import { AlignLeft, AlignCenter, AlignRight } from 'thestralui/icons'
 import { useState } from 'react'
 import { Button, Text, ToggleGroup, XGroup, YStack } from 'thestralui'
 

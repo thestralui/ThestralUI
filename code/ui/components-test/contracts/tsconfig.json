@@ -1,9 +1,0 @@
-{
-  "extends": "../../../../tsconfig.json",
-  "compilerOptions": {
-    "paths": {},
-    "noEmit": true,
-    "noImplicitAny": true
-  },
-  "include": ["public.test-d.tsx"]
-}

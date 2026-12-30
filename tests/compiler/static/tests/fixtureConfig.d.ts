@@ -1,7 +1,7 @@
-import type { defaultConfig } from '@thestralui/config/v6'
+import type { defaultConfig } from 'thestralui/presets/v6'
 
 // tests/lib/thestralui.config.cjs registers the v6 shorthand table.
-declare module '@thestralui/web' {
+declare module 'thestralui' {
   interface ThestralUICustomConfig {
     shorthands: typeof defaultConfig.shorthands
   }

@@ -1,4 +1,4 @@
-import { createAnimations } from '@thestralui/animations-css'
+import { createAnimations } from 'thestralui/animations/css'
 
 export const animations = createAnimations({
   lazy: 'ease-in 500ms',

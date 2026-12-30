@@ -17,7 +17,6 @@ import {
 } from '../navigation-stack/navigation-colors'
 import {
   Platform,
-  StyleSheet,
   Text,
   View,
   useWindowDimensions,
@@ -330,7 +329,7 @@ export {
 } from '../navigation-split-view/navigation-split-view.parts'
 export { NavigationSidebar } from '../navigation-sidebar/navigation-sidebar.parts'
 
-const styles = StyleSheet.create({
+const styles = {
   detail: { flex: 1, minWidth: 0 },
   androidIconSlot: { height: tabIndicatorHeight, marginBottom: navSpace.one },
   tabIndicator: {
@@ -340,4 +339,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-})
+} as const

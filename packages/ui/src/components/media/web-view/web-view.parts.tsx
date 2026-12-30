@@ -5,38 +5,84 @@ import { getStyleTags } from '../../../runtime/ports/wrapStyleTags'
 import { type ThestralUIElement } from '../../../styling/types/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { WebViewFrame, type DocumentAction } from './web-view-frame'
-import {
-  needsDocumentRequest,
-  followDocumentLinks,
-  hasDocumentError,
-} from '../../../runtime/ports/response'
-import {
-  isWebAddress,
-  type WebViewNavigationState,
-  type WebViewProps,
-} from './web-view-types'
-
-import {
-  documentRequest,
-  documentFrameSource,
-  resolveDocumentLink,
-  isDocumentHost,
-} from '../../../runtime/ports/document-links'
-import {
-  frameAttributes,
-  frameStyle,
-  observeFrameFocus,
-  scrollToAnchor,
-} from '../../../runtime/ports/iframe'
+import { type WebViewNavigationState, type WebViewProps } from './web-view-types'
 
 type Entry = { document: string; url: string }
 type Status = WebViewNavigationState['status']
+
+type Page = NonNullable<React.ComponentRef<'span'>['ownerDocument']['defaultView']>
+type DocumentHost = {
+  isWebAddress: (value: string) => boolean
+
+  resolveDocumentLink: (href: string, base: string) => InstanceType<Page['URL']>
+
+  documentRequest: () => InstanceType<Page['AbortController']>
+
+  isDocumentHost: (node: unknown) => node is React.ComponentRef<'span'>
+
+  documentFrameSource: (
+    url: string,
+    response: Awaited<ReturnType<Page['fetch']>>
+  ) => Promise<
+    | {
+        src: string
+      }
+    | {
+        srcDoc: string
+      }
+  >
+  needsDocumentRequest: (
+    container: Pick<React.ComponentRef<'div'>, 'ownerDocument'>,
+    url: string
+  ) => boolean
+
+  hasDocumentError: (doc: React.ComponentRef<'iframe'>['contentDocument']) => boolean
+
+  followDocumentLinks: (
+    element: React.ComponentRef<'iframe'>,
+    doc: NonNullable<React.ComponentRef<'iframe'>['contentDocument']>,
+    visit: (href: string) => void
+  ) => () => void
+  frameAttributes: {
+    readonly className: 't-document-view'
+    readonly sandbox: 'allow-same-origin'
+    readonly referrerPolicy: 'no-referrer'
+  }
+
+  frameStyle: string
+
+  observeFrameFocus: (frame: React.ComponentRef<'iframe'>) => () => void
+
+  scrollToAnchor: (
+    doc: NonNullable<React.ComponentRef<'iframe'>['contentDocument']>,
+    url: string
+  ) => void
+}
 
 function withoutHash(url: string) {
   return url.split('#', 1)[0]
 }
 
-function Reader({ source, loadDocument, ...props }: WebViewProps) {
+function Reader({
+  host,
+  source,
+  loadDocument,
+  ...props
+}: WebViewProps & { host: DocumentHost }) {
+  const {
+    isWebAddress,
+    resolveDocumentLink,
+    documentRequest,
+    isDocumentHost,
+    documentFrameSource,
+    needsDocumentRequest,
+    hasDocumentError,
+    followDocumentLinks,
+    frameAttributes,
+    frameStyle,
+    observeFrameFocus,
+    scrollToAnchor,
+  }: DocumentHost = host
   const transport = useRef(loadDocument)
   const hasTransport = Boolean(loadDocument)
   useEffect(() => {
@@ -57,18 +103,21 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
   }>()
   const mount = useRef<ThestralUIElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
-  const attachFrame = useCallback((element: HTMLIFrameElement | null) => {
-    frame.current = element
-    if (!element) return
-    // Iframe errors do not bubble to React's delegated event listener.
-    element.onerror = () => setStatus('error')
-    const stopObserving = observeFrameFocus(element)
-    return () => {
-      stopObserving()
-      element.onerror = null
-      frame.current = null
-    }
-  }, [])
+  const attachFrame = useCallback(
+    (element: HTMLIFrameElement | null) => {
+      frame.current = element
+      if (!element) return
+      // Iframe errors do not bubble to React's delegated event listener.
+      element.onerror = () => setStatus('error')
+      const stopObserving = observeFrameFocus(element)
+      return () => {
+        stopObserving()
+        element.onerror = null
+        frame.current = null
+      }
+    },
+    [observeFrameFocus]
+  )
   const removeListener = useRef<() => void>(() => {})
   const entry = history.entries[history.index]
   const inline = entry.document === 'about:blank' && source.html != null
@@ -171,7 +220,17 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
       request.abort()
       removeListener.current()
     }
-  }, [entry.document, source.html, inline, valid, frameKey])
+  }, [
+    entry.document,
+    source.html,
+    inline,
+    valid,
+    frameKey,
+    needsDocumentRequest,
+    isDocumentHost,
+    documentRequest,
+    documentFrameSource,
+  ])
 
   return (
     <WebViewFrame {...props} state={state} navigate={navigate}>
@@ -195,15 +254,18 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
   )
 }
 
-export function WebView(props: WebViewProps) {
-  return (
-    <Reader
-      key={
-        props.source.html == null
-          ? `uri:${props.source.uri}`
-          : `html:${props.source.html}`
-      }
-      {...props}
-    />
-  )
+export function createWebView(host: DocumentHost) {
+  return function WebView(props: WebViewProps) {
+    return (
+      <Reader
+        host={host}
+        key={
+          props.source.html == null
+            ? `uri:${props.source.uri}`
+            : `html:${props.source.html}`
+        }
+        {...props}
+      />
+    )
+  }
 }

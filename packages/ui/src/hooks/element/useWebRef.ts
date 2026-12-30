@@ -1,6 +1,8 @@
+'use client'
+
 import { useComposedRefs } from '../../runtime/refs'
 import * as React from 'react'
-import type { ThestralUIElement, WebElement } from '../../runtime/element-refs'
+import type { ThestralUIElement, WebElement } from './types'
 
 /**
  * Creates a ref for web-only code that properly types to HTMLElement.

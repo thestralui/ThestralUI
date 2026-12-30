@@ -1,0 +1,14 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true
+  },
+  "include": [
+    "test/Menu.test-d.tsx"
+  ],
+  "exclude": [
+    "types",
+    "dist"
+  ]
+}

@@ -6,7 +6,7 @@
  * can resolve the v2 control through the workspace tsconfig aliases.
  *
  * usage:
- *   npm ci --workspaces=false --prefix tests/perf/web/v2-control
+ *   npm ci --workspaces=false --prefix devtools/cli/tests/package-migration/v2-control
  *   NODE_ENV=production THESTRALUI_TARGET=web npx tsx apps/benchmarks/benchmark-get-split-styles.ts
  *   NODE_ENV=production THESTRALUI_TARGET=web npx tsx apps/benchmarks/benchmark-get-split-styles.ts --output=apps/benchmarks/get-split-styles-baseline.json
  *   NODE_ENV=production THESTRALUI_TARGET=web npx tsx apps/benchmarks/benchmark-get-split-styles.ts --compare=apps/benchmarks/get-split-styles-baseline.json
@@ -18,15 +18,17 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import * as config from '../../code/core/config-default'
-import { Text, View, createThestralUI, styled } from '../../code/core/web/src'
-import { getConfig, getSplitStyles as v3GetSplitStyles } from '../../code/core/web/src'
-import { defaultComponentState } from '../../code/core/web/src/defaultComponentState'
-import { getStyleStaticConfig } from '../../code/core/web/src/helpers/styleStaticConfig'
+import * as config from '../../tests/support/config-default'
+import { Text, View, createThestralUI, styled } from 'thestralui/styling'
+import { getConfig, getSplitStyles as v3GetSplitStyles } from 'thestralui/styling'
+import { defaultComponentState } from '@thestralui/ui/styling/state/defaultComponentState'
+import { getStyleStaticConfig } from '@thestralui/ui/styling/styleStaticConfig'
 import { createRandom, median, shuffle, summarize } from './benchmark-statistics'
-import * as v2ConfigDefault from '../../tests/perf/web/v2-control/node_modules/@thestralui/config-default/dist/index.cjs'
-import * as v2Web from '../../tests/perf/web/v2-control/node_modules/@thestralui/web/dist/esm/index.mjs'
-import * as v2ThestralUI from '../../tests/perf/web/v2-control/node_modules/thestralui/dist/esm/index.mjs'
+import {
+  v2ConfigDefault,
+  v2Web,
+  v2ThestralUI,
+} from '../../devtools/cli/tests/package-migration/v2-control/control'
 
 type Scenario =
   | 'zero-props'
@@ -81,12 +83,15 @@ if (rounds < 2 || warmups < 1 || targetOperations < 1) {
 
 createThestralUI(config.getDefaultThestralUIConfig('web'))
 
-const v2Root = resolve(comparisonRoot, '../../tests/perf/web/v2-control/node_modules')
+const v2Root = resolve(
+  comparisonRoot,
+  '../../devtools/cli/tests/package-migration/v2-control/node_modules'
+)
 const v2WebPackage = JSON.parse(
   readFileSync(resolve(v2Root, '@thestralui/web/package.json'), 'utf8')
 )
 if (!v2WebPackage.version.startsWith('2.')) {
-  throw new Error(`expected @thestralui/web v2, found ${v2WebPackage.version}`)
+  throw new Error(`expected the v2 web control, found ${v2WebPackage.version}`)
 }
 if ('styledDynamic' in v2Web) {
   throw new Error('v2 control unexpectedly exports styledDynamic')

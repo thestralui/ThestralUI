@@ -1,5 +1,5 @@
 import { runtimeState } from '../../runtime/runtime'
-import { matchesMediaQuery } from '../../../../core/src/style/config/media'
+import { matchesMediaQuery } from '@thestralui/core/style/config/media'
 import type { MediaQueries, MediaQueryState } from '../types/types'
 
 export let mediaState: MediaQueryState = {} as any

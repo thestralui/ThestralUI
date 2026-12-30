@@ -5,17 +5,17 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, test } from 'vitest'
 
 import { ThestralUIPlugin } from '../../../../devtools/bundlers/webpack/src/ThestralUIPlugin'
-import { esbundleThestralUIConfig } from '../../../../devtools/compiler/static/src/node/bundle'
+import { esbundleThestralUIConfig } from '../../../../devtools/compiler/src/static/node/bundle'
 import {
   bundleConfig,
   loadComponentsInner,
   loadComponentsInnerSync,
   type LoadedComponents,
   type ThestralUIProjectInfo,
-} from '../../../../devtools/compiler/static/src/node/bundleConfig'
-import { getThestralUIConfigPathFromOptionsConfig } from '../../../../devtools/compiler/static/src/node/getThestralUIConfigPathFromOptionsConfig'
-import { registerRequire } from '../../../../devtools/compiler/static/src/node/registerRequire'
-import { thestraluiStaticEvaluationModules } from '../../../../devtools/compiler/static/src/staticEvaluationIgnoredModules'
+} from '../../../../devtools/compiler/src/static/node/bundleConfig'
+import { getThestralUIConfigPathFromOptionsConfig } from '../../../../devtools/compiler/src/static/node/getThestralUIConfigPathFromOptionsConfig'
+import { registerRequire } from '../../../../devtools/compiler/src/static/node/registerRequire'
+import { thestraluiStaticEvaluationModules } from '../../../../devtools/compiler/src/static/staticEvaluationIgnoredModules'
 
 type DiscoveredConfig = Pick<ThestralUIProjectInfo, 'dependencies'> & {
   components: LoadedComponents[]
@@ -62,7 +62,7 @@ describe('static evaluation diagnostics', () => {
     const entry = join(driverRoot, 'glass-controls.ts')
     writeFileSync(
       entry,
-      "export { Glass } from '@thestralui/glass'\nexport { GlassButton } from '@thestralui/glass/action'\n"
+      "export { Glass } from 'thestralui/glass'\nexport { GlassButton } from 'thestralui/glass/action'\n"
     )
     const result: DiscoveredConfig | undefined = await bundleConfig(
       {
@@ -84,7 +84,7 @@ describe('static evaluation diagnostics', () => {
 
   test('discovers Sheet without loading the device-only Material window during extraction', async () => {
     const entry = join(driverRoot, 'material-controls.ts')
-    writeFileSync(entry, "export { SheetContainer } from '@thestralui/sheet'\n")
+    writeFileSync(entry, "export { SheetContainer } from 'thestralui/sheet'\n")
     const result: DiscoveredConfig | undefined = await bundleConfig(
       {
         root: process.cwd(),
@@ -109,7 +109,7 @@ describe('static evaluation diagnostics', () => {
       const entry = join(driverRoot, `reanimated-${platform}.ts`)
       writeFileSync(
         entry,
-        `import { createAnimations } from '@thestralui/animations-reanimated'
+        `import { createAnimations } from 'thestralui/animations/reanimated'
 export const driver = createAnimations({
   quick: { damping: 20, mass: 1.2, stiffness: 250 },
   timing: { type: 'timing', duration: 100 },
@@ -148,11 +148,11 @@ export const driver = createAnimations({
     expect(
       loadComponentsInnerSync({
         platform: 'native',
-        components: ['@thestralui/animations-reanimated'],
+        components: ['thestralui/animations/reanimated'],
       })
     ).toEqual([
       {
-        moduleName: '@thestralui/animations-reanimated',
+        moduleName: 'thestralui/animations/reanimated',
         nameToInfo: {},
       },
     ])
@@ -163,7 +163,7 @@ export const driver = createAnimations({
     }
     const { thestraluiRequire, unregister } = registerRequire('native')
     try {
-      const evaluated = thestraluiRequire('@thestralui/animations-reanimated')
+      const evaluated = thestraluiRequire('thestralui/animations/reanimated')
       expect(evaluated.createAnimations(animations).animations).toEqual(animations)
     } finally {
       unregister()

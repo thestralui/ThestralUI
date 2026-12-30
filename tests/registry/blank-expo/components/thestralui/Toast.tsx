@@ -12,10 +12,11 @@ import {
   type ToastRootProps,
   type ToastT,
 } from 'thestralui/unstyled'
-import { type RefComponent, styled, type ThestralUIElement } from '@thestralui/core'
+import { type RefComponent } from 'thestralui/hooks'
+import { styled, type ThestralUIElement } from 'thestralui/styling'
 
 /* -------------------------------------------------------------------------------------------------
- * Styled parts — the default skin over the unstyled @thestralui/toast primitives.
+ * Styled parts — the default skin over the unstyled thestralui/toast primitives.
  * -----------------------------------------------------------------------------------------------*/
 
 const toastElevation = { ink: 'rgba(0, 0, 0, 0.15)', offset: 4, blur: 12 } as const

@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 
-import { getBundledConfig } from '../../../../devtools/compiler/static/src/node/bundleConfig'
+import { getBundledConfig } from '../../../../devtools/compiler/src/static/node/bundleConfig'
 
 test('the same native config resolves the Glass control target for each device platform', async () => {
   const { root, dispose } = createTestWorkspace('native-config-', {
@@ -14,7 +14,7 @@ test('the same native config resolves the Glass control target for each device p
     // A token-only config exercises native resolution without bundling the full theme preset.
     writeFileSync(
       config,
-      `const { minimumControlSize } = require('@thestralui/glass/native')
+      `const { minimumControlSize } = require('thestralui/glass/native')
 const { Platform } = require('react-native')
 module.exports = {
   tokens: {
@@ -44,6 +44,45 @@ module.exports = {
       [44, 44],
       [48, 48],
     ])
+  } finally {
+    dispose()
+  }
+})
+
+test('native configuration reads typography and device flags from the styling entry', async () => {
+  const { root, dispose } = createTestWorkspace('native-styling-config-', {
+    nodeModules: join(import.meta.dirname, '../../../../node_modules'),
+  })
+  try {
+    const config = join(root, 'thestralui.config.cjs')
+    writeFileSync(
+      config,
+      `const { getTypography, isIos, isAndroid, isWeb, createThestralUI } = require('thestralui/styling')
+const app = require('thestralui')
+module.exports = {
+  tokens: {
+    minWidth: {
+      device: isWeb ? 0 : isIos ? 44 : isAndroid ? 48 : 1,
+      shared: Number(createThestralUI === app.createThestralUI),
+      spacing: getTypography('display').letterSpacing,
+    },
+  },
+}
+`
+    )
+    for (const nativePlatform of ['android', 'ios'] as const) {
+      const project = await getBundledConfig({
+        root,
+        config,
+        components: [],
+        platform: 'native',
+        nativePlatform,
+      })
+      const widths = project?.thestraluiConfig?.tokens.minWidth
+      expect(widths?.device.val).toBe(nativePlatform === 'ios' ? 44 : 48)
+      expect(widths?.shared.val).toBe(1)
+      expect(widths?.spacing.val).toBe(-0.4)
+    }
   } finally {
     dispose()
   }

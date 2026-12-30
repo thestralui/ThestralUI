@@ -62,7 +62,7 @@ if (!found) {
   // candidates ThestralUI owns can style the element.
   Promise.all([
     import('thestralui'),
-    import('@thestralui/tailwind'),
+    import('thestralui/tailwind'),
     import('./thestralui.config'),
   ]).then(([{ ThestralUIProvider }, { View, Text }, { default: config }]) => {
     createRoot(rootEl).render(

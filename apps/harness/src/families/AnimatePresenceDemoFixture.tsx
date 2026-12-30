@@ -1,5 +1,5 @@
-import { AnimatePresence, PresenceChild } from '@thestralui/animate-presence'
-import { AnimatePresence as UIList, PresenceChild as UIChild } from '@thestralui/ui'
+import { AnimatePresence, PresenceChild } from 'thestralui/unstyled'
+import { AnimatePresence as UIList, PresenceChild as UIChild } from 'thestralui/unstyled'
 import { useState } from 'react'
 import {
   AnimatePresence as BundleList,

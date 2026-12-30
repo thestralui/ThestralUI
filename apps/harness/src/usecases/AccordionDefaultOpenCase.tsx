@@ -7,7 +7,7 @@ import {
   useSharedValue,
 } from 'react-native-reanimated'
 import { Accordion, Button, Paragraph, Square, View, YStack, isWeb } from 'thestralui'
-import { ChevronDown } from '@thestralui/local-icons'
+import { ChevronDown } from 'thestralui/icons'
 import { View as NativeView } from '../components/fixtureHosts'
 
 function useHeightTrace(windowMs: number) {

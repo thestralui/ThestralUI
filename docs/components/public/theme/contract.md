@@ -49,3 +49,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [ThemeChangeBasic.test.ts](../../../../tests/e2e/native/ThemeChangeBasic.test.ts)
 - Fixture — [ThemeDemoFixture.tsx](../../../../apps/harness/src/families/ThemeDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)
+- Fixture — [ThemePersistenceFixture.tsx](../../../../apps/harness/src/families/ThemePersistenceFixture.tsx)
+- Test — [PublicSubpaths.test.tsx](../../../../tests/web/PublicSubpaths.test.tsx)

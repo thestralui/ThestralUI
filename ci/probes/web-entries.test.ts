@@ -39,12 +39,12 @@ test('S-43, P-30 and T-67 enforce exact coverage, initial measurements, export p
 test('S-44, S-45 and P-31 fail the gate on a retained native module and over-band packed JS plus CSS', async () => {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-packed-fixture-'))
   try {
-    const pkg = join(root, 'code/ui/example')
-    const comparisons = join(root, 'apps/benchmarks')
-    const fixture = join(comparisons, 'thestralui-bench/src')
+    const pkg = join(root, 'packages/thestralui/example')
+    const comparisons = join(root, 'tests/perf/web')
+    const fixture = join(root, 'apps/benchmarks/thestralui-bench/src')
     const base = join(root, 'previous')
     const gates = join(root, 'ci/probes')
-    for (const dir of [pkg, fixture, join(base, 'apps/benchmarks'), gates])
+    for (const dir of [pkg, fixture, comparisons, join(base, 'tests/perf/web'), gates])
       await mkdir(dir, { recursive: true })
     await cp('.node-version', join(root, '.node-version'))
     await symlink(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir')
@@ -82,7 +82,7 @@ test('S-44, S-45 and P-31 fail the gate on a retained native module and over-ban
     const run = () => runFixtureGate(root, ['web-entries'], env)
     const record = async () => {
       const { node, zlib, entries } = measureEntries(root)
-      for (const dir of [comparisons, join(base, 'apps/benchmarks')]) {
+      for (const dir of [comparisons, join(base, 'tests/perf/web')]) {
         await writeFile(
           join(dir, 'entry-size-baseline.json'),
           JSON.stringify({ node, zlib, entries })
@@ -146,8 +146,8 @@ test('S-44, S-45 and P-31 fail the gate on a retained native module and over-ban
 test('only the explicit RN web adapter may retain web-lite, and native files still fail', async () => {
   const root = await mkdtemp(join(tmpdir(), 'packed-web-adapter-'))
   try {
-    const adapter = '@thestralui/react-native-web'
-    const lite = '@thestralui/react-native-web-lite'
+    const adapter = 'thestralui/react-native-web'
+    const lite = '@thestralui/web/react-native-compat/index'
     const fixture = join(root, 'apps/benchmarks/thestralui-bench/src')
     await mkdir(fixture, { recursive: true })
     await cp('.node-version', join(root, '.node-version'))
@@ -157,7 +157,12 @@ test('only the explicit RN web adapter may retain web-lite, and native files sti
       'globalThis.fixtureView = 1'
     )
     for (const name of [adapter, lite, 'component']) {
-      const dir = join(root, 'code', name === lite ? 'packages' : 'ui', name)
+      const dir = join(
+        root,
+        'packages',
+        name === lite ? 'platforms/web' : 'thestralui',
+        name
+      )
       await mkdir(dir, { recursive: true })
       await writeFile(
         join(dir, 'package.json'),

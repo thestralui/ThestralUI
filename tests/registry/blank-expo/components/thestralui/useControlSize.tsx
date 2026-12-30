@@ -1,4 +1,4 @@
-import { isWeb, useMedia } from 'thestralui/unstyled'
+import { isWeb, useMedia } from 'thestralui/styling'
 
 // Resolve non-style consumers of a control preset with the active media and
 // platform. The styled frame still receives the original conditional value.

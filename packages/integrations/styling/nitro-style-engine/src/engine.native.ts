@@ -11,7 +11,7 @@ import type {
   ViewStateSnapshot,
   ViewStateUpdate,
 } from './types'
-import type { NativeStyleEngine } from '../../../../contracts/src/styling/mounted-styles'
+import type { NativeStyleEngine } from '@thestralui/contracts/styling/mounted-styles'
 import { processStyleColors } from './processStyleColors.native'
 
 /** Full engine surface: typed Nitro methods plus the raw-JSI methods. */
@@ -98,7 +98,7 @@ export function createNativeRegistry(): NativeRegistry {
     if (loaded) return loaded
     const detail = initError instanceof Error ? ` ${initError.message}` : ''
     throw new Error(
-      `[@thestralui/native-registry] ThestralUIRegistry failed to initialize; is react-native-nitro-modules installed and the app rebuilt?${detail}`
+      `[@thestralui/nitro-style-engine] ThestralUIRegistry failed to initialize; is react-native-nitro-modules installed and the app rebuilt?${detail}`
     )
   }
 

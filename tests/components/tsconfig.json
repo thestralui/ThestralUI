@@ -1,0 +1,48 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "tsBuildInfoFile": "./dist/fixtures.tsbuildinfo",
+    "preserveSymlinks": false,
+    "customConditions": [
+      "thestralui-compiler"
+    ]
+  },
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "../../ci/probes/i18n/TrailingActionsCase.tsx",
+    "../../repo/ci/lib/exceptions.ts",
+    "../../devtools/bundlers/metro/src",
+    "../consumers/web/shared/Screen.tsx",
+    "../support/scenarios/contract.ts",
+    "../../apps/harness/src/usecases/CombinedFormScreen.tsx",
+    "../../apps/harness/src/usecases/NativeCrossPlatformScenarios.tsx",
+    "../../packages/integrations/rendering/legend-list/src"
+  ],
+  "exclude": [
+    "types",
+    "dist",
+    "**/__tests__"
+  ],
+  "references": [
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/ui"
+    },
+    {
+      "path": "../../packages/platforms/web"
+    },
+    {
+      "path": "../../packages/platforms/native"
+    },
+    {
+      "path": "../../packages/thestralui"
+    },
+    {
+      "path": "../../tests/support/config-default"
+    }
+  ]
+}

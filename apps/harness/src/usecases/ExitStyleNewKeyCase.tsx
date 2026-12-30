@@ -1,4 +1,4 @@
-import { AnimatePresence } from '@thestralui/animate-presence'
+import { AnimatePresence } from 'thestralui/unstyled'
 import { useState } from 'react'
 import { Button, Square, XStack, YStack } from 'thestralui'
 

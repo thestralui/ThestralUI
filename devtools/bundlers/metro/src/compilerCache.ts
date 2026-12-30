@@ -7,8 +7,8 @@ import {
   contentHash,
   stableStringify,
   thestraluiCacheRoot,
-} from '@thestralui/compiler-core'
-import type { LoweredModulePlan } from '@thestralui/compiler-core'
+} from '@thestralui/compiler/core'
+import type { LoweredModulePlan } from '@thestralui/compiler/core'
 
 import { metroDiagnostic, type MetroCompilerDiagnostic } from './diagnostics'
 

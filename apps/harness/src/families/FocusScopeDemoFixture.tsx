@@ -2,7 +2,7 @@ import {
   FocusScope,
   FocusScopeController,
   FocusScopeControllerProvider,
-} from '@thestralui/focus-scope'
+} from 'thestralui/unstyled'
 import { useState } from 'react'
 import { Button, Input, Text, YStack } from 'thestralui'
 import { DemoVariants } from './DemoVariants'

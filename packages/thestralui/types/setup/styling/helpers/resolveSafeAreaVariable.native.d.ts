@@ -1,0 +1,2 @@
+export declare const inset: (edge: keyof import("@thestralui/contracts/environment/insets").SafeAreaInsets) => number, resolveSafeAreaVariable: (name: string) => number | undefined, subscribeToSafeArea: (listener: () => void) => () => void;
+//# sourceMappingURL=resolveSafeAreaVariable.native.d.ts.map

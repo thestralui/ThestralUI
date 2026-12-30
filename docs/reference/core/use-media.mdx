@@ -52,7 +52,7 @@ Use media names as typed object keys or string modifiers on the style prop:
 
 ```tsx
 import { useState } from 'react'
-import { Button, XStack } from 'thestralui' // note: design system can use @thestralui/core
+import { Button, XStack } from 'thestralui' // note: design system can use thestralui/styling
 
 export default () => {
   const [x, setX] = useState(0)
@@ -76,7 +76,7 @@ export default () => {
 
 ```tsx
 import { useState } from 'react'
-import { Button, XStack } from 'thestralui' // note: design system can use @thestralui/core
+import { Button, XStack } from 'thestralui' // note: design system can use thestralui/styling
 
 export default () => {
   const [x, setX] = useState(0)
@@ -98,7 +98,7 @@ In this example we are doing mobile-first design, where clauses override the bas
 ### Hooks
 
 ```tsx
-import { Button, XStack, useMedia } from 'thestralui' // note: design system can use @thestralui/core
+import { Button, XStack, useMedia } from 'thestralui' // note: design system can use thestralui/styling
 
 export default () => {
   const media = useMedia()

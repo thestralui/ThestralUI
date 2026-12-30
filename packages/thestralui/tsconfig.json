@@ -1,0 +1,94 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "./src",
+    "outDir": "./types",
+    "emitDeclarationOnly": true,
+    "customConditions": [
+      "thestralui-compiler"
+    ]
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "**/__tests__",
+    "**/*.test.*",
+    "**/*.test-d.*"
+  ],
+  "references": [
+    {
+      "path": "../integrations/system-ui/burnt"
+    },
+    {
+      "path": "../contracts"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../integrations/system-ui/expo-blur"
+    },
+    {
+      "path": "../integrations/system-ui/expo-modules"
+    },
+    {
+      "path": "../integrations/system-ui/expo-ui"
+    },
+    {
+      "path": "../integrations/overlay/floating-ui"
+    },
+    {
+      "path": "../integrations/input/gesture-handler"
+    },
+    {
+      "path": "../content/icons"
+    },
+    {
+      "path": "../integrations/motion/motion"
+    },
+    {
+      "path": "../platforms/native"
+    },
+    {
+      "path": "../integrations/styling/nitro-style-engine"
+    },
+    {
+      "path": "../integrations/overlay/one-portal"
+    },
+    {
+      "path": "../content/presets"
+    },
+    {
+      "path": "../integrations/system-ui/react-native-screens"
+    },
+    {
+      "path": "../integrations/rendering/react-native-svg"
+    },
+    {
+      "path": "../integrations/motion/reanimated"
+    },
+    {
+      "path": "../integrations/environment/safe-area-context"
+    },
+    {
+      "path": "../integrations/styling/tailwind"
+    },
+    {
+      "path": "../integrations/overlay/teleport"
+    },
+    {
+      "path": "../content/themes"
+    },
+    {
+      "path": "../ui"
+    },
+    {
+      "path": "../platforms/web"
+    },
+    {
+      "path": "../integrations/system-ui/zeego"
+    }
+  ]
+}

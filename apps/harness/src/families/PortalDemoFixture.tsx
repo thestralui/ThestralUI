@@ -1,10 +1,10 @@
-import { Portal, PortalHost, PortalItem, PortalProvider } from '@thestralui/portal'
+import { Portal, PortalHost, PortalItem, PortalProvider } from 'thestralui/unstyled'
 import {
   Portal as UiPortal,
   PortalHost as UiPortalHost,
   PortalItem as UiPortalItem,
   PortalProvider as UiPortalProvider,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Portal as BundlePortal,
   PortalHost as BundlePortalHost,

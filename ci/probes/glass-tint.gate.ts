@@ -5,7 +5,7 @@ import { parseSync, Visitor, type Node } from 'oxc-parser'
 import {
   glassTintOpacity,
   maxGlassTintOpacity,
-} from '../../code/ui/glass/src/tintOpacity'
+} from '../../packages/ui/src/components/surfaces/glass/tint-opacity'
 import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
@@ -266,7 +266,7 @@ export default {
       )
     }
     const findings = scan([
-      'code/{ui,core,packages}/*/src/**/*.{js,jsx,ts,tsx}',
+      'packages/**/src/**/*.{js,jsx,ts,tsx}',
       'devtools/**/src/**/*.{js,jsx,ts,tsx}',
       'apps/{starters,harness,expo-go}/**/*.{jsx,tsx}',
       'tests/{consumers/native,consumers/web,hydration,perf/android-timing}/**/*.{jsx,tsx}',

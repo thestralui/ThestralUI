@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
-import { Menu } from '@thestralui/menu'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
 import { createRoot } from 'react-dom/client'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))

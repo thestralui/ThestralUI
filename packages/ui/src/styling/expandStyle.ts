@@ -1,8 +1,8 @@
 import { isWeb } from '../runtime/environment'
 import { getStyleCompat, type StyleCompat } from './config'
 import type { PropMappedValue } from './types/types'
-import { expandStyle as expand } from '../../../core/src/style/expand/values'
-export { nativeShorthandLogicals } from '../../../core/src/style/expand/values'
+import { expandStyle as expand } from '@thestralui/core/style/expand/values'
+export { nativeShorthandLogicals } from '@thestralui/core/style/expand/values'
 
 export function expandStyle(
   key: string,

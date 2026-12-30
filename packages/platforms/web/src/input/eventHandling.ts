@@ -2,7 +2,7 @@
  * Web event handling - maps RN-style events to DOM events
  */
 
-import { webPressTarget } from '../../../../core/src/style/to-css/webPressTarget'
+import { webPressTarget } from '@thestralui/core/style/to-css/webPressTarget'
 type PressInstance = {
   webPress?: {
     active?: boolean

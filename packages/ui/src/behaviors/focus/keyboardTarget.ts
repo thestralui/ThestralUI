@@ -1,4 +1,4 @@
-import type { TargetKey } from '../../../../contracts/src/input/hardware-keys'
+import type { TargetKey } from '@thestralui/contracts/input/hardware-keys'
 
 type Target = (
   host: unknown,

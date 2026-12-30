@@ -1,44 +1,128 @@
 {
-  "name": "@thestralui/compiler-core",
+  "name": "@thestralui/compiler",
   "version": "4.1.0",
-  "description": "Shared parser-independent ThestralUI compiler graph and element IR",
+  "description": "ThestralUI compiler, build configuration and source transforms",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
-  "source": "src/index.ts",
+  "source": "src/static/index.ts",
   "files": [
     "src",
     "types",
     "dist"
   ],
-  "main": "dist/cjs/index.cjs",
-  "module": "dist/esm/index.mjs",
-  "types": "types/index.d.ts",
+  "main": "dist/cjs/static/index.cjs",
+  "module": "dist/esm/static/index.mjs",
+  "types": "./types/static/index.d.ts",
   "exports": {
     "./package.json": "./package.json",
     ".": {
+      "types": "./types/static/index.d.ts",
+      "import": "./dist/esm/static/index.mjs",
+      "require": "./dist/cjs/static/index.cjs",
+      "default": "./dist/esm/static/index.mjs"
+    },
+    "./core": {
       "types": "./types/index.d.ts",
-      "browser": "./dist/esm/index.mjs",
-      "module": "./dist/esm/index.mjs",
       "import": "./dist/esm/index.mjs",
       "require": "./dist/cjs/index.cjs",
       "default": "./dist/esm/index.mjs"
+    },
+    "./config": {
+      "types": "./types/config.d.ts"
+    },
+    "./babel": {
+      "types": "./types/babel/index.d.ts",
+      "import": "./dist/esm/babel/index.mjs",
+      "require": "./dist/cjs/babel/index.cjs",
+      "default": "./dist/esm/babel/index.mjs"
+    },
+    "./babel/commonjs": {
+      "types": "./types/babel/commonjs.d.ts",
+      "import": "./dist/esm/babel/commonjs.mjs",
+      "require": "./dist/cjs/babel/commonjs.cjs",
+      "default": "./dist/esm/babel/commonjs.mjs"
+    },
+    "./cli-color": {
+      "types": "./types/node/diagnostics.d.ts",
+      "import": "./dist/esm/node/diagnostics.mjs",
+      "require": "./dist/cjs/node/diagnostics.cjs",
+      "default": "./dist/esm/node/diagnostics.mjs"
+    },
+    "./generate-themes": {
+      "types": "./types/node/generate-themes/index.d.ts",
+      "import": "./dist/esm/node/generate-themes/index.mjs",
+      "require": "./dist/cjs/node/generate-themes/index.cjs",
+      "default": "./dist/esm/node/generate-themes/index.mjs"
+    },
+    "./node/precompile": {
+      "types": "./types/node/precompile.d.ts",
+      "import": "./dist/esm/node/precompile.mjs",
+      "require": "./dist/cjs/node/precompile.cjs",
+      "default": "./dist/esm/node/precompile.mjs"
+    },
+    "./checkDeps": {
+      "types": "./types/static/checkDeps.d.ts",
+      "import": "./dist/esm/static/checkDeps.mjs",
+      "require": "./dist/cjs/static/checkDeps.cjs",
+      "default": "./dist/esm/static/checkDeps.mjs"
+    },
+    "./loadThestralUI": {
+      "types": "./types/static/node/loadThestralUI.d.ts",
+      "import": "./dist/esm/static/node/loadThestralUI.mjs",
+      "require": "./dist/cjs/static/node/loadThestralUI.cjs",
+      "default": "./dist/esm/static/node/loadThestralUI.mjs"
+    },
+    "./html/native-backing": {
+      "types": "./types/html/nativeBacking.d.ts",
+      "import": "./dist/esm/html/nativeBacking.mjs",
+      "require": "./dist/cjs/html/nativeBacking.cjs",
+      "default": "./dist/esm/html/nativeBacking.mjs"
     }
   },
   "publishConfig": {},
   "scripts": {
-    "build": "thestralui-build --skip-native",
-    "watch": "thestralui-build --skip-native --watch",
+    "build": "thestralui-build --skip-native --keep-env-target",
+    "watch": "thestralui-build --skip-native --keep-env-target --watch",
     "clean": "thestralui-build clean",
-    "clean:build": "thestralui-build clean:build"
+    "clean:build": "thestralui-build clean:build",
+    "generate:html": "bun src/html/cli.ts html",
+    "generate:props": "bun src/html/cli.ts props",
+    "test:web": "vitest run babel/__tests__ && bun ./test/generate-themes-twice.mjs && bun ./test/generate-themes-twice.mjs ../src/node/generate-themes/generate-themes.ts && node ./test/generate-themes-twice.mjs ../dist/cjs/node/generate-themes/generate-themes.cjs",
+    "test": "bun run test:web"
   },
   "dependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/types": "^7.25.4",
     "@jridgewell/gen-mapping": "0.3.13",
+    "@swc/core": "^1.14.0",
+    "@thestralui/core": "workspace:*",
+    "@thestralui/web": "workspace:*",
+    "esbuild": "0.28.1",
+    "esbuild-register": "^3.6.0",
+    "fast-glob": "^3.2.11",
+    "fs-extra": "^11.2.0",
+    "get-tsconfig": "^4.14.0",
+    "yaml": "2.8.3",
+    "lightningcss": "1.33.0",
     "magic-string": "0.30.21",
+    "react-native-web": "~0.21.4",
+    "thestralui": "workspace:*",
     "yuku-analyzer": "0.6.1"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
-    "typescript": "7.0.2"
+    "@types/node": "^22.1.0",
+    "@types/webpack": "^4.41.26",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "tests": {
+    "parallel": true
   }
 }

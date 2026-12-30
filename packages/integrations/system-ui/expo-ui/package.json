@@ -1,0 +1,88 @@
+{
+  "name": "@thestralui/expo-ui",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "integrations/system-ui/expo-ui"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "main": "./dist/cjs/load-menu.cjs",
+  "module": "./dist/esm/load-menu.mjs",
+  "types": "./types/load-menu.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/load-menu.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/load-menu.mjs",
+        "require": "./dist/cjs/load-menu.cjs",
+        "default": "./dist/esm/load-menu.mjs"
+      },
+      "react-native": "./dist/esm/load-menu.native.js",
+      "browser": "./dist/esm/load-menu.mjs",
+      "module": "./dist/esm/load-menu.mjs",
+      "import": "./dist/esm/load-menu.mjs",
+      "require": "./dist/cjs/load-menu.cjs",
+      "default": "./dist/esm/load-menu.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    },
+    "./compose-menu.native": {
+      "types": "./types/compose-menu.native.d.ts",
+      "react-native": {
+        "import": "./dist/esm/compose-menu.native.js",
+        "require": "./dist/cjs/compose-menu.native.cjs",
+        "default": "./dist/esm/compose-menu.native.js"
+      },
+      "browser": null,
+      "default": null
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "@expo/ui": "~58.0.20"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "@expo/ui": "*",
+    "react-native": ">=0.81.0"
+  },
+  "peerDependenciesMeta": {
+    "@expo/ui": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  }
+}

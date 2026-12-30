@@ -46,3 +46,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [Surface.test.tsx](../../../../tests/web/Surface.test.tsx)
 - Fixture — [SurfaceDemoFixture.tsx](../../../../apps/harness/src/families/SurfaceDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)
+- Fixture — [ListItemSurfaceFixture.tsx](../../../../apps/harness/src/families/ListItemSurfaceFixture.tsx)
+- Test — [PublicSubpaths.test.tsx](../../../../tests/web/PublicSubpaths.test.tsx)

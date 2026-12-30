@@ -51,7 +51,7 @@ import { type GenericProps, mergeComponentProps } from './mergeProps'
 import { mergeRenderElementProps } from './mergeRenderElementProps'
 import { getMedia } from './media/mediaState'
 import { usePointerEvents } from '../runtime/ports/pointerEvents'
-import { extractPseudoState } from '../../../core/src/style/resolve/extractPseudoState'
+import { extractPseudoState } from '@thestralui/core/style/resolve/extractPseudoState'
 import { subscribeToSafeArea } from '../runtime/ports/resolveSafeAreaVariable'
 import { setElementProps } from '../runtime/ports/setElementProps'
 import {
@@ -149,19 +149,6 @@ const staticFrame = () => null
 const skipEffect = () => {}
 const useInspectorId =
   !isProd && process.env.NODE_ENV === 'development' ? React.useId : () => ''
-const useInspectorTypographyOptions =
-  !isProd && process.env.NODE_ENV === 'development' && isWeb && isClient
-    ? useTypographyOptions
-    : () => undefined
-const useInspectorEffect =
-  !isProd && process.env.NODE_ENV === 'development' && isClient
-    ? React.useEffect
-    : skipEffect
-const useInspectorLayoutEffect =
-  !isProd && process.env.NODE_ENV === 'development' && isWeb
-    ? useIsomorphicLayoutEffect
-    : skipEffect
-
 export function createComponent<
   ComponentPropTypes extends Record<string, any> = {},
   Ref extends ThestralUIElement = ThestralUIElement,
@@ -303,6 +290,19 @@ export function createComponent<
     let overriddenContextProps: GenericProps | null = frame.overrides
     const { context } = staticConfig
     const debugProp = propsIn['debug'] as DebugProp
+    // The client and platform are bound by setup, after this module loads.
+    const useInspectorTypographyOptions =
+      !isProd && process.env.NODE_ENV === 'development' && isWeb && isClient
+        ? useTypographyOptions
+        : () => undefined
+    const useInspectorEffect =
+      !isProd && process.env.NODE_ENV === 'development' && isWeb && isClient
+        ? React.useEffect
+        : skipEffect
+    const useInspectorLayoutEffect =
+      !isProd && process.env.NODE_ENV === 'development' && isWeb
+        ? useIsomorphicLayoutEffect
+        : skipEffect
     const internalID = useInspectorId()
     const inspectorTypography = useInspectorTypographyOptions()
 

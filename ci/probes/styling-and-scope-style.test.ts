@@ -13,7 +13,7 @@ const cleanButton = `export const ButtonFrame = styled(View, {
   color: '$foreground',
   gap: 0,
 })`
-const cssPath = 'code/core/web/reset.css'
+const cssPath = 'packages/thestralui/reset.css'
 
 async function fixture(
   name: string,
@@ -21,19 +21,13 @@ async function fixture(
 ) {
   const root = await mkdtemp(join(tmpdir(), 'styling-and-scope-style-test-'))
   try {
-    for (const dir of [
-      ...libraryDirs,
-      'code/core/core',
-      'code/core/web',
-      'code/ui/button/src',
-    ])
+    for (const dir of [...libraryDirs, dirname(cssPath), dirname(requiredComponent)])
       await mkdir(join(root, dir), { recursive: true })
     await writeFile(join(root, requiredComponent), cleanButton)
-    for (const path of [cssPath, 'code/core/core/reset.css'])
-      await writeFile(
-        join(root, path),
-        ':where(.is_View, .tm-button) > span + i { margin: 0; color: var(--color); }'
-      )
+    await writeFile(
+      join(root, cssPath),
+      ':where(.is_View, .tm-button) > span + i { margin: 0; color: var(--color); }'
+    )
     const gatePath = join(root, 'ci/probes', name + '.gate.ts')
     await mkdir(dirname(gatePath), { recursive: true })
     await symlink(join(import.meta.dir, name + '.gate.ts'), gatePath)
@@ -141,8 +135,8 @@ test('SelectViewport preserves its ten-pixel radius in both shipped config gener
   const token = SelectViewport.staticConfig.defaultProps.borderRadius
   expect(token).toBe('5')
   for (const { tokens } of [
-    require('@thestralui/config/v5'),
-    require('@thestralui/config/v6'),
+    require('thestralui/presets/v5'),
+    require('thestralui/presets/v6'),
   ]) {
     expect(tokens.radius[token]).toBe(10)
   }

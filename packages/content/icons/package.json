@@ -1,0 +1,61 @@
+{
+  "name": "@thestralui/icons",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "content/icons"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "main": "./dist/cjs/lucide/index.cjs",
+  "module": "./dist/esm/lucide/index.mjs",
+  "types": "./types/lucide/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/lucide/index.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/lucide/index.mjs",
+        "require": "./dist/cjs/lucide/index.cjs",
+        "default": "./dist/esm/lucide/index.mjs"
+      },
+      "react-native": "./dist/esm/lucide/index.native.js",
+      "browser": "./dist/esm/lucide/index.mjs",
+      "module": "./dist/esm/lucide/index.mjs",
+      "import": "./dist/esm/lucide/index.mjs",
+      "require": "./dist/cjs/lucide/index.cjs",
+      "default": "./dist/esm/lucide/index.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  }
+}

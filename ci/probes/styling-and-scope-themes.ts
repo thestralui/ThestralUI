@@ -39,7 +39,7 @@ export async function shippedPacks() {
     add(path, themes, tokens)
   }
   for (const name of ['v6', 'v5', 'v5-subtle']) {
-    const path = 'code/core/config/src/' + name + '.ts'
+    const path = 'packages/content/presets/src/' + name + '.ts'
     const config = await import(resolve(path))
     add(path, config.themes, config.tokens)
     add(path, config.defaultConfig.themes, config.defaultConfig.tokens)

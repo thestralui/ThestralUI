@@ -1,14 +1,14 @@
-import type { RulesToInsert } from '../../../../contracts/src/styling/style-output'
-export type { RulesToInsert } from '../../../../contracts/src/styling/style-output'
+import type { RulesToInsert } from '@thestralui/contracts/styling/style-output'
+export type { RulesToInsert } from '@thestralui/contracts/styling/style-output'
 export type {
   MediaQueryList,
   MatchMedia,
-} from '../../../../contracts/src/environment/viewport'
-import type { UniversalAnimatedNumber } from '../../../../contracts/src/motion/animation-driver'
+} from '@thestralui/contracts/environment/viewport'
+import type { UniversalAnimatedNumber } from '@thestralui/contracts/motion/animation-driver'
 export type {
   AnimatedNumberStrategy,
   UniversalAnimatedNumber,
-} from '../../../../contracts/src/motion/animation-driver'
+} from '@thestralui/contracts/motion/animation-driver'
 import type { CoreStateModifierName, TransformAccumulator } from '../../runtime/grammar'
 import type { Properties } from './properties'
 import type { UnprefixedCSSProperties } from '../html/styleTypes'
@@ -48,7 +48,7 @@ export type {
   NativeTextMetrics,
 } from '../typography/nativeTextMetrics'
 import type { StyleFrontend } from '../styleFrontend'
-import type { CSSColorNames } from '../../../../core/src/color/CSSColorNames'
+import type { CSSColorNames } from '@thestralui/core/color/CSSColorNames'
 import type { RNOnlyProps, RNTextProps } from './RNExclusiveTypes'
 
 import type {
@@ -62,10 +62,9 @@ import type {
   FontWeightValues,
   MediaQueryObject,
   ResolveVariableAs,
-  FontSchema,
   StyleConfig,
   TokenColor,
-} from '../../../../core/src/style/config/schema'
+} from '@thestralui/core/style/config/schema'
 export type {
   Variable,
   PxValue,
@@ -84,7 +83,7 @@ export type {
   MediaQueryObject,
   PropMappedValue,
   ResolveVariableAs,
-} from '../../../../core/src/style/config/schema'
+} from '@thestralui/core/style/config/schema'
 
 export type SizeKeys =
   | 'width'
@@ -113,7 +112,7 @@ export type ColorKeys =
   | 'borderInlineStartColor'
   | 'borderInlineEndColor'
   // these four resolve theme colors at runtime (tokenCategories.color in
-  // @thestralui/helpers) and were missing here, so they typechecked via
+  // thestralui/styling) and were missing here, so they typechecked via
   // `(string & {})` while offering no token autocomplete at all
   | 'borderEndColor'
   | 'borderStartColor'
@@ -1479,6 +1478,10 @@ export type CreateThestralUIProps = StyleConfig<
   NativeColorValue | OpaqueColorValue
 > & {
   reactNative?: any
+  /** Called immediately after native keyboard dismissal, when supplied by the app. */
+  afterKeyboardDismiss?: () => void | Promise<void>
+  /** Opens an Android chooser for validated local files and image data URLs. */
+  shareImageFiles?: import('@thestralui/contracts/device/share').OpenAttachments
   /**
    * Animation driver(s) configuration.
    * Can be a single driver or an object of named drivers (must include 'default').
@@ -1540,13 +1543,8 @@ export type GetAnimationKeys<A extends GenericThestralUIConfig> = keyof A['anima
 export type UnionableString = string & {}
 export type UnionableNumber = number & {}
 
-type GenericFontKey = string | number | symbol
-
-export type GenericFont<Key extends GenericFontKey = GenericFontKey> = FontSchema<
-  Key,
-  RNTextStyle['fontStyle'],
-  RNTextStyle['textTransform']
->
+import type { GenericFont } from '@thestralui/core/style/config/schema'
+export type { GenericFont, FillInFont } from '@thestralui/core/style/config/schema'
 
 // media
 export type MediaQueryKey = keyof Media
@@ -3152,11 +3150,10 @@ export type StaticConfigPublic = {
   baseClassName?: StaticStyleInput
 
   /**
-   * (compiler) If you need to pass context or something, prevents from ever
-   * flattening. The 'jsx' option means it will never flatten. if you
-   * pass JSX as a children (if its purely string, it will still flatten).
+   * Keep a component that owns behavior in the render tree. Use 'native'
+   * when only the device implementation wraps the underlying styled frame.
    */
-  neverFlatten?: boolean | 'jsx'
+  neverFlatten?: boolean | 'jsx' | 'native'
 
   /**
    * Adds support for text props and handles focus properly
@@ -3680,22 +3677,8 @@ export type GetStyleResult = {
 
 export type ClassNamesObject = Record<string, string>
 
-/**
- * Narrow copied from ts-toolbelt
- * https://github.com/millsp/ts-toolbelt/blob/master/sources/Function/Narrow.ts
- */
-export type Try<A1, A2, Catch = never> = A1 extends A2 ? A1 : Catch
-
-type Narrowable = string | number | bigint | boolean
-
-type NarrowRaw<A> =
-  | (A extends [] ? [] : never)
-  | (A extends Narrowable ? A : never)
-  | {
-      [K in keyof A]: A[K] extends Function ? A[K] : NarrowRaw<A[K]>
-    }
-
-export type Narrow<A> = Try<A, [], NarrowRaw<A>>
+import type { Narrow } from '@thestralui/core/style/config/schema'
+export type { Narrow, Try } from '@thestralui/core/style/config/schema'
 
 /**
  * `StyleProp` copied from React Native:
@@ -3717,32 +3700,6 @@ export type StyleProp<T> =
   | ReadonlyArray<StyleProp<T>>
   | Falsy
   | void
-
-export type FillInFont<A extends GenericFont, DefaultKeys extends string | number> = {
-  family: string
-  lineHeight: FillInFontValues<A, 'lineHeight', DefaultKeys>
-  weight: FillInFontValues<A, 'weight', DefaultKeys>
-  letterSpacing: FillInFontValues<A, 'letterSpacing', DefaultKeys>
-  size: FillInFontValues<A, 'size', DefaultKeys>
-  style: FillInFontValues<A, 'style', DefaultKeys>
-  transform: FillInFontValues<A, 'transform', DefaultKeys>
-  color: FillInFontValues<A, 'color', DefaultKeys>
-  face: Partial<A['face']>
-}
-
-type FillInFontValues<
-  A extends GenericFont,
-  K extends keyof A,
-  DefaultKeys extends string | number,
-> = keyof A[K] extends GenericFontKey
-  ? {
-      [Key in DefaultKeys]: A[K][any]
-    }
-  : {
-      [Key in keyof A[K] | DefaultKeys]: Key extends keyof A[K]
-        ? Exclude<A[K][Key], Variable>
-        : any
-    }
 
 // dedupe themes to avoid duplicate CSS generation
 export type DedupedTheme = {

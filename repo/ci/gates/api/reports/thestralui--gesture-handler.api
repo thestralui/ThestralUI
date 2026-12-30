@@ -1,0 +1,45 @@
+# @thestralui/gesture-handler
+
+[. types] types/index.d.ts
+GestureHandlerConfig = export interface GestureHandlerConfig {
+    /** use RNGH for press events on ThestralUI components (default: true) */
+    pressEvents?: boolean;
+    /** use RNGH for Sheet drag gestures (default: true) */
+    sheet?: boolean;
+}
+createGestureHandler = export declare function createGestureHandler(config: GestureHandlerConfig): {
+    press: GestureBinding;
+    sheet: GestureBinding;
+} | undefined;
+[./detector types] types/detector.d.ts
+wrapGesture = export declare function wrapGesture(detector: ComponentType<{
+    gesture: unknown;
+    children?: ReactNode;
+}>, gesture: unknown, children: ReactElement): ReactElement;
+[./index types] types/index.d.ts
+[./manual types] types/manual.d.ts
+observeMenuPress = export declare function observeMenuPress(Gesture: any, beginPress: MenuPressObserver['begin'], endPress: MenuPressObserver['end']): any;
+observePress = export declare function observePress(Gesture: any, beginPress: MenuPressObserver['begin'], endPress: MenuPressObserver['end']): any;
+[./press types] types/press.d.ts
+createPressGesture = export declare function createPressGesture(Gesture: any, config: PressGestureConfig<unknown>, pressState: PressOwnershipState, resetStaleOwner: (now: number) => void, resetPressOwner: () => void): any;
+[./sheet types] types/sheet.d.ts
+sheetPan = export declare function sheetPan(Gesture: any, panGestureRef: RefObject<unknown>, callbacks: {
+    begin(): void;
+    start(): void;
+    change(event: {
+        translationY: number;
+        velocityY: number;
+    }): void;
+    end(event: {
+        velocityY: number;
+    }): void;
+    finalize(): void;
+}): any;
+useIdlePan = export declare function useIdlePan(Gesture: any): any;
+[./swipe types] types/swipe.d.ts
+swipeGesture = export declare function swipeGesture(Gesture: any, isHorizontal: boolean, activation: number, callbacks: {
+    start(): void;
+    change(event: Swipe): void;
+    end(event: Swipe, success: boolean): void;
+    finalize(): void;
+}): any;

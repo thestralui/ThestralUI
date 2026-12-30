@@ -1,4 +1,4 @@
-import type { SimpleThemesDefinition } from '../../../../../../code/core/config-v5/src/theme-builder/createThemes'
+import type { SimpleThemesDefinition } from './createThemes'
 
 /**
  * @deprecated component themes are no longer recommended - configure component styles directly via themes or component defaultProps instead

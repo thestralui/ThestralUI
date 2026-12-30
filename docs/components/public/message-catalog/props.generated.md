@@ -1,6 +1,6 @@
 # message-catalog public props
 
-## `@thestralui/core:MessageProvider`, `thestralui:MessageProvider`
+## `thestralui/native:MessageProvider`, `thestralui/styling:MessageProvider`, `thestralui/web:MessageProvider`, `thestralui:MessageProvider`
 
 | Property | Type |
 | --- | --- |

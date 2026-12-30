@@ -1,0 +1,14 @@
+{
+  "name": "@thestralui/themes-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun ../../../repo/build/content/check-palettes.ts && bun test tests/themes.test.ts tests/pressedTint.test.ts",
+    "test:types": "vitest --typecheck --run tests/themes.test-d.ts"
+  },
+  "devDependencies": {
+    "@thestralui/themes": "workspace:*",
+    "vitest": "4.1.11"
+  }
+}

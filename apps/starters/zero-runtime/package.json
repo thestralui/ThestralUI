@@ -17,13 +17,8 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@thestralui/animation-helpers": "workspace:*",
-    "@thestralui/animations-css": "workspace:*",
-    "@thestralui/config": "workspace:*",
     "@thestralui/core": "workspace:*",
-    "@thestralui/sheet": "workspace:*",
-    "@thestralui/style-grammar": "workspace:*",
-    "@thestralui/use-presence": "workspace:*",
+    "@thestralui/ui": "workspace:*",
     "@thestralui/web": "workspace:*",
     "thestralui": "workspace:*"
   },
@@ -32,15 +27,15 @@
     "@babel/preset-react": "^7.24.7",
     "@babel/preset-typescript": "^7.26.0",
     "@playwright/test": "1.65.2",
+    "@thestralui/compiler": "workspace:*",
     "@thestralui/metro-plugin": "workspace:*",
-    "@thestralui/next-plugin": "workspace:*",
-    "@thestralui/static": "workspace:*",
     "@thestralui/vite-plugin": "workspace:*",
     "esbuild": "0.28.1",
     "metro": "0.84.4",
     "metro-config": "0.84.4",
     "next": "16.4.6",
     "react-dom": "19.3.0",
+    "thestralui-loader": "workspace:*",
     "vite": "^8.2.2"
   },
   "peerDependencies": {

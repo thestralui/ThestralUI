@@ -12,14 +12,14 @@ package: lucide-icons
 </IntroParagraph>
 
 Generated components use `IconProps` and resolve theme sizes and colors through
-`@thestralui/helpers-icon`.
+`thestralui/styling`.
 
 ## Setup
 
 Install the runtime dependencies:
 
 ```bash
-npm install react-native-svg @thestralui/helpers-icon
+npm install react-native-svg
 ```
 
 <Notice>
@@ -41,7 +41,7 @@ icons, or components from your own svg files, see
 [the CLI reference](/docs/core/cli#icons).
 
 The repository lists its Lucide icon names in
-[`code/packages/local-icons/icons.json`](https://github.com/thestralui/ThestralUI/blob/main/code/packages/local-icons/icons.json).
+[`packages/content/icons/icons.json`](https://github.com/thestralui/ThestralUI/blob/main/packages/content/icons/icons.json).
 
 ## Usage
 
@@ -84,7 +84,7 @@ const IconFrame = styled(View, {
 
 ## Migrating from v2
 
-Replace `@thestralui/lucide-icons-2` imports with your generated directory and
+Replace old Lucide package imports with your generated directory and
 generate every icon you use. The command stops on unknown names and lists
 them; Lucide keeps most renamed icons under their old names, but a few were
 removed (brand icons such as `Figma`), so check current names on

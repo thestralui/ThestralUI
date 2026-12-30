@@ -1,4 +1,4 @@
-import type { Focusable } from '../../../../contracts/src/overlay/focus'
+import type { Focusable } from '@thestralui/contracts/overlay/focus'
 
 // The browser resolves label targets without a registry.
 export const registerFocusable: (id: string, input: Focusable) => () => void =

@@ -1,6 +1,0 @@
-export * from './Portal'
-export * from './PortalProps'
-export * from './GorhomPortal'
-export { PortalItem } from './GorhomPortalItem'
-export * from './constants'
-export { resolveViewZIndex } from './helpers'

@@ -1,5 +1,5 @@
 import { Button, Paragraph, YStack } from '@my/ui'
-import { ChevronLeft } from '@thestralui/local-icons'
+import { ChevronLeft } from 'thestralui/icons'
 import { useRouter } from 'solito/navigation'
 
 export function UserDetailScreen({ id }: { id: string }) {

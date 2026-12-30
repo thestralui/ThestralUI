@@ -1,0 +1,74 @@
+{
+  "name": "@thestralui/zeego",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "integrations/system-ui/zeego"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "main": "./dist/cjs/conventions.cjs",
+  "module": "./dist/esm/conventions.mjs",
+  "types": "./types/conventions.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/conventions.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/conventions.mjs",
+        "require": "./dist/cjs/conventions.cjs",
+        "default": "./dist/esm/conventions.mjs"
+      },
+      "react-native": "./dist/esm/conventions.native.js",
+      "browser": "./dist/esm/conventions.mjs",
+      "module": "./dist/esm/conventions.mjs",
+      "import": "./dist/esm/conventions.mjs",
+      "require": "./dist/cjs/conventions.cjs",
+      "default": "./dist/esm/conventions.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "zeego": "^3.0.0"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "zeego": "*"
+  },
+  "peerDependenciesMeta": {
+    "zeego": {
+      "optional": true
+    }
+  }
+}

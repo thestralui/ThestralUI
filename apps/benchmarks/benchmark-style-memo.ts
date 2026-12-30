@@ -29,12 +29,12 @@ import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
 
 import { fileURLToPath } from 'node:url'
 
-import * as config from '../../code/core/config-default'
-import { Text, View, createThestralUI, styled, getConfig } from '../../code/core/web/src'
-import { getSplitStyles } from '../../code/core/web/src'
-import { defaultComponentState } from '../../code/core/web/src/defaultComponentState'
-import { getStyleStaticConfig } from '../../code/core/web/src/helpers/styleStaticConfig'
-import { isEqualShallow } from '../../code/packages/is-equal-shallow/src'
+import * as config from '../../tests/support/config-default'
+import { Text, View, createThestralUI, styled, getConfig } from 'thestralui/styling'
+import { getSplitStyles } from 'thestralui/styling'
+import { defaultComponentState } from '@thestralui/ui/styling/state/defaultComponentState'
+import { getStyleStaticConfig } from '@thestralui/ui/styling/styleStaticConfig'
+import { isEqualShallow } from '@thestralui/ui/styling/state/is-equal-shallow'
 import { median } from './benchmark-statistics'
 
 if (process.env.NODE_ENV !== 'production') {

@@ -1,12 +1,12 @@
-export { createGrammarConfigView } from '../../../../core/src/style/config/view'
-export { getSafeAreaEdge } from '../../../../core/src/style/expand/safeAreaVariables'
-export { splitColorOpacitySuffix } from '../../../../core/src/style/parse/colorOpacity'
+export { createGrammarConfigView } from '@thestralui/core/style/config/view'
+export { getSafeAreaEdge } from '@thestralui/core/style/expand/safeAreaVariables'
+export { splitColorOpacitySuffix } from '@thestralui/core/style/parse/colorOpacity'
 export {
   borderSideSuffix,
   insetAxisProps,
   percentUtilityProps,
   radiusCornerProps,
   sizeUtilityProps,
-} from '../../../../core/src/style/vocabulary/utilityProps'
-export { canonicalClauseModifier } from './stateModifiers'
+} from '@thestralui/core/style/vocabulary/utilityProps'
+export { canonicalClauseModifier } from '@thestralui/core/style/grammar/stateModifiers'
 export const configRevisionSymbol = Symbol.for('thestralui.configRevision')

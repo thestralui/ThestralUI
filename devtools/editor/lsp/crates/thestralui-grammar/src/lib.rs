@@ -3,7 +3,7 @@
 //! This is the layer that turns a config snapshot plus an authored string into
 //! the things an editor shows. It is deliberately free of any LSP or editor
 //! types so the same engine backs the language server, the CLI checker and the
-//! lint rule, the way `@thestralui/style-grammar` does on the TypeScript side.
+//! lint rule, the way `@thestralui/core/style-grammar` does on the TypeScript side.
 
 use thestralui_config::ConfigSnapshot;
 

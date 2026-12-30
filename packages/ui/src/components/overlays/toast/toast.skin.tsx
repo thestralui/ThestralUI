@@ -17,7 +17,7 @@ import { styled } from '../../../styling/styled'
 import { type ThestralUIElement } from '../../../styling/types/types'
 
 /* -------------------------------------------------------------------------------------------------
- * Styled parts — the default skin over the unstyled @thestralui/toast primitives.
+ * Styled parts — the default skin over the unstyled thestralui/toast primitives.
  * -----------------------------------------------------------------------------------------------*/
 
 const toastElevation = { ink: 'rgba(0, 0, 0, 0.15)', offset: 4, blur: 12 } as const

@@ -17,7 +17,7 @@ const compilerLaneAComponents = resolve(__dirname, 'fixtures/compilerLaneACompon
 // happened to consider active.
 test('a variant carrying a media block stays on the runtime path', async () => {
   const output = await extractForNative(`
-    import { MyMediaVariantText } from '@thestralui/test-design-system'
+    import { MyMediaVariantText } from '@thestralui/test-system'
 
     export function Test() {
       return <MyMediaVariantText strength="large" />
@@ -33,7 +33,7 @@ test('a variant carrying a media block stays on the runtime path', async () => {
 // while a variant with no media in it still flattens to a raw native element
 test('a variant without media still flattens', async () => {
   const output = await extractForNative(`
-    import { MySizableText } from '@thestralui/test-design-system'
+    import { MySizableText } from '@thestralui/test-system'
 
     export function Test() {
       return <MySizableText />
@@ -69,7 +69,7 @@ test('branded dynamics and resolver chains flatten with static props', async () 
 
 test('core style pieces retain a runtime fallback on native', async () => {
   const output = await extractForNative(`
-    import { style, View } from '@thestralui/core'
+    import { style, View } from 'thestralui/styling'
 
     const card = style({ backgroundColor: 'red', padding: 8 })
 

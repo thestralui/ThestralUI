@@ -1,6 +1,6 @@
 # animate-presence public props
 
-## `@thestralui/animate-presence:AnimatePresence`, `@thestralui/ui:AnimatePresence`, `thestralui:AnimatePresence`
+## `thestralui/native:AnimatePresence`, `thestralui/unstyled:AnimatePresence`, `thestralui/web:AnimatePresence`, `thestralui:AnimatePresence`
 
 | Property | Type |
 | --- | --- |
@@ -13,7 +13,7 @@
 | `presenceAffectsLayout?` | `boolean \| undefined` |
 | `present?` | `boolean \| undefined` |
 
-## `@thestralui/animate-presence:PresenceChild`, `@thestralui/ui:PresenceChild`, `thestralui:PresenceChild`
+## `thestralui/native:PresenceChild`, `thestralui/unstyled:PresenceChild`, `thestralui/web:PresenceChild`, `thestralui:PresenceChild`
 
 | Property | Type |
 | --- | --- |

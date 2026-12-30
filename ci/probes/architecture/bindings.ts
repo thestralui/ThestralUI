@@ -4,7 +4,9 @@ import type { Project, Source } from './project'
 export function renderSources(project: Project) {
   return project.files.filter(
     ({ path, pkg }) =>
-      /^code\/(ui|core)\/[^/]+\/src\//.test(path) &&
+      /^packages\/(?:ui|core|thestralui|content\/(?:fonts\/)?[^/]+|platforms\/[^/]+|integrations\/[^/]+\/[^/]+)\/src\//.test(
+        path
+      ) &&
       !pkg.manifest.private &&
       !/(?:^|\/)(?:tests?|__tests__|fixtures?|__fixtures__|test-utils|demos?)(?:\/|$)|\.(?:test(?:-d)?|spec|stories)\./.test(
         path

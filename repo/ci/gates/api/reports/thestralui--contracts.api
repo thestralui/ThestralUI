@@ -1,0 +1,987 @@
+# @thestralui/contracts
+
+[./device/announcements types] types/device/announcements.d.ts
+Announcements = export interface Announcements {
+    announceForAccessibility(message: string): void;
+    announceForAccessibilityWithOptions(message: string, options: {
+        queue: boolean;
+    }): void;
+}
+[./device/clipboard types] types/device/clipboard.d.ts
+CopySelection = export type CopySelection = (text: string) => Promise<void>;
+[./device/links types] types/device/links.d.ts
+Links = export interface Links {
+    openURL(url: string): Promise<void>;
+}
+[./device/share types] types/device/share.d.ts
+AttachmentRequest = export type AttachmentRequest = {
+    title?: string;
+    message?: string;
+    urls: string[];
+    type: string;
+    useInternalStorage: boolean;
+    failOnCancel: boolean;
+    excludedActivityTypes?: string[];
+};
+OpenAttachments = export type OpenAttachments = (options: AttachmentRequest) => Promise<{
+    success: boolean;
+    dismissedAction?: boolean;
+}>;
+ShareOption = export interface ShareOption {
+    id: string;
+    label: string;
+    run(): Promise<ShareResult>;
+}
+ShareRequest = export interface ShareRequest {
+    /** Android opens the system chooser by default. Set false to preview items first. */
+    direct?: boolean;
+    /** testID of the originating view or navigation item, used for iPad popovers. */
+    anchorID?: string;
+    title?: string;
+    /** Mail subject for text and image shares on iOS. Defaults to the title.
+     * An empty subject leaves the item and its preview entirely to UIKit. */
+    iosSubject?: string;
+    items: readonly ({
+        type: 'text';
+        value: string;
+    } | {
+        type: 'url';
+        value: string;
+        /** Supplies the system share preview on iOS. Artwork uses a local file or image data URL. */
+        preview?: {
+            title: string;
+            imageURL?: string;
+        };
+    }
+    /** A local file URL or image data URL. Android needs an attachment opener. */
+     | {
+        type: 'image';
+        value: string;
+        name?: string;
+    })[];
+    excludedActivityTypes?: readonly string[];
+    shareLabel?: string;
+    cancelLabel?: string;
+    copyLabel?: string;
+}
+ShareResult = export interface ShareResult {
+    completed: boolean;
+    activityType: string | null;
+}
+Sharing = export interface Sharing {
+    shareOptions(request: ShareRequest & Required<Pick<ShareRequest, 'shareLabel' | 'copyLabel'>>): ShareOption[];
+    getDirectShare(request: ShareRequest, dark?: boolean, isMounted?: () => boolean): (() => Promise<ShareResult>) | undefined;
+}
+[./environment/frames types] types/environment/frames.d.ts
+Frames = export interface Frames {
+    requestFrame(callback: (timestamp: number) => void): number;
+    cancelFrame(handle: number): void;
+    isVisible(): boolean;
+    subscribeVisibility(listener: (visible: boolean) => void): () => void;
+}
+[./environment/insets types] types/environment/insets.d.ts
+Insets = export interface Insets {
+    useInsets(): InsetsSnapshot;
+}
+InsetsSnapshot = export interface InsetsSnapshot extends SafeAreaMetrics {
+    /** Frame in window coordinates, absent when no software keyboard is visible. */
+    keyboard: SafeAreaFrame | null;
+}
+KeyboardMetrics = export type KeyboardMetrics = Readonly<{
+    screenX: number;
+    screenY: number;
+    width: number;
+    height: number;
+}>;
+SafeAreaFrame = export interface SafeAreaFrame {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+SafeAreaInsets = export interface SafeAreaInsets {
+    top: number;
+    right: number;
+    bottom: number;
+    left: number;
+}
+SafeAreaMetrics = export interface SafeAreaMetrics {
+    insets: SafeAreaInsets;
+    frame: SafeAreaFrame;
+}
+[./environment/preferences types] types/environment/preferences.d.ts
+PreferenceUpdate = export type PreferenceUpdate = (values: Partial<SystemPreferences>) => void;
+Preferences = export interface Preferences {
+    observe(receive: PreferenceUpdate): () => void;
+    getColorScheme(): 'light' | 'dark' | null;
+    getDirection(): 'ltr' | 'rtl';
+    getPixelRatio(): number;
+    getFontScale(): number;
+    isScreenReaderEnabled(): Promise<boolean>;
+}
+SystemPreferences = export interface SystemPreferences {
+    boldText: boolean;
+    buttonShapes: boolean;
+    reduceMotion: boolean;
+    reduceTransparency: boolean;
+    increaseContrast: boolean;
+    differentiateWithoutColor: boolean;
+    onOffLabels: boolean;
+    preferCrossFade: boolean;
+}
+[./environment/viewport types] types/environment/viewport.d.ts
+MatchMedia = export type MatchMedia = (query: string) => MediaQueryList;
+MediaQueryList = export interface MediaQueryList {
+    addListener(listener: () => void): void;
+    removeListener(listener: () => void): void;
+    match?: (query: string, dimensions: Size) => boolean;
+    readonly matches: boolean;
+}
+Size = export type Size = {
+    width: number;
+    height: number;
+};
+Viewport = export interface Viewport {
+    getWindowSize(): WindowSize;
+    subscribe(listener: WindowSizeListener): () => void;
+    matchMedia: MatchMedia;
+}
+WindowSize = export type WindowSize = Size & {
+    scale: number;
+    fontScale: number;
+};
+WindowSizeListener = export type WindowSizeListener = (size: WindowSize) => void;
+[./input/gestures types] types/input/gestures.d.ts
+Contact = export interface Contact {
+    identifier: number;
+    pageX: number;
+    pageY: number;
+}
+GestureHandlers = export interface GestureHandlers {
+    shouldStart(sample: GestureSample): boolean;
+    onStart(sample: GestureSample): void;
+    onMove(sample: GestureSample): void;
+    onEnd(sample: GestureSample, cancelled: boolean): void;
+}
+GestureSample = export interface GestureSample {
+    dx: number;
+    dy: number;
+    vx: number;
+    vy: number;
+    scale: number;
+    touches: readonly Contact[];
+    changedTouches: readonly Contact[];
+}
+Gestures = export interface Gestures<Host = unknown> {
+    useGesture(handlers: GestureHandlers): Record<string, unknown>;
+    transfer?(host: Host, options: {
+        value?: string;
+        onDrop?(value: string): void;
+        onDragChange?(dragging: boolean): void;
+    }): () => void;
+}
+SliderResponderProps = export interface SliderResponderProps {
+    disabled?: boolean;
+    isLocked?: () => boolean;
+    onResponderGrant(event: {
+        nativeEvent: {
+            identifier: number | string;
+        };
+    }): void;
+    onResponderMove(event: {
+        nativeEvent: {
+            identifier: number | string;
+        };
+    }): void;
+    onResponderRelease(event: {
+        nativeEvent: {
+            identifier: number | string;
+        };
+    }): void;
+    children?: import('react').ReactNode;
+}
+[./input/hardware-keys types] types/input/hardware-keys.d.ts
+HardwareKeys = export interface HardwareKeys<Escape = {
+    defaultPrevented: boolean;
+    preventDefault(): void;
+}, Owner = unknown> {
+    onBackPress(listener: () => boolean): () => void;
+    onEscape(listener: (event: Escape) => void, owner?: Owner): void | (() => void);
+    onShortcut(listener: (key: string, shift: boolean) => boolean): () => void;
+    /** The returned callback requests focus for the current binding. */
+    useKeyboardTarget(host: unknown, axis: string, observe: boolean, onKey: (event: TargetKey) => void): () => void;
+}
+TargetKey = export type TargetKey = {
+    key: string;
+    focusedTag: number;
+    shiftKey?: boolean;
+    altKey?: boolean;
+    ctrlKey?: boolean;
+    metaKey?: boolean;
+    repeat?: boolean;
+};
+[./input/pointer types] types/input/pointer.d.ts
+PlatformDriver = export interface PlatformDriver {
+    pseudo?: {
+        subscribe(hostInstance: unknown, listener: (state: PlatformDriverPseudoState) => void): () => void;
+    };
+}
+PlatformDriverPseudoState = export interface PlatformDriverPseudoState {
+    hovered: boolean;
+    pressed: boolean;
+}
+PointerInput = export interface PointerInput extends PlatformDriver {
+    usePressEvents(events: PressGestureConfig | null, viewProps: Record<string, unknown>, enabled?: boolean): void;
+}
+PressEvent = export interface PressEvent {
+    pageX: number;
+    pageY: number;
+    pointerId?: number;
+    preventDefault(): void;
+    stopPropagation(): void;
+}
+PressGestureConfig = export interface PressGestureConfig<Event = PressEvent> {
+    debugName?: string | null;
+    onPressIn?(event: Event): void;
+    onPressOut?(event: Event): void;
+    onPress?(event: Event): void;
+    onLongPress?(event: Event): void;
+    delayLongPress?: number;
+    hitSlop?: number | Partial<Record<'top' | 'bottom' | 'left' | 'right', number>> | null;
+}
+[./motion/animation-driver types] types/motion/animation-driver.d.ts
+AnimatedNumberStrategy = export type AnimatedNumberStrategy = {
+    type: 'spring';
+    stiffness?: number;
+    damping?: number;
+    mass?: number;
+    overshootClamping?: boolean;
+    restSpeedThreshold?: number;
+    restDisplacementThreshold?: number;
+} | {
+    type: 'timing';
+    duration: number;
+} | {
+    type: 'direct';
+};
+AnimationDriver = export interface AnimationDriver<Config, Host = unknown, Transition = unknown> {
+    animations: Config;
+    inputStyle?: 'css' | 'value';
+    outputStyle?: 'css' | 'inline';
+    avoidReRenders?: boolean;
+    useAnimations(snapshot: AnimationSnapshot<Host, Transition>): {
+        style?: unknown;
+        className?: string;
+        ref?: Ref<Host>;
+        textChannel?: AnimationText | null;
+    } | null;
+}
+AnimationMetrics = export type AnimationMetrics = {
+    lineHeight?: number | `${number}px` | 'normal';
+};
+AnimationSnapshot = export interface AnimationSnapshot<Host, Transition> {
+    readonly host: Host | null;
+    style: Record<string, unknown>;
+    transition?: Transition | null;
+    isEntering: boolean;
+    isExiting: boolean;
+    isHydrating: boolean;
+    isDark?: boolean;
+    state?: object;
+    classNames?: object;
+    exitKeys?: Set<string>;
+    inheritedText?: AnimationText | null;
+    metrics?: AnimationMetrics;
+    debug?: boolean;
+    startEnter?(): void;
+    commitStyle?(): void;
+    onExitComplete?(): void;
+    onTransition?(event: {
+        phase: 'start' | 'end';
+        cause: 'enter' | 'exit' | 'update';
+        finished?: boolean;
+    }): void;
+    useStyleEmitter?(listener: (style: Record<string, unknown>, transition?: Transition | null, pseudoActive?: boolean, metrics?: AnimationMetrics) => void): void;
+}
+AnimationText = export type AnimationText = {
+    fontSize: unknown;
+    driver: string;
+};
+UniversalAnimatedNumber = export type UniversalAnimatedNumber<A> = {
+    getInstance(): A;
+    getValue(): number;
+    setValue(next: number, config?: AnimatedNumberStrategy, onFinished?: () => void): void;
+    stop(): void;
+};
+UseAnimatedNumberReaction = export type UseAnimatedNumberReaction<V extends UniversalAnimatedNumber<unknown> = UniversalAnimatedNumber<unknown>, Host = unknown> = (options: {
+    value: V;
+    hostRef: {
+        current: Host;
+    };
+}, onValue: (current: number) => void) => void;
+UseAnimatedNumberStyle = export type UseAnimatedNumberStyle<V extends UniversalAnimatedNumber<unknown> = UniversalAnimatedNumber<unknown>, Value = number> = <Style>(value: V, getStyle: (current: Value) => Style) => Style;
+UseAnimatedNumbersStyle = export type UseAnimatedNumbersStyle<V extends UniversalAnimatedNumber<unknown> = UniversalAnimatedNumber<unknown>> = <Style>(values: V[], getStyle: (...current: number[]) => Style) => Style;
+[./overlay/focus types] types/overlay/focus.d.ts
+Focus = export interface Focus<Host = unknown> {
+    registerFocusable(id: string, input: Focusable): () => void;
+    unregisterFocusable(id: string): void;
+    focusFocusable(id: string, select?: boolean): void;
+    requestReaderFocus(node: Host): void;
+    activeElement(): Host | null;
+    focus(node: Host): void;
+    trapFocus(container: Host, options: {
+        loop: boolean;
+        noFocus: boolean;
+    }): () => void;
+    returnFocus(node: Host): void;
+}
+Focusable = export interface Focusable {
+    focus(): void;
+    focusAndSelect?(): void;
+    activate?(): void;
+    disabled?: boolean;
+}
+[./overlay/layers types] types/overlay/layers.d.ts
+Layers = export interface Layers<Host = unknown, Owner = unknown> {
+    observeOutside(layer: Host, branches: ReadonlySet<Host>, listener: (kind: 'pointer' | 'focus', target: Host) => void): () => void;
+    lockScroll(start: Host, end: Host): void | (() => void);
+    nextDismissalOrder(owner?: Owner | null): number;
+    registerDismissal(owner: Owner, order: number): () => void;
+    ownsDismissal(owner: Owner, order: number): boolean;
+}
+[./overlay/portal types] types/overlay/portal.d.ts
+NativePortalHostProps = export type NativePortalHostProps = {
+    name: string;
+    /** Fill the enclosing window for overlays. Inline slots keep their own layout. */
+    fill?: boolean;
+};
+NativePortalProps = export type NativePortalProps = {
+    hostName?: string;
+    children: ReactNode;
+};
+NativePortalProviderProps = export type NativePortalProviderProps = {
+    children: ReactNode;
+};
+PortalBinding = export interface PortalBinding<Host = unknown> {
+    Portal: ComponentType<NativePortalProps>;
+    PortalHost: ComponentType<NativePortalHostProps>;
+    PortalProvider: ComponentType<NativePortalProviderProps>;
+    preservesContext: boolean;
+    /** Return a cleanup that puts the node back at its original location. */
+    relocate?(node: Host, destination: Host): () => void;
+}
+SelectedPortalBinding = export interface SelectedPortalBinding extends PortalBinding {
+    readonly enabled: boolean;
+    readonly ready: boolean;
+    readonly hasRelay: boolean;
+}
+[./overlay/positioning types] types/overlay/positioning.d.ts
+FlipOptions = export interface FlipOptions extends ShiftOptions {
+    fallbackPlacements?: Placement[];
+    fallbackStrategy?: 'bestFit' | 'initialPlacement';
+    flipAlignment?: boolean;
+    fallbackAxisSideDirection?: 'none' | 'start' | 'end';
+}
+Offset = export type Offset = number | {
+    mainAxis?: number;
+    crossAxis?: number;
+    alignmentAxis?: number | null;
+};
+OffsetOptions = export type OffsetOptions = Offset | ((state: PositionState) => Offset);
+OverflowOptions = export interface OverflowOptions {
+    padding?: number | Partial<Record<Side, number>>;
+    altBoundary?: boolean;
+}
+Placement = export type Placement = Side | `${Side}-${'start' | 'end'}`;
+PositionOptions = export interface PositionOptions {
+    placement?: Placement;
+    strategy?: Strategy;
+    offset?: OffsetOptions;
+    stayInFrame?: boolean | ShiftOptions;
+    allowFlip?: boolean | FlipOptions;
+    resize?: boolean | OverflowOptions;
+    disableRTL?: boolean;
+    arrowSize?: number;
+}
+PositionState = export interface PositionState {
+    placement: Placement;
+    strategy: Strategy;
+    rects: {
+        reference: Rect;
+        floating: Rect;
+    };
+    x: number;
+    y: number;
+}
+Positioning = export interface Positioning<Host = unknown> {
+    useFloating(options: PositionOptions & {
+        open?: boolean;
+    }): {
+        x: number;
+        y: number;
+        placement: Placement;
+        strategy: Strategy;
+        isPositioned: boolean;
+        refs: {
+            setReference(host: Host | null): void;
+            setFloating(host: Host | null): void;
+        };
+        arrow?: {
+            x?: number;
+            y?: number;
+            centerOffset: number;
+        };
+        update(): void;
+    };
+}
+Rect = export interface Rect {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+ShiftOptions = export interface ShiftOptions extends OverflowOptions {
+    mainAxis?: boolean;
+    crossAxis?: boolean;
+}
+Side = export type Side = 'top' | 'bottom' | 'left' | 'right';
+Strategy = export type Strategy = 'absolute' | 'fixed';
+[./rendering/document types] types/rendering/document.d.ts
+DocumentHost = export type DocumentHost = ComponentType<{
+    source: WebViewSource;
+    documentTitle: string;
+    allowRemoteJavaScript: boolean;
+    labels: Record<'back' | 'forward' | 'retry' | 'error' | 'loading', string>;
+    testID?: string;
+    onDocumentChange(state: WebViewNavigationState): void;
+}>;
+WebViewNavigationState = export type WebViewNavigationState = {
+    status: 'loading' | 'ready' | 'error';
+    url: string;
+    canGoBack: boolean;
+    canGoForward: boolean;
+};
+WebViewSource = export type WebViewSource = {
+    html: string;
+    uri?: never;
+    /** Opt in for noninteractive text documents. Android can expose each rendered
+     * block directly to assistive services when the entire page fits the reader. */
+    accessibility?: 'staticText';
+} | {
+    uri: string;
+    html?: never;
+    accessibility?: never;
+};
+[./rendering/host types] types/rendering/host.d.ts
+HostProps = export interface HostProps<Host, Style> {
+    ref?: Ref<Host>;
+    children?: ReactNode;
+    style?: Style;
+    testID?: string;
+    accessibilityLabel?: string;
+}
+Hosts = export interface Hosts<Host = unknown, Style = unknown> {
+    View: ComponentType<HostProps<Host, Style>>;
+    Text: ComponentType<HostProps<Host, Style>>;
+    TextInput: ComponentType<HostProps<Host, Style> & {
+        value?: string;
+        placeholder?: string;
+        onChangeText?(text: string): void;
+    }>;
+    Image: ComponentType<HostProps<Host, Style> & {
+        source: number | {
+            uri: string;
+            width?: number;
+            height?: number;
+        };
+        onLoad?(): void;
+        onError?(message: string): void;
+    }>;
+    ScrollView: ComponentType<HostProps<Host, Style> & {
+        horizontal?: boolean;
+        scrollEnabled?: boolean;
+        onScroll?(offset: {
+            x: number;
+            y: number;
+        }): void;
+    }>;
+    RefreshControl: ComponentType<{
+        refreshing: boolean;
+        onRefresh(): void;
+    }>;
+    platformGradient(props: object, colors: readonly string[], locations?: readonly number[] | null, start?: readonly number[], end?: readonly number[]): ReactNode;
+}
+MeasureInWindowOnSuccessCallback = export type MeasureInWindowOnSuccessCallback = (x: number, y: number, width: number, height: number) => void;
+ThestralUIElementMethods = export interface ThestralUIElementMethods<RelativeTo = unknown> {
+    measure(callback: (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void): void;
+    measureInWindow(callback: MeasureInWindowOnSuccessCallback): void;
+    measureLayout(relativeToNativeNode: RelativeTo, onSuccess: MeasureInWindowOnSuccessCallback, onFail?: () => void): void;
+    focus(): void;
+    blur(): void;
+}
+[./rendering/layout types] types/rendering/layout.d.ts
+Layout = export interface Layout<Host = unknown> {
+    measureNode(node: Host, relativeTo?: Host | null): Promise<LayoutValue | null>;
+    registerLayoutNode(node: Host, onChange: () => void, disableKey?: string): () => void;
+    observeVisibility(node: Host, onChange: (visible: boolean) => void): () => void;
+    observeSheetRows(node: Host): void | (() => void);
+    compareOrder(a: Host, b: Host): number;
+    measureText(node: Host, text: string): {
+        width: number;
+        height: number;
+    };
+    scrollTo(node: Host, x: number, y: number, animated: boolean): void;
+}
+LayoutEvent = export interface LayoutEvent {
+    nativeEvent: {
+        layout: LayoutValue;
+        target: unknown;
+    };
+    timeStamp: number;
+}
+LayoutObserver = export interface LayoutObserver {
+    suspendLayout(key: string): () => void;
+    observeLayout(host: unknown, subscription: {
+        onLayout: (event: LayoutEvent) => void;
+        disableKey: string;
+    }): () => void;
+}
+LayoutValue = export type LayoutValue = {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    pageX: number;
+    pageY: number;
+};
+MeasureCb = export type MeasureCb = (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void;
+MeasureInWindowCb = export type MeasureInWindowCb = (x: number, y: number, width: number, height: number) => void;
+WindowLayout = export type WindowLayout = {
+    pageX: number;
+    pageY: number;
+    width: number;
+    height: number;
+};
+[./rendering/vector types] types/rendering/vector.d.ts
+Length = export type Length = number | string;
+Paint = export interface Paint {
+    id?: string;
+    children?: ReactNode;
+    fill?: string;
+    stroke?: string;
+    strokeWidth?: Length;
+    strokeLinecap?: 'butt' | 'round' | 'square';
+    strokeLinejoin?: 'miter' | 'round' | 'bevel';
+    strokeDasharray?: string;
+    opacity?: number;
+    transform?: string;
+    clipPath?: string;
+}
+Point = export interface Point {
+    x?: Length;
+    y?: Length;
+}
+Segment = export interface Segment {
+    x1?: Length;
+    y1?: Length;
+    x2?: Length;
+    y2?: Length;
+}
+Shape = export type Shape<Props = object> = ComponentType<Paint & Props>;
+Size = export interface Size {
+    width?: Length;
+    height?: Length;
+}
+Vector = export interface Vector {
+    Svg: Shape<Size & {
+        viewBox?: string;
+        testID?: string;
+        accessibilityLabel?: string;
+    }>;
+    G: Shape;
+    Path: Shape<{
+        d: string;
+    }>;
+    Rect: Shape<Point & Size & {
+        rx?: Length;
+        ry?: Length;
+    }>;
+    Circle: Shape<{
+        cx?: Length;
+        cy?: Length;
+        r: Length;
+    }>;
+    Ellipse: Shape<{
+        cx?: Length;
+        cy?: Length;
+        rx: Length;
+        ry: Length;
+    }>;
+    Line: Shape<Segment>;
+    Polyline: Shape<{
+        points: string;
+    }>;
+    Polygon: Shape<{
+        points: string;
+    }>;
+    Text: Shape<Point & {
+        fontSize?: Length;
+        textAnchor?: 'start' | 'middle' | 'end';
+    }>;
+    Defs: Shape;
+    ClipPath: Shape;
+    LinearGradient: Shape<Segment>;
+    Stop: Shape<{
+        offset: Length;
+        stopColor: string;
+        stopOpacity?: number;
+    }>;
+}
+[./styling/mounted-styles types] types/styling/mounted-styles.d.ts
+NativeStyleEngine = export interface NativeStyleEngine {
+    /**
+     * links a mounted host. `table` is a shared table id from setTableState
+     * (compiler mappings) or per-view slots (runtime views driven through
+     * applyViewStates). `commitNow` commits the table's active state for the
+     * view once, for a host whose render raced a scope change.
+     */
+    link(ref: unknown, table: NativeStyleEngineSlots | number, scopeId?: string, commitNow?: boolean): NativeStyleEngineLinkHandle | null;
+    /**
+     * links many mounted hosts to shared tables in one call: entry i links
+     * refs[i] to tableIds[i] under scopes[scopeIndexes[i]]. a host already
+     * linked moves to its new entry, and the engine drops linked views that
+     * have left the tree, so table links are never unlinked by id
+     */
+    linkTables(refs: unknown[], tableIds: number[], scopeIndexes: number[], scopes: string[]): void;
+    /** unlinks an id from link with per-view slots */
+    unlink(id: number): void;
+    /**
+     * fills one state of a shared table, read by every view linked to it;
+     * views already showing that state commit the new props
+     */
+    setTableState(tableId: number, state: string, props: Record<string, unknown>): void;
+    applyViewStates(entries: NativeViewStateUpdate[]): void;
+    processStyleColors(props: Record<string, unknown>): Record<string, unknown>;
+    setStateName(stateName: string, scopeId?: string): void;
+    removeScope(scopeId: string): void;
+}
+NativeStyleEngineLinkHandle = export interface NativeStyleEngineLinkHandle {
+    id: number;
+    unlink: () => void;
+}
+NativeStyleEngineSlots = export interface NativeStyleEngineSlots {
+    state?: Record<string, Record<string, unknown>>;
+}
+NativeStyleThemeMapping = export type NativeStyleThemeMapping = Record<string, string>;
+NativeViewStateUpdate = export interface NativeViewStateUpdate {
+    id: number;
+    state: string;
+    props?: Record<string, unknown>;
+}
+[./styling/style-output types] types/styling/style-output.d.ts
+RulesToInsert = export type RulesToInsert = Record<string, StyleObject>;
+StyleOutput = export interface StyleOutput<Color> {
+    rules?: StyleRules;
+    systemColor(name: string, fallback: Color): Color;
+}
+StyleRules = export interface StyleRules {
+    shouldInsertStyleRules(identifier: string): boolean;
+    insertStyleRules(rules: RulesToInsert): void;
+    registerLiveRules(identifier: string, rules: string[]): () => void;
+    claimThemeClass(name: string): () => void;
+    getStyleTags(styles: StyleObject[]): ReactNode;
+}
+[./styling/syntax types] types/styling/syntax.d.ts
+FrontendClassPlan = export type FrontendClassPlan = 'raw' | null | readonly FrontendClassPlanEntry[] | {
+    entries: readonly FrontendClassPlanEntry[];
+    preserveRawClass: boolean;
+};
+FrontendClassPlanEntry = export type FrontendClassPlanEntry = readonly [
+    property: string,
+    value: unknown,
+    condition?: string,
+    modifiers?: readonly string[]
+];
+FrontendClassSink = export type FrontendClassSink = (entry: FrontendClassPlanEntry) => void;
+FrontendStaticConfig = export type FrontendStaticConfig = {
+    baseClassName?: string;
+    baseStyle?: Record<string, unknown>;
+    passthroughClassName?: string;
+    variants?: Record<string, Record<string, any>>;
+    styleFrontend?: StyleFrontend;
+};
+FrontendStaticConfigNormalization = export type FrontendStaticConfigNormalization = Pick<FrontendStaticConfig, 'baseStyle' | 'passthroughClassName' | 'variants'>;
+StyleFrontend = export type StyleFrontend = {
+    resolveClassName?: (candidate: string, config: StyleFrontendConfig, sink: FrontendClassSink) => boolean | null;
+    normalizeStaticConfig?: <Config extends FrontendStaticConfig>(staticConfig: Config, config: StyleFrontendConfig) => FrontendStaticConfigNormalization;
+    compose?: (collected: Record<string, unknown>) => Record<string, unknown> | null | undefined;
+};
+StyleFrontendConfig = export type StyleFrontendConfig = Omit<GrammarSourceConfig, 'media' | 'themes'> & {
+    media?: Readonly<Record<string, unknown>>;
+    themes?: Readonly<Record<string, unknown>>;
+};
+[./system-ui/controls types] types/system-ui/controls.d.ts
+ControlEvent = export type ControlEvent<Payload> = {
+    nativeEvent: Payload;
+};
+ControlPayloads = export type ControlPayloads = {
+    map: MapHostProps;
+    materialMap: MapHostProps;
+    windowTint: {
+        controlAccent: unknown;
+    };
+    switch: {
+        value: boolean;
+        onValueChange(value: boolean): void;
+    };
+    refreshControl: {
+        refreshing: boolean;
+        onRefresh(): void;
+    };
+    textInput: {
+        value?: string;
+        onChangeText?(text: string): void;
+    };
+};
+ControlProps = export type ControlProps = {
+    identifier?: string;
+    testID?: string;
+    children?: ReactNode;
+    style?: unknown;
+    enabled?: boolean;
+    accessible?: boolean;
+    onActivate?(): void;
+};
+ControlSnapshot = export type ControlSnapshot<Module> = Readonly<{
+    platform: 'ios' | 'android' | 'web';
+    version: number;
+    isPad?: boolean;
+    liquidGlassActive: boolean;
+    modules: Readonly<Record<string, Module>>;
+}>;
+Controls = export interface Controls {
+    controlHost<Props extends object>(name: NativeControl): ComponentType<Props> | null;
+    selectTriggerHost<Props extends object>(): ComponentType<Props> | null;
+    resolveHost<Id extends ControlHost>(id: Id): ComponentType<HostProps<Id>> | null;
+}
+HostCatalogue = export type HostCatalogue<Value> = Readonly<Record<ControlHost, Value>>;
+HostProps = export type HostProps<Id extends ControlHost> = ControlProps & (Id extends keyof ControlPayloads ? ControlPayloads[Id] : object);
+MapHostProps = export interface MapHostProps {
+    mapLabel: string;
+    places: readonly {
+        id: string;
+        title: string;
+        latitude: number;
+        longitude: number;
+    }[];
+    camera: {
+        latitude: number;
+        longitude: number;
+        zoom: number;
+    };
+    dark?: boolean;
+    clusterLabels?: Record<string, string>;
+    showsPointsOfInterest?: boolean;
+    zoomOnCluster?: boolean;
+    onClusterCounts?(event: ControlEvent<{
+        counts: number[];
+    }>): void;
+    onSelectPlace?(event: ControlEvent<{
+        id: string;
+    }>): void;
+}
+[./system-ui/effects types] types/system-ui/effects.d.ts
+Backdrop = export interface Backdrop {
+    subscribe(listener: () => void): () => void;
+    getMode(): string;
+}
+Effects = export interface Effects<Host = unknown> {
+    BlurTargetView?: ComponentType<Frame & {
+        ref?: Ref<Host>;
+    }>;
+    BlurView?: ComponentType<Frame & {
+        intensity: number;
+        tint?: string;
+        blurMethod?: string;
+        blurTarget?: {
+            current: Host | null;
+        };
+        materialColor?: number;
+        blurOverlay?: number;
+    }>;
+    backdrop?: Backdrop;
+}
+Frame = export type Frame = {
+    children?: ReactNode;
+    style?: unknown;
+};
+[./system-ui/menus types] types/system-ui/menus.d.ts
+MenuAction = export interface MenuAction {
+    id: string;
+    title: string;
+    image?: number | string | {
+        uri: string;
+    };
+    symbol?: {
+        name: string;
+        weight?: string;
+        scale?: 'small' | 'medium' | 'large';
+        hierarchicalColor?: string;
+        paletteColors?: string[];
+    };
+    radio?: boolean;
+    state?: 'on' | 'off' | 'mixed';
+    preventCloseOnSelect?: boolean;
+    attributes?: {
+        destructive?: boolean;
+        disabled?: boolean;
+        hidden?: boolean;
+    };
+    subactions?: MenuAction[];
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?(open: boolean): void;
+    displayInline?: boolean;
+}
+MenuRenderer = export type MenuRenderer = ComponentType<MenuViewProps>;
+MenuViewProps = export interface MenuViewProps {
+    actions: MenuAction[];
+    submenuPath?: string[];
+    onSubmenuChange?(event: {
+        nativeEvent: {
+            path: string[];
+        };
+    }): void;
+    open?: boolean;
+    defaultOpen?: boolean;
+    dir?: 'ltr' | 'rtl';
+    colorScheme?: 'light' | 'dark';
+    title?: string;
+    shouldOpenOnLongPress?: boolean;
+    preview?: ReactNode;
+    triggerStyle?: unknown;
+    onPressAction?(event: {
+        nativeEvent: {
+            event: string;
+        };
+    }): void;
+    onOpenMenu?(): void;
+    onCloseMenu?(): void;
+    children?: ReactNode;
+}
+NativeMenuAdapter = export type NativeMenuAdapter<Part = ComponentType<Record<string, unknown>>> = {
+    name: string;
+    Menu: NativeMenuModule<Part>;
+    ContextMenu: NativeMenuModule<Part>;
+};
+NativeMenuModule = export type NativeMenuModule<Part = ComponentType<Record<string, unknown>>> = {
+    Root: Part;
+    Trigger: Part;
+    Content: Part;
+    Item: Part;
+    ItemTitle: Part;
+    ItemSubtitle: Part;
+    ItemIcon: Part;
+    ItemImage: Part;
+    ItemIndicator: Part;
+    Group: Part;
+    Label: Part;
+    Separator: Part;
+    Sub: Part;
+    SubTrigger: Part;
+    SubContent: Part;
+    CheckboxItem: Part;
+    Preview?: Part;
+    Auxiliary?: Part;
+};
+[./system-ui/presentations types] types/system-ui/presentations.d.ts
+AlertRequest = export interface AlertRequest extends DialogRequest {
+    fields?: readonly {
+        id: string;
+        label?: string;
+        placeholder?: string;
+        value?: string;
+        secure?: boolean;
+    }[];
+}
+DialogRequest = export interface DialogRequest {
+    title: string;
+    message?: string;
+    anchorID?: string;
+    actions: readonly {
+        id: string;
+        title: string;
+        role?: 'cancel' | 'destructive';
+        disabled?: boolean;
+    }[];
+}
+DialogResult = export interface DialogResult {
+    /** Null when dismissed without activating a button. */
+    action: string | null;
+    values: Record<string, string>;
+}
+Presentations = export interface Presentations {
+    alert(request: AlertRequest & {
+        id?: string;
+    }): Promise<DialogResult>;
+    dismissAlert(id: string): void;
+    actionSheet(request: DialogRequest): Promise<DialogResult>;
+    Sheet: ComponentType<{
+        children?: ReactNode;
+        open: boolean;
+        detents: readonly number[];
+        onDismiss(): void;
+        onDetentChange?(index: number): void;
+    }>;
+    Popover: ComponentType<{
+        children?: ReactNode;
+        anchorID: string;
+        open: boolean;
+        onDismiss(): void;
+    }>;
+    restoration?: SheetRestoration;
+}
+SheetRestoration = export interface SheetRestoration {
+    sheetStateOwner(): number | null;
+    readSheetState(key: string): string | null;
+    writeOwnedSheetState(owner: number, key: string, value: string | null): void;
+}
+[./system-ui/toasts types] types/system-ui/toasts.d.ts
+CreateNativeToastsFn = export type CreateNativeToastsFn = Toasts['createNativeToast'];
+MaterialToasts = export interface MaterialToasts {
+    showToast(request: {
+        id: string;
+        title: string;
+        description?: string;
+        duration: number;
+        loading?: boolean;
+        action?: string;
+        cancel?: string;
+    }): Promise<string>;
+    dismissToast(id: string): void;
+}
+NativeToastRef = export interface NativeToastRef {
+    close(): void;
+}
+ToastOptions = export interface ToastOptions {
+    message?: string;
+    /** Milliseconds, including the time spent waiting for automatic dismissal. */
+    duration?: number;
+    preset?: 'done' | 'error' | 'none';
+    haptic?: 'success' | 'warning' | 'error' | 'none';
+    shouldDismissByDrag?: boolean;
+    from?: 'top' | 'bottom';
+    notificationOptions?: {
+        body?: string;
+        icon?: string;
+        tag?: string;
+        silent?: boolean | null;
+        data?: unknown;
+    };
+}
+Toasts = export interface Toasts {
+    createNativeToast(title: string, options: ToastOptions): {
+        nativeToastRef?: NativeToastRef;
+    } | boolean | Promise<void>;
+    requestNotificationPermission(): Promise<'default' | 'granted' | 'denied' | null>;
+}

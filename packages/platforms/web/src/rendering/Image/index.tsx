@@ -8,6 +8,7 @@
  * @flow
  */
 
+import { Svg, Defs, Filter, FeFlood, FeComposite } from '../vector'
 import { hostComponent } from '../host-component'
 import * as React from 'react'
 import { StyleSheet, TextAncestorContext, createBoxShadowValue } from '../dom'
@@ -48,7 +49,7 @@ const svgDataUriPattern = /^(data:image\/svg\+xml;utf8,)(.*)/
 
 function createTintColorSVG(tintColor: ImageStyle['tintColor'], id: string) {
   return tintColor && id != null ? (
-    <svg
+    <Svg
       style={{
         position: 'absolute',
         height: 0,
@@ -56,13 +57,13 @@ function createTintColorSVG(tintColor: ImageStyle['tintColor'], id: string) {
         width: 0,
       }}
     >
-      <defs>
-        <filter id={`tint-${id}`} suppressHydrationWarning={true}>
-          <feFlood floodColor={`${tintColor}`} key={tintColor} />
-          <feComposite in2="SourceAlpha" operator="atop" />
-        </filter>
-      </defs>
-    </svg>
+      <Defs>
+        <Filter id={`tint-${id}`} suppressHydrationWarning={true}>
+          <FeFlood floodColor={`${tintColor}`} key={tintColor} />
+          <FeComposite in2="SourceAlpha" operator="atop" />
+        </Filter>
+      </Defs>
+    </Svg>
   ) : null
 }
 

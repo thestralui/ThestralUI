@@ -1,0 +1,5 @@
+export declare const ResetPresence: (props: {
+    children?: React.ReactNode;
+    disabled?: boolean;
+}) => React.ReactNode, usePresence: (registration?: import("thestralui/styling").PresenceRegistration) => import("thestralui/styling").UsePresenceResult, useAnimations: import("@thestralui/ui/styling/types/types").UseAnimationHook, useAnimatedNumber: import("thestralui/styling").UseAnimatedNumber<import("thestralui/styling").UniversalAnimatedNumber<any>>, useAnimatedNumberReaction: import("thestralui/styling").UseAnimatedNumberReaction<import("thestralui/styling").UniversalAnimatedNumber<any>>, useAnimatedNumberStyle: import("thestralui/styling").UseAnimatedNumberStyle<import("thestralui/styling").UniversalAnimatedNumber<any>>, useAnimatedNumbersStyle: import("thestralui/styling").UseAnimatedNumbersStyle<import("thestralui/styling").UniversalAnimatedNumber<any>>;
+//# sourceMappingURL=css-animation-hooks.d.ts.map

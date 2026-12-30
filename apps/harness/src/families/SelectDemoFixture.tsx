@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronUp } from '@thestralui/local-icons'
+import { Check, ChevronDown, ChevronUp } from 'thestralui/icons'
 import {
   Select,
   SelectRoot,
@@ -31,7 +31,7 @@ import {
   SelectIndicatorFrame,
   SelectViewportFrame,
   SelectScrollButtonFrame,
-} from '@thestralui/select'
+} from '@thestralui/ui/components/forms/select/index'
 import {
   Select as UiSelect,
   SelectRoot as UiSelectRoot,
@@ -64,7 +64,7 @@ import {
   SelectIndicatorFrame as UiSelectIndicatorFrame,
   SelectViewportFrame as UiSelectViewportFrame,
   SelectScrollButtonFrame as UiSelectScrollButtonFrame,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Select as BundleSelect,
   SelectRoot as BundleSelectRoot,

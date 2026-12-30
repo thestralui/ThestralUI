@@ -1,4 +1,4 @@
-import type { ControlSnapshot } from '../../../../contracts/src/system-ui/controls'
+import type { ControlSnapshot } from '@thestralui/contracts/system-ui/controls'
 
 export const expoModules = {
   ui: 'ExpoUI',

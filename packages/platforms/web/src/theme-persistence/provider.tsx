@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { createElementWithChildren } from '../rendering/createElement/index'
 import { memo, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { themeScript, type ThemeScriptOptions } from './pre-paint'
 import { MEDIA, colorSchemes } from './constants'
@@ -19,7 +20,7 @@ function useCallbackRef<Args extends unknown[]>(callback: (...args: Args) => voi
 }
 
 export const ThemeProvider: React.FunctionComponent<
-  ThemeProviderProps & { renderScript: RenderScript }
+  ThemeProviderProps & { renderScript?: RenderScript }
 > = memo(
   ({
     forcedTheme,
@@ -61,7 +62,7 @@ export const ThemeProvider: React.FunctionComponent<
 
         onChangeTheme?.(name.replace('t_', ''))
 
-        if (updateDOM) {
+        if (updateDOM && typeof document !== 'undefined') {
           const d = document.documentElement
           if (attribute === 'class') {
             d.classList.remove(...attrs)
@@ -87,6 +88,7 @@ export const ThemeProvider: React.FunctionComponent<
     })
 
     useLayoutEffect(() => {
+      if (typeof window === 'undefined' || !window.matchMedia) return
       // Always listen to System preference
       const media = window.matchMedia(MEDIA)
       const change = () => handleMediaQuery(media)
@@ -106,6 +108,7 @@ export const ThemeProvider: React.FunctionComponent<
 
     // localStorage event handling
     useEffect(() => {
+      if (typeof window === 'undefined') return
       const handleStorage = (e: StorageEvent) => {
         if (e.key !== storageKey) {
           return
@@ -148,7 +151,7 @@ export const ThemeProvider: React.FunctionComponent<
       const wePrefer = colorScheme || 'light'
 
       // avoid running this because it causes full page reflow
-      if (userPrefers !== wePrefer) {
+      if (typeof document !== 'undefined' && userPrefers !== wePrefer) {
         document.documentElement.style.setProperty('color-scheme', colorScheme)
       }
     }, [enableColorScheme, theme, resolvedTheme, forcedTheme])
@@ -209,8 +212,24 @@ export const ThemeProvider: React.FunctionComponent<
   }
 )
 
+const subscribe = () => () => {}
+
 const ThemeScript = memo(
-  ({ renderScript, ...options }: ThemeScriptOptions & { renderScript: RenderScript }) =>
-    renderScript(themeScript(options)),
+  ({
+    renderScript,
+    ...options
+  }: ThemeScriptOptions & { renderScript?: RenderScript }) => {
+    // Match server markup during hydration. React never executes a script created
+    // by a client-only mount, which already handles preferences in layout effects.
+    const renderInline = React.useSyncExternalStore(
+      subscribe,
+      () => false,
+      () => !renderScript
+    )
+    if (renderScript) return renderScript(themeScript(options))
+    return renderInline
+      ? createElementWithChildren('script', {}, themeScript(options))
+      : null
+  },
   (previous, next) => previous.forcedTheme === next.forcedTheme
 )

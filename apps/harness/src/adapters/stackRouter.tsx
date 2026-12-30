@@ -1,4 +1,3 @@
-import { ThestralUIProvider as renderer } from '@thestralui/web/internal-runtime'
 import {
   useCallback,
   useLayoutEffect,
@@ -12,28 +11,28 @@ import {
 import type {
   SearchBarCommands,
   SearchBarProps,
-} from '../../../../packages/integrations/system-ui/react-native-screens/src/navigation.native'
+} from '@thestralui/react-native-screens/navigation'
 import type { SFSymbol } from './tabRouter'
 import type {
   NavigationStackHosts,
   NavigationItem,
-  useNativeNavigationTheme,
-} from '../../visual/native/NavigationCases'
+} from '@thestralui/private-ui/navigation-stack'
+import type { useNativeNavigationTheme } from '@thestralui/private-ui/navigation-theme'
 
 type Host<Props = object> = ComponentType<PropsWithChildren<Props>>
 type FontStyle = { color?: string }
 type TintStyle = { color?: string; backgroundColor?: string; shadowColor?: 'transparent' }
-type Action<Name extends string> = {
-  icon?: Name
+type Action = {
+  icon?: SFSymbol
   disabled?: boolean
   onPress?: () => void
 }
-type ToolbarHost<Name extends string> = Host<{
+type ToolbarHost = Host<{
   placement: 'left' | 'right' | 'bottom'
   tintColor?: string
 }> & {
   Button: Host<
-    Action<Name> & {
+    Action & {
       style?: FontStyle
       accessibilityLabel: string
       selected?: boolean
@@ -46,9 +45,9 @@ type ToolbarHost<Name extends string> = Host<{
     style?: FontStyle
     title: string
     accessibilityLabel: string
-    icon?: Name
+    icon?: SFSymbol
   }>
-  MenuAction: Host<Action<Name> & { isOn?: boolean }>
+  MenuAction: Host<Action & { isOn?: boolean }>
   Spacer: Host<{ sharesBackground: boolean }>
   View?: ComponentType<{ hidesSharedBackground: boolean; children: ReactElement }>
 }
@@ -60,7 +59,7 @@ type ScreenHost = Host<{ name?: string; options?: { title: string } }> & {
   }>
 }
 
-export interface ExpoStackHosts<Name extends string = SFSymbol> {
+export interface ExpoStackHosts {
   Stack: Host<{
     activityEnabled: number
     screenLayout?: (props: { children: ReactElement }) => ReactElement
@@ -78,7 +77,7 @@ export interface ExpoStackHosts<Name extends string = SFSymbol> {
       large: boolean
       asChild?: boolean
     }>
-    Toolbar: ToolbarHost<Name>
+    Toolbar: ToolbarHost
     SearchBar: ComponentType<SearchBarProps>
   }
   ThemeProvider: ComponentType<{
@@ -89,12 +88,31 @@ export interface ExpoStackHosts<Name extends string = SFSymbol> {
   useIsFocused: () => boolean
 }
 
-export function createStackAdapter<Name extends string = SFSymbol>({
+// React preserves a route tree by component identity. The same pair of router
+// components can arrive in a new object with different route hooks on each render.
+type Views = Omit<NavigationStackHosts, 'useIsFocused' | 'useIsFirstRoute'>
+const stacks = new WeakMap<object, WeakMap<object, Views>>()
+
+export function createStackAdapter({
   Stack,
   ThemeProvider,
   useIsFocused,
   useIsFirstRoute,
-}: ExpoStackHosts<Name>): NavigationStackHosts {
+}: ExpoStackHosts): NavigationStackHosts {
+  let providers = stacks.get(Stack)
+  if (!providers) stacks.set(Stack, (providers = new WeakMap()))
+  let views = providers.get(ThemeProvider)
+  if (!views) {
+    views = createStackViews(Stack, ThemeProvider)
+    providers.set(ThemeProvider, views)
+  }
+  return { ...views, useIsFocused, useIsFirstRoute }
+}
+
+function createStackViews(
+  Stack: ExpoStackHosts['Stack'],
+  ThemeProvider: ExpoStackHosts['ThemeProvider']
+): Views {
   // Header placement inspects the direct child types to create UIBarButtonItems.
   function nativeItem(
     {
@@ -129,12 +147,12 @@ export function createStackAdapter<Name extends string = SFSymbol>({
           disabled={item.disabled}
           title={item.label}
           accessibilityLabel={item.label}
-          icon={item.systemImage as Name | undefined}
+          icon={item.systemImage as SFSymbol | undefined}
         >
           {item.actions.map((action) => (
             <Stack.Toolbar.MenuAction
               key={action.id}
-              icon={action.systemImage as Name | undefined}
+              icon={action.systemImage as SFSymbol | undefined}
               disabled={action.disabled}
               isOn={action.selected}
               onPress={action.onPress}
@@ -149,7 +167,9 @@ export function createStackAdapter<Name extends string = SFSymbol>({
         key={item.id}
         accessibilityLabel={item.label}
         icon={
-          item.value !== undefined ? undefined : (item.systemImage as Name | undefined)
+          item.value !== undefined
+            ? undefined
+            : (item.systemImage as SFSymbol | undefined)
         }
         separateBackground={(liquidGlassActive && item.value !== undefined) || undefined}
         hidesSharedBackground={liquidGlassActive ? item.hidesSharedBackground : undefined}
@@ -163,8 +183,6 @@ export function createStackAdapter<Name extends string = SFSymbol>({
   }
 
   return {
-    useIsFocused,
-    useIsFirstRoute,
     Navigator({ theme, screens, layout, transition }) {
       return (
         <ThemeProvider value={theme}>
@@ -297,14 +315,14 @@ export function createStackAdapter<Name extends string = SFSymbol>({
           set current(instance: SearchBarCommands | null) {
             commands.current = instance
             if (callbackFrame.current !== undefined)
-              renderer.cancelFrame(callbackFrame.current)
+              cancelAnimationFrame(callbackFrame.current)
             if (!instance) return
             if (text.current !== latestValue.current) {
               instance.setText(latestValue.current)
               text.current = latestValue.current
             }
             if (needsFocus.current && activeRoute.current)
-              callbackFrame.current = renderer.requestFrame(() => {
+              callbackFrame.current = requestAnimationFrame(() => {
                 needsFocus.current = false
                 instance.focus()
               })
@@ -344,7 +362,7 @@ export function createStackAdapter<Name extends string = SFSymbol>({
           text.current = commands.current ? latestValue.current : undefined
         } else if (wasFocused) {
           if (callbackFrame.current !== undefined)
-            renderer.cancelFrame(callbackFrame.current)
+            cancelAnimationFrame(callbackFrame.current)
           needsFocus.current = false
           // An active controller can restore its keyboard for a different route's menu.
           commands.current?.cancelSearch()

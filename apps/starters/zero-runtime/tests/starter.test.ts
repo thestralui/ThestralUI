@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { animationPresets } from '@thestralui/animation-helpers'
-import { springToLinearEasing } from '@thestralui/style-grammar/transitions'
+import { animationPresets } from '@thestralui/ui/styling/motion/index'
+import { springToLinearEasing } from '@thestralui/core/style-grammar/transitions'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

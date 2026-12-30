@@ -37,34 +37,19 @@ features={[
 
 <Tabs.Content value="styled">
 
-Switch is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/switch
-```
+Switch is included in `thestralui`.
 
 </Tabs.Content>
 
 <Tabs.Content value="unstyled">
 
-Switch is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/switch
-```
+Switch is included in `thestralui`.
 
 </Tabs.Content>
 
 <Tabs.Content value="headless">
 
-To use the headless switch, you want to import it from the
-`@thestralui/switch-headless` package. This package has no dependency on
-`@thestralui/core`, but still works off the react-native APIs.
-This means you can bring your own style library.
-
-```bash
-npm install @thestralui/switch-headless
-```
+Import the headless hooks from `thestralui/switch` and supply your own styles.
 
 </Tabs.Content>
 
@@ -73,7 +58,7 @@ npm install @thestralui/switch-headless
 <Tabs.Content value="styled">
 
 ```tsx
-import { Switch } from 'thestralui' // or '@thestralui/switch'
+import { Switch } from 'thestralui' // or 'thestralui/switch'
 
 export default () => (
   <Switch aria-label="Notifications" size="4">

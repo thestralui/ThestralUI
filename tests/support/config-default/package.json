@@ -1,0 +1,43 @@
+{
+  "name": "@thestralui/test-config",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "source": "src/index.ts",
+  "files": [
+    "types",
+    "dist"
+  ],
+  "sideEffects": false,
+  "main": "dist/index.cjs",
+  "module": "dist/esm/index.mjs",
+  "react-native": "dist/esm/index.native.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/index.d.ts",
+      "react-native": "./dist/esm/index.native.js",
+      "browser": "./dist/esm/index.mjs",
+      "module": "./dist/esm/index.mjs",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./dist/esm/index.mjs"
+    },
+    "./dist/*": "./dist/*",
+    "./types/*": "./types/*"
+  },
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "dependencies": {
+    "@thestralui/presets": "workspace:*",
+    "@thestralui/ui": "workspace:*",
+    "thestralui": "workspace:*"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  },
+  "private": true
+}

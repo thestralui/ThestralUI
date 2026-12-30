@@ -10,7 +10,7 @@ import {
   unstable_claimExternalPressOwnership,
   unstable_releaseExternalPressOwnership,
 } from '../../../styling/ports/native-controls'
-import { NativeMenuContext } from '../../../runtime/ports/menu'
+import { NativeMenuContext } from '../../../runtime/overlay/native-menu-context'
 import { isWeb, isIos } from '../../../runtime/environment'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'

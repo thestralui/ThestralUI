@@ -1,3 +1,5 @@
+'use client'
+
 import { useComposedRefs } from '../../runtime/refs'
 import { Slot } from '../../styling/Slot'
 import { type ThestralUIElement } from '../../styling/types/types'

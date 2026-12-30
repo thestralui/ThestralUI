@@ -5,12 +5,12 @@
 // (`.thestralui/thestralui.config.json`), so the same engine powers the language server
 // plugin, the VS Code extension, the CLI checker, and in-browser IDEs.
 //
-// The @thestralui/style-grammar engine owns candidate meaning; this module adds
+// The @thestralui/core/style-grammar engine owns candidate meaning; this module adds
 // the two things the engine's config view deliberately drops — token and theme
 // VALUES — and projects everything into editor-shaped results: completions,
 // diagnostics, hover, and color swatches.
 
-import { normalizeCSSColor, rgba } from '@thestralui/normalize-css-color'
+import { normalizeCSSColor, rgba } from '@thestralui/core/color/normalize'
 import {
   annotateStyleValue,
   completeStyleValueAtCursor,
@@ -28,7 +28,7 @@ import {
   type StyleValueCompletion,
   type StyleValueCursorCompletions,
   type StyleValueDiagnostic,
-} from '@thestralui/style-grammar/tooling'
+} from '@thestralui/tailwind/tooling'
 
 export type {
   StyleValueAnnotation,
@@ -133,7 +133,7 @@ function parseColor(value: unknown, opacity?: number): RgbaColor | null {
 export interface StyleTooling {
   /** every prop name treated as a flat style value site */
   styleProps: ReadonlySet<string>
-  /** engine options, for hosts that call @thestralui/style-grammar directly */
+  /** engine options, for hosts that call @thestralui/core/style-grammar directly */
   engine: DiagnoseStyleValueOptions
   isStyleProp(name: string): boolean
   /** the longhand a prop resolves to through the configured shorthands */

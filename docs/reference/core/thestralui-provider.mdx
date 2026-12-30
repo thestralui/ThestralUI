@@ -115,7 +115,7 @@ export default {
 Or generate it with the CLI. Create a `thestralui.build.ts`:
 
 ```tsx fileName=thestralui.build.ts
-import type { ThestralUIBuildOptions } from 'thestralui'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 export default {
   components: ['thestralui'],
@@ -143,7 +143,7 @@ The CSS must come from `config.getCSS()` or a bundler plugin's `outputCSS` so it
 present before hydration. Metro, Expo, and static sites keep their themes in JS.
 
 ```tsx fileName="thestralui.config.ts"
-import { defaultConfig, themes } from '@thestralui/config/v6'
+import { defaultConfig, themes } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 export const config = createThestralUI({

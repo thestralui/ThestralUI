@@ -22,12 +22,14 @@ import { overlayMiddleware } from './middleware'
 
 export { arrow, flip, hide, offset, shift, size }
 
-const { watchKeyboard, keyboardTop, measureOverlay, relativePosition, observeAnchor } =
-  createAnchorObserver(
+let observer: ReturnType<typeof createAnchorObserver> | undefined
+function anchorObserver() {
+  return (observer ??= createAnchorObserver(
     Native,
     (run) => renderer.requestFrame(run),
     (frame) => renderer.cancelFrame(frame)
-  )
+  ))
+}
 
 /**
  * Native has no autoupdate, so the floating position is recomputed by hand
@@ -42,7 +44,7 @@ export const useRepositionOnNative = (
 
   const [keyboardOpen, setKeyboardOpen] = React.useState(false)
   React.useEffect(() => {
-    return watchKeyboard(update, (open) => {
+    return anchorObserver().watchKeyboard(update, (open) => {
       startTransition(() => setKeyboardOpen(open))
     })
   }, [update])
@@ -57,6 +59,8 @@ export const useRepositionOnNative = (
 // reparents its portal host, so collision detection must use that body's
 // bounds and the final position must be relative to its origin.
 export function useFloating(props: UseFloatingProps): UseFloatingReturn {
+  const { keyboardTop, measureOverlay, relativePosition, observeAnchor } =
+    anchorObserver()
   const { nativeOverlayRoot } = useConfiguration()
   const safe = getSafeArea()
   const insets = React.useSyncExternalStore(
@@ -81,14 +85,22 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
         measureOverlay,
         relativePosition
       ),
-    [props.middleware, nativeOverlayRoot, opening, insets]
+    [
+      props.middleware,
+      nativeOverlayRoot,
+      opening,
+      insets,
+      keyboardTop,
+      measureOverlay,
+      relativePosition,
+    ]
   )
   const result = useBaseFloating({ ...props, middleware })
   const { update } = result
   const reference = result.elements.reference
   React.useEffect(() => {
     if (props.open) return observeAnchor(reference, update)
-  }, [props.open, reference, update])
+  }, [props.open, reference, update, observeAnchor])
   const measurement = result.middlewareData.measurement
   const isPositioned =
     measurement?.opening === opening &&

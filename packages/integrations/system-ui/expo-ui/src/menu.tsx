@@ -7,7 +7,7 @@ import type {
   MenuViewProps,
   NativeMenuAdapter,
   NativeMenuModule,
-} from '../../../../contracts/src/system-ui/menus'
+} from '@thestralui/contracts/system-ui/menus'
 
 export type ExpoMenuAction = Omit<MenuAction, 'image' | 'subactions'> & {
   image?: unknown

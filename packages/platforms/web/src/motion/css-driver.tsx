@@ -7,8 +7,8 @@ import type {
   hasTransition,
   toCSSTransition,
   ResolvedTransition,
-} from '../../../../core/src/motion/resolveTransition'
-import type { AnimationDriver } from '../../../../contracts/src/motion/animation-driver'
+} from '@thestralui/core/motion/resolveTransition'
+import type { AnimationDriver } from '@thestralui/contracts/motion/animation-driver'
 import React from 'react'
 import { frames } from '../environment/frames'
 

@@ -12,36 +12,7 @@ FillInFont = export type FillInFont<A extends GenericFont, DefaultKeys extends s
     color: FillInFontValues<A, 'color', DefaultKeys>;
     face: Partial<A['face']>;
 };
-GenericFont = export type GenericFont<Key extends GenericFontKey = GenericFontKey> = {
-    size: {
-        [key in Key]: number | Variable;
-    };
-    family?: string | Variable;
-    lineHeight?: Partial<{
-        [key in Key]: number | Px | `${number}` | Variable;
-    }> | undefined;
-    letterSpacing?: Partial<{
-        [key in Key]: number | Variable;
-    }> | undefined;
-    weight?: Partial<{
-        [key in Key]: number | string | Variable;
-    }> | undefined;
-    style?: Partial<{
-        [key in Key]: RNTextStyle['fontStyle'] | Variable;
-    }> | undefined;
-    transform?: Partial<{
-        [key in Key]: RNTextStyle['textTransform'] | Variable;
-    }> | undefined;
-    color?: Partial<{
-        [key in Key]: string | Variable;
-    }> | undefined;
-    face?: Partial<{
-        [key in FontWeightValues]: {
-            normal?: string;
-            italic?: string;
-        };
-    }> | undefined;
-};
+GenericFont = export type GenericFont<Key extends GenericFontKey = GenericFontKey> = FontSchema<Key, 'normal' | 'italic' | undefined, 'none' | 'capitalize' | 'uppercase' | 'lowercase' | undefined>;
 createInterFont = createInterFont: <A extends GenericFont>(font?: Partial<A>, { sizeLineHeight, sizeSize }?: {
 	sizeLineHeight?: (fontSize: number) => number;
 	sizeSize?: (size: number) => number;

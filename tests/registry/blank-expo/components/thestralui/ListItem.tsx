@@ -21,7 +21,7 @@ import {
   View,
   styled,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 import { Children, Fragment, isValidElement } from 'react'
 import {

@@ -1,10 +1,11 @@
-import '@thestralui/core/reset.css'
+import 'thestralui/reset.css'
 
 import '../app.css'
 import '../public/thestralui.generated.css'
 
-import type { ColorScheme } from '@thestralui/next-theme'
-import { NextThemeProvider, useRootTheme } from '@thestralui/next-theme'
+import type { ColorScheme } from 'thestralui/theme-persistence'
+import Script from 'next/script'
+import { ThemeProvider, useRootTheme } from 'thestralui/theme-persistence'
 import type { AppProps } from 'next/app'
 import { useRouter } from 'next/router'
 import { useMemo } from 'react'
@@ -31,23 +32,6 @@ if (typeof navigator !== 'undefined') {
 
 export default function App(props: AppProps) {
   const [theme, setTheme] = useRootTheme()
-  // const router = useRouter()
-  // const themeSetting = useThemeSetting()!
-
-  // to force takeout to be dark
-  // const isTakeout = router.pathname.startsWith('/takeout')
-  // useIsomorphicLayoutEffect(() => {
-  //   if (isTakeout && theme !== 'dark') {
-  //     const prev = theme
-  //     themeSetting.set('dark')
-  //     setTheme('dark')
-  //     return () => {
-  //       setTheme(prev)
-  //       themeSetting.set(prev)
-  //     }
-  //   }
-  // }, [isTakeout])
-
   const inner = useMemo(
     () => <AppContents {...props} theme={theme} setTheme={setTheme} />,
     [theme, props, setTheme]
@@ -55,16 +39,16 @@ export default function App(props: AppProps) {
 
   return (
     <>
-      <NextThemeProvider
+      <ThemeProvider
+        renderScript={(source) => (
+          <Script id="next-themes-script" strategy="beforeInteractive">
+            {source}
+          </Script>
+        )}
         onChangeTheme={setTheme as any}
-        // {...(isTakeout && {
-        //   forcedTheme: 'dark',
-        //   enableSystem: false,
-        //   defaultTheme: 'dark',
-        // })}
       >
         {inner}
-      </NextThemeProvider>
+      </ThemeProvider>
     </>
   )
 }

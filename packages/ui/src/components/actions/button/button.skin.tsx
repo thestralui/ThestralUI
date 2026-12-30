@@ -27,15 +27,18 @@ import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { isAndroid, isWeb } from '../../../runtime/environment'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { resolveSizing, type SizingEnv } from '../../../styling/resolveSizing'
-import { type ResolvedSizing } from '../../../../../core/src/style/expand/sizing'
+import { type ResolvedSizing } from '@thestralui/core/style/expand/sizing'
 import { styled } from '../../../styling/styled'
 import { Theme } from '../../../styling/theme/Theme'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
-import { GlassButton } from './native-button'
+import { GlassButton as DeviceButton } from './glass-button'
 import { type GlassButtonProps } from '../../surfaces/glass/glass.types'
 import { nativeControlTarget } from '../../native-control-target'
 import { textParentInlineProps } from '../../typography/text'
 import { isValidElement } from 'react'
+
+// Only the native skin delegates to the system button.
+const GlassButton = process.env.THESTRALUI_TARGET === 'native' ? DeviceButton : undefined
 
 export type ButtonSize = ComponentSize | boolean
 

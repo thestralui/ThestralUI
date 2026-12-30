@@ -1,6 +1,6 @@
-import Static from '@thestralui/static';
-import type { ThestralUIProjectInfo } from '@thestralui/static';
-import type { ThestralUIOptions } from '@thestralui/types';
+import Static from '@thestralui/compiler';
+import type { ThestralUIProjectInfo } from '@thestralui/compiler';
+import type { ThestralUIOptions } from '@thestralui/compiler/config';
 import { type RunnableDevEnvironment } from 'vite';
 export declare const THESTRALUI_EVALUATION_ENVIRONMENT = "thestralui";
 /**

@@ -1,7 +1,7 @@
-import { generateConfigMarkdown } from '@thestralui/static'
+import { generateConfigMarkdown } from '@thestralui/compiler'
 import { join } from 'node:path'
 import * as FS from 'fs-extra'
-import type { CLIResolvedOptions } from '@thestralui/types'
+import type { CLIResolvedOptions } from '@thestralui/compiler/config'
 
 export interface GeneratePromptOptions extends CLIResolvedOptions {
   output?: string
@@ -12,7 +12,7 @@ export async function generatePrompt(options: GeneratePromptOptions) {
   const { paths, output } = options
 
   // regenerate the config first
-  const { loadThestralUI } = require('@thestralui/static/loadThestralUI')
+  const { loadThestralUI } = require('@thestralui/compiler/loadThestralUI')
   process.env.THESTRALUI_KEEP_THEMES = '1'
   await loadThestralUI({ ...options.thestraluiOptions, platform: 'web' }, true)
 

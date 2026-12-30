@@ -10,7 +10,7 @@ import type { Gate } from './run'
 const config = join(import.meta.dir, 'a11y.oxlintrc.json')
 const oxlint = join(import.meta.dir, '../../node_modules/.bin/oxlint')
 const targets = [
-  '{code/{core,ui,packages}/*,devtools/**,tests/compiler/*,packages/content/*,packages/content/fonts/*}/src/**/*.{tsx,jsx,js}',
+  '{packages/**,devtools/**,tests/compiler/*,packages/content/*,packages/content/fonts/*}/src/**/*.{tsx,jsx,js}',
   'apps/harness/src/**/*.{tsx,jsx,js}',
   'apps/expo-go/**/*.{tsx,jsx,js}',
   'docs/reference/**/*.mdx',

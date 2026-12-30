@@ -35,11 +35,11 @@ const nativeAliases = [
   },
   {
     find: /^react-native\/Libraries\/Pressability\/usePressability$/,
-    replacement: require.resolve('@thestralui/fake-react-native/pressability'),
+    replacement: require.resolve('@thestralui/test-native/pressability'),
   },
   {
     find: /^react-native(?:\/.*)?$/,
-    replacement: require.resolve('@thestralui/fake-react-native'),
+    replacement: require.resolve('@thestralui/test-native'),
   },
   {
     find: /^react-native-safe-area-context(?:\/.*)?$/,

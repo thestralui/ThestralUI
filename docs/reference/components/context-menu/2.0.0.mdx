@@ -30,11 +30,7 @@ ContextMenu displays a menu triggered by right-click on web or long-press on mob
 
 ## Installation
 
-ContextMenu is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/context-menu
-```
+ContextMenu is included in `thestralui`.
 
 For Expo 57 and React Native 0.86, use the Expo UI adapter:
 
@@ -45,7 +41,8 @@ npm install @expo/ui
 Then add the setup import at your app entry point:
 
 ```tsx
-import '@thestralui/native/setup-expo-ui-menu'
+import { setupExpoUIMenu } from 'thestralui/native'
+setupExpoUIMenu()
 ```
 
 The Zeego adapter remains available for apps on compatible React Native versions:
@@ -55,7 +52,8 @@ npm install @react-native-menu/menu react-native-ios-context-menu react-native-i
 ```
 
 ```tsx
-import '@thestralui/native/setup-zeego'
+import { setupZeego } from 'thestralui/native'
+setupZeego()
 ```
 
 On native, `ContextMenu.Trigger` coordinates with parent ThestralUI pressables
@@ -71,7 +69,7 @@ handlers just to prevent a parent `press:` clause from activating.
 Import all parts and piece them together.
 
 ```tsx
-import { ContextMenu } from 'thestralui' // or '@thestralui/context-menu'
+import { ContextMenu } from 'thestralui' // or 'thestralui/menu'
 
 export default () => (
   <ContextMenu>
@@ -476,7 +474,7 @@ export const FavoriteIcon = () => (
 ### ContextMenu.ItemImage
 
 A component to render an item image. For native menus, it only works on iOS. It
-takes the same properties as `@thestralui/image`.
+takes the same properties as `thestralui/image`.
 
 ### ContextMenu.ItemSubtitle
 

@@ -1,4 +1,4 @@
-import { View as UtilityView } from '@thestralui/tailwind'
+import { View as UtilityView } from 'thestralui/tailwind'
 import { View, type GetProps } from 'thestralui'
 
 function Swatch(props: GetProps<typeof View> & { testID: string }) {

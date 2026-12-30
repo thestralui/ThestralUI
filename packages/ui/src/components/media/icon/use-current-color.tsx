@@ -1,7 +1,7 @@
 'use client'
 
 import type { ColorTokens, UnionableString } from '../../../styling/types/types'
-import type { Variable } from '../../../../../core/src/style/config/schema'
+import type { Variable } from '@thestralui/core/style/config/schema'
 import { getVariable } from '../../../styling/createVariable'
 import { useTheme } from '../../../styling/theme/useTheme'
 import type { TextStyle } from '../../../styling/types/native'

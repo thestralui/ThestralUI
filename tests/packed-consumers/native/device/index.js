@@ -1,11 +1,10 @@
 import React, { useState } from 'react'
 import { registerRootComponent } from 'expo'
 import { Text, View } from 'react-native'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { defaultConfig } from '@thestralui/config/v6'
-import { ButtonFrame, useButton } from '@thestralui/button'
-import { Checkbox } from '@thestralui/checkbox'
-import { Switch } from '@thestralui/switch'
+import { createThestralUI } from 'thestralui'
+import { ThestralUIProvider } from 'thestralui/styling'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { ButtonFrame, Checkbox, Switch, useButton } from 'thestralui/unstyled'
 
 const config = createThestralUI(defaultConfig)
 

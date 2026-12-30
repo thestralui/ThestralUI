@@ -4,13 +4,13 @@ description: Constants, helpers, hooks, components, and types
 ---
 
 <IntroParagraph>
-  Import core utilities from `thestralui` or `@thestralui/core`. Ref utilities are
-  also available from `@thestralui/element`.
+  Import core utilities from `thestralui` or `thestralui/styling`. Ref utilities are
+  also available from `thestralui/styling`.
 </IntroParagraph>
 
 ## Constants
 
-[Constants are re-exported from @thestralui/constants](https://github.com/thestralui/ThestralUI/tree/main/code/core/constants):
+[Constants are re-exported from thestralui/styling](https://github.com/thestralui/ThestralUI/tree/main/packages/thestralui/src/setup/constants):
 
 - `isWeb`: true if targeting the web (true for SSR and client)
 - `isBrowser`: true when both `navigator` and `location` are defined
@@ -115,7 +115,7 @@ the color value on native. Native numeric values are returned as strings. Use `g
 `splitStyleProps` partitions an object in one pass and returns
 `[selectedProps, remainingProps]`. With no options, the first object contains
 style props and the second contains everything else. Props keep their authored
-keys by default. It is exported from `@thestralui/core`, `@thestralui/ui`, and
+keys by default. It is exported from `thestralui/styling`, `thestralui/unstyled`, and
 `thestralui`:
 
 ```tsx
@@ -138,7 +138,7 @@ remain in the second object. This also lets a component intentionally select
 non-style behavior props:
 
 ```tsx
-import { splitStyleProps, stylePropsTextOnly } from '@thestralui/core'
+import { splitStyleProps, stylePropsTextOnly } from 'thestralui/styling'
 
 const [textProps, frameProps] = splitStyleProps(props, {
   expandShorthands: true,
@@ -172,7 +172,7 @@ the element is not an HTMLElement. Useful for platform-specific code where you
 know you're on web.
 
 ```tsx
-import { getWebElement } from 'thestralui' // or '@thestralui/element'
+import { getWebElement } from 'thestralui' // or 'thestralui/styling'
 
 // Narrows to HTMLElement
 const el = getWebElement(ref.current)
@@ -202,7 +202,7 @@ need to access `HTMLElement`-specific properties like `selectionStart` on
 inputs, this avoids needing `any` casts.
 
 ```tsx
-import { useWebRef } from 'thestralui' // or '@thestralui/element'
+import { useWebRef } from 'thestralui' // or 'thestralui/styling'
 
 // In your .tsx (web) file:
 function MyInput(props, forwardedRef) {
@@ -224,7 +224,7 @@ ref for React Native that also composes with a forwarded ref. Pairs with
 `useWebRef` for cross-platform component development.
 
 ```tsx
-import { useNativeRef } from 'thestralui' // or '@thestralui/element'
+import { useNativeRef } from 'thestralui' // or 'thestralui/styling'
 
 // In your .native.tsx file:
 function MyComponent(props, forwardedRef) {
@@ -238,7 +238,7 @@ function MyComponent(props, forwardedRef) {
 For input components, use `useNativeInputRef` which types to `TextInput`:
 
 ```tsx
-import { useNativeInputRef } from 'thestralui' // or '@thestralui/element'
+import { useNativeInputRef } from 'thestralui' // or 'thestralui/styling'
 
 function MyInput(props, forwardedRef) {
   const { ref, composedRef } = useNativeInputRef(forwardedRef)
@@ -270,7 +270,7 @@ ThestralUI avoids double-renders in various places which results in faster
 client-side rendering.
 
 ```tsx
-import { ClientOnly } from 'thestralui' // or '@thestralui/core'
+import { ClientOnly } from 'thestralui' // or 'thestralui/styling'
 
 // Children will render only on the client, skipping SSR entirely
 <ClientOnly>
@@ -292,7 +292,7 @@ import { ClientOnly } from 'thestralui' // or '@thestralui/core'
 Fetches the type of props for a ThestralUI component:
 
 ```tsx
-import { View, GetProps, styled } from '@thestralui/core'
+import { View, GetProps, styled } from 'thestralui/styling'
 
 const X = styled(View, {})
 
@@ -304,7 +304,7 @@ type XProps = GetProps<typeof X>
 Fetches the type of a ref for a ThestralUI component, or any React component:
 
 ```tsx
-import { View, GetRef, styled } from '@thestralui/core'
+import { View, GetRef, styled } from 'thestralui/styling'
 
 const X = styled(View, {})
 

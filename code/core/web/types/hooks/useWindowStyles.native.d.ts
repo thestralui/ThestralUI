@@ -1,2 +1,0 @@
-export declare const useWindowStyles: (enabled: boolean) => void, useLocalInsets: () => import("../helpers/insets.js").SafeAreaInsets | null | undefined;
-//# sourceMappingURL=useWindowStyles.native.d.ts.map

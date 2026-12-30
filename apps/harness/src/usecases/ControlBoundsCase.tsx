@@ -1,4 +1,4 @@
-import { DirectionProvider } from '@thestralui/use-direction'
+import { DirectionProvider } from 'thestralui/hooks'
 import { useState } from 'react'
 import {
   ListItem,

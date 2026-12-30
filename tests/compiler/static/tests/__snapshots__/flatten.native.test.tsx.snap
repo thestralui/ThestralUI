@@ -41,7 +41,7 @@ exports[`flatten-tests > work with experimentalFlattenThemesOnNative 1`] = `
       import { YStack } from 'thestralui'
 function __ThestralUINativeStyle111() { return __ThestralUINativeStyle111._ ?? (__ThestralUINativeStyle111._ = {"flexDirection":"column","transform":[{"translateY":10},{"translateX":20},{"rotate":"10deg"}]}); } __ThestralUINativeStyle111();
 const __ThestralUINativeView = require('react-native').View;
-const __ThestralUIStableView111 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle111._ ?? __ThestralUINativeStyle111(), { "backgroundColor": _theme["background"]?.get() }], true, false);
+const __ThestralUIStableView111 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle111._ ?? __ThestralUINativeStyle111(), { "backgroundColor": _theme["background"]?.get() }], true, false);
 
       export function Test(isLoading) {
         return (

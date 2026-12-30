@@ -60,7 +60,7 @@ describe('thestralui migrate', () => {
     expect(result.stdout).toContain('## v2 -> v3 migration prompt')
     const initialPass = result.stdout.split('## v2 -> v3 migration prompt')[0]
     expect(initialPass).toContain("Preserve the app's existing token, theme, font")
-    expect(initialPass).not.toContain('Move to `@thestralui/config/v6`')
+    expect(initialPass).not.toContain('Move to `thestralui/presets/v6`')
   })
 
   it('prints concise command help', () => {

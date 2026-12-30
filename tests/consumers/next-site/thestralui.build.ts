@@ -1,4 +1,4 @@
-import type { ThestralUIBuildOptions } from '@thestralui/core'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 const disableExtraction =
   process.env.NODE_ENV === 'development' &&

@@ -8,7 +8,7 @@ metadata:
 # ThestralUI v6 Config Skill
 
 The v6 colors pack is themes plus the palette they generate from. Most apps
-take the default pack (`@thestralui/config/v6`) as-is; a custom pack keeps the
+take the default pack (`thestralui/presets/v6`) as-is; a custom pack keeps the
 same theme family so every component and every agent keeps working.
 
 ## 1. The Theme Family
@@ -75,7 +75,7 @@ A pack is a recipe tree plus a `getTheme` over scale tables, composed with
 `createV6Config`:
 
 ```tsx
-import { createV6Config } from '@thestralui/config/v6'
+import { createV6Config } from 'thestralui/presets/v6'
 
 const v6 = createV6Config({ themes: createMyThemes(), colorTokens })
 ```

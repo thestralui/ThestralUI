@@ -1,3 +1,5 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { SystemLabel } from '../../../styling/systemLabel'
@@ -12,7 +14,7 @@ import type { ReactElement, ReactNode } from 'react'
 
 const BadgeFrame = styled(View, {
   displayName: 'Badge',
-  ...(isWeb && { render: 'span', display: 'inline-flex' }),
+  ...(isWeb && { render: htmlTemplates.span.type, display: 'inline-flex' }),
   alignSelf: 'flex-start',
   alignItems: 'center',
   justifyContent: 'center',

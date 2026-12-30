@@ -1,12 +1,12 @@
-import { useAnimatedNumberReaction, useAnimatedNumbersStyle } from '@thestralui/core'
-import type { ThestralUIElement } from '@thestralui/core'
+import { useAnimatedNumberReaction, useAnimatedNumbersStyle } from 'thestralui/styling'
+import type { ThestralUIElement } from 'thestralui/styling'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { useAnimatedNumber, useAnimatedNumberStyle, View } from 'thestralui'
 
 /**
  * The one opt-in runtime a zero graph may keep, exercising all four public
- * hooks. They are imported from the public `thestralui` and `@thestralui/core`
+ * hooks. They are imported from the public `thestralui` and `thestralui/styling`
  * barrels, since both are rewritten to the animated-number leaf and neither
  * barrel may enter the client graph.
  *

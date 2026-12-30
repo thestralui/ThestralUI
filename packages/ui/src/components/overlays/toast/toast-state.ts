@@ -1,4 +1,5 @@
-import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
+import { checkedRuntime } from '../../../runtime/runtime'
+import { requestFrame } from '../../../runtime/frames'
 import type React from 'react'
 import type { CreateNativeToastOptions, NativeToastRef } from './toast.types'
 
@@ -65,44 +66,27 @@ export interface PromiseData<Data = any> {
 
 type TitleT = React.ReactNode | (() => React.ReactNode)
 
-class Observer {
-  private counter = 1
-  private disposed = false
-  native: { next: number; indicator?: object } = { next: 0 }
-  dispose() {
-    this.disposed = true
-    this.subscribers.length = this.toasts.length = 0
-    this.dismissedToasts.clear()
-    this.native.indicator = undefined
+function createObserver() {
+  let counter = 1
+  let disposed = false
+  function dispose() {
+    disposed = true
+    subscribers.clear()
+    toasts.clear()
+    dismissedToasts.clear()
   }
-  subscribers: Array<(toast: ToastUpdate) => void> = []
-  toasts: ToastT[] = []
-  dismissedToasts: Set<string | number> = new Set()
+  const subscribers = new Set<(toast: ToastUpdate) => void>()
+  const snapshot = () => [...subscribers]
+  const toasts = new Map<ToastT['id'], ToastT>()
+  const dismissedToasts: Set<string | number> = new Set()
 
-  /**
-   * Subscribe to toast state changes.
-   * Returns an unsubscribe function.
-   */
-  subscribe = (subscriber: (toast: ToastUpdate) => void) => {
-    this.subscribers.push(subscriber)
-
-    return () => {
-      const index = this.subscribers.indexOf(subscriber)
-      if (index > -1) {
-        this.subscribers.splice(index, 1)
-      }
-    }
+  function resolveId(id: ExternalToast['id']) {
+    if (id != null && id !== '') return id.valueOf()
+    while (toasts.has(counter)) counter++
+    return counter++
   }
 
-  private nextId = () => {
-    while (this.toasts.some((item) => item.id === this.counter)) this.counter++
-    return this.counter++
-  }
-
-  private resolveId = (id: ExternalToast['id']) =>
-    id == null || id === '' ? this.nextId() : id.valueOf()
-
-  create = (
+  const create = (
     data: ExternalToast & {
       title?: TitleT
       type?: ToastType
@@ -110,20 +94,14 @@ class Observer {
       jsx?: React.ReactElement
     }
   ) => {
-    const id = this.resolveId(data.id)
-    const index = this.toasts.findIndex((item) => item.id === id)
-    const prior = this.toasts[index]
-    const dismissed = this.dismissedToasts.delete(id)
+    const id = resolveId(data.id)
+    const prior = toasts.get(id)
+    const dismissed = dismissedToasts.delete(id)
     const moved =
       prior && (dismissed || 'toasterId' in data) && data.toasterId !== prior.toasterId
     const previous = moved || dismissed ? undefined : prior
-    const next: ToastT = {
-      ...previous,
-      ...data,
-      id,
-      title: data.title,
-      dismissible: data.dismissible ?? previous?.dismissible ?? true,
-    }
+    const next: ToastT = { ...previous, ...data, id, title: data.title }
+    next.dismissible ??= previous?.dismissible ?? true
     if (previous?.promise && !data.promise) {
       delete next.promise
       if (data.duration == null) delete next.duration
@@ -132,13 +110,12 @@ class Observer {
 
     // Commit before notifying. A subscriber may synchronously replace this
     // same ID, and that newer publication must win for every later subscriber.
-    if (index < 0) this.toasts.push(next)
-    else this.toasts[index] = next
+    toasts.set(id, next)
     if (moved) {
-      for (const subscriber of this.subscribers.slice()) subscriber({ id, move: true })
+      for (const subscriber of snapshot()) subscriber({ id, move: true })
     }
-    for (const subscriber of this.subscribers.slice()) {
-      if (!this.toasts.includes(next) || this.dismissedToasts.has(id)) break
+    for (const subscriber of snapshot()) {
+      if (toasts.get(id) !== next || dismissedToasts.has(id)) break
       subscriber(next)
     }
     return id
@@ -146,30 +123,28 @@ class Observer {
 
   // Completion belongs to a particular presentation, never to a later
   // notification that happens to reuse its public ID.
-  retire = (toast: ToastT) => {
-    if (!this.toasts.includes(toast) || this.dismissedToasts.has(toast.id)) return false
-    this.dismissedToasts.add(toast.id)
+  const retire = (toast: ToastT) => {
+    if (toasts.get(toast.id) !== toast || dismissedToasts.has(toast.id)) return false
+    dismissedToasts.add(toast.id)
     return true
   }
 
-  dismiss = (id?: string | number) => {
+  const notifyDismiss = (item: ToastT) => {
+    if (disposed) return
+    for (const subscriber of snapshot()) {
+      if (!dismissedToasts.has(item.id) || toasts.get(item.id) !== item) return
+      subscriber({ id: item.id, dismiss: true })
+    }
+    item.onDismiss?.(item)
+  }
+
+  const dismiss = (id?: string | number) => {
     // Object.assign attaches unwrap to a boxed numeric promise handle.
     id = id?.valueOf()
-    const targets =
-      id === undefined
-        ? this.getActiveToasts()
-        : this.toasts.filter((item) => item.id === id)
-    for (const item of targets) {
-      if (!this.retire(item)) continue
-      const notify = () => {
-        for (const subscriber of this.subscribers.slice()) {
-          if (!this.dismissedToasts.has(item.id) || !this.toasts.includes(item)) return
-          subscriber({ id: item.id, dismiss: true })
-        }
-        item.onDismiss?.(item)
-      }
-      if (id === undefined) notify()
-      else renderer.requestFrame(notify)
+    for (const item of id === undefined ? getToasts() : [toasts.get(id)]) {
+      if (!item || !retire(item)) continue
+      if (id === undefined) notifyDismiss(item)
+      else requestFrame(() => notifyDismiss(item))
     }
     return id
   }
@@ -178,58 +153,51 @@ class Observer {
    * Show a toast for a promise, automatically transitioning through
    * loading -> success/error states
    */
-  promise = <ToastData>(
+  const promise = <ToastData>(
     promise: PromiseT<ToastData>,
-    data?: PromiseData<ToastData>
+    options: PromiseData<ToastData> = {}
   ):
     | { unwrap: () => Promise<ToastData> }
     | (string & { unwrap: () => Promise<ToastData> })
     | (number & { unwrap: () => Promise<ToastData> })
     | undefined => {
-    const options = data ?? {}
+    const { loading, description: describe } = options
     const id =
-      options.loading === undefined
+      loading === undefined
         ? undefined
-        : this.create({
+        : create({
             promise,
             type: 'loading',
-            title: options.loading,
-            description:
-              typeof options.description !== 'function' ? options.description : undefined,
+            title: loading,
+            description: typeof describe !== 'function' ? describe : undefined,
             duration: Infinity,
           })
 
-    let operation: Promise<ToastData>
-    try {
-      operation = Promise.resolve(typeof promise === 'function' ? promise() : promise)
-    } catch (error) {
-      operation = Promise.reject(error)
-    }
+    const operation = (async () =>
+      typeof promise === 'function' ? promise() : promise)()
 
     const ownsNotice = () =>
-      !this.disposed &&
+      !disposed &&
       (id === undefined ||
-        (!this.dismissedToasts.has(id) &&
-          this.toasts.some((item) => item.id === id && item.promise === promise)))
+        (!dismissedToasts.has(id) && toasts.get(id)?.promise === promise))
 
     const present = async (type: 'success' | 'error', value: any) => {
-      if (!ownsNotice()) return
       const format = options[type]
-      if (format === undefined) return
-      const title = typeof format === 'function' ? await format(value) : format
-      const description =
-        typeof options.description === 'function'
-          ? await options.description(value)
-          : options.description
-      if (ownsNotice()) this.create({ id, type, title, description })
+      if (format === undefined || !ownsNotice()) return
+      const render = (part: any) => (typeof part === 'function' ? part(value) : part)
+      const title = await render(format)
+      const description = await render(describe)
+      if (ownsNotice()) create({ id, type, title, description })
     }
 
     // A presentation failure cannot change the result of the user's task.
     // Wait for the UI to settle before unwrapping that original result.
     const settled = operation
       .then(
-        (value) =>
-          isHttpResponse(value) && !value.ok
+        (value: any) =>
+          typeof value === 'object' &&
+          value?.ok === false &&
+          typeof value.status === 'number'
             ? present('error', `HTTP error! status: ${value.status}`)
             : present('success', value),
         (error) => present('error', error)
@@ -239,63 +207,61 @@ class Observer {
           console.warn('[ThestralUI] Toast formatter failed', error)
       })
       .finally(() => {
-        if (id !== undefined && ownsNotice()) this.dismiss(id)
+        if (id !== undefined && ownsNotice()) dismiss(id)
         options.finally?.()
       })
     const unwrap = () => settled.then(() => operation)
 
-    if (typeof id !== 'string' && typeof id !== 'number') {
-      return { unwrap }
-    } else {
-      return Object.assign(id, { unwrap })
-    }
+    return Object.assign(id ?? {}, { unwrap })
   }
 
   /**
    * Show a custom JSX toast
    */
-  custom = (jsx: (id: string | number) => React.ReactElement, data?: ExternalToast) => {
-    const id = this.resolveId(data?.id)
-    this.create({ jsx: jsx(id), ...data, id })
-    return id
+  const custom = (
+    jsx: (id: string | number) => React.ReactElement,
+    data?: ExternalToast
+  ) => {
+    const id = resolveId(data?.id)
+    return create({ jsx: jsx(id), ...data, id })
   }
 
   /**
    * Get all active (non-dismissed) toasts
    */
-  getActiveToasts = () => {
-    return this.toasts.filter((toast) => !this.dismissedToasts.has(toast.id))
+  const getToasts = () => {
+    return [...toasts.values()].filter((toast) => !dismissedToasts.has(toast.id))
   }
 
-  /**
-   * Get full toast history
-   */
-  getHistory = (): ToastT[] => {
-    return this.toasts.map((item) => ({ ...item }))
+  return {
+    dispose,
+    subscribers,
+    create,
+    retire,
+    dismiss,
+    promise,
+    custom,
+    getToasts,
+    toasts,
+    dismissedToasts,
   }
-}
-
-function isHttpResponse(data: any): data is { ok: boolean; status: number } {
-  return (
-    data &&
-    typeof data === 'object' &&
-    'ok' in data &&
-    typeof data.ok === 'boolean' &&
-    'status' in data &&
-    typeof data.status === 'number'
-  )
 }
 
 function queue() {
-  const runtime = renderer.getOverlayRuntime()
-  runtime.systemUi ??= {}
-  return (runtime.systemUi.toasts ??= new Observer()) as Observer
+  return ((checkedRuntime().systemUi ??= {}).toasts ??= createObserver()) as ReturnType<
+    typeof createObserver
+  >
 }
 
 // Subscribe to the current runtime. The returned cleanup retains its original queue.
 export const ToastState = {
-  get subscribe() {
-    return queue().subscribe
+  subscribe(subscriber: (toast: ToastUpdate) => void) {
+    const { subscribers } = queue()
+    const notify = (update: ToastUpdate) => subscriber(update)
+    subscribers.add(notify)
+    return () => {
+      subscribers.delete(notify)
+    }
   },
   get retire() {
     return queue().retire
@@ -307,12 +273,10 @@ export const ToastState = {
     return queue().dismiss
   },
   get native() {
-    return queue().native
+    const runtime = checkedRuntime()
+    runtime.systemUi ??= {}
+    return (runtime.systemUi.toastNative ??= { next: 0 })
   },
-}
-
-function toastFunction(title: TitleT, data?: ExternalToast) {
-  return queue().create({ ...data, title, type: 'default' })
 }
 
 /**
@@ -345,25 +309,23 @@ function toastFunction(title: TitleT, data?: ExternalToast) {
  * toast.dismiss() // dismiss all
  */
 function createToast() {
+  const message = (type: ToastType) => (title: TitleT, data?: ExternalToast) =>
+    queue().create({ ...data, title, type })
+  const toastFunction = message('default')
   return Object.assign(toastFunction, {
-    success: (title: TitleT, data?: ExternalToast) =>
-      queue().create({ ...data, title, type: 'success' }),
-    error: (title: TitleT, data?: ExternalToast) =>
-      queue().create({ ...data, title, type: 'error' }),
-    warning: (title: TitleT, data?: ExternalToast) =>
-      queue().create({ ...data, title, type: 'warning' }),
-    info: (title: TitleT, data?: ExternalToast) =>
-      queue().create({ ...data, title, type: 'info' }),
-    loading: (title: TitleT, data?: ExternalToast) =>
-      queue().create({ ...data, title, type: 'loading' }),
+    success: message('success'),
+    error: message('error'),
+    warning: message('warning'),
+    info: message('info'),
+    loading: message('loading'),
     promise: <Data>(promise: PromiseT<Data>, options?: PromiseData<Data>) =>
       queue().promise(promise, options),
     custom: (jsx: (id: string | number) => React.ReactElement, data?: ExternalToast) =>
       queue().custom(jsx, data),
     dismiss: (id?: string | number) => queue().dismiss(id),
     message: toastFunction,
-    getHistory: () => queue().getHistory(),
-    getToasts: () => queue().getActiveToasts(),
+    getHistory: () => [...queue().toasts.values()].map((item) => ({ ...item })),
+    getToasts: () => queue().getToasts(),
   })
 }
 

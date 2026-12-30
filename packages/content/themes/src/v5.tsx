@@ -1,5 +1,5 @@
 // static v5 entry with generated themes, tokens and types only. it intentionally
-// excludes the retired v5 builder and @thestralui/colors.
+// excludes the retired v5 builder and @thestralui/palettes.
 export { themes } from './generated-v5'
 export type {
   Theme as V5Theme,

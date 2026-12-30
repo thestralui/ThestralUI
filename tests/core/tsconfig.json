@@ -1,0 +1,46 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "tsBuildInfoFile": "./dist/fixtures.tsbuildinfo",
+    "preserveSymlinks": false,
+    "customConditions": [
+      "thestralui-compiler"
+    ]
+  },
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "../../packages/core/src/style/grammar/__tests__/valueCorpus.ts",
+    "../tailwind/src/__tests__/utils.tsx",
+    "../../devtools/cli/src/tailwind"
+  ],
+  "exclude": [
+    "types",
+    "dist",
+    "**/__tests__"
+  ],
+  "references": [
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/integrations/motion/motion"
+    },
+    {
+      "path": "../../packages/ui"
+    },
+    {
+      "path": "../../packages/platforms/web"
+    },
+    {
+      "path": "../../packages/platforms/native"
+    },
+    {
+      "path": "../../packages/thestralui"
+    },
+    {
+      "path": "../../tests/support/config-default"
+    }
+  ]
+}

@@ -147,7 +147,7 @@ echo "--- CI task graph (verify the local web and native tasks) ---"
 verify_ci_plan \
   "test-web" \
   "bun turbo run test:web --filter='!@thestralui/test-app' --dry=json" \
-  "@thestralui/build#test:web,@thestralui/codemod-flat-values#test:web,@thestralui/components-test#test:web,@thestralui/core-test#test:web,@thestralui/dom#test:web,@thestralui/eslint-plugin#test:web,@thestralui/language-service#test:web,@thestralui/static-tests#test:web,@thestralui/style-grammar#test:web,@thestralui/tailwind#test:web,@thestralui/to-tailwind#test:web,@thestralui/web#test:web,integration#test:web"
+  "@thestralui/build#test:web,@thestralui/cli#test:web,@thestralui/components-test#test:web,@thestralui/core-test#test:web,@thestralui/core#test:web,@thestralui/eslint-plugin#test:web,@thestralui/language-service#test:web,@thestralui/static-tests#test:web,@thestralui/tailwind-test#test:web,@thestralui/styling-test#test:web,integration#test:web"
 verify_ci_plan \
   "test-native" \
   "bun turbo run test:native --filter=@thestralui/static-tests --filter=@thestralui/core-test --filter=@thestralui/components-test --dry=json" \
@@ -156,30 +156,30 @@ verify_ci_plan \
 echo
 echo "--- gates ---"
 run_gate "frozen-lockfile"   "."                            "bun install --frozen-lockfile --dry-run"
-run_gate "config v6 defaults" "code/core/config"            "bun run check:v6-tailwind-defaults && bun run test:v6-tailwind-defaults"
+run_gate "config v6 defaults" "packages/content/presets"            "bun run check:v6-tailwind-defaults && cd ../../../tests/packages/config && bun run test:v6-tailwind-defaults"
 run_gate "build package"     "devtools/package-build"             "bun run test:web"
 run_gate "lint"              "."                            "bun run lint"
 run_gate "typecheck"         "."                            "bun run typecheck"
-run_gate "grammar"           "code/core/style-grammar"      "bun run test"
-run_gate "dom contract"      "code/core/dom"                "bun run test:web"
+run_gate "grammar"           "packages/core"      "bun run test"
+run_gate "dom contract"      "packages/core"                "bun run test:web"
 run_gate "eslint plugin"     "devtools/eslint-plugin"             "bun run test:web"
 run_gate "language service"  "devtools/editor/language-service"   "bun run test:web"
-run_gate "codemod"           "devtools/cli/codemod-flat-values"   "bun run test:web"
-run_gate "core web"          "code/core/core-test"          "bun run test:web"
-run_gate "core native"       "code/core/core-test"          "bun run test:native"
-run_gate "components web"    "code/ui/components-test"      "bun run test:web"
-run_gate "components native" "code/ui/components-test"      "bun run test:native"
+run_gate "codemod"           "devtools/cli"   "bun run test:web"
+run_gate "core web"          "tests/core"          "bun run test:web"
+run_gate "core native"       "tests/core"          "bun run test:native"
+run_gate "components web"    "tests/components"      "bun run test:web"
+run_gate "components native" "tests/components"      "bun run test:native"
 # call the package script rather than repeat its glob here: a copy silently
 # stops matching when the package's own pattern changes, and this gate spent
 # time reporting 110 tests while the package ran 144
 run_gate "static"            "tests/compiler/static"              "bun run test:web:files"
 run_gate "static native"     "tests/compiler/static"              "bun run test:native"
 run_gate "webpack"           "tests/compiler/static"              "bun run test:webpack"
-run_gate "tailwind web"      "code/core/tailwind"           "bun run test:web"
-run_gate "tailwind native"   "code/core/tailwind"           "bun run test:native"
-run_gate "tailwind types"    "code/core/tailwind"           "bun run test:types"
-run_gate "to-tailwind"       "devtools/cli/to-tailwind"           "bun run test:web"
-run_gate "web package types" "code/core/web"                "bun run test:web"
+run_gate "tailwind web"      "tests/tailwind"           "bun run test:web"
+run_gate "tailwind native"   "tests/tailwind"           "bun run test:native"
+run_gate "tailwind types"    "tests/tailwind"           "bun run test:types"
+run_gate "to-tailwind"       "devtools/cli"           "bun run test:web"
+run_gate "web package types" "tests/packages/web"                "bun run test:web"
 
 # The gates above each run in one fixed order. That makes them reproducible and
 # blind to ordering bugs by construction, so this runs the same suites in
@@ -203,7 +203,7 @@ run_shuffle_gate() {
     # a fresh seed per iteration explores new orderings; recording it is what
     # makes any red actionable
     local seed=$(( (RANDOM << 15 | RANDOM) + i ))
-    local cmd="$env npx vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts --sequence.shuffle --sequence.seed=$seed $glob"
+    local cmd="$env npx vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts --sequence.shuffle --sequence.seed=$seed $glob"
     echo "=== iteration $i, seed $seed ===" >> "$log"
     if ! ( cd "$TREE/$dir" && eval "$cmd" ) >> "$log" 2>&1; then
       failures=$((failures + 1))
@@ -225,7 +225,7 @@ run_shuffle_gate() {
     echo "    a test here depends on another having run first; this is not a behaviour regression"
     for seed in $seeds_failed; do
       echo "    reproduce: cd $dir && $env npx vitest --run \\"
-      echo "                 --config ../../packages/vite-plugin-internal/src/vite.config.ts \\"
+      echo "                 --config ../support/vite-plugin-internal/src/vite.config.ts \\"
       echo "                 --sequence.shuffle --sequence.seed=$seed $glob"
     done
   fi
@@ -233,8 +233,8 @@ run_shuffle_gate() {
 
 echo
 echo "--- ordering gates (shuffled; a red here is test order, not behaviour) ---"
-run_shuffle_gate "core native order" "code/core/core-test" "THESTRALUI_TARGET=native" "*.native.test.tsx"
-run_shuffle_gate "core web order"    "code/core/core-test" "THESTRALUI_TARGET=web"    "*.web.test.ts*"
+run_shuffle_gate "core native order" "tests/core" "THESTRALUI_TARGET=native" "*.native.test.tsx"
+run_shuffle_gate "core web order"    "tests/core" "THESTRALUI_TARGET=web"    "*.web.test.ts*"
 
 echo
 echo "logs in $LOGS"

@@ -10,19 +10,19 @@ import {
   reverseFixtureProgram,
   type FlatValueFixtureConditions,
   type FlatValuePrecedenceFixture,
-} from '../../../../code/core/core-test/flatValuePrecedenceFixtures'
+} from '../../../core/flatValuePrecedenceFixtures'
 
 import { extractForWeb } from './lib/extract'
 
 window['React'] = React
 const hostCore = createRequire(import.meta.url)(
-  '@thestralui/core'
-) as typeof import('@thestralui/core')
+  'thestralui/styling'
+) as typeof import('thestralui/styling')
 
 const extract = (jsx: string) =>
   extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return (
         ${jsx}
@@ -32,7 +32,7 @@ const extract = (jsx: string) =>
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -105,7 +105,7 @@ function fixtureSource(fixture: FlatValuePrecedenceFixture, reversed: boolean) {
     }
   }
   return `
-    import { View, styled } from '@thestralui/core'
+    import { View, styled } from 'thestralui/styling'
     ${declarations.join('\n')}
     export function Test() {
       return <${componentName} ${props.join(' ')} />
@@ -117,7 +117,7 @@ const extractFixture = (fixture: FlatValuePrecedenceFixture, reversed: boolean) 
   extractForWeb(fixtureSource(fixture, reversed), {
     options: {
       platform: 'web',
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     },
   })
 
@@ -258,7 +258,7 @@ test('strict hashes preserve both sides of an abbreviated property collision', a
 test('same-property overrides resolve before generated identifiers are concatenated', async () => {
   const output = await extractForWeb(
     `
-    import { View, styled } from '@thestralui/core'
+    import { View, styled } from 'thestralui/styling'
     const Sized = styled(View, { width: '100px' })
     export function Test() {
       return <Sized width="200px" />
@@ -267,7 +267,7 @@ test('same-property overrides resolve before generated identifiers are concatena
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -280,7 +280,7 @@ test('same-property overrides resolve before generated identifiers are concatena
 test('a dynamic clause string bails to the runtime component', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test(props) {
       return (
         <View backgroundColor={props.value} />
@@ -290,7 +290,7 @@ test('a dynamic clause string bails to the runtime component', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )

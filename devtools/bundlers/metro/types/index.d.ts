@@ -1,4 +1,4 @@
-import type { ThestralUIOptions } from "@thestralui/static";
+import type { ThestralUIOptions } from "@thestralui/compiler";
 import { MetroCompilerFrontend } from "./frontend.js";
 export type MetroThestralUIOptions = ThestralUIOptions & {
 	/** Override the ignored on-disk handoff used by Metro transform workers. */

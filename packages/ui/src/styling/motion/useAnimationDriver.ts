@@ -39,7 +39,7 @@ function useAnimatedNumberDriver(): AnimationDriverWithAnimatedNumbers {
   ) {
     throw new Error(
       !isProd && process.env.NODE_ENV !== 'production'
-        ? `The configured animation driver does not include animated-number hooks. When using the CSS driver, import \`createAnimations\` from \`@thestralui/animations-css/extras\` instead of \`@thestralui/animations-css\`. See: https://github.com/roopism/thestralUI`
+        ? `The configured animation driver does not include animated-number hooks. When using the CSS driver, import \`createAnimations\` from \`thestralui/animations/css\`.`
         : '❌ Error 012'
     )
   }

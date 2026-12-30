@@ -217,7 +217,7 @@ describe('flatten-tests', () => {
       const { code } = await extractForNative(
         `
         import { XStack, styled } from 'thestralui'
-        import { html, style } from '@thestralui/core/dom'
+        import { html, style } from 'thestralui/dom'
         const Clipped = styled(XStack, { overflow: 'hidden', borderRadius: 100 })
         const frame = style({ overflow: 'hidden' })
         const corners = style({ borderRadius: 75 })

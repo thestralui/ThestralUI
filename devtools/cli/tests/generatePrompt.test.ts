@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { generateConfigMarkdown as generateMarkdown } from '@thestralui/static'
+import { generateConfigMarkdown as generateMarkdown } from '@thestralui/compiler'
 import { getSetupPrompt, resolveStyleValueSyntax } from '../src/setup-prompt'
 
 const mockConfig = {

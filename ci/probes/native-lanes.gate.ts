@@ -84,10 +84,10 @@ export default {
         'vitest',
         'run',
         '-c',
-        '../../packages/vite-plugin-internal/src/vite.config.ts',
+        '../support/vite-plugin-internal/src/vite.config.ts',
         'NativeCrossPlatformScenarios.native.test.tsx',
       ],
-      'code/ui/components-test',
+      'tests/components',
       { ...process.env, THESTRALUI_TARGET: 'native' }
     )
     run(
@@ -96,10 +96,10 @@ export default {
         'vitest',
         'run',
         '-c',
-        '../../packages/vite-plugin-internal/src/vite.config.ts',
+        '../support/vite-plugin-internal/src/vite.config.ts',
         'NativeCrossPlatformScenarios.web.test.tsx',
       ],
-      'code/ui/components-test',
+      'tests/components',
       {
         ...process.env,
         THESTRALUI_TARGET: 'web',

@@ -9,7 +9,12 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, onTestFinished, test } from 'vitest'
 
-import { compilerBuildHash, loadThestralUISync } from '@thestralui/static'
+import {
+  CompilerFrontend,
+  compilerBuildHash,
+  loadCompilerProject,
+  loadThestralUISync,
+} from '@thestralui/compiler'
 
 import { METRO_COMPILER_CACHE_VERSION, MetroCompilerCache } from '../src/compilerCache'
 import { formatMetroCompilerDiagnostic } from '../src/diagnostics'
@@ -99,7 +104,7 @@ function executeNativeOutput(code: string): unknown {
     }
     if (specifier === '~tokens') return { spacing: 12 }
     if (specifier === 'react/jsx-runtime') return { Fragment, jsx, jsxs: jsx }
-    if (specifier === '@thestralui/core') {
+    if (specifier === 'thestralui/compiled') {
       return {
         _withStableStyle:
           (
@@ -132,6 +137,122 @@ function executeNativeOutput(code: string): unknown {
 }
 
 describe('E4 Metro compiler frontend', () => {
+  test('native lowering retains keyboard hosts from both entries and still lowers plain views', async () => {
+    const root = projectDirectory('keyboard-hosts-')
+    const source = `
+      import { KeyboardAvoidingView, ScrollView, View, Text, YStack, Card } from 'thestralui'
+      import { KeyboardAvoidingView as SheetKeyboard } from 'thestralui/sheet'
+      import { Card as BareCard, CardFrame } from 'thestralui/unstyled'
+      export const App = () => (
+        <KeyboardAvoidingView flex={1} padding="4" gap="3">
+          <ScrollView>
+            <YStack width={12}><Text>Test</Text></YStack>
+            <View height={25} />
+            <SheetKeyboard padding={4} />
+            <BareCard />
+            <CardFrame />
+            <Card />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      )
+    `
+    for (const target of ['native', 'web'] as const) {
+      const project = await loadCompilerProject({
+        root,
+        target,
+        generation: target,
+        options: {
+          components: ['thestralui', 'thestralui/sheet', 'thestralui/unstyled'],
+          config: thestraluiConfigPath,
+          ...(target === 'native' && { nativePlatform: 'android' }),
+        },
+        resolveComponents: async (names) =>
+          names.map((moduleName) => ({
+            moduleName,
+            id: requireFromTest.resolve(moduleName),
+          })),
+      })
+      const { plan, output } = await new CompilerFrontend().compile({
+        root,
+        project,
+        target,
+        source,
+        id: join(root, 'App.tsx'),
+        resolve: async (specifier) => ({
+          id: requireFromTest.resolve(specifier),
+          external: true,
+        }),
+        load: async () => null,
+      })
+      expect(output.code).toContain('<ScrollView>')
+      expect(output.code).toContain('<Card')
+      if (target === 'native') {
+        expect(output.code).toContain('<KeyboardAvoidingView ')
+        expect(output.code).toContain('<SheetKeyboard ')
+        expect(output.code).toContain('<BareCard')
+        expect(output.code).toContain('<CardFrame')
+        expect(output.code).toContain('_withStableStyle(__ThestralUINativeText')
+        expect(plan.stats).toMatchObject({ found: 9, flattened: 3, bailed: 6 })
+      } else {
+        expect(output.code).not.toContain('<KeyboardAvoidingView ')
+        expect(output.code).not.toContain('<SheetKeyboard ')
+        expect(output.code).not.toContain('<BareCard')
+        expect(output.code).not.toContain('<CardFrame')
+        expect(plan.stats).toMatchObject({ found: 9, flattened: 7, bailed: 2 })
+      }
+    }
+  })
+
+  test('web islands keep bindings live when setup runs after module evaluation', async () => {
+    const projectRoot = projectDirectory('metro-island-bindings-')
+    const worker = createMetroCompilerTransformer({
+      projectRoot,
+      cacheBaseRoot: join(projectRoot, '.cache'),
+      originalBabelTransformerPath: transformerPath,
+      runtimeLiteral: 'island',
+    })
+    const babel = requireFromTest('@babel/core')
+    const metro = createRequire(requireFromTest.resolve('metro/package.json'))
+    const { constantFoldingPlugin } = metro('metro-transform-plugins')
+    async function evaluate(name: string, src: string, dependency?: object) {
+      const result = await worker.transform({
+        filename: join(projectRoot, name),
+        options: { projectRoot, platform: 'web', experimentalImportSupport: true },
+        plugins: [],
+        src,
+      })
+      const { code } = babel.transformFromAstSync(result.ast, src, {
+        babelrc: false,
+        configFile: false,
+        plugins: [constantFoldingPlugin],
+      })
+      const exports: Record<string, any> = {}
+      runInNewContext(code, { exports, require: () => dependency })
+      return exports
+    }
+    const host = await evaluate(
+      'host.mjs',
+      `
+      let subscribe
+      let unused = () => null
+      export function bind(input) { ({ subscribe, unused } = input) }
+      export { subscribe }
+    `
+    )
+    const consumer = await evaluate(
+      'consumer.js',
+      `
+      import { subscribe } from './host.mjs'
+      export function read() { return subscribe() }
+    `,
+      host
+    )
+    host.bind({ subscribe: () => 1 })
+    expect(consumer.read()).toBe(1)
+    host.bind({ subscribe: () => 2 })
+    expect(consumer.read()).toBe(2)
+  })
+
   test.each([
     ['direct', 'r={0}'],
     ['spread', '{...{ r: 0 }}'],
@@ -156,15 +277,15 @@ export const App = ({ dynamic }) => (
       const loadedProject = loadThestralUISync({
         platform: 'native',
         config: thestraluiConfigPath,
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       })
       const viewInfo = loadedProject.components?.find(
-        ({ moduleName }) => moduleName === '@thestralui/core'
+        ({ moduleName }) => moduleName === 'thestralui/styling'
       )?.nameToInfo.View
       expect(viewInfo).toBeTruthy()
       expect(loadedProject.thestraluiConfig?.shorthands).toHaveProperty('r', 'right')
       expect(viewInfo?.staticConfig.validStyles?.r).toBeUndefined()
-      const nativeCore = requireFromTest('@thestralui/core/native')
+      const nativeCore = requireFromTest('thestralui/native')
       const VariantView = nativeCore.styled(nativeCore.View, {
         variants: {
           color: { true: { marginLeft: 7 } },
@@ -256,7 +377,7 @@ export const App = ({ dynamic }) => (
           },
         })
         const code = outputCode(transformed)
-        expect(code).toContain("require('@thestralui/core')._withStableStyle")
+        expect(code).toContain("require('thestralui/compiled')._withStableStyle")
         expect(code).toContain('_expressions: [dynamic]')
         expect(code).toContain('"width": 20')
         expect(code).toContain('"height": 10')
@@ -316,10 +437,10 @@ export const buildEnvironment = {
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
     // create a fixture view with marker declared as an inline prop (passthrough receiver prop)
@@ -755,7 +876,7 @@ export const buildEnvironment = {
     const appPath = join(projectRoot, 'src/App.tsx')
     const tokensPath = join(projectRoot, 'src/tokens.ts')
     const unrelatedPath = join(projectRoot, 'src/Unrelated.tsx')
-    const themePath = join(fixtureRoot, 'packages/theme/index.ts')
+    let themePath = join(fixtureRoot, 'packages/theme/index.ts')
     const uiPath = join(fixtureRoot, 'packages/ui/index.ts')
     const cacheRoot = join(fixtureRoot, 'cache')
 
@@ -779,10 +900,10 @@ export const buildEnvironment = {
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
     const compilerProject = (cacheStamp: string | null) => ({
@@ -919,6 +1040,28 @@ export const buildEnvironment = {
     } finally {
       await fifth.close()
     }
+
+    // A package can move an export without changing a single app source. A
+    // live edit restoring an earlier import must reuse Babel's work but ask
+    // Metro where the module lives now.
+    const tokens = await readFile(tokensPath, 'utf8')
+    const live = newFrontend('stamp-two')
+    const liveOptions = { ...options, dev: true, hot: true }
+    try {
+      await live.scan(liveOptions)
+      await write(tokensPath, 'export const spacing = 19\n')
+      await rm(themePath)
+      themePath = join(fixtureRoot, 'packages/theme/moved.ts')
+      await write(themePath, 'export const space = 33\n')
+      await live.scan(liveOptions)
+      await write(tokensPath, tokens)
+      const hits = live.compileCacheStats.records.hits
+      expect((await live.updateFile(tokensPath)).changed).toBe(true)
+      expect(live.compileCacheStats.records.hits).toBeGreaterThan(hits)
+      expect(JSON.stringify((await planOf(appPath)).edits)).toContain('33')
+    } finally {
+      await live.close()
+    }
   })
 
   test('warns loudly when CommonJS interop hides every component from the analyzer', async () => {
@@ -942,10 +1085,10 @@ exports.App = function App() {
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
     const reported: string[] = []
@@ -1058,10 +1201,10 @@ export const App = () => <View width={20} height={10} />
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
     const reported: string[] = []
@@ -1137,10 +1280,10 @@ export const App = () => <View width={20} height={10} />
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     const reported: string[] = []
     const frontend = new MetroCompilerFrontend({
@@ -1205,10 +1348,10 @@ export const App = () => <View width={20} height={10} />
     const loadedProject = loadThestralUISync({
       platform: 'native',
       config: thestraluiConfigPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
     })
     const viewInfo = loadedProject.components?.find(
-      ({ moduleName }) => moduleName === '@thestralui/core'
+      ({ moduleName }) => moduleName === 'thestralui/styling'
     )?.nameToInfo.View
     expect(viewInfo).toBeTruthy()
 

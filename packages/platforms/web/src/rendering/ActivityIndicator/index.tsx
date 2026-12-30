@@ -8,6 +8,7 @@
  * @flow
  */
 
+import { Svg, Circle } from '../vector'
 import { hostComponent } from '../host-component'
 import * as React from 'react'
 import { StyleSheet } from '../dom'
@@ -18,7 +19,7 @@ import { View } from '../View/index'
 const createSvgCircle = (
   style: Omit<React.CSSProperties, 'stroke'> & { stroke?: string | null }
 ) => (
-  <circle
+  <Circle
     cx="16"
     cy="16"
     fill="none"
@@ -47,7 +48,7 @@ const ActivityIndicator = hostComponent(
     } = props
 
     const svg = (
-      <svg height="100%" viewBox="0 0 32 32" width="100%">
+      <Svg height="100%" viewBox="0 0 32 32" width="100%">
         {createSvgCircle({
           stroke: color,
           opacity: 0.2,
@@ -57,7 +58,7 @@ const ActivityIndicator = hostComponent(
           strokeDasharray: 80,
           strokeDashoffset: 60,
         })}
-      </svg>
+      </Svg>
     )
 
     return (

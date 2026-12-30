@@ -1,61 +1,85 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import ts from 'typescript-ast'
-import components from '../../repo/build/component-sources.json'
-import { groupImports } from '../../repo/build/package-sources'
-import ui from '../../repo/build/ui-sources.json'
-import { discoverWorkspaces } from '../../repo/build/workspaces'
-import { repoRoot } from './config'
+import { skinPackagePath, repoRoot } from './config'
 import { importLiterals } from './deps'
 import type { SkinEntry } from './manifests'
 
-// The package map supplies the published routes until the umbrella gains its
-// styling, hooks and glass subpaths. No built or projected files are needed.
-const bindings: Record<string, Record<string, string>> = {
-  ...ui.bindings,
-  ...components.bindings,
+// Several UI subpaths can be supplied by a single published entry. Preserve
+// type-only imports separately and keep the first occurrence's evaluation order.
+function groupImports(text: string, output: string) {
+  const ast = ts.createSourceFile(output, text, ts.ScriptTarget.Latest, true)
+  const groups = new Map<string, ts.NamedImports[]>()
+  for (const node of ast.statements) {
+    if (!ts.isImportDeclaration(node) || !ts.isStringLiteral(node.moduleSpecifier))
+      continue
+    const clause = node.importClause
+    const names = clause?.namedBindings
+    if (!names || !ts.isNamedImports(names) || clause.name) continue
+    const key = (clause.isTypeOnly ? 'type:' : '') + node.moduleSpecifier.text
+    const group = groups.get(key)
+    if (group) group.push(names)
+    else groups.set(key, [names])
+  }
+  const edits: [number, number, string][] = []
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    const [first, ...rest] = group
+    const list = group.flatMap((item) => item.elements.map((e) => e.getText(ast)))
+    edits.push([first.getStart(ast), first.end, '{ ' + list.join(', ') + ' }'])
+    for (const item of rest) {
+      const statement = item.parent.parent
+      edits.push([statement.getStart(ast), statement.end, ''])
+    }
+  }
+  for (const [start, end, value] of edits.sort((a, b) => b[0] - a[0])) {
+    text = text.slice(0, start) + value + text.slice(end)
+  }
+  return text
 }
+
 const packages = join(repoRoot, 'packages')
 const withoutExtension = (file: string) => file.replace(/\.tsx?$/, '')
 
-function publicRoutes() {
-  const unstyled = readFileSync(join(repoRoot, 'code/ui/ui/src/index.ts'), 'utf8')
-  const routes = new Map([['react', 'react']])
-  for (const { name, manifest, private: internal } of discoverWorkspaces(repoRoot)) {
-    if (internal) continue
-    for (const key of Object.keys(manifest.exports ?? {})) {
-      const route = name + key.slice(1)
-      routes.set(route, route)
-    }
+// Rewrite only the rings that skins can depend on. The umbrella manifest owns
+// which of these routes are actually available to an installed consumer.
+function publicRoute(target: string) {
+  const path = relative(packages, target)
+  if (
+    path.startsWith('../') ||
+    !['.ts', '.tsx', '.d.ts', '/index.ts', '/index.tsx'].some((suffix) =>
+      existsSync(target + suffix)
+    )
+  )
+    return
+  switch (path) {
+    case 'ui/src/components/actions/button/glass-button':
+    case 'ui/src/components/surfaces/glass/glass.types':
+      return 'thestralui/glass/native-button'
+    case 'ui/src/runtime/refs/compose-refs':
+      return 'thestralui/hooks'
   }
-  for (const [, name] of unstyled.matchAll(/^export \* from ['"]([^'"]+)['"]/gm)) {
-    if (routes.has(name)) routes.set(name, 'thestralui/unstyled')
-  }
-  return routes
+  if (path.startsWith('ui/src/components/')) return 'thestralui/unstyled'
+  if (/^(?:ui\/src\/(?:runtime|styling)|core\/src\/style)\//.test(path))
+    return 'thestralui/styling'
 }
 
-function rewrite(
-  entry: SkinEntry,
-  siblings: Map<string, string>,
-  routes: Map<string, string>
-) {
+function rewrite(entry: SkinEntry, siblings: Map<string, string>, routes: Set<string>) {
   const { file } = entry
   let source = readFileSync(file, 'utf8')
   const imports = importLiterals(source, file)
-  const shared = new Set<string>()
   for (const literal of imports.reverse()) {
     const spec = literal.text
-    const target = withoutExtension(resolve(dirname(file), spec))
+    const ring = /^@thestralui\/(core|ui)\/(.+)$/.exec(spec)
+    const target = withoutExtension(
+      ring ? join(packages, ring[1], 'src', ring[2]) : resolve(dirname(file), spec)
+    )
     const sibling = siblings.get(target)
-    const binding = bindings[relative(packages, file)]?.[spec] ?? spec
-    const route = sibling ? './' + sibling : routes.get(binding)
-    if (!route) throw Error(`No public registry import for ${file} → ${spec}`)
-
     // The size table has no runtime dependencies. Copy its declarations into
     // the skin instead of making the app install a package for two constants.
-    if (route.endsWith('/controlTextSize')) {
+    if (target === join(packages, 'ui/src/components/control-text-size')) {
       const statement = literal.parent
       const table = readFileSync(target + '.ts', 'utf8')
       if (
@@ -73,15 +97,21 @@ function rewrite(
       continue
     }
 
-    shared.add(route)
+    const route = sibling ? './' + sibling : routes.has(spec) ? spec : publicRoute(target)
+    if (!route || (!sibling && !routes.has(route)))
+      throw Error(`No public registry import for ${file} → ${spec}`)
     source =
       source.slice(0, literal.getStart() + 1) + route + source.slice(literal.end - 1)
   }
-  return groupImports(source, file, shared)
+  return groupImports(source, file)
 }
 
 export function copySkins(entries: SkinEntry[], selected = entries) {
-  const routes = publicRoutes()
+  const { exports } = JSON.parse(readFileSync(skinPackagePath, 'utf8'))
+  const routes = new Set([
+    'react',
+    ...Object.keys(exports).map((key) => 'thestralui' + key.slice(1)),
+  ])
   const siblings = new Map(
     entries.map(({ file, base }) => [withoutExtension(file), base])
   )

@@ -2,14 +2,14 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-import Static from '@thestralui/static'
+import Static from '@thestralui/compiler'
 import type {
   IslandThemeBridge,
   ThestralUIOptions,
   ZeroCSSArtifact,
   ZeroRuntimeResolved,
   ZeroViolationSite,
-} from '@thestralui/static'
+} from '@thestralui/compiler'
 
 /**
  * Metro's half of the zero-runtime mode.

@@ -1,4 +1,4 @@
-import type { GenericFont } from "@thestralui/core";
+import type { GenericFont } from "@thestralui/core/style/config/schema";
 export declare const createFiraMonoFont: <A extends GenericFont<keyof typeof size>>(font?: Partial<A>) => A;
 declare const size: {
 	readonly 1: 10;

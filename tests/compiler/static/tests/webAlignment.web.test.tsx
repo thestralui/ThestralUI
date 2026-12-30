@@ -15,7 +15,7 @@ window['React'] = React
 test('aria-label is preserved in extracted output', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return <View aria-label="Test label" />
     }
@@ -23,7 +23,7 @@ test('aria-label is preserved in extracted output', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -35,7 +35,7 @@ test('aria-label is preserved in extracted output', async () => {
 test('role is preserved in extracted output', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return <View role="button" />
     }
@@ -43,7 +43,7 @@ test('role is preserved in extracted output', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -55,7 +55,7 @@ test('role is preserved in extracted output', async () => {
 test('aria-hidden is preserved in extracted output', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return <View aria-hidden={true} />
     }
@@ -63,7 +63,7 @@ test('aria-hidden is preserved in extracted output', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -74,7 +74,7 @@ test('aria-hidden is preserved in extracted output', async () => {
 test('id is preserved in extracted output', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return <View id="my-element" width={100} />
     }
@@ -82,7 +82,7 @@ test('id is preserved in extracted output', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -95,7 +95,7 @@ test('id is preserved in extracted output', async () => {
 test('tabIndex is preserved in extracted output', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return <View tabIndex={0} />
     }
@@ -103,7 +103,7 @@ test('tabIndex is preserved in extracted output', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -114,7 +114,7 @@ test('tabIndex is preserved in extracted output', async () => {
 test('a stack with onClick keeps its keyboard activation after web extraction', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test(props) {
       return <View onClick={props.handler} width={100}>Pay bill</View>
     }
@@ -122,7 +122,7 @@ test('a stack with onClick keeps its keyboard activation after web extraction', 
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -133,7 +133,7 @@ test('a stack with onClick keeps its keyboard activation after web extraction', 
 test('onPointerDown is preserved in extracted output', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test(props) {
       return <View onPointerDown={props.handler} width={100} />
     }
@@ -141,7 +141,7 @@ test('onPointerDown is preserved in extracted output', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -153,7 +153,7 @@ test('onPointerDown is preserved in extracted output', async () => {
 test('boxShadow is extracted to CSS correctly', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return <View boxShadow="0 2px 10px rgba(0,0,0,0.5)" />
     }
@@ -161,7 +161,7 @@ test('boxShadow is extracted to CSS correctly', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -175,12 +175,12 @@ test.each([
 ])('retains the host that maps %s to ARIA', async (attributes) => {
   const output = await extractForWeb(
     `
-      import { View } from '@thestralui/core'
+      import { View } from 'thestralui/styling'
       export function Test(props) {
         return <View ${attributes} />
       }
     `,
-    { options: { platform: 'web', components: ['@thestralui/core'] } }
+    { options: { platform: 'web', components: ['thestralui/styling'] } }
   )
   expect(output?.js).toContain('<View accessibility')
 })
@@ -188,13 +188,13 @@ test.each([
 test('an element supplied as a list slot can still receive native layout props when cloned', async () => {
   const output = await extractForWeb(
     `
-      import { View } from '@thestralui/core'
+      import { View } from 'thestralui/styling'
       import { FlatList } from 'react-native'
       export function Test() {
         return <FlatList ListEmptyComponent={<View padding={10}><View width={20} /></View>} />
       }
     `,
-    { options: { platform: 'web', components: ['@thestralui/core'] } }
+    { options: { platform: 'web', components: ['thestralui/styling'] } }
   )
   expect(output?.js).toMatch(/ListEmptyComponent=\{\s*<View\b/)
   expect(output?.js).toContain('<div')
@@ -226,7 +226,7 @@ test.each([
   '%s keeps conditional, parenthesized and aliased slot roots clonable',
   async (_, element, list, roots, descendants) => {
     const result = await extractForWeb(`
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     import { FlatList } from 'react-native'
     import { jsx } from 'react/jsx-runtime'
     import { createElement } from 'react'
@@ -244,7 +244,7 @@ test.each([
 
 test('styled native accessibility defaults retain their mapping on the client', async () => {
   const result = await extractForWeb(`
-    import { View, styled } from '@thestralui/core'
+    import { View, styled } from 'thestralui/styling'
     import { jsx } from 'react/jsx-runtime'
     const Tab = styled(View, { accessibilityRole: 'tab', accessibilityState: {selected: true} })
     export const selected = jsx(Tab, {width: 20})
@@ -255,7 +255,7 @@ test('styled native accessibility defaults retain their mapping on the client', 
 test('focusable is NOT converted to tabIndex', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return <View focusable={true} />
     }
@@ -263,7 +263,7 @@ test('focusable is NOT converted to tabIndex', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -275,7 +275,7 @@ test('focusable is NOT converted to tabIndex', async () => {
 test('onPress keeps the component on the runtime event path', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test(props) {
       return <View onPress={props.handler} />
     }
@@ -283,7 +283,7 @@ test('onPress keeps the component on the runtime event path', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -295,7 +295,7 @@ test('onPress keeps the component on the runtime event path', async () => {
 test('onClick is preserved in extracted output', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test(props) {
       return <View onClick={props.handler} width={100} />
     }
@@ -303,7 +303,7 @@ test('onClick is preserved in extracted output', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -316,7 +316,7 @@ test('onClick is preserved in extracted output', async () => {
 test('accessibilityLabel is NOT converted to aria-label', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return <View accessibilityLabel="Test label" />
     }
@@ -324,7 +324,7 @@ test('accessibilityLabel is NOT converted to aria-label', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )
@@ -336,7 +336,7 @@ test('accessibilityLabel is NOT converted to aria-label', async () => {
 test('accessibilityRole is NOT converted to role', async () => {
   const output = await extractForWeb(
     `
-    import { View } from '@thestralui/core'
+    import { View } from 'thestralui/styling'
     export function Test() {
       return <View accessibilityRole="button" />
     }
@@ -344,7 +344,7 @@ test('accessibilityRole is NOT converted to role', async () => {
     {
       options: {
         platform: 'web',
-        components: ['@thestralui/core'],
+        components: ['thestralui/styling'],
       },
     }
   )

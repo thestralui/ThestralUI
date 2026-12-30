@@ -1,0 +1,180 @@
+import { beforeAll, expect, test } from 'vitest'
+import { StyleObjectIdentifier, StyleObjectRules } from 'thestralui/styling'
+
+import config from '@thestralui/test-config'
+import { createThestralUI, getCSSStylesAtomic } from 'thestralui/styling'
+import { expandStyle } from '@thestralui/ui/styling/expandStyle'
+
+type StyleCompat = 'legacy' | 'react-native' | 'web'
+
+beforeAll(() => {
+  createThestralUI(config.getDefaultThestralUIConfig())
+})
+
+function setStyleCompat(styleCompat: StyleCompat) {
+  const next = config.getDefaultThestralUIConfig()
+  createThestralUI({
+    ...next,
+    settings: {
+      ...next.settings,
+      styleCompat,
+    },
+  })
+}
+
+test(`should expand webkit user-select`, () => {
+  expect(
+    getCSSStylesAtomic({
+      userSelect: 'none',
+    })
+  ).toMatchInlineSnapshot(`
+    [
+      [
+        "userSelect",
+        "none",
+        "_ussel-none",
+        undefined,
+        [
+          "._ussel-none{user-select:none;-webkit-user-select:none;}",
+        ],
+      ],
+    ]
+  `)
+})
+
+test(`should handle decimal placement differently`, () => {
+  const out = getCSSStylesAtomic({
+    left: 1.11,
+    right: 11.1,
+  })
+
+  expect(out[0][StyleObjectIdentifier]).toBe(`_l-1--11px`)
+  expect(out[1][StyleObjectIdentifier]).toBe(`_r-11--1px`)
+})
+
+test(`should turn columnGap into gap-column`, () => {
+  const out = getCSSStylesAtomic({
+    columnGap: 10,
+  })
+  expect(out[0][StyleObjectRules].includes(`column-gap:10px`))
+})
+
+test(`longhand border props get doubled selector for specificity`, () => {
+  const out = getCSSStylesAtomic({
+    borderTopWidth: 2,
+  })
+  const rule = out[0][StyleObjectRules][0]
+  // should have .cls.cls (doubled) for higher specificity over shorthand
+  expect(rule).toMatch(/\._[^\s]+\._[^\s]+\{/)
+  expect(rule).toContain('border-top-width:2px')
+})
+
+test(`shorthand border prop gets single selector`, () => {
+  const out = getCSSStylesAtomic({
+    border: '1px solid red',
+  })
+  const rule = out[0][StyleObjectRules][0]
+  // should have single flat .cls selector (no doubling for the shorthand key)
+  expect(rule).toMatch(/^\._[^\s.]+\{/)
+})
+
+test(`outline longhands get doubled selector`, () => {
+  const out = getCSSStylesAtomic({
+    outlineWidth: 2,
+  })
+  const rule = out[0][StyleObjectRules][0]
+  expect(rule).toMatch(/\._[^\s]+\._[^\s]+\{/)
+})
+
+test(`styleCompat expands flex in legacy mode`, () => {
+  setStyleCompat('legacy')
+
+  expect(expandStyle('flex', 1)).toEqual([
+    ['flexGrow', 1],
+    ['flexShrink', 1],
+    ['flexBasis', 'auto'],
+  ])
+})
+
+test(`styleCompat expands flex in react-native mode`, () => {
+  setStyleCompat('react-native')
+
+  expect(expandStyle('flex', 1)).toEqual([
+    ['flexGrow', 1],
+    ['flexShrink', 0],
+    ['flexBasis', 0],
+  ])
+  expect(expandStyle('flex', 0)).toEqual([
+    ['flexGrow', 0],
+    ['flexShrink', 0],
+    ['flexBasis', 'auto'],
+  ])
+  expect(expandStyle('flex', -2)).toEqual([
+    ['flexGrow', 0],
+    ['flexShrink', 2],
+    ['flexBasis', 'auto'],
+  ])
+})
+
+test(`styleCompat expands flex in web mode`, () => {
+  setStyleCompat('web')
+
+  expect(expandStyle('flex', 1)).toEqual([
+    ['flexGrow', 1],
+    ['flexShrink', 1],
+    ['flexBasis', 0],
+  ])
+  expect(expandStyle('flex', -2)).toEqual([['flex', -2]])
+})
+
+test(`styleCompat preserves special and string flex values`, () => {
+  for (const styleCompat of ['legacy', 'react-native', 'web'] as const) {
+    setStyleCompat(styleCompat)
+    expect(expandStyle('flex', -1)).toEqual([
+      ['flexGrow', 0],
+      ['flexShrink', 1],
+      ['flexBasis', 'auto'],
+    ])
+    expect(expandStyle('flex', 'unset')).toEqual([['flex', 'unset']])
+  }
+})
+
+// test(`should be fast`, () => {
+//   // need to compare it in a cpu-insensitive way, so compare to common operations
+
+//   const start0 = performance.now()
+
+//   function baseline() {
+//     return new Array().fill(1000).map(() => {
+//       return [...new Set([`${Math.random() * Math.random() * Math.random()}`])]
+//     })
+//   }
+
+//   for (let i = 0; i < 100; i++) {
+//     baseline()
+//   }
+
+//   const end0 = performance.now() - start0
+
+//   console.log('end0', end0)
+
+//   const start = performance.now()
+
+//   function run() {
+//     getCSSStylesAtomic({
+//       backgroundColor: 'red gt-lg:green',
+//       width: 100,
+//       height: 200,
+//       scale: 2,
+
+//       margin: 'hover:20px',
+//       padding: 'hover:20px',
+//     })
+//   }
+
+//   for (let i = 0; i < 100; i++) {
+//     run()
+//   }
+
+//   console.log('took', performance.now() - start)
+// })

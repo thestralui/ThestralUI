@@ -1,5 +1,8 @@
-import { setNativeStyleEngine, setNativeStyleEngineFlushListener } from '@thestralui/core'
-import { getStats } from '@thestralui/native-registry'
+import {
+  setNativeStyleEngine,
+  setNativeStyleEngineFlushListener,
+} from 'thestralui/styling'
+import { getStats } from '@thestralui/nitro-style-engine'
 import {
   Profiler,
   memo,

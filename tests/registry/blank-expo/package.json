@@ -10,7 +10,6 @@
     "smoke": "THESTRALUI_TARGET=native NODE_ENV=test bun -e \"const path=require('node:path'); await import(path.join(path.dirname(require.resolve('vitest-native/package.json')),'vitest.mjs'))\" -- --run --config vitest.config.ts tests/smoke.native.test.tsx"
   },
   "dependencies": {
-    "@thestralui/config": "workspace:*",
     "expo": "58.0.14",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -23,8 +22,8 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@react-native/js-polyfills": "0.88.0",
-    "@thestralui/fake-react-native": "workspace:*",
     "@thestralui/metro-plugin": "workspace:*",
+    "@thestralui/test-native": "workspace:*",
     "@types/node": "^22.1.0",
     "@types/react": "~19.3.0",
     "babel-preset-expo": "~58.0.17",

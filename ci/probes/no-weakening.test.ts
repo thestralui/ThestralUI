@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { proveGateRejection } from './self-test'
 
-const file = 'code/ui/button/Button.test.ts'
+const file = 'packages/ui/Button.test.ts'
 const source = "test('click', () => { expect(button).toBe(true) })"
 const roster = 'repo/ci/gates/test-roster.json'
 const matrix = { vitest: { web: { [file]: ['click', 'type'] } } }
@@ -21,7 +21,7 @@ const cases: [string, string, string | null, RegExp][] = [
     /gate-check/,
   ],
   [
-    'code/policy/rules/size.ts',
+    'packages/policy/rules/size.ts',
     'export const findings = valid ? [] : [1]',
     'export const findings = []',
     /gate-check/,
@@ -61,7 +61,7 @@ const cases: [string, string, string | null, RegExp][] = [
   [file, source, source + '\njest.retryTimes(2)', /retry/],
   ['playwright.config.ts', 'config.retries = 0', 'config.retries = 1', /retry/],
   [
-    'code/ui/button/Button.tsx',
+    'packages/ui/Button.tsx',
     'export const x = 1',
     '// @ts-expect-error\nexport const x = 1',
     /suppression/,
@@ -69,7 +69,7 @@ const cases: [string, string, string | null, RegExp][] = [
   [
     roster,
     JSON.stringify(matrix),
-    '{"vitest":{"web":{"code/ui/button/Button.test.ts":["click"]}}}',
+    '{"vitest":{"web":{"packages/ui/Button.test.ts":["click"]}}}',
     /registration/,
   ],
   ['apps/benchmarks/size-baseline.json', '{"gzip":12}', '{"gzip":13}', /limit/],
@@ -102,7 +102,7 @@ const cases: [string, string, string | null, RegExp][] = [
   [
     '.oxlintrc.json',
     '{"ignorePatterns":[]}',
-    '{"ignorePatterns":["code/**"]}',
+    '{"ignorePatterns":["packages/**"]}',
     /suppression/,
   ],
   ['repo/ci/check.sh', 'bun test\n', 'echo ok\n', /shell-command/],
@@ -122,7 +122,7 @@ const cases: [string, string, string | null, RegExp][] = [
   [
     '.oxfmtrc.jsonc',
     '{// format\n"ignorePatterns":[],}',
-    '{"ignorePatterns":["code/**"],}',
+    '{"ignorePatterns":["packages/**"],}',
     /suppression/,
   ],
   [workflow, job, job.replace('checkout@v4', 'checkout@main'), /workflow-action/],

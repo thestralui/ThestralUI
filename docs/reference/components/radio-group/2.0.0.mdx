@@ -16,11 +16,7 @@ package: radio-group
 
 ## Installation
 
-RadioGroup is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/radio-group
-```
+RadioGroup is included in `thestralui`.
 
 ## Usage
 
@@ -41,13 +37,9 @@ export default () => (
 
 ### Headless Usage
 
-To use headless without `@thestralui/core`, install `@thestralui/radio-headless`:
+The headless hooks are available from `thestralui/radio-group`.
 
-```bash
-npm install @thestralui/radio-headless
-```
-
-The `@thestralui/radio-headless` package provides three hooks for building custom radio groups:
+The `thestralui/radio-group` entry provides three hooks for building custom radio groups:
 
 - `useRadioGroup` - for the container/group
 - `useRadioGroupItem` - for individual radio items
@@ -60,7 +52,7 @@ import {
   useRadioGroupItemIndicator,
   RadioGroupContextValue,
   RadioGroupItemContextValue,
-} from '@thestralui/radio-headless'
+} from 'thestralui/radio-group'
 import { createContext, useContext } from 'react'
 
 // Create contexts for the group and item

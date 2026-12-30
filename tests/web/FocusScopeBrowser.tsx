@@ -1,11 +1,14 @@
-import { FocusGuards } from '@thestralui/focus-guard'
+import { createThestralUI } from 'thestralui/styling'
+import { FocusGuards } from 'thestralui/unstyled'
 import {
   FocusScope,
   FocusScopeController,
   type FocusScopeProps,
-} from '@thestralui/focus-scope'
+} from 'thestralui/unstyled'
 import { createPortal, flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
+
+createThestralUI({})
 
 const host = document.createElement('div')
 host.tabIndex = -1

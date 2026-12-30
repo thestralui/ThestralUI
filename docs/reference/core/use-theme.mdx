@@ -57,7 +57,7 @@ value on iOS to avoid re-renders there as well. Passing `get('web')` restricts
 that optimization to web.
 
 ```tsx
-import { useTheme } from '@thestralui/core'
+import { useTheme } from 'thestralui/styling'
 import { SomeExternalComponent } from 'some-external-component'
 
 const App = () => {
@@ -195,7 +195,7 @@ If you access `theme.bg.val` in your render function, the component will only
 re-render when theme.bg changes.
 
 ```tsx
-import { useTheme, html } from '@thestralui/core'
+import { useTheme, html } from 'thestralui/styling'
 
 export default () => {
   const theme = useTheme()

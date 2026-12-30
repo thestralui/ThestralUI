@@ -1,4 +1,4 @@
-import { Skeleton } from '@thestralui/skeleton'
+import { Skeleton } from '@thestralui/private-ui/skeleton'
 import { XStack, YStack } from 'thestralui'
 
 export function SkeletonFixture() {

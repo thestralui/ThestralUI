@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { Hosts } from '../../../../contracts/src/rendering/host'
+import type { Hosts } from '@thestralui/contracts/rendering/host'
 type GradientProps = {
   pointerEvents: 'none'
   configuration: {

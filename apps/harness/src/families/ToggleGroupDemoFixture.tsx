@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ToggleGroup as PackageToggleGroup } from '@thestralui/toggle-group'
-import { ToggleGroup as UiToggleGroup } from '@thestralui/ui'
+import { ToggleGroup as PackageToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
+import { ToggleGroup as UiToggleGroup } from 'thestralui/unstyled'
 import { Text, YStack } from 'thestralui'
 import { DemoVariants } from './DemoVariants'
 

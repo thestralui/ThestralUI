@@ -1,0 +1,3 @@
+import type { SystemToggleProps } from './system-toggle.types.js';
+export declare function SystemToggle(props: SystemToggleProps): import("react").JSX.Element;
+//# sourceMappingURL=system-toggle.d.ts.map

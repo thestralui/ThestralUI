@@ -1,0 +1,106 @@
+{
+  "name": "@thestralui/nitro-style-engine",
+  "version": "4.1.0",
+  "description": "Generic native style registry: zero-re-render style updates via Fabric ShadowTree commits",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/roopism/thestralUI",
+    "directory": "packages/integrations/styling/nitro-style-engine"
+  },
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "integrations/styling/nitro-style-engine"
+  },
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*",
+    "ThestralUIRegistry.podspec",
+    "android/src",
+    "android/build.gradle",
+    "android/CMakeLists.txt",
+    "cpp",
+    "nitro.json",
+    "nitrogen",
+    "react-native.config.js"
+  ],
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "types": "./types/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/index.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/index.mjs",
+        "require": "./dist/cjs/index.cjs",
+        "default": "./dist/esm/index.mjs"
+      },
+      "react-native": "./dist/esm/index.native.js",
+      "browser": "./dist/esm/index.mjs",
+      "module": "./dist/esm/index.mjs",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs",
+      "default": "./dist/esm/index.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    },
+    "./*.native": {
+      "types": "./types/*.native.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.native.js",
+        "require": "./dist/cjs/*.native.cjs",
+        "default": "./dist/esm/*.native.js"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "import": "./dist/esm/*.native.js",
+      "require": "./dist/cjs/*.native.cjs",
+      "default": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.native.js"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "vitest": "4.1.11",
+    "react-native-nitro-modules": "0.37.1",
+    "nitrogen": "^0.36.5"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "react-native-nitro-modules": ">=0.36.0",
+    "react-native": ">=0.81.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-nitro-modules": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  }
+}

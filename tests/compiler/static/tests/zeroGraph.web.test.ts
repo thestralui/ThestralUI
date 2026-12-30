@@ -2,7 +2,7 @@ import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { checkZeroGraph, formatZeroGraphFailure } from '@thestralui/static'
+import { checkZeroGraph, formatZeroGraphFailure } from '@thestralui/compiler'
 import { describe, expect, onTestFinished, test } from 'vitest'
 
 /**
@@ -20,11 +20,11 @@ function project(name: string) {
   mkdirSync(path.dirname(entry), { recursive: true })
   writeFileSync(entry, '')
 
-  const dependency = path.join(root, 'node_modules', '@thestralui', 'web')
+  const dependency = path.join(root, 'node_modules', '@thestralui', 'fixture-runtime')
   mkdirSync(path.join(dependency, 'dist'), { recursive: true })
   writeFileSync(
     path.join(dependency, 'package.json'),
-    JSON.stringify({ name: '@thestralui/web' })
+    JSON.stringify({ name: '@thestralui/fixture-runtime' })
   )
   const runtime = path.join(dependency, 'dist', 'createComponent.mjs')
   writeFileSync(runtime, '')
@@ -60,7 +60,7 @@ describe('the zero graph gate', () => {
 
     expect(checked.thestraluiModules).toEqual([app.runtime])
     expect(checked.forbidden.map((entry) => entry.id)).toEqual([app.runtime])
-    expect(checked.forbidden[0]?.owner).toBe('@thestralui/web')
+    expect(checked.forbidden[0]?.owner).toBe('@thestralui/fixture-runtime')
   })
 
   test("holds when the entry is not the project's own module", () => {
@@ -118,6 +118,6 @@ describe('the zero graph gate', () => {
       identity: 'test',
     })
 
-    expect(message).toContain('(package @thestralui/web)')
+    expect(message).toContain('(package @thestralui/fixture-runtime)')
   })
 })

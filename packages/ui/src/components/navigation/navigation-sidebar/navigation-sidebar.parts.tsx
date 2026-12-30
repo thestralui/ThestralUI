@@ -4,7 +4,6 @@ import { TopNavigation, railIconSize } from '../navigation-stack/navigation-layo
 import {
   Platform,
   ScrollView,
-  StyleSheet,
   Text,
   useWindowDimensions,
 } from '../navigation-stack/navigation-primitives'
@@ -118,7 +117,7 @@ export function NavigationSidebar({
   )
 }
 
-const styles = StyleSheet.create({
+const styles = {
   detail: { flex: 1, minWidth: 0 },
   topContent: {
     flexDirection: 'row',
@@ -173,4 +172,4 @@ const styles = StyleSheet.create({
     paddingLeft: navSpace.badgeInset,
     paddingRight: navSpace.badgeInset,
   },
-})
+} as const

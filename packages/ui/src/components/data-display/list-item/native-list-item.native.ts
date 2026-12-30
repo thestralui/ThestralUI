@@ -1,3 +1,4 @@
+import { PlatformColor } from '../../../styling/ports/native-host'
 import { createElement, useState, type ReactNode } from 'react'
 import { Dimensions } from '../../../styling/ports/native-host'
 import { ScrollView } from '../../layout/scroll-view'
@@ -13,20 +14,20 @@ import type { ListItemBehaviorProps, ListItemFrame, useListItem } from './list-i
 // A custom accessory cannot be hosted by UIListContentConfiguration. Keep
 // the system body line and vertical content insets when React owns the row.
 const body = { family: 'System', size: 17, line: 22 } as const
-export const accessoryRow = isIos
-  ? {
-      frame: { minHeight: 44, paddingBlock: 15 },
-      title: {
-        fontFamily: body.family,
-        fontSize: body.size,
-        lineHeight: body.line / body.size,
-      },
-      labelColor:
-        (
-          require('../../../styling/ports/native-host') as typeof import('../../../styling/ports/native-host')
-        ).PlatformColor?.('labelColor') ?? 'color',
-    }
-  : undefined
+const iosAccessoryRow = {
+  frame: { minHeight: 44, paddingBlock: 15 },
+  title: {
+    fontFamily: body.family,
+    fontSize: body.size,
+    lineHeight: body.line / body.size,
+  },
+  get labelColor() {
+    return PlatformColor?.('labelColor') ?? 'color'
+  },
+}
+export function getAccessoryRow() {
+  return isIos ? iosAccessoryRow : undefined
+}
 
 export function getNativeListItemProps(
   props: ListItemBehaviorProps,

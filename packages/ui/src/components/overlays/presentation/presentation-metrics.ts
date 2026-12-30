@@ -4,12 +4,12 @@ import {
   nestedInset,
   minimumNestedSide,
   materialTextInset,
-} from '../../../../../core/src/geometry/hit-area'
+} from '@thestralui/core/geometry/hit-area'
 
 export {
   compactOutlineInset,
   compactMenuTitleInset,
-} from '../../../../../core/src/geometry/hit-area'
+} from '@thestralui/core/geometry/hit-area'
 
 export const minimumControlSize = minimumControlSide(isAndroid)
 export function nestedControlInset(density: number) {

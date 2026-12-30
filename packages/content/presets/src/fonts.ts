@@ -1,4 +1,4 @@
-import { createSystemFont } from '@thestralui/create-system-font'
+import { createSystemFont } from './system-font/index'
 const isNative = process.env.THESTRALUI_TARGET === 'native'
 
 export { createSystemFont }

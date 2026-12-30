@@ -49,7 +49,7 @@ For a Remix app, the starter generates the registry configuration for you.
 For an existing application, use the registry that supplies your ThestralUI packages. Install the full UI kit:
 
 ```bash
-npm install --save-exact thestralui@npm:@thestralui/thestralui @thestralui/config
+npm install --save-exact thestralui@npm:@thestralui/thestralui
 ```
 
 The npm alias installs the private `@thestralui/thestralui` package under the
@@ -57,11 +57,8 @@ The npm alias installs the private `@thestralui/thestralui` package under the
 For a prerelease, use the exact version supplied by the owner on each package,
 including the alias target.
 
-To install only the style library:
-
-```bash
-npm install --save-exact @thestralui/core @thestralui/config
-```
+For styling primitives alone, install the same package and import from
+`thestralui/styling`. Presets and components are subpaths of `thestralui`.
 
 On native, the default config uses Reanimated 4.7.1 and Worklets 0.13.0.
 Install them in the app and configure Babel as described in
@@ -69,7 +66,7 @@ Install them in the app and configure Babel as described in
 Fabric theme updates in a native build, follow the [native runtime guide](/docs/core/native#native-runtime).
 
 To apply ThestralUI's optional global CSS reset, import
-`'@thestralui/web/reset.css'` for its side effects in your web entry point.
+`'thestralui/reset.css'` for its side effects in your web entry point.
 The package includes the TypeScript declaration for this import.
 
 ## Install in CI
@@ -111,7 +108,7 @@ the default for new apps. It reads like React Native and needs no extra package.
 
 ```tsx fileName="App.tsx"
 import { ThestralUIProvider, View, createThestralUI } from 'thestralui'
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 
 const config = createThestralUI(defaultConfig)
 type AppConfig = typeof config
@@ -137,14 +134,10 @@ Continue with [Components](/docs/intro/components) and
 Tailwind utility classes on `className`, extracted to atomic CSS on web and
 resolved to native styles on iOS and Android.
 
-```bash
-yarn add @thestralui/tailwind
-```
-
 ```tsx fileName="App.tsx"
 import { ThestralUIProvider, createThestralUI } from 'thestralui'
-import { View } from '@thestralui/tailwind'
-import { defaultConfig } from '@thestralui/config/v6'
+import { View } from 'thestralui/tailwind'
+import { defaultConfig } from 'thestralui/presets/v6'
 
 const config = createThestralUI(defaultConfig)
 type AppConfig = typeof config

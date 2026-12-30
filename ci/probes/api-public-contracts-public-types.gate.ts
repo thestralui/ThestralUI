@@ -20,12 +20,14 @@ function isNativeObjectBase(
   { program, checker }: Declarations
 ) {
   if (
-    pkg.name !== '@thestralui/react-native-types' ||
-    subpath !== '.' ||
-    !['src/index.d.ts', 'src/legacy.d.ts'].includes(
-      relative(pkg.packed, file.fileName)
-    ) ||
-    relative(pkg.packed, declaration.getSourceFile().fileName) !== 'src/generated.d.ts' ||
+    pkg.name !== '@thestralui/ui' ||
+    subpath !== './styling/types/native/index' ||
+    ![
+      'types/styling/types/native/index.d.ts',
+      'types/styling/types/native/legacy.d.ts',
+    ].includes(relative(pkg.packed, file.fileName)) ||
+    relative(pkg.packed, declaration.getSourceFile().fileName) !==
+      'types/styling/types/native/generated.d.ts' ||
     !ts.isVariableDeclaration(declaration) ||
     !ts.isIdentifier(declaration.name) ||
     declaration.name.text !== 'ReadOnlyNodeBase' ||

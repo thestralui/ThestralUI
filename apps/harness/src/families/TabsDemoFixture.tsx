@@ -8,7 +8,7 @@ import {
   TabsProvider as PackageTabsProvider,
   TabsTab as PackageTabsTab,
   TabsTabFrame as PackageTabsTabFrame,
-} from '@thestralui/tabs'
+} from '@thestralui/ui/components/navigation/tabs/index'
 import {
   Tabs as UiTabs,
   TabsContent as UiTabsContent,
@@ -19,7 +19,7 @@ import {
   TabsProvider as UiTabsProvider,
   TabsTab as UiTabsTab,
   TabsTabFrame as UiTabsTabFrame,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   TabsContent as BundleTabsContent,
   TabsContentFrame as BundleTabsContentFrame,

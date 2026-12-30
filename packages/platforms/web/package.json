@@ -1,0 +1,161 @@
+{
+  "name": "@thestralui/web",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "platforms/web"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "thestralui-build": {
+    "outputs": [
+      "esm",
+      "cjs",
+      "types"
+    ]
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./animated-number": {
+      "types": "./types/motion/animated-number.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/motion/animated-number.mjs",
+        "require": "./dist/cjs/motion/animated-number.cjs",
+        "default": "./dist/esm/motion/animated-number.mjs"
+      },
+      "react-native": "./dist/esm/motion/animated-number.native.js",
+      "browser": "./dist/esm/motion/animated-number.mjs",
+      "module": "./dist/esm/motion/animated-number.mjs",
+      "import": "./dist/esm/motion/animated-number.mjs",
+      "require": "./dist/cjs/motion/animated-number.cjs",
+      "default": "./dist/esm/motion/animated-number.mjs"
+    },
+    "./svg": {
+      "types": "./types/rendering/vector.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/vector.mjs",
+        "require": "./dist/cjs/rendering/vector.cjs",
+        "default": "./dist/esm/rendering/vector.mjs"
+      },
+      "react-native": "./dist/esm/rendering/vector.native.js",
+      "browser": "./dist/esm/rendering/vector.mjs",
+      "module": "./dist/esm/rendering/vector.mjs",
+      "import": "./dist/esm/rendering/vector.mjs",
+      "require": "./dist/cjs/rendering/vector.cjs",
+      "default": "./dist/esm/rendering/vector.mjs"
+    },
+    "./animations": {
+      "types": "./types/motion/css-driver.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/motion/css-driver.mjs",
+        "require": "./dist/cjs/motion/css-driver.cjs",
+        "default": "./dist/esm/motion/css-driver.mjs"
+      },
+      "react-native": "./dist/esm/motion/css-driver.native.js",
+      "browser": "./dist/esm/motion/css-driver.mjs",
+      "module": "./dist/esm/motion/css-driver.mjs",
+      "import": "./dist/esm/motion/css-driver.mjs",
+      "require": "./dist/cjs/motion/css-driver.cjs",
+      "default": "./dist/esm/motion/css-driver.mjs"
+    },
+    "./animations/extras": {
+      "types": "./types/motion/css-driver.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/motion/css-driver.mjs",
+        "require": "./dist/cjs/motion/css-driver.cjs",
+        "default": "./dist/esm/motion/css-driver.mjs"
+      },
+      "react-native": "./dist/esm/motion/css-driver.native.js",
+      "browser": "./dist/esm/motion/css-driver.mjs",
+      "module": "./dist/esm/motion/css-driver.mjs",
+      "import": "./dist/esm/motion/css-driver.mjs",
+      "require": "./dist/cjs/motion/css-driver.cjs",
+      "default": "./dist/esm/motion/css-driver.mjs"
+    },
+    "./react-native-web-internals": {
+      "types": "./types/rendering/dom/index.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/dom/index.mjs",
+        "require": "./dist/cjs/rendering/dom/index.cjs",
+        "default": "./dist/esm/rendering/dom/index.mjs"
+      },
+      "react-native": "./dist/esm/rendering/dom/index.native.js",
+      "browser": "./dist/esm/rendering/dom/index.mjs",
+      "module": "./dist/esm/rendering/dom/index.mjs",
+      "import": "./dist/esm/rendering/dom/index.mjs",
+      "require": "./dist/cjs/rendering/dom/index.cjs",
+      "default": "./dist/esm/rendering/dom/index.mjs"
+    },
+    "./theme-persistence": {
+      "types": "./types/theme-persistence/index.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/theme-persistence/index.mjs",
+        "require": "./dist/cjs/theme-persistence/index.cjs",
+        "default": "./dist/esm/theme-persistence/index.mjs"
+      },
+      "react-native": "./dist/esm/theme-persistence/index.native.js",
+      "browser": "./dist/esm/theme-persistence/index.mjs",
+      "module": "./dist/esm/theme-persistence/index.mjs",
+      "import": "./dist/esm/theme-persistence/index.mjs",
+      "require": "./dist/cjs/theme-persistence/index.cjs",
+      "default": "./dist/esm/theme-persistence/index.mjs"
+    },
+    "./responder-events": {
+      "types": "./types/input/responder/index.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/input/responder/index.mjs",
+        "require": "./dist/cjs/input/responder/index.cjs",
+        "default": "./dist/esm/input/responder/index.mjs"
+      },
+      "react-native": "./dist/esm/input/responder/index.native.js",
+      "browser": "./dist/esm/input/responder/index.mjs",
+      "module": "./dist/esm/input/responder/index.mjs",
+      "import": "./dist/esm/input/responder/index.mjs",
+      "require": "./dist/cjs/input/responder/index.cjs",
+      "default": "./dist/esm/input/responder/index.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/*.mjs",
+        "require": "./dist/cjs/*.cjs",
+        "default": "./dist/esm/*.mjs"
+      },
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build",
+    "test": "vitest run src/rendering/dom"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "vitest": "4.1.11",
+    "jsdom": "28.1.0"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*",
+    "@thestralui/core": "workspace:*",
+    "parse5": "8.0.1"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  }
+}

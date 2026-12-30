@@ -1,3 +1,4 @@
+import { PlatformColor } from '../../../styling/ports/native-host'
 export {
   NativePortalHost,
   controlText as dialogTitleText,
@@ -98,19 +99,18 @@ const title = isAndroid ? headlineSmall : body
 
 function iosTitle() {
   // The static evaluation host has no UIKit colour resolver.
-  const { PlatformColor } =
-    require('../../../styling/ports/native-host') as typeof import('../../../styling/ports/native-host')
   return { textAlign: 'center' as const, color: PlatformColor?.('labelColor') ?? 'color' }
 }
 
-export const dialogTitleStyle = {
-  fontFamily: title.family,
-  fontSize: title.size,
-  lineHeight: title.line / title.size,
-  fontWeight: '400',
-  letterSpacing: 0,
-  ...(isIos && iosTitle()),
-} as const
+export const dialogTitleStyle = () =>
+  ({
+    fontFamily: title.family,
+    fontSize: title.size,
+    lineHeight: title.line / title.size,
+    fontWeight: '400',
+    letterSpacing: 0,
+    ...(isIos && iosTitle()),
+  }) as const
 
 export function useDialogInsets() {
   const { height } = useWindowDimensions()

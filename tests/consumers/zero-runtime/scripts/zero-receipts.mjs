@@ -9,7 +9,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { hashZeroIdentity, isThestralUIModuleId } from '@thestralui/static'
+import { hashZeroIdentity, isThestralUIModuleId } from '@thestralui/compiler'
 import { assertMultiFileRules } from './multiFileRules.mjs'
 import { runViteBuild } from '../../../../repo/ci/lib/run-receipt-command.mjs'
 import { createReceiptProject } from './receipt-project.mjs'
@@ -243,7 +243,9 @@ const fullEmitted = emittedModules('dist-probe-full')
 // ThestralUIProvider over a real evaluated config, so the same matcher over its
 // emitted modules is what proves it can see them at all.
 const isProviderOrConfigModule = (id) =>
-  /(ThestralUIProvider|ThemeProvider|createThestralUI|config\/dist)/.test(id)
+  /(ThestralUIProvider|ThemeProvider|createThestralUI|presets\/dist|thestralui\/dist\/esm\/entries\/presets)/.test(
+    id
+  )
 
 const probeGlobal = await build('global', 'dist-probe-global', ['--minify', 'false'])
 if (!probeGlobal.ok) throw new Error(`probe global build failed:\n${probeGlobal.output}`)
@@ -743,14 +745,14 @@ const fullDriverModules = emittedModules('dist-animated-number.full-probe')
   .modules.filter(isThestralUIModuleId)
   .map((id) => path.relative(root, id))
 const containsFullDriver = fullDriverModules.some((id) =>
-  /animations-css\/dist\/esm\/createAnimations/.test(id)
+  /web\/dist\/esm\/motion\/css-driver/.test(id)
 )
 // the same fixture reaches createThestralUI through its config import, which is
 // the other module Phase 5 guards. It does NOT reach createComponent: the
 // compiler lowered its only ThestralUI component, so the renderer has no importer
 // even with the full runtime. The main negative control covers that one.
 const containsConfigParser = fullDriverModules.some((id) =>
-  /web\/dist\/esm\/createThestralUI/.test(id)
+  /thestralui\/dist\/esm\/setup\/createThestralUI/.test(id)
 )
 
 const withAnimatedNumber = clientBytes('dist-animated-number')
@@ -819,21 +821,20 @@ if (receipts.animationSplit.survivingLeafGzip <= 0) {
   )
 }
 
-// 12. the DOM demotion: `@thestralui/dom` is implementation plumbing, so a regular
+// 12. the DOM demotion: `@thestralui/core/html` is implementation plumbing, so a regular
 // web client must not carry its generated tables. `dom-client` reaches the
 // runtime `html.*` path (one tag is selected at runtime, so the compiler cannot
 // replace it), which is what makes the absence able to fail: the tables are a
 // type-only import of that runtime module, and a value import would ship them.
 // `dom-tables` is the same client plus one value import of the tables, so the
 // matcher is shown finding them in a build where they are reachable.
-const domPackageRoot = path.dirname(
-  path.dirname(path.dirname(fileURLToPath(import.meta.resolve('@thestralui/dom'))))
+const domPackageRoot = path.join(
+  path.dirname(fileURLToPath(import.meta.resolve('@thestralui/core/package.json'))),
+  'dist/esm/html/tables'
 )
 const runtimeHtmlModule = path.join(
-  path.dirname(
-    path.dirname(path.dirname(fileURLToPath(import.meta.resolve('@thestralui/web'))))
-  ),
-  'dist/esm/dom/html.mjs'
+  path.dirname(fileURLToPath(import.meta.resolve('@thestralui/ui/package.json'))),
+  'dist/esm/styling/html/html.mjs'
 )
 const isDomPackageModule = (id) => id.startsWith(`${domPackageRoot}${path.sep}`)
 
@@ -851,17 +852,17 @@ receipts.domPackageGraph = {
 }
 if (!receipts.domPackageGraph.regularClientReachesRuntimeHtml) {
   throw new Error(
-    'the regular client never reached the runtime html.* module, so @thestralui/dom being absent from it proves nothing'
+    'the regular client never reached the runtime html.* module, so @thestralui/core/html being absent from it proves nothing'
   )
 }
 if (!receipts.domPackageGraph.inTablesControl.length) {
   throw new Error(
-    'the @thestralui/dom matcher found nothing in a build that imports the tables, so it cannot detect them anywhere'
+    'the @thestralui/core/html matcher found nothing in a build that imports the tables, so it cannot detect them anywhere'
   )
 }
 if (receipts.domPackageGraph.inRegularClient.length) {
   throw new Error(
-    `a regular web client shipped @thestralui/dom: ${JSON.stringify(
+    `a regular web client shipped @thestralui/core/html: ${JSON.stringify(
       receipts.domPackageGraph.inRegularClient
     )}`
   )

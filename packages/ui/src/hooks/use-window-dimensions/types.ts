@@ -1,4 +1,4 @@
 export type {
   WindowSize,
   WindowSizeListener,
-} from '../../../../contracts/src/environment/viewport'
+} from '@thestralui/contracts/environment/viewport'

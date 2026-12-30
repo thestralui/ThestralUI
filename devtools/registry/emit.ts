@@ -77,24 +77,27 @@ export function writeRegistryTo(dir: string, registry: Registry): void {
 }
 
 export async function writeRegistry(): Promise<Registry> {
-  const { registry, skins } = await buildRegistry()
+  const { registry } = await buildRegistry()
   mkdirSync(outDir, { recursive: true })
   writeRegistryTo(outDir, registry)
-  writeSkinPackageExports(skins)
   return registry
 }
 
-type PackageExport = {
-  types: string
-  'react-native': string
-  browser: string
-  module: string
-  import: string
-  require: string
-  default: string
-}
+type PackageExport =
+  | string
+  | {
+      types: string
+      'thestralui-compiler': { import: string; require: string; default: string }
+      'react-native': string
+      browser: string
+      module: string
+      import: string
+      require: string
+      default: string
+    }
 
 export function buildSkinPackageExports(skins: Skin[]): Record<string, PackageExport> {
+  const { exports: routes } = JSON.parse(readFileSync(skinPackagePath, 'utf8'))
   return Object.fromEntries(
     // Registry support files ship beside their consumers, without adding
     // npm subpaths. Every TSX skin still has a public package entry.
@@ -102,30 +105,46 @@ export function buildSkinPackageExports(skins: Skin[]): Record<string, PackageEx
       .filter(({ file }) => file.endsWith('.tsx'))
       .map(({ base }) => {
         const subpath = base.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+        const route = `./${subpath}`
+        const shared = `./types/entries/${subpath}.js`
+        if (typeof routes[route] !== 'object') return [route, shared]
+        const web = `./dist/esm/entries/${subpath}.mjs`
         return [
-          `./${subpath}`,
+          route,
           {
-            types: `./types/components/${base}.d.ts`,
-            'react-native': `./dist/esm/components/${base}.native.js`,
-            browser: `./dist/esm/components/${base}.mjs`,
-            module: `./dist/esm/components/${base}.mjs`,
-            import: `./dist/esm/components/${base}.mjs`,
-            require: `./dist/cjs/components/${base}.cjs`,
-            default: `./dist/esm/components/${base}.mjs`,
+            types: `./types/entries/${subpath}.d.ts`,
+            'thestralui-compiler': {
+              import: web,
+              require: web,
+              default: web,
+            },
+            'react-native': `./dist/esm/entries/${subpath}.native.js`,
+            browser: web,
+            module: web,
+            import: web,
+            require: web,
+            default: web,
           },
         ]
       })
   )
 }
 
-function isGeneratedSkinExport(value: unknown): boolean {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    'types' in value &&
-    typeof value.types === 'string' &&
-    value.types.startsWith('./types/components/')
-  )
+// A registry skin is a standalone entry that imports a .skin module. Text is
+// a built-in typography view with no registry manifest.
+function pointsAtSkin(subpath: string, target: unknown): boolean {
+  if (subpath === './text' || subpath === '.') return false
+  const file =
+    typeof target === 'string'
+      ? target
+      : target && typeof target === 'object' && 'types' in target
+        ? target.types
+        : null
+  if (typeof file !== 'string') return false
+  const entry = file.match(/^\.\/types\/entries\/([^/]+)\.(?:d\.ts|js)$/)?.[1]
+  if (!entry) return false
+  const source = join(repoRoot, 'packages/thestralui/src/entries', entry + '.ts')
+  return existsSync(source) && /\.skin['"]/.test(readFileSync(source, 'utf8'))
 }
 
 export function checkSkinPackageExports(skins: Skin[]): string[] {
@@ -140,32 +159,11 @@ export function checkSkinPackageExports(skins: Skin[]): string[] {
     }
   }
   for (const [subpath, target] of Object.entries(actual)) {
-    if (isGeneratedSkinExport(target) && !(subpath in expected)) {
+    if (pointsAtSkin(subpath, target) && !(subpath in expected)) {
       issues.push(`${subpath} points to a skin that no longer exists`)
     }
   }
   return issues
-}
-
-function writeSkinPackageExports(skins: Skin[]): void {
-  const pkg = JSON.parse(readFileSync(skinPackagePath, 'utf8'))
-  const expected = buildSkinPackageExports(skins)
-  const expectedKeys = new Set(Object.keys(expected))
-  const nextExports: Record<string, unknown> = {}
-  let inserted = false
-
-  for (const [subpath, target] of Object.entries(pkg.exports ?? {})) {
-    if (!inserted && subpath === './unstyled') {
-      Object.assign(nextExports, expected)
-      inserted = true
-    }
-    if (expectedKeys.has(subpath) || isGeneratedSkinExport(target)) continue
-    nextExports[subpath] = target
-  }
-  if (!inserted) Object.assign(nextExports, expected)
-
-  pkg.exports = nextExports
-  writeFileSync(skinPackagePath, `${JSON.stringify(pkg, null, 2)}\n`)
 }
 
 type DriftEntry = {

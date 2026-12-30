@@ -11,7 +11,7 @@ import {
   createStylePropSet,
   diagnoseStyleValueProgram,
   type GrammarConfigView,
-} from '@thestralui/style-grammar/tooling'
+} from '@thestralui/tailwind/tooling'
 import {
   noForeignUi,
   noGlassInList,
@@ -33,7 +33,7 @@ export const validFlatValues: Rule.RuleModule = {
     fixable: 'code',
     docs: {
       description:
-        'validate static ThestralUI flat values with @thestralui/style-grammar',
+        'validate static ThestralUI flat values with @thestralui/core/style-grammar',
     },
     schema: [
       {

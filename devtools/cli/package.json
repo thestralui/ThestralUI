@@ -37,23 +37,39 @@
       "import": "./metro.mjs",
       "require": "./metro.cjs",
       "default": "./metro.cjs"
+    },
+    "./options": {
+      "types": "./types/options/index.d.ts",
+      "import": "./dist/esm/options/index.mjs",
+      "default": "./dist/options/index.cjs"
+    },
+    "./to-tailwind": {
+      "types": "./types/tailwind/index.d.ts",
+      "react-native": "./dist/esm/tailwind/index.native.js",
+      "import": "./dist/esm/tailwind/index.mjs",
+      "default": "./dist/tailwind/index.cjs"
     }
   },
   "publishConfig": {},
   "scripts": {
-    "build": "thestralui-build --skip-native",
-    "watch": "bun run build --skip-native --watch",
+    "build": "thestralui-build --exclude __tests__",
+    "watch": "bun run build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build",
-    "test": "vitest run",
+    "test": "vitest run && bun test --timeout 20000 ./tests/flat-values",
     "test:web": "bun run test"
   },
   "dependencies": {
-    "@thestralui/generate-themes": "workspace:*",
+    "@babel/generator": "^7.25.5",
+    "@babel/parser": "^7.25.4",
+    "@babel/traverse": "^7.25.4",
+    "@babel/types": "^7.25.4",
+    "@thestralui/compiler": "workspace:*",
+    "@thestralui/core": "workspace:*",
+    "@thestralui/language-service": "workspace:*",
     "@thestralui/metro-plugin": "workspace:*",
-    "@thestralui/static": "workspace:*",
-    "@thestralui/to-tailwind": "workspace:*",
-    "@thestralui/types": "workspace:*",
+    "@thestralui/presets": "workspace:*",
+    "@thestralui/tailwind": "workspace:*",
     "@thestralui/vite-plugin": "workspace:*",
     "arg": "^5.0.2",
     "chalk": "^4.1.2",
@@ -64,11 +80,16 @@
     "micromatch": "^4.0.7",
     "open": "10.2.0",
     "prompts": "2.1.0",
-    "ts-morph": "^28.0.0",
-    "@thestralui/language-service": "workspace:*"
+    "thestralui": "workspace:*",
+    "ts-morph": "^28.0.0"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
     "vitest": "4.1.11"
+  },
+  "thestralui-build": {
+    "outputs": [
+      "esm"
+    ]
   }
 }

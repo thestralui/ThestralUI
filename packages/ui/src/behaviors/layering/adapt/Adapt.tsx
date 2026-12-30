@@ -71,7 +71,7 @@ export type AdaptCapabilitiesValue = {
   dismiss?: boolean
 }
 
-// structurally matches @thestralui/sheet's SheetTransitionEvent (adapt cannot
+// structurally matches thestralui/sheet's SheetTransitionEvent (adapt cannot
 // import it — sheet depends on adapt). the adapt target reports its position
 // transition here so the parent can release the presence latch on real close
 // completion instead of a timer.
@@ -117,7 +117,7 @@ export type AdaptParentContextI = {
   unregisterRenderCallback: () => void
 }
 
-type MediaQueryKeyString = MediaQueryKey extends string ? MediaQueryKey : never
+type MediaQueryKeyString = Extract<MediaQueryKey, string>
 
 export type AdaptRenderState<State = unknown> = {
   active: boolean

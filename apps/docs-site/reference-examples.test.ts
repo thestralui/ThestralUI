@@ -95,7 +95,7 @@ test('examples distinguish themed imports from the base components', () => {
   )
   expect(reference('card')).not.toContain("name: 'unstyled'")
   expect(reference('card').split('### Card.Background')[1]).not.toMatch(/onHover(In|Out)/)
-  expect(reference('text')).toContain("import { Text } from '@thestralui/core'")
+  expect(reference('text')).toContain("import { Text } from 'thestralui/styling'")
   for (const name of ['group', 'label', 'progress']) {
     expect(reference(name)).not.toContain("name: 'unstyled'")
   }
@@ -128,8 +128,8 @@ test('headless DOM controls bind press, selection, and trigger lifetime', () => 
 test('label, field and input references describe how native forms differ', () => {
   const label = reference('label')
   expect(label).toContain("import { Input, Label } from 'thestralui'")
-  expect(label).toContain('npm install @thestralui/label')
-  expect(label).toContain('import `Label` from that package')
+  expect(label).toMatch(/^npm install thestralui$/m)
+  expect(label).toContain('import `Label` from `thestralui/label`')
   expect(label).toMatch(/name: 'htmlFor',\s*type: 'string',\s*required: false/)
   expect(label).not.toMatch(/<Label [^>]*aria-(required|invalid)/)
   expect(label).toContain('on the label do not announce')
@@ -242,7 +242,9 @@ test('native toast setup assigns Burnt to iOS and Material messages to Android',
     const setup = section.split(/^###? /m)[0]
     expect(setup).toMatch(/On Android,[^#]*Material Snackbar/)
     expect(setup).toContain('Android does not require Burnt')
-    expect(setup).toMatch(/On iOS,[^#]*@thestralui\/native\/setup-burnt/)
+    expect(setup).toMatch(
+      /On iOS,[^#]*import \{ setupBurnt \} from 'thestralui\/native'\s+setupBurnt\(\)/
+    )
   }
 })
 

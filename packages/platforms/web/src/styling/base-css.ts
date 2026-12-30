@@ -1,4 +1,4 @@
-import { webPressTarget as pressTarget } from '../../../../core/src/style/to-css/webPressTarget'
+import { webPressTarget as pressTarget } from '@thestralui/core/style/to-css/webPressTarget'
 
 // Static browser rules, independent of the installed tokens, themes and
 // generated atomic styles. Keep the prefix lookup at the point of use.

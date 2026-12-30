@@ -1,0 +1,111 @@
+'use client'
+
+import { getTokenValue } from '../../../styling/config'
+import { getVariable } from '../../../styling/createVariable'
+import { isWeb } from '../../../runtime/environment'
+import { useTheme } from '../../../styling/theme/useTheme'
+import type { FontSizeTokens, ResolveVariableAs } from '../../../styling/types/types'
+import { getFontSize } from '../../../styling/typography/size/index'
+
+import type { FC } from 'react'
+import type { IconProps } from './IconProps'
+
+type Options = {
+  noClass?: boolean
+  defaultThemeColor?: string
+  defaultStrokeWidth?: number
+  fallbackColor?: string
+  resolveValues?: ResolveVariableAs
+}
+
+const inlinePaintProps = new Set(['color', 'fill', 'stroke'])
+
+export function themed(Component: FC<IconProps>, optsIn: Options = {}) {
+  const opts: Options = {
+    defaultThemeColor: process.env.DEFAULT_ICON_THEME_COLOR || 'color',
+    defaultStrokeWidth: 2,
+    fallbackColor: '#000',
+    resolveValues: (process.env.THESTRALUI_ICON_COLOR_RESOLVE as any) || 'auto',
+    ...optsIn,
+  }
+
+  const IconWrapper = (propsIn: IconProps) => {
+    const theme = useTheme()
+
+    const {
+      size: sizeProp,
+      strokeWidth: strokeWidthProp,
+      color: colorProp,
+      fill: fillProp,
+      stroke: strokeProp,
+      disableTheme,
+      style,
+      testID,
+      ...rest
+    } = propsIn as any
+
+    // Resolve theme and color tokens config-first; literal colors pass through.
+    const resolveSvgColor = (val: unknown) => {
+      if (typeof val !== 'string') return val
+      const themed = (theme as any)?.[val]
+      if (themed != null) return getVariable(themed)
+      return getVariable(val, 'color' as any)
+    }
+
+    const fillResolved = resolveSvgColor(fillProp)
+    const strokeResolved = resolveSvgColor(strokeProp)
+    const colorResolved = resolveSvgColor(colorProp)
+
+    const colorIn =
+      strokeResolved ||
+      colorResolved ||
+      (opts.defaultThemeColor ? (theme as any)[opts.defaultThemeColor] : undefined) ||
+      (!disableTheme ? theme.color : null) ||
+      opts.fallbackColor
+
+    const color = getVariable(colorIn)
+
+    // an explicit string size is a font size key, so the icon matches text at
+    // that size. raw numbers stay literal. sized parents (Button, ListItem)
+    // pass their icon px down explicitly.
+    const size =
+      typeof sizeProp === 'number'
+        ? sizeProp
+        : typeof sizeProp === 'string'
+          ? getFontSize(sizeProp as FontSizeTokens)
+          : undefined
+
+    const strokeWidth =
+      typeof strokeWidthProp === 'string'
+        ? getTokenValue(strokeWidthProp as any, 'size')
+        : (strokeWidthProp ?? `${opts.defaultStrokeWidth}`)
+
+    const finalProps = {
+      ...rest,
+      color,
+      size,
+      strokeWidth,
+      ...(fillResolved !== undefined ? { fill: fillResolved } : null),
+      ...(strokeResolved !== undefined ? { stroke: strokeResolved } : null),
+      ...(style ? { style } : null),
+      // thestralui web maps testID -> data-testid; native keeps testID for react-native-svg
+      ...(testID != null ? (isWeb ? { 'data-testid': testID } : { testID }) : null),
+    }
+
+    return <Component {...finalProps} />
+  }
+
+  const wrapped = (propsIn: IconProps) => {
+    return <IconWrapper {...propsIn} />
+  }
+
+  // add staticConfig so styled() works properly with themed icons
+  wrapped['staticConfig'] = {
+    isHOC: true,
+    acceptsClassName: true,
+    // svg paint props are resolved by the icon wrapper, not an inner styled frame.
+    inlineProps: inlinePaintProps,
+  }
+
+  return wrapped
+}

@@ -6,14 +6,14 @@ import {
   FormProvider as PackageFormProvider,
   FormRegistryContext as PackageFormRegistryContext,
   FormTrigger as PackageFormTrigger,
-} from '@thestralui/form'
+} from '@thestralui/ui/components/forms/form/index'
 import {
   FormContext as UiFormContext,
   FormFrame as UiFormFrame,
   FormProvider as UiFormProvider,
   FormRegistryContext as UiFormRegistryContext,
   FormTrigger as UiFormTrigger,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   FormContext as BundleFormContext,
   FormFrame as BundleFormFrame,

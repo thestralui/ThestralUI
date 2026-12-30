@@ -1,4 +1,4 @@
-import { timer } from '@thestralui/timer'
+import { timer } from '@thestralui/test-timer'
 import { useEffect, useState } from 'react'
 import {
   Button,

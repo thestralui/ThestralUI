@@ -3,7 +3,7 @@
  *
  * This exists because of a bug that broke the github.com/roopism/thestralUI dev server for an
  * unknown length of time with nothing catching it: the root tsconfig mapped
- * `@thestralui/colors/legacy` to `packages/content/palettes/types/legacy.d.ts`. That is a
+ * `@thestralui/palettes/legacy` to `packages/content/palettes/types/legacy.d.ts`. That is a
  * compiler-only mapping, but vite's tsconfigPaths plugin applies tsconfig paths
  * to runtime resolution too, so vite resolved a real import to a .d.ts and tried
  * to bundle a declaration file as source.
@@ -96,9 +96,9 @@ export function checkTsconfigPaths(file: string, json: any): Violation[] {
  * Rule B: a `typesVersions` subpath with no matching `exports` entry.
  *
  * typesVersions pointing at a .d.ts is its documented purpose, so the bare shape
- * is not the bug — @thestralui/native uses it correctly for nine subpaths. The bug is
+ * is not the bug — thestralui/native uses it correctly for nine subpaths. The bug is
  * a subpath that typechecks with no runtime resolution behind it, which is what
- * @thestralui/colors/legacy became.
+ * @thestralui/palettes/legacy became.
  */
 export function checkTypesVersions(file: string, json: any): Violation[] {
   const typesVersions = json?.typesVersions

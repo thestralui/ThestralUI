@@ -1,6 +1,6 @@
 import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
-import Static from '@thestralui/static'
-import { regenerateConfigSync } from '../../../compiler/static/src/node/regenerateConfig'
+import Static from '@thestralui/compiler'
+import { regenerateConfigSync } from '../../../compiler/src/static/node/regenerateConfig'
 import { execFile } from 'node:child_process'
 import {
   access,
@@ -95,7 +95,7 @@ const fixtureComponents = ['@fixture/components', '@fixture/components/static']
 const directPackageFixtureComponents = [
   ...fixtureComponents,
   'thestralui',
-  '@thestralui/button',
+  'thestralui/unstyled',
 ]
 const evaluationPipelineId = '\0fixture-evaluation-pipeline'
 const oneCompilerResolutionId = '\0fixture-one-compiler-resolution'
@@ -130,7 +130,7 @@ function fixtureResolverPlugin(): Plugin {
           ? oneTsconfigPaths.resolveId.order
           : undefined
       const sliderResolution = await this.resolve(
-        '@thestralui/slider',
+        'thestralui/slider',
         path.join(fixtureRoot, 'thestralui.config.ts')
       )
       const thestraluiResolution = await this.resolve(
@@ -511,7 +511,7 @@ test.each(['ios', 'android', 'macos'] as const)(
     await writeFile(
       configPath,
       `import { createThestralUI } from 'thestralui'
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { PlatformColor, DynamicColorIOS } from 'react-native'
 export const color = PlatformColor('labelColor')
 export const dynamicFactory = DynamicColorIOS
@@ -524,7 +524,7 @@ export default createThestralUI({ ...defaultConfig, themes: {
     const options = {
       root: fixtureRoot,
       config: configPath,
-      components: ['@thestralui/core'],
+      components: ['thestralui/styling'],
       platform: 'native' as const,
       nativePlatform,
     }
@@ -599,8 +599,8 @@ test('native provider lowers source in One Rolldown for iOS and Android', async 
   const writeNativeConfig = (space: number) =>
     writeFile(
       rootConfigPath,
-      `const { createThestralUI } = require('@thestralui/core')
-const { defaultConfig } = require('@thestralui/config/v6')
+      `const { createThestralUI } = require('thestralui/styling')
+const { defaultConfig } = require('thestralui/presets/v6')
 const { PlatformColor } = require('react-native')
 module.exports = createThestralUI({
   ...defaultConfig,
@@ -649,7 +649,7 @@ export default compilerOptions
       watched.add(id)
     },
     async resolve(specifier: string) {
-      if (specifier === '@thestralui/core' || specifier === 'thestralui') {
+      if (specifier === 'thestralui/styling' || specifier === 'thestralui') {
         return { id: fixtureRequire.resolve(specifier) }
       }
       return null
@@ -983,7 +983,7 @@ test('optimizes the core singleton with context-bearing ThestralUI packages', as
     plugins: [
       thestraluiPlugin({
         config: 'thestralui.config.ts',
-        components: ['thestralui', '@thestralui/sheet'],
+        components: ['thestralui', 'thestralui/sheet'],
         disable: true,
         useReactNativeWebLite: true,
       }),
@@ -993,25 +993,24 @@ test('optimizes the core singleton with context-bearing ThestralUI packages', as
 
   expect(server.config.optimizeDeps.include).toEqual(
     expect.arrayContaining([
-      '@thestralui/core',
-      '@thestralui/core/theme-update',
-      '@thestralui/web',
-      '@thestralui/web/theme-update',
-      '@thestralui/animations-css',
-      '@thestralui/animations-css/extras',
-      '@thestralui/sheet',
-      '@thestralui/sheet/controller',
+      'thestralui',
+      'thestralui/gradient',
+      'thestralui/styling',
+      'thestralui/compiled',
+      'thestralui/toast',
+      'thestralui/animations/css',
+      '@thestralui/web/animated-number',
+      'thestralui/sheet',
       '@react-native/normalize-color',
     ])
   )
   expect(server.config.resolve.dedupe).toEqual(
     expect.arrayContaining([
       'thestralui',
-      '@thestralui/core',
-      '@thestralui/core/theme-update',
-      '@thestralui/web',
-      '@thestralui/web/theme-update',
-      '@thestralui/animations-css',
+      'thestralui/styling',
+      'thestralui/compiled',
+      'thestralui/toast',
+      'thestralui/animations/css',
     ])
   )
   expect(server.config.ssr.noExternal).toEqual(
@@ -1100,11 +1099,11 @@ test('evaluates config and components through the app resolver and invalidates H
   )
   expect(directConfigResolution?.id).toBe(path.join(fixtureRoot, 'thestralui.config.ts'))
   const inlinePackageResolution = await evaluationEnvironment.pluginContainer.resolveId(
-    '@thestralui/config/v6',
+    'thestralui/presets/v6',
     directConfigResolution!.id
   )
   const sliderResolution = await evaluationEnvironment.pluginContainer.resolveId(
-    '@thestralui/slider',
+    'thestralui/slider',
     directConfigResolution!.id
   )
   const thestraluiResolution = await evaluationEnvironment.pluginContainer.resolveId(
@@ -1112,7 +1111,7 @@ test('evaluates config and components through the app resolver and invalidates H
     directConfigResolution!.id
   )
   const buttonResolution = await evaluationEnvironment.pluginContainer.resolveId(
-    '@thestralui/button',
+    'thestralui/unstyled',
     directConfigResolution!.id
   )
   const compilerConditionResolution =
@@ -1133,15 +1132,22 @@ test('evaluates config and components through the app resolver and invalidates H
   const externalPackages = evaluationEnvironment.config.resolve.external
   expect(externalPackages).not.toContain('@thestralui/compiler-condition-fixture')
   expect(externalPackages).not.toContain('@thestralui/user-no-external-fixture')
-  expect(inlinePackageResolution?.id).toMatch(
-    /(?:node_modules\/@thestralui\/config|code\/core\/config)\/dist\/esm\/v6\.mjs$/
-  )
+  const manifest = fixtureRequire.resolve('thestralui/package.json')
+  const publishedEntry = (key: string) => {
+    const route = fixtureRequire(manifest).exports[key]
+    const target = route['thestralui-compiler'] ?? route.browser ?? route.import
+    return path.resolve(
+      path.dirname(manifest),
+      typeof target === 'string' ? target : target.import
+    )
+  }
+  expect(inlinePackageResolution?.id).toBe(publishedEntry('./presets/v6'))
   expect(inlinePackageResolution?.external).not.toBe(true)
-  expect(sliderResolution?.id).toMatch(/\/slider\/dist\/esm\/index\.mjs$/)
+  expect(sliderResolution?.id).toBe(publishedEntry('./slider'))
   expect(sliderResolution?.external).not.toBe(true)
-  expect(thestraluiResolution?.id).toMatch(/\/thestralui\/dist\/esm\/index\.mjs$/)
+  expect(thestraluiResolution?.id).toBe(publishedEntry('.'))
   expect(thestraluiResolution?.external).not.toBe(true)
-  expect(buttonResolution?.id).toMatch(/\/button\/dist\/esm\/index\.mjs$/)
+  expect(buttonResolution?.id).toBe(publishedEntry('./unstyled'))
   expect(buttonResolution?.external).not.toBe(true)
   expect(compilerConditionResolution?.id).toMatch(
     /\/compiler-condition-fixture\/compiler\.mjs$/
@@ -1150,13 +1156,17 @@ test('evaluates config and components through the app resolver and invalidates H
   expect(userNoExternalResolution?.id).toMatch(/\/user-no-external-fixture\/index\.mjs$/)
   expect(userNoExternalResolution?.external).not.toBe(true)
   expect(externalPackages).toContain('@thestralui/evaluation-fixture')
-  expect(externalPackages).toContain('@thestralui/shorthands')
+  expect(externalPackages).toContain('@thestralui/palettes')
   expect(externalPackages).not.toContain('thestralui')
-  expect(externalPackages).not.toContain('@thestralui/config')
-  expect(externalPackages).not.toContain('@thestralui/button')
-  expect(externalPackages).not.toContain('@thestralui/core')
-  expect(externalPackages).not.toContain('@thestralui/slider')
-  expect(externalPackages).not.toContain('@thestralui/web')
+  expect(externalPackages).not.toContain('@thestralui/presets')
+  expect(externalPackages).not.toContain('thestralui/unstyled')
+  expect(externalPackages).not.toContain(
+    fixtureRequire('@thestralui/core/package.json').name
+  )
+  expect(externalPackages).not.toContain('thestralui/slider')
+  expect(externalPackages).not.toContain(
+    fixtureRequire('@thestralui/web/package.json').name
+  )
   expect(externalPackages).not.toContain('@fixture/conditional')
   const compilerConditionModule = await evaluationEnvironment.runner.import(
     compilerConditionResolution!.id
@@ -1553,7 +1563,7 @@ test('evaluates the same fixture during a production build without legacy bundle
   expect((globalThis as any).__thestraluiFixtureSliderIntervalDisabled).toBe('1')
   expect((globalThis as any).__thestraluiFixtureSliderModuleLoaded).toBe(true)
   expect((globalThis as any).__thestraluiFixtureSliderResolution).toEqual({
-    id: expect.stringMatching(/\/slider\/dist\/esm\/index\.mjs$/),
+    id: expect.stringMatching(/\/thestralui\/dist\/esm\/entries\/slider\.mjs$/),
     external: false,
   })
   expect((globalThis as any).__thestraluiFixtureThestralUIBarrelLoaded).toBe(true)
@@ -1830,7 +1840,7 @@ test('published declarations typecheck for a package consumer', async () => {
     path.resolve(__dirname, '../types/loadThestralUI.d.ts'),
     'utf8'
   )
-  expect(pluginTypes).toContain('@thestralui/static')
+  expect(pluginTypes).toContain('@thestralui/compiler')
   expect(loaderTypes).toContain('createViteThestralUILoader')
   expect(loaderTypes).not.toContain('export declare function getThestralUIOptions')
 })

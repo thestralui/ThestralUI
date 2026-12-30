@@ -228,7 +228,7 @@ If you are building a component with more than one sub-component, you can
 follow this pattern:
 
 ```tsx
-import { GetProps, View, Text, createStyledHOC, styled } from 'thestralui' // or '@thestralui/core'
+import { GetProps, View, Text, createStyledHOC, styled } from 'thestralui' // or 'thestralui/styling'
 
 const ButtonFrame = styled(View, {
   displayName: 'Button',
@@ -402,13 +402,13 @@ export const allThemes = {
 ## Dynamic Themes
 
 Sometimes you want to defer loading themes, or change existing theme values at
-runtime. ThestralUI exports three helpers for this in the package `@thestralui/theme`
+runtime. ThestralUI exports three helpers for this in the package `thestralui/styling`
 which exports `addTheme`, `updateTheme`, and `replaceTheme`.
 
 ### addTheme
 
 ```ts
-import { addTheme } from '@thestralui/theme'
+import { addTheme } from 'thestralui/unstyled'
 
 addTheme({ name: 'lavender', theme: { background: '#f6f2ff', color: '#292438' } })
 ```
@@ -416,7 +416,7 @@ addTheme({ name: 'lavender', theme: { background: '#f6f2ff', color: '#292438' } 
 ### updateTheme
 
 ```ts
-import { updateTheme } from '@thestralui/theme'
+import { updateTheme } from 'thestralui/unstyled'
 
 updateTheme({ name: 'lavender', theme: { color: '#211c30' } })
 ```
@@ -424,7 +424,7 @@ updateTheme({ name: 'lavender', theme: { color: '#211c30' } })
 ### replaceTheme
 
 ```ts
-import { replaceTheme } from '@thestralui/theme'
+import { replaceTheme } from 'thestralui/unstyled'
 
 replaceTheme({ name: 'lavender', theme: { background: '#292438', color: '#f6f2ff' } })
 ```

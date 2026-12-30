@@ -1,4 +1,0 @@
-# @thestralui/use-previous
-
-[. types] types/index.d.ts
-usePrevious = export declare function usePrevious<T>(value: T): T;

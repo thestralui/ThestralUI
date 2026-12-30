@@ -1,11 +1,11 @@
 import type {
   WebViewSource,
   WebViewNavigationState,
-} from '../../../../../contracts/src/rendering/document'
+} from '@thestralui/contracts/rendering/document'
 export type {
   WebViewSource,
   WebViewNavigationState,
-} from '../../../../../contracts/src/rendering/document'
+} from '@thestralui/contracts/rendering/document'
 import type { ReactNode } from 'react'
 
 export type WebViewProps = {
@@ -29,5 +29,3 @@ export type WebViewProps = {
   labels?: Partial<Record<'back' | 'forward' | 'retry' | 'error' | 'loading', string>>
   onNavigationStateChange?: (state: WebViewNavigationState) => void
 }
-
-export { isWebAddress } from '../../../runtime/ports/document-links'

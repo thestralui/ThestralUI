@@ -64,14 +64,14 @@ async function fixturePackage(manifest: PackageManifest, files: Record<string, s
 
 describe('G1 package selection', () => {
   const packages = [
-    workspacePackage('@thestralui/style-grammar', 'code/core/style-grammar'),
-    workspacePackage('@thestralui/web', 'code/core/web', {
-      '@thestralui/style-grammar': 'workspace:*',
+    workspacePackage('@thestralui/presets', 'packages/content/presets'),
+    workspacePackage('@thestralui/web', 'packages/platforms/web', {
+      '@thestralui/presets': 'workspace:*',
     }),
-    workspacePackage('@thestralui/core', 'code/core/core', {
+    workspacePackage('@thestralui/core', 'packages/core', {
       '@thestralui/web': 'workspace:*',
     }),
-    workspacePackage('thestralui', 'code/ui/thestralui', {
+    workspacePackage('thestralui', 'packages/thestralui', {
       '@thestralui/core': 'workspace:*',
     }),
   ]
@@ -97,7 +97,7 @@ describe('G1 package selection', () => {
   test('uses declared subpaths for a package without a root export', () => {
     expect(
       exportSpecifiers({
-        name: '@thestralui/config',
+        name: '@thestralui/presets',
         exports: {
           './package.json': './package.json',
           './v6': {
@@ -107,12 +107,12 @@ describe('G1 package selection', () => {
           },
         },
       })
-    ).toEqual(['@thestralui/config/v6'])
+    ).toEqual(['@thestralui/presets/v6'])
   })
 
   test('derives changed package roots and expands their internal tarball closure', () => {
     const changed = packagesForChangedPaths(packages, [
-      'code/core/core/src/index.tsx',
+      'packages/core/src/index.tsx',
       'plans/v3-evolution.md',
     ])
     expect(changed.map(({ name }) => name)).toEqual(['@thestralui/core'])
@@ -122,11 +122,11 @@ describe('G1 package selection', () => {
     )
     expect(closure.map(({ name }) => name)).toEqual([
       '@thestralui/core',
-      '@thestralui/style-grammar',
+      '@thestralui/presets',
       '@thestralui/web',
     ])
     expect(topologicalPackageOrder(closure).map(({ name }) => name)).toEqual([
-      '@thestralui/style-grammar',
+      '@thestralui/presets',
       '@thestralui/web',
       '@thestralui/core',
     ])
@@ -139,7 +139,7 @@ describe('G1 package selection', () => {
     })
     expect(closure.map(({ name }) => name)).toEqual([
       '@thestralui/core',
-      '@thestralui/style-grammar',
+      '@thestralui/presets',
       '@thestralui/web',
       'thestralui',
     ])
@@ -157,11 +157,11 @@ describe('G1 package selection', () => {
   test('overrides skipped dependency versions without mutating workspace manifests', () => {
     const versioned = withWorkspaceVersionOverrides(
       withWorkspaceVersion(packages, '3.0.0-beta.2'),
-      new Map([['@thestralui/style-grammar', '3.0.0-beta.1']])
+      new Map([['@thestralui/presets', '3.0.0-beta.1']])
     )
-    expect(
-      versioned.find(({ name }) => name === '@thestralui/style-grammar')?.version
-    ).toBe('3.0.0-beta.1')
+    expect(versioned.find(({ name }) => name === '@thestralui/presets')?.version).toBe(
+      '3.0.0-beta.1'
+    )
     expect(versioned.find(({ name }) => name === '@thestralui/web')?.version).toBe(
       '3.0.0-beta.2'
     )
@@ -171,17 +171,17 @@ describe('G1 package selection', () => {
   test('discovers a public workspace package whose directory is named types', async () => {
     const root = await mkdtemp(join(tmpdir(), 'g1-discovery-test-'))
     temporaryDirectories.push(root)
-    const packageDir = join(root, 'code/core/types')
+    const packageDir = join(root, 'packages/types')
     await mkdir(packageDir, { recursive: true })
     await writeFile(
       join(packageDir, 'package.json'),
-      stableJson({ name: '@thestralui/types', version: '3.0.0-beta.0' })
+      stableJson({ name: '@thestralui/fixture-types', version: '3.0.0-beta.0' })
     )
 
     await expect(discoverPublicWorkspacePackages(root)).resolves.toMatchObject([
       {
-        name: '@thestralui/types',
-        relativeDir: 'code/core/types',
+        name: '@thestralui/fixture-types',
+        relativeDir: 'packages/types',
       },
     ])
   })
@@ -203,7 +203,7 @@ describe('G1 temporary manifests', () => {
         ['@thestralui/web', '3.0.0-beta.0'],
       ]),
       '/repo',
-      'code/example'
+      'packages/example'
     )
     expect(output.dependencies).toEqual({ '@thestralui/core': '^3.0.0-beta.0' })
     expect(output.peerDependencies).toEqual({ '@thestralui/web': '3.0.0-beta.0' })
@@ -211,7 +211,7 @@ describe('G1 temporary manifests', () => {
     expect(output.repository).toEqual({
       type: 'git',
       url: 'git+https://github.com/thestralui/ThestralUI.git',
-      directory: 'code/example',
+      directory: 'packages/example',
     })
     expect(source).toEqual(original)
     expect(JSON.stringify(output)).not.toContain('workspace:')
@@ -263,7 +263,7 @@ describe('G1 temporary manifests', () => {
     const normalize = (source: PackageManifest, directory: string) =>
       createTemporaryPackManifest(source, new Map(), '/repo', directory)
 
-    expect(normalize(unscopedCliSource, 'code/packages/sample-cli').bin).toEqual({
+    expect(normalize(unscopedCliSource, 'devtools/sample-cli').bin).toEqual({
       'sample-cli': 'dist/cli.mjs',
     })
     expect(normalize(nativeCiSource, 'devtools/native-ci').bin).toEqual({
@@ -284,11 +284,11 @@ describe('G1 temporary manifests', () => {
         {
           name: '@thestralui/example',
           version: '3.0.0-beta.0',
-          dependencies: { '@thestralui/animations-motion': '2.4.6' },
+          dependencies: { [DEFAULT_DELETED_PACKAGE_REFS[0] + 'on-next']: '2.4.6' },
         },
         new Map(),
         '/repo',
-        'code/example'
+        'packages/example'
       )
     ).not.toThrow()
   })
@@ -299,7 +299,7 @@ describe('G1 temporary manifests', () => {
         { name: 'bad', version: '1.0.0', dependencies: { x: 'file:/repo/x' } },
         new Map(),
         '/repo',
-        'code/example'
+        'packages/example'
       )
     ).toThrow(/local path/)
     expect(() =>
@@ -307,7 +307,7 @@ describe('G1 temporary manifests', () => {
         { name: 'bad', version: '1.0.0', dependencies: { x: 'workspace:*' } },
         new Map(),
         '/repo',
-        'code/example'
+        'packages/example'
       )
     ).toThrow(/unresolved workspace/)
     for (const deletedPackage of DEFAULT_DELETED_PACKAGE_REFS) {
@@ -320,7 +320,7 @@ describe('G1 temporary manifests', () => {
           },
           new Map(),
           '/repo',
-          'code/example'
+          'packages/example'
         )
       ).toThrow(/deleted/)
     }
@@ -390,39 +390,49 @@ describe('G1 tarball audits', () => {
   })
 
   test('declares native runtime integrations with required and optional peer intent', async () => {
-    const manifest = JSON.parse(
-      await readFile(
-        new URL('../../code/core/native/package.json', import.meta.url),
-        'utf8'
+    const manifest = async (path: string) =>
+      JSON.parse(
+        await readFile(
+          new URL('../../packages/' + path + '/package.json', import.meta.url),
+          'utf8'
+        )
       )
-    )
-    const requiredPeers = ['react']
-    // react-native and react-native-web are optional so a web or tooling install
-    // does not drag the 97 MiB react-native subtree in behind them
-    const optionalPeers = [
-      'burnt',
-      'react-native',
-      'react-native-gesture-handler',
+    const native = await manifest('platforms/native')
+    expect(native.peerDependencies.react).toBe('>=19')
+    expect(native.peerDependenciesMeta?.react).toBeUndefined()
+    for (const [name, owner, pin] of [
+      ['react-native', 'platforms/native', '0.88.0'],
+      ['burnt', 'integrations/system-ui/burnt', '^0.13.0'],
+      ['react-native-gesture-handler', 'integrations/input/gesture-handler', '3.3.0'],
+      [
+        'react-native-safe-area-context',
+        'integrations/environment/safe-area-context',
+        '5.10.1',
+      ],
+      ['react-native-teleport', 'integrations/overlay/teleport', '^1.0.0'],
+      ['@expo/ui', 'integrations/system-ui/expo-ui', '~58.0.20'],
+      ['zeego', 'integrations/system-ui/zeego', '^3.0.0'],
+    ] as const) {
+      const pkg = await manifest(owner)
+      expect(pkg.peerDependencies[name], owner).toBe(
+        name === 'react-native' ? '>=0.81.0' : '*'
+      )
+      expect(pkg.peerDependenciesMeta[name], owner).toEqual({ optional: true })
+      expect(pkg.devDependencies[name], owner).toBe(pin)
+    }
+    // No native package import requires the app's keyboard controller,
+    // worklets or its separate browser implementation anymore.
+    for (const peer of [
       'react-native-keyboard-controller',
-      'react-native-safe-area-context',
-      'react-native-teleport',
-      'react-native-web',
       'react-native-worklets-core',
-      '@expo/ui',
-      'zeego',
-    ]
-
-    for (const name of requiredPeers) {
-      expect(manifest.peerDependencies[name]).toBe('*')
-      expect(manifest.peerDependenciesMeta?.[name]).toBeUndefined()
+      'react-native-web',
+    ]) {
+      expect(native.peerDependencies[peer]).toBeUndefined()
+      expect(native.dependencies?.[peer]).toBeUndefined()
     }
-    for (const name of optionalPeers) {
-      expect(manifest.peerDependencies[name]).toBe('*')
-      expect(manifest.peerDependenciesMeta[name]).toEqual({ optional: true })
-      expect(manifest.devDependencies[name]).toBeDefined()
-    }
-    expect(manifest.devDependencies['react-native']).toBe('0.88.0')
-    expect(manifest.devDependencies['react-native-web']).toBe('~0.21.4')
+    const harness = await manifest('../apps/harness')
+    expect(harness.dependencies['react-native-web']).toBe('~0.21.4')
+    expect(harness.dependencies['react-native-keyboard-controller']).toBe('1.22.7')
   })
 
   test('accepts a minimal inventory and rejects tests, fixtures, cache, and unsafe paths', () => {
@@ -472,9 +482,9 @@ describe('G1 tarball audits', () => {
       {
         name: '@thestralui/example',
         version: '3.0.0-beta.0',
-        dependencies: { '@thestralui/animations-motion': '2.4.6' },
+        dependencies: { [DEFAULT_DELETED_PACKAGE_REFS[0] + 'on-next']: '2.4.6' },
       },
-      { 'dist/index.mjs': `import '@thestralui/animations-motion'` }
+      { 'dist/index.mjs': `import '${DEFAULT_DELETED_PACKAGE_REFS[0]}on-next'` }
     )
     await expect(auditExtractedPackage(root, '/repo')).resolves.toBeUndefined()
   })
@@ -542,7 +552,7 @@ describe('G1 isolation and preview', () => {
     expect(() =>
       assertInstalledPackagesAreIsolated(
         '/tmp/g1/consumer',
-        new Map([['@thestralui/core', '/repo/code/core/core']]),
+        new Map([['@thestralui/core', '/repo/packages/core']]),
         '/repo'
       )
     ).toThrow(/outside isolated consumer/)

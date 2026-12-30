@@ -1,4 +1,4 @@
-import { normalizeCSSColor } from '../../../../../core/src/color/normalize'
+import { normalizeCSSColor } from '@thestralui/core/color/normalize'
 
 /** Maximum authored surface tint. The platform controls accessibility opacity. */
 export const maxGlassTintOpacity = 0.6

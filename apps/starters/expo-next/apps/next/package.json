@@ -11,11 +11,11 @@
   },
   "dependencies": {
     "@starter/design": "workspace:*",
-    "@thestralui/core": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-native-web": "0.21.4"
+    "react-native-web": "0.21.4",
+    "thestralui": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

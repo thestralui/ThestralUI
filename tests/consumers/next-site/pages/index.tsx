@@ -1,4 +1,4 @@
-import { Menu, X } from '@thestralui/local-icons'
+import { Menu, X } from 'thestralui/icons'
 import Link from 'next/link'
 import { Button, H1, Popover, YStack } from 'thestralui'
 import { HeroTypography } from '../components/HeroTypography'

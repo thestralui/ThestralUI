@@ -1,6 +1,6 @@
 # avatar public props
 
-## `@thestralui/avatar:Avatar`, `@thestralui/avatar:AvatarFrame`, `@thestralui/ui:Avatar`, `@thestralui/ui:AvatarFrame`, `thestralui:Avatar`, `thestralui:AvatarFrame`
+## `thestralui/avatar:Avatar`, `thestralui/avatar:AvatarFrame`, `thestralui/native:Avatar`, `thestralui/native:AvatarFrame`, `thestralui/unstyled:Avatar`, `thestralui/unstyled:AvatarFrame`, `thestralui/web:Avatar`, `thestralui/web:AvatarFrame`, `thestralui:Avatar`, `thestralui:AvatarFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -10,7 +10,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `size?` | `FlatStyleValue<NonNullable<number \| Size \| undefined>> \| undefined` |
 | `transparent?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 
-## `@thestralui/avatar:Avatar.Image`, `@thestralui/avatar:AvatarImage`, `@thestralui/ui:Avatar.Image`, `@thestralui/ui:AvatarImage`, `thestralui:Avatar.Image`, `thestralui:AvatarImage`
+## `thestralui/avatar:Avatar.Image`, `thestralui/avatar:AvatarImage`, `thestralui/native:Avatar.Image`, `thestralui/native:AvatarImage`, `thestralui/unstyled:Avatar.Image`, `thestralui/unstyled:AvatarImage`, `thestralui/web:Avatar.Image`, `thestralui/web:AvatarImage`, `thestralui:Avatar.Image`, `thestralui:AvatarImage`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -21,7 +21,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `alt?` | `string \| undefined` |
 | `aria-activedescendant?` | `string \| undefined` |
 | `aria-atomic?` | `Booleanish \| undefined` |
-| `aria-autocomplete?` | `"list" \| "none" \| "inline" \| "both" \| undefined` |
+| `aria-autocomplete?` | `"none" \| "inline" \| "list" \| "both" \| undefined` |
 | `aria-braillelabel?` | `string \| undefined` |
 | `aria-brailleroledescription?` | `string \| undefined` |
 | `aria-colcount?` | `number \| undefined` |
@@ -29,7 +29,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `aria-colindextext?` | `string \| undefined` |
 | `aria-colspan?` | `number \| undefined` |
 | `aria-controls?` | `string \| undefined` |
-| `aria-current?` | `boolean \| "page" \| "time" \| "true" \| "false" \| "step" \| "location" \| "date" \| undefined` |
+| `aria-current?` | `boolean \| "time" \| "page" \| "true" \| "false" \| "step" \| "location" \| "date" \| undefined` |
 | `aria-describedby?` | `string \| undefined` |
 | `aria-description?` | `string \| undefined` |
 | `aria-details?` | `string \| undefined` |
@@ -37,7 +37,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `aria-errormessage?` | `string \| undefined` |
 | `aria-flowto?` | `string \| undefined` |
 | `aria-grabbed?` | `Booleanish \| undefined` |
-| `aria-haspopup?` | `boolean \| "grid" \| "dialog" \| "menu" \| "tree" \| "listbox" \| "true" \| "false" \| undefined` |
+| `aria-haspopup?` | `boolean \| "dialog" \| "menu" \| "grid" \| "tree" \| "listbox" \| "true" \| "false" \| undefined` |
 | `aria-invalid?` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` |
 | `aria-keyshortcuts?` | `string \| undefined` |
 | `aria-level?` | `number \| undefined` |
@@ -49,7 +49,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `aria-posinset?` | `number \| undefined` |
 | `aria-pressed?` | `boolean \| "mixed" \| "true" \| "false" \| undefined` |
 | `aria-readonly?` | `Booleanish \| undefined` |
-| `aria-relevant?` | `"all" \| "text" \| "additions" \| "additions removals" \| "additions text" \| "removals" \| "removals additions" \| "removals text" \| "text additions" \| "text removals" \| undefined` |
+| `aria-relevant?` | `"text" \| "all" \| "additions" \| "additions removals" \| "additions text" \| "removals" \| "removals additions" \| "removals text" \| "text additions" \| "text removals" \| undefined` |
 | `aria-required?` | `Booleanish \| undefined` |
 | `aria-roledescription?` | `string \| undefined` |
 | `aria-rowcount?` | `number \| undefined` |
@@ -58,7 +58,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `aria-rowspan?` | `number \| undefined` |
 | `aria-setsize?` | `number \| undefined` |
 | `aria-sort?` | `"none" \| "ascending" \| "descending" \| "other" \| undefined` |
-| `autoCapitalize?` | `(string & {}) \| "none" \| "off" \| "on" \| "sentences" \| "words" \| "characters" \| undefined` |
+| `autoCapitalize?` | `"none" \| (string & {}) \| "off" \| "on" \| "sentences" \| "words" \| "characters" \| undefined` |
 | `autoCorrect?` | `string \| undefined` |
 | `autoFocus?` | `boolean \| undefined` |
 | `autoSave?` | `string \| undefined` |
@@ -74,7 +74,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `defaultValue?` | `string \| number \| readonly string[] \| undefined` |
 | `dir?` | `string \| undefined` |
 | `draggable?` | `Booleanish \| undefined` |
-| `enterKeyHint?` | `"enter" \| "search" \| "next" \| "done" \| "go" \| "previous" \| "send" \| undefined` |
+| `enterKeyHint?` | `"search" \| "enter" \| "next" \| "done" \| "go" \| "previous" \| "send" \| undefined` |
 | `exportparts?` | `string \| undefined` |
 | `fadeDuration?` | `number \| undefined` |
 | `fetchPriority?` | `"auto" \| "high" \| "low" \| undefined` |
@@ -82,7 +82,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `hidden?` | `boolean \| undefined` |
 | `inert?` | `boolean \| undefined` |
 | `inlist?` | `string \| undefined` |
-| `inputMode?` | `"search" \| "none" \| "text" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
+| `inputMode?` | `"search" \| "text" \| "none" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
 | `internal_analyticTag?` | `string \| undefined` |
 | `is?` | `string \| undefined` |
 | `itemID?` | `string \| undefined` |
@@ -94,7 +94,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `loading?` | `"eager" \| "lazy" \| undefined` |
 | `loadingIndicatorSource?` | `number \| Readonly<ImageURISource> \| undefined` |
 | `nonce?` | `string \| undefined` |
-| `objectPosition?` | `((UnionableString \| ObjectPosition<string \| number> \| FlatStyleObject<ObjectPosition<string \| number> \| undefined>) & ObjectPosition<string \| number>) \| undefined` |
+| `objectPosition?` | `((string \| number \| UnionableString \| (string & {}) \| FlatStyleObject<string \| number \| (string & {}) \| undefined>) & ObjectPosition<string \| number>) \| undefined` |
 | `onAbort?` | `ReactEventHandler<HTMLImageElement> \| undefined` |
 | `onAbortCapture?` | `ReactEventHandler<HTMLImageElement> \| undefined` |
 | `onAnimationEnd?` | `AnimationEventHandler<HTMLImageElement> \| undefined` |
@@ -216,7 +216,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `property?` | `string \| undefined` |
 | `radioGroup?` | `string \| undefined` |
 | `referrerPolicy?` | `"no-referrer" \| "no-referrer-when-downgrade" \| "origin" \| "origin-when-cross-origin" \| "same-origin" \| "strict-origin" \| "strict-origin-when-cross-origin" \| "unsafe-url" \| undefined` |
-| `resizeMethod?` | `"scale" \| "resize" \| "none" \| "auto" \| undefined` |
+| `resizeMethod?` | `"none" \| "scale" \| "resize" \| "auto" \| undefined` |
 | `resizeMode?` | `ImageResizeMode \| undefined` |
 | `resizeMultiplier?` | `number \| undefined` |
 | `resource?` | `string \| undefined` |
@@ -229,7 +229,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `spellCheck?` | `Booleanish \| undefined` |
 | `src?` | `string \| number \| undefined` |
 | `srcSet?` | `string \| undefined` |
-| `style?` | `false \| void \| "" \| ViewStyle \| StylePiece \| CSSProperties \| (CSSProperties & ViewStyle) \| RegisteredStyle<LooseCombinedObjects<CSSProperties, ViewStyle>> \| readonly StyleProp<LooseCombinedObjects<CSSProperties, ViewStyle>>[] \| Readonly<Partial<ImageStyle>> \| readonly StyleProp<Readonly<Partial<ImageStyle>>>[] \| null \| undefined` |
+| `style?` | `false \| void \| "" \| ViewStyle \| CSSProperties \| StylePiece \| (CSSProperties & ViewStyle) \| RegisteredStyle<LooseCombinedObjects<CSSProperties, ViewStyle>> \| readonly StyleProp<LooseCombinedObjects<CSSProperties, ViewStyle>>[] \| Readonly<Partial<ImageStyle>> \| readonly StyleProp<Readonly<Partial<ImageStyle>>>[] \| null \| undefined` |
 | `suppressContentEditableWarning?` | `boolean \| undefined` |
 | `suppressHydrationWarning?` | `boolean \| undefined` |
 | `tintColor?` | `____ColorValue_Internal \| undefined` |
@@ -240,7 +240,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `vocab?` | `string \| undefined` |
 | Excluded inherited properties | `download`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
-## `@thestralui/avatar:Avatar.Fallback`, `@thestralui/avatar:AvatarFallback`, `@thestralui/ui:Avatar.Fallback`, `@thestralui/ui:AvatarFallback`, `thestralui:Avatar.Fallback`, `thestralui:AvatarFallback`
+## `thestralui/avatar:Avatar.Fallback`, `thestralui/avatar:AvatarFallback`, `thestralui/native:Avatar.Fallback`, `thestralui/native:AvatarFallback`, `thestralui/unstyled:Avatar.Fallback`, `thestralui/unstyled:AvatarFallback`, `thestralui/web:Avatar.Fallback`, `thestralui/web:AvatarFallback`, `thestralui:Avatar.Fallback`, `thestralui:AvatarFallback`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 
@@ -249,7 +249,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `__scopeAvatar?` | `Scope` |
 | `delay?` | `number \| undefined` |
 
-## `@thestralui/avatar:AvatarFallbackFrame`, `@thestralui/ui:AvatarFallbackFrame`, `thestralui:AvatarFallbackFrame`
+## `thestralui/avatar:AvatarFallbackFrame`, `thestralui/native:AvatarFallbackFrame`, `thestralui/unstyled:AvatarFallbackFrame`, `thestralui/web:AvatarFallbackFrame`, `thestralui:AvatarFallbackFrame`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

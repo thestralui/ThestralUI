@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
-import { Toast as PackageToast } from '@thestralui/toast'
-import { Toast as UiToast } from '@thestralui/ui'
+import { Toast as PackageToast } from '@thestralui/ui/components/overlays/toast/index'
+import { Toast as UiToast } from 'thestralui/unstyled'
 import {
   Button,
   Text,

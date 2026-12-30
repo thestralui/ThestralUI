@@ -26,16 +26,11 @@ import {
 } from 'thestralui'
 import './side-effect.css'
 export { x } from '../sibling/Thing'
-const lazy = () => import('@thestralui/lucide-icons-2')
+const lazy = () => import('@thestralui/icons')
 `
     const specs = extractImportSpecifiers(src).sort()
     expect(specs).toEqual(
-      [
-        '../sibling/Thing',
-        './side-effect.css',
-        '@thestralui/lucide-icons-2',
-        'thestralui',
-      ].sort()
+      ['../sibling/Thing', './side-effect.css', '@thestralui/icons', 'thestralui'].sort()
     )
   })
 })
@@ -43,8 +38,8 @@ const lazy = () => import('@thestralui/lucide-icons-2')
 describe('packageNameOf', () => {
   test('collapses subpaths to the package name', () => {
     expect(packageNameOf('thestralui')).toBe('thestralui')
-    expect(packageNameOf('@thestralui/ui')).toBe('@thestralui/ui')
-    expect(packageNameOf('@thestralui/ui/reset.css')).toBe('@thestralui/ui')
+    expect(packageNameOf('@thestralui/presets')).toBe('@thestralui/presets')
+    expect(packageNameOf('@thestralui/presets/v6')).toBe('@thestralui/presets')
     expect(packageNameOf('react-native/Libraries/x')).toBe('react-native')
   })
 })
@@ -55,12 +50,12 @@ describe('classifyDependencies', () => {
 import { useState } from 'react'
 import { View } from 'react-native'
 import { styled } from 'thestralui'
-import { Sun } from '@thestralui/lucide-icons-2'
+import { Sun } from '@thestralui/icons'
 import { Helper } from './Helper'
 import { Thing } from '../x/Thing'
 `
     const { dependencies, relatives } = classifyDependencies(src)
-    expect(dependencies).toEqual(['@thestralui/lucide-icons-2', 'thestralui'])
+    expect(dependencies).toEqual(['@thestralui/icons', 'thestralui'])
     expect(relatives).toEqual(['../x/Thing', './Helper'])
   })
 })
@@ -111,14 +106,14 @@ describe('buildItem', () => {
   test('derives npm deps + cross-skin registryDependencies from imports', () => {
     const src = `
 import { styled } from 'thestralui'
-import { Sun } from '@thestralui/lucide-icons-2'
+import { Sun } from '@thestralui/icons'
 import { SelectItem } from './Select'
 styled(F, { displayName: 'ComboFrame' })
 `
     const item = buildItem(fakeSkin('Combo', src), new Set(['Combo', 'Select']))
     expect(item.name).toBe('combo')
     expect(item.type).toBe('registry:ui')
-    expect(item.dependencies).toEqual(['@thestralui/lucide-icons-2', 'thestralui'])
+    expect(item.dependencies).toEqual(['@thestralui/icons', 'thestralui'])
     expect(item.registryDependencies).toEqual(['select'])
     // shipped copy uses neutral identity names
     expect(item.files![0].content).toContain(`displayName: 'ComboFrame'`)
@@ -170,31 +165,33 @@ styled(F, { displayName: 'ComboFrame' })
 describe('buildSkinPackageExports', () => {
   test('derives kebab-cased web, native, require, and type targets from skin names', () => {
     expect(
-      buildSkinPackageExports([fakeSkin('Button', ''), fakeSkin('ToggleGroup', '')])
+      buildSkinPackageExports([
+        fakeSkin('Button', ''),
+        fakeSkin('ToggleGroup', ''),
+        fakeSkin('Slider', ''),
+      ])
     ).toEqual({
-      './button': {
-        types: './types/components/Button.d.ts',
-        'react-native': './dist/esm/components/Button.native.js',
-        browser: './dist/esm/components/Button.mjs',
-        module: './dist/esm/components/Button.mjs',
-        import: './dist/esm/components/Button.mjs',
-        require: './dist/cjs/components/Button.cjs',
-        default: './dist/esm/components/Button.mjs',
-      },
-      './toggle-group': {
-        types: './types/components/ToggleGroup.d.ts',
-        'react-native': './dist/esm/components/ToggleGroup.native.js',
-        browser: './dist/esm/components/ToggleGroup.mjs',
-        module: './dist/esm/components/ToggleGroup.mjs',
-        import: './dist/esm/components/ToggleGroup.mjs',
-        require: './dist/cjs/components/ToggleGroup.cjs',
-        default: './dist/esm/components/ToggleGroup.mjs',
+      './button': './types/entries/button.js',
+      './toggle-group': './types/entries/toggle-group.js',
+      './slider': {
+        types: './types/entries/slider.d.ts',
+        'thestralui-compiler': {
+          import: './dist/esm/entries/slider.mjs',
+          require: './dist/esm/entries/slider.mjs',
+          default: './dist/esm/entries/slider.mjs',
+        },
+        'react-native': './dist/esm/entries/slider.native.js',
+        browser: './dist/esm/entries/slider.mjs',
+        module: './dist/esm/entries/slider.mjs',
+        import: './dist/esm/entries/slider.mjs',
+        require: './dist/esm/entries/slider.mjs',
+        default: './dist/esm/entries/slider.mjs',
       },
     })
   })
 })
 
-// fixture mirroring @thestralui/style-grammar's states.ts (injected at reassembly).
+// fixture mirroring @thestralui/core/style-grammar's states.ts (injected at reassembly).
 // keeping it here proves the derivation without duplicating the canonical table
 // into shipped code — the generator passes the real tables.
 const TABLES: StateTables = {
@@ -270,7 +267,7 @@ describe('deriveStates', () => {
   })
 })
 
-// the reassembly join: the generator now feeds the REAL @thestralui/style-grammar
+// the reassembly join: the generator now feeds the REAL @thestralui/core/style-grammar
 // vocabulary (not the fixture above) into deriveStates + buildItem, so these
 // tests run against the real tables and the real skin sources. they prove the
 // A1 wiring is live end to end — table shapes match what deriveStates expects,

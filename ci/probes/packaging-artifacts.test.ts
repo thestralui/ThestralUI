@@ -24,11 +24,11 @@ function fixture() {
     JSON.stringify({
       name: 'test-root',
       private: true,
-      workspaces: ['code/packages/*', 'devtools/*'],
+      workspaces: ['packages/content/*', 'devtools/*'],
     })
   )
   write(
-    'code/packages/widget/package.json',
+    'packages/content/widget/package.json',
     JSON.stringify({
       name: 'test-widget',
       version: '1.0.0',
@@ -48,7 +48,7 @@ function fixture() {
   const build = (content: string) =>
     write(
       builder,
-      `const fs=require('node:fs'); fs.mkdirSync('code/packages/widget/dist',{recursive:true}); fs.writeFileSync('code/packages/widget/dist/index.js', ${content})`
+      `const fs=require('node:fs'); fs.mkdirSync('packages/content/widget/dist',{recursive:true}); fs.writeFileSync('packages/content/widget/dist/index.js', ${content})`
     )
   build('"same bytes"')
   writeFixtureLock(root)
@@ -70,7 +70,7 @@ function fixture() {
 test('independent clean builds reject run-specific bytes and record the build inputs', () => {
   const { root, build, write } = fixture()
   try {
-    write('code/packages/widget/dist/stale.js', 'old output')
+    write('packages/content/widget/dist/stale.js', 'old output')
     const good = runFixtureGate(root, ['packaging'])
     expect(good.status, good.output).toBe(0)
     const record = JSON.parse(
@@ -103,7 +103,7 @@ test('rejects missing manifest targets and workspaces exposing only metadata', (
   const { root, write } = fixture()
   try {
     write(
-      'code/packages/widget/package.json',
+      'packages/content/widget/package.json',
       JSON.stringify({
         name: 'test-widget',
         version: '1.0.0',
@@ -123,9 +123,9 @@ test('rejects missing manifest targets and workspaces exposing only metadata', (
         bin: { widget: 'bin/cli.js' },
       })
     )
-    write('code/packages/widget/dist/feature/ignored.mjs', '// stale build output')
+    write('packages/content/widget/dist/feature/ignored.mjs', '// stale build output')
     write(
-      'code/packages/empty/package.json',
+      'packages/content/empty/package.json',
       JSON.stringify({
         name: 'test-empty',
         version: '1.0.0',
@@ -133,7 +133,7 @@ test('rejects missing manifest targets and workspaces exposing only metadata', (
       })
     )
     write(
-      'code/packages/uneven/package.json',
+      'packages/content/uneven/package.json',
       JSON.stringify({
         name: 'test-uneven',
         version: '1.0.0',
@@ -146,14 +146,14 @@ test('rejects missing manifest targets and workspaces exposing only metadata', (
         },
       })
     )
-    write('code/packages/uneven/legacy/helper.js', '')
+    write('packages/content/uneven/legacy/helper.js', '')
     write(
-      'code/packages/uneven/inner/package.json',
+      'packages/content/uneven/inner/package.json',
       JSON.stringify({ main: './entry.js' })
     )
-    write('code/packages/uneven/inner/entry.js', '')
+    write('packages/content/uneven/inner/entry.js', '')
     for (const file of ['a.mjs', 'b.cjs', 'only.mjs', 'private-hidden.mjs'])
-      write('code/packages/uneven/published/' + file, '')
+      write('packages/content/uneven/published/' + file, '')
     writeFixtureLock(root)
     const bad = runFixtureGate(root, ['packaging'])
     expect(bad.status, bad.output).toBe(1)
@@ -180,11 +180,11 @@ test('rejects missing manifest targets and workspaces exposing only metadata', (
 }, 60_000)
 
 test('the RN web compatibility export conditions resolve to built files', () => {
-  const packageDir = 'code/packages/react-native-web-lite'
+  const packageDir = 'packages/platforms/web'
   const manifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'))
   for (const [pattern, item] of [
-    ['./dist/modules/*', 'requestIdleCallback'],
-    ['./dist/exports/*', 'View'],
+    ['./*', 'rendering/dom/modules/requestIdleCallback/index'],
+    ['./*', 'rendering/View/index'],
   ]) {
     for (const condition of ['browser', 'module', 'import', 'require']) {
       const target = manifest.exports[pattern][condition].replace('*', item)

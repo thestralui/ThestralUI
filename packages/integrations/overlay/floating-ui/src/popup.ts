@@ -12,7 +12,7 @@ import {
   type OffsetOptions,
   type SizeOptions,
 } from './Floating'
-import type { PositionOptions, Side } from '../../../../contracts/src/overlay/positioning'
+import type { PositionOptions, Side } from '@thestralui/contracts/overlay/positioning'
 
 const checkFloating =
   process.env.THESTRALUI_TARGET === 'native'

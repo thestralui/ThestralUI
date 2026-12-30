@@ -1,4 +1,2 @@
-import React from 'react'
-
-// Avoid bundling react-dom into native: https://github.com/roopism/thestralUI
-export const useFloatingContext = () => React.useCallback(() => {}, [])
+// Native positioning owns its interaction handlers. Keep the platform hook.
+export const useFloatingContext = () => null

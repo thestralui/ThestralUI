@@ -1,10 +1,15 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Dismissable } from '@thestralui/dismissable'
-import { Toast, toast, useToasts, type ToastT } from '@thestralui/toast'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Dismissable } from 'thestralui/unstyled'
+import {
+  Toast,
+  toast,
+  useToasts,
+  type ToastT,
+} from '@thestralui/ui/components/overlays/toast/index'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { useAnimatedDragGesture } from '../../code/ui/toast/src/useAnimatedDragGesture'
+import { useAnimatedDragGesture } from '@thestralui/ui/behaviors/gestures/use-animated-drag-gesture'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 const root = createRoot(document.body.appendChild(document.createElement('main')))

@@ -1,0 +1,60 @@
+import type { ComponentRef, SyntheticEvent } from 'react';
+import type { dispatchDiscrete } from '../overlay/layers.js';
+type SelectionEvent = Parameters<typeof dispatchDiscrete>[2];
+type Focus = {
+    preventScroll?: boolean;
+    focusVisible?: boolean;
+};
+type MenuItem = ComponentRef<'span'>;
+export declare let trackMenuInput: (isUsingKeyboardRef: {
+    current: boolean;
+}) => (() => void) | undefined;
+export declare let observeDragEnd: (content: MenuItem | null, reset: () => void) => () => void;
+export declare let observeAnchorScroll: (getContent: () => MenuItem | null, getReference: () => unknown, dismiss: () => void) => (() => void) | undefined;
+export declare let dispatchSelection: (menuItemEl: MenuItem, type: string, onSelect?: (event: SyntheticEvent['nativeEvent']) => void) => SelectionEvent;
+export declare let beforeSelection: (item: MenuItem, start: () => void, dispatch: (target: MenuItem, event: SelectionEvent) => void) => void;
+export declare let focusFirst: (candidates: MenuItem[], options: Focus) => void;
+export declare let isVisibleCommand: (node: MenuItem) => boolean;
+export declare let selectionEvent: (type: string, target: unknown) => SyntheticEvent['nativeEvent'];
+export declare function bindSelectionEvent(create: typeof selectionEvent): void;
+export declare let activeMenuItem: (host: unknown) => NonNullable<ReturnType<ComponentRef<'span'>['querySelector']>> | null | undefined;
+export declare let commandLabel: (host: unknown) => string | undefined;
+export declare let focusCommand: (host: unknown, options?: Focus) => void;
+export declare let focusMatch: (host: unknown) => void;
+export declare let menuKeyOrigin: (target: MenuItem, panel: unknown) => {
+    inside: boolean;
+    editing: boolean;
+    frame: boolean;
+};
+export declare let menuContains: (host: unknown, target: unknown) => boolean;
+export declare let nestedCommand: (event: unknown) => boolean | null;
+export declare let clickCommand: (host: unknown) => void;
+export declare let movedIntoPanel: (host: unknown, target: unknown) => boolean | 0 | undefined;
+export declare let commandBounds: (host: unknown) => ReturnType<ComponentRef<'span'>['getBoundingClientRect']> | undefined;
+export declare let submenuSide: (host: unknown) => string | undefined;
+export declare let focusVisibleCommand: (host: unknown) => boolean;
+export declare let focusSubmenu: (host: unknown) => void;
+export declare function bindMenuEvents(host: {
+    trackMenuInput: typeof trackMenuInput;
+    observeDragEnd: typeof observeDragEnd;
+    observeAnchorScroll: typeof observeAnchorScroll;
+    dispatchSelection: typeof dispatchSelection;
+    beforeSelection: typeof beforeSelection;
+    focusFirst: typeof focusFirst;
+    isVisibleCommand: typeof isVisibleCommand;
+    activeMenuItem: typeof activeMenuItem;
+    commandLabel: typeof commandLabel;
+    focusCommand: typeof focusCommand;
+    focusMatch: typeof focusMatch;
+    menuKeyOrigin: typeof menuKeyOrigin;
+    menuContains: typeof menuContains;
+    nestedCommand: typeof nestedCommand;
+    clickCommand: typeof clickCommand;
+    movedIntoPanel: typeof movedIntoPanel;
+    commandBounds: typeof commandBounds;
+    submenuSide: typeof submenuSide;
+    focusVisibleCommand: typeof focusVisibleCommand;
+    focusSubmenu: typeof focusSubmenu;
+}): void;
+export {};
+//# sourceMappingURL=menu-events.d.ts.map

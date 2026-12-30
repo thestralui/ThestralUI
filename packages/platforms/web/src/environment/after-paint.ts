@@ -1,5 +1,5 @@
 import { getBrowserWindow } from './browserMedia'
-import type { Frames } from '../../../../contracts/src/environment/frames'
+import type { Frames } from '@thestralui/contracts/environment/frames'
 
 // A layout effect can flush passive effects before paint. Wait for the next
 // two frames so the browser paints the enter styles before the transition.

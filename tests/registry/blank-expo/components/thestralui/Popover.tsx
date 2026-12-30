@@ -1,11 +1,7 @@
 'use client'
 
-import {
-  createRefComponent,
-  createStyledHOC,
-  styled,
-  withStaticProperties,
-} from '@thestralui/core'
+import { createRefComponent } from 'thestralui/hooks'
+import { createStyledHOC, styled, withStaticProperties } from 'thestralui/styling'
 
 import {
   Popover as UiPopover,

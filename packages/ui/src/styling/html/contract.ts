@@ -5,7 +5,7 @@ import type {
   DOMImageLoadEvent,
   DOMInputEvent,
   DOMKeyEvent,
-} from '../../../../core/src/html/events'
+} from '@thestralui/core/html/events'
 import type { ReactNode, Ref } from 'react'
 import type { NativeTextMetrics } from '../typography/nativeTextMetrics'
 

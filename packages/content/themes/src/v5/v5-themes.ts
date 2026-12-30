@@ -17,12 +17,9 @@ import {
   tealDark,
   yellow,
   yellowDark,
-} from '@thestralui/colors'
-import {
-  createThemes,
-  type CreateThemesProps,
-} from '../../../../../code/core/config-v5/src/theme-builder'
-import { opacify } from '../../../../../code/core/config-v5/src/v5/opacify'
+} from '@thestralui/palettes'
+import { createThemes, type CreateThemesProps } from './theme-builder/index'
+import { opacify } from './opacify'
 import { v5Templates } from './v5-templates'
 
 // base theme uses elevated background (like old surface1)

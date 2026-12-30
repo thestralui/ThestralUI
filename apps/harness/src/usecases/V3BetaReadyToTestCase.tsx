@@ -1,4 +1,4 @@
-import { View as UtilityView } from '@thestralui/tailwind'
+import { View as UtilityView } from 'thestralui/tailwind'
 import { useReducer } from 'react'
 import { Button, View, XStack, YStack } from 'thestralui'
 

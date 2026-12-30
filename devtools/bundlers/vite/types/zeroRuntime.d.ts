@@ -1,4 +1,4 @@
-import type { IslandThemeBridge, ThestralUIOptions, ZeroCSSArtifact, ZeroGraphReceipt, ZeroIsland, ZeroRuntimeResolved, ZeroViolationSite } from '@thestralui/static';
+import type { IslandThemeBridge, ThestralUIOptions, ZeroCSSArtifact, ZeroGraphReceipt, ZeroIsland, ZeroRuntimeResolved, ZeroViolationSite } from '@thestralui/compiler';
 import type { createThestralUIPlugins } from './plugin.js';
 /**
  * Vite's half of the zero-runtime mode.

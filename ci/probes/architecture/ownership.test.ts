@@ -1,7 +1,7 @@
 import { test } from 'bun:test'
 import { assertViolation } from './fixture'
 
-const base = 'code/ui/control'
+const base = 'packages/ui'
 const source = base + '/src/Control.tsx'
 const clean = {
   [base + '/package.json']: JSON.stringify({ name: '@thestralui/control' }),

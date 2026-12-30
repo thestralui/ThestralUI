@@ -53,7 +53,7 @@ export function inheritedProps(bindings: Map<string, Binding>) {
     if (
       paths.every(
         (p) =>
-          p.includes('/node_modules/@thestralui/react-native-types/') ||
+          p.includes('/node_modules/@thestralui/ui/types/styling/types/native/') ||
           p.includes(
             '/node_modules/react-native/types_generated/Libraries/Components/View/'
           )
@@ -70,7 +70,11 @@ export function inheritedProps(bindings: Map<string, Binding>) {
     )
       return 'html'
     if (paths.every((p) => p.includes('/node_modules/csstype/'))) return 'style'
-    if (paths.every((p) => p.endsWith('/@thestralui/input/types/InputNativeProps.d.ts')))
+    if (
+      paths.every((p) =>
+        p.endsWith('/@thestralui/ui/types/components/forms/input/input-native-props.d.ts')
+      )
+    )
       return 'editor'
   }
 

@@ -5,7 +5,7 @@ name: native
 ---
 
 <IntroParagraph>
-  `@thestralui/native` connects ThestralUI UI components to platform integrations for
+  `thestralui/native` connects ThestralUI UI components to platform integrations for
   gestures, portals, sheets, menus, toasts, and gradients.
 </IntroParagraph>
 
@@ -14,15 +14,11 @@ For native press handling and the style runtime, see
 
 ## Setup
 
-The `@thestralui/native` package provides setup utilities for native integrations.
-Import the setup modules at your app's entry point, before any ThestralUI imports.
-
-```bash
-npm install @thestralui/native
-```
+The `thestralui/native` entry provides setup utilities for native integrations.
+Call the setup functions at your app's entry point, before rendering the app.
 
 <Notice>
-  `@thestralui/native` is a light setup package. When you use one of its optional
+  `thestralui/native` is included in the main package. When you use one of its optional
   integrations, make sure the matching native dependency is installed in your
   app as well, such as `react-native-gesture-handler`, `react-native-teleport`,
   `@expo/ui`, `zeego`, or `burnt`. In a monorepo, install those native packages in the
@@ -43,8 +39,9 @@ npm install react-native-teleport
 ```
 
 ```tsx
-// App.tsx - before any ThestralUI imports
-import '@thestralui/native/setup-teleport'
+// App.tsx - before rendering the app
+import { setupTeleport } from 'thestralui/native'
+setupTeleport()
 ```
 
 See [Portal docs](/docs/components/portal) for full details.
@@ -58,7 +55,7 @@ npm install react-native-gesture-handler
 ```
 
 ```tsx
-import { setupGestureHandler } from '@thestralui/native/setup-gesture-handler'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 setupGestureHandler({ pressEvents: false, sheet: true })
@@ -86,8 +83,9 @@ npm install @expo/ui
 ```
 
 ```tsx
-// App.tsx - before any ThestralUI imports
-import '@thestralui/native/setup-expo-ui-menu'
+// App.tsx - before rendering the app
+import { setupExpoUIMenu } from 'thestralui/native'
+setupExpoUIMenu()
 ```
 
 Then use the `native` prop:
@@ -103,7 +101,8 @@ npm install zeego @react-native-menu/menu react-native-ios-context-menu react-na
 ```
 
 ```tsx
-import '@thestralui/native/setup-zeego'
+import { setupZeego } from 'thestralui/native'
+setupZeego()
 ```
 
 See [Menu docs](/docs/components/menu) and
@@ -124,8 +123,9 @@ npm install burnt
 ```
 
 ```tsx
-// App.tsx - before any ThestralUI imports
-import '@thestralui/native/setup-burnt'
+// App.tsx - before rendering the app
+import { setupBurnt } from 'thestralui/native'
+setupBurnt()
 ```
 
 Then use the `native` prop on ToastProvider:
@@ -140,16 +140,7 @@ See [Toast docs](/docs/components/toast) for full details.
 
 **Native gradients** use `expo-linear-gradient` for high-performance native gradient rendering.
 
-### Setup
-
-```bash
-npm install expo-linear-gradient
-```
-
-```tsx
-// App.tsx - before any ThestralUI imports
-import '@thestralui/native/setup-expo-linear-gradient'
-```
+Native gradients use `backgroundImage` on React Native 0.76 or newer with the new architecture. No setup import is required.
 
 See [LinearGradient docs](/docs/components/linear-gradient) for full details.
 

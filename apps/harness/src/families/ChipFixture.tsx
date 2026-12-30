@@ -1,5 +1,5 @@
-import { Chip, TagGroup } from '@thestralui/chip'
-import { Check } from '@thestralui/local-icons'
+import { Chip, TagGroup } from '@thestralui/private-ui/chip'
+import { Check } from 'thestralui/icons'
 import { useState } from 'react'
 import { Theme, YStack } from 'thestralui'
 

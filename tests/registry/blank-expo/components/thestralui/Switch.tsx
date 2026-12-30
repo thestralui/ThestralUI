@@ -15,7 +15,7 @@ import {
   isWeb,
   resolveSizing,
   styled,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 export type SwitchSize = ComponentSize | boolean
 

@@ -14,7 +14,7 @@ const styledViewPath = 'apps/benchmarks/thestralui-bench/src/baseline-styled-vie
 const assetNames = ['app.css', 'app.js']
 const peer = /^(?:react|react-dom)(?:\/|$)/
 const optional =
-  /(?:^|\/)(?:animations-[^/]+|lucide-icons|react-native-reanimated|react-native-web|react-native)(?:\/|$)|\.native\.(?:m?js|cjs|tsx?)$/
+  /(?:^|\/)(?:animations|icons|(?:@thestralui|integrations|setup)\/(?:motion|reanimated)|react-native-reanimated|react-native-web|react-native)(?:\/|$)|\.native\.(?:m?js|cjs|tsx?)$/
 
 interface Asset {
   name: string

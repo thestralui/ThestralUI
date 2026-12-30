@@ -2,7 +2,7 @@ import {
   getDismissableLayerCount,
   useHasDismissableLayers,
   useIsInsideDismissable,
-} from '@thestralui/dismissable'
+} from 'thestralui/unstyled'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Dialog, Input, Popover, Text, Tooltip, XStack, YStack } from 'thestralui'
 import { Select } from '../components/Select'

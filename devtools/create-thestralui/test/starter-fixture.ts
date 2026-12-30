@@ -8,11 +8,9 @@ export const root = path.resolve(__dirname, '../../..')
 export const map = starterMap(root)
 export const starterPath = map.templates.remix.dir
 export const workspaceManifests = {
-  config: map.manifests['@thestralui/config'],
   thestralui: map.manifests.thestralui,
   vitePlugin: map.manifests['@thestralui/vite-plugin'],
   eslintPlugin: map.manifests['@thestralui/eslint-plugin'],
-  core: map.manifests['@thestralui/core'],
 }
 export const readManifest = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'))
 

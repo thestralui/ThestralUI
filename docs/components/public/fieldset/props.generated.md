@@ -1,6 +1,6 @@
 # fieldset public props
 
-## `thestralui:Fieldset`
+## `thestralui/native:Fieldset`, `thestralui/web:Fieldset`, `thestralui:Fieldset`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

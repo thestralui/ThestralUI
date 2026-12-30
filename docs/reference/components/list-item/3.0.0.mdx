@@ -31,7 +31,7 @@ ListItem is already installed in `thestralui`:
 import { ListItem } from 'thestralui'
 ```
 
-`@thestralui/list-item` holds the unstyled half: `useListItem` and the parts, with no
+`thestralui/list-item` holds the unstyled half: `useListItem` and the parts, with no
 styled `ListItem` of its own. Import from it when you are building your own
 list item rather than using ours; see [Build your own](#build-your-own).
 
@@ -191,7 +191,7 @@ icons and text pick them up without any wiring.
 
 ## Build your own
 
-`@thestralui/list-item` exports the behavior and the parts separately, so you can put
+`thestralui/list-item` exports the behavior and the parts separately, so you can put
 your own skin on them. `useListItem` themes the icon props and assembles title,
 subtitle, and children into the frame's child; everything else is yours. This is
 exactly how `thestralui`'s own ListItem is built:
@@ -208,8 +208,8 @@ import {
   styled,
   useListItem,
   withStaticProperties,
-} from '@thestralui/ui'
-import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
+} from 'thestralui/unstyled'
+import { useGetThemedIcon } from 'thestralui/unstyled'
 
 const ListItemFrame = styled(ListItemBehaviorFrame, {
   context: ListItemContext,

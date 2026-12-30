@@ -1,5 +1,5 @@
-import type { FillInFont, GenericFont } from "@thestralui/core";
-export type { GenericFont, FillInFont } from "@thestralui/core";
+import type { FillInFont, GenericFont } from "@thestralui/core/style/config/schema";
+export type { GenericFont, FillInFont } from "@thestralui/core/style/config/schema";
 export declare const createInterFont: <A extends GenericFont>(font?: Partial<A>, { sizeLineHeight, sizeSize }?: {
 	sizeLineHeight?: (fontSize: number) => number;
 	sizeSize?: (size: number) => number;

@@ -1,6 +1,6 @@
 # visually-hidden public props
 
-## `@thestralui/ui:VisuallyHidden`, `@thestralui/visually-hidden:VisuallyHidden`, `thestralui:VisuallyHidden`
+## `thestralui/native:VisuallyHidden`, `thestralui/unstyled:VisuallyHidden`, `thestralui/visually-hidden:VisuallyHidden`, `thestralui/web:VisuallyHidden`, `thestralui:VisuallyHidden`
 
 Inherits [thestralui:Text](../../shared/base-text.generated.md).
 

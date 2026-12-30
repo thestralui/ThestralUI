@@ -1,0 +1,2 @@
+export declare const useWindowStyles: (enabled: boolean) => void, useLocalInsets: () => import("@thestralui/contracts/environment/insets").SafeAreaInsets | null | undefined;
+//# sourceMappingURL=useWindowStyles.native.d.ts.map

@@ -1,5 +1,5 @@
-import { Spacer } from '@thestralui/spacer'
-import { Spacer as UISpacer } from '@thestralui/ui'
+import { Spacer } from 'thestralui/spacer'
+import { Spacer as UISpacer } from 'thestralui/unstyled'
 import { Spacer as BundleSpacer, Text, XStack, YStack } from 'thestralui'
 
 export function SpacerDemoFixture() {

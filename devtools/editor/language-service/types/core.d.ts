@@ -1,4 +1,4 @@
-import { type DiagnoseStyleValueOptions, type ModifierKind, type SerializedGrammarSourceConfig, type StyleValueAnnotation, type StyleValueCompletion, type StyleValueCursorCompletions, type StyleValueDiagnostic } from "@thestralui/style-grammar/tooling";
+import { type DiagnoseStyleValueOptions, type ModifierKind, type SerializedGrammarSourceConfig, type StyleValueAnnotation, type StyleValueCompletion, type StyleValueCursorCompletions, type StyleValueDiagnostic } from "@thestralui/tailwind/tooling";
 export type { StyleValueAnnotation, StyleValueCompletion, StyleValueCursorCompletions, StyleValueDiagnostic };
 /** the shape of the JSON artifact the ThestralUI compiler writes */
 export interface SerializedConfigFile {
@@ -40,7 +40,7 @@ export declare function completionSortText(completion: StyleValueCompletion, mod
 export interface StyleTooling {
 	/** every prop name treated as a flat style value site */
 	styleProps: ReadonlySet<string>;
-	/** engine options, for hosts that call @thestralui/style-grammar directly */
+	/** engine options, for hosts that call @thestralui/core/style-grammar directly */
 	engine: DiagnoseStyleValueOptions;
 	isStyleProp(name: string): boolean;
 	/** the longhand a prop resolves to through the configured shorthands */

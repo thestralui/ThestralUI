@@ -5,8 +5,15 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { build } from '../src/build'
 import { getOptions } from '../src/utils'
 
-vi.mock('@thestralui/static', () => ({
+vi.mock('@thestralui/compiler', () => ({
   loadThestralUIBuildConfigSync: () => ({}),
+}))
+
+vi.mock(
+  '@thestralui/compiler/node/precompile',
+  () => import('../../compiler/src/node/precompile')
+)
+vi.mock('../../compiler/src/static', () => ({
   loadThestralUI: () => ({}),
   createTsconfigPathsMatcher: () => undefined,
   compilerProjectStamp: () => 'fixture',

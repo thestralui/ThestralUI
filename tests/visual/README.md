@@ -93,18 +93,18 @@ The explicit update writes `../../tests/visual/baselines-native/<set>/<configura
 
 | Public entry and exports | Captured state or role |
 | --- | --- |
-| `@thestralui/glass` — `Glass`, `Glass.Group` | Regular and clear material over a gradient, plus a separate group of three adjoining surfaces. |
-| `@thestralui/glass/action` — `GlassButton`, `SystemFilterChip` | Regular, prominent and filled buttons, plus disclosure and symbol chips. Compatibility mode and Android can use plain or drawn buttons. |
+| `thestralui/glass` — `Glass`, `Glass.Group` | Regular and clear material over a gradient, plus a separate group of three adjoining surfaces. |
+| `thestralui/glass/action` — `GlassButton`, `SystemFilterChip` | Regular, prominent and filled buttons, plus disclosure and symbol chips. Compatibility mode and Android can use plain or drawn buttons. |
 | `/action` — `PullDownButton`, `PopUpButton`, `ContextMenu`, `EditMenu`, `SelectableText` | Open action and single-choice menus, long-pressed context and edit menus, and selection on text. Android uses drawn interaction menus. |
 | `/action` — `ActionPresentationProvider`, `useActionPresentation` | `Alert`, `AlertTextField`, `ActionSheet` and `ShareSheet` shown. No sharing destination is chosen. |
-| `@thestralui/glass/native` — `GlassBackdrop`, `BlurTargetContext`, `SystemWindowTint` | A glass panel over the blur target on API 31. The context carries the Android target. Window tint mounts across the native screen with no visible frame of its own. |
+| `thestralui/glass/native` — `GlassBackdrop`, `BlurTargetContext`, `SystemWindowTint` | A glass panel over the blur target on API 31. The context carries the Android target. Window tint mounts across the native screen with no visible frame of its own. |
 | `/native` — `SystemToggle`, `SystemSlider`, `SystemStepper`, `SystemSegmentedControl` | Separate on and off rows, slider and stepper at 5 of 10, middle segment selected. |
 | `/native` — `SystemPicker`, `SystemDatePicker`, `SystemColorWell` | Open menu, wheel, inline checkmark and radio choices, expanded date and time, combined wheels, inline date, and closed and expanded color well. Android opens a Material date dialog for inline and wheel date requests. |
 | `/native` — `PageIndicator`, `Gauge`, `Chart`, `WebView`, `SystemSymbol` | Regular and compact page indicators, linear, capacity and circular gauges, bar and line charts, local HTML, and three symbols. |
 | `/native` — `SwipeActionRow`, `CardInteraction`, `CommandScope`, `ReaderRevealGroup` | Swipe action on iOS and the resting Android swipe-to-dismiss row. Card and command wrappers share the row. Reader grouping wraps the gauges. |
 | `/native` — `SystemServiceButton`, `Map`, `LivePhoto` | Sign in with Apple, Wallet and Apple Pay buttons, a fixed map marker, and a local paired still and movie. Android uses fallback labels, a portable map and a poster. |
-| `@thestralui/native-nav-theme/stack` — `NavigationStackProvider`, `NavigationStack`, `NavigationBar`, `NavigationToolbar`, `NavigationSearchField`, `NavigationHeaderCircle` | Expo Router stack with standard and large titles, bottom toolbar, focused search field and a separate circular header action. |
-| `@thestralui/native-nav-theme/tabs` — `NavigationTabs`, `NavigationAccessoryButton`, `NavigationScrollContent` | Tab bar with badge, separate accessory case and registered list content. The navigation package selects system bars and native tabs on iOS 26 and drawn bars and JS tabs on Android. |
+| `@thestralui/private-ui/navigation-stack` — `NavigationStackProvider`, `NavigationStack`, `NavigationBar`, `NavigationToolbar`, `NavigationSearchField`, `NavigationHeaderCircle` | Expo Router stack with standard and large titles, bottom toolbar, focused search field and a separate circular header action. |
+| `@thestralui/private-ui/navigation-tabs` — `NavigationTabs`, `NavigationAccessoryButton`, `NavigationScrollContent` | Tab bar with badge, separate accessory case and registered list content. The navigation package selects system bars and native tabs on iOS 26 and drawn bars and JS tabs on Android. |
 | `thestralui` — `Sheet` with `native`, `Input` | Presented medium (50%), large (100%) and fit-to-content sheets. `TextFieldFocused` shows the focused editor and software keyboard. |
 
 The glass package exposes the named input controls and menus above. Its internal `PresentationSurface` and `PresentationPortal` implement the provider’s fallback dialogs and compact sheets. Only the public `Sheet` API exposes configurable detents. The phone single-select cases are `SystemPickerMenu` and `PopUpButton`. Neither package exports a standalone phone `Select`. The [styled Select’s native option](../../packages/ui/src/components/forms/select/select.types.tsx) targets the web.
@@ -113,7 +113,7 @@ The remaining runtime exports have no independent system control to capture on t
 
 - Glass behavior, preferences and sizing helpers include `performHaptic`, `requestReaderFocus`, `useMaterialSelectionReveal`, `usePullToRefresh`, `useSystemPreferences`, `useUndoHistory`, `systemColorTokens`, `getMaterialChoiceInsets`, `getMaterialTextFocusInset`, `getMaterialTextPreview`, `minimumControlSize` and `minimumNestedControlSize`.
 - The fixtures leave service operations `signInWithApple`, `addWalletPass`, `canMakeApplePayment`, `authorizeApplePayment` and `chooseLivePhoto` inactive.
-- `@thestralui/native-nav-theme` supplies `createNativeNavigationTheme`, `getNativeStackScreenOptions`, `getTabScreenOptions` and `useNativeNavigationTheme`. The stack and tabs also expose `usesSystemNavigationBar`, `useNavigationScrollToTop`, `NavigationScrollBottomInset`, `useNavigationStatusBarBackground` and `useNavigationWideLayout` for configuration and state.
+- `@thestralui/private-ui/navigation-theme` supplies `createNativeNavigationTheme`, `getNativeStackScreenOptions`, `getTabScreenOptions` and `useNativeNavigationTheme`. The stack and tabs also expose `usesSystemNavigationBar`, `useNavigationScrollToTop`, `NavigationScrollBottomInset`, `useNavigationStatusBarBackground` and `useNavigationWideLayout` for configuration and state.
 - `NavigationScrollGroup`, `NavigationScrollGroups`, `SectionScrollView`, `CollapsingMediaScrollView`, `MediaMosaic` and `DisclosureRows` manage scrolling or lay out caller-supplied content. `NavigationSplitView` and `NavigationSidebar` target wide layouts. The system split view requires iPad.
 
 ### Stability and sanity checks

@@ -6,7 +6,7 @@ import type {
   UseAnimatedNumberReaction,
   UseAnimatedNumberStyle,
   UseAnimatedNumbersStyle,
-} from '../../../../contracts/src/motion/animation-driver'
+} from '@thestralui/contracts/motion/animation-driver'
 import React from 'react'
 
 /*

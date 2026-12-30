@@ -22,7 +22,7 @@ test('a first release requires its exact plan and reviewed packed declarations',
     const name = '@test/new'
     const version = '4.1.0'
     const packed = join(root, 'node_modules', name)
-    const next = { name, version, packed, dir: 'code/ui/new' }
+    const next = { name, version, packed, dir: 'packages/ui/new' }
     mkdirSync(packed, { recursive: true })
     mkdirSync(join(data, 'reports'), { recursive: true })
     writeFileSync(
@@ -100,8 +100,10 @@ test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and t
     process.chdir(root)
     const name = '@test/widget'
     const old = join(root, 'release/node_modules', name)
-    const next = join(root, 'code/ui/widget')
+    const next = join(root, 'packages/ui/widget')
     const data = join(root, 'repo/ci/gates/api')
+    const releaseHistory = join(root, 'devtools/cli/tests/package-migration/release')
+    mkdirSync(releaseHistory, { recursive: true })
     const gate = join(import.meta.dir, 'api-public-contracts-api.gate.ts')
     const manifest = {
       name,
@@ -135,10 +137,10 @@ test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and t
       'export declare const tokens: { size: { button: number } };'
     )
     cpSync(old, next, { recursive: true })
-    const archived = join(data, 'release-declarations.tar.gz')
+    const archived = join(releaseHistory, 'release-declarations.tar.gz')
     execFileSync('tar', ['-czf', archived, '-C', join(root, 'release'), 'node_modules'])
     writeFileSync(
-      join(data, 'releases.json'),
+      join(releaseHistory, 'releases.json'),
       JSON.stringify({
         declarationsSha256: createHash('sha256')
           .update(readFileSync(archived))
@@ -146,7 +148,7 @@ test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and t
         packages: { [name]: { version: '1.0.0', sha256: '0'.repeat(64) } },
       })
     )
-    writeFileSync(join(data, 'migrations.json'), '[]')
+    writeFileSync(join(releaseHistory, 'migrations.json'), '[]')
     const candidate = { ...manifest, version: '1.0.1' }
     const original = {
       name,
@@ -158,7 +160,7 @@ test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and t
       name,
       packed: next,
       version: candidate.version,
-      dir: 'code/ui/widget',
+      dir: 'packages/ui/widget',
     }
     writeFileSync(
       join(root, 'ci/probes/api-public-contracts-api.gate.ts'),
@@ -241,7 +243,7 @@ test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and t
       change,
       note: 'Use the replacement v2 widget contract.',
     }))
-    writeFileSync(join(data, 'migrations.json'), JSON.stringify(notes))
+    writeFileSync(join(releaseHistory, 'migrations.json'), JSON.stringify(notes))
     writeFileSync(
       join(next, 'package.json'),
       JSON.stringify({ ...changed, version: '2.0.0' })

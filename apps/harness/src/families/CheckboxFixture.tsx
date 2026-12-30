@@ -1,4 +1,4 @@
-import { Check } from '@thestralui/local-icons'
+import { Check } from 'thestralui/icons'
 import { Checkbox, Label, Theme, XStack, YStack } from 'thestralui'
 
 const flags = [

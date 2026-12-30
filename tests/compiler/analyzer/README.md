@@ -1,6 +1,6 @@
 # Compiler analyzer fixtures
 
-This private workspace exercises the published `@thestralui/compiler-core` graph with
+This private workspace exercises the published `@thestralui/compiler/core` graph with
 host-resolved modules. The fixtures cover JSX, automatic runtime calls, `createElement`,
 cross-package bindings, static spreads, source ranges, source maps and invalidation.
 

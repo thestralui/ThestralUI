@@ -1,4 +1,4 @@
-import type { AlertRequest } from '../../../../contracts/src/system-ui/presentations'
+import type { AlertRequest } from '@thestralui/contracts/system-ui/presentations'
 
 type AlertButton = {
   text: string

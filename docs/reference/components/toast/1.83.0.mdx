@@ -18,17 +18,17 @@ package: toast
 
 ## Installation
 
-Note that `@thestralui/toast` is the only UI package not included by default in `thestralui`. The reason for this is that Metro would force you to install the native `burnt` dependency, and that would mean `thestralui` wouldn't work with Expo Go and would require a native install step no matter if you used Toast or not. This is due to a limitation in Metro.
+Note that `thestralui/toast` is the only UI package not included by default in `thestralui`. The reason for this is that Metro would force you to install the native `burnt` dependency, and that would mean `thestralui` wouldn't work with Expo Go and would require a native install step no matter if you used Toast or not. This is due to a limitation in Metro.
 
-To install toast:
+To enable native system toasts, install Burnt.
 
 ```bash
-yarn add @thestralui/toast burnt
+yarn add burnt
 ```
 
 Then, if targeting native, rebuild your React Native app. React Native requires sub-dependencies with native dependencies always be hoisted to your apps package.json and Toast relies on the amazing [Burnt](https://github.com/nandorojo/burnt) library by Fernando Rojo to provide its native functionality.
 
-We're open to a refactor that moves the burnt dependency into a sub-path like `@thestralui/toast/burnt` and forces setup through there, that likely fixes the Metro issue and allow us to include it by default.
+To enable Burnt, call `setupBurnt()` from `thestralui/native` before rendering the provider.
 
 ## Anatomy
 
@@ -436,7 +436,7 @@ toastState.myPreset // or toastState.customData.myPreset
 To add TypeScript auto-completion for your custom fields, you can use TS module augmentation:
 
 ```ts
-declare module '@thestralui/toast' {
+declare module 'thestralui/toast' {
   interface CustomData {
     myPreset: 'error' | 'success' | 'warning'
   }

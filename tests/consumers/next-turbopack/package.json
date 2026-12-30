@@ -13,17 +13,16 @@
     "test:integration": "playwright test"
   },
   "dependencies": {
-    "@thestralui/config": "workspace:*",
-    "@thestralui/core": "workspace:*",
-    "@thestralui/next-theme": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-native-web": "~0.21.4"
+    "react-native-web": "~0.21.4",
+    "thestralui": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@thestralui/cli": "workspace:*",
+    "@thestralui/compiler": "workspace:*",
     "@types/node": "^22.1.0",
     "@types/react": "~19.3.0",
     "vitest": "4.1.11"

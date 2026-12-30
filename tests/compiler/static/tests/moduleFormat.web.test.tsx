@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { clearFormatCache, detectModuleFormat } from '@thestralui/static'
+import { clearFormatCache, detectModuleFormat } from '@thestralui/compiler'
 import esbuild from 'esbuild'
 
 let tempDir: string
@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 const componentSource = `
-import { styled, View } from '@thestralui/core'
+import { styled, View } from 'thestralui/styling'
 export const MyButton = styled(View, {
   displayName: 'MyButton',
   backgroundColor: 'red',
@@ -82,7 +82,7 @@ describe('esbuild format based on detected module type', () => {
     writeFileSync(
       srcFile,
       `
-      import { styled, View } from '@thestralui/core'
+      import { styled, View } from 'thestralui/styling'
       export const Box = styled(View, { displayName: 'Box' })
     `
     )
@@ -112,7 +112,7 @@ describe('esbuild format based on detected module type', () => {
     writeFileSync(
       srcFile,
       `
-      const { styled, View } = require('@thestralui/core')
+      const { styled, View } = require('thestralui/styling')
       exports.Box = styled(View, { displayName: 'Box' })
     `
     )

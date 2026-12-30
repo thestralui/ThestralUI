@@ -1,0 +1,5 @@
+# @thestralui/teleport
+
+[. types] types/index.d.ts
+createTeleport = export declare function createTeleport(): PortalBinding | undefined;
+[./index types] types/index.d.ts

@@ -1,5 +1,5 @@
 // static v5-subtle entry with generated themes, tokens and types only. it
-// intentionally excludes the retired v5 builder and @thestralui/colors.
+// intentionally excludes the retired v5 builder and @thestralui/palettes.
 export { themes } from './generated-v5-subtle'
 export type {
   Theme as V5SubtleTheme,

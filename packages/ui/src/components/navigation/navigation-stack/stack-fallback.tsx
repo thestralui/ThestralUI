@@ -1,6 +1,6 @@
 import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { halfExtent, navRadius, navSpace } from './navigation-stack.model'
-import { normalizeColor } from '../../../../../core/src/style/to-css/normalizeColor'
+import { normalizeColor } from '../../../runtime/environment'
 import { Path, Svg } from '../../../runtime/ports/vector'
 import { useTypography } from '../../../styling/typography/typographyContext'
 import { useTypographyOptions } from '../../../styling/typography/typographyOptions'
@@ -44,16 +44,21 @@ import type {
   NavigationToolbarProps,
 } from './stack-types'
 
-const web = Platform.OS === 'web'
-const styles = StyleSheet.create({
+const styles = {
   edge: { flexShrink: 0, borderColor: 'transparent' },
   bar: {
-    minHeight: web ? 60 : 64,
+    get minHeight() {
+      return Platform.OS === 'web' ? 60 : 64
+    },
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    paddingLeft: web ? navSpace.four : navSpace.two,
-    paddingRight: web ? navSpace.four : navSpace.two,
+    get paddingLeft() {
+      return Platform.OS === 'web' ? navSpace.four : navSpace.two
+    },
+    get paddingRight() {
+      return Platform.OS === 'web' ? navSpace.four : navSpace.two
+    },
     paddingTop: navSpace.one,
     paddingBottom: navSpace.one,
     gap: navSpace.one,
@@ -128,13 +133,17 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minWidth: 0,
-    minHeight: web ? 44 : 52,
+    get minHeight() {
+      return Platform.OS === 'web' ? 44 : 52
+    },
     paddingLeft: navSpace.fieldInset,
     paddingRight: navSpace.fieldInset,
     borderWidth: 2,
-    borderRadius: web ? navRadius.row : navRadius.capsule,
+    get borderRadius() {
+      return Platform.OS === 'web' ? navRadius.row : navRadius.capsule
+    },
   },
-})
+} as const
 
 function NavigationSymbol({
   name,

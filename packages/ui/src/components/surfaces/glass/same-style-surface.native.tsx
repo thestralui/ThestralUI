@@ -52,7 +52,11 @@ const BlurFrame = materialFrame(
   ['tint', 'intensity', 'materialColor', 'blurOverlay', 'blurTarget', 'blurMethod'],
   true
 )
-export const SolidFrame: ReturnType<typeof materialFrame> = materialFrame(NativeView, [])
+export const SolidFrame: ReturnType<typeof materialFrame> = materialFrame(function Solid(
+  props
+) {
+  return <NativeView {...props} />
+}, [])
 function materialTint(
   tint: ColorValue | { dynamic: Record<string, ColorValue> } | undefined,
   scheme: 'light' | 'dark',

@@ -1,12 +1,7 @@
+import type { Insets, SafeAreaMetrics } from '@thestralui/contracts/environment/insets'
 import type {
-  Insets,
-  SafeAreaMetrics,
-} from '../../../../contracts/src/environment/insets'
-import {
-  initialWindowMetrics,
   SafeAreaInsetsContext,
   useSafeAreaFrame,
-  useSafeAreaInsets,
 } from 'react-native-safe-area-context'
 
 interface SafeAreaContext extends Insets {
@@ -16,6 +11,13 @@ interface SafeAreaContext extends Insets {
 }
 
 export function createSafeAreaContext(): SafeAreaContext {
+  const {
+    initialWindowMetrics,
+    SafeAreaInsetsContext,
+    useSafeAreaFrame,
+    useSafeAreaInsets,
+  } =
+    require('react-native-safe-area-context') as typeof import('react-native-safe-area-context')
   return {
     context: SafeAreaInsetsContext,
     initialMetrics: initialWindowMetrics,

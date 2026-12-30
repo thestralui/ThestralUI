@@ -1,5 +1,5 @@
-// Generated from packages/core/src/html and devtools/compiler/html.
-// Run `bun run generate:html` in @thestralui/dom after changing a table.
+// Generated from packages/core/src/html and devtools/compiler/src/html.
+// Run `bun run generate:html` in @thestralui/compiler after changing a table.
 // Do not edit by hand.
 
 import type {
@@ -15,7 +15,7 @@ import type {
 } from './props'
 
 import { stylePropsInput } from '../helpers'
-import { htmlTypography } from '../../../../core/src/html/typography'
+import { htmlTypography } from '@thestralui/core/html/typography'
 import { createComponent } from '../createComponent'
 import type {
   StackNonStyleProps,

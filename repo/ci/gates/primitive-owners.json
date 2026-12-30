@@ -1,125 +1,125 @@
 [
   {
-    "file": "code/core/animations-motion/src/createAnimations.tsx",
+    "file": "packages/thestralui/src/setup/motion/motion/createAnimations.tsx",
     "symbol": "createAnimations",
     "hosts": [
       "div"
     ]
   },
   {
-    "file": "code/core/core/src/createOptimizedView.native.tsx",
+    "file": "packages/platforms/native/src/rendering/optimized-view.tsx",
     "symbol": "createOptimizedView",
     "hosts": [
       "RCTView"
     ]
   },
   {
-    "file": "code/core/native/src/PressBoundary.native.tsx",
+    "file": "packages/thestralui/src/setup/native/PressBoundary.native.tsx",
     "symbol": "PressBoundary",
     "hosts": [
       "View"
     ]
   },
   {
-    "file": "code/core/web/src/dom/DocumentMarker.tsx",
+    "file": "packages/platforms/web/src/rendering/document-marker.tsx",
     "symbol": "DocumentMarker",
     "hosts": [
       "template"
     ]
   },
   {
-    "file": "code/core/web/src/dom/primitives.native.tsx",
+    "file": "packages/thestralui/src/setup/dom/primitives.native.tsx",
     "symbol": "renderDOMImage",
     "hosts": [
       "Image"
     ]
   },
   {
-    "file": "code/core/web/src/dom/primitives.native.tsx",
+    "file": "packages/thestralui/src/setup/dom/primitives.native.tsx",
     "symbol": "renderDOMText",
     "hosts": [
       "Text"
     ]
   },
   {
-    "file": "code/core/web/src/dom/primitives.native.tsx",
+    "file": "packages/thestralui/src/setup/dom/primitives.native.tsx",
     "symbol": "renderDOMTextInput",
     "hosts": [
       "TextInput"
     ]
   },
   {
-    "file": "code/core/web/src/dom/primitives.native.tsx",
+    "file": "packages/thestralui/src/setup/dom/primitives.native.tsx",
     "symbol": "renderDOMView",
     "hosts": [
       "Pressable"
     ]
   },
   {
-    "file": "code/core/web/src/eventHandling.native.ts",
+    "file": "packages/thestralui/src/setup/styling/eventHandling.native.ts",
     "symbol": "wrapWithGestureDetector",
     "hosts": [
       "View"
     ]
   },
   {
-    "file": "code/core/web/src/helpers/choiceInput.tsx",
+    "file": "packages/platforms/web/src/system-ui/choiceInput.tsx",
     "symbol": "ChoiceInput",
     "hosts": [
       "input"
     ]
   },
   {
-    "file": "code/core/web/src/helpers/wrapStyleTags.tsx",
+    "file": "packages/platforms/web/src/server/style-tags.tsx",
     "symbol": "getCachedStyleTag",
     "hosts": [
       "style"
     ]
   },
   {
-    "file": "code/core/web/src/views/FontLanguage.tsx",
+    "file": "packages/ui/src/styling/typography/FontLanguage.tsx",
     "symbol": "FontLanguage",
     "hosts": [
       "div"
     ]
   },
   {
-    "file": "code/core/web/src/views/ThestralUIProvider.tsx",
+    "file": "packages/ui/src/styling/theme/ThestralUIProvider.tsx",
     "symbol": "ThestralUIProvider",
     "hosts": [
       "style"
     ]
   },
   {
-    "file": "code/core/web/src/views/ThestralUIRoot.tsx",
+    "file": "packages/ui/src/styling/theme/ThestralUIRoot.tsx",
     "symbol": "ThestralUIRoot",
     "hosts": [
       "span"
     ]
   },
   {
-    "file": "code/core/web/src/views/Theme.tsx",
+    "file": "packages/ui/src/styling/theme/Theme.tsx",
     "symbol": "getThemedChildren",
     "hosts": [
       "span"
     ]
   },
   {
-    "file": "code/ui/button/src/Button.tsx",
+    "file": "packages/ui/src/components/actions/button/button.parts.tsx",
     "symbol": "ButtonFrame",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/button/src/Button.tsx",
+    "file": "packages/ui/src/components/actions/button/button.parts.tsx",
     "symbol": "useButton",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/checkbox/src/Checkbox.tsx",
+    "file": "packages/ui/src/components/forms/checkbox/checkbox.parts.tsx",
     "symbol": "CheckboxComponent",
     "hosts": [
       "button",
@@ -127,63 +127,63 @@
     ]
   },
   {
-    "file": "code/ui/checkbox/src/Checkbox.tsx",
+    "file": "packages/ui/src/components/forms/checkbox/checkbox.parts.tsx",
     "symbol": "CheckboxFrame",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/collapsible/src/Collapsible.tsx",
+    "file": "packages/ui/src/components/data-display/collapsible/collapsible.parts.tsx",
     "symbol": "CollapsibleTriggerFrame",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/dialog/src/Dialog.tsx",
+    "file": "packages/ui/src/components/overlays/dialog/dialog.parts.tsx",
     "symbol": "DialogCloseFrame",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/field/src/Field.tsx",
+    "file": "packages/ui/src/components/forms/field/field.parts.tsx",
     "symbol": "FieldDescriptionFrame",
     "hosts": [
       "p"
     ]
   },
   {
-    "file": "code/ui/field/src/Field.tsx",
+    "file": "packages/ui/src/components/forms/field/field.parts.tsx",
     "symbol": "FieldErrorFrame",
     "hosts": [
       "span"
     ]
   },
   {
-    "file": "code/ui/field/src/Field.tsx",
+    "file": "packages/ui/src/components/forms/field/field.parts.tsx",
     "symbol": "FieldLabelFrame",
     "hosts": [
       "label"
     ]
   },
   {
-    "file": "code/ui/focus-scope/src/FocusScope.tsx",
+    "file": "packages/ui/src/behaviors/focus/scope/FocusScope.tsx",
     "symbol": "FocusScope",
     "hosts": [
       "div"
     ]
   },
   {
-    "file": "code/ui/form/src/Form.tsx",
+    "file": "packages/ui/src/components/forms/form/form.parts.tsx",
     "symbol": "FormFrame",
     "hosts": [
       "form"
     ]
   },
   {
-    "file": "code/ui/glass/src/GlassButton.tsx",
+    "file": "packages/ui/src/components/actions/button/glass-button.tsx",
     "symbol": "buttonIcon",
     "hosts": [
       "svg",
@@ -191,7 +191,7 @@
     ]
   },
   {
-    "file": "code/ui/glass/src/WebView.tsx",
+    "file": "packages/ui/src/components/media/web-view/web-view.parts.tsx",
     "symbol": "Reader",
     "hosts": [
       "iframe"
@@ -199,112 +199,112 @@
     "reason": "The approved native content brief assigns the web iframe to WebView. Reader owns the script-disabled document, its loading and error states, and its navigation history."
   },
   {
-    "file": "code/ui/image/src/Image.tsx",
+    "file": "packages/ui/src/components/media/image/image.parts.tsx",
     "symbol": "StyledImage",
     "hosts": [
       "img"
     ]
   },
   {
-    "file": "code/ui/input/src/Input.native.tsx",
+    "file": "packages/ui/src/components/forms/input/input.parts.native.tsx",
     "symbol": "Input",
     "hosts": [
       "TextInput"
     ]
   },
   {
-    "file": "code/ui/input/src/Input.native.tsx",
+    "file": "packages/ui/src/components/forms/input/input.parts.native.tsx",
     "symbol": "StyledInput",
     "hosts": [
       "TextInput"
     ]
   },
   {
-    "file": "code/ui/input/src/TextArea.tsx",
+    "file": "packages/ui/src/components/forms/input/text-area.tsx",
     "symbol": "TextAreaFrame",
     "hosts": [
       "textarea"
     ]
   },
   {
-    "file": "code/ui/input/src/shared.tsx",
+    "file": "packages/ui/src/components/forms/input/input.shared.tsx",
     "symbol": "styledBody",
     "hosts": [
       "input"
     ]
   },
   {
-    "file": "code/ui/label/src/Label.tsx",
+    "file": "packages/ui/src/components/typography/label/label.parts.tsx",
     "symbol": "LabelFrame",
     "hosts": [
       "label"
     ]
   },
   {
-    "file": "code/ui/list-item/src/ListItem.tsx",
+    "file": "packages/ui/src/components/data-display/list-item/list-item.parts.tsx",
     "symbol": "ListItemFrame",
     "hosts": [
       "li"
     ]
   },
   {
-    "file": "code/ui/portal/src/GorhomPortal.tsx",
+    "file": "packages/ui/src/behaviors/layering/portal/PortalRegistry.tsx",
     "symbol": "PortalHostWeb",
     "hosts": [
       "div"
     ]
   },
   {
-    "file": "code/ui/portal/src/Portal.native.tsx",
+    "file": "packages/thestralui/src/setup/behaviors/portal/Portal.native.tsx",
     "symbol": "Portal",
     "hosts": [
       "Modal"
     ]
   },
   {
-    "file": "code/ui/radio-group/src/RadioGroup.tsx",
+    "file": "packages/ui/src/components/forms/radio-group/radio-group.parts.tsx",
     "symbol": "RadioGroupItemFrame",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/radio-headless/src/BubbleInput.tsx",
+    "file": "packages/ui/src/components/forms/radio-group/bubble-input.tsx",
     "symbol": "BubbleInput",
     "hosts": [
       "input"
     ]
   },
   {
-    "file": "code/ui/scroll-view/src/ScrollView.native.tsx",
+    "file": "packages/ui/src/components/layout/scroll-view/scroll-view.parts.native.tsx",
     "symbol": "ScrollViewNative",
     "hosts": [
       "ScrollView"
     ]
   },
   {
-    "file": "code/ui/select/src/Select.tsx",
+    "file": "packages/ui/src/components/forms/select/select.parts.tsx",
     "symbol": "NativeSelectFrame",
     "hosts": [
       "select"
     ]
   },
   {
-    "file": "code/ui/select/src/Select.tsx",
+    "file": "packages/ui/src/components/forms/select/select.parts.tsx",
     "symbol": "SelectInner",
     "hosts": [
       "input"
     ]
   },
   {
-    "file": "code/ui/select/src/Select.tsx",
+    "file": "packages/ui/src/components/forms/select/select.parts.tsx",
     "symbol": "SelectLabel",
     "hosts": [
       "div"
     ]
   },
   {
-    "file": "code/ui/select/src/SelectItem.tsx",
+    "file": "packages/ui/src/components/forms/select/select-item.tsx",
     "symbol": "SelectItem",
     "hosts": [
       "div",
@@ -312,21 +312,21 @@
     ]
   },
   {
-    "file": "code/ui/select/src/SelectTrigger.tsx",
+    "file": "packages/ui/src/components/forms/select/select-trigger.tsx",
     "symbol": "SelectTrigger",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/select/src/SelectTrigger.tsx",
+    "file": "packages/ui/src/components/forms/select/select-trigger.tsx",
     "symbol": "SelectTriggerFrame",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/select/src/SelectViewport.tsx",
+    "file": "packages/ui/src/components/forms/select/select-viewport.tsx",
     "symbol": "SelectViewport",
     "hosts": [
       "div",
@@ -334,42 +334,42 @@
     ]
   },
   {
-    "file": "code/ui/sheet/src/SheetDragSurface.native.tsx",
+    "file": "packages/ui/src/components/overlays/sheet/sheet-drag-surface.native.tsx",
     "symbol": "SheetDragSurface",
     "hosts": [
       "View"
     ]
   },
   {
-    "file": "code/ui/slider/src/Slider.tsx",
+    "file": "packages/ui/src/components/forms/slider/slider.parts.tsx",
     "symbol": "SliderInput",
     "hosts": [
       "input"
     ]
   },
   {
-    "file": "code/ui/slider/src/SliderResponder.native.tsx",
+    "file": "packages/platforms/native/src/input/slider.tsx",
     "symbol": "SliderResponder",
     "hosts": [
       "View"
     ]
   },
   {
-    "file": "code/ui/spacer/src/Spacer.tsx",
+    "file": "packages/ui/src/components/layout/spacer/spacer.parts.tsx",
     "symbol": "Spacer",
     "hosts": [
       "span"
     ]
   },
   {
-    "file": "code/ui/spinner/src/Spinner.native.tsx",
+    "file": "packages/ui/src/components/feedback/spinner/spinner.parts.native.tsx",
     "symbol": "Spinner",
     "hosts": [
       "ActivityIndicator"
     ]
   },
   {
-    "file": "code/ui/spinner/src/Spinner.tsx",
+    "file": "packages/ui/src/components/feedback/spinner/spinner.parts.tsx",
     "symbol": "Spinner",
     "hosts": [
       "circle",
@@ -377,140 +377,140 @@
     ]
   },
   {
-    "file": "code/ui/switch/src/Switch.tsx",
+    "file": "packages/ui/src/components/forms/switch/switch.parts.tsx",
     "symbol": "SwitchFrame",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/switch/src/Switch.tsx",
+    "file": "packages/ui/src/components/forms/switch/switch.parts.tsx",
     "symbol": "createSwitch",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/switch/src/useSwitchNative.native.tsx",
+    "file": "packages/ui/src/components/forms/switch/use-switch-native.native.tsx",
     "symbol": "useSwitchNative",
     "hosts": [
       "Switch"
     ]
   },
   {
-    "file": "code/ui/thestralui/src/views/Anchor.native.tsx",
+    "file": "packages/ui/src/components/navigation/anchor/anchor.parts.native.tsx",
     "symbol": "AnchorFrame",
     "hosts": [
       "a"
     ]
   },
   {
-    "file": "code/ui/thestralui/src/views/Anchor.tsx",
+    "file": "packages/ui/src/components/navigation/anchor/anchor.parts.tsx",
     "symbol": "AnchorFrame",
     "hosts": [
       "a"
     ]
   },
   {
-    "file": "code/ui/thestralui/src/views/Fieldset.tsx",
+    "file": "packages/ui/src/components/forms/fieldset/fieldset.parts.tsx",
     "symbol": "Fieldset",
     "hosts": [
       "fieldset"
     ]
   },
   {
-    "file": "code/ui/text/src/Emphasis.tsx",
+    "file": "packages/ui/src/components/typography/text/emphasis.tsx",
     "symbol": "Em",
     "hosts": [
       "em"
     ]
   },
   {
-    "file": "code/ui/text/src/Emphasis.tsx",
+    "file": "packages/ui/src/components/typography/text/emphasis.tsx",
     "symbol": "Span",
     "hosts": [
       "span"
     ]
   },
   {
-    "file": "code/ui/text/src/Emphasis.tsx",
+    "file": "packages/ui/src/components/typography/text/emphasis.tsx",
     "symbol": "Strong",
     "hosts": [
       "strong"
     ]
   },
   {
-    "file": "code/ui/text/src/Headings.tsx",
+    "file": "packages/ui/src/components/typography/text/headings.tsx",
     "symbol": "H1",
     "hosts": [
       "h1"
     ]
   },
   {
-    "file": "code/ui/text/src/Headings.tsx",
+    "file": "packages/ui/src/components/typography/text/headings.tsx",
     "symbol": "H2",
     "hosts": [
       "h2"
     ]
   },
   {
-    "file": "code/ui/text/src/Headings.tsx",
+    "file": "packages/ui/src/components/typography/text/headings.tsx",
     "symbol": "H3",
     "hosts": [
       "h3"
     ]
   },
   {
-    "file": "code/ui/text/src/Headings.tsx",
+    "file": "packages/ui/src/components/typography/text/headings.tsx",
     "symbol": "H4",
     "hosts": [
       "h4"
     ]
   },
   {
-    "file": "code/ui/text/src/Headings.tsx",
+    "file": "packages/ui/src/components/typography/text/headings.tsx",
     "symbol": "H5",
     "hosts": [
       "h5"
     ]
   },
   {
-    "file": "code/ui/text/src/Headings.tsx",
+    "file": "packages/ui/src/components/typography/text/headings.tsx",
     "symbol": "H6",
     "hosts": [
       "h6"
     ]
   },
   {
-    "file": "code/ui/text/src/Headings.tsx",
+    "file": "packages/ui/src/components/typography/text/headings.tsx",
     "symbol": "Heading",
     "hosts": [
       "span"
     ]
   },
   {
-    "file": "code/ui/text/src/Paragraph.tsx",
+    "file": "packages/ui/src/components/typography/text/paragraph.tsx",
     "symbol": "Paragraph",
     "hosts": [
       "p"
     ]
   },
   {
-    "file": "code/ui/toast/src/ToastItemFrame.tsx",
+    "file": "packages/ui/src/components/overlays/toast/toast-item-frame.tsx",
     "symbol": "ToastActionFrame",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/toast/src/ToastItemFrame.tsx",
+    "file": "packages/ui/src/components/overlays/toast/toast-item-frame.tsx",
     "symbol": "ToastCloseFrame",
     "hosts": [
       "button"
     ]
   },
   {
-    "file": "code/ui/toggle-group/src/Toggle.tsx",
+    "file": "packages/ui/src/components/actions/toggle-group/toggle.tsx",
     "symbol": "ToggleFrame",
     "hosts": [
       "button"

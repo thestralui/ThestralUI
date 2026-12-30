@@ -26,16 +26,12 @@ package: switch
 
 ## Installation
 
-Switch is already installed in `thestralui`, or you can install it independently:
-
-```bash
-npm install @thestralui/switch
-```
+Switch is included in `thestralui`.
 
 ## Usage
 
 ```tsx
-import { Switch } from 'thestralui' // or '@thestralui/switch'
+import { Switch } from 'thestralui' // or 'thestralui/switch'
 
 export default () => (
   <Switch aria-label="Notifications" size="md">
@@ -50,16 +46,12 @@ reflects the value passed to `checked`.
 
 ### Headless usage
 
-To use the headless switch without `@thestralui/core`, install `@thestralui/switch-headless`:
-
-```bash
-npm install @thestralui/switch-headless
-```
+The headless hooks are available from `thestralui/switch`.
 
 The `useSwitch` hook reads the checked state and setter from its second argument. Passing `checked`, `defaultChecked` or `onCheckedChange` in the first argument does not control the hook. Initialize the tuple in your component or pass a controlled value and a setter that handles functional updates.
 
 ```tsx
-import { useSwitch } from '@thestralui/switch-headless'
+import { useSwitch } from 'thestralui/switch'
 import { useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 

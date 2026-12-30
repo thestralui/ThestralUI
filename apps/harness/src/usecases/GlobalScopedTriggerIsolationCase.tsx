@@ -1,4 +1,4 @@
-import { Menu } from '@thestralui/menu'
+import { Menu } from 'thestralui/menu'
 import { memo, useState } from 'react'
 import { Button, Popover, Text, XStack, YStack } from 'thestralui'
 

@@ -10,29 +10,23 @@ import {
 
 // The implementation and tests of tooling can depend on the libraries they inspect.
 const toolPackages = new Set([
-  '@thestralui/babel-plugin-fully-specified',
+  '@thestralui/compiler',
   '@thestralui/build',
   '@thestralui/cli',
-  '@thestralui/codemod-flat-values',
   '@thestralui/eslint-plugin',
-  '@thestralui/generate-themes',
   '@thestralui/language-service',
-  '@thestralui/native-bundle',
+  '@thestralui/build-native',
   '@thestralui/native-ci',
   '@thestralui/vite-plugin-internal',
   'create-thestralui',
   'thestralui-language-service',
 ])
 const foundations = new Set([
-  '@thestralui/animation-helpers',
-  '@thestralui/colors',
-  '@thestralui/constants',
-  '@thestralui/helpers',
-  '@thestralui/simple-hash',
-  '@thestralui/style-grammar',
-  '@thestralui/types',
+  '@thestralui/core',
+  '@thestralui/contracts',
+  '@thestralui/palettes',
 ])
-const componentPackages = new Set(['@thestralui/logo', '@thestralui/local-icons'])
+const componentPackages = new Set(['@thestralui/ui', '@thestralui/icons'])
 const testPath =
   /(?:^|\/)(?:catalog|tests?|fixtures?|__tests__|__fixtures__|__mocks__|test-utils(?:-[^/.]+)?|\.storybook|demos?)(?:\/|\.|$)|\.(?:test(?:-d)?|spec|stories)(?:\.|$)/
 const testWorkspace =
@@ -40,11 +34,14 @@ const testWorkspace =
 
 function layer(pkg: Workspace) {
   if (testWorkspace.test(pkg.dir) || toolPackages.has(pkg.name)) return 4
-  if (pkg.name === 'thestralui' || pkg.name === '@thestralui/ui') return 3
-  if (pkg.dir.startsWith('code/ui/') || componentPackages.has(pkg.name)) return 2
+  if (pkg.name === 'thestralui') return 3
+  if (pkg.dir.startsWith('packages/ui/') || componentPackages.has(pkg.name)) return 2
   if (foundations.has(pkg.name)) return 0
   if (pkg.dir.startsWith('packages/content/fonts/')) return 1
-  if (/^code\/(?:core|packages)\//.test(pkg.dir) && pkg.name !== '@thestralui/sandbox-ui')
+  if (
+    /^packages\/(?:content|integrations|platforms|core)\//.test(pkg.dir) &&
+    pkg.name !== '@thestralui/sandbox-ui'
+  )
     return 1
   return 4
 }
@@ -288,8 +285,8 @@ export function checkBoundaries(project: Project): Finding[] {
       const next = /^next(?:\/|$)/.test(specifier)
       if (
         (next &&
-          pkg.name !== '@thestralui/next-theme' &&
-          pkg.name !== '@thestralui/next-plugin') ||
+          !path.startsWith('packages/platforms/web/src/theme-persistence/') &&
+          pkg.name !== 'thestralui-loader') ||
         /^(?:expo-router(?:\/|$)|@supabase\/|@\/|@elevate\/)/.test(specifier) ||
         /^(?:src\/)?(?:server|app|infrastructure|application)(?:\/|$)/.test(physical) ||
         (relative &&

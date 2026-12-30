@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import type { Violation } from '../../repo/ci/lib/exceptions'
 
-const componentPath = (name: string) => `code/ui/thestralui/src/components/${name}.tsx`
+const componentPath = (name: string) => `packages/thestralui/src/components/${name}.tsx`
 
 // Forced colors can paint a backing rectangle behind glyphs that CSSOM never sees.
 // Crop a range to exclude control borders, outlines and other sources of contrast.
@@ -132,7 +132,7 @@ export async function checkForcedColors(page: Page, scheme: 'light' | 'dark') {
   }
   if ((await paintedContrast(busy, true)) <= 1) {
     violations.push({
-      path: 'code/ui/spinner/src/Spinner.tsx',
+      path: 'packages/ui/src/components/feedback/spinner/spinner.parts.tsx',
       rule: 'T-12-busy',
       snippet: scheme + ' busy indicator',
     })

@@ -2,11 +2,11 @@ import { describe, expect, test } from 'vitest'
 
 import { extractForWeb } from './lib/extract'
 
-const options = { options: { components: ['@thestralui/core', '@thestralui/tailwind'] } }
+const options = { options: { components: ['thestralui/styling', 'thestralui/tailwind'] } }
 
 async function compile(jsx: string, body = '') {
   const source = [
-    "import { View } from '@thestralui/tailwind'",
+    "import { View } from 'thestralui/tailwind'",
     "const colors = ['bg-[red]', 'bg-[blue]']",
     "const heavyColors = ['bg-[red]', 'bg-[blue]', 'bg-[pink]', 'bg-[orange]']",
     'export function Test({ dyn, seed, index }: { dyn: string; seed: number; index: number }) {',
@@ -150,4 +150,13 @@ describe('dynamic className on a tailwind View', () => {
       'Style prop className could not be safely extracted',
     ])
   })
+})
+
+test('the Tailwind entry is discovered when only the umbrella is configured', async () => {
+  const output = await extractForWeb(
+    `import { View as UtilityView } from 'thestralui/tailwind'
+     export const Demo = () => <UtilityView className="w-4 h-4" />`,
+    { options: { components: ['thestralui', 'thestralui/styling'] } }
+  )
+  expect(output.stats).toMatchObject({ found: 1, lowered: 1, flattened: 1, bailed: 0 })
 })

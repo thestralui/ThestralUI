@@ -2,7 +2,7 @@
 
 import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { createStyledContext } from '../../../styling/createStyledContext'
-import { type UniversalAnimatedNumber } from '../../../../../contracts/src/motion/animation-driver'
+import { type UniversalAnimatedNumber } from '@thestralui/contracts/motion/animation-driver'
 import React from 'react'
 
 import type { SheetContextValue } from './use-sheet-provider-props'

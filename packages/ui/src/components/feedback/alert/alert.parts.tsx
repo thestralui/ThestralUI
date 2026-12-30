@@ -1,3 +1,6 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+const HostButton = htmlTemplates.button.type
+
 import { ControlSymbol } from '../../media/icon/control-symbol'
 import { isWeb } from '../../../runtime/environment'
 import { getConfig } from '../../../styling/config'
@@ -157,7 +160,7 @@ export function createAlert(
           <DismissButton
             {...layout.dismiss}
             {...(isWeb
-              ? { render: <button type="button" aria-label={dismissLabel} /> }
+              ? { render: <HostButton type="button" aria-label={dismissLabel} /> }
               : { accessibilityLabel: dismissLabel })}
             onPress={() => {
               setDismissed(true)

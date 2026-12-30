@@ -1,6 +1,6 @@
-import { AnimatePresence } from '@thestralui/animate-presence'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, useMedia, View } from '@thestralui/core'
+import { AnimatePresence } from 'thestralui/unstyled'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, useMedia, View } from 'thestralui/styling'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

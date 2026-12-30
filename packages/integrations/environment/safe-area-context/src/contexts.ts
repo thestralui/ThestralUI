@@ -1,17 +1,10 @@
-import type { Context } from 'react'
-import type {
-  SafeAreaFrame,
-  SafeAreaInsets,
-} from '../../../../contracts/src/environment/insets'
-
-// Metro treats a require inside try as optional. The barrel also loads Sheet
-// for consumers that have no safe-area peer installed.
-export function loadContexts() {
+// A direct require in a try block makes the peer optional in Metro.
+// Navigation and Sheet must receive the same provider and context.
+export function loadContexts():
+  | typeof import('react-native-safe-area-context')
+  | undefined {
   try {
-    return require('react-native-safe-area-context') as {
-      SafeAreaInsetsContext: Context<SafeAreaInsets | null>
-      SafeAreaFrameContext: Context<SafeAreaFrame | null>
-    }
+    return require('react-native-safe-area-context')
   } catch {
     return undefined
   }

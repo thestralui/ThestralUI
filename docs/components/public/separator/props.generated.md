@@ -1,6 +1,6 @@
 # separator public props
 
-## `@thestralui/separator:Separator`, `@thestralui/ui:Separator`, `thestralui:Separator`
+## `thestralui/native:Separator`, `thestralui/separator:Separator`, `thestralui/unstyled:Separator`, `thestralui/web:Separator`, `thestralui:Separator`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

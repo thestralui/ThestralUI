@@ -1,4 +1,4 @@
-import type { LoweredModulePlan } from "@thestralui/compiler-core";
+import type { LoweredModulePlan } from "@thestralui/compiler/core";
 import { type MetroCompilerDiagnostic } from "./diagnostics.js";
 export declare const METRO_COMPILER_CACHE_VERSION = 7;
 export interface MetroCompilerCacheEntry {

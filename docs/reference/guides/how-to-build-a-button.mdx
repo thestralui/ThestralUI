@@ -44,7 +44,7 @@ To the point, here is the final code we'll end up with for our Button, ready to
 copy and paste right into your app:
 
 ```tsx
-import { getSize, getSpace } from '@thestralui/get-token'
+import { getSize, getSpace } from 'thestralui/styling'
 import {
   GetProps,
   SizeTokens,
@@ -55,7 +55,7 @@ import {
   styled,
   useTheme,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { cloneElement, isValidElement, useContext } from 'react'
 
 export const ButtonContext = createStyledContext({
@@ -203,7 +203,7 @@ We start with the assumption that we have a design system set up with tokens
 that use keys `sm`, `md`, and `lg` and a few themes:
 
 ```tsx
-import { createThestralUI, createTokens } from '@thestralui/core'
+import { createThestralUI, createTokens } from 'thestralui/styling'
 
 export default createThestralUI({
   tokens: createTokens({
@@ -254,7 +254,7 @@ like so:
 <MDXTabs.Content value="typed">
 
 ```tsx
-import { View, styled } from '@thestralui/core'
+import { View, styled } from 'thestralui/styling'
 
 const ButtonFrame = styled(View, {
   // displayName sets the React debugging identity
@@ -288,7 +288,7 @@ const ButtonFrame = styled(View, {
 <MDXTabs.Content value="string">
 
 ```tsx
-import { View, styled } from '@thestralui/core'
+import { View, styled } from 'thestralui/styling'
 
 const ButtonFrame = styled(View, {
   // displayName sets the React debugging identity
@@ -332,7 +332,7 @@ clauses) make the frame respond to interaction.
 Next we'll want a Text component to go inside:
 
 ```tsx
-import { Text, styled } from '@thestralui/core'
+import { Text, styled } from 'thestralui/styling'
 
 export const ButtonText = styled(Text, {
   displayName: 'ButtonText',
@@ -397,7 +397,7 @@ also working if we add new sizes later, use a branded
 [`styled.dynamic`](/docs/core/variants#dynamic-variants):
 
 ```tsx
-import { View, styled } from '@thestralui/core'
+import { View, styled } from 'thestralui/styling'
 
 const ButtonFrame = styled(View, {
   displayName: 'Button',
@@ -454,7 +454,7 @@ awkward. Since ThestralUI uses this pattern internally for many components, we'v
 made a small helper:
 
 ```tsx
-import { withStaticProperties } from '@thestralui/core'
+import { withStaticProperties } from 'thestralui/styling'
 
 export const Button = withStaticProperties(ButtonFrame, {
   Text: ButtonText,
@@ -515,7 +515,7 @@ the existing `styled` function to re-style each piece, before re-exporting it
 again:
 
 ```tsx
-import { withStaticProperties } from '@thestralui/core'
+import { withStaticProperties } from 'thestralui/styling'
 
 import { Button } from './OurButton'
 
@@ -558,7 +558,7 @@ keeping the compound API:
 
 ```tsx
 import { createContext, useContext } from 'react'
-import { SizeTokens, GetProps, createStyledHOC, withStaticProperties } from '@thestralui/core'
+import { SizeTokens, GetProps, createStyledHOC, withStaticProperties } from 'thestralui/styling'
 import { Button } from './OurButton'
 
 const SizeContext = createContext<SizeTokens>('md')
@@ -607,7 +607,7 @@ Finally we get to use `createStyledContext`. We just change from `createContext`
 to:
 
 ```tsx
-import { createStyledContext } from '@thestralui/core'
+import { createStyledContext } from 'thestralui/styling'
 
 export const ButtonContext = createStyledContext({
   size: 'md' as SizeTokens,
@@ -623,7 +623,7 @@ And now, bringing back the full example, we add an extra property to each
 `styled` component, `context`:
 
 ```tsx
-import { View, styled, createStyledContext } from '@thestralui/core'
+import { View, styled, createStyledContext } from 'thestralui/styling'
 
 export const ButtonContext = createStyledContext({
   size: 'md' as SizeTokens,
@@ -720,7 +720,7 @@ functional component. It will still work nicely with the ThestralUI themes and
 sizes, showing how you can use them together with external React components.
 
 ```tsx
-import { getTokens, useTheme } from '@thestralui/core'
+import { getTokens, useTheme } from 'thestralui/styling'
 import * as React from 'react'
 
 const ButtonIcon = (props: { children: React.ReactNode }) => {

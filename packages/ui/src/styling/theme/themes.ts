@@ -4,7 +4,7 @@ import {
   highContrastName,
   getHighContrastValues,
   type ContrastThemes,
-} from '../../../../core/src/theme/inheritance'
+} from '@thestralui/core/theme/inheritance'
 export { highContrastName, getHighContrastValues }
 
 export function addHighContrastThemes(
@@ -32,23 +32,12 @@ export function addHighContrastThemes(
   }
 }
 
-const schemeKey = /* @__PURE__ */ Symbol.for('thestralui.theme.scheme')
-
-export function getAuthoredThemeScheme(theme: any): 'light' | 'dark' | undefined {
-  const scheme = theme[schemeKey]
-  return scheme === 'light' || scheme === 'dark' ? scheme : undefined
-}
-
-export function setAuthoredThemeScheme<T>(target: T, scheme: 'light' | 'dark'): T {
-  Object.defineProperty(target, schemeKey, { value: scheme })
-  return target
-}
-
-export function copyAuthoredThemeScheme<T>(target: T, source: any): T {
-  const scheme = getAuthoredThemeScheme(source)
-  if (scheme) setAuthoredThemeScheme(target, scheme)
-  return target
-}
+import { copyAuthoredThemeScheme } from '@thestralui/core/theme/scheme'
+export {
+  copyAuthoredThemeScheme,
+  getAuthoredThemeScheme,
+  setAuthoredThemeScheme,
+} from '@thestralui/core/theme/scheme'
 
 // a client that rebuilds its themes from the generated css has no theme
 // objects to read the authored scheme from, so each authored theme's rule

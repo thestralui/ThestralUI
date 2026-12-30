@@ -1,0 +1,49 @@
+{
+  "name": "@thestralui/test-native",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "main": "index.js",
+  "module": "index.mjs",
+  "exports": {
+    ".": {
+      "browser": "./index.mjs",
+      "module": "./index.mjs",
+      "import": "./index.node.mjs",
+      "require": "./index.js"
+    },
+    "./pressability": "./pressability.js",
+    "./styleAttributes": "./styleAttributes.js",
+    "./pressEvent": {
+      "types": "./pressEvent.d.ts",
+      "default": "./pressEvent.js"
+    },
+    "./styling": {
+      "types": "./styling.d.ts",
+      "default": "./styling.cjs"
+    },
+    "./entry": {
+      "types": "./entry.d.ts",
+      "default": "./entry.cjs"
+    }
+  },
+  "peerDependencies": {
+    "@babel/core": "*",
+    "@react-native/babel-preset": "*",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "@babel/core": {
+      "optional": true
+    },
+    "@react-native/babel-preset": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  },
+  "private": true,
+  "devDependencies": {
+    "thestralui": "workspace:*"
+  }
+}

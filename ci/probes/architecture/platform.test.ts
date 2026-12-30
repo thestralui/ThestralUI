@@ -1,7 +1,7 @@
 import { test } from 'bun:test'
 import { assertViolation } from './fixture'
 
-const pkg = 'code/ui/platform-example'
+const pkg = 'packages/ui'
 const file = pkg + '/src/shared.ts'
 const clean = {
   [pkg + '/package.json']: JSON.stringify({

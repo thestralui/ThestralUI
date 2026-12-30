@@ -8,10 +8,10 @@ your config carries.
 
 | Driver | Package | Best For |
 |--------|---------|----------|
-| CSS | `@thestralui/animations-css` | Web-only apps, smallest bundle |
-| React Native | `@thestralui/animations-react-native` | Native apps, basic animations |
-| Reanimated | `@thestralui/animations-reanimated` | Native apps, best performance |
-| Motion | `@thestralui/animations-motion` | Cross-platform spring physics |
+| CSS | `thestralui/animations/css` | Web-only apps, smallest bundle |
+| React Native | `thestralui/animations/rn` | Native apps, basic animations |
+| Reanimated | `thestralui/animations/reanimated` | Native apps, best performance |
+| Motion | `thestralui/animations/motion` | Web-only Motion integration |
 
 ## Configuration
 
@@ -19,19 +19,30 @@ The v6 config uses CSS on web and Reanimated on native with identical presets.
 Install `react-native-reanimated@4.7.1` and `react-native-worklets@0.13.0`
 in native apps. Bare React Native needs `react-native-worklets/plugin` last in
 Babel's plugins list. Expo's preset configures it automatically. To override
-the driver, use a `@thestralui/config` animation entry.
+the driver, use a `thestralui/presets/v6` animation entry.
 
 ```tsx
-import { defaultConfig } from '@thestralui/config/v6'
-import { animationsCSS } from '@thestralui/config/animations-css'
-// or: '@thestralui/config/animations-rn'
-// or: '@thestralui/config/animations-reanimated'
-// or: '@thestralui/config/animations-motion'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { animationsCSS } from 'thestralui/animations/css'
+// or: 'thestralui/animations/rn'
+// or: 'thestralui/animations/reanimated'
+// or: 'thestralui/animations/motion'
 
 export const config = createThestralUI({
   ...defaultConfig,
   animations: animationsCSS,
 })
+```
+
+For Motion, install `@thestralui/motion` and `motion`. Register the integration
+in the web configuration, including SSR, before creating the driver.
+
+```tsx
+import * as motion from '@thestralui/motion'
+import { setupMotion, animationsMotion } from 'thestralui/animations/motion'
+
+setupMotion(motion)
+export const animations = animationsMotion
 ```
 
 ## Defining Animations
@@ -41,7 +52,7 @@ export const config = createThestralUI({
 Uses CSS transition strings:
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-css'
+import { createAnimations } from 'thestralui/animations/css'
 
 const animations = createAnimations({
   fast: 'ease-in 150ms',
@@ -56,7 +67,7 @@ const animations = createAnimations({
 Use spring physics config:
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-react-native'
+import { createAnimations } from 'thestralui/animations/rn'
 
 const animations = createAnimations({
   fast: {

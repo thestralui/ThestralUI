@@ -11,7 +11,7 @@ import { styledDynamic } from './styledDynamic'
 import type { FrontendComponent, StyleFrontend } from './styleFrontend'
 import { warnOnce } from '../runtime/warnOnce'
 import type { GetRef } from './types/GetRef'
-import { getReactNativeConfig } from '../runtime/ports/setupReactNative'
+import { getReactNativeConfig } from './setupReactNative'
 import type {
   GetBaseStyles,
   GetNonStyledProps,

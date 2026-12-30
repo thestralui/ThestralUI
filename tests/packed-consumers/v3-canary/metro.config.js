@@ -10,9 +10,9 @@ config.serializer.getPolyfills = ({ platform }) =>
 module.exports = withThestralUI(config, {
   components: [
     'thestralui',
-    '@thestralui/select',
-    '@thestralui/sheet',
-    '@thestralui/tailwind',
+    'thestralui/select',
+    'thestralui/sheet',
+    'thestralui/tailwind',
   ],
   config: './thestralui.config.ts',
 })

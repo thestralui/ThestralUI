@@ -34,11 +34,17 @@ import {
   styled,
   Theme,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
-import { GlassButton, type GlassButtonProps } from '@thestralui/glass/native-button'
+import {
+  GlassButton as DeviceButton,
+  type GlassButtonProps,
+} from 'thestralui/glass/native-button'
 
 import { isValidElement } from 'react'
+
+// Only the native skin delegates to the system button.
+const GlassButton = process.env.THESTRALUI_TARGET === 'native' ? DeviceButton : undefined
 
 export type ButtonSize = ComponentSize | boolean
 

@@ -6,7 +6,7 @@
   },
   "references": [
     {
-      "path": "../../../../code/core/core"
+      "path": "../../../core"
     }
   ],
   "include": [

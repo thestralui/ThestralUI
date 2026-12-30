@@ -1,3 +1,5 @@
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+
 import { ControlSymbol } from '../../media/icon/control-symbol'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { isWeb } from '../../../runtime/environment'
@@ -13,13 +15,13 @@ import type { BreadcrumbItem, BreadcrumbsProps, OverflowProps } from './breadcru
 
 const Frame = styled(View, {
   displayName: 'Breadcrumbs',
-  render: 'nav',
+  render: htmlTemplates.nav.type,
   // A nested theme can reverse the ink on a transparent trail. Use only
   // enough of its own surface for the labels to contrast in either scheme.
   backgroundColor: 'background/61 dark:background/47',
 })
 const List = styled(View, {
-  render: 'ol',
+  render: htmlTemplates.ol.type,
   flexDirection: 'row',
   alignItems: 'center',
   flexWrap: 'wrap',
@@ -28,7 +30,7 @@ const List = styled(View, {
   gap: '2',
 })
 const Item = styled(View, {
-  render: 'li',
+  render: htmlTemplates.li.type,
   flexDirection: 'row',
   alignItems: 'center',
   gap: '2',

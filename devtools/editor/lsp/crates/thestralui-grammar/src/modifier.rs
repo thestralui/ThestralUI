@@ -1,6 +1,6 @@
 // The one global modifier namespace, built from a config snapshot.
 //
-// A port of `modifierRegistry.ts` in `@thestralui/style-grammar`, over the tables
+// A port of `modifierRegistry.ts` in `@thestralui/core/style-grammar`, over the tables
 // in `generated.rs`, which that package writes. There is a single namespace on
 // purpose: a name may mean exactly one thing, so a config whose media key
 // collides with a state or theme name loses the collision rather than making a

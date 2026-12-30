@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "rootDir": "../../..",
     "esModuleInterop": true,
     "strictNullChecks": true,
     "noUncheckedIndexedAccess": true,

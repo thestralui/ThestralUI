@@ -9,7 +9,6 @@ import {
 } from '../navigation-stack/navigation-layout'
 import {
   Platform,
-  StyleSheet,
   View,
   useWindowDimensions,
 } from '../navigation-stack/navigation-primitives'
@@ -132,7 +131,7 @@ export function NavigationSplitView({
   )
 }
 
-const styles = StyleSheet.create({
+const styles = {
   columns: { flex: 1, flexDirection: 'row' },
   railStatusBar: { position: 'absolute', top: 0, start: 0, end: -railDividerWidth },
   detail: { flex: 1, minWidth: 0 },
@@ -144,4 +143,4 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
   },
   top: { flexShrink: 0, borderStyle: 'solid' },
-})
+} as const

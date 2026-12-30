@@ -16,52 +16,34 @@
       "path": "../../devtools/cli"
     },
     {
-      "path": "../../packages/content/palettes"
-    },
-    {
-      "path": "../../code/core/config"
-    },
-    {
-      "path": "../../code/core/core"
-    },
-    {
       "path": "../../packages/content/fonts/inter"
     },
     {
-      "path": "../../code/core/shorthands"
+      "path": "../../packages/content/icons"
     },
     {
-      "path": "../../code/core/themes"
+      "path": "../../packages/content/palettes"
     },
     {
-      "path": "../../code/core/web"
+      "path": "../../packages/content/presets"
     },
     {
-      "path": "../../code/packages/local-icons"
+      "path": "../../packages/content/themes"
     },
     {
-      "path": "../../code/ui/alert"
+      "path": "../../packages/core"
     },
     {
-      "path": "../../code/ui/aspect-ratio"
+      "path": "../../packages/platforms/web"
     },
     {
-      "path": "../../code/ui/badge"
+      "path": "../../packages/thestralui"
     },
     {
-      "path": "../../code/ui/breadcrumbs"
+      "path": "../../packages/integrations/motion/motion"
     },
     {
-      "path": "../../code/ui/empty"
-    },
-    {
-      "path": "../../code/ui/kbd"
-    },
-    {
-      "path": "../../code/ui/skeleton"
-    },
-    {
-      "path": "../../code/ui/toast"
+      "path": "../../packages/ui"
     }
   ],
   "include": [

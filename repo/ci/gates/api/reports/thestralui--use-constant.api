@@ -1,4 +1,0 @@
-# @thestralui/use-constant
-
-[. types] types/index.d.ts
-useConstant = export declare function useConstant<T>(fn: () => T): T;

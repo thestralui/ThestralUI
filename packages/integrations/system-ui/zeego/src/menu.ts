@@ -1,4 +1,4 @@
-import type { NativeMenuAdapter } from '../../../../contracts/src/system-ui/menus'
+import type { NativeMenuAdapter } from '@thestralui/contracts/system-ui/menus'
 
 export function loadZeego(): NativeMenuAdapter | null {
   try {

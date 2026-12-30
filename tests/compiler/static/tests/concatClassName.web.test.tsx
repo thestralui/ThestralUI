@@ -1,4 +1,4 @@
-import { concatClassName } from '@thestralui/static'
+import { concatClassName } from '@thestralui/compiler'
 import { expect, test } from 'vitest'
 
 test(`concatClassName - leave regular`, () => {

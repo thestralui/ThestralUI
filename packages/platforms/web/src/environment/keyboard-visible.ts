@@ -1,4 +1,4 @@
-import type { KeyboardMetrics } from '../../../../contracts/src/environment/insets'
+import type { KeyboardMetrics } from '@thestralui/contracts/environment/insets'
 import { useKeyboardFrame as useFrame } from './keyboard-frame'
 
 /** Browsers expose a visual viewport, but don't report a native keyboard frame. */

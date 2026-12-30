@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   ThestralUIProvider,
@@ -7,7 +7,7 @@ import {
   View,
   styled,
   createStyledHOC,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { Button } from 'thestralui'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'

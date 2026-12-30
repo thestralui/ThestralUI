@@ -98,13 +98,13 @@ module.exports = {
   ],
   module: {
     rules: [
-      // Process react-native-reanimated and @thestralui/animations-reanimated with Babel plugin
+      // Process react-native-reanimated and @thestralui/reanimated with Babel plugin
       // The reanimated babel plugin transforms 'worklet' directives for web
       {
         test: /\.(js|ts)x?$/,
         include: [
           /node_modules\/(react-native-reanimated|react-native-worklets)/,
-          /code\/core\/animations-reanimated/,
+          /packages\/integrations\/motion\/reanimated/,
         ],
         resolve: {
           fullySpecified: false,

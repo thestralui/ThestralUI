@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { checkPolicyRoot, compare, inspect } from './check'
 import ciRoot from './ci-root.json'
+import usage from '../../../devtools/cli/tests/package-migration/usage.json'
 
 function audit(files: Record<string, string>) {
   const root = mkdtempSync(join(tmpdir(), 'ring-check-'))
@@ -120,18 +121,17 @@ test('portable declaration compilation and contracts reject ambient and runtime 
 })
 
 test('legacy imports, augmentations and bundler aliases are guarded beyond library source', () => {
+  const { oldAlias, oldTarget, oldRequire, oldAugmentation } = usage
   const results = audit({
     'packages/ui/package.json': '{"name":"@thestralui/ui"}',
     'packages/ui/src/index.ts': 'export type A = string',
-    'apps/docs/vite.config.ts':
-      "export default { resolve: { alias: { '@thestralui/ui': '@thestralui/button' } } }",
-    'tests/consumer/index.ts':
-      "require('@thestralui/core'); declare module '@thestralui/checkbox' {}",
+    'apps/docs/vite.config.ts': `export default { resolve: { alias: { '${oldAlias}': '${oldTarget}' } } }`,
+    'tests/consumer/index.ts': `require('${oldRequire}'); declare module '${oldAugmentation}' {}`,
   })
-  expect(results).toContain('legacy-alias | @thestralui/ui')
-  expect(results).toContain('legacy-alias | @thestralui/button')
-  expect(results).toContain('legacy | @thestralui/core')
-  expect(results).toContain('legacy-augmentation | @thestralui/checkbox')
+  expect(results).toContain('legacy-alias | ' + oldAlias)
+  expect(results).toContain('legacy-alias | ' + oldTarget)
+  expect(results).toContain('legacy | ' + oldRequire)
+  expect(results).toContain('legacy-augmentation | ' + oldAugmentation)
 })
 
 test('import-time writes, Expo view bodies, native headers and build dependencies are checked', () => {
@@ -197,7 +197,7 @@ test('compiler core can only reach portable modules and the compiler cannot call
     'devtools/cli/package.json': '{"name":"@thestralui/cli"}',
     'devtools/cli/src/index.ts': 'export const run = () => {}',
     'devtools/compiler/package.json':
-      '{"name":"@thestralui/compiler-core","dependencies":{"@thestralui/cli":"*"}}',
+      '{"name":"@thestralui/compiler","dependencies":{"@thestralui/cli":"*"}}',
     'devtools/compiler/src/core/index.ts': "export * from './graph'",
     'devtools/compiler/src/core/graph.ts':
       "export type { Hash } from '../node/hash'; import 'node:fs'",
@@ -467,17 +467,17 @@ test('relative paths and aliases cannot re-enter the previous UI workspaces', ()
   const results = audit({
     ...pendingUI,
     'package.json': JSON.stringify({ workspaces: ['code/**', 'devtools/**'] }),
-    'code/core/web/package.json': '{"name":"@thestralui/web"}',
-    'code/core/web/src/index.ts': 'export interface View {}',
+    'code/previous/renderer/package.json': '{"name":"@thestralui/web"}',
+    'code/previous/renderer/src/index.ts': 'export interface View {}',
     'packages/ui/tsconfig.json': JSON.stringify({
-      compilerOptions: { paths: { '@host': ['../../code/core/web/src/index'] } },
+      compilerOptions: { paths: { '@host': ['../../code/previous/renderer/src/index'] } },
     }),
     'packages/ui/src/hooks/view.ts':
-      "import type {View} from '@host'; export type Host = import('../../../../code/core/web/src/index').View",
+      "import type {View} from '@host'; export type Host = import('../../../../code/previous/renderer/src/index').View",
   })
-  expect(results).toContain('view.ts | legacy-target | @host → code/core/web')
+  expect(results).toContain('view.ts | legacy-target | @host → code/previous/renderer')
   expect(results).toContain(
-    'view.ts | legacy-target | ../../../../code/core/web/src/index → code/core/web'
+    'view.ts | legacy-target | ../../../../code/previous/renderer/src/index → code/previous/renderer'
   )
 })
 

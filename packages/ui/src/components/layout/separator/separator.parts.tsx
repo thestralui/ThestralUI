@@ -3,7 +3,7 @@
 import { isWeb } from '../../../runtime/environment'
 import { View } from '../../../styling/types/native-view'
 import { styled } from '../../../styling/styled'
-import { type NativeValue } from '../../../../../core/src/controls/platform'
+import { type NativeValue } from '@thestralui/core/controls/platform'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { SystemSeparator } from '../../../styling/systemComponents'
 

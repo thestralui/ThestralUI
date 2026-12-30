@@ -5,11 +5,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../../..')
-const dir = join(root, 'code/core/themes')
+const dir = join(root, 'packages/content/themes')
 const destination = join(root, 'packages/content/themes/src/generated.ts')
-const stage = () =>
-  execFileSync('bun', [join(root, 'repo/build/package-sources.ts'), 'themes'])
-stage()
 const temp = await mkdtemp(join(tmpdir(), 'thestralui-themes-'))
 try {
   const generated = join(temp, 'theme-output.ts')
@@ -30,11 +27,12 @@ try {
   ])
   if (process.argv.includes('--check')) {
     if (!(await readFile(generated)).equals(await readFile(destination))) {
-      throw Error('src/generated.ts is stale. Run bun run generate in code/core/themes.')
+      throw Error(
+        'src/generated.ts is stale. Run bun run generate in packages/content/themes.'
+      )
     }
   } else {
     await copyFile(generated, destination)
-    stage()
   }
 } finally {
   await rm(temp, { recursive: true, force: true })

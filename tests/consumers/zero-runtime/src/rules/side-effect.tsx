@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 // a bare side-effect ThestralUI import: its effects are unknown, so erasure refuses
 // to remove it rather than guessing
-import '@thestralui/core'
+import 'thestralui/styling'
 import { View } from 'thestralui'
 
 function SideEffect() {

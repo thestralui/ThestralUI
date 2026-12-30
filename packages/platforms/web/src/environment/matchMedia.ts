@@ -2,7 +2,7 @@ import { getBrowserMatchMedia } from './browserMedia'
 import type {
   MatchMedia,
   MediaQueryList,
-} from '../../../../contracts/src/environment/viewport'
+} from '@thestralui/contracts/environment/viewport'
 
 export const matchMedia =
   (typeof window !== 'undefined' && getBrowserMatchMedia()) || matchMediaFallback

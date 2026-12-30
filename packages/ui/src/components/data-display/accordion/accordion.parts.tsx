@@ -6,7 +6,7 @@ import { createRefComponent } from '../../../runtime/refs/compose-refs'
 import { getConfig } from '../../../styling/config'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
-import { type NativeValue } from '../../../../../core/src/controls/platform'
+import { type NativeValue } from '@thestralui/core/controls/platform'
 import { Collapsible } from '../collapsible'
 import { createCollection } from '../../../behaviors/collection/Collection'
 import { useComposedRefs } from '../../../runtime/refs'
@@ -400,7 +400,7 @@ type AccordionItemContextValue = {
 }
 const { Provider: AccordionItemProvider, useStyledContext: useAccordionItemContext } =
   createStyledContext<AccordionItemContextValue>(undefined, ITEM_NAME)
-type AccordionItemElement = GetRef<typeof Collapsible>
+type AccordionItemElement = ThestralUIElement
 type CollapsibleProps = React.ComponentPropsWithoutRef<typeof Collapsible>
 interface AccordionItemProps extends Omit<
   CollapsibleProps,

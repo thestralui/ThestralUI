@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [
     react(),
     thestraluiPlugin({
-      components: ['thestralui', '@thestralui/tailwind'],
+      components: ['thestralui', 'thestralui/tailwind'],
       config: 'src/thestralui.config.ts',
       useReactNativeWebLite: true,
     }),

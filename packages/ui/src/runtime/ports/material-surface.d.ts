@@ -1,5 +1,0 @@
-export function surfaceFills(controls?: {
-  systemColors?(dark: boolean): {
-    systemSurface?: string
-  }
-}): `${string} dark:${string}` | undefined

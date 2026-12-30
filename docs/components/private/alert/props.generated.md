@@ -1,6 +1,6 @@
 # alert public props
 
-## `@thestralui/alert:Alert`
+## `@thestralui/private-ui/alert:Alert`
 
 Inherits [thestralui:View](../../shared/base-view.generated.md).
 

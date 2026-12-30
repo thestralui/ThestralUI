@@ -1,7 +1,7 @@
 import type { SystemSliderProps } from './system-slider.types'
 import { InputHost } from '../segmented-control/system-segmented-control.ios'
 import { useId, useState } from 'react'
-import { inputRange } from '../../../../../core/src/controls/range'
+import { inputRange } from '@thestralui/core/controls/range'
 export function SystemSlider(props: SystemSliderProps) {
   const range = inputRange(props.value, props.min, props.max, props.step)
   // UIKit needs the last reachable tick as its upper bound. A partial

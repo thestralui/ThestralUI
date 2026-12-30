@@ -3,7 +3,7 @@ import {
   StackZIndexRoot,
   ZIndexHardcodedContext,
   ZIndexStackContext,
-} from '@thestralui/z-index-stack'
+} from 'thestralui/unstyled'
 import { useContext, useState } from 'react'
 import { Button, Text, YStack } from 'thestralui'
 

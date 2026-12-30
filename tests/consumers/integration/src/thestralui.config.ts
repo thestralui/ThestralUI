@@ -1,5 +1,5 @@
 import { createThestralUI } from 'thestralui'
-import { shorthands } from '@thestralui/shorthands'
+import { shorthands } from '@thestralui/presets/shorthands'
 import { themes } from '@thestralui/themes'
 
 import { animations } from './animations'

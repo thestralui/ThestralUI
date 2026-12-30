@@ -3,13 +3,15 @@ title: Native navigation themes
 description: Use the active ThestralUI theme for stack headers, tab bars, and screen backgrounds.
 ---
 
-Add `"@thestralui/native-nav-theme": "workspace:*"` to your app's dependencies when
-the app and this private package share a workspace. Keep your existing routes and
-navigator packages. Call `useNativeNavigationTheme()` inside the ThestralUI
+The navigation components and router adapters are private. In a shared workspace,
+add `"@thestralui/private-ui": "workspace:*"` to your app's dependencies.
+Keep your existing routes and navigator packages. Call `useNativeNavigationTheme()` inside the ThestralUI
 provider, in the component that renders your navigator.
 
 The hook reads the nearest theme's resolved color values on iOS, Android and web.
-The navigation theme uses these tokens and supplies the platform's system fonts.
+It returns `theme` and `surfaces`. The app's React Navigation adapter derives
+screen options from `theme`. The navigation theme uses these tokens and supplies
+the platform's system fonts.
 Use color strings in the light and dark palettes for these roles. A native-only
 opaque color such as `PlatformColor()` takes the same fallback as a missing token.
 
@@ -17,7 +19,7 @@ opaque color such as `PlatformColor()` takes the same fallback as a missing toke
 | --- | --- |
 | Screen background and card (headers and tab bar) | `background` |
 | Title text | `color` |
-| Primary tint and selected tabs | `accent-background`, falling back to text |
+| Primary tint and selected tabs | `accent`, then `accent-background`, then the scheme’s default blue |
 | Inactive tabs | `placeholder-color`, falling back to text |
 | Border | `border-color`, falling back to the scheme's neutral border |
 | Notification | `red-10`, falling back to the primary tint |
@@ -31,16 +33,17 @@ navigator. This example uses the app's existing screen components.
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { useNativeNavigationTheme } from '@thestralui/native-nav-theme'
+import { useNativeNavigationTheme } from '@thestralui/private-ui/navigation-theme'
+import { getNativeStackScreenOptions, getTabScreenOptions } from '@thestralui/private-ui/react-navigation'
 import { DetailsScreen, HomeScreen, SavedScreen } from './screens'
 
 const Stack = createNativeStackNavigator()
 const Tabs = createBottomTabNavigator()
 
 function LibraryTabs() {
-  const { tabScreenOptions } = useNativeNavigationTheme()
+  const { theme } = useNativeNavigationTheme()
   return (
-    <Tabs.Navigator screenOptions={tabScreenOptions}>
+    <Tabs.Navigator screenOptions={getTabScreenOptions(theme)}>
       <Tabs.Screen name="Home" component={HomeScreen} />
       <Tabs.Screen name="Saved" component={SavedScreen} />
     </Tabs.Navigator>
@@ -48,10 +51,10 @@ function LibraryTabs() {
 }
 
 export function AppNavigation() {
-  const { theme, nativeStackScreenOptions } = useNativeNavigationTheme()
+  const { theme } = useNativeNavigationTheme()
   return (
     <NavigationContainer theme={theme}>
-      <Stack.Navigator screenOptions={nativeStackScreenOptions}>
+      <Stack.Navigator screenOptions={getNativeStackScreenOptions(theme)}>
         <Stack.Screen name="Library" component={LibraryTabs} options={{ headerShown: false }} />
         <Stack.Screen
           name="Details"
@@ -77,7 +80,8 @@ scheme. An app with a theme preference can pass its selected theme name to
 `defaultTheme`.
 
 ```tsx fileName="app/_layout.tsx"
-import { useNativeNavigationTheme } from '@thestralui/native-nav-theme'
+import { useNativeNavigationTheme } from '@thestralui/private-ui/navigation-theme'
+import { getNativeStackScreenOptions } from '@thestralui/private-ui/react-navigation'
 import { Stack } from 'expo-router'
 import { ThemeProvider } from 'expo-router/react-navigation'
 import { useColorScheme } from 'react-native'
@@ -94,10 +98,10 @@ export default function RootLayout() {
 }
 
 function ThemedStack() {
-  const { theme, nativeStackScreenOptions } = useNativeNavigationTheme()
+  const { theme } = useNativeNavigationTheme()
   return (
     <ThemeProvider value={theme}>
-      <Stack screenOptions={nativeStackScreenOptions}>
+      <Stack screenOptions={getNativeStackScreenOptions(theme)}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
     </ThemeProvider>
@@ -112,12 +116,13 @@ and earlier, import `ThemeProvider` from `@react-navigation/native`.
 For the JavaScript tab bar, pass the tab options in the tab group's layout.
 
 ```tsx fileName="app/(tabs)/_layout.tsx"
-import { useNativeNavigationTheme } from '@thestralui/native-nav-theme'
-import { Tabs } from 'expo-router'
+import { useNativeNavigationTheme } from '@thestralui/private-ui/navigation-theme'
+import { getTabScreenOptions } from '@thestralui/private-ui/react-navigation'
+import { Tabs } from 'expo-router/js-tabs'
 
 export default function TabLayout() {
-  const { tabScreenOptions } = useNativeNavigationTheme()
-  return <Tabs screenOptions={tabScreenOptions} />
+  const { theme } = useNativeNavigationTheme()
+  return <Tabs screenOptions={getTabScreenOptions(theme)} />
 }
 ```
 
@@ -126,12 +131,12 @@ each trigger the name of a route in the group. Use `expo-router/native-tabs`
 on SDK 58 and later, or `expo-router/unstable-native-tabs` on SDKs 55–57.
 
 ```tsx fileName="app/(tabs)/_layout.tsx"
-import { useNativeNavigationTheme } from '@thestralui/native-nav-theme'
+import { useNativeNavigationTheme } from '@thestralui/private-ui/navigation-theme'
 import { NativeTabs } from 'expo-router/native-tabs'
 
 export default function TabLayout() {
-  const { theme, tabScreenOptions } = useNativeNavigationTheme()
-  const inactive = tabScreenOptions.tabBarInactiveTintColor
+  const { theme } = useNativeNavigationTheme()
+  const inactive = theme.colors.inactive
   const active = theme.colors.primary
   return (
     <NativeTabs
@@ -156,8 +161,10 @@ the theme's screen background. [Expo native tab properties](https://docs.expo.de
 ## System navigation components
 
 With Expo Router 58, mount `NavigationStackProvider` once in the root layout and
-put `NavigationStack` inside it. The provider takes the router hosts installed
-by your app. This keeps the navigation state and the screen registered with
+put `NavigationStack` inside it. Pass the result of `createStackAdapter` to the provider. It
+uses the router components installed by your app. Wrap the entire split view,
+including the stack and nested scroll content, in `NavigationScreenProvider`.
+The screen adapter looks up its native hosts only when a screen needs them. This keeps the navigation state and the screen registered with
 UIKit in the same router instance.
 
 ```tsx
@@ -166,10 +173,12 @@ import { ThemeProvider, useIsFocused, useNavigationState, useRoute } from 'expo-
 import {
   NavigationStack,
   NavigationStackProvider,
-  type NavigationStackHosts,
-} from '@thestralui/native-nav-theme/stack'
+} from '@thestralui/private-ui/navigation-stack'
+import { createStackAdapter } from '@thestralui/private-ui/expo-stack'
+import { NavigationScreenProvider } from '@thestralui/private-ui/navigation-tabs'
+import { screenHosts } from '@thestralui/react-native-screens/navigation'
 
-const hosts: NavigationStackHosts = {
+const hosts = createStackAdapter({
   Stack,
   ThemeProvider,
   useIsFocused,
@@ -177,26 +186,44 @@ const hosts: NavigationStackHosts = {
     const route = useRoute()
     return useNavigationState((state) => state.routes[0]?.key === route.key)
   },
-}
+})
 
 export default function RootLayout() {
   return (
-    <NavigationStackProvider value={hosts}>
-      <NavigationStack />
-    </NavigationStackProvider>
+    <NavigationScreenProvider value={screenHosts}>
+      <NavigationStackProvider value={hosts}>
+        <NavigationStack />
+      </NavigationStackProvider>
+    </NavigationScreenProvider>
   )
 }
 ```
 
-Render `NavigationTabs` in the tabs layout. Pass the app’s `{ NativeTabs, Tabs }`
-from `expo-router/native-tabs` and `expo-router/js-tabs` as its `router` prop.
+The stack adapter preserves the navigator when you pass an inline host object
+with the same `Stack` and `ThemeProvider`. The tab adapter accepts the app’s
+two tab components. Pass the adapter as the `router` prop in the tabs layout.
+
+```tsx
+import { NativeTabs } from 'expo-router/native-tabs'
+import { Tabs } from 'expo-router/js-tabs'
+import { createTabRouter } from '@thestralui/private-ui/expo-tabs'
+import { NavigationTabs } from '@thestralui/private-ui/navigation-tabs'
+
+const router = createTabRouter({ NativeTabs, Tabs })
+
+export default function TabLayout() {
+  return <NavigationTabs router={router} items={[{ name: 'index', label: 'Home' }]} />
+}
+```
+
+
 Each item names a child route and supplies a localized label. Items also accept
 `symbol`, `selectedSymbol`, `badge`, `accessibilityLabel`, and a `renderIcon`
 for the drawn bar. Set `role="search"` on the search item. Use a nested
 `NavigationStack` in each tab that needs a header. Wrap the primary scroll view
 in `NavigationScrollContent` and set its `contentInsetAdjustmentBehavior` to
 `automatic` so the controller can track scrolling. For a scroll-to-top action,
-import `useNavigationScrollToTop` from `@thestralui/native-nav-theme/stack`.
+import `useNavigationScrollToTop` from `@thestralui/private-ui/navigation-stack`.
 Pass the scroll view ref, current header height, and an optional vertical-offset
 callback. Spread the returned `scrollViewProps` onto the scroll view and call
 `scrollToTop(animated)` from the action. This restores the expanded system title
@@ -255,11 +282,8 @@ strings or ThestralUI variables with a string `val`. Recompute these options
 when you change the palette.
 
 ```ts
-import {
-  createNativeNavigationTheme,
-  getNativeStackScreenOptions,
-  getTabScreenOptions,
-} from '@thestralui/native-nav-theme'
+import { createNativeNavigationTheme } from '@thestralui/private-ui/navigation-theme'
+import { getNativeStackScreenOptions, getTabScreenOptions } from '@thestralui/private-ui/react-navigation'
 
 const theme = createNativeNavigationTheme(
   { background: '#141821', color: '#f5f7fb', 'accent-background': '#b9c7ff' },

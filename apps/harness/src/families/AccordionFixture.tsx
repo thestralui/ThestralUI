@@ -1,3 +1,4 @@
+import { AccordionTrigger, AccordionContent } from 'thestralui/accordion'
 import { Accordion, Text } from 'thestralui'
 
 export function AccordionFixture() {
@@ -5,15 +6,15 @@ export function AccordionFixture() {
     <Accordion type="single" collapsible width="90%" maxWidth={480}>
       <Accordion.Item value="details">
         <Accordion.Header>
-          <Accordion.Trigger>
+          <AccordionTrigger>
             <Text>Inspection details</Text>
-          </Accordion.Trigger>
+          </AccordionTrigger>
         </Accordion.Header>
-        <Accordion.Content>
+        <AccordionContent>
           <Text>
             Panel contents are visible. Review notes on inflammation and circulation.
           </Text>
-        </Accordion.Content>
+        </AccordionContent>
       </Accordion.Item>
     </Accordion>
   )

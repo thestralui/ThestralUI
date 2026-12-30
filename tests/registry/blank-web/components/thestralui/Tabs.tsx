@@ -19,7 +19,7 @@ import {
   style,
   styled,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 export type TabsSize = ComponentSize | boolean
 

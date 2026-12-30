@@ -1,7 +1,7 @@
 import { test } from 'bun:test'
 import { assertViolation } from './fixture'
 
-const pkg = 'code/ui/widget/'
+const pkg = 'packages/ui/'
 const entry = pkg + 'src/Widget.native.tsx'
 const clean = {
   [pkg + 'package.json']: '{"name":"@thestralui/widget"}',
@@ -28,7 +28,7 @@ test('S-18 isolates shared adapters and the explicit same-style subpath', async 
     clean,
     {
       [pkg + 'src/Adapter.ts']:
-        "import {controlHost as host} from '@thestralui/native'; export const View = host('Glass') || require('@thestralui/glass/same-style')",
+        "import {controlHost as host} from 'thestralui/native'; export const View = host('Glass') || require('thestralui/glass/same-style')",
     },
     /Adapter.*same-style/
   )

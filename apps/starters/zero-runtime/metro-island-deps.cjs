@@ -34,26 +34,28 @@ module.exports = async function islandDependencies(island) {
       names.add(binding.imported.name)
     }
   }
-  const inputs = path.join(root, 'metro-imports', island)
+  // One linked graph lets Metro minify the dependency bindings together.
+  // Re-export through one facade per source to keep same-named imports distinct.
   const outdir = path.join(root, 'metro-dependencies', island)
-  mkdirSync(inputs, { recursive: true })
+  mkdirSync(outdir, { recursive: true })
   const modules = new Map()
-  const entryPoints = []
+  const bindings = []
   for (const [specifier, names] of entries) {
-    const name = specifier.replaceAll('/', '-') + '.js'
-    const input = path.join(inputs, name)
-    writeFileSync(
-      input,
-      `export { ${[...names].join(', ')} } from ${JSON.stringify(specifier)}\n`
-    )
-    entryPoints.push(input)
-    modules.set(specifier, path.join(outdir, name))
+    const aliases = []
+    for (const name of names) {
+      const id = 'v' + bindings.length
+      bindings.push(`export { ${name} as ${id} } from ${JSON.stringify(specifier)}`)
+      aliases.push(`${id} as ${name}`)
+    }
+    const facade = path.join(outdir, specifier.replaceAll('/', '-') + '.js')
+    writeFileSync(facade, `export { ${aliases.join(', ')} } from './shared.js'\n`)
+    modules.set(specifier, facade)
   }
   await build({
-    entryPoints,
-    outdir,
+    stdin: { contents: bindings.join('\n'), resolveDir: __dirname },
+    outfile: path.join(outdir, 'shared.js'),
     bundle: true,
-    splitting: true,
+    minify: true,
     format: 'esm',
     external: ['react', 'react-dom'],
     define: {

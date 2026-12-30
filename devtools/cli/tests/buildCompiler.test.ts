@@ -20,7 +20,7 @@ describe('CLI shared compiler runtime', () => {
         paths: { root, dotDir: path.join(root, '.thestralui') },
         thestraluiOptions: {
           config: './src/thestralui.config.ts',
-          components: ['thestralui', '@thestralui/tailwind'],
+          components: ['thestralui', 'thestralui/tailwind'],
         },
         target: 'web',
         dir: 'src/Root.tsx',
@@ -74,13 +74,13 @@ describe('strict project checking', () => {
       )
       await writeFile(
         join(root, 'thestralui.config.ts'),
-        `import { createThestralUI } from '@thestralui/core'
-import { defaultConfig } from '@thestralui/config/v6'
+        `import { createThestralUI } from 'thestralui'
+import { defaultConfig } from 'thestralui/presets/v6'
 export default createThestralUI(defaultConfig)`
       )
       await writeFile(
         join(root, 'thestralui.build.ts'),
-        `export default { config: './thestralui.config.ts', components: ['@thestralui/core'] }`
+        `export default { config: './thestralui.config.ts', components: ['thestralui/styling'] }`
       )
       for (const [value, status] of [
         ['backgroun', 1],
@@ -88,7 +88,7 @@ export default createThestralUI(defaultConfig)`
       ] as const) {
         await writeFile(
           join(root, 'App.tsx'),
-          `import { View } from '@thestralui/core'; export const App = () => <View bg="${value}" />`
+          `import { View } from 'thestralui/styling'; export const App = () => <View bg="${value}" />`
         )
         const result = spawnSync(
           process.execPath,

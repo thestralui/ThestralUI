@@ -24,7 +24,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../../reference/componen
 
 | Slot | Requirement | Omission |
 | --- | --- | --- |
-| Children | Optional | Required by `@thestralui/focus-scope:FocusScopeControllerProvider`. Other bindings accept an empty child list. |
+| Children | Optional | Required by `thestralui/unstyled:FocusScopeControllerProvider`. Other bindings accept an empty child list. |
 
 ## States
 

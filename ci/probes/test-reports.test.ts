@@ -23,7 +23,7 @@ import {
 } from './test-report-cases'
 
 const root = resolve(import.meta.dir, '../..')
-const file = 'code/core/style-grammar/src/__tests__/spring.test.ts'
+const file = 'packages/core/src/style/grammar/__tests__/spring.test.ts'
 
 test('the shared test-app server owns its port and preserves a failing shard', async () => {
   const fixture = await mkdtemp(join(tmpdir(), 'test-integrity-shared-app-'))
@@ -81,14 +81,14 @@ test('the report guard detects ignored and untracked files left by tests', async
       join(fixture, '.ignore'),
       '*.native.tsx\n.thestralui/\n.simple-package-*/\n'
     )
-    await write('code/already-present.native.tsx')
+    await write('packages/already-present.native.tsx')
     const before = testInputs(fixture)
     await write('tests/consumers/next-turbopack/node_modules/.vite/results.json')
     expect(() => assertNoTestOutputs(before, fixture)).not.toThrow()
     for (const path of [
       'apps/harness/src/usecases/CompilerExtraction.native.tsx',
       'devtools/package-build/__tests__/fixtures/.simple-package-leftover/package.json',
-      'code/.thestralui/next-turbopack-leftover/package.json',
+      'packages/.thestralui/next-turbopack-leftover/package.json',
       'tests/consumers/next-turbopack/untracked.txt',
       'apps/harness/android/app/src/Stray.kt',
       'apps/harness/ios/Stray.swift',
@@ -113,10 +113,7 @@ async function rejectSuite(source: string, expected: RegExp) {
       await mkdir(dirname(testFile), { recursive: true })
       await mkdir(join(fixture, 'repo/ci/gates'), { recursive: true })
       await symlink(join(root, 'node_modules'), join(fixture, 'node_modules'))
-      await writeFile(
-        join(fixture, 'code/core/style-grammar/package.json'),
-        '{"type":"module"}'
-      )
+      await writeFile(join(fixture, 'packages/core/package.json'), '{"type":"module"}')
       await writeFile(
         join(fixture, '.ignore'),
         'test-results/\nnode_modules/\nleaked.native.tsx\n'
@@ -149,7 +146,7 @@ test('a real Vitest case that passes only on retry fails the report gate', async
 test('a passing suite that leaves an ignored source file fails the report gate', async () => {
   await rejectSuite(
     "import { writeFileSync } from 'node:fs'\ntest('registered', () => writeFileSync('leaked.native.tsx', ''))\n",
-    /Tests left files under workspace roots:\s+code\/core\/style-grammar\/leaked\.native\.tsx/
+    /Tests left files under workspace roots:\s+packages\/core\/leaked\.native\.tsx/
   )
 }, 120_000)
 

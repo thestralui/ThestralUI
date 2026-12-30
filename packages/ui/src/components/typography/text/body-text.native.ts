@@ -1,3 +1,4 @@
+import { PlatformColor } from '../../../styling/ports/native-host'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { isAndroid } from '../../../runtime/environment'
 
@@ -22,10 +23,7 @@ export const labelText = isAndroid
     } as const)
   : ({
       get color() {
-        return (
-          require('../../../styling/ports/native-host').PlatformColor?.('labelColor') ??
-          'color'
-        )
+        return PlatformColor?.('labelColor') ?? 'color'
       },
       fontFamily: uiLabel.family,
       fontSize: uiLabel.size,

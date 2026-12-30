@@ -1,0 +1,32 @@
+import type { RefObject } from 'react';
+import type { ComponentContextI, ComponentSetState, ComponentSetStateShallow, PresenceContextProps, StaticConfig, ThestralUIComponentState, ThestralUIComponentStateRef, ThestralUIInternalConfig, TextProps, UsePresenceResult } from '../types/types.js';
+import type { ViewProps } from '../View.js';
+type UseComponentStateResult = {
+    props: ViewProps | TextProps | Record<string, any>;
+    startedUnhydrated: boolean;
+    curStateRef: ThestralUIComponentStateRef;
+    disabled: any;
+    groupName: string | undefined;
+    hasAnimationProp: boolean;
+    hasEnterStyle: boolean;
+    isAnimated: boolean;
+    isExiting: boolean;
+    isHydrated: boolean;
+    presence: UsePresenceResult | null;
+    presenceState: PresenceContextProps | null | undefined;
+    setState: ComponentSetState;
+    setStateShallow: ComponentSetStateShallow;
+    noClass: boolean;
+    state: ThestralUIComponentState;
+    stateRef: RefObject<ThestralUIComponentStateRef>;
+    inputStyle: 'css' | 'value';
+    outputStyle: 'css' | 'inline';
+    willBeAnimated: boolean;
+    willBeAnimatedClient: boolean;
+    reducedMotion: boolean;
+    platformPseudo: boolean;
+    finalizeStyleFlags(hasEnterStyle: boolean, hasPlatformPseudo: boolean): any;
+};
+export declare const useComponentState: (props: ViewProps | TextProps | Record<string, any>, animationDriver: ComponentContextI['animationDriver'], staticConfig: StaticConfig, _config: ThestralUIInternalConfig, hasAnimationProp: boolean) => UseComponentStateResult;
+export {};
+//# sourceMappingURL=useComponentState.d.ts.map

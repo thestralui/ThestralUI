@@ -1,0 +1,7 @@
+import type { Variable, VariableValGeneric } from '../types/types.js';
+type GetTokenBase = Variable | string | number | boolean | undefined | VariableValGeneric;
+export declare const getSize: (size: GetTokenBase) => Variable<number>;
+export declare const getSpace: (space: GetTokenBase) => Variable<number>;
+export declare const getRadius: (radius: GetTokenBase) => Variable<number>;
+export {};
+//# sourceMappingURL=index.d.ts.map

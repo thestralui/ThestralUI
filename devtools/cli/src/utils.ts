@@ -1,7 +1,8 @@
-import type { ThestralUIOptions, ThestralUIProjectInfo } from '@thestralui/static'
-import type { CLIResolvedOptions, CLIUserOptions } from '@thestralui/types'
+import type { ThestralUIOptions, ThestralUIProjectInfo } from '@thestralui/compiler'
+import type { CLIResolvedOptions, CLIUserOptions } from '@thestralui/compiler/config'
 import chalk from 'chalk'
-import { pathExists, readJSON } from 'fs-extra'
+import { readJSON } from 'fs-extra'
+import { getDefaultThestralUIConfigPath } from './options'
 import { join } from 'node:path'
 
 export async function getOptions({
@@ -16,7 +17,7 @@ export async function getOptions({
   let pkgJson = {}
   let config = ''
   try {
-    config = await getDefaultThestralUIConfigPath()
+    config = await getDefaultThestralUIConfigPath({ cwd: root })
   } catch {
     // Projects without a config can still supply package metadata.
   }
@@ -36,7 +37,9 @@ export async function getOptions({
 
   let finalOptions: ThestralUIOptions = filledOptions
   if (loadThestralUIOptions) {
-    const { loadThestralUIBuildConfigSync } = require('@thestralui/static/loadThestralUI')
+    const {
+      loadThestralUIBuildConfigSync,
+    } = require('@thestralui/compiler/loadThestralUI')
     finalOptions = loadThestralUIBuildConfigSync(filledOptions)
     if (!finalOptions.config) {
       console.warn(
@@ -64,27 +67,12 @@ export async function getOptions({
   }
 }
 
-const defaultPaths = ['thestralui.config.ts', join('src', 'thestralui.config.ts')]
-let cachedPath = ''
-
-async function getDefaultThestralUIConfigPath() {
-  if (cachedPath) return cachedPath
-  const existingPaths = await Promise.all(defaultPaths.map((path) => pathExists(path)))
-  const existing = existingPaths.findIndex((x) => !!x)
-  const found = defaultPaths[existing]
-  if (!found) {
-    throw new Error(`No found thestralui.config.ts`)
-  }
-  cachedPath = found
-  return found
-}
-
 export const loadThestralUI = async (
   opts: Partial<ThestralUIOptions>
 ): Promise<ThestralUIProjectInfo | null> => {
   const {
     loadThestralUI: loadThestralUIStatic,
-  } = require('@thestralui/static/loadThestralUI')
+  } = require('@thestralui/compiler/loadThestralUI')
   const loaded = await loadThestralUIStatic({
     components: ['thestralui'],
     ...opts,

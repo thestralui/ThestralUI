@@ -205,7 +205,8 @@ export const tintType = { light: [700, 800, 900, 900], dark: [200, 100, 50, 50] 
 export function defaultTree<
   Children,
   Context extends { parent: Record<string, unknown> },
->(levels: (max?: Level) => Children) {
+  TintChildren = Children,
+>(levels: { (): Children; (max: 3): TintChildren }) {
   return {
     light: { scheme: 'light', palette: 'mauve' },
     dark: { scheme: 'dark', palette: 'mauve' },

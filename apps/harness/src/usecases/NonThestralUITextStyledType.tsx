@@ -1,4 +1,4 @@
-import { styled } from '@thestralui/web'
+import { styled } from 'thestralui/styling'
 import { Text } from 'react-native'
 
 function Caption({ children }: { children?: string }) {

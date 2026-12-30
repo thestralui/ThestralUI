@@ -27,16 +27,12 @@ Mount and unmount animations use [AnimatePresence](/docs/core/animate-presence).
 
 ## Using the built-in React Native driver
 
-To define custom presets with React Native's Animated API, install the driver:
-
-```bash
-yarn add @thestralui/animations-react-native
-```
+The [UI kit](/docs/intro/installation/) includes the driver for React Native’s Animated API.
 
 Then add it to your [ThestralUI config](/docs/core/configuration):
 
 ```tsx
-import { createAnimations } from '@thestralui/animations-react-native'
+import { createAnimations } from 'thestralui/animations/rn'
 import { createThestralUI } from 'thestralui'
 
 export default createThestralUI({
@@ -55,11 +51,11 @@ work for a config already tuned against them. The same config resolves
 to the same motion on all four drivers, so you can swap drivers without
 retuning.
 
-`@thestralui/config` ships this table for every driver, so you only need
+`thestralui/presets/v6` ships this table for every driver, so you only need
 `createAnimations` when you want names of your own:
 
 ```tsx
-import { animationsCSS } from '@thestralui/config/animations-css'
+import { animationsCSS } from 'thestralui/animations/css'
 ```
 
 ## Usage
@@ -473,7 +469,7 @@ React DOM event props on web.
 ## Imperative animation hooks
 
 The same animated-number primitives the drivers use internally are exported from
-`thestralui` (and `@thestralui/core`). Use them to drive an effect from a value you
+`thestralui` (and `thestralui/styling`). Use them to drive an effect from a value you
 control instead of from style props, for example a drag-linked overlay fade.
 
 ```tsx
@@ -489,8 +485,8 @@ import {
 Each hook is a thin delegation to the configured driver, so first-party code and
 your code exercise the same surface. They throw a helpful error if no
 `animations` config is set or if the configured CSS driver came from the core
-`@thestralui/animations-css` entry. Import `createAnimations` from
-`@thestralui/animations-css/extras` when using these hooks, `Sheet`, or draggable
+`thestralui/animations/css` entry. Import `createAnimations` from
+`thestralui/animations/css` when using these hooks, `Sheet`, or draggable
 `Toast` with the CSS driver. The resolved driver must not change identity
 mid-lifecycle, which is only a concern with `animatedBy` multi-driver setups.
 
@@ -552,7 +548,7 @@ public API.
 
 ### Reduced motion
 
-Import `useReducedMotion` from `@thestralui/core` or `@thestralui/web` to adapt a
+Import `useReducedMotion` from `thestralui/styling` or `thestralui/styling` to adapt a
 custom animation to the user's preference. The hook returns a boolean and
 updates when the preference changes. It returns `false` during server rendering.
 

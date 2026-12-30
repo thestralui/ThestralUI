@@ -8,8 +8,8 @@ test('T-36 rejects literal props, defaults and rendered children in both source 
   const root = await mkdtemp(join(tmpdir(), 'ui-strings-'))
   try {
     const gates = join(root, 'ci/probes')
-    const ui = join(root, 'code/ui/button/src')
-    const core = join(root, 'code/core/web/src')
+    const ui = join(root, 'packages/ui/src/components/actions/button')
+    const core = join(root, 'packages/thestralui/src/setup/styling')
     await Promise.all([gates, ui, core].map((dir) => mkdir(dir, { recursive: true })))
     await symlink(
       join(import.meta.dir, 'ui-strings.gate.ts'),
@@ -81,7 +81,7 @@ test('T-36 rejects literal props, defaults and rendered children in both source 
       expect(seeded.output).toContain(literal)
     }
     expect(seeded.output).toContain('16 findings')
-    expect(seeded.output).toContain('code/core/web/src/view.ts:')
+    expect(seeded.output).toContain('packages/thestralui/src/setup/styling/view.ts:')
   } finally {
     await rm(root, { recursive: true, force: true })
   }
