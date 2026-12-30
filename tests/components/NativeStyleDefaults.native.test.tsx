@@ -16,19 +16,17 @@ const registry = {
 }
 
 const require = createRequire(import.meta.url)
+const initializer =
+  require.resolve('../../packages/thestralui/dist/esm/setup/initialize.native.js')
+const { initialize } = await import(/* @vite-ignore */ initializer)
 
 function loadNativeUI(
   available: 'present' | 'unlinked' | 'missing',
-  entry = '../../packages/thestralui/dist/cjs/setup/initialize.native.cjs'
+  entry?: 'thestralui/native'
 ) {
   registry.isAvailable.mockReturnValue(available === 'present')
   const requireModule = Module.prototype.require
   Module.prototype.require = function (id) {
-    if (
-      id === './styling/helpers/nativeStyleEngine.native.cjs' &&
-      entry.endsWith('initialize.native.cjs')
-    )
-      return core
     if (id === '@thestralui/nitro-style-engine') {
       if (available === 'missing')
         throw new Error('NitroModules is missing from this binary')
@@ -37,10 +35,12 @@ function loadNativeUI(
     return requireModule.call(this, id)
   }
   try {
-    delete require.cache[require.resolve(entry)]
-    const loaded = require(entry)
-    if (entry.endsWith('initialize.native.cjs')) loaded.initialize()
-    else loaded.createThestralUI({})
+    if (entry) {
+      delete require.cache[require.resolve(entry)]
+      require(entry).createThestralUI({})
+    } else {
+      initialize()
+    }
   } finally {
     Module.prototype.require = requireModule
   }

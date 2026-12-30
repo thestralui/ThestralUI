@@ -70,13 +70,7 @@ describe('the shipped frontend runtime graphs', () => {
       )
 
       expect(
-        files.some((file) =>
-          file.endsWith(
-            native
-              ? '/thestralui/dist/esm/entries/tailwind.native.js'
-              : '/thestralui/dist/esm/entries/tailwind.mjs'
-          )
-        )
+        files.some((file) => file.endsWith('/thestralui/types/entries/tailwind.js'))
       ).toBe(true)
       expect(
         files.some((file) =>
@@ -124,10 +118,10 @@ describe('the shipped frontend runtime graphs', () => {
   )
 
   test('the tailwind root uses the private runtime without regular roots or native setup', async () => {
-    const files = await bundledInputs('packages/thestralui/dist/esm/entries/tailwind.mjs')
+    const files = await bundledInputs('packages/thestralui/types/entries/tailwind.js')
 
     expect(
-      files.some((file) => file.endsWith('/thestralui/dist/esm/entries/tailwind.mjs'))
+      files.some((file) => file.endsWith('/thestralui/types/entries/tailwind.js'))
     ).toBe(true)
     expect(
       files.some((file) =>

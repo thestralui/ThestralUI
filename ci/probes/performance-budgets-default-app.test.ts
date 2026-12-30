@@ -121,7 +121,7 @@ test('S-46 and P-32 reject a one-byte overage and a changed set of emitted libra
       checkDefaultApp(
         {
           ...baseline,
-          styledViewInputs: ['packages/thestralui/dist/esm/entries/icons/all.mjs'],
+          styledViewInputs: ['packages/thestralui/types/entries/icons/all.js'],
         },
         baseline
       ).map((v) => v.rule)
