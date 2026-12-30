@@ -1,6 +1,6 @@
 import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createMockAnimationDriver } from './mockAnimationDriver'
@@ -10,6 +10,21 @@ import { createMockAnimationDriver } from './mockAnimationDriver'
 const config = createThestralUI({
   ...getDefaultThestralUIConfig('native'),
   animations: createMockAnimationDriver(),
+})
+
+test('renders a native view in development without the browser inspector', () => {
+  vi.stubEnv('NODE_ENV', 'development')
+  try {
+    const tree = render(
+      <ThestralUIProvider config={config} defaultTheme="light">
+        <View testID="native-inspector" />
+      </ThestralUIProvider>
+    )
+
+    expect(tree.getByTestId('native-inspector').type).toBe('RCTView')
+  } finally {
+    vi.unstubAllEnvs()
+  }
 })
 
 describe('animation props', () => {

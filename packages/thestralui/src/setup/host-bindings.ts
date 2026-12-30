@@ -267,7 +267,7 @@ export function installHostBindings() {
   })
   bindInputEvents({ subscribeInput: componentEventsHost.subscribeInput })
   bindInsertFontStyle({ insertFontStyle: insertFontStyleHost.insertFontStyle })
-  if (process.env.NODE_ENV === 'development')
+  if (process.env.NODE_ENV !== 'production')
     bindInspector({
       inspectStyles: inspectorHost.inspectStyles,
       inspectComponent: inspectorHost.inspectComponent,

@@ -296,7 +296,7 @@ export function createComponent<
         ? useTypographyOptions
         : () => undefined
     const useInspectorEffect =
-      !isProd && process.env.NODE_ENV === 'development' && isClient
+      !isProd && process.env.NODE_ENV === 'development' && isWeb && isClient
         ? React.useEffect
         : skipEffect
     const useInspectorLayoutEffect =
