@@ -1,1 +1,1 @@
-export * from '../../setup/glass/actions'
+export * from '#runtime/setup/glass/actions'

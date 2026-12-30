@@ -1,2 +1,2 @@
-export * from '../../setup/glass/actions.js';
+export * from '#runtime/setup/glass/actions';
 //# sourceMappingURL=action.d.ts.map

@@ -1,2 +1,2 @@
-export * from '../../setup/glass/index.js';
+export * from '#runtime/setup/glass/index';
 //# sourceMappingURL=index.d.ts.map
