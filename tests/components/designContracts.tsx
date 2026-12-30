@@ -629,8 +629,8 @@ export function checkDesign(platform: Phone) {
         </GlassKit.ActionPresentationProvider>
       )
       for (const provider of [
-        cloneElement(adaptive, { native: false }),
-        <Drawn.ActionPresentationProvider>
+        cloneElement(adaptive, { key: 'override', native: false }),
+        <Drawn.ActionPresentationProvider key="direct">
           <Consumer />
         </Drawn.ActionPresentationProvider>,
       ]) {
