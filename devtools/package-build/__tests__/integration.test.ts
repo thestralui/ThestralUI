@@ -370,10 +370,12 @@ describe('thestralui-build integration test', () => {
     const component = join(componentDir, 'bindings.tsx')
     mkdirSync(componentDir, { recursive: true })
     try {
+      const pkg = JSON.parse(manifest)
+      pkg.scripts.afterEmit = `node -e "require('node:fs').copyFileSync('dist/peers/react/useState.mjs', 'dist/selected.mjs')"`
       writeFileSync(
         simplePackageJsonPath,
         JSON.stringify({
-          ...JSON.parse(manifest),
+          ...pkg,
           thestralui: { ring: 'ui' },
         })
       )
@@ -397,6 +399,9 @@ describe('thestralui-build integration test', () => {
 
     const file = join(distPath, 'esm', 'components', 'bindings')
     const output = readFileSync(file + '.mjs', 'utf8')
+    expect(readFileSync(join(distPath, 'selected.mjs'), 'utf8')).toContain(
+      'export { useState } from "react"'
+    )
     expect(output).toMatch(/^["']use client["']/)
     expect(output).toMatch(/@__PURE__\s*\*\/\s*lookup\(/)
     expect(output).toContain('from "../../peers/react/useState.mjs"')
@@ -449,6 +454,17 @@ describe('thestralui-build integration test', () => {
     })
     api.writeValue(7)
     expect(api.readValue()).toBe(7)
+    expect(nativeEsm).not.toContain('__bindValues')
+    const port = await import(pathToFileURL(distEsmFilePath).href + '?selected')
+    port.bindValues({
+      readValue: () => 0,
+      writeValue: (n: number) => {
+        current = n
+      },
+    })
+    port.__bindValues_readValue(() => current)
+    port.writeValue(9)
+    expect(port.readValue()).toBe(9)
 
     // Check that the common code is present in both outputs
     expect(webOutput).toContain('greet:')

@@ -384,6 +384,56 @@ function resolveOutputModuleSpecifier(
   return specifier
 }
 
+// Web setup can bind the values used by one entry without clearing sibling
+// hosts. Keep the canonical mutable binding in the module that already owns it.
+function browserHostSetters(code) {
+  if (!/\bfunction bind[\w$]+\(/.test(code)) return code
+  const { types: t, parseSync } = require('@babel/core')
+  const { body } = parseSync(code, {
+    babelrc: false,
+    configFile: false,
+    sourceType: 'module',
+  }).program
+  const locals = new Set()
+  const functions = []
+  for (const statement of body) {
+    const node = t.isExportNamedDeclaration(statement) ? statement.declaration : statement
+    if (t.isVariableDeclaration(node, { kind: 'let' })) {
+      for (const decl of node.declarations) {
+        if (t.isIdentifier(decl.id)) locals.add(decl.id.name)
+      }
+    }
+    if (t.isFunctionDeclaration(node) && node.id?.name.startsWith('bind'))
+      functions.push(node)
+  }
+  const setters = []
+  for (const fn of functions) {
+    const [parameter] = fn.params
+    if (fn.params.length !== 1 || !t.isIdentifier(parameter)) continue
+    const statements = fn.body.body.filter((s) => !t.isEmptyStatement(s))
+    const fields = []
+    for (const statement of statements) {
+      const expr = statement.expression
+      if (
+        !t.isAssignmentExpression(expr, { operator: '=' }) ||
+        !t.isIdentifier(expr.left) ||
+        !locals.has(expr.left.name) ||
+        !t.isMemberExpression(expr.right, { computed: false }) ||
+        !t.isIdentifier(expr.right.object, { name: parameter.name }) ||
+        !t.isIdentifier(expr.right.property)
+      )
+        break
+      fields.push([expr.left.name, expr.right.property.name])
+    }
+    if (fields.length !== statements.length) continue
+    for (const [local, key] of fields) {
+      const arg = local === 'value' ? 'next' : 'value'
+      setters.push(`export function __${fn.id.name}_${key}(${arg}) { ${local} = ${arg} }`)
+    }
+  }
+  return setters.length ? code + '\n' + setters.join('\n') + '\n' : code
+}
+
 // Share web React imports across components. Keep each external binding in
 // its own module so a consumer importing one hook can drop the other hooks.
 // A namespace import must still resolve to React's original namespace.
@@ -1055,8 +1105,8 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
       throw failure.reason
     }
 
-    // Run afterBuild script if defined
-    await runAfterBuild()
+    // Source-based builds can fail before we replace the last working dist.
+    runBuildScript('afterBuild')
 
     if (!skipJS) {
       await Promise.all(
@@ -1079,13 +1129,23 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
       await pruneStaleOutputs(
         'dist',
         distBuild.outputs,
-        flatCJS ? ['**/*'] : ['cjs/**/*', 'esm/**/*', 'jsx/**/*']
+        flatCJS ? ['**/*'] : ['cjs/**/*', 'esm/**/*', 'jsx/**/*', 'peers/**/*']
       )
       // JS-only CI packs checked-in declarations. A previous full build leaves ignored maps.
       if (shouldSkipTypes && shouldBuildTypes && !declarationToRoot && !shouldWatch) {
         await pruneStaleOutputs('types', new Set(), ['**/*.d.ts.map'])
       }
     }
+
+    // Bundle selection reads the emitted graph. Watch mode keeps the full
+    // graph available for changes to imports and re-exports between builds.
+    if (
+      !skipJS &&
+      !shouldWatch &&
+      pkg.scripts?.afterEmit &&
+      [...distBuild.outputs].some((file) => file.endsWith('.mjs'))
+    )
+      runBuildScript('afterEmit')
 
     console.info('built', pkg.name, 'in', Date.now() - start, 'ms')
   } catch (error) {
@@ -1096,22 +1156,22 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
   }
 }
 
-async function runAfterBuild() {
-  const afterBuild = pkg.scripts?.afterBuild
-  if (!afterBuild) return
+function runBuildScript(name) {
+  const command = pkg.scripts?.[name]
+  if (!command) return
 
   try {
-    console.info('Running afterBuild script...')
+    console.info('Running', name, 'script...')
     const start = Date.now()
 
-    childProcess.execSync(afterBuild, {
+    childProcess.execSync(command, {
       stdio: 'inherit',
       cwd: process.cwd(),
     })
 
-    console.info('afterBuild completed in', Date.now() - start, 'ms')
+    console.info(name, 'completed in', Date.now() - start, 'ms')
   } catch (error) {
-    console.error('afterBuild failed:', error.message)
+    console.error(name, 'failed:', error.message)
     if (!shouldWatch) {
       throw error
     }
@@ -1955,6 +2015,15 @@ async function esbuildWriteIfChanged(
       const result = opts.bundle
         ? { code: contents }
         : getFullySpecifiedOutput(transformedOutputs, path)
+
+      if (
+        platform === 'web' &&
+        isESM &&
+        !opts.bundle &&
+        (pkg.thestralui?.ring === 'ui' || pkg.thestralui?.ring === 'platforms/web')
+      ) {
+        result.code = browserHostSetters(result.code)
+      }
 
       if (platform === 'native' && isESM) {
         result.code = result.code.replace(/\b__require(?:\$\d+)?\(/g, 'require(')
