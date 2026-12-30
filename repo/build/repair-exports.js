@@ -16,16 +16,18 @@ for (const { root: directory, manifest: pkg } of discoverWorkspaces(root)) {
     const exp = pkg.exports[key]
     if (typeof exp !== 'object' || exp === null) continue
 
-    // add browser = import value (for Metro/Expo web compatibility)
-    if (exp.import && exp.browser !== exp.import) {
+    // Preserve explicit browser targets, including the application setup graph.
+    if (exp.import && !('browser' in exp)) {
       exp.browser = exp.import
       modified = true
     }
 
-    // fix order: types, react-native, browser, module, import, require, default
+    // A compiler evaluating a native config can also set platform conditions.
+    // Native declarations must win over the general types fallback.
     const idealOrder = [
-      'types',
-      'react-native',
+      ...(exp['react-native']?.types
+        ? ['thestralui-compiler', 'react-native', 'types']
+        : ['types', 'thestralui-compiler', 'react-native']),
       'browser',
       'module',
       'import',
