@@ -58,6 +58,7 @@ apps/starters/zero-runtime/receipts.json
 apps/harness/ios
 apps/harness/android
 **/android/build/
+**/android/.cxx/
 
 .expo
 .vite-inspect
