@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 
 export { Dialog }
 
-export function show(setup = createThestralUI) {
+export function show(setup: typeof createThestralUI = createThestralUI) {
   const config = setup(defaultConfig)
   const root = createRoot(document.body.appendChild(document.createElement('main')))
   flushSync(() =>
