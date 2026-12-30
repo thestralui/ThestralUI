@@ -9,7 +9,8 @@ import { demoLoaders } from '../families/demoLoaders'
 
 const loaders: Record<string, () => ComponentType<any>> = {
   ...demoLoaders,
-  PlatformDesignCase: () => require('./PlatformDesignCase.native').PlatformDesignCase,
+  PlatformDesignCase: () =>
+    require('../../visual/native/PlatformDesignCase.native').PlatformDesignCase,
   NativeControlsCases: () =>
     require('../../visual/native/NativeControlsCases').NativeControlsCases,
   NativeVisualCases: () => require('../../visual/native/VisualCases').NativeVisualCases,

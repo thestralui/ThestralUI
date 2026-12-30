@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Platform, ScrollView, StatusBar, useColorScheme } from 'react-native'
 import { Button, Input, Paragraph, Slider, Switch, XStack, YStack } from 'thestralui'
 import { GlassButton } from 'thestralui/glass/action'
-import { deviceSettings } from '../adapters/device-options.native'
+import { deviceSettings } from '../../src/adapters/device-options.native'
 
 export function PlatformDesignCase() {
   const { design } = deviceSettings
