@@ -1,5 +1,4 @@
 import { TurboModuleRegistry, type TurboModule } from 'react-native'
-import { KeyboardController } from 'react-native-keyboard-controller'
 import type { CreateThestralUIProps } from 'thestralui/styling'
 
 interface ShareModule extends TurboModule {
@@ -8,7 +7,12 @@ interface ShareModule extends TurboModule {
 
 // The ordinary harness build does not link the optional Android share module.
 export const deviceOptions = {
-  afterKeyboardDismiss: () => KeyboardController.dismiss(),
+  afterKeyboardDismiss() {
+    // The compiler evaluates the config in Node, before any native host exists.
+    const { KeyboardController } =
+      require('react-native-keyboard-controller') as typeof import('react-native-keyboard-controller')
+    return KeyboardController.dismiss()
+  },
   shareImageFiles(options) {
     const share = TurboModuleRegistry.get<ShareModule>('RNShare')
     if (!share)

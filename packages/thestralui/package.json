@@ -420,9 +420,9 @@
     "./animations/rn": {
       "types": "./types/entries/animations/rn.d.ts",
       "thestralui-compiler": {
-        "import": "./dist/esm/entries/animations/rn.mjs",
-        "require": "./dist/cjs/entries/animations/rn.cjs",
-        "default": "./dist/esm/entries/animations/rn.mjs"
+        "import": "./dist/esm/entries/animations/rn.compiler.mjs",
+        "require": "./dist/cjs/entries/animations/rn.compiler.cjs",
+        "default": "./dist/esm/entries/animations/rn.compiler.mjs"
       },
       "react-native": "./dist/esm/entries/animations/rn.native.js",
       "browser": "./dist/esm/entries/animations/rn.mjs",
