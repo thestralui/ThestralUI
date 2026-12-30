@@ -83,17 +83,24 @@ test('island linking preserves source locations and leaves stateful setup intact
   const setup = file(
     'setup/bindings.mjs',
     `
-    import { bindEvents, bindState, bindTools } from './ports.mjs'
+    import { bindEvents, bindState, bindTools, bindWindow, bindActive } from './ports.mjs'
     import * as events from './host.mjs'
     export function installBindings() {
       bindEvents({ listen: events.read })
       bindTools({ read: events.read, open: events.read })
       bindState({ subscribe: events.read })
+      bindWindow({ position: events.read })
+      bindActive({ onChange: events.read })
     }
   `
   )
   const ports = `
-    let listen, subscribe, read, open
+    let listen, subscribe, read, open, position, onChange
+    function __bindWindow_position(value) { position = value }
+    function __bindActive_onChange(value) { onChange = value; onChange() }
+    function bindWindow(host) { __bindWindow_position(host.position) }
+    function bindActive(host) { __bindActive_onChange(host.onChange) }
+    export { bindWindow, bindActive, position }
     function bindTools(host) { read = host.read; open = host.open }
     function bindEvents(host) { ({ listen } = host) }
     function bindState(host) { subscribe = host.subscribe; subscribe() }
@@ -115,9 +122,11 @@ test('island linking preserves source locations and leaves stateful setup intact
   expect(linked.get(setup)?.code).not.toContain('bindTools(')
   expect(linked.get(setup)?.code).toContain('bindState({ subscribe: events.read })')
   expect(linked.get(setup)?.code).not.toContain('bindEvents({ listen: events.read })')
+  expect(linked.get(setup)?.code).not.toContain('bindWindow(')
+  expect(linked.get(setup)?.code).toContain('bindActive({ onChange: events.read })')
   const output = await build({
     stdin: {
-      contents: `import { listen, read, open } from './ports.mjs'; export const value = listen(); export const tools = read() + open()`,
+      contents: `import { listen, read, open, position } from './ports.mjs'; export const offset = position(); export const value = listen(); export const tools = read() + open()`,
       resolveDir: dirname(receiver),
     },
     write: false,
@@ -135,8 +144,9 @@ test('island linking preserves source locations and leaves stateful setup intact
       },
     ],
   })
-  const module = { exports: {} as { value: number; tools: number } }
+  const module = { exports: {} as { value: number; tools: number; offset: number } }
   runInNewContext(output.outputFiles[0].text, { module })
+  expect(module.exports.offset).toBe(42)
   expect(module.exports.value).toBe(42)
   expect(module.exports.tools).toBe(84)
   expect(output.outputFiles[0].text).not.toContain('bindState')

@@ -95,7 +95,10 @@ function statements(fn: AstNode) {
 
 // Only link plain writes to module locals. Setters that call a function
 // or mix in other work must still execute during setup.
-function assignments(fn: AstNode | undefined): [string, string | null][] | undefined {
+function assignments(
+  fn: AstNode | undefined,
+  owner?: Module
+): [string, string | null][] | undefined {
   if (!fn || childNodes(fn, 'params').length !== 1) return
   const param = identifierName(childNodes(fn, 'params')[0])
   if (!param) return
@@ -104,6 +107,26 @@ function assignments(fn: AstNode | undefined): [string, string | null][] | undef
   for (const statement of body) {
     const expr = childNode(statement, 'expression')
     const assign = expr && unwrapExpression(expr)
+    if (owner && assign?.type === 'CallExpression') {
+      const setter = nameOf(assign, 'callee')
+      const args = childNodes(assign, 'arguments')
+      if (!setter?.startsWith('__bind') || args.length !== 1) return
+      const value = args[0]
+      const key = nameOf(value, 'property')
+      if (
+        value.type !== 'MemberExpression' ||
+        value.computed ||
+        !key ||
+        nameOf(value, 'object') !== param
+      )
+        return
+      const writes = assignments(owner.functions.get(setter))
+      if (writes?.length !== 1 || writes[0][1] !== null) return
+      const name = writes[0][0]
+      if (pairs.some(([local, prop]) => local === name || prop === key)) return
+      pairs.push([name, key])
+      continue
+    }
     if (assign?.type !== 'AssignmentExpression' || assign.operator !== '=') return
     const left = childNode(assign, 'left')!
     const right = childNode(assign, 'right')!
@@ -172,7 +195,7 @@ function linkCall(
   const receiver = browserFile(binder.from, file)
   if (!receiver) return
   const target = open(receiver)
-  const slots = assignments(target.functions.get(binder.name))
+  const slots = assignments(target.functions.get(binder.name), target)
   if (!slots?.length) return
   const arg = childNodes(call, 'arguments')[0]
   const props = childNodes(arg, 'properties')
