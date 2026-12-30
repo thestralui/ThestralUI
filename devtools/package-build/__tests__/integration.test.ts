@@ -365,7 +365,49 @@ describe('thestralui-build integration test', () => {
   }, 15000)
 
   it('should generate correct platform-specific output', async () => {
-    execSync('bun run build', { cwd: simplePackagePath })
+    const manifest = readFileSync(simplePackageJsonPath, 'utf8')
+    const componentDir = join(simplePackagePath, 'src', 'components')
+    const component = join(componentDir, 'bindings.tsx')
+    mkdirSync(componentDir, { recursive: true })
+    try {
+      writeFileSync(
+        simplePackageJsonPath,
+        JSON.stringify({
+          ...JSON.parse(manifest),
+          thestralui: { ring: 'ui' },
+        })
+      )
+      writeFileSync(
+        component,
+        `
+        'use client'
+        import * as React from 'react'
+        import Default, { useState as state } from 'react'
+        export { React, Default, state }
+        export function render() { return <div /> }
+      `
+      )
+      execSync('bun run build', { cwd: simplePackagePath })
+    } finally {
+      writeFileSync(simplePackageJsonPath, manifest)
+      rmSync(component, { force: true })
+    }
+
+    const file = join(distPath, 'esm', 'components', 'bindings')
+    const output = readFileSync(file + '.mjs', 'utf8')
+    expect(output).toMatch(/^["']use client["']/)
+    expect(output).toContain('from "../react.mjs"')
+    expect(output).toContain('from "../jsx-runtime.mjs"')
+    expect(readFileSync(file + '.native.js', 'utf8')).toContain('from "react"')
+    expect(
+      readFileSync(join(distPath, 'cjs', 'components', 'bindings.cjs'), 'utf8')
+    ).toContain('require("react")')
+    const bindings = await import(pathToFileURL(file + '.mjs').href)
+    const react = await import('react')
+    expect(bindings.React.useState).toBe(react.useState)
+    expect(bindings.Default).toBe(react.default)
+    expect(bindings.state).toBe(react.useState)
+    expect(bindings.render().type).toBe('div')
 
     const distCjsWebFilePath = join(distPath, 'cjs', 'index.cjs')
     const distCjsNativeFilePath = join(distPath, 'cjs', 'index.native.js')

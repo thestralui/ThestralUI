@@ -384,24 +384,79 @@ function resolveOutputModuleSpecifier(
   return specifier
 }
 
+// Share external React bindings across web components without wrapping the
+// peer or taking a snapshot of its exports. Emit only names the package uses.
+// Namespace imports retain the peer's actual namespace object.
+function sharedReactImports(peers, file) {
+  return ({ types: t }) => ({
+    visitor: {
+      ImportDeclaration({ node }) {
+        const id = node.source.value
+        if (id !== 'react' && id !== 'react/jsx-runtime') return
+        const target = path.resolve('dist/esm', basename(id) + '.mjs')
+        const names = peers.get(id) || new Set()
+        peers.set(id, names)
+        node.source.value = path.relative(dirname(file), target).split(path.sep).join('/')
+        if (!node.source.value.startsWith('.'))
+          node.source.value = './' + node.source.value
+        node.specifiers = node.specifiers.map((specifier) => {
+          if (t.isImportNamespaceSpecifier(specifier)) {
+            names.add('*')
+            return t.importSpecifier(specifier.local, t.identifier('namespace'))
+          }
+          names.add(
+            t.isImportDefaultSpecifier(specifier) ? 'default' : specifier.imported.name
+          )
+          return specifier
+        })
+      },
+    },
+  })
+}
+
 // Turbopack treats live exports written via object destructuring as constants.
 // Lower those assignments before it sees the web modules, with source positions
 // chained through Rolldown. Native and CommonJS have their own emit paths.
-function loadWebModule(file) {
-  if (!/\(\{[\w$,\s]+\}\s*=\s*[\w$]+\s*\)/.test(file.contents)) return file.contents
+function loadWebModule(file, peers) {
+  const plugins = []
+  if (/\(\{[\w$,\s]+\}\s*=\s*[\w$]+\s*\)/.test(file.contents))
+    plugins.push(require('@babel/plugin-transform-destructuring'))
+  if (peers && /from ["']react(?:\/jsx-runtime)?["']/.test(file.contents))
+    plugins.push(sharedReactImports(peers, file.path))
+  if (!plugins.length) return file.contents
   const { code, map } = require('@babel/core').transformSync(file.contents, {
     babelrc: false,
     configFile: false,
     filename: file.path,
     sourceMaps: !shouldSkipSourceMaps,
-    plugins: [require('@babel/plugin-transform-destructuring')],
+    plugins,
   })
   return { code, map }
 }
 
+// Compress component implementations before the final web emit. Keep names,
+// client directives and purity annotations for downstream bundlers. Feeding the
+// transform back to Rolldown also chains the source map through both passes.
+function compressWebComponent(code, id) {
+  const relative = path.relative('dist/esm', id).split(path.sep)[0]
+  if (relative !== 'components' && relative !== 'styling') return
+  // The island linker reads the bind functions and their assignments.
+  if (/\bfunction bind[\w$]+\(/.test(code)) return
+  return require('@swc/core').minify(
+    { [id]: code },
+    {
+      module: true,
+      compress: { passes: 3, toplevel: true, pure_getters: 'strict', directives: false },
+      mangle: false,
+      format: { comments: 'all' },
+      sourceMap: !shouldSkipSourceMaps,
+    }
+  )
+}
+
 async function fullySpecifyOutputs(
   outputs,
-  { format, outputExtension, availableOutputPaths }
+  { format, outputExtension, availableOutputPaths, peers }
 ) {
   const jsOutputs = outputs.filter((file) => file?.path.endsWith('.js'))
   if (!jsOutputs.length) {
@@ -436,9 +491,12 @@ async function fullySpecifyOutputs(
                 external: true,
               }
             },
+            transform: peers ? compressWebComponent : undefined,
             load(id) {
               if (id === file.path)
-                return outputExtension === '.mjs' ? loadWebModule(file) : file.contents
+                return outputExtension === '.mjs'
+                  ? loadWebModule(file, peers)
+                  : file.contents
             },
           },
         ],
@@ -1845,10 +1903,12 @@ async function esbuildWriteIfChanged(
     return
   }
 
+  const peers = pkg.thestralui?.ring === 'ui' && platform === 'web' ? new Map() : null
   const nativeCjs = platform === 'native' && !isESM && !avoidCJS
   const specify = (outputExtension) =>
     fullySpecifyOutputs(outputs, {
       format: isESM ? 'esm' : 'cjs',
+      peers,
       outputExtension,
       availableOutputPaths: distBuild.available,
     })
@@ -1856,6 +1916,15 @@ async function esbuildWriteIfChanged(
     opts.bundle ? null : specify(platform === 'native' ? '.native.js' : '.mjs'),
     nativeCjs && !opts.bundle ? specify('.native.cjs') : null,
   ])
+
+  for (const [id, names] of peers || []) {
+    const source = JSON.stringify(id)
+    const namespace = names.delete('*') ? `export * as namespace from ${source}\n` : ''
+    const named = names.size
+      ? `export { ${[...names].sort().join(', ')} } from ${source}\n`
+      : ''
+    flush(path.resolve('dist/esm', basename(id) + '.mjs'), namespace + named)
+  }
 
   await Promise.all(
     outputs.map(async (file) => {
