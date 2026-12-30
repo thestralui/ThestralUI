@@ -31,10 +31,10 @@ beforeAll(() => {
   const { git, commit } = fixture
   git('switch', '-qc', 'test-ref')
   fs.writeFileSync(path.join(source, starterPath, 'fixture-ref.txt'), 'test-ref\n')
-  const configFile = path.join(source, workspaceManifests.config)
+  const umbrellaFile = path.join(source, workspaceManifests.thestralui)
   fs.writeFileSync(
-    configFile,
-    JSON.stringify({ ...readManifest(configFile), version: '99.0.1' })
+    umbrellaFile,
+    JSON.stringify({ ...readManifest(umbrellaFile), version: '99.0.1' })
   )
   commit()
 })
@@ -114,9 +114,10 @@ describe('create-thestralui CLI', () => {
     expect(fs.readFileSync(path.join(projectPath, '.npmrc'), 'utf8')).toBe(
       `@thestralui:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}\n`
     )
-    expect(pkg.dependencies['thestralui/presets/v6']).toBe(
-      `^${readManifest(path.join(root, workspaceManifests.config)).version}`
-    )
+    expect(pkg.dependencies).not.toHaveProperty('thestralui/presets/v6')
+    expect(
+      fs.readFileSync(path.join(projectPath, 'thestralui.config.ts'), 'utf8')
+    ).toContain("from 'thestralui/presets/v6'")
     expect(pkg.devDependencies['@thestralui/vite-plugin']).toBe(
       `^${readManifest(path.join(root, workspaceManifests.vitePlugin)).version}`
     )
@@ -182,10 +183,8 @@ describe('create-thestralui CLI with --template flag', () => {
       expect(fs.existsSync(path.join(projectPath, file))).toBe(true)
     })
     expect(
-      readManifest(path.join(projectPath, 'package.json')).dependencies[
-        'thestralui/presets/v6'
-      ]
-    ).toBe('^99.0.1')
+      readManifest(path.join(projectPath, 'package.json')).dependencies.thestralui
+    ).toBe('npm:@thestralui/thestralui@^99.0.1')
     expect(fs.readFileSync(path.join(projectPath, 'fixture-ref.txt'), 'utf8')).toBe(
       'test-ref\n'
     )
@@ -219,18 +218,19 @@ it('scaffolds Expo and Next with a local design workspace and released library v
       ]
     ).toBe('workspace:*')
   }
+  const version = readManifest(path.join(root, workspaceManifests.thestralui)).version
+  const next = readManifest(path.join(project, 'apps/next/package.json'))
+  expect(next.dependencies.thestralui).toBe(`npm:@thestralui/thestralui@${version}`)
+  expect(next.dependencies).not.toHaveProperty('thestralui/styling')
   expect(
-    readManifest(path.join(project, 'apps/next/package.json')).dependencies[
-      'thestralui/styling'
-    ]
-  ).toBe(readManifest(path.join(root, workspaceManifests.core)).version)
+    fs.readFileSync(path.join(project, 'apps/next/app/layout.tsx'), 'utf8')
+  ).toContain("import 'thestralui/reset.css'")
   const design = readManifest(path.join(project, 'packages/design/package.json'))
-  expect(design.dependencies.thestralui).toBe(
-    `npm:@thestralui/thestralui@${readManifest(path.join(root, workspaceManifests.thestralui)).version}`
-  )
-  expect(design.dependencies['thestralui/presets/v6']).toBe(
-    readManifest(path.join(root, workspaceManifests.config)).version
-  )
+  expect(design.dependencies.thestralui).toBe(`npm:@thestralui/thestralui@${version}`)
+  expect(design.dependencies).not.toHaveProperty('thestralui/presets/v6')
+  expect(
+    fs.readFileSync(path.join(project, 'packages/design/config.ts'), 'utf8')
+  ).toContain("from 'thestralui/presets/v6'")
   expect(fs.readFileSync(path.join(project, '.npmrc'), 'utf8')).toContain(
     `\${NODE_AUTH_TOKEN}`
   )
@@ -294,6 +294,9 @@ it('generates an app from the exact release recorded in the installed CLI', () =
     `\${NODE_AUTH_TOKEN}`
   )
   expect(manifest.dependencies.thestralui).toBe(`npm:@thestralui/thestralui@${release}`)
-  expect(manifest.dependencies['thestralui/presets/v6']).toBe(release)
+  expect(manifest.dependencies).not.toHaveProperty('thestralui/presets/v6')
+  expect(fs.readFileSync(path.join(project, 'thestralui.config.ts'), 'utf8')).toContain(
+    "from 'thestralui/presets/v6'"
+  )
   expect(manifest.devDependencies['@thestralui/vite-plugin']).toBe(release)
 })

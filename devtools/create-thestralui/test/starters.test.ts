@@ -16,7 +16,10 @@ describe('remix starter', () => {
 
   it('has workspace:* thestralui deps', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8'))
-    expect(pkg.dependencies['thestralui/presets/v6']).toBe('workspace:*')
+    expect(pkg.dependencies).not.toHaveProperty('thestralui/presets/v6')
+    expect(
+      readManifest(path.join(root, workspaceManifests.thestralui)).exports
+    ).toHaveProperty(['./presets/v6'])
     expect(pkg.dependencies['thestralui']).toBe('workspace:*')
     expect(pkg.devDependencies['@thestralui/vite-plugin']).toBe('workspace:*')
   })
@@ -97,7 +100,10 @@ describe('workspace version rewriting', () => {
       expect(fs.readFileSync(path.join(tmpDir, directory, '.npmrc'), 'utf8')).toMatch(
         /\$\{NODE_AUTH_TOKEN\}\nsave-exact=true\n$/
       )
-      expect(result.dependencies['thestralui/presets/v6']).toBe(version)
+      expect(result.dependencies).not.toHaveProperty('thestralui/presets/v6')
+      expect(
+        fs.readFileSync(path.join(tmpDir, directory, 'thestralui.config.ts'), 'utf8')
+      ).toContain("from 'thestralui/presets/v6'")
       expect(result.dependencies['thestralui']).toBe(
         `npm:@thestralui/thestralui@${version}`
       )
