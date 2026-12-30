@@ -4,14 +4,14 @@ import { describe, expect, test } from 'vitest'
 // Entry evaluation must leave renderer hooks alone. Explicit setup must bind
 // the same runtime that the Tailwind frontend uses in each module format.
 const packageDirectory = new URL('../..', import.meta.url).pathname
-const artifacts = new URL('../../../../packages/thestralui/dist/', import.meta.url)
+const artifacts = new URL('../../../../packages/thestralui/', import.meta.url)
 const expectedHooks = ['getBaseViews', 'setElementProps', 'usePropsTransform']
 
 function inspect(format: 'module' | 'commonjs' | 'bun', direct = false) {
   const esm = format !== 'commonjs'
   const resolve = (name: string) =>
     new URL(
-      esm ? 'esm/entries/' + name + '.mjs' : 'cjs/entries/' + name + '.cjs',
+      name === 'tailwind' ? 'types/entries/tailwind.js' : 'dist/esm/entries/styling.mjs',
       artifacts
     )
   const specifier = (name: string) =>
