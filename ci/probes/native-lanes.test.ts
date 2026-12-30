@@ -71,22 +71,20 @@ test('rejects changed package bytes and missing packed roots', async () => {
   )
   try {
     await mkdir(join(root, 'artifacts'))
-    const tarball = join(root, 'artifacts/button.tgz')
+    const tarball = join(root, 'artifacts/thestralui.tgz')
     await writeFile(tarball, 'candidate')
     await expect(verifyMaestroArchive(tarball)).rejects.toThrow(
       /Maestro archive digest mismatch/
     )
-    const artifacts = [
-      { name: 'thestralui/button', tarball, sha256: await sha256File(tarball) },
-    ]
-    await assertBundleArchives(root, artifacts, ['thestralui/button'])
+    const artifacts = [{ name: 'thestralui', tarball, sha256: await sha256File(tarball) }]
+    await assertBundleArchives(root, artifacts, ['thestralui'])
     await expect(
-      assertBundleArchives(root, artifacts, ['thestralui/checkbox'])
+      assertBundleArchives(root, artifacts, ['@thestralui/ui'])
     ).rejects.toThrow()
     await writeFile(tarball, 'other candidate')
-    await expect(
-      assertBundleArchives(root, artifacts, ['thestralui/button'])
-    ).rejects.toThrow(/digest/)
+    await expect(assertBundleArchives(root, artifacts, ['thestralui'])).rejects.toThrow(
+      /digest/
+    )
   } finally {
     await rm(root, { recursive: true, force: true })
   }

@@ -34,7 +34,7 @@ test('discovers recursive and exact workspaces once and preserves independent la
       '!apps/isolated',
     ],
   })
-  add('packages/core', 'thestralui/styling')
+  add('packages/core', '@thestralui/core')
   add('packages/integrations/motion/motion', '@thestralui/motion')
   add('packages/core/dist', 'output')
   add('packages/core/node_modules/dep', 'dep')
@@ -51,7 +51,7 @@ test('discovers recursive and exact workspaces once and preserves independent la
     ['@thestralui/lsp', 'lsp'],
     ['@thestralui/lsp-darwin-arm64', 'lsp'],
     ['thestralui-language-service', 'vscode'],
-    ['thestralui/styling', 'regular'],
+    ['@thestralui/core', 'regular'],
     ['@thestralui/motion', 'regular'],
   ])
   expect(packages[0]).toMatchObject({
@@ -76,7 +76,7 @@ test('fails closed on empty discovery, ambiguous names and malformed manifests',
 test('maps standalone starters without adding their nested packages to the release', () => {
   const { root, add } = fixture(['packages/**/*', 'apps/*', 'apps/starters/remix'])
   add('packages/library/ui', 'thestralui')
-  add('packages/library/config', 'thestralui/presets/v6')
+  add('packages/library/presets', '@thestralui/presets')
   add('apps/starters/remix', '@thestralui/remix-starter', true, {
     dependencies: { thestralui: 'workspace:*' },
   })
@@ -88,11 +88,11 @@ test('maps standalone starters without adding their nested packages to the relea
     dependencies: { design: 'workspace:*' },
   })
   add('apps/starters/expo-next/packages/design', 'design', true, {
-    devDependencies: { 'thestralui/presets/v6': 'workspace:*' },
+    devDependencies: { '@thestralui/presets': 'workspace:*' },
   })
   expect(discoverWorkspaces(root).map((pkg) => pkg.name)).toEqual([
     '@thestralui/remix-starter',
-    'thestralui/presets/v6',
+    '@thestralui/presets',
     'thestralui',
   ])
   expect(() => starterMap(root)).toThrow('Missing starter patch')
@@ -106,7 +106,7 @@ test('maps standalone starters without adding their nested packages to the relea
   })
   expect(manifests).toEqual({
     thestralui: 'packages/library/ui/package.json',
-    'thestralui/presets/v6': 'packages/library/config/package.json',
+    '@thestralui/presets': 'packages/library/presets/package.json',
   })
 })
 
