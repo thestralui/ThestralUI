@@ -735,7 +735,7 @@ function useNativeWindowPresentation(
   React.useEffect(() => {
     if (process.env.NODE_ENV !== 'production' && ignored)
       console.warn(
-        `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus and window shape.`
+        `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or set native={false} for custom focus and window shape.`
       )
   }, [ignored])
 
@@ -1372,7 +1372,7 @@ const Dialog = withStaticProperties(
       defaultOpen = false,
       onOpenChange,
       modal = true,
-      native = false,
+      native,
       cancelable = true,
       keepChildrenMounted,
       disableRemoveScroll = false,

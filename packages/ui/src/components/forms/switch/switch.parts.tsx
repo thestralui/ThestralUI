@@ -158,6 +158,7 @@ function createSwitch(createProps: SwitchFactoryProps) {
       // useSwitch maps this alias to aria-labelledby on the DOM. A custom
       // drawn native frame can still use the original prop.
       if (isWeb) delete props.labeledBy
+      const platform = !isWeb && shouldRenderNativePlatform(native)
       const nativeOptions = {
         rootProps: props,
         direction,
@@ -167,7 +168,7 @@ function createSwitch(createProps: SwitchFactoryProps) {
         disabled,
         native,
         nativeProps:
-          process.env.THESTRALUI_TARGET === 'native' && native
+          process.env.THESTRALUI_TARGET === 'native' && platform
             ? {
                 testID: props.testID,
                 accessibilityLabel:
@@ -188,7 +189,7 @@ function createSwitch(createProps: SwitchFactoryProps) {
       }
       const nativeSwitch = useSwitchNative(nativeOptions)
 
-      if (!isWeb && shouldRenderNativePlatform(native)) {
+      if (platform) {
         return nativeSwitch
       }
 
@@ -196,7 +197,7 @@ function createSwitch(createProps: SwitchFactoryProps) {
         !guardDrawnControl(
           'Switch',
           'same-style Switch',
-          shouldRenderNativePlatform(native) ? 'native' : 'same-style'
+          platform ? 'native' : 'same-style'
         )
       )
         return null

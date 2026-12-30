@@ -223,9 +223,45 @@
     "./field": "./types/entries/field.js",
     "./form": "./types/entries/form.js",
     "./gesture-handler": "./types/entries/gesture-handler.js",
-    "./glass": "./types/entries/glass/index.js",
-    "./glass/action": "./types/entries/glass/action.js",
-    "./glass/native": "./types/entries/glass/native.js",
+    "./glass": {
+      "thestralui-compiler": {
+        "types": "./types/entries/glass/index.d.ts",
+        "default": "./dist/esm/entries/glass/index.mjs"
+      },
+      "react-native": {
+        "types": "./types/setup/glass/index.native.d.ts",
+        "default": "./dist/esm/setup/glass/index.native.js"
+      },
+      "types": "./types/entries/glass/index.d.ts",
+      "browser": "./dist/esm/entries/glass/index.mjs",
+      "default": "./dist/esm/entries/glass/index.mjs"
+    },
+    "./glass/action": {
+      "thestralui-compiler": {
+        "types": "./types/entries/glass/action.d.ts",
+        "default": "./dist/esm/entries/glass/action.mjs"
+      },
+      "react-native": {
+        "types": "./types/setup/glass/actions.native.d.ts",
+        "default": "./dist/esm/setup/glass/actions.native.js"
+      },
+      "types": "./types/entries/glass/action.d.ts",
+      "browser": "./dist/esm/entries/glass/action.mjs",
+      "default": "./dist/esm/entries/glass/action.mjs"
+    },
+    "./glass/native": {
+      "thestralui-compiler": {
+        "types": "./types/entries/glass/native.d.ts",
+        "default": "./dist/esm/entries/glass/native.mjs"
+      },
+      "react-native": {
+        "types": "./types/setup/glass/system.native.d.ts",
+        "default": "./dist/esm/setup/glass/system.native.js"
+      },
+      "types": "./types/entries/glass/native.d.ts",
+      "browser": "./dist/esm/entries/glass/native.mjs",
+      "default": "./dist/esm/entries/glass/native.mjs"
+    },
     "./glass/same-style": "./types/entries/glass/same-style.js",
     "./gradient": "./types/entries/gradient.js",
     "./grid": "./types/entries/grid.js",

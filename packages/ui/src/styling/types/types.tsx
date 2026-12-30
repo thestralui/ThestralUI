@@ -1264,7 +1264,12 @@ type AllowedStyleValuesSetting =
   | AllowedValueSettingBase
   | AllowedStyleValuesSettingPerCategory
 
+type ControlDesign = 'native' | 'same-style'
+
 export interface GenericThestralUISettings {
+  /** Mobile control defaults. A component's native prop takes precedence. */
+  design?: ControlDesign | Partial<Record<'ios' | 'android', ControlDesign>>
+
   /** Supply the image bytes for web Image.getSizeWithHeaders requests with custom headers. */
   loadImageWithHeaders?: (uri: string, headers: Record<string, string>) => Promise<Blob>
 

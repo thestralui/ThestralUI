@@ -103,7 +103,7 @@ function PresentationSurfaceContent({ presentation }: { presentation: Presentati
     ? { minHeight: minimumControlSize, verticalAlign: 'middle' as const }
     : undefined
   return (
-    <Dialog open onOpenChange={(open) => !open && close()}>
+    <Dialog native={false} open onOpenChange={(open) => !open && close()}>
       <PresentationPortal compact={phoneSheet} onRequestClose={close}>
         <Dialog.Overlay
           backgroundColor={theme.scrim ? 'scrim' : presentationPalette.scrim}
@@ -228,6 +228,7 @@ function PresentationSurfaceContent({ presentation }: { presentation: Presentati
                   )}
                   {presentation.request.fields?.map((field) => (
                     <Input
+                      native={false}
                       {...bodyType.text}
                       key={field.id}
                       testID={field.id}

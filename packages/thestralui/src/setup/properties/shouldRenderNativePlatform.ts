@@ -1,3 +1,4 @@
+import { currentRuntime } from '@thestralui/ui/runtime/runtime'
 import { getNativeCapabilities } from '../constants/index'
 import {
   selectNativePlatform,
@@ -11,21 +12,24 @@ export type {
   NativePlatform,
 } from '@thestralui/core/controls/platform'
 
-/**
- *
- * takes in what user has inputted the native-supporting component and returns the name of the native platform we should render
- *
- * @example ['android'] => 'android' (when current platform is android)
- * @example ['android'] => null      (when current platform is not android)
- * @example ['mobile']  => 'ios'     (when current platform is ios)
- *
- * @param nativeProp the platforms your user is requesting you to use
- */
+// Resolve the explicit prop first, including false and non-matching lists.
+// Some mobile controls opt in by default, or only after adapter registration.
 export function shouldRenderNativePlatform(
-  nativeProp?: NativeValue
+  nativeProp?: NativeValue,
+  fallback?: boolean | (() => boolean)
 ): ExplicitNativePlatform | null {
-  if (!nativeProp) return null
-  const platform =
-    process.env.THESTRALUI_TARGET === 'web' ? 'web' : getNativeCapabilities().platform
-  return selectNativePlatform(nativeProp, platform)
+  if (process.env.THESTRALUI_TARGET === 'web') {
+    return nativeProp === true ||
+      nativeProp === 'web' ||
+      (Array.isArray(nativeProp) && nativeProp.includes('web'))
+      ? 'web'
+      : null
+  }
+  const requested =
+    nativeProp ??
+    currentRuntime()?.systemUi?.nativeDesign ??
+    (typeof fallback === 'function' ? fallback() : fallback)
+  return requested
+    ? selectNativePlatform(requested, getNativeCapabilities().platform)
+    : null
 }

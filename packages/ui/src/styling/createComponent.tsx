@@ -2741,11 +2741,7 @@ export function createComponent<
   if (process.env.THESTRALUI_TARGET === 'native' && staticConfig.renderNative) {
     const renderNative = staticConfig.renderNative
     res = function NativeHost(props: any) {
-      if (props.native) {
-        const host = renderNative(props)
-        if (host) return host
-      }
-      return React.createElement(renderFrame, props)
+      return renderNative(props) ?? React.createElement(renderFrame, props)
     } as any
   }
 

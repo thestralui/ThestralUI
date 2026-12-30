@@ -5,9 +5,7 @@ export type AlertDialogScopes = string;
 type ScopedProps<P> = Omit<P, 'scope'> & {
     scope?: AlertDialogScopes;
 };
-type AlertDialogProps = ScopedProps<Omit<DialogProps, 'modal'>> & {
-    native?: boolean;
-};
+type AlertDialogProps = ScopedProps<Omit<DialogProps, 'modal'>>;
 type AlertDialogTriggerProps = ScopedProps<DialogTriggerProps>;
 declare const AlertDialogTrigger: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "scope" | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<DialogTriggerProps, "scope"> & {
     scope?: AlertDialogScopes;

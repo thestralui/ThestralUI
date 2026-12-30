@@ -1,1 +1,1 @@
-export { GlassButton, type GlassButtonProps } from '../../setup/glass/actions'
+export { GlassButton, type GlassButtonProps } from '../../setup/glass/system-actions'

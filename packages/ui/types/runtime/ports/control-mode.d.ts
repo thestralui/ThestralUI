@@ -94,7 +94,7 @@ export declare let resolveControl: <N extends NativeControl>(name: N, capabiliti
 export declare let nativeControlFailure: (component: string, reason: string) => void;
 export declare let validateNativeControls: (names?: readonly NativeControl[]) => boolean;
 export declare let guardDrawnControl: (name: NativeControl, reason: string, mode?: 'native' | 'same-style') => boolean;
-export declare let shouldRenderNativePlatform: (value?: NativeValue) => ExplicitNativePlatform | null;
+export declare let shouldRenderNativePlatform: (value?: NativeValue, fallback?: boolean | (() => boolean)) => ExplicitNativePlatform | null;
 export declare function bindControlMode(host: {
     getNativeCapabilities: typeof getNativeCapabilities;
     resolveControl: typeof resolveControl;

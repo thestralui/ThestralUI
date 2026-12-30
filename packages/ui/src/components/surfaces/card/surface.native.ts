@@ -39,7 +39,6 @@ export function getSurfaceFill(
   props: SurfaceCardProps
 ): `${string} dark:${string}` | undefined {
   if (
-    !props.native ||
     props.filled !== true ||
     props.rounded ||
     props.interactive ||

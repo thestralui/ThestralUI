@@ -111,8 +111,9 @@ export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
   function Surface({ level, rounded, native, ...props }, ref) {
     const highContrast = useHighContrast()
     if (props.passThrough) return props.children
-    const fill = getSurfaceFill({ ...props, native, rounded })
-    const card = native && getSurfaceCardProps({ ...props, native, rounded })
+    const panel = { ...props, native, rounded }
+    const fill = getSurfaceFill(panel)
+    const card = getSurfaceCardProps(panel)
     const frame = card ? (
       <CardFrame {...card} ref={ref} />
     ) : (

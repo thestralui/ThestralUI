@@ -9,4 +9,5 @@ export { ActionPresentationProvider } from '@thestralui/ui/components/overlays/p
 export { useActionPresentation } from '@thestralui/ui/components/overlays/presentation/presentation-context';
 export type { PresentationActions } from '@thestralui/ui/components/overlays/presentation/presentation-types';
 export { Map } from '@thestralui/ui/components/actions/system-service-button/system-services';
+export declare function setupSameStyleGlass(): void;
 //# sourceMappingURL=sameStyle.d.ts.map

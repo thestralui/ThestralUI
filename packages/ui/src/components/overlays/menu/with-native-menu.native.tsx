@@ -1,7 +1,9 @@
+import type { NativeMenuProps } from './create-native-menu-types'
 import { usesNativeMenus } from '../../../styling/ports/native-controls'
 import {
   guardDrawnControl,
   nativeControlFailure,
+  shouldRenderNativePlatform,
 } from '../../../runtime/ports/control-mode'
 import { createContext, useContext } from 'react'
 
@@ -30,8 +32,12 @@ export function withNativeMenu<
   const name = scope === 'ContextMenuContext' ? 'ContextMenuRoot' : 'Menu'
   const Menu: React.FC<Props> = (props) => {
     const inherited = useContext(NativeDesign)
-    const requested = (props as { native?: boolean }).native
-    const native = isRoot ? (requested ?? usesNativeMenus()) : inherited
+    const native = isRoot
+      ? !!shouldRenderNativePlatform(
+          (props as Pick<NativeMenuProps, 'native'>).native,
+          usesNativeMenus
+        )
+      : inherited
     if (native && !NativeComponent) {
       nativeControlFailure(
         name,
@@ -39,11 +45,7 @@ export function withNativeMenu<
       )
       return null
     }
-    if (
-      !native &&
-      !guardDrawnControl(name, 'same-style menu', requested ? 'native' : 'same-style')
-    )
-      return null
+    if (!native && !guardDrawnControl(name, 'same-style menu', 'same-style')) return null
     const Entry = native ? NativeComponent : Component
     const content = <Entry {...(props as any)} />
     return isRoot ? (

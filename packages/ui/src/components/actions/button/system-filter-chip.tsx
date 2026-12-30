@@ -3,7 +3,7 @@ import { type Token } from '../../../styling/types/types'
 import { GlassButton } from './glass-button'
 import type { GlassButtonProps } from '../../surfaces/glass/glass.types'
 
-export type SystemFilterChipProps = GlassButtonProps & {
+export type SystemFilterChipProps = Omit<GlassButtonProps, 'native'> & {
   title: string
   /** Place a disclosure after the label, retaining an optional leading symbol. */
   disclosure?: boolean

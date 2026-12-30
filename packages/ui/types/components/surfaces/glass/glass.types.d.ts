@@ -6,6 +6,8 @@ import type { MenuItem } from '../../overlays/menu/menu.model.js';
 import type { YStack } from '../../layout/stack/index.js';
 import type { ReactNode } from 'react';
 export type GlassExtraProps = {
+    /** Override the app design on the adaptive glass entry. */
+    native?: import('@thestralui/core/controls/platform').NativeValue<'mobile' | 'ios' | 'android'>;
     /** Override the system appearance of this effect only. */
     materialAppearance?: 'light' | 'dark';
     /** `regular` frosts the backdrop; `clear` lets more of it through. Default `regular`. */
@@ -31,6 +33,8 @@ export type GlassComponent = MaterialFrame<GlassExtraProps> & {
 type SurfaceProps = Omit<GetProps<typeof YStack>, keyof GlassHostProps> & GlassHostProps;
 export type GlassProps = Omit<SurfaceProps, keyof GlassExtraProps> & GlassExtraProps;
 export type GlassGroupExtraProps = {
+    /** Override the app design on the adaptive glass entry. */
+    native?: import('@thestralui/core/controls/platform').NativeValue<'mobile' | 'ios' | 'android'>;
     /** Space token: how close Liquid Glass children get before they merge. */
     spacing?: SpaceTokens;
 };

@@ -519,7 +519,7 @@ function createAccordionItem() {
       >
         <Collapsible
           __disclosureComponent="Accordion"
-          native={accordionContext.native}
+          native={accordionContext.native ?? false}
           {...(accordionContext.native && { dir: accordionContext.direction })}
           data-orientation={accordionContext.orientation}
           data-state={open ? 'open' : 'closed'}

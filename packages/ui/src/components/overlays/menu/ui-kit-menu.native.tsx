@@ -106,7 +106,9 @@ export function uiKitMenu(
   const name = trigger.type.staticConfig.displayName
   if (
     !trigger.props.menu &&
-    (name === 'GlassButton' ||
+    ((name === 'GlassButton' &&
+      (!('adaptiveGlass' in trigger.type) ||
+        shouldRenderNativePlatform(trigger.props.native, true) === 'ios')) ||
       (name === 'ButtonFrame' &&
         shouldRenderNativePlatform(trigger.props.native) === 'ios'))
   )

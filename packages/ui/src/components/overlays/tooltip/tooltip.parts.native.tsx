@@ -165,7 +165,7 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
   // An empty label or custom stacking level silences the callout. Keep the
   // same host so the trigger retains focus and uncontrolled input values.
   const mode =
-    props.native == null
+    props.native == null && !requested
       ? 'default'
       : requested && !custom && !customContent
         ? props.zIndex == null && !emptyContent

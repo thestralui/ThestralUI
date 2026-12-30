@@ -11,6 +11,8 @@ export interface Runtime<Config> {
     menuContext?: object;
     presentationContext?: object;
     systemUi?: {
+        nativeDesign?: boolean;
+        sameStyleGlass?: object;
         menus?: object;
         toasts?: {
             dispose(): void;

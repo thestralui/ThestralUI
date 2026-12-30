@@ -1,6 +1,9 @@
 import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { wrapChildrenInText } from '../../typography/text'
-import { guardDrawnControl } from '../../../runtime/control-mode'
+import {
+  guardDrawnControl,
+  shouldRenderNativePlatform,
+} from '../../../runtime/ports/control-mode'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { getPressLabelProps } from '../../../behaviors/accessibility/getPressLabelProps'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
@@ -63,9 +66,7 @@ export type AlertDialogScopes = string
 
 type ScopedProps<P> = Omit<P, 'scope'> & { scope?: AlertDialogScopes }
 
-type AlertDialogProps = ScopedProps<Omit<DialogProps, 'modal'>> & {
-  native?: boolean
-}
+type AlertDialogProps = ScopedProps<Omit<DialogProps, 'modal'>>
 
 /* -------------------------------------------------------------------------------------------------
  * AlertDialogTrigger
@@ -480,7 +481,8 @@ const DescriptionWarning: React.FC<DescriptionWarningProps> = ({ contentRef }) =
 }
 
 const AlertDialogInner: React.FC<AlertDialogProps> = (props) => {
-  const { scope, native, ...alertDialogProps } = props
+  const { scope, native: requested, ...alertDialogProps } = props
+  const native = !isWeb && !!shouldRenderNativePlatform(requested)
   const dialogScope = getAlertDialogScope(scope)
 
   // Both presentations share one owner. A prop change must never restore a
@@ -491,37 +493,23 @@ const AlertDialogInner: React.FC<AlertDialogProps> = (props) => {
     onChange: props.onOpenChange,
   })
   const nativeAlert = useNativeAlertDialog(
-    { ...props, open, onOpenChange },
+    { ...props, native, open, onOpenChange },
     AlertDialogPortal
   )
   if (nativeAlert) return nativeAlert
-  // Opaque translated parts need React to render them. Keep a native modal
-  // window for these children instead of silently dropping their content.
-  if (native && !isWeb)
-    return (
-      <Dialog
-        scope={dialogScope}
-        {...alertDialogProps}
-        native
-        modal
-        open={open}
-        onOpenChange={onOpenChange}
-      />
-    )
-
+  // Opaque translated parts need React to render them. Preserve the resolved
+  // choice, including an explicit opt-out, when handing off to Dialog.
   if (
     !isWeb &&
-    !guardDrawnControl(
-      'AlertDialog',
-      'same-style AlertDialog',
-      native ? 'native' : 'same-style'
-    )
+    !native &&
+    !guardDrawnControl('AlertDialog', 'same-style AlertDialog', 'same-style')
   )
     return null
   return (
     <Dialog
       scope={dialogScope}
       {...alertDialogProps}
+      native={native}
       open={open}
       onOpenChange={onOpenChange}
       modal
