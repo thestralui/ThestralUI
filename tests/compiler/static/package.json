@@ -8,7 +8,7 @@
     "access": "public"
   },
   "scripts": {
-    "pretest": "RUN_PRETEST=1 node -r esbuild-register ./tests/lib/preTest.js",
+    "pretest": "RUN_PRETEST=1 node ./tests/lib/preTest.js",
     "test": "bun run test:web",
     "test:all": "bun run test:native && bun run test:web",
     "test:update": "bun run test:extract:web -- --update && bun run test:babel:native -- --update && bun run test:babel:web -- --update && bun run test:styled:web -- --update && bun run test:flatten:native -- --update && bun run test:webpack -- --update",

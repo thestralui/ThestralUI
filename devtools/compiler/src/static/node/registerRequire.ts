@@ -148,11 +148,11 @@ export function registerRequire(
 
   const { unregister } = register({
     hookIgnoreNodeModules: false,
-    // don't transform @thestralui packages - they have pre-built dist files
+    // Prebuilt ESM includes the neutral JS entries alongside their declarations.
     hookMatcher: (filename) => {
       if (
         filename.includes('@thestralui') ||
-        /\/(?:node_modules\/thestralui|packages\/[^/]+(?:\/[^/]+){0,2}\/dist)\//.test(
+        /\/(?:node_modules\/thestralui|packages\/thestralui\/types\/entries|packages\/[^/]+(?:\/[^/]+){0,2}\/dist)\//.test(
           filename
         )
       ) {
@@ -272,6 +272,14 @@ export function registerRequire(
     }
 
     try {
+      // Resolve the Node-safe driver instead of importing a device peer.
+      if (path.startsWith('thestralui/animations/')) {
+        const options = {
+          paths: [this?.filename ? dirname(this.filename) : process.cwd()],
+          conditions: new Set(['node', 'require', 'thestralui-compiler']),
+        }
+        return og.call(this, nodeRequire.resolve(path, options))
+      }
       const out = og.apply(this, arguments)
       return out
     } catch (err: any) {

@@ -1,4 +1,5 @@
 import { rmSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 
 import webpack from 'webpack'
@@ -7,6 +8,7 @@ import { excludedModuleSource } from '@thestralui/compiler'
 import { externalizeModules } from './externalizeModules.js'
 import { specDir } from './test-constants.js'
 
+const require = createRequire(import.meta.url)
 const outFileWebpack = 'out-webpack.js'
 
 const alias = {

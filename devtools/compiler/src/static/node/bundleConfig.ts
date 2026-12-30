@@ -13,6 +13,7 @@ import {
 } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Color, colorLog } from '../../node/diagnostics'
+import { resolvedModuleId, yukuFactory } from '../../index'
 import { type StaticConfig, type ThestralUIInternalConfig } from 'thestralui/styling'
 import esbuild from 'esbuild'
 import FS from 'fs-extra'
@@ -401,20 +402,35 @@ function owningPackageName(file: string): string | null {
   }
 }
 
-/**
- * Every ThestralUI-owned file this process actually loaded, read off the one CJS
- * module cache the compiler host requires through. Derived rather than listed:
- * a hardcoded package list silently misses whatever the engine grows next, and
- * This covers the ring packages the compiler reads through thestralui/styling.
- */
-function requiredThestralUIPackageFiles(): string[] {
+// Node exposes the CJS cache, but not the ESM dependencies of a required
+// module. Follow the external styling entry through its actual import map so
+// editing any engine module in place invalidates plans at the same version.
+function requiredThestralUIPackageFiles(platform: 'web' | 'native'): string[] {
   const found: string[] = []
   for (const file of Object.keys(nodeRequire.cache)) {
     if (!file.includes('.')) continue
     const name = owningPackageName(file)
     if (name === 'thestralui' || name?.startsWith('@thestralui/')) found.push(file)
   }
-  return found
+  // Native uses self-contained CommonJS descriptors, already tracked above.
+  if (platform === 'native') return found
+
+  const graph = new Set([nodeRequire.resolve('thestralui/styling')])
+  const conditions = new Set(['node', 'import'])
+  for (const file of graph) {
+    const from = createRequire(file)
+    const options = { paths: [dirname(file)], conditions }
+    const imports = yukuFactory.scanImports(
+      resolvedModuleId(file),
+      readFileSync(file, 'utf8')
+    )
+    for (const specifier of imports) {
+      if (/^(?:[.#]|@?thestralui(?:\/|$))/.test(specifier)) {
+        graph.add(from.resolve(specifier, options))
+      }
+    }
+  }
+  return [...found, ...graph]
 }
 
 export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
@@ -744,7 +760,7 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
         // the same version - exactly what `bun run watch` and
         // `bun release --into` produce - would serve plans built by the
         // previous engine.
-        ...requiredThestralUIPackageFiles(),
+        ...requiredThestralUIPackageFiles(props.platform || 'web'),
       ],
     }
 

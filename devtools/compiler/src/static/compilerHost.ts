@@ -629,6 +629,19 @@ export function createThestralUICompilerHost(
     const moduleName = modulesById.get(identity.resolvedId)
     const component = moduleName ? componentsByModule.get(moduleName) : undefined
     const info = component?.nameToInfo[identity.importedName]
+    // Discovery is opportunistic. A runtime-only wrapper from an unconfigured
+    // module is not a lowering candidate. Keep the complete registry for
+    // configured components and the diagnostics required by zero-runtime mode.
+    if (
+      info &&
+      !options.zeroRuntime &&
+      !canFlatten(info.staticConfig, platform) &&
+      !options.componentModules.some(
+        (module) => module.resolvedId === identity.resolvedId
+      )
+    )
+      return null
+
     return info
       ? {
           key: componentKey(identity.resolvedId, identity.importedName),
