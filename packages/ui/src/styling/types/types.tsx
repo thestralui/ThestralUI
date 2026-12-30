@@ -3150,11 +3150,10 @@ export type StaticConfigPublic = {
   baseClassName?: StaticStyleInput
 
   /**
-   * (compiler) If you need to pass context or something, prevents from ever
-   * flattening. The 'jsx' option means it will never flatten. if you
-   * pass JSX as a children (if its purely string, it will still flatten).
+   * Keep a component that owns behavior in the render tree. Use 'native'
+   * when only the device implementation wraps the underlying styled frame.
    */
-  neverFlatten?: boolean | 'jsx'
+  neverFlatten?: boolean | 'jsx' | 'native'
 
   /**
    * Adds support for text props and handles focus properly

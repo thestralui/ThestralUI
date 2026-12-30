@@ -67,6 +67,7 @@ import { cssOwnersConflict } from './css-output/ownership'
 import { planDynamicStyles } from './css-output/plan'
 import {
   bailout,
+  canFlatten,
   readCandidateProps,
   staticObject,
   type DynamicStyleEntry,
@@ -791,13 +792,7 @@ export function createThestralUICompilerHost(
     const defaultProps = resolved.staticConfig.defaultProps ?? {}
     return {
       key: resolved.key,
-      // a HOC (themed icons, createStyledHOC) renders a real component, so
-      // flattening it to a host element drops everything it renders
-      canFlatten:
-        resolved.staticConfig.acceptsClassName !== false &&
-        !resolved.staticConfig.isHOC &&
-        !resolved.staticConfig.neverFlatten &&
-        !resolved.staticConfig.context,
+      canFlatten: canFlatten(resolved.staticConfig, platform),
       staticConfig: resolved.staticConfig,
       displayName: resolved.displayName,
       ...(domTag && { domTag }),

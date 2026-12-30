@@ -16,6 +16,17 @@ export type DynamicStyleEntry = PropEntry & {
 type Rejected = Extract<CandidateResult, { ok: false }>
 type ZeroRule = NonNullable<Rejected['bailout']['zeroRule']>
 
+// A component can render a different host on the device even when the
+// portable descriptor evaluated by the compiler is a plain styled frame.
+export function canFlatten(config: StaticConfig, target: 'web' | 'native') {
+  return (
+    config.acceptsClassName !== false &&
+    !config.isHOC &&
+    (!config.neverFlatten || (config.neverFlatten === 'native' && target === 'web')) &&
+    !config.context
+  )
+}
+
 export function staticObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
 }

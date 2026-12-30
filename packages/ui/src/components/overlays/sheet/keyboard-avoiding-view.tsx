@@ -27,12 +27,18 @@ export const KeyboardAvoidingView: ThestralUIComponent<
   StackStyleBase,
   { includeBottomSafeArea?: boolean },
   StaticConfigPublic
-> = styled(YStack, {
-  displayName: 'KeyboardAvoidingView',
-  flex: 1,
-  variants: {
-    includeBottomSafeArea: { true: {}, false: {} },
+> = styled(
+  YStack,
+  {
+    displayName: 'KeyboardAvoidingView',
+    flex: 1,
+    variants: {
+      includeBottomSafeArea: { true: {}, false: {} },
+    },
   },
-})
+  // The compiler evaluates this portable descriptor for both targets. On a
+  // device, the matching host tracks the keyboard and owns the safe area.
+  { neverFlatten: 'native' }
+)
 
 export type KeyboardAvoidingViewProps = GetProps<typeof KeyboardAvoidingView>

@@ -89,12 +89,16 @@ const NativeCardFrame = createStyledHOC(
 // and consume the platform option without forwarding it to the DOM.
 export const CardFrame = (
   isWeb
-    ? styled(DrawnCard, {
-        displayName: 'Card',
-        // Keep the header and footer above the background inside this card.
-        isolation: 'isolate',
-        variants: { native: {} },
-      })
+    ? styled(
+        DrawnCard,
+        {
+          displayName: 'Card',
+          // Keep the header and footer above the background inside this card.
+          isolation: 'isolate',
+          variants: { native: {} },
+        },
+        { neverFlatten: 'native' }
+      )
     : NativeCardFrame
 ) as typeof NativeCardFrame
 

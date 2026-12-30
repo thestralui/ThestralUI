@@ -9,7 +9,12 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, onTestFinished, test } from 'vitest'
 
-import { compilerBuildHash, loadThestralUISync } from '@thestralui/compiler'
+import {
+  CompilerFrontend,
+  compilerBuildHash,
+  loadCompilerProject,
+  loadThestralUISync,
+} from '@thestralui/compiler'
 
 import { METRO_COMPILER_CACHE_VERSION, MetroCompilerCache } from '../src/compilerCache'
 import { formatMetroCompilerDiagnostic } from '../src/diagnostics'
@@ -132,6 +137,72 @@ function executeNativeOutput(code: string): unknown {
 }
 
 describe('E4 Metro compiler frontend', () => {
+  test('native lowering retains keyboard hosts from both entries and still lowers plain views', async () => {
+    const root = projectDirectory('keyboard-hosts-')
+    const source = `
+      import { KeyboardAvoidingView, ScrollView, View, Text, YStack, Card } from 'thestralui'
+      import { KeyboardAvoidingView as SheetKeyboard } from 'thestralui/sheet'
+      import { Card as BareCard, CardFrame } from 'thestralui/unstyled'
+      export const App = () => (
+        <KeyboardAvoidingView flex={1} padding="4" gap="3">
+          <ScrollView>
+            <YStack width={12}><Text>Test</Text></YStack>
+            <View height={25} />
+            <SheetKeyboard padding={4} />
+            <BareCard />
+            <CardFrame />
+            <Card />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      )
+    `
+    for (const target of ['native', 'web'] as const) {
+      const project = await loadCompilerProject({
+        root,
+        target,
+        generation: target,
+        options: {
+          components: ['thestralui', 'thestralui/sheet', 'thestralui/unstyled'],
+          config: thestraluiConfigPath,
+          ...(target === 'native' && { nativePlatform: 'android' }),
+        },
+        resolveComponents: async (names) =>
+          names.map((moduleName) => ({
+            moduleName,
+            id: requireFromTest.resolve(moduleName),
+          })),
+      })
+      const { plan, output } = await new CompilerFrontend().compile({
+        root,
+        project,
+        target,
+        source,
+        id: join(root, 'App.tsx'),
+        resolve: async (specifier) => ({
+          id: requireFromTest.resolve(specifier),
+          external: true,
+        }),
+        load: async () => null,
+      })
+      expect(output.code).toContain('<ScrollView>')
+      expect(output.code).toContain('<Card')
+      if (target === 'native') {
+        expect(output.code).toContain('<KeyboardAvoidingView ')
+        expect(output.code).toContain('<SheetKeyboard ')
+        expect(output.code).toContain('<BareCard')
+        expect(output.code).toContain('<CardFrame')
+        expect(output.code).toContain('_withStableStyle(__ThestralUINativeText')
+        expect(plan.stats).toMatchObject({ found: 9, flattened: 3, bailed: 6 })
+      } else {
+        expect(output.code).not.toContain('<KeyboardAvoidingView ')
+        expect(output.code).not.toContain('<SheetKeyboard ')
+        expect(output.code).not.toContain('<BareCard')
+        expect(output.code).not.toContain('<CardFrame')
+        expect(plan.stats).toMatchObject({ found: 9, flattened: 7, bailed: 2 })
+      }
+    }
+  })
+
   test('web islands keep bindings live when setup runs after module evaluation', async () => {
     const projectRoot = projectDirectory('metro-island-bindings-')
     const worker = createMetroCompilerTransformer({
