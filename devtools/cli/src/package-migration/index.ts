@@ -48,12 +48,25 @@ const floatingInteractions = new Set(
   )
 )
 
+// Match removed names by their original entry. A binding with the same
+// spelling on another route may still have a compatible destination.
+const removedBindings = new Set([
+  'animations-react-native#AnimatedText',
+  'animations-react-native#AnimatedView',
+  'animations-reanimated#CreateAnimationsOptions',
+  'helpers-thestralui/ControlSymbol#CloseMark',
+  'react-native-web-lite#requireNativeComponent',
+  'react-native-web-lite/without-animated#requireNativeComponent',
+  'roving-focus#createRovingFocusGroupScope',
+])
+
 function applicationEntry(specifier: string) {
   return /^thestralui(\/(web|native|unstyled))?$/.test(specifier)
 }
 
 function namedRoute(specifier: string, name: string, target: string): string | null {
   const component = specifier.slice('@thestralui/'.length)
+  if (removedBindings.has(`${component}#${name}`)) return null
   if (
     name === 'ThestralUIBuildOptions' &&
     (applicationEntry(specifier) ||
@@ -105,14 +118,10 @@ function namedRoute(specifier: string, name: string, target: string): string | n
         return '@thestralui/native/rendering/androidMediaSize'
       return null
     case 'animations-react-native':
-      if (name === 'AnimatedText' || name === 'AnimatedView') return null
       return name.startsWith('useAnimatedNumber') ? 'thestralui' : target
-    case 'animations-reanimated':
-      return name === 'CreateAnimationsOptions' ? null : target
     case 'config/v5-subtle':
       return name === 'V5DefaultConfig' ? 'thestralui/presets/v5' : target
     case 'helpers-thestralui/ControlSymbol':
-      if (name === 'CloseMark') return null
       return name === 'ControlSymbol' ? target : 'thestralui/glass/native'
     case 'element':
     case 'helpers-thestralui':
@@ -127,13 +136,8 @@ function namedRoute(specifier: string, name: string, target: string): string | n
       )
         ? null
         : target
-    case 'react-native-web-lite':
-    case 'react-native-web-lite/without-animated':
-      return name === 'requireNativeComponent' ? null : target
     case 'react-native-web-lite/navigation':
       return name === 'navigation' ? target : null
-    case 'roving-focus':
-      return name === 'createRovingFocusGroupScope' ? null : target
     default:
       return target
   }
