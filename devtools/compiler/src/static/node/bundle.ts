@@ -283,7 +283,12 @@ export const { PlatformColor, DynamicColorIOS } = getNativeColorFactories(${devi
               ]),
             }
             const styling = nodeRequire.resolve('thestralui/styling', options)
-            const native = nodeRequire.resolve('thestralui/native', options)
+            // Shared descriptors must come from the exact native host selected
+            // for the root above. The compiler condition on a subpath can
+            // resolve a different module instance than the root's host.
+            const native = nodeRequire.resolve('thestralui/native', {
+              paths: options.paths,
+            })
             return {
               contents: `const styling = require(${JSON.stringify(styling)})
 const native = require(${JSON.stringify(native)})
