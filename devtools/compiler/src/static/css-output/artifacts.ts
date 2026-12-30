@@ -1,3 +1,4 @@
+import { compositionRule } from '@thestralui/core/style/to-css/atomicRules'
 import type { ThestralUICompilerHostOptions } from '../compilerHost'
 import { concatClassName } from '../extractor/concatClassName'
 import type { StyleSplit } from '../codegen/branches'
@@ -51,7 +52,18 @@ export function createStyleExtractor(
     }
     const classKeys = new Map<string, string>()
     for (const [key, identifier] of Object.entries(split.classNames ?? {})) {
-      if (typeof identifier === 'string') classKeys.set(identifier, key)
+      if (typeof identifier !== 'string') continue
+      classKeys.set(identifier, key)
+      // Cached style pieces can cross the config evaluation boundary with only
+      // their class identifiers. Include the composition rule for their axes.
+      if (
+        !rulesByIdentifier.has(identifier) &&
+        (key === 'translate' || key === 'scale')
+      ) {
+        const composition = compositionRule(key)
+        if (identifier === composition.identifier)
+          rulesByIdentifier.set(identifier, composition.rules)
+      }
     }
     const identifiers = new Set<string>([
       ...classKeys.keys(),
