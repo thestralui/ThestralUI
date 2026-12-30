@@ -1076,8 +1076,15 @@ export function createThestralUICompilerHost(
     return owners
   }
 
+  // A native plan can run on either phone. Keep the host when either
+  // platform needs to choose a system control at render time.
+  const design = options.thestraluiConfig.settings?.design
   const propRules = {
     platform,
+    mayUseNativeDesign:
+      typeof design === 'string'
+        ? design === 'native'
+        : design?.ios === 'native' || design?.android === 'native',
     isStyleProp,
     canLowerConditionalStyleProp,
     domStyleAttributes: DOM_STYLE_ATTRIBUTES,
