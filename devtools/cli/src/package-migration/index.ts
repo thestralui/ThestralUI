@@ -41,35 +41,98 @@ function moduleLiteral(node: ts.StringLiteralLike): boolean {
   )
 }
 
-function namedRoute(specifier: string, name: string, target: string): string {
+// The positioning integration keeps useFloating but drops the former interaction API.
+const floatingInteractions = new Set(
+  'FloatingOverrideContext UseFloatingProps UseFloatingFn UseFloatingOverrideFn useFloatingRaw createFloatingEvents PopupTriggerMap useInteractions useHover safePolygon useFocus useRole useClick useListNavigation useTypeahead useInnerOffset FloatingDelayGroup useDelayGroup useDelayGroupContext inner ElementProps FloatingEvents FloatingInteractionContext OpenChangeReason UseHoverProps HandleCloseFn SafePolygonOptions UseFocusProps UseRoleProps UseClickProps UseListNavigationProps UseTypeaheadProps UseInnerOffsetProps Delay'.split(
+    ' '
+  )
+)
+
+function namedRoute(specifier: string, name: string, target: string): string | null {
+  const component = specifier.slice('@thestralui/'.length)
   if (
     name === 'ThestralUIBuildOptions' &&
-    ['thestralui', '@thestralui/core', '@thestralui/web', '@thestralui/ui'].includes(
-      specifier
-    )
+    (specifier === 'thestralui' ||
+      ['core', 'core/native', 'web', 'ui'].includes(component))
   )
     return '@thestralui/compiler/config'
   if (
-    specifier === '@thestralui/stacks' &&
-    /^(Grid|ResponsiveGrid|MediaMosaic|fitVisibleItems)/.test(name)
+    (name === 'Axis' || name === 'Box') &&
+    (specifier === 'thestralui' || ['animate-presence', 'ui'].includes(component))
   )
-    return 'thestralui/grid'
-  if (specifier === '@thestralui/dom') {
-    if (name.startsWith('StrictDOM')) return '@thestralui/ui/styling/html/props'
-    if (name.startsWith('NATIVE_')) return '@thestralui/compiler/html/native-backing'
+    return null
+  switch (component) {
+    case 'stacks':
+      return name === 'ResponsiveGrid' ? 'thestralui/grid' : target
+    case 'dom':
+      if (
+        name.startsWith('StrictDOM') ||
+        ['AriaRole', 'AutoComplete', 'InputType'].includes(name)
+      )
+        return '@thestralui/ui/styling/html/props'
+      if (name.startsWith('NATIVE_') && name !== 'NATIVE_INPUT_TYPES')
+        return '@thestralui/compiler/html/native-backing'
+      return target
+    case 'core/native':
+    case 'core':
+    case 'web':
+      if (name === '_withNativeStyle' || name === '_withStableStyle')
+        return 'thestralui/compiled'
+      if (['createThestralUI', 'ThestralUICustomConfig', 'TypeOverride'].includes(name))
+        return 'thestralui'
+      if (
+        component === 'core/native' &&
+        /^(View|Text|isWeb|validStyles|styleProps(View|Text|All)|getSplitStyles)$/.test(
+          name
+        )
+      )
+        return 'thestralui/native'
+      return 'thestralui/styling'
+    case 'core/theme-update':
+    case 'web/theme-update':
+      return name === 'ThemeUpdate' || name === 'ThemeUpdateProps' ? 'thestralui' : target
+    case 'core/internal-runtime':
+    case 'web/internal-runtime':
+      if (name === 'createCompiledThemeUpdateState') return target
+      if (name === 'htmlTemplates' || name === 'setupHooks') return 'thestralui/styling'
+      if (name === 'createThestralUI' || name === 'ThestralUIProvider')
+        return 'thestralui'
+      if (name === 'androidMediaSize')
+        return '@thestralui/native/rendering/androidMediaSize'
+      return null
+    case 'animations-react-native':
+      if (name === 'AnimatedText' || name === 'AnimatedView') return null
+      return name.startsWith('useAnimatedNumber') ? 'thestralui' : target
+    case 'animations-reanimated':
+      return name === 'CreateAnimationsOptions' ? null : target
+    case 'config/v5-subtle':
+      return name === 'V5DefaultConfig' ? 'thestralui/presets/v5' : target
+    case 'helpers-thestralui/ControlSymbol':
+      if (name === 'CloseMark') return null
+      return name === 'ControlSymbol' ? target : 'thestralui/glass/native'
+    case 'element':
+    case 'helpers-thestralui':
+      return 'thestralui/unstyled'
+    case 'normalize-css-color':
+      return name === 'default' ? '@thestralui/core/color/normalize' : target
+    case 'floating':
+      return floatingInteractions.has(name) ? null : target
+    case 'native':
+      return /^(getWorklets|WorkletsAccessor|WorkletsState|isKeyboardControllerEnabled|(get|set)?KeyboardControllerState)$/.test(
+        name
+      )
+        ? null
+        : target
+    case 'react-native-web-lite':
+    case 'react-native-web-lite/without-animated':
+      return name === 'requireNativeComponent' ? null : target
+    case 'react-native-web-lite/navigation':
+      return name === 'navigation' ? target : null
+    case 'roving-focus':
+      return name === 'createRovingFocusGroupScope' ? null : target
+    default:
+      return target
   }
-  if (specifier === '@thestralui/core' || specifier === '@thestralui/web') {
-    if (name === '_withNativeStyle' || name === '_withStableStyle')
-      return 'thestralui/compiled'
-    if (['createThestralUI', 'ThestralUICustomConfig', 'TypeOverride'].includes(name))
-      return 'thestralui'
-  }
-  const component = specifier.slice('@thestralui/'.length)
-  if (component === 'element' || component === 'helpers-thestralui')
-    return 'thestralui/unstyled'
-  if (component === 'normalize-css-color' && name === 'default')
-    return '@thestralui/core/color/normalize'
-  return target
 }
 
 export function migrateSource(
@@ -103,7 +166,7 @@ export function migrateSource(
     let target = destination(old, options.privateUI)
     if (
       ts.isModuleDeclaration(parent) &&
-      /^@thestralui\/(web|core|ui|native)$/.test(old)
+      /^@thestralui\/(web|core(?:\/native)?|ui|native)$/.test(old)
     ) {
       target = 'thestralui'
     }
@@ -219,6 +282,21 @@ export function migrateSource(
       record(targets, old, target)
       return
     }
+    if (
+      /^@thestralui\/((core|web)\/(theme-update|internal-runtime)|core\/native|helpers-thestralui\/ControlSymbol)$/.test(
+        old
+      ) &&
+      ((ts.isImportDeclaration(parent) &&
+        parent.importClause?.namedBindings &&
+        ts.isNamespaceImport(parent.importClause.namedBindings)) ||
+        (ts.isExportDeclaration(parent) &&
+          (!parent.exportClause || ts.isNamespaceExport(parent.exportClause))) ||
+        ts.isCallExpression(parent))
+    ) {
+      record(targets, old, old)
+      notice(path + ' requires a manual split of ' + old)
+      return
+    }
     if (target === old && old !== 'thestralui') {
       record(targets, old, old)
       return
@@ -232,9 +310,14 @@ export function migrateSource(
         clause.elements.length
       ) {
         const split = new Map<string, string[]>()
+        const removed: string[] = []
         for (const element of clause.elements) {
           const imported = element.propertyName ?? element.name
           const route = namedRoute(old, imported.text, target)
+          if (route === null) {
+            removed.push(imported.text)
+            continue
+          }
           if (old === '@thestralui/next-theme' && imported.text === 'NextThemeProvider') {
             const text = element.propertyName
               ? 'ThemeProvider'
@@ -247,6 +330,22 @@ export function migrateSource(
           const group = split.get(route) ?? []
           group.push(element.getText())
           split.set(route, group)
+        }
+        if (removed.length) {
+          // Preserve the declaration and dependency together for manual migration.
+          record(targets, old, old)
+          const line = file.getLineAndCharacterOfPosition(node.getStart()).line + 1
+          notice(
+            path +
+              ':' +
+              line +
+              ' needs manual migration for ' +
+              old +
+              ' (' +
+              removed.join(', ') +
+              ')'
+          )
+          return
         }
         if (split.size > 1) {
           if (
@@ -370,7 +469,8 @@ export function migratePackages(directory: string, options: Options = {}): void 
       if (
         !source.includes('@thestralui/') &&
         !source.includes('thestralui/native-test') &&
-        !source.includes('ThestralUIBuildOptions')
+        !source.includes('ThestralUIBuildOptions') &&
+        !(source.includes('thestralui') && /\b(Axis|Box)\b/.test(source))
       )
         continue
       const next = migrateSource(

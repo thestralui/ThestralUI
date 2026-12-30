@@ -89,13 +89,43 @@ import 'thestralui/reset.css'`)
 
   test('splits named imports and exports when symbols moved to distinct entries', () => {
     const input = `import { View as V, _withNativeStyle, createThestralUI } from '@thestralui/core';
-export type { ResponsiveGridProps as Grid, XStackProps } from "@thestralui/stacks"`
+export type { ResponsiveGrid as GridComponent, ResponsiveGridProps as Grid, XStackProps } from "@thestralui/stacks"
+import { fitVisibleItems } from '@thestralui/stacks'
+import { isWeb, getPressLabelProps, type ThestralUIBuildOptions } from '@thestralui/core/native'
+import { type RNTextProps, type RNViewProps } from '@thestralui/core/reactNativeTypes'
+import { NATIVE_BACKING, NATIVE_INPUT_TYPES, type AriaRole, type InputType, type AutoComplete } from '@thestralui/dom'
+export { ThemeUpdate, type ThemeUpdateProps, getInlineValuesKey } from '@thestralui/web/theme-update'
+import { ControlSymbol, SystemSymbol, type SymbolEffect } from '@thestralui/helpers-thestralui/ControlSymbol'
+export { SurfaceCardProps, getSurfaceFill } from '@thestralui/card/surface'
+import { SystemPresentation } from '@thestralui/sheet/system-presentation'
+import { KeyboardAvoidingView } from '@thestralui/sheet/keyboard-avoiding-view'
+import { useAnimatedNumber, createAnimations } from '@thestralui/animations-react-native'
+import { defaultConfig, type V5DefaultConfig } from '@thestralui/config/v5-subtle'`
     expect(migrateSource('app.tsx', input))
       .toBe(`import { View as V } from 'thestralui/styling';
 import { _withNativeStyle } from 'thestralui/compiled';
 import { createThestralUI } from 'thestralui';
-export type { ResponsiveGridProps as Grid } from "thestralui/grid"
-export type { XStackProps } from "thestralui/stack"`)
+export type { ResponsiveGrid as GridComponent } from "thestralui/grid"
+export type { ResponsiveGridProps as Grid, XStackProps } from "thestralui/stack"
+import { fitVisibleItems } from 'thestralui/stack'
+import { isWeb } from 'thestralui/native'
+import { getPressLabelProps } from 'thestralui/styling'
+import { type ThestralUIBuildOptions } from '@thestralui/compiler/config'
+import { type RNTextProps, type RNViewProps } from 'thestralui/styling'
+import { NATIVE_BACKING } from '@thestralui/compiler/html/native-backing'
+import { NATIVE_INPUT_TYPES } from '@thestralui/core/html'
+import { type AriaRole, type InputType, type AutoComplete } from '@thestralui/ui/styling/html/props'
+export { ThemeUpdate, type ThemeUpdateProps } from 'thestralui'
+export { getInlineValuesKey } from 'thestralui/styling'
+import { ControlSymbol } from 'thestralui/unstyled'
+import { SystemSymbol, type SymbolEffect } from 'thestralui/glass/native'
+export { SurfaceCardProps, getSurfaceFill } from 'thestralui/unstyled'
+import { SystemPresentation } from 'thestralui/sheet'
+import { KeyboardAvoidingView } from 'thestralui/sheet'
+import { useAnimatedNumber } from 'thestralui'
+import { createAnimations } from 'thestralui/animations/rn'
+import { defaultConfig } from 'thestralui/presets/v5-subtle'
+import { type V5DefaultConfig } from 'thestralui/presets/v5'`)
   })
 
   test('rewrites aliases, require calls and the single augmentation target', () => {
@@ -151,6 +181,7 @@ require('thestralui/native').setupTeleport()`)
     for (const old of [
       'thestralui',
       '@thestralui/core',
+      '@thestralui/core/native',
       '@thestralui/web',
       '@thestralui/ui',
     ]) {
@@ -231,6 +262,42 @@ import '@thestralui/proxy-worm/empty-react-native-view'`)
       'app.ts:5 needs manual migration for @thestralui/react-native-web-lite/dist/modules/requestIdleCallback',
       'app.ts:6 needs manual migration for @thestralui/proxy-worm/empty-react-native-view',
     ])
+    for (const [pkg, names] of [
+      ['floating', 'useHover, safePolygon'],
+      ['native', 'KeyboardControllerState, getWorklets'],
+      ['animations-react-native', 'AnimatedView'],
+      ['animations-reanimated', 'CreateAnimationsOptions'],
+      ['helpers-thestralui/ControlSymbol', 'CloseMark'],
+      ['react-native-web-lite', 'requireNativeComponent'],
+      ['react-native-web-lite/navigation', 'Host'],
+      ['animate-presence', 'Axis, Box'],
+      ['roving-focus', 'createRovingFocusGroupScope'],
+      ['web/internal-runtime', 'createFrontendHTML'],
+    ]) {
+      const old = '@thestralui/' + pkg
+      const before = 'export { ' + names + ' as oldName } from "' + old + '"'
+      const messages: string[] = []
+      expect(migrateSource('app.ts', before, {}, (n) => messages.push(n))).toBe(before)
+      expect(messages).toEqual([
+        'app.ts:1 needs manual migration for ' + old + ' (' + names + ')',
+      ])
+    }
+    for (const source of [
+      "import * as API from '@thestralui/core/native'",
+      "export * from '@thestralui/core/native'",
+      "const API = require('@thestralui/core/native')",
+    ]) {
+      const messages: string[] = []
+      expect(migrateSource('app.ts', source, {}, (n) => messages.push(n))).toBe(source)
+      expect(messages).toEqual([
+        'app.ts requires a manual split of @thestralui/core/native',
+      ])
+    }
+    const mixed = "import { useFloating, useHover } from '@thestralui/floating'"
+    expect(migrateSource('mixed.ts', mixed, {}, (n) => notices.push(n))).toBe(mixed)
+    expect(notices.at(-1)).toBe(
+      'mixed.ts:1 needs manual migration for @thestralui/floating (useHover)'
+    )
   })
 
   test('maps only the supported React Native compatibility routes', () => {
