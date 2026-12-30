@@ -338,6 +338,13 @@ for (const slot of slots) {
 }
 let sequence = 0
 const hostSource: string[] = []
+// A direct ring import does not traverse a component entry. The styling
+// setup functions supply those consumers with the complete browser host.
+const stylingSetup = records.filter(
+  ({ entry, name }) =>
+    entry.endsWith('/entries/styling.mjs') &&
+    (name === 'createThestralUI' || name === 'installThestralUIConfig')
+)
 for (const [key, fields] of groups) {
   const fn = key === 'base' ? 'base' : 'h' + sequence++
   const calls: string[] = []
@@ -349,7 +356,11 @@ for (const [key, fields] of groups) {
     calls.push('s' + id + '(' + (provider ? 'p' + id : value) + ')')
   }
   hostSource.push('export function ' + fn + '() {\n' + calls.join('\n') + '\n}')
-  if (key !== 'base') for (const i of key.split(',')) records[Number(i)].actions.push(fn)
+  if (key !== 'base') {
+    for (const i of key.split(',')) records[Number(i)].actions.push(fn)
+    for (const setup of stylingSetup)
+      if (!setup.actions.includes(fn)) setup.actions.push(fn)
+  }
 }
 hostSource.push(`
 import { installRequestedHosts } from "./host-requests.mjs"

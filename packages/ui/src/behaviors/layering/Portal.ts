@@ -3,7 +3,11 @@ import type { PortalProps } from './portal/PortalProps'
 
 export type { PortalProps }
 
-export let Portal: ComponentType<PortalProps>
+function missingPortal(): never {
+  throw Error('Use thestralui/styling')
+}
+
+export let Portal: ComponentType<PortalProps> = missingPortal
 
 export function bindBehaviorsLayeringPortal(host: { Portal: typeof Portal }) {
   ;({ Portal } = host)

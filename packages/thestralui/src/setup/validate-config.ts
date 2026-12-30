@@ -1,7 +1,5 @@
-import {
-  createThestralUI as createThestralUICore,
-  type CreateThestralUIProps,
-} from '../entries/styling'
+import { createThestralUI as createThestralUICore } from './runtime'
+import type { CreateThestralUIProps } from '../entries/styling'
 
 /**
  * Adds some helpful validation at dev time only for `thestralui` specifically

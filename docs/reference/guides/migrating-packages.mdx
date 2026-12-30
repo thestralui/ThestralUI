@@ -56,6 +56,15 @@ Applications use `thestralui` and its subpaths. The four reused package names
 now have **no root export**. Bare imports, including side-effect imports, fail.
 Tools and integrations that depend directly on a ring must choose a published subpath.
 
+For a browser app, import `createThestralUI` from `thestralui` and use the
+component entries in the table below. The build includes the browser services
+those components use. If an integration imports a component directly from a
+published `@thestralui/ui/components/` subpath, import `createThestralUI` or
+`installThestralUIConfig` from `thestralui/styling` instead. Use it once for
+the whole app. This includes the full set of browser services because direct
+imports bypass the component entries. A raw Dialog portal, for example, needs
+this setup even if the app already renders a provider.
+
 | Former import | Application entry |
 | --- | --- |
 | `@thestralui/core`, `@thestralui/web` | `thestralui/styling` for primitives and style helpers, `thestralui` for setup |
