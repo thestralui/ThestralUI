@@ -11,7 +11,7 @@ your config carries.
 | CSS | `thestralui/animations/css` | Web-only apps, smallest bundle |
 | React Native | `thestralui/animations/rn` | Native apps, basic animations |
 | Reanimated | `thestralui/animations/reanimated` | Native apps, best performance |
-| Motion | `thestralui/animations/motion` | Cross-platform spring physics |
+| Motion | `thestralui/animations/motion` | Web-only Motion integration |
 
 ## Configuration
 
@@ -32,6 +32,17 @@ export const config = createThestralUI({
   ...defaultConfig,
   animations: animationsCSS,
 })
+```
+
+For Motion, install `@thestralui/motion` and `motion`. Register the integration
+in the web configuration, including SSR, before creating the driver.
+
+```tsx
+import * as motion from '@thestralui/motion'
+import { setupMotion, animationsMotion } from 'thestralui/animations/motion'
+
+setupMotion(motion)
+export const animations = animationsMotion
 ```
 
 ## Defining Animations

@@ -85,6 +85,10 @@ export function migrateSource(
   if (diagnostics?.length) throw Error(path + ' has syntax errors. No files written.')
   const edits: Edit[] = []
   const installed = new Set<string>()
+  function availableName(name: string) {
+    while (new RegExp('\\b' + name + '\\b').test(source)) name += 'Adapter'
+    return name
+  }
   function visit(node: ts.Node): void {
     if (!ts.isStringLiteralLike(node)) return ts.forEachChild(node, visit)
     const old = node.text
@@ -118,6 +122,53 @@ export function migrateSource(
         ts.isCallExpression(parent))
     )
       target = '@thestralui/core/color/normalize'
+    if (target === 'thestralui/animations/motion') {
+      const clause = ts.isImportDeclaration(parent) ? parent.importClause : undefined
+      const bindings = clause?.namedBindings
+      const runtime =
+        bindings &&
+        !clause?.isTypeOnly &&
+        (ts.isNamedImports(bindings)
+          ? bindings.elements.some((item) => !item.isTypeOnly)
+          : file.statements.some(
+              (statement) =>
+                statement !== parent && statement.getText().includes(bindings.name.text)
+            ))
+      if (runtime || ts.isCallExpression(parent)) {
+        record(targets, old, '@thestralui/motion')
+        if (!installed.has('setupMotion')) {
+          if (
+            runtime &&
+            ts.isImportDeclaration(parent) &&
+            /\.web\.[cm]?[jt]sx?$/.test(path)
+          ) {
+            const host = availableName('motionHost')
+            const setup = availableName('setupMotion')
+            const quote = node.getText()[0]
+            const end = parent.getText().endsWith(';') ? ';' : ''
+            const alias = setup === 'setupMotion' ? setup : 'setupMotion as ' + setup
+            const start = parent.getStart()
+            edits.push({
+              start,
+              end: start,
+              text: [
+                `import * as ${host} from ${quote}@thestralui/motion${quote}${end}`,
+                `import { ${alias} } from ${quote}${target}${quote}${end}`,
+                `${setup}(${host})${end}`,
+                '',
+              ].join('\n'),
+            })
+            notice(path + ' needs the motion peer in the web app')
+          } else {
+            notice(
+              path +
+                " needs setupMotion(motion) with import * as motion from '@thestralui/motion' in the web config, including SSR. Install the motion peer."
+            )
+          }
+          installed.add('setupMotion')
+        }
+      }
+    }
     const setup = registrations.get(old)
     if (
       setup &&
@@ -133,8 +184,7 @@ export function migrateSource(
       const quote = node.getText()[0]
       if (ts.isImportDeclaration(parent) && !parent.importClause && !parent.attributes) {
         const end = parent.getText().endsWith(';') ? ';' : ''
-        let local = setup
-        while (new RegExp('\\b' + local + '\\b').test(source)) local += 'Adapter'
+        const local = availableName(setup)
         const binding = local === setup ? setup : setup + ' as ' + local
         const text = installed.has(setup)
           ? ''

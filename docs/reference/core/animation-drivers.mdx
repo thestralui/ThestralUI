@@ -40,10 +40,17 @@ The v6 preset selects Reanimated on native and CSS on web. To override the
 driver, pass an animation entry to your config. For the built-in React Native
 Animated driver, see [Config v6](/docs/core/config-v6#animations).
 
+The following web override needs [Motion setup](/docs/core/animations-motion/).
+Register the host in each web runtime, including the server when rendering
+HTML. Keep this registration out of the native config.
+
 ```tsx fileName="thestralui.config.ts"
 import { defaultConfig } from 'thestralui/presets/v6'
-import { animations } from 'thestralui/animations/motion' // web override
+import * as motion from '@thestralui/motion'
+import { animations, setupMotion } from 'thestralui/animations/motion' // web override
 import { createThestralUI } from 'thestralui'
+
+setupMotion(motion)
 
 export const config = createThestralUI({
   ...defaultConfig,
@@ -166,14 +173,17 @@ Off-thread performance via WAAPI with excellent spring physics and a medium bund
 ### Installation
 
 ```bash
-yarn add thestralui motion
+yarn add @thestralui/motion motion
 ```
 
 ### Configuration
 
 ```tsx
-import { createAnimations } from 'thestralui/animations/motion'
+import * as motion from '@thestralui/motion'
+import { createAnimations, setupMotion } from 'thestralui/animations/motion'
 import { createThestralUI } from 'thestralui'
+
+setupMotion(motion)
 
 export default createThestralUI({
   animations: createAnimations({
@@ -198,7 +208,10 @@ Use `.native.ts` and `.ts` file extensions to bundle different drivers per platf
 
 ```tsx fileName="animations.ts"
 // web
-import { createAnimations } from 'thestralui/animations/motion'
+import * as motion from '@thestralui/motion'
+import { createAnimations, setupMotion } from 'thestralui/animations/motion'
+
+setupMotion(motion)
 
 export const animations = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },
@@ -229,7 +242,10 @@ Use the `<Configuration>` component to swap the animation driver for a subtree. 
 
 ```tsx fileName="app/_layout.tsx"
 import { Configuration, Slot } from 'thestralui'
-import { createAnimations } from 'thestralui/animations/motion'
+import * as motion from '@thestralui/motion'
+import { createAnimations, setupMotion } from 'thestralui/animations/motion'
+
+setupMotion(motion)
 
 const motionDriver = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },
@@ -251,8 +267,12 @@ This pattern works well with route-based code splitting, because the Motion driv
 Configure multiple drivers at the root and select per-component:
 
 ```tsx fileName="thestralui.config.ts"
+import { createThestralUI } from 'thestralui'
 import { createAnimations as createCSS } from 'thestralui/animations/css'
-import { createAnimations as createSpring } from 'thestralui/animations/motion'
+import * as motion from '@thestralui/motion'
+import { createAnimations as createSpring, setupMotion } from 'thestralui/animations/motion'
+
+setupMotion(motion)
 
 export default createThestralUI({
   animations: {
@@ -273,7 +293,10 @@ Add drivers at runtime after app initialization:
 
 ```tsx
 import { loadAnimationDriver } from 'thestralui'
-import { createAnimations } from 'thestralui/animations/motion'
+import * as motion from '@thestralui/motion'
+import { createAnimations, setupMotion } from 'thestralui/animations/motion'
+
+setupMotion(motion)
 
 // call this after some condition (user auth, route change, etc.)
 const driver = createAnimations({ bouncy: { duration: 400, bounce: 0.5 } })

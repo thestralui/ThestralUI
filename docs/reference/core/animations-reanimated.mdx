@@ -124,7 +124,10 @@ export const animations = createAnimations({
 
 ```tsx
 // animations.ts (web)
-import { createAnimations } from 'thestralui/animations/motion'
+import * as motion from '@thestralui/motion'
+import { createAnimations, setupMotion } from 'thestralui/animations/motion'
+
+setupMotion(motion)
 
 export const animations = createAnimations({
   bouncy: { duration: 400, bounce: 0.5 },

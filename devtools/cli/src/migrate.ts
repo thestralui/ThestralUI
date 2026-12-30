@@ -112,7 +112,8 @@ add a compatibility setting or restore condition-object parsing.
 
 - Existing Config v5 applications should keep \`thestralui/presets/v5\` or \`/v5-subtle\` while migrating incrementally. These are frozen static compatibility packs, so they preserve the V5 token and theme values but will not receive new theme-builder features.
 - Config v5 and v6 default to CSS on web and Reanimated on native. To override the platform driver, import animations from \`thestralui/animations/css\`, \`thestralui/animations/rn\`, \`thestralui/animations/reanimated\`, or \`thestralui/animations/motion\`.
-- Apps using Sheet or animated-number hooks with the CSS driver must import \`createAnimations\` from \`@thestralui/web/animations/extras\`. The root entry omits those hooks.
+- For Motion on web, install \`@thestralui/motion\` and \`motion\`. Use \`import * as motion from '@thestralui/motion'\` and import \`setupMotion\` from \`thestralui/animations/motion\`. Call \`setupMotion(motion)\` in each web runtime, including SSR, before creating the config. Keep this import and registration out of the native config.
+- Apps using Sheet or animated-number hooks with the CSS driver must import \`createAnimations\` from \`thestralui/animations/css\`. The root entry omits those hooks.
 - Remove \`@thestralui/theme-builder\` and V5 builder imports from packages that no longer export them. Static \`@thestralui/themes/v5\`, \`/v5-subtle\`, and \`/v5-tokens\` imports remain supported.
 - An app that GENERATES its v5 themes (\`createV5Theme\`, \`subtleChildrenThemes\`, \`createPalettes\`) has two ways to stay on v5 for this migration: run the builder once and serialize the result to a static literal, or import the same builders from \`@thestralui/themes/v5-builder\`, the opt-in package that carries them. Take one of those when the themes are built from values the app only knows at runtime; the optional v6 recipe move in the appendix is a separate migration.
 - Component names no longer select uppercase theme segments automatically. Replace component themes with explicit normal theme or \`level2\` boundaries in component skins.
@@ -392,6 +393,7 @@ Bring the app to the v2 baseline before applying v3 changes.
 
 - Preserve the app's existing token, theme, font, and breakpoint values while reaching the v2 API baseline. Keep supported Config v5 imports or serialize the old generated config into app-owned values when an entry is no longer exported. Config v6 is a separate optional migration after the v3 checkpoint below.
 - Config v5 and v6 default to CSS on web and Reanimated on native. To override the platform driver, import animations from \`thestralui/animations/css\`, \`thestralui/animations/rn\`, \`thestralui/animations/reanimated\`, or \`thestralui/animations/motion\`.
+- For Motion on web, install \`@thestralui/motion\` and \`motion\`. Use \`import * as motion from '@thestralui/motion'\` and import \`setupMotion\` from \`thestralui/animations/motion\`. Call \`setupMotion(motion)\` in each web runtime, including SSR, before creating the config. Keep this import and registration out of the native config.
 - Move root \`createThestralUI\` settings into \`settings\`.
 - Account for the defaults \`flexBasis: 0\` and \`position: static\`. Use \`styleCompat: 'legacy'\` or explicit props if needed.
 - Rename media queries: \`$2xl\` -> \`$xxl\`, \`$2xs\` -> \`$xxs\`, and max queries to kebab-case such as \`$max-md\`.

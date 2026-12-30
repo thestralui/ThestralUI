@@ -277,26 +277,50 @@ import '@thestralui/button'`
         dependencies: {
           '@thestralui/config': '4.1.0',
           '@thestralui/button': '4.0.0',
+          '@thestralui/animations-motion': '4.1.0',
           '@thestralui/style-grammar': '4.1.0',
           thestralui: 'workspace:*',
           unrelated: '^1',
         },
       })
+      const web = join(root, 'animation.web.ts')
+      const motion = `import { createAnimations as create } from '@thestralui/animations-motion'
+import { animations } from '@thestralui/config/v5-motion'
+const setupMotion = 'local'
+export { create, animations }`
+      writeFileSync(web, motion)
       writeFileSync(app, input)
       writeFileSync(file, manifest)
       migratePackages(root)
       expect(readFileSync(app, 'utf8')).toBe(input)
+      expect(readFileSync(web, 'utf8')).toBe(motion)
       expect(readFileSync(file, 'utf8')).toBe(manifest)
       migratePackages(root, { write: true })
       const after = readFileSync(file, 'utf8')
+      const registered = readFileSync(web, 'utf8')
+      expect(registered).toBe(`import * as motionHost from '@thestralui/motion'
+import { setupMotion as setupMotionAdapter } from 'thestralui/animations/motion'
+setupMotionAdapter(motionHost)
+import { createAnimations as create } from 'thestralui/animations/motion'
+import { animations } from 'thestralui/animations/motion'
+const setupMotion = 'local'
+export { create, animations }`)
+      const notices: string[] = []
+      const shared = migrateSource('app.ts', motion, {}, (message) =>
+        notices.push(message)
+      )
+      expect(shared).not.toContain("from '@thestralui/motion'")
+      expect(notices.join(' ')).toContain('setupMotion(motion)')
       expect(JSON.parse(after).dependencies).toEqual({
         '@thestralui/presets': '4.1.0',
+        '@thestralui/motion': '4.1.0',
         '@thestralui/core': '4.1.0',
         thestralui: 'workspace:*',
         unrelated: '^1',
       })
       migratePackages(root, { write: true })
       expect(readFileSync(file, 'utf8')).toBe(after)
+      expect(readFileSync(web, 'utf8')).toBe(registered)
       writeFileSync(app, input)
       writeFileSync(join(root, 'broken.ts'), "import { from '@thestralui/button'")
       expect(() => migratePackages(root, { write: true })).toThrow('syntax errors')

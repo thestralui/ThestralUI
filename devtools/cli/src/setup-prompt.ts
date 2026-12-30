@@ -89,6 +89,11 @@ In bare React Native, put \`react-native-worklets/plugin\` last in Babel's plugi
 Expo's Babel preset adds it automatically. Rebuild the native app after installation.
 To override the driver, pass a driver object from \`thestralui/animations/css\`,
 \`thestralui/animations/rn\`, \`thestralui/animations/reanimated\` or \`thestralui/animations/motion\`.
+For Motion on web, install \`@thestralui/motion\` and \`motion\`. Use
+\`import * as motion from '@thestralui/motion'\` and import \`setupMotion\`
+from \`thestralui/animations/motion\`. Call \`setupMotion(motion)\` in each web
+runtime, including SSR, before creating the config. Keep this import and
+registration out of the native config.
 V3 uses static themes or the recipe API in \`@thestralui/themes/builder\`.
 
 ## 4. Wrap the app

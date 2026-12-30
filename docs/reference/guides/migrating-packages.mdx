@@ -128,6 +128,29 @@ image data URLs. Return the chooser promise so cancellation is preserved.
 Text and URL sharing work without the callback. Install and link only the
 libraries you use, then rebuild the native app.
 
+## Register Motion on web
+
+If you use Motion, keep `thestralui` and install `@thestralui/motion` at
+the same release, alongside the `motion` peer. The driver still exports
+`animationsMotion` and `createAnimations`. Register the integration in the
+web config before using either one.
+
+```ts
+import * as motion from '@thestralui/motion'
+import { createThestralUI } from 'thestralui'
+import { animationsMotion, setupMotion } from 'thestralui/animations/motion'
+import { defaultConfig } from 'thestralui/presets/v6'
+
+setupMotion(motion)
+export const config = createThestralUI({ ...defaultConfig, animations: animationsMotion })
+```
+
+Run this code on both the server and the client when using SSR. Repeating
+the call with the same host is safe. Keep the host import and call in a
+web-only module in a universal app. The codemod can add the registration
+to a `*.web.ts` import. Review shared files and dynamic imports manually.
+The compiler can read the preset metadata without registering a host.
+
 ## Persist the theme in Next.js
 
 Replace `@thestralui/next-theme` and `NextThemeProvider` with `ThemeProvider` from

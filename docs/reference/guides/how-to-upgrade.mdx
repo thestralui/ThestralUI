@@ -254,6 +254,7 @@ implementation. A web config that calls its `createAnimations` now throws during
 setup. Choose `thestralui/animations/css`, `thestralui/animations/motion`, or
 `thestralui/animations/reanimated` for web. Use platform-specific config files if the
 same application keeps `thestralui/animations/rn` on native.
+[Register Motion](/docs/core/animations-motion/) in the web config before using that driver.
 
 Apps that use Sheet or the animated-number hooks with the CSS driver must import
 `createAnimations` from `thestralui/animations/css`. The root
