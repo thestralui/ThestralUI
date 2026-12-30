@@ -180,7 +180,9 @@ export function installHostBindings() {
     claimThemeClass: browserStylesHost.claimThemeClass,
     writeFontStyle: browserStylesHost.writeFontStyle,
   } as Parameters<typeof bindBrowserStyles>[0])
-  bindButtonLabel({ hasButtonLabel: buttonLabelHost.hasButtonLabel })
+  if (process.env.NODE_ENV !== 'production') {
+    bindButtonLabel({ hasButtonLabel: buttonLabelHost.hasButtonLabel })
+  }
   bindCapture({
     capturePointer: captureHost.capturePointer,
     releaseCapture: captureHost.releaseCapture,
@@ -218,10 +220,12 @@ export function installHostBindings() {
     containsDialogTrigger: dialogFocusHost.containsDialogTrigger,
     returnDialogFocus: dialogFocusHost.returnDialogFocus,
   })
-  bindDialogLabels({
-    hasDialogTitle: dialogLabelsHost.hasDialogTitle,
-    descriptionPresent: dialogLabelsHost.descriptionPresent,
-  })
+  if (process.env.NODE_ENV === 'development') {
+    bindDialogLabels({
+      hasDialogTitle: dialogLabelsHost.hasDialogTitle,
+      descriptionPresent: dialogLabelsHost.descriptionPresent,
+    })
+  }
   bindDirection({
     documentDirection: directionHost.documentDirection,
     elementDirection: directionHost.elementDirection,
@@ -256,7 +260,9 @@ export function installHostBindings() {
     setInputError: formControlHost.setInputError,
     restoredText: formControlHost.restoredText,
   })
-  bindGradientColor({ supportsGradientColor: gradientColorHost.supportsGradientColor })
+  if (process.env.NODE_ENV !== 'production') {
+    bindGradientColor({ supportsGradientColor: gradientColorHost.supportsGradientColor })
+  }
   bindGroupDirection({ createRowDirectionRef: groupDirectionHost.createRowDirectionRef })
   bindImageRequests({ createImageRequests: imageRequestsHost.createImageRequests })
   bindInputControls({
