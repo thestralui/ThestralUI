@@ -9,7 +9,8 @@
   "sideEffects": [
     "*.css",
     "**/setup/runtime.*",
-    "**/setup/integrations/**"
+    "**/setup/integrations/**",
+    "**/setup/private.mjs"
   ],
   "files": [
     "src",
@@ -272,6 +273,12 @@
       "thestralui-compiler": "./dist/esm/*.mjs",
       "react-native": "./dist/esm/*.native.js",
       "default": "./dist/esm/*.mjs"
+    },
+    "#assembly/*": {
+      "thestralui-compiler": "./dist/esm/*.mjs",
+      "react-native": "./dist/esm/*.mjs",
+      "browser": "./dist/esm/selected/*.mjs",
+      "default": "./dist/esm/*.mjs"
     }
   },
   "publishConfig": {},
@@ -281,7 +288,8 @@
     "clean:build": "thestralui-build clean:build",
     "test:registry": "bun test test/registry.test.ts",
     "test": "node --test test/native/*.test.cjs && bun run test:registry",
-    "afterBuild": "node ../../repo/build/native-bundles.ts"
+    "afterBuild": "node ../../repo/build/native-bundles.ts",
+    "afterEmit": "node ../../repo/build/web-bundles.ts"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

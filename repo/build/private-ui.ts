@@ -106,11 +106,15 @@ function build() {
   // are three directories below the root of their respective installation.
   const ui = '../../../../node_modules/@thestralui/ui'
   for (const [route, entry] of Object.entries(components)) {
+    const setup =
+      "import '../../../../node_modules/thestralui/dist/esm/setup/private.mjs'\n"
     const esm = ui + '/dist/esm/components/' + entry
     const navigation = route.startsWith('navigation-')
     write(
       route + '.mjs',
-      (navigation ? "import './web/navigation.mjs'\n" : '') + `export * from '${esm}.mjs'`
+      setup +
+        (navigation ? "import './web/navigation.mjs'\n" : '') +
+        `export * from '${esm}.mjs'`
     )
     write(route + '.native.js', `export * from '${esm}.native.js'`)
     write(

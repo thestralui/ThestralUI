@@ -5,7 +5,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
-    "./dist/navigation-*.mjs",
+    "./dist/*.mjs",
     "./dist/navigation-*.cjs",
     "./dist/web/navigation.*"
   ],
