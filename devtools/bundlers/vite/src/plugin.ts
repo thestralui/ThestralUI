@@ -556,10 +556,15 @@ function linkedComponentEntries(root: string): string[] {
       const browser = typeof target === 'string' ? target : target?.browser
       if (typeof browser !== 'string' || !/\.[cm]?js$/.test(browser)) return false
       const entry = path.resolve(path.dirname(manifest), browser)
-      return (
-        existsSync(entry) &&
-        readFileSync(entry, 'utf8').includes('@thestralui/ui/components/')
-      )
+      if (!existsSync(entry)) return false
+      const source = readFileSync(entry, 'utf8')
+      // The public wrapper also serves browser-only activation groups. Its
+      // default assembly target owns the actual component imports.
+      const origin = source.match(/from ['"](#assembly\/[^'"]+)['"]/)
+      const implementation = origin
+        ? readFileSync(createRequire(entry).resolve(origin[1]), 'utf8')
+        : source
+      return implementation.includes('@thestralui/ui/components/')
     })
     .map((id) => 'thestralui' + id.slice(1))
 }
