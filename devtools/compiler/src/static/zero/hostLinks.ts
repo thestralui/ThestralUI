@@ -233,9 +233,44 @@ export function linkIslandHosts(root: string): Map<string, AppliedLoweredModule>
     if (!modules.has(file)) modules.set(file, inspect(file))
     return modules.get(file)!
   }
-  for (const { name, from } of open(setup).imports.values()) {
+  // The browser distribution activates hosts through the selected public
+  // exports. Islands project the canonical graph, so only one linker runs.
+  function canonical(file: string, specifier: string) {
+    const owner = open(file)
+    const start = owner.source.indexOf(specifier)
+    const end = start + specifier.length
+    const source = resolve(
+      dirname(setup),
+      '..',
+      specifier.slice('#assembly/'.length) + '.mjs'
+    )
+    owner.edits.push({
+      start,
+      end,
+      content: source.replaceAll('\\', '/'),
+      origin: { id: resolvedModuleId(file), start, end },
+    })
+    return source
+  }
+  const app = open(setup)
+  if (app.source.includes('#assembly/')) {
+    const manifest = resolve(dirname(entry), '../../../package.json')
+    const routes = JSON.parse(readFileSync(manifest, 'utf8')).exports
+    for (const key of Object.keys(routes)) {
+      const specifier = key === '.' ? 'thestralui' : 'thestralui' + key.slice(1)
+      const file = browserFile(specifier, setup)
+      if (!file || !/\.m?js$/.test(file) || modules.has(file)) continue
+      const alias = readFileSync(file, 'utf8').match(
+        /export \* from ["'](#assembly\/[^"']+)["']/
+      )?.[1]
+      if (alias) canonical(file, alias)
+    }
+  }
+  for (const { name, from } of app.imports.values()) {
     if (!name?.startsWith('install') || !name.endsWith('Bindings')) continue
-    const file = browserFile(from, setup)
+    const file = from.startsWith('#assembly/')
+      ? canonical(setup, from)
+      : browserFile(from, setup)
     if (!file) continue
     const owner = open(file)
     const fn = owner.functions.get(name)
