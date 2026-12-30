@@ -32,6 +32,7 @@ test('templates, docs, manifests, generated files and ignored build outputs are 
     'devtools/create-thestralui/templates/app.js',
     'packages/ui/package.json',
     'packages/ui/types/public.d.ts',
+    'packages/thestralui/package.json',
     'apps/harness/registry.json',
   ]
   const historical = [
@@ -39,15 +40,19 @@ test('templates, docs, manifests, generated files and ignored build outputs are 
     'devtools/cli/tests/package-migration/fixtures.json',
     'docs/reference/guides/migrating-packages.mdx',
   ]
-  const built = 'packages/ui/dist/esm/index.native.js'
+  const built = [
+    'packages/ui/dist/esm/index.native.js',
+    'packages/ui/types/public.d.ts.map',
+    'packages/thestralui/types/entries/sheet.js',
+  ]
   const specifier = '@thestralui/' + retired[0]
   try {
-    for (const path of [...paths, ...historical, built]) {
+    for (const path of [...paths, ...historical, ...built]) {
       mkdirSync(dirname(join(root, path)), { recursive: true })
       writeFileSync(join(root, path), JSON.stringify({ specifier }))
     }
     expect(checkLegacyReferences(root, [...paths, ...historical])).toEqual(
-      [...paths, built].map((path) => path + ' | retired reference | ' + specifier)
+      [...paths, ...built].map((path) => path + ' | retired reference | ' + specifier)
     )
   } finally {
     rmSync(root, { recursive: true, force: true })

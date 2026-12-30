@@ -37,13 +37,16 @@ export function checkLegacyReferences(root: string, paths: string[]): string[] {
   const files = new Set(paths)
   for (const path of paths) {
     if (!/^(?:packages|devtools)\/.*\/package\.json$/.test(path)) continue
-    const dist = path.slice(0, -'package.json'.length) + 'dist'
-    if (!existsSync(join(root, dist))) continue
-    for (const name of readdirSync(join(root, dist), {
-      recursive: true,
-      encoding: 'utf8',
-    })) {
-      if (/\.(?:[cm]?[jt]sx?|css|json|map)$/.test(name)) files.add(dist + '/' + name)
+    // Compiler-only entry points are emitted beside declarations in types/.
+    for (const folder of ['dist', 'types']) {
+      const output = path.slice(0, -'package.json'.length) + folder
+      if (!existsSync(join(root, output))) continue
+      for (const name of readdirSync(join(root, output), {
+        recursive: true,
+        encoding: 'utf8',
+      })) {
+        if (/\.(?:[cm]?[jt]sx?|css|json|map)$/.test(name)) files.add(output + '/' + name)
+      }
     }
   }
   for (const path of files) {
