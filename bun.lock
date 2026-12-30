@@ -534,6 +534,7 @@
       },
       "dependencies": {
         "@babel/core": "^7.25.2",
+        "@babel/plugin-transform-destructuring": "7.29.7",
         "@babel/preset-typescript": "^7.26.0",
         "@swc/core": "^1.14.0",
         "@types/fs-extra": "^9.0.13",
