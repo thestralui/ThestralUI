@@ -371,7 +371,18 @@ describe('thestralui-build integration test', () => {
     mkdirSync(componentDir, { recursive: true })
     try {
       const pkg = JSON.parse(manifest)
-      pkg.scripts.afterEmit = `node -e "require('node:fs').copyFileSync('dist/peers/react/useState.mjs', 'dist/selected.mjs')"`
+      // A consumer may already have resolved a generated file before the
+      // next build starts. It must still exist when afterEmit runs.
+      mkdirSync(join(distPath, 'esm'), { recursive: true })
+      writeFileSync(join(distPath, 'esm', 'index.origin.mjs'), 'previous')
+      pkg.scripts.afterEmit = `node -e "
+        const fs = require('node:fs')
+        const origin = 'dist/esm/index.origin.mjs'
+        require('node:assert/strict').equal(fs.readFileSync(origin, 'utf8'), 'previous')
+        fs.copyFileSync('dist/peers/react/useState.mjs', 'dist/selected.mjs')
+        fs.copyFileSync('dist/selected.mjs', origin)
+        fs.writeFileSync(process.env.THESTRALUI_BUILD_OUTPUTS, JSON.stringify([origin]))
+      "`
       writeFileSync(
         simplePackageJsonPath,
         JSON.stringify({
@@ -397,6 +408,8 @@ describe('thestralui-build integration test', () => {
       rmSync(component, { force: true })
     }
 
+    const origin = join(distPath, 'esm', 'index.origin.mjs')
+    expect(readFileSync(origin, 'utf8')).toContain('export { useState } from "react"')
     const file = join(distPath, 'esm', 'components', 'bindings')
     const output = readFileSync(file + '.mjs', 'utf8')
     expect(readFileSync(join(distPath, 'selected.mjs'), 'utf8')).toContain(
@@ -439,6 +452,7 @@ describe('thestralui-build integration test', () => {
     expect(webRing).toContain('__bindValues_readValue(host.readValue)')
     expect(webRing).toContain('__bindValues_writeValue(host.writeValue)')
     execSync('bun run build', { cwd: simplePackagePath })
+    expect(existsSync(origin)).toBe(false)
 
     const distCjsWebFilePath = join(distPath, 'cjs', 'index.cjs')
     const distCjsNativeFilePath = join(distPath, 'cjs', 'index.native.js')
