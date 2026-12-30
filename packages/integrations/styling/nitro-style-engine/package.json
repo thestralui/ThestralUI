@@ -1,6 +1,12 @@
 {
   "name": "@thestralui/nitro-style-engine",
   "version": "4.1.0",
+  "description": "Generic native style registry: zero-re-render style updates via Fabric ShadowTree commits",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/roopism/thestralUI",
+    "directory": "packages/integrations/styling/nitro-style-engine"
+  },
   "license": "UNLICENSED",
   "thestralui": {
     "ring": "integrations/styling/nitro-style-engine"
