@@ -16,6 +16,7 @@
         "@react-navigation/native-stack": "8.0.0-alpha.59",
         "@testing-library/dom": "^10.4.0",
         "@thestralui/cli": "workspace:*",
+        "@thestralui/motion": "workspace:*",
         "@types/babel__core": "7.20.5",
         "@types/jest": "29.5.14",
         "@types/jsdom": "28.0.3",
@@ -103,6 +104,7 @@
         "@thestralui/expo-modules": "workspace:*",
         "@thestralui/expo-ui": "workspace:*",
         "@thestralui/font-inter": "workspace:*",
+        "@thestralui/motion": "workspace:*",
         "@thestralui/nitro-style-engine": "workspace:*",
         "@thestralui/private-ui": "workspace:*",
         "@thestralui/react-native-screens": "workspace:*",
@@ -1380,6 +1382,7 @@
       "devDependencies": {
         "@testing-library/react": "^16.1.0",
         "@testing-library/react-native": "12.9.0",
+        "@thestralui/motion": "workspace:*",
         "@thestralui/private-ui": "workspace:*",
         "@thestralui/test-config": "workspace:*",
         "@thestralui/test-native": "workspace:*",
