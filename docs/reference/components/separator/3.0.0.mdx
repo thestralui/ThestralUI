@@ -30,7 +30,9 @@ Set `native` for a one-physical-pixel UIKit rule using `UIColor.separator`, or p
 
 A conditional orientation, custom child, `asChild` or Android `opaque` request warns in development and uses the drawn separator.
 
-Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+On mobile, omitting `native` follows the app’s [`settings.design`](/docs/guides/design-per-platform/).
+Use `native={false}` to keep the styled version or `native={['android']}` to request
+the platform control only on Android. Web ignores the setting.
 
 ## Usage
 
@@ -60,7 +62,7 @@ Separator extends View, inheriting all the [ThestralUI standard props](/docs/cor
     {
       name: 'native',
       type: "GetProps<typeof Separator>['native']",
-      default: 'false',
+      default: 'settings.design or false',
       description: 'Use a UIKit separator on iOS or a Material divider on Android.',
     },
     {

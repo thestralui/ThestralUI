@@ -26,7 +26,9 @@ Set `native` to use a UIKit table row with `UIListContentConfiguration` on iOS o
 
 The OS controls insets, fonts and highlights. The row grows with wrapped text and system font size. It follows the device’s reading direction unless you supply `dir`. Layout props apply to the outer frame, so padding insets the native row without changing its system text margins. Rich or additional children, custom React icons, the outlined variant, `asChild` and long-press handlers warn in development and use the drawn row. Use `onPress` for the native action.
 
-Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+Use `native="ios"`, `native="android"`, `native="mobile"` or an array to request the platform look. Unselected mobile platforms use the styled control.
+
+Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
 ## Slots
 

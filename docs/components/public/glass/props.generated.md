@@ -54,6 +54,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `menu?` | `readonly MenuItem[] \| undefined` |
 | `menuSelection?` | `"single" \| undefined` |
 | `menuTrigger?` | `"press" \| "longPress" \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onMenuOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `onPress?` | `(() => void) \| undefined` |
 | `opaqueTint?` | `string \| undefined` |
@@ -91,6 +92,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `leadingSystemImage?` | `string \| undefined` |
 | `matchRowHeight?` | `boolean \| undefined` |
 | `materialAppearance?` | `"dark" \| "light" \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onMenuOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `onPress?` | `(() => void) \| undefined` |
 | `opaqueTint?` | `string \| undefined` |
@@ -131,6 +133,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `leadingSystemImage?` | `string \| undefined` |
 | `matchRowHeight?` | `boolean \| undefined` |
 | `materialAppearance?` | `"dark" \| "light" \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onMenuOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `onPress?` | `(() => void) \| undefined` |
 | `opaqueTint?` | `string \| undefined` |
@@ -508,6 +511,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `glassStyle?` | `"clear" \| "regular" \| undefined` |
 | `interactive?` | `boolean \| undefined` |
 | `materialAppearance?` | `"dark" \| "light" \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `opaqueTint?` | `string \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `tint?` | `Color \| undefined` |
@@ -518,4 +522,5 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `spacing?` | `Space \| undefined` |

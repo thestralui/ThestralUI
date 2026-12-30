@@ -26,7 +26,9 @@ Set `native` for a one-physical-pixel UIKit rule using `UIColor.separator`, or p
 
 A conditional orientation, custom child, `asChild` or Android `opaque` request warns in development and uses the drawn separator.
 
-Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+Use `native="ios"`, `native="android"`, `native="mobile"` or an array to request the platform look. Unselected mobile platforms use the styled control.
+
+Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
 ## Slots
 

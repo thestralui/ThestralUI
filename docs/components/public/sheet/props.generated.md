@@ -30,7 +30,7 @@
 | `dismissOnSnapToBottom?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
 | `moveOnKeyboardChange?` | `boolean \| undefined` |
-| `native?` | `boolean \| SheetNativePlatforms[] \| undefined` |
+| `native?` | `NativeValue<"mobile" \| SheetNativePlatforms> \| undefined` |
 | `onOpenChange?` | `OpenChangeHandler \| undefined` |
 | `onPositionChange?` | `PositionChangeHandler \| undefined` |
 | `onTransition?` | `((e: SheetTransitionEvent) => void) \| undefined` |
@@ -184,7 +184,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `dismissOnSnapToBottom?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
 | `moveOnKeyboardChange?` | `boolean \| undefined` |
-| `native?` | `boolean \| SheetNativePlatforms[] \| undefined` |
+| `native?` | `NativeValue<"mobile" \| SheetNativePlatforms> \| undefined` |
 | `onPositionChange?` | `PositionChangeHandler \| undefined` |
 | `onTransition?` | `((e: SheetTransitionEvent) => void) \| undefined` |
 | `portalProps?` | `PortalProps \| undefined` |

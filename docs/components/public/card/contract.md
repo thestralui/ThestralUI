@@ -28,7 +28,9 @@ UIKit has no card control. On iOS, `native` draws an inset-grouped section with 
 
 On web and the default drawn path, `variant` selects a filled surface, an outline in the theme border color or a shadow. Custom render targets and `asChild` warn in development when native rendering is requested on mobile and keep this drawn variant.
 
-Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+Use `native="ios"`, `native="android"`, `native="mobile"` or an array to request the platform look. Unselected mobile platforms use the styled control.
+
+Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
 ## Slots
 

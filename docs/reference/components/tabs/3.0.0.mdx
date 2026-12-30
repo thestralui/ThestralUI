@@ -112,7 +112,9 @@ export function MyTabs() {
 
 Set `native` on `Tabs` to render a horizontal `Tabs.List` as a UIKit `UISegmentedControl` on iOS or a Material 3 `TabLayout` on Android. Apply width, margins and padding to `Tabs.List` to size the frame around the system control. Use text labels and put `onValueChange` on the root. `Tabs.Content` stays in React. Vertical lists, custom indicators, triggers without text, `asChild`, active styles or themes and per-tab interaction, layout or press handlers use the drawn list and warn in development. Web keeps its keyboard-navigable tab list.
 
-Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms.
+Omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/) on mobile.
+Use `native={false}` for the styled version on both platforms. A platform override such
+as `native="ios"` requests the iOS control and keeps the styled version on Android.
 
 ## API reference
 
@@ -127,7 +129,7 @@ Root tabs component. Extends View. Passing the `size` prop to this component wil
       name: 'native',
       required: false,
       type: 'NativeValue<"android" | "ios" | "mobile">',
-      default: 'false',
+      default: 'settings.design or false',
       description: 'Use UISegmentedControl on iOS and Material 3 TabLayout on Android for horizontal lists of text tabs.',
     },
     {

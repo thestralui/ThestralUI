@@ -10,6 +10,13 @@ const guide = readFileSync(
 const snippets = [...guide.matchAll(/^```(tsx?)[^\n]*\n([\s\S]+?)^```$/gm)]
 if (snippets.length !== 7) throw Error('Expected all seven navigation guide examples')
 
+const design = readFileSync(
+  join(root, 'docs/reference/guides/design-per-platform.mdx'),
+  'utf8'
+)
+const designSnippets = [...design.matchAll(/^```(tsx?)[^\n]*\n([\s\S]+?)^```$/gm)]
+if (designSnippets.length !== 3) throw Error('Expected all three design guide examples')
+
 // Give each layout its own module. Supply only the screen components and
 // config normally supplied by the application. All library imports are real.
 const files = new Map<string, string>([
@@ -26,7 +33,7 @@ const files = new Map<string, string>([
   `,
   ],
 ])
-for (const [index, [, extension, source]] of snippets.entries()) {
+for (const [index, [, extension, source]] of [...snippets, ...designSnippets].entries()) {
   files.set(join(import.meta.dirname, `example-${index + 1}.${extension}`), source)
 }
 const options: ts.CompilerOptions = {
@@ -48,4 +55,6 @@ const errors = ts.getPreEmitDiagnostics(program)
 if (errors.length) {
   throw Error(ts.formatDiagnosticsWithColorAndContext(errors, host))
 }
-console.info(`Compiled ${snippets.length} navigation examples`)
+console.info(
+  `Compiled ${snippets.length} navigation and ${designSnippets.length} design examples`
+)

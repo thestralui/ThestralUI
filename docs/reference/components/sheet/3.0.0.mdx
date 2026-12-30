@@ -123,7 +123,7 @@ mode uses `[256]`, and fit and mixed modes use `['fit']`.
     },
     {
       name: 'native',
-      type: 'boolean | SheetNativePlatforms[]',
+      type: 'NativeValue<SheetNativePlatforms | "mobile">',
       description: `Request the system sheet on the selected platforms. An installed system renderer owns the presentation and detents.`,
     },
     {
@@ -277,9 +277,9 @@ There is no separate derived progress value; the recipe lives in docs and the
 canonical skin.
 
 `Sheet.useAnimatedPosition()` and the Sheet `onTransition` callback are available
-on ThestralUI's custom Sheet. The native iOS system sheet selected by the `native`
-prop is driven by UIKit, which does not expose a continuous position. Remove the
-`native` prop when you need position-linked effects or transition lifecycle events.
+on ThestralUI's custom Sheet. UIKit drives the iOS system sheet and does not expose
+a continuous position. Use `native={false}` when you need position-linked effects
+or transition lifecycle events.
 
 ## Overlay fades
 
@@ -346,6 +346,10 @@ apply on every driver.
 
 ## Native system renderers
 
+Omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/) on mobile.
+Pass `native={false}` for the custom renderer, or `native="ios"` to request
+the system sheet only on iOS.
+
 Use `<Sheet native>` to request a platform presentation. On iOS, a native build
 containing `thestralui/glass` supplies a UIKit sheet with its system material,
 grabber, scroll expansion and keyboard handling. For example,
@@ -354,7 +358,7 @@ expand to large. Place content inside a transparent `Sheet.Container` and use
 `Sheet.ScrollView` for content that can scroll.
 
 On Android, the standalone form sheet from `react-native-screens/experimental`
-supplies a Material sheet for supported detents. Both platforms require a linked host when you request `native`. A missing host reports a native control failure and leaves the sheet unrendered. Omit `native` to select the custom renderer.
+supplies a Material sheet for supported detents. Both platforms require a linked host when the prop or app setting requests a system sheet. A missing host reports a native control failure and leaves the sheet unrendered.
 
 A renderer registered at app startup takes precedence. ThestralUI owns open
 and position state, context, Adapt and the lifetime of one content tree.
@@ -401,7 +405,7 @@ Native renderers decide which Sheet options their platform can represent.
 Reject unsupported combinations before presenting. A native iOS system sheet
 does not expose continuous animated position or custom transition events.
 `moveOnKeyboardChange` does not install ThestralUI's custom keyboard driver in a
-native renderer; its host handles the keyboard. Keep `native` off for custom
+native renderer; its host handles the keyboard. Use `native={false}` for custom
 sheet animation and gesture behavior.
 
 ## Native gesture handler integration

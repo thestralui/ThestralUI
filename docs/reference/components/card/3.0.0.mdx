@@ -48,7 +48,9 @@ UIKit has no card control. On iOS, `native` draws an inset-grouped section with 
 
 On web and the default drawn path, `variant` selects a filled surface, an outline in the theme border color or a shadow. Custom render targets and `asChild` warn in development when native rendering is requested on mobile and keep this drawn variant.
 
-Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+On mobile, omitting `native` follows the app’s [`settings.design`](/docs/guides/design-per-platform/).
+Use `native={false}` to keep the styled version or `native={['android']}` to request
+the platform control only on Android. Web ignores the setting.
 
 ## API reference
 
@@ -62,7 +64,7 @@ Frame of the card, extends [YStack](/docs/components/stacks), adding:
     {
       name: 'native',
       type: 'NativeValue<"android" | "ios" | "mobile">',
-      default: 'false',
+      default: 'settings.design or false',
       description: 'Use a Material card on Android or an inset grouped section on iOS.',
     },
     {

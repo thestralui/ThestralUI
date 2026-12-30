@@ -21,7 +21,7 @@ A pressable button with sizing, icons, and themes
 ### Native controls
 
 `<Button native>` uses a configured `UIButton` on iOS and a Material 3
-`MaterialButton` on Android. Omit `native` for the usual composable frame or
+`MaterialButton` on Android. Use `native={false}` for the usual composable frame or
 choose a platform with `native="ios"`, `native="android"` or `native="mobile"`.
 Web continues to use an HTML button. On web, native symbol names are
 omitted and the label remains. Use a React icon for a cross-platform image.
@@ -38,6 +38,8 @@ variant adds a backdrop blur where the browser supports it and keeps a
 translucent fill otherwise.
 
 Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/button/3.0.0.mdx).
+
+Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
 ## Slots
 

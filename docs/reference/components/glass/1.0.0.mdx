@@ -16,7 +16,7 @@ package: glass
 <Highlights
   features={[
     'Real Liquid Glass on iOS 26, including Expo Go',
-    'Blur and solid fallbacks that never crash when a module is missing',
+    'A drawn version with blur and solid surfaces',
     'System glass follows iOS accessibility settings',
     'Tint, surface, radius and spacing come from ThestralUI tokens',
   ]}
@@ -24,8 +24,21 @@ package: glass
 
 ## Installation
 
-Import `Glass` and `GlassButton` from `thestralui`. The dedicated entry exports
-`Glass` and `Glass.Group` at its root, and `GlassButton` from `thestralui/glass/action`.
+Import `Glass` and `GlassButton` from `thestralui`. The dedicated entries
+provide `Glass` and `Glass.Group` through `thestralui/glass` and actions such as
+`GlassButton` through `thestralui/glass/action`. These use the platform look
+by default and follow the app’s [`settings.design`](/docs/guides/design-per-platform/) on mobile.
+The React Native entry for `thestralui/glass` also provides `GlassBackdrop`,
+`PageIndicator` and `Map` with the same choice. For TypeScript projects using
+these mobile exports, include `react-native` in `customConditions`.
+
+To let the setting or a prop choose drawn glass on mobile, call
+`setupSameStyleGlass()` from `thestralui/glass/same-style` before creating your
+config. This keeps the drawn set out of apps that only use the platform look.
+On an adaptive control, `native` requests the platform look
+and `native={false}` requests the registered drawn version. Importing directly from
+`thestralui/glass/native` or `thestralui/glass/same-style` fixes the choice for
+that import, regardless of the app setting. Direct imports need no registration.
 
 Install the Expo modules for native surfaces and the blur fallback.
 
@@ -112,15 +125,15 @@ patterns with its `no-glass-in-list` and `no-nested-glass` rules.
 
 ## Fallbacks
 
-Glass picks the first material the platform can draw.
+The platform look depends on the OS and its accessibility settings. A required host missing from the build reports a native control failure.
 
 | Platform | Condition | Renders |
 | --- | --- | --- |
 | iOS 26 and later | `expo-glass-effect` installed and Liquid Glass available | Liquid Glass (`GlassView`). `Glass.Group` becomes `GlassContainer`. |
-| iOS before 26 | `expo-blur` installed | A native blur with the authored tint. |
+| iOS before 26 | Platform look | A native material surface with the authored tint. |
 | Android | Default Material renderer | An opaque Material card that follows the selected appearance. |
-| iOS 26 with missing native modules | Native host unavailable in the installed binary | Glass retains its content. GlassButton offers a plain platform action when the button module is unavailable. |
-| Older iOS | Blur module unavailable | The solid `surface` token. |
+| Mobile | Drawn look with `expo-blur` available and, on Android, a connected `GlassBackdrop` | Blur with the authored tint. |
+| Mobile | Drawn look without blur support or with reduced transparency | The solid `surface` token. |
 | Web | The browser supports `backdrop-filter` | Saturated backdrop blur with a translucent tint and a subtle themed edge. |
 | Web | No `backdrop-filter` support | The solid `surface` token. |
 | iOS 26 | Reduce Transparency or Increase Contrast | UIKit adapts the native material. |
@@ -128,14 +141,16 @@ Glass picks the first material the platform can draw.
 
 ### Media behind Android controls
 
-Import `GlassBackdrop` from `thestralui/glass/native`. Pass the photo or video as
+For the platform look, import `GlassBackdrop` from `thestralui/glass/native`.
+Pass the photo or video as
 `content` and position the controls over it as children. The default Android
 `Glass` card does not sample or blur this backdrop. The backdrop and the card
 render as separate layers.
 
 ### Carousel page selection
 
-Import `PageIndicator` from `thestralui/glass/native`. Supply `count`, zero-based
+For the platform look, import `PageIndicator` from `thestralui/glass/native`.
+Supply `count`, zero-based
 `page`, `onPageChange` and a localized `accessibilityLabel`. Pass `valueText` for
 a localized position and `direction` for a locally mirrored carousel.
 UIKit provides a single UIPageControl with its own platter. Android and web
@@ -212,6 +227,7 @@ Glass extends YStack, inheriting `View` props and the
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `native` | `NativeValue` | App setting, then platform | Override the app’s design for this surface. |
 | `glassStyle` | `"clear" \| "regular"` | `"regular"` | Regular glass frosts the backdrop. Clear glass lets more of it through. |
 | `tint` | `Color` | | Theme or color token that tints the material. An opacity suffix such as `blue-600/40` works on every platform. |
 | `interactive` | `boolean` | `false` | Enables system press feedback on Liquid Glass when the surface owns its handler and content. Blur, web and solid surfaces dim on press. Disabled controls remain passive. |
@@ -223,6 +239,7 @@ Glass extends YStack, inheriting `View` props and the
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `native` | `NativeValue` | Override the app’s design for this group. |
 | `spacing` | `Space` | Space token: how close Liquid Glass children get before they merge. |
 
 ### GlassButton
@@ -233,6 +250,7 @@ accessibility label for an icon-only action. Pass `onPress`, `disabled` and
 
 | Prop | Description |
 | --- | --- |
+| `native` | Override the app’s design for this button. |
 | `shape` | `capsule`, `roundedRectangle` or `circle`. |
 | `prominent` | Uses the prominent system glass configuration. |
 | `tint`, `foregroundColor` | Set the material tint and foreground using theme colors. |
@@ -398,6 +416,7 @@ The `linear`, `capacity` and `circular` gauge variants support a tint and a call
   inherits="style view accessibility events"
   data={[
     { name: 'children', type: 'ReactNode', description: 'Content inside the container.' },
+    { name: 'native', type: 'NativeValue<"android" | "ios" | "mobile">', description: 'Override the app’s design for this surface.' },
     { name: 'glassStyle', type: '"clear" | "regular"', description: 'Choose the native material strength.' },
     { name: 'interactive', type: 'boolean', description: 'Show press feedback on an interactive surface.' },
     { name: 'materialAppearance', type: '"dark" | "light"', description: 'Override the material’s light or dark appearance.' },
@@ -415,6 +434,7 @@ The `linear`, `capacity` and `circular` gauge variants support a tint and a call
   inherits="style view accessibility events"
   data={[
     { name: 'children', type: 'ReactNode', description: 'Neighboring glass surfaces to blend on iOS 26.' },
+    { name: 'native', type: 'NativeValue<"android" | "ios" | "mobile">', description: 'Override the app’s design for this group.' },
     { name: 'spacing', type: 'Space', description: 'Distance at which neighboring shapes merge.' },
     { name: 'rel', type: 'string', description: 'Relationship to the target when rendering a web link.' },
     { name: 'download', type: 'string | boolean', description: 'Request a download from a web link, optionally with a file name.' },

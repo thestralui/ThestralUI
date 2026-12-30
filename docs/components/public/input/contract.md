@@ -24,9 +24,11 @@ Usage and composition examples appear in [2.0.0.mdx](../../../reference/componen
 
 Use `<Input native placeholder="Name" />` for a single-line UIKit `UITextField` with a rounded rectangle or an Android Material 3 outlined `TextInputLayout` containing a `TextInputEditText`. On Android, `label` floats above the outline while editing. On iOS it supplies an accessibility label when a more specific label is absent. Use `placeholder` for the in-field prompt.
 
-The system owns the border, font, focus treatment and keyboard. Multiline text, a controlled selection, length limits and editor events such as focus, key presses or submit use the React Native editor so those features keep working. Unsupported decoration requests warn in development. Omit `native` for the theme’s styled field.
+The system owns the border, font, focus treatment and keyboard. Multiline text, a controlled selection, length limits and editor events such as focus, key presses or submit use the React Native editor so those features keep working. Unsupported decoration requests warn in development. Use `native={false}` for the theme’s styled field.
 
-Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+Use `native="ios"`, `native="android"`, `native="mobile"` or an array to request the platform look. Unselected mobile platforms use the styled control.
+
+Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
 ## Slots
 

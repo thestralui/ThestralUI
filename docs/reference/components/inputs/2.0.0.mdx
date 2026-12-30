@@ -13,7 +13,7 @@ package: input
 
 [Try the live example](/components/input/).
 
-On web, Input renders an HTML `input` and TextArea renders a `textarea`. On native, both use React Native’s [TextInput](https://reactnative.dev/docs/textinput). They accept ThestralUI style props and a shared `size` variant. See the [form attributes and native mappings](/docs/components/new-inputs/).
+On web, Input renders an HTML `input` and TextArea renders a `textarea`. By default on mobile, both use React Native’s [TextInput](https://reactnative.dev/docs/textinput). They accept ThestralUI style props and a shared `size` variant. See the [form attributes and native mappings](/docs/components/new-inputs/).
 
 ## Installation
 
@@ -49,9 +49,11 @@ export const App = () => (
 
 Use `<Input native placeholder="Name" />` for a single-line UIKit `UITextField` with a rounded rectangle or an Android Material 3 outlined `TextInputLayout` containing a `TextInputEditText`. On Android, `label` floats above the outline while editing. On iOS it supplies an accessibility label when a more specific label is absent. Use `placeholder` for the in-field prompt.
 
-The system owns the border, font, focus treatment and keyboard. Multiline text, a controlled selection, length limits and editor events such as focus, key presses or submit use the React Native editor so those features keep working. Unsupported decoration requests warn in development. Omit `native` for the theme’s styled field.
+The system owns the border, font, focus treatment and keyboard. Multiline text, a controlled selection, length limits and editor events such as focus, key presses or submit use the React Native editor so those features keep working. Unsupported decoration requests warn in development.
 
-Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+On mobile, omitting `native` follows the app’s [`settings.design`](/docs/guides/design-per-platform/).
+Use `native={false}` to keep the styled version or `native={['android']}` to request
+the platform control only on Android. Web ignores the setting.
 
 ## API reference
 

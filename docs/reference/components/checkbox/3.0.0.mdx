@@ -90,7 +90,9 @@ function MyCheckbox({ defaultChecked = false, ...props }: { defaultChecked?: Che
 
 Set `native` on `Checkbox` to use a Material 3 `MaterialCheckBox` on Android or an HTML checkbox on web. On iOS, UIKit has no checkbox, so a button draws the corresponding SF Symbol. All three support `checked="indeterminate"`. Use `onCheckedChange` for changes. On mobile, a custom indicator, `forceMount`, a custom active style or theme, a long-press handler or `asChild` uses the drawn React checkbox and warns in development.
 
-Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms.
+Omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/) on mobile.
+Use `native={false}` for the styled version on both platforms. A platform override such
+as `native="ios"` requests the iOS control and keeps the styled version on Android.
 
 ## API reference
 
@@ -148,7 +150,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
       name: 'native',
       type: 'NativeValue<NativePlatform>',
       description: `Choose true, web, ios, android, mobile or a list of platforms. Use MaterialCheckBox on Android, a drawn SF Symbol button on iOS and an HTML checkbox on web.`,
-      default: false,
+      default: 'settings.design or false',
     },
     {
       name: 'onCheckedChange',

@@ -71,6 +71,9 @@ There are no preset combinations. The Material-style border-minus-fill look is j
 
 ## Platform card styling
 
+Omit `native` to let the app’s [`settings.design`](/docs/guides/design-per-platform/) choose the mobile card style.
+Pass `native={false}` to keep the theme’s surface on both platforms.
+
 Add `native` to a filled, rounded panel to use a Material card on Android
 or a grouped panel drawn with system colors and continuous corners on iOS.
 UIKit has no standalone card control. On Android, a plain square

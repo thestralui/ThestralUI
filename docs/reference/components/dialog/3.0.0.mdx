@@ -108,6 +108,7 @@ Note that the `Trigger` scope ties to the `Dialog` scope.
 
 ## Native presentation
 
+Omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/) on mobile.
 Use `<Dialog native>` with the Glass module linked to show your React content
 inside a system window. iOS uses a page sheet at compact widths and a form
 sheet at regular widths. Android uses a Material 3 alert dialog with a
@@ -120,7 +121,7 @@ not the size or shape of the system window. Portals opened from the content
 render in the same window, including Select and Popover overlays.
 
 Native windows are modal. Setting `modal={false}` with `native` on mobile
-warns in development and presents a modal window. Omit `native` for a
+warns in development and presents a modal window. Use `native={false}` for a
 non-modal presentation. Web and platforms outside the selected set use
 the styled Dialog.
 
@@ -134,7 +135,7 @@ ignores `onOpenAutoFocus`,
 `onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onFocusOutside`
 and `onInteractOutside`. These props and the unsupported outer frame options
 `bordered`, `elevate`, `transition`, `enterStyle`, `exitStyle` and `onTransition`
-warn in development. Omit `native` to customize the window or use web handlers.
+warn in development. Use `native={false}` to customize the window or use web handlers.
 
 ## Styled dialog dismissal behavior
 
@@ -194,7 +195,7 @@ Controls visibility and dismissal for all dialog parts.
     {
       name: 'native',
       type: 'NativeValue<"android" | "ios" | "mobile">',
-      default: 'false',
+      default: 'settings.design or false',
       description: 'Host React content in a UIKit sheet or a Material 3 dialog window on the selected platforms.',
     },
     {

@@ -1,6 +1,6 @@
 {
   "Accordion": {
-    "native": "false",
+    "native": "settings.design or false",
     "asChild": "false"
   },
   "Accordion.Item": {
@@ -16,11 +16,11 @@
     "asChild": "false"
   },
   "Card": {
-    "native": "false",
+    "native": "settings.design or false",
     "variant": "filled"
   },
   "Checkbox": {
-    "native": "false"
+    "native": "settings.design or false"
   },
   "ContextMenu": {
     "modal": "true",
@@ -42,7 +42,7 @@
     "size": "7"
   },
   "Dialog": {
-    "native": "false",
+    "native": "settings.design or false",
     "cancelable": "true",
     "modal": "true"
   },
@@ -70,7 +70,7 @@
     "end": "{ x: 0.5, y: 1.0 }"
   },
   "ListItem": {
-    "native": "false"
+    "native": "settings.design or false"
   },
   "Menu": {
     "modal": "true",
@@ -105,10 +105,10 @@
     "focusOnIdle": "true"
   },
   "Progress": {
-    "native": "false"
+    "native": "settings.design or false"
   },
   "RadioGroup": {
-    "native": "false"
+    "native": "settings.design or false"
   },
   "Select": {
     "multiple": "false"
@@ -120,7 +120,7 @@
     "focusOnIdle": "true"
   },
   "Separator": {
-    "native": "false",
+    "native": "settings.design or false",
     "opaque": "false"
   },
   "Sheet": {
@@ -132,11 +132,11 @@
     "unmountChildrenWhenHidden": "false"
   },
   "Slider": {
-    "native": "false",
+    "native": "settings.design or false",
     "orientation": "horizontal"
   },
   "Tabs": {
-    "native": "false",
+    "native": "settings.design or false",
     "orientation": "horizontal",
     "activationMode": "automatic",
     "size": "md"
@@ -155,7 +155,7 @@
     "hotkey": "['altKey', 'KeyT']"
   },
   "ToggleGroup": {
-    "native": "false",
+    "native": "settings.design or false",
     "orientation": "horizontal",
     "disabled": "false",
     "loop": "true",

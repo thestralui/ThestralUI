@@ -52,8 +52,9 @@ export default () => <Button>Lorem ipsum</Button>
 
 Set `native` to use a UIKit button on iOS and a Material 3 button on Android.
 Platform names and arrays such as `native={['ios', 'android']}` work too.
-The web button keeps its HTML behavior. Without `native`, Button keeps its
-styled frame on every platform.
+Omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/) on mobile.
+Use `native={false}` to keep the styled frame even when the app requests
+system buttons. Web keeps its HTML button.
 
 The default native variant is `filled`. Use `tinted` or `soft` for a tinted
 or tonal button, `bordered` or `outlined` for an outline, `plain`, `text` or

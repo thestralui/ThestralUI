@@ -22,7 +22,9 @@ Usage and composition examples appear in [3.0.0.mdx](../../../reference/componen
 
 ### Native behavior
 
-Use `<Switch native>` for UISwitch on iOS and Material 3 MaterialSwitch on Android, the same toggle as SystemToggle. Use `native="android"`, `native="ios"` or an array to opt in selectively. Other platforms and an omitted prop keep the styled track and thumb. Supply the accessible name on Switch and the value through `checked` or `defaultChecked`. Android uses the Material palette for the track and thumb. React Native color overrides apply to UISwitch only.
+Use `<Switch native>` for UISwitch on iOS and Material 3 MaterialSwitch on Android, the same toggle as SystemToggle. Use `native="android"`, `native="ios"` or an array to opt in selectively. Use `native={false}` to keep the styled track and thumb. Supply the accessible name on Switch and the value through `checked` or `defaultChecked`. Android uses the Material palette for the track and thumb. React Native color overrides apply to UISwitch only.
+
+Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
 ## Slots
 
