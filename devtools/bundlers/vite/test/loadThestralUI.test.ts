@@ -993,6 +993,8 @@ test('optimizes the core singleton with context-bearing ThestralUI packages', as
 
   expect(server.config.optimizeDeps.include).toEqual(
     expect.arrayContaining([
+      'thestralui',
+      'thestralui/gradient',
       'thestralui/styling',
       'thestralui/compiled',
       'thestralui/toast',

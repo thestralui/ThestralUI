@@ -541,6 +541,28 @@ function isInstalled(projectRoot: string, id: string): boolean {
   }
 }
 
+// Vite serves linked packages as source. Include component entries in the
+// same optimized graph as setup so they share its live UI bindings. Follow the
+// web export map, without pulling native integrations or optional peers in.
+function linkedComponentEntries(root: string): string[] {
+  if (!isInstalled(root, 'thestralui/package.json')) return []
+  const req = createRequire(path.join(root, 'package.json'))
+  const manifest = req.resolve('thestralui/package.json')
+  if (normalizePath(manifest).includes('/node_modules/')) return []
+  const { exports } = req(manifest)
+  return Object.keys(exports ?? {})
+    .filter((id) => {
+      const browser = exports[id]?.browser
+      if (typeof browser !== 'string') return false
+      const entry = path.resolve(path.dirname(manifest), browser)
+      return (
+        existsSync(entry) &&
+        readFileSync(entry, 'utf8').includes('@thestralui/ui/components/')
+      )
+    })
+    .map((id) => 'thestralui' + id.slice(1))
+}
+
 function addIfInstalled(
   userConf: { optimizeDeps?: { include?: string[] } },
   projectRoot: string | undefined,
@@ -1385,6 +1407,8 @@ export function createThestralUIPlugins({
 
       // Keep context providers and their consumers in a single optimized graph.
       const shared = [
+        'thestralui',
+        ...linkedComponentEntries(userConf.root || process.cwd()),
         'thestralui/styling',
         'thestralui/compiled',
         'thestralui/animations/css',
@@ -1396,7 +1420,7 @@ export function createThestralUIPlugins({
 
       userConf.resolve ||= {}
       userConf.resolve.dedupe ||= []
-      for (const id of ['thestralui', ...shared]) {
+      for (const id of shared) {
         if (
           !userConf.resolve.dedupe.includes(id) &&
           isInstalled(userConf.root || process.cwd(), id)
