@@ -1759,6 +1759,7 @@ SystemFilterChipProps = export type SystemFilterChipProps = Omit<GlassButtonProp
     /** Place a disclosure after the label, retaining an optional leading symbol. */
     disclosure?: boolean;
 };
+isSystemGlassPlatform = isSystemGlassPlatform: () => boolean
 useActionPresentation = export declare function useActionPresentation(): PresentationActions;
 [./styling/types/native/index react-native-legacy-deep-imports types] types/styling/types/native/legacy.d.ts
 $$Image = $$Image: ImageType
