@@ -165,35 +165,27 @@ styled(F, { displayName: 'ComboFrame' })
 describe('buildSkinPackageExports', () => {
   test('derives kebab-cased web, native, require, and type targets from skin names', () => {
     expect(
-      buildSkinPackageExports([fakeSkin('Button', ''), fakeSkin('ToggleGroup', '')])
+      buildSkinPackageExports([
+        fakeSkin('Button', ''),
+        fakeSkin('ToggleGroup', ''),
+        fakeSkin('Slider', ''),
+      ])
     ).toEqual({
-      './button': {
-        types: './types/entries/button.d.ts',
+      './button': './types/entries/button.js',
+      './toggle-group': './types/entries/toggle-group.js',
+      './slider': {
+        types: './types/entries/slider.d.ts',
         'thestralui-compiler': {
-          import: './dist/esm/entries/button.mjs',
-          require: './dist/cjs/entries/button.cjs',
-          default: './dist/esm/entries/button.mjs',
+          import: './dist/esm/entries/slider.mjs',
+          require: './dist/esm/entries/slider.mjs',
+          default: './dist/esm/entries/slider.mjs',
         },
-        'react-native': './dist/esm/entries/button.native.js',
-        browser: './dist/esm/entries/button.mjs',
-        module: './dist/esm/entries/button.mjs',
-        import: './dist/esm/entries/button.mjs',
-        require: './dist/cjs/entries/button.cjs',
-        default: './dist/esm/entries/button.mjs',
-      },
-      './toggle-group': {
-        types: './types/entries/toggle-group.d.ts',
-        'thestralui-compiler': {
-          import: './dist/esm/entries/toggle-group.mjs',
-          require: './dist/cjs/entries/toggle-group.cjs',
-          default: './dist/esm/entries/toggle-group.mjs',
-        },
-        'react-native': './dist/esm/entries/toggle-group.native.js',
-        browser: './dist/esm/entries/toggle-group.mjs',
-        module: './dist/esm/entries/toggle-group.mjs',
-        import: './dist/esm/entries/toggle-group.mjs',
-        require: './dist/cjs/entries/toggle-group.cjs',
-        default: './dist/esm/entries/toggle-group.mjs',
+        'react-native': './dist/esm/entries/slider.native.js',
+        browser: './dist/esm/entries/slider.mjs',
+        module: './dist/esm/entries/slider.mjs',
+        import: './dist/esm/entries/slider.mjs',
+        require: './dist/esm/entries/slider.mjs',
+        default: './dist/esm/entries/slider.mjs',
       },
     })
   })

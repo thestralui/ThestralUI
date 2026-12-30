@@ -552,8 +552,9 @@ function linkedComponentEntries(root: string): string[] {
   const { exports } = req(manifest)
   return Object.keys(exports ?? {})
     .filter((id) => {
-      const browser = exports[id]?.browser
-      if (typeof browser !== 'string') return false
+      const target = exports[id]
+      const browser = typeof target === 'string' ? target : target?.browser
+      if (typeof browser !== 'string' || !/\.[cm]?js$/.test(browser)) return false
       const entry = path.resolve(path.dirname(manifest), browser)
       return (
         existsSync(entry) &&

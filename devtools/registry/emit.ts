@@ -83,18 +83,21 @@ export async function writeRegistry(): Promise<Registry> {
   return registry
 }
 
-type PackageExport = {
-  types: string
-  'thestralui-compiler': { import: string; require: string; default: string }
-  'react-native': string
-  browser: string
-  module: string
-  import: string
-  require: string
-  default: string
-}
+type PackageExport =
+  | string
+  | {
+      types: string
+      'thestralui-compiler': { import: string; require: string; default: string }
+      'react-native': string
+      browser: string
+      module: string
+      import: string
+      require: string
+      default: string
+    }
 
 export function buildSkinPackageExports(skins: Skin[]): Record<string, PackageExport> {
+  const { exports: routes } = JSON.parse(readFileSync(skinPackagePath, 'utf8'))
   return Object.fromEntries(
     // Registry support files ship beside their consumers, without adding
     // npm subpaths. Every TSX skin still has a public package entry.
@@ -102,21 +105,25 @@ export function buildSkinPackageExports(skins: Skin[]): Record<string, PackageEx
       .filter(({ file }) => file.endsWith('.tsx'))
       .map(({ base }) => {
         const subpath = base.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+        const route = `./${subpath}`
+        const shared = `./types/entries/${subpath}.js`
+        if (typeof routes[route] !== 'object') return [route, shared]
+        const web = `./dist/esm/entries/${subpath}.mjs`
         return [
-          `./${subpath}`,
+          route,
           {
             types: `./types/entries/${subpath}.d.ts`,
             'thestralui-compiler': {
-              import: `./dist/esm/entries/${subpath}.mjs`,
-              require: `./dist/cjs/entries/${subpath}.cjs`,
-              default: `./dist/esm/entries/${subpath}.mjs`,
+              import: web,
+              require: web,
+              default: web,
             },
             'react-native': `./dist/esm/entries/${subpath}.native.js`,
-            browser: `./dist/esm/entries/${subpath}.mjs`,
-            module: `./dist/esm/entries/${subpath}.mjs`,
-            import: `./dist/esm/entries/${subpath}.mjs`,
-            require: `./dist/cjs/entries/${subpath}.cjs`,
-            default: `./dist/esm/entries/${subpath}.mjs`,
+            browser: web,
+            module: web,
+            import: web,
+            require: web,
+            default: web,
           },
         ]
       })
@@ -126,16 +133,15 @@ export function buildSkinPackageExports(skins: Skin[]): Record<string, PackageEx
 // A registry skin is a standalone entry that imports a .skin module. Text is
 // a built-in typography view with no registry manifest.
 function pointsAtSkin(subpath: string, target: unknown): boolean {
-  if (
-    !target ||
-    typeof target !== 'object' ||
-    !('types' in target) ||
-    typeof target.types !== 'string' ||
-    subpath === './text' ||
-    subpath === '.'
-  )
-    return false
-  const entry = target.types.match(/^\.\/types\/entries\/([^/]+)\.d\.ts$/)?.[1]
+  if (subpath === './text' || subpath === '.') return false
+  const file =
+    typeof target === 'string'
+      ? target
+      : target && typeof target === 'object' && 'types' in target
+        ? target.types
+        : null
+  if (typeof file !== 'string') return false
+  const entry = file.match(/^\.\/types\/entries\/([^/]+)\.(?:d\.ts|js)$/)?.[1]
   if (!entry) return false
   const source = join(repoRoot, 'packages/thestralui/src/entries', entry + '.ts')
   return existsSync(source) && /\.skin['"]/.test(readFileSync(source, 'utf8'))

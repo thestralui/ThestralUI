@@ -41,8 +41,9 @@ function browserFile(request: string, importer: string): string | undefined {
   if (!routes) return
   const key = match[2] ? './' + match[2] : '.'
   const entry = Object.hasOwn(routes, key) ? routes[key] : routes['./*']
-  if (typeof entry?.browser === 'string') {
-    const path = resolve(dirname(manifest), entry.browser.replace('*', match[2]))
+  const browser = typeof entry === 'string' ? entry : entry?.browser
+  if (typeof browser === 'string') {
+    const path = resolve(dirname(manifest), browser.replace('*', match[2]))
     return existsSync(path) ? path : undefined
   }
 }
