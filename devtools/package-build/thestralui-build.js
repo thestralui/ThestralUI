@@ -432,7 +432,7 @@ async function fullySpecifyOutputs(
                 outputPaths
               )
               return {
-                id: resolved,
+                id: sharedSpecifier(file.path, resolved),
                 external: true,
               }
             },
@@ -614,12 +614,53 @@ const bundleOnly = buildConfig.bundleOnly || null
 // if bundleExternal is set, always keep those packages external
 const bundleExternal = buildConfig.bundleExternal || null
 
-const shouldBuildCJS = Boolean(pkgMain || buildOutputs.has('cjs'))
+// A shared ESM entry resolves identically for import and require. Its JS sits
+// beside its declaration so TypeScript also follows the single exports target.
+const sharedEntries = new Map(
+  Object.values(pkg.imports?.['#runtime/*'] ? pkg.exports : {})
+    .filter(
+      (target) =>
+        typeof target === 'string' && /^\.\/types\/entries\/[a-z0-9/-]+\.js$/.test(target)
+    )
+    .map((target) => [
+      path.resolve('dist/esm', target.slice('./types/'.length)),
+      path.resolve(target),
+    ])
+)
+
+function sharedEntry(file) {
+  return sharedEntries.get(file.replace(/(?:\.native)?\.[cm]?js$/, '.js'))
+}
+
+function sharedSpecifier(file, specifier) {
+  if (!sharedEntries.size || !specifier.startsWith('.')) return specifier
+  const importer = sharedEntry(file)
+  const resolved = path.resolve(dirname(file), specifier)
+  const target = sharedEntry(resolved)
+  if (target) {
+    const relative = path
+      .relative(dirname(importer || file), target)
+      .split(path.sep)
+      .join('/')
+    return relative.startsWith('.') ? relative : './' + relative
+  }
+  if (!importer) return specifier
+  // Delegate the platform choice to the package's private imports wildcard.
+  const stem = path.relative('dist/esm', resolved).split(path.sep).join('/')
+  if (stem.startsWith('../') || !stem.endsWith('.mjs'))
+    throw Error('Invalid shared entry import ' + specifier)
+  return '#runtime/' + stem.slice(0, -4)
+}
+
+const shouldBuildCJS = Boolean(
+  (pkgMain && (!sharedEntries.size || pkgMain !== pkgModule)) || buildOutputs.has('cjs')
+)
 const shouldBuildESM = Boolean(
   pkgModule || buildOutputs.has('esm') || (!pkgMain && !pkgModuleJSX && pkgBin)
 )
 const shouldBuildTypes = Boolean(pkgTypes || buildOutputs.has('types'))
 const flatOut =
+  !sharedEntries.size &&
   [shouldBuildCJS, shouldBuildESM, Boolean(pkgModuleJSX)].filter(Boolean).length === 1
 const flatCJS =
   flatOut ||
@@ -952,6 +993,12 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
     }
 
     if (cleanOutput && !skipJS) {
+      if (sharedEntries.size) {
+        await pruneStaleOutputs('types/entries', distBuild.outputs, [
+          '**/*.js',
+          '**/*.js.map',
+        ])
+      }
       await pruneStaleOutputs(
         'dist',
         distBuild.outputs,
@@ -1620,6 +1667,12 @@ async function esbuildWriteIfChanged(
         let path = file.path
 
         const isMap = path.endsWith('.js.map')
+        if (
+          platform === 'native' &&
+          sharedEntries.size &&
+          sharedEntry(path.replace(/\.map$/, ''))
+        )
+          return
 
         if (path.endsWith('.js') || isMap) {
           const [, extPlatform] =
@@ -1813,7 +1866,8 @@ async function esbuildWriteIfChanged(
       if (!path.endsWith('.js')) return
 
       // for web do mjs, for native keep js since rollup gets confused when you have both
-      const newOutPath = platform === 'native' ? path : path.replace('.js', '.mjs')
+      const newOutPath =
+        platform === 'native' ? path : (sharedEntry(path) ?? path.replace('.js', '.mjs'))
 
       // if bundling no need to specify as its all internal
       // and babel is bad on huge bundled files

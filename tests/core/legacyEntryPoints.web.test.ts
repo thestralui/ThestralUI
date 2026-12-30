@@ -42,6 +42,9 @@ test.each(entries.map((entry, index) => ({ ...entry, index })))(
   ({ entry, name, index }) => {
     const target = (path: string) => realpathSync(resolve(root, path))
     if (typeof entry === 'string') {
+      if (entry.endsWith('.js')) {
+        expect(existsSync(resolve(root, entry.slice(0, -3) + '.d.ts'))).toBe(true)
+      }
       expect(require.resolve(name)).toBe(target(entry))
       expect([native[index], browser[index], compiler[index], standard[index]]).toEqual(
         Array(4).fill(target(entry))

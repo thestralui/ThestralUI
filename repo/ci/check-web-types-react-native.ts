@@ -66,6 +66,9 @@ function readWorkspacePackages(): Map<string, PackageInfo> {
  * exclusively where react-native IS installed, so it is allowed to name it.
  */
 export function typesTarget(exportValue: any): string | null {
+  if (typeof exportValue === 'string' && /^\.\/types\/.+\.js$/.test(exportValue)) {
+    return exportValue.slice(0, -3) + '.d.ts'
+  }
   if (!exportValue || typeof exportValue !== 'object') return null
   const types = exportValue.types
   return typeof types === 'string' ? types : (types?.default ?? null)

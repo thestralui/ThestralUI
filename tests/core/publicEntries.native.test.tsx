@@ -7,7 +7,7 @@ const manifest = JSON.parse(
   readFileSync(require.resolve('thestralui/package.json'), 'utf8')
 )
 const entries = Object.keys(manifest.exports)
-  .filter((key) => manifest.exports[key]['react-native'])
+  .filter((key) => key !== './package.json' && !key.endsWith('.css'))
   .map((key) => manifest.name + key.slice(1))
 
 // Loading a component must work before createThestralUI installs host bindings.
@@ -23,6 +23,7 @@ test('all native entries share a single module graph before setup', async () => 
   const modules = await Promise.all(
     entries.map((entry) => import(/* @vite-ignore */ entry))
   )
+  expect(entries).toHaveLength(69)
   expect(modules).toHaveLength(entries.length)
   for (const [index, entry] of entries.entries()) {
     expect(await import(/* @vite-ignore */ entry)).toBe(modules[index])

@@ -4,6 +4,8 @@
 # keep types in repo to track them
 # but map can be ignored and just published on npm
 **/types/**/*.d.ts.map
+/packages/thestralui/types/entries/**/*.js
+/packages/thestralui/types/entries/**/*.js.map
 **/.thestralui-build-lock/
 
 .turbo
