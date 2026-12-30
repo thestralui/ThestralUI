@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { Spacer } from 'thestralui/spacer'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
@@ -18,8 +19,13 @@ test('a standalone Spacer import initializes the native view host', () => {
 test('the standalone native entry loads the native host package as a runtime dependency', () => {
   const base = resolve(process.cwd(), '../../packages/thestralui')
   const manifest = JSON.parse(readFileSync(resolve(base, 'package.json'), 'utf8'))
-  const path = manifest.exports['./spacer']['react-native']
-  const entry = readFileSync(resolve(base, path), 'utf8')
+  const route = manifest.exports['./spacer']
+  const path = resolve(base, route['react-native'] ?? route)
+  const source = readFileSync(path, 'utf8')
+  const assembly = source.match(/from ["'](#assembly\/[^"']+)["']/)
+  const entry = assembly
+    ? readFileSync(createRequire(path).resolve(assembly[1]), 'utf8')
+    : source
   const setup = readFileSync(
     resolve(base, manifest.exports['./styling']['react-native']),
     'utf8'

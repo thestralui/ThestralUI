@@ -3,7 +3,6 @@
 delete process.env.IS_STATIC
 
 const Module = require('module')
-const { existsSync } = require('node:fs')
 const originalRequire = Module.prototype.require
 const React = require('react')
 const usePressability = require('@thestralui/test-native/pressability')
@@ -24,32 +23,38 @@ const safeAreaContextMock = {
   },
 }
 
-Module.prototype.require = function (id) {
-  // createRequire bypasses Vite's native conditions. Select the matching
-  // CommonJS sibling for workspace entries, including their nested imports.
-  if (id.startsWith('./') || id.startsWith('../')) {
-    if (id.endsWith('.native.js') && this.filename?.includes('/dist/cjs/')) {
-      return originalRequire.call(this, id.replace(/\.js$/, '.cjs'))
-    }
+// createRequire bypasses Vite. Carry its native conditions through the
+// synchronous module load, while leaving require.resolve() free to select
+// an explicit Node entry (including web font presets).
+function resolveNative(id, context, next) {
+  if (id === 'react-native') return next('@thestralui/test-native', context)
+  if (id === 'thestralui' || id.startsWith('thestralui/')) {
+    // Preserve a precompiled CommonJS bundle when the entry declares one.
+    const entry = next(id, context)
+    if (entry.url.endsWith('.cjs')) return entry
   } else if (
+    !id.startsWith('@thestralui/') &&
+    !id.startsWith('#runtime/') &&
+    !id.startsWith('#assembly/')
+  ) {
+    return next(id, context)
+  }
+  return next(id, { ...context, conditions: ['react-native', ...context.conditions] })
+}
+
+let nativeLoad
+Module.prototype.require = function (id) {
+  if (
+    !nativeLoad &&
     process.env.IS_STATIC !== 'is_static' &&
     (id === 'thestralui' || id.startsWith('thestralui/') || id.startsWith('@thestralui/'))
   ) {
-    const localRequire = Module.createRequire(this.filename)
-    // A native-only entry has no default Node target. Use the declared
-    // CommonJS branch before asking Node for a platform-neutral sibling.
-    if (id.endsWith('.native')) {
-      const parts = id.split('/')
-      const name = parts.splice(0, id.startsWith('@') ? 2 : 1).join('/')
-      const manifest = localRequire.resolve(name + '/package.json')
-      const route = localRequire(manifest).exports?.['./' + parts.join('/')]
-      const target = route?.['react-native']?.require
-      if (target) return Module.createRequire(manifest)(target)
-    }
-    const file = localRequire.resolve(id)
-    if (file.includes('/dist/cjs/') && file.endsWith('.cjs')) {
-      const native = file.replace(/\.cjs$/, '.native.cjs')
-      if (existsSync(native)) return originalRequire.call(this, native)
+    nativeLoad = Module.registerHooks({ resolve: resolveNative })
+    try {
+      return originalRequire.call(this, id)
+    } finally {
+      nativeLoad.deregister()
+      nativeLoad = undefined
     }
   }
   if (

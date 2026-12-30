@@ -16,20 +16,21 @@ const resolvePackage = createRequire(import.meta.url).resolve
 function nativeEntries(name: string) {
   const manifest = resolvePackage(name + '/package.json')
   const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
-  return Object.keys(pkg.exports)
-    .filter((key) => pkg.exports[key]?.['react-native'])
-    .flatMap((key) => {
-      const target = pkg.exports[key]['react-native']
-      const path = join(dirname(manifest), target.default ?? target)
-      if (!key.includes('*')) return [{ name: name + key.slice(1), path }]
-      const suffix = path.slice(path.indexOf('*') + 1)
-      return readdirSync(dirname(path))
-        .filter((file) => file.endsWith(suffix))
-        .map((file) => ({
-          name: name + key.slice(1).replace('*', file.slice(0, -suffix.length)),
-          path: join(dirname(path), file),
-        }))
-    })
+  return Object.keys(pkg.exports).flatMap((key) => {
+    const route = pkg.exports[key]
+    const target =
+      typeof route === 'string' && route.endsWith('.js') ? route : route?.['react-native']
+    if (!target) return []
+    const path = join(dirname(manifest), target.default ?? target)
+    if (!key.includes('*')) return [{ name: name + key.slice(1), path }]
+    const suffix = path.slice(path.indexOf('*') + 1)
+    return readdirSync(dirname(path))
+      .filter((file) => file.endsWith(suffix))
+      .map((file) => ({
+        name: name + key.slice(1).replace('*', file.slice(0, -suffix.length)),
+        path: join(dirname(path), file),
+      }))
+  })
 }
 const publicEntries = nativeEntries('thestralui')
 const unstyled = publicEntries.find(({ name }) => name === 'thestralui/unstyled')!
