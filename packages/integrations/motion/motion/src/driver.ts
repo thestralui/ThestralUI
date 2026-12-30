@@ -781,21 +781,23 @@ export function createMotionDriver<A>(
               }
 
               if (Object.keys(waapiDiff).length > 0) {
-                // A timed layout change begins at its committed target. Resolving
-                // numeric dimensions on a busy frame must not restart its clock.
+                // Exit and layout tweens start at commit. Resolving keyframes
+                // on a busy frame must not restart their clocks.
                 const options = { ...animationOptions } as TransitionAnimationOptions
                 if (timedPosition) options.transform = timedPosition
                 const startTime = performance.now()
                 const layouts: NativeAnimation<string>[] = []
                 for (const key in waapiDiff) {
-                  if (!/^(?:min|max)?(?:height|width|inlineSize|blockSize)$/i.test(key))
-                    continue
+                  const isLayout =
+                    /^(?:min|max)?(?:height|width|inlineSize|blockSize)$/i.test(key)
+                  if (!isLayout && !isCurrentlyExiting) continue
                   const timeline =
                     options[key] ??
                     options.default ??
                     (animationOptions as ValueTransition)
                   if (timeline.type === 'tween') {
                     options[key] = { ...timeline, startTime }
+                    if (!isLayout) continue
                     const layout = startLayoutTween(
                       normalizeValueWithProperty,
                       node,

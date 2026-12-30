@@ -16858,6 +16858,7 @@
         "motion driver getProps conversion > per-change conversion stays cheap (sanity ceiling)"
       ],
       "tests/core/motionLayoutClock.web.test.tsx": [
+        "a Motion exit keeps its start time when keyframes resolve on a late frame",
         "a Motion layout tween starts on the painted frame and hands off that position on reversal"
       ],
       "tests/core/motionNumberIdentity.web.test.tsx": [
