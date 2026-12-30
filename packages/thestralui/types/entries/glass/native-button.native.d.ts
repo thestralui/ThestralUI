@@ -1,2 +1,2 @@
-export { GlassButton, type GlassButtonProps } from '../../setup/glass/system-actions.js';
+export { GlassButton, type GlassButtonProps, } from '@thestralui/ui/components/surfaces/glass/system-actions';
 //# sourceMappingURL=native-button.native.d.ts.map

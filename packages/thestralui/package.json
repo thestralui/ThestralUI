@@ -270,10 +270,6 @@
   },
   "imports": {
     "#runtime/*": {
-      "types": {
-        "react-native": "./types/*.native.d.ts",
-        "default": "./types/*.d.ts"
-      },
       "thestralui-compiler": "./dist/esm/*.mjs",
       "react-native": "./dist/esm/*.native.js",
       "default": "./dist/esm/*.mjs"

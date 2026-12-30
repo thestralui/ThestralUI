@@ -1,4 +1,4 @@
-export * from './system-actions'
+export * from '../system-actions'
 export {
   ActionPresentationProvider,
   ContextMenu,

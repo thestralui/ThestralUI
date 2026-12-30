@@ -1,4 +1,3 @@
-export * from '@thestralui/ui/components/surfaces/glass/glass-backdrop';
 export * from './behaviours.js';
 export * from './content.js';
 export * from './inputs.js';

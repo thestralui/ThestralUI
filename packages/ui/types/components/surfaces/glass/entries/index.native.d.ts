@@ -1,9 +1,9 @@
 import { type ComponentType } from 'react';
 import type { NativeValue } from '@thestralui/core/controls/platform';
 import * as System from './system.native.js';
-export { isSystemGlassPlatform } from '@thestralui/ui/hooks/native-appearance';
-export { useActionPresentation } from './system-actions.js';
-export type { GlassExtraProps, GlassGroupExtraProps, GlassGroupProps, GlassProps, GlassButtonProps, } from '@thestralui/ui/components/surfaces/glass/glass.types';
+export { isSystemGlassPlatform } from '../../../../hooks/native-appearance.js';
+export { useActionPresentation } from '../system-actions.js';
+export type { GlassExtraProps, GlassGroupExtraProps, GlassGroupProps, GlassProps, GlassButtonProps, } from '../glass.types.js';
 type Override = {
     native?: NativeValue<'mobile' | 'ios' | 'android'>;
 };

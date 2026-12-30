@@ -133,6 +133,23 @@
       "import": "./dist/esm/components/forms/input/index.mjs",
       "require": "./dist/cjs/components/forms/input/index.cjs",
       "default": "./dist/esm/components/forms/input/index.mjs"
+    },
+    "./components/surfaces/glass/entries/*": {
+      "types": {
+        "react-native": "./types/components/surfaces/glass/entries/*.native.d.ts",
+        "default": "./types/components/surfaces/glass/entries/*.d.ts"
+      },
+      "thestralui-compiler": {
+        "import": "./dist/esm/components/surfaces/glass/entries/*.mjs",
+        "require": "./dist/cjs/components/surfaces/glass/entries/*.cjs",
+        "default": "./dist/esm/components/surfaces/glass/entries/*.mjs"
+      },
+      "react-native": "./dist/esm/components/surfaces/glass/entries/*.native.js",
+      "browser": "./dist/esm/components/surfaces/glass/entries/*.mjs",
+      "module": "./dist/esm/components/surfaces/glass/entries/*.mjs",
+      "import": "./dist/esm/components/surfaces/glass/entries/*.mjs",
+      "require": "./dist/cjs/components/surfaces/glass/entries/*.cjs",
+      "default": "./dist/esm/components/surfaces/glass/entries/*.mjs"
     }
   },
   "publishConfig": {},

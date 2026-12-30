@@ -1,21 +1,21 @@
 'use client'
 
 import { createElement, type ComponentType } from 'react'
-import { currentRuntime } from '@thestralui/ui/runtime/runtime'
+import { currentRuntime } from '../../../../runtime/runtime'
 import type { NativeValue } from '@thestralui/core/controls/platform'
-import { shouldRenderNativePlatform } from '../properties/shouldRenderNativePlatform'
+import { shouldRenderNativePlatform } from '../../../../runtime/ports/control-mode'
 import * as System from './system.native'
-import type * as Drawn from '@thestralui/ui/components/actions/button/same-style-button.native'
+import type * as Drawn from '../../../actions/button/same-style-button.native'
 
-export { isSystemGlassPlatform } from '@thestralui/ui/hooks/native-appearance'
-export { useActionPresentation } from './system-actions'
+export { isSystemGlassPlatform } from '../../../../hooks/native-appearance'
+export { useActionPresentation } from '../system-actions'
 export type {
   GlassExtraProps,
   GlassGroupExtraProps,
   GlassGroupProps,
   GlassProps,
   GlassButtonProps,
-} from '@thestralui/ui/components/surfaces/glass/glass.types'
+} from '../glass.types'
 
 type Override = { native?: NativeValue<'mobile' | 'ios' | 'android'> }
 type Adaptive<C extends ComponentType<any>> = C &

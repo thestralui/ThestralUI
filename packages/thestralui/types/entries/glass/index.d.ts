@@ -1,2 +1,2 @@
-export * from '#runtime/setup/glass/index';
+export * from '@thestralui/ui/components/surfaces/glass/entries/index';
 //# sourceMappingURL=index.d.ts.map

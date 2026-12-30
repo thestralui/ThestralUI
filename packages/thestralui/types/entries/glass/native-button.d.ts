@@ -1,3 +1,3 @@
-export type { GlassButtonProps } from '../../setup/glass/system-actions.js';
-export declare const GlassButton: typeof import('../../setup/glass/system-actions.js').GlassButton | undefined;
+export type { GlassButtonProps } from '@thestralui/ui/components/surfaces/glass/system-actions';
+export declare const GlassButton: typeof import('@thestralui/ui/components/surfaces/glass/system-actions').GlassButton | undefined;
 //# sourceMappingURL=native-button.d.ts.map
