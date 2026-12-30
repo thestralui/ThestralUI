@@ -1,3 +1,4 @@
+import { createThestralUI } from 'thestralui/styling'
 import { FocusGuards } from 'thestralui/unstyled'
 import {
   FocusScope,
@@ -6,6 +7,8 @@ import {
 } from 'thestralui/unstyled'
 import { createPortal, flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
+
+createThestralUI({})
 
 const host = document.createElement('div')
 host.tabIndex = -1

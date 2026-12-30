@@ -1,6 +1,9 @@
+import { createThestralUI } from 'thestralui/styling'
 import { RemoveScroll } from 'thestralui/unstyled'
 import { createPortal, flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
+
+createThestralUI({})
 
 const root = createRoot(document.body.appendChild(document.createElement('main')))
 
