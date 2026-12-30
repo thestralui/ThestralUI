@@ -5,6 +5,7 @@ import { currentRuntime } from '../../../../runtime/runtime'
 import type { NativeValue } from '@thestralui/core/controls/platform'
 import { shouldRenderNativePlatform } from '../../../../runtime/ports/control-mode'
 import * as System from './system.native'
+import { GlassBackdrop as SystemBackdrop } from '../glass-backdrop.native'
 import type * as Drawn from '../../../actions/button/same-style-button.native'
 
 export { isSystemGlassPlatform } from '../../../../hooks/native-appearance'
@@ -57,8 +58,8 @@ export const GlassButton: typeof System.GlassButton = /* @__PURE__ */ adaptive(
   'GlassButton',
   System.GlassButton
 )
-export const GlassBackdrop: Adaptive<typeof System.GlassBackdrop> =
-  /* @__PURE__ */ adaptive('GlassBackdrop', System.GlassBackdrop)
+export const GlassBackdrop: Adaptive<typeof SystemBackdrop> =
+  /* @__PURE__ */ adaptive('GlassBackdrop', SystemBackdrop)
 export const PageIndicator: Adaptive<typeof System.PageIndicator> =
   /* @__PURE__ */ adaptive('PageIndicator', System.PageIndicator)
 export const Map: Adaptive<typeof System.Map> = /* @__PURE__ */ adaptive(

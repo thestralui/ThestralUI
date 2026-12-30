@@ -1449,7 +1449,6 @@ SystemFilterChipProps = export type SystemFilterChipProps = Omit<GlassButtonProp
     disclosure?: boolean;
 };
 useActionPresentation = export declare function useActionPresentation(): PresentationActions;
-[./components/surfaces/glass/entries/actions.native types default] types/components/surfaces/glass/entries/actions.native.d.ts
 [./components/surfaces/glass/entries/index types default] types/components/surfaces/glass/entries/index.d.ts
 Glass = Glass: GlassComponent
 GlassExtraProps = export type GlassExtraProps = {
@@ -1482,7 +1481,7 @@ ActionPresentationProvider = ActionPresentationProvider: Adaptive<typeof System.
 ContextMenu = ContextMenu: Adaptive<typeof System.ContextMenu>
 EditMenu = EditMenu: Adaptive<typeof System.EditMenu>
 Glass = Glass: typeof System.Glass
-GlassBackdrop = GlassBackdrop: Adaptive<typeof System.GlassBackdrop>
+GlassBackdrop = GlassBackdrop: Adaptive<typeof SystemBackdrop>
 GlassButton = GlassButton: typeof System.GlassButton
 GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
     ref?: React.Ref<ThestralUIElement>;
@@ -1569,13 +1568,7 @@ PopUpButton = PopUpButton: Adaptive<typeof System.PopUpButton>
 PullDownButton = PullDownButton: Adaptive<typeof System.PullDownButton>
 isSystemGlassPlatform = isSystemGlassPlatform: () => boolean
 useActionPresentation = export declare function useActionPresentation(): PresentationActions;
-[./components/surfaces/glass/entries/index.native types default] types/components/surfaces/glass/entries/index.native.d.ts
 [./components/surfaces/glass/entries/system types default] types/components/surfaces/glass/entries/system.d.ts
-GlassBackdrop = export declare function GlassBackdrop({ content, children }: GlassBackdropProps): import("react").JSX.Element;
-GlassBackdropProps = export type GlassBackdropProps = {
-    content: ReactNode;
-    children: ReactNode;
-};
 Map = export declare function PortableMap(props: MapProps): import("react").JSX.Element | null;
 PageIndicator = export declare function PageIndicator(props: PageIndicatorProps): import("react").JSX.Element;
 [./components/surfaces/glass/entries/system types react-native] types/components/surfaces/glass/entries/system.native.d.ts
@@ -1621,11 +1614,6 @@ EditMenuProps = export type EditMenuProps = InteractionProps & {
     copyLabel?: string;
 };
 Glass = Glass: GlassComponent
-GlassBackdrop = export declare function GlassBackdrop({ content, children }: GlassBackdropProps): import("react").JSX.Element;
-GlassBackdropProps = export type GlassBackdropProps = {
-    content: ReactNode;
-    children: ReactNode;
-};
 GlassButton = export declare function GlassButton(props: GlassButtonProps): import("react").JSX.Element;
 GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
     ref?: React.Ref<ThestralUIElement>;
@@ -1772,7 +1760,6 @@ SystemFilterChipProps = export type SystemFilterChipProps = Omit<GlassButtonProp
     disclosure?: boolean;
 };
 useActionPresentation = export declare function useActionPresentation(): PresentationActions;
-[./components/surfaces/glass/entries/system.native types default] types/components/surfaces/glass/entries/system.native.d.ts
 [./styling/types/native/index react-native-legacy-deep-imports types] types/styling/types/native/legacy.d.ts
 $$Image = $$Image: ImageType
 $$View = export declare function $$View(
