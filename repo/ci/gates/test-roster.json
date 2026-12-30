@@ -15700,6 +15700,10 @@
         "detaching a CSS update releases its wait, sampled false",
         "detaching a CSS update releases its wait, sampled true"
       ],
+      "tests/core/asyncEffects.native.test.tsx": [
+        "a late async cleanup runs once after unmount",
+        "public async hooks abort and clean up before native setup"
+      ],
       "tests/core/atomicIdentifierRuleIdentity.web.test.tsx": [
         "a clause matrix over one styled component keeps every rule set distinct",
         "each clause's rules carry that clause's own selector",
@@ -15782,7 +15786,8 @@
       ],
       "tests/core/componentProps.native.test.tsx": [
         "animation props > renders with animation props",
-        "animation props > renders with no props"
+        "animation props > renders with no props",
+        "renders a native view in development without the browser inspector"
       ],
       "tests/core/componentProps.web.test.tsx": [
         "a dialog portal keeps the inherited web text color",
