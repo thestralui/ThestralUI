@@ -21,7 +21,7 @@ function __ThestralUINativeStyle254() {
 __ThestralUINativeStyle254()
 const __ThestralUINativeView = require('react-native').View
 // Metro retains the CLI's callback parameter names when it removes type annotations.
-const __ThestralUIStableView254 = require('thestralui/styling')._withStableStyle(
+const __ThestralUIStableView254 = require('thestralui/compiled')._withStableStyle(
   __ThestralUINativeView,
   (
     _theme: Record<string, { get(): unknown }>,
@@ -41,7 +41,7 @@ function __ThestralUINativeStyle346() {
 }
 __ThestralUINativeStyle346()
 const __ThestralUINativeText = require('react-native').Text
-const __ThestralUIStableText346 = require('thestralui/styling')._withStableStyle(
+const __ThestralUIStableText346 = require('thestralui/compiled')._withStableStyle(
   __ThestralUINativeText,
   (
     _theme: Record<string, { get(): unknown }>,
