@@ -417,6 +417,23 @@ describe('thestralui-build integration test', () => {
     expect(bindings.state).toBe(react.useState)
     expect(bindings.render().type).toBe('div')
 
+    let current = 0
+    const port = await import(pathToFileURL(distEsmFilePath).href + '?selected')
+    port.bindValues({
+      readValue: () => 0,
+      writeValue: (n: number) => {
+        current = n
+      },
+    })
+    port.__bindValues_readValue(() => current)
+    port.writeValue(9)
+    expect(port.readValue()).toBe(9)
+
+    const webRing = await readFile(distEsmFilePath, 'utf8')
+    expect(webRing).toContain('__bindValues_readValue(host.readValue)')
+    expect(webRing).toContain('__bindValues_writeValue(host.writeValue)')
+    execSync('bun run build', { cwd: simplePackagePath })
+
     const distCjsWebFilePath = join(distPath, 'cjs', 'index.cjs')
     const distCjsNativeFilePath = join(distPath, 'cjs', 'index.native.js')
 
@@ -445,7 +462,7 @@ describe('thestralui-build integration test', () => {
     expect(webEsm).toContain('writeValue = host.writeValue')
     expect(nativeEsm).toMatch(/\(\{\s*readValue,\s*writeValue\s*\} = host\)/)
     const api = await import(pathToFileURL(distEsmFilePath).href)
-    let current = 0
+    current = 0
     api.bindValues({
       readValue: () => current,
       writeValue: (value: number) => {
@@ -455,17 +472,6 @@ describe('thestralui-build integration test', () => {
     api.writeValue(7)
     expect(api.readValue()).toBe(7)
     expect(nativeEsm).not.toContain('__bindValues')
-    const port = await import(pathToFileURL(distEsmFilePath).href + '?selected')
-    port.bindValues({
-      readValue: () => 0,
-      writeValue: (n: number) => {
-        current = n
-      },
-    })
-    port.__bindValues_readValue(() => current)
-    port.writeValue(9)
-    expect(port.readValue()).toBe(9)
-
     // Check that the common code is present in both outputs
     expect(webOutput).toContain('greet:')
     expect(nativeOutput).toContain('greet:')

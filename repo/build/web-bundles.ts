@@ -100,10 +100,7 @@ function inspect(file: string, name: string) {
         return
       const key = prop.name.text,
         setter = '__' + target.member + '_' + key
-      if (
-        !text.includes('export function ' + setter + '(') ||
-        !text.includes('let ' + key)
-      )
+      if (!text.includes('function ' + setter + '(') || !text.includes('let ' + key))
         return
       const value = ts.isShorthandPropertyAssignment(prop) ? prop.name : prop.initializer
       let provider = ''
@@ -249,7 +246,9 @@ const opts: BuildOptions = {
   outdir: 'out',
   plugins: [plugin],
   define: {
-    'process.env.NODE_ENV': '"production"',
+    // Retain readers on both sides of development guards. The destination
+    // application's bundler selects its own environment after installation.
+    'process.env.NODE_ENV': '__buildMode',
     'process.env.THESTRALUI_TARGET': '"web"',
   },
 }
@@ -308,6 +307,26 @@ for (const record of records)
     )
       required.add(id)
   }
+// The shared responder, direction, focus and form services operate across
+// control boundaries. View key handling and paint callbacks activate with their readers.
+for (const { id, key, receiver } of slots) {
+  if (
+    receiver.endsWith('/runtime/overlay/focus') ||
+    [
+      'useResponderEvents',
+      'getDefaultDirection',
+      'flushSync',
+      'useEscapeKeydown',
+      'ThestralUIProvider',
+      'activeElement',
+      'focusFocusable',
+      'hasForm',
+      'restoreChecked',
+    ].includes(key)
+  )
+    required.add(id)
+  if (key === 'webPressKeys' || key === 'afterNextPaint') required.delete(id)
+}
 const groups = new Map<string, Slot[]>()
 for (const slot of slots) {
   const key = required.has(slot.id)

@@ -221,10 +221,14 @@ function moduleHasSideEffects(id) {
   return sideEffectsMatch(packageInfo.sideEffects, subpath)
 }
 
-function stripRolldownRegionComments(contents) {
-  return contents
-    .replace(/^\/\/#region[^\n]*(?:\n|$)/gm, '')
-    .replace(/^\/\/#endregion[^\n]*(?:\n|$)/gm, '')
+function stripRolldownRegionComments(contents, sourceMap) {
+  // Region markers are unmapped lines. Remove their empty mapping rows with
+  // them so the next statement keeps its original generated position.
+  const rows = sourceMap?.mappings.split(';')
+  const lines = contents.split('\n')
+  const keep = lines.map((line, i) => !/^\/\/#(?:end)?region/.test(line) || !!rows?.[i])
+  if (rows) sourceMap.mappings = rows.filter((_, i) => keep[i] !== false).join(';')
+  return lines.filter((_, i) => keep[i]).join('\n')
 }
 
 const preserveRequireModuleId = 'thestralui-build:preserve-require'
@@ -384,54 +388,71 @@ function resolveOutputModuleSpecifier(
   return specifier
 }
 
-// Web setup can bind the values used by one entry without clearing sibling
-// hosts. Keep the canonical mutable binding in the module that already owns it.
-function browserHostSetters(code) {
-  if (!/\bfunction bind[\w$]+\(/.test(code)) return code
-  const { types: t, parseSync } = require('@babel/core')
-  const { body } = parseSync(code, {
-    babelrc: false,
-    configFile: false,
-    sourceType: 'module',
-  }).program
-  const locals = new Set()
-  const functions = []
-  for (const statement of body) {
-    const node = t.isExportNamedDeclaration(statement) ? statement.declaration : statement
-    if (t.isVariableDeclaration(node, { kind: 'let' })) {
-      for (const decl of node.declarations) {
-        if (t.isIdentifier(decl.id)) locals.add(decl.id.name)
-      }
-    }
-    if (t.isFunctionDeclaration(node) && node.id?.name.startsWith('bind'))
-      functions.push(node)
+// A partial browser install and a full adapter install must write through
+// the same live exports. Split only unconditional assignments to module
+// locals. Leave setters with other work intact, including their call order.
+function browserHostSetters({ types: t }) {
+  return {
+    visitor: {
+      Program: {
+        exit(path) {
+          const locals = new Set()
+          const functions = []
+          for (const statement of path.node.body) {
+            const node = t.isExportNamedDeclaration(statement)
+              ? statement.declaration
+              : statement
+            if (t.isVariableDeclaration(node, { kind: 'let' })) {
+              for (const decl of node.declarations) {
+                if (t.isIdentifier(decl.id)) locals.add(decl.id.name)
+              }
+            }
+            if (t.isFunctionDeclaration(node) && node.id?.name.startsWith('bind'))
+              functions.push(node)
+          }
+          for (const fn of functions) {
+            const [parameter] = fn.params
+            if (fn.params.length !== 1 || !t.isIdentifier(parameter)) continue
+            const statements = fn.body.body.filter((s) => !t.isEmptyStatement(s))
+            const setters = new Map()
+            const calls = []
+            for (const statement of statements) {
+              const expr = statement.expression
+              if (
+                !t.isAssignmentExpression(expr, { operator: '=' }) ||
+                !t.isIdentifier(expr.left) ||
+                !locals.has(expr.left.name) ||
+                !t.isMemberExpression(expr.right, { computed: false }) ||
+                !t.isIdentifier(expr.right.object, { name: parameter.name }) ||
+                !t.isIdentifier(expr.right.property)
+              )
+                break
+              const name = '__' + fn.id.name + '_' + expr.right.property.name
+              if (setters.has(name) || path.scope.hasBinding(name)) break
+              const id = t.identifier(name)
+              const value = t.identifier(expr.left.name === 'value' ? 'next' : 'value')
+              const setter = t.functionDeclaration(
+                id,
+                [value],
+                t.blockStatement([
+                  t.expressionStatement(
+                    t.assignmentExpression('=', expr.left, t.cloneNode(value))
+                  ),
+                ])
+              )
+              setters.set(name, t.exportNamedDeclaration(setter))
+              calls.push(
+                t.expressionStatement(t.callExpression(t.cloneNode(id), [expr.right]))
+              )
+            }
+            if (calls.length !== statements.length) continue
+            fn.body.body = calls
+            path.node.body.push(...setters.values())
+          }
+        },
+      },
+    },
   }
-  const setters = []
-  for (const fn of functions) {
-    const [parameter] = fn.params
-    if (fn.params.length !== 1 || !t.isIdentifier(parameter)) continue
-    const statements = fn.body.body.filter((s) => !t.isEmptyStatement(s))
-    const fields = []
-    for (const statement of statements) {
-      const expr = statement.expression
-      if (
-        !t.isAssignmentExpression(expr, { operator: '=' }) ||
-        !t.isIdentifier(expr.left) ||
-        !locals.has(expr.left.name) ||
-        !t.isMemberExpression(expr.right, { computed: false }) ||
-        !t.isIdentifier(expr.right.object, { name: parameter.name }) ||
-        !t.isIdentifier(expr.right.property)
-      )
-        break
-      fields.push([expr.left.name, expr.right.property.name])
-    }
-    if (fields.length !== statements.length) continue
-    for (const [local, key] of fields) {
-      const arg = local === 'value' ? 'next' : 'value'
-      setters.push(`export function __${fn.id.name}_${key}(${arg}) { ${local} = ${arg} }`)
-    }
-  }
-  return setters.length ? code + '\n' + setters.join('\n') + '\n' : code
 }
 
 // Share web React imports across components. Keep each external binding in
@@ -476,12 +497,14 @@ function sharedReactImports(peers, file) {
 // Turbopack treats live exports written via object destructuring as constants.
 // Lower those assignments before it sees the web modules, with source positions
 // chained through Rolldown. Native and CommonJS have their own emit paths.
-function loadWebModule(file, peers) {
+function loadWebModule(file, peers, splitHosts) {
   const plugins = []
   if (/\(\{[\w$,\s]+\}\s*=\s*[\w$]+\s*\)/.test(file.contents))
     plugins.push(require('@babel/plugin-transform-destructuring'))
   if (peers && /from ["']react(?:\/jsx-runtime)?["']/.test(file.contents))
     plugins.push(sharedReactImports(peers, file.path))
+  if (splitHosts && /\bfunction bind[\w$]+\(/.test(file.contents))
+    plugins.push(browserHostSetters)
   if (!plugins.length) return file.contents
   const { code, map } = require('@babel/core').transformSync(file.contents, {
     babelrc: false,
@@ -496,9 +519,7 @@ function loadWebModule(file, peers) {
 // Compress component implementations before the final web emit. Keep names,
 // client directives and purity annotations for downstream bundlers. Feeding the
 // transform back to Rolldown also chains the source map through both passes.
-async function compressWebComponent(code, id) {
-  const relative = path.relative('dist/esm', id).split(path.sep)[0]
-  if (relative !== 'components' && relative !== 'styling') return
+async function compressWebImplementation(code, id) {
   // The island linker reads the bind functions and their assignments.
   if (/\bfunction bind[\w$]+\(/.test(code)) return
   const output = await require('@swc/core').minify(
@@ -525,7 +546,7 @@ async function compressWebComponent(code, id) {
 
 async function fullySpecifyOutputs(
   outputs,
-  { format, outputExtension, availableOutputPaths, peers }
+  { format, outputExtension, availableOutputPaths, peers, webRing }
 ) {
   const jsOutputs = outputs.filter((file) => file?.path.endsWith('.js'))
   if (!jsOutputs.length) {
@@ -560,11 +581,21 @@ async function fullySpecifyOutputs(
                 external: true,
               }
             },
-            transform: peers ? compressWebComponent : undefined,
+            transform(code, id) {
+              if (
+                id === file.path &&
+                (webRing === 'core' || webRing === 'ui' || webRing === 'platforms/web')
+              )
+                return compressWebImplementation(code, id)
+            },
             load(id) {
               if (id === file.path)
                 return outputExtension === '.mjs'
-                  ? loadWebModule(file, peers)
+                  ? loadWebModule(
+                      file,
+                      peers,
+                      webRing === 'ui' || webRing === 'platforms/web'
+                    )
                   : file.contents
             },
           },
@@ -587,12 +618,13 @@ async function fullySpecifyOutputs(
           throw new Error(`rolldown did not emit ${file.path}`)
         }
 
+        const map = chunk.map ? { ...chunk.map } : null
         transformed.set(file.path, {
-          code: stripRolldownRegionComments(restoreGlobalRequire(chunk.code)).replace(
-            /\n?\/\/# sourceMappingURL=.*(?:\n|$)/g,
-            ''
-          ),
-          map: chunk.map || null,
+          code: stripRolldownRegionComments(
+            restoreGlobalRequire(chunk.code),
+            map
+          ).replace(/\n?\/\/# sourceMappingURL=.*(?:\n|$)/g, ''),
+          map,
         })
       } finally {
         await bundle.close?.()
@@ -1982,12 +2014,14 @@ async function esbuildWriteIfChanged(
     return
   }
 
-  const peers = pkg.thestralui?.ring === 'ui' && platform === 'web' ? new Map() : null
+  const webRing = isESM && platform === 'web' ? pkg.thestralui?.ring : undefined
+  const peers = webRing === 'ui' ? new Map() : null
   const nativeCjs = platform === 'native' && !isESM && !avoidCJS
   const specify = (outputExtension) =>
     fullySpecifyOutputs(outputs, {
       format: isESM ? 'esm' : 'cjs',
       peers,
+      webRing,
       outputExtension,
       availableOutputPaths: distBuild.available,
     })
@@ -2015,15 +2049,6 @@ async function esbuildWriteIfChanged(
       const result = opts.bundle
         ? { code: contents }
         : getFullySpecifiedOutput(transformedOutputs, path)
-
-      if (
-        platform === 'web' &&
-        isESM &&
-        !opts.bundle &&
-        (pkg.thestralui?.ring === 'ui' || pkg.thestralui?.ring === 'platforms/web')
-      ) {
-        result.code = browserHostSetters(result.code)
-      }
 
       if (platform === 'native' && isESM) {
         result.code = result.code.replace(/\b__require(?:\$\d+)?\(/g, 'require(')
