@@ -7,6 +7,6 @@ module.exports = {
   transform: { '^.+\\.mjs$': 'babel-jest' },
   testEnvironmentOptions: { customExportConditions: ['react-native'] },
   transformIgnorePatterns: [
-    'node_modules/(?!(@react-native/|react-native/|@thestralui/))',
+    'node_modules/(?!(@react-native/|react-native/|@thestralui/|thestralui/))',
   ],
 }
