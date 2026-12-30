@@ -19,6 +19,7 @@ type Rejected = Extract<CandidateResult, {
     ok: false;
 }>;
 type ZeroRule = NonNullable<Rejected['bailout']['zeroRule']>;
+export declare function canFlatten(config: StaticConfig, target: 'web' | 'native'): boolean;
 export declare function staticObject(value: unknown): value is Record<string, unknown>;
 export declare function bailout(input: CandidateInput, code: 'local/unsupported-target' | 'local/dynamic-style-value' | 'local/unsafe-style-spread' | 'local/style-resolution-failed' | 'local/unsupported-child', message: string, span?: MaterializedElement['span'], zero?: {
     rule: ZeroRule;
