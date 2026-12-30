@@ -3,7 +3,7 @@
   "compilerOptions": {
     "composite": true,
     "rootDir": "./src",
-    "outDir": "./types",
+    "outDir": "./node_modules/.cache/typecheck/types",
     "emitDeclarationOnly": true,
     "lib": [
       "esnext"
