@@ -101,3 +101,43 @@ const BrandedSwitch = createSwitch({
 ;<BrandedSwitch trackIntent="danger" checked>
   <BrandedSwitch.Thumb dotIntent="quiet" />
 </BrandedSwitch>
+
+import { createThestralUI } from 'thestralui'
+
+createThestralUI({ settings: { design: 'native' } })
+createThestralUI({ settings: { design: { android: 'same-style' } } })
+createThestralUI({ settings: { design: { ios: 'native', android: 'same-style' } } })
+// @ts-expect-error Only mobile platforms can select the app design.
+createThestralUI({ settings: { design: { web: 'native' } } })
+// @ts-expect-error A valid key must not conceal a typo in the other platform.
+createThestralUI({ settings: { design: { ios: 'native', andriod: 'native' } } })
+// @ts-expect-error The app-wide design is not a native prop.
+createThestralUI({ settings: { design: true } })
+// @ts-expect-error The shared design must name an existing look.
+createThestralUI({ settings: { design: 'system' } })
+// @ts-expect-error Per-platform values use the same two names.
+createThestralUI({ settings: { design: { android: 'material' } } })
+
+import * as GlassKit from 'thestralui/glass'
+import * as System from 'thestralui/glass/native'
+import * as Drawn from 'thestralui/glass/same-style'
+
+Drawn.setupSameStyleGlass()
+type GlassControls = keyof typeof Drawn & Capitalize<string>
+type HasOverride<T extends { [K in GlassControls]: React.ElementType }> = {
+  [K in GlassControls]: 'native' extends keyof ComponentProps<T[K]> ? never : K
+}[GlassControls]
+export type InvalidGlassBindings = [
+  RejectKeys<HasOverride<typeof GlassKit>>,
+  RejectKeys<Exclude<GlassControls, keyof typeof System>>,
+]
+;<GlassKit.Glass.Group native="ios">
+  <GlassKit.Glass native={['android']}>
+    <GlassKit.GlassButton title="Save" native={false} />
+  </GlassKit.Glass>
+</GlassKit.Glass.Group>
+;<System.Glass.Group>
+  <System.Glass>
+    <System.GlassButton title="Save" />
+  </System.Glass>
+</System.Glass.Group>
