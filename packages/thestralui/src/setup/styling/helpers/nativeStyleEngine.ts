@@ -61,8 +61,10 @@ type NativeStyleSetup = {
 }
 
 function styleSetup() {
-  const runtime = process.env.THESTRALUI_TARGET === 'web' ? runtimeState() : getRuntime()
-  return (runtime.nativeStyleSetup ??= {}) as NativeStyleSetup
+  return ((process.env.THESTRALUI_TARGET === 'web'
+    ? runtimeState()
+    : getRuntime()
+  ).nativeStyleSetup ??= {}) as NativeStyleSetup
 }
 
 function createNativeStyles() {
@@ -86,7 +88,7 @@ function createNativeStyles() {
       process.env.THESTRALUI_TARGET === 'web'
         ? undefined
         : createHostDiscovery(linkNativeStyleHost, queueIdleFlush),
-    batch: createViewStateBatch((): NativeStyleEngine | null => owner.engine),
+    batch: createViewStateBatch(setup),
     reset() {
       const { engine } = owner
       if (engine) {
@@ -111,12 +113,10 @@ function createNativeStyles() {
     },
     dispose() {
       owner.reset()
-      owner.batch.setNativeStyleEngineFlushListener(null)
       owner.scopeStates.clear()
       setup.engine = setup.installed = setup.listener = null
     },
   }
-  owner.batch.setNativeStyleEngineFlushListener(setup.listener ?? null)
   return owner
 }
 
@@ -429,11 +429,11 @@ export const getNativeStyleEngineCacheStats = () => {
   }
 }
 
+/** Instrumentation for benchmarks and parity tests, called after each native flush. */
 export function setNativeStyleEngineFlushListener(
   cb: ((entries: NativeViewStateUpdate[]) => void) | null
 ) {
   styleSetup().listener = cb
-  activeStyles()?.batch.setNativeStyleEngineFlushListener(cb)
 }
 
 function linkedStyles() {

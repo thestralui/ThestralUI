@@ -34,6 +34,7 @@ export declare const getNativeStyleEngineCacheStats: () => {
     activeMappings: number;
     states: number;
 };
+/** Instrumentation for benchmarks and parity tests, called after each native flush. */
 export declare function setNativeStyleEngineFlushListener(cb: ((entries: NativeViewStateUpdate[]) => void) | null): void;
 export declare function queueNativeViewState(entry: NativeViewStateUpdate): void;
 export declare function supersedeNativeViewStates(id: number): void;

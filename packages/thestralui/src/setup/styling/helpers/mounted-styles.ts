@@ -64,25 +64,17 @@ export function normalizeNativeStyle(
   return next ?? style
 }
 
-export function createViewStateBatch(readEngine: () => NativeStyleEngine | null) {
+export function createViewStateBatch(setup: {
+  engine?: NativeStyleEngine | null
+  listener?: ((entries: NativeViewStateUpdate[]) => void) | null
+}) {
   let pending: NativeViewStateUpdate[] | null = null
-  let flushListener: ((entries: NativeViewStateUpdate[]) => void) | null = null
-
-  /**
-   * instrumentation hook: called after each batched native flush with the
-   * flushed entries (benchmarks, parity tests)
-   */
-  function setNativeStyleEngineFlushListener(
-    cb: ((entries: NativeViewStateUpdate[]) => void) | null
-  ): void {
-    flushListener = cb
-  }
 
   // per view id, how many pending entries a render of that view superseded
   let superseded: Map<number, number> | null = null
 
   function queueNativeViewState(entry: NativeViewStateUpdate): void {
-    if (!readEngine()) return
+    if (!setup.engine) return
     if (!pending) {
       const batch: NativeViewStateUpdate[] = []
       pending = batch
@@ -98,8 +90,9 @@ export function createViewStateBatch(readEngine: () => NativeStyleEngine | null)
           )
         }
         if (!entries.length) return
-        readEngine()?.applyViewStates(entries)
-        flushListener?.(entries)
+        setup.engine?.applyViewStates(entries)
+        const { listener } = setup
+        listener?.(entries)
       })
     }
     pending.push(entry)
@@ -120,7 +113,6 @@ export function createViewStateBatch(readEngine: () => NativeStyleEngine | null)
     reset() {
       pending = superseded = null
     },
-    setNativeStyleEngineFlushListener,
     queueNativeViewState,
     supersedeNativeViewStates,
   }
