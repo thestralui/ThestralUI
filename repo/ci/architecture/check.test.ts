@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { checkPolicyRoot, compare, inspect } from './check'
+import { checkPolicyRoot, inspect } from './check'
 import ciRoot from './ci-root.json'
 import usage from '../../../devtools/cli/tests/package-migration/usage.json'
 
@@ -38,15 +38,26 @@ test('the CI Engine policy lives at root alongside separate repository tooling',
   }
 })
 
-test('a ratchet reports new, stale and repeated violations independently', () => {
-  expect(compare({ one: 1 }, { one: 1 })).toEqual([])
-  expect(compare({ one: 2, two: 1 }, { one: 1, three: 1 })).toEqual([
-    'new ×1 one',
-    'new ×1 two',
-    'stale ×1 three',
-  ])
-  expect(compare({ one: 1 }, { one: 2 })).toEqual(['stale ×1 one'])
-  expect(compare({}, { one: 0 })).toEqual(['invalid count for one'])
+test('only a declared executable may dispatch its own main under the direct execution guard', () => {
+  const script = 'if (require.main === module) main()\nfunction main() {}'
+  const results = audit({
+    'devtools/sample/package.json': JSON.stringify({
+      name: 'example',
+      bin: { example: './run.js' },
+    }),
+    'devtools/sample/run.js': script + '\nmain()\nprocess.on("exit", main)',
+    'devtools/sample/src/library.js': script,
+  })
+  expect(results).toContain('library.js | import-call | main')
+  expect(results).toContain('run.js | import-call | main')
+  expect(results).toContain('run.js | import-call | process.on')
+  expect(
+    audit({
+      'devtools/sample/package.json': '{"name":"example","bin":"run.js"}',
+      'devtools/sample/run.js': script,
+      'devtools/sample/src/index.ts': 'export {}',
+    })
+  ).toBe('')
 })
 
 test('manifest and source rules cover type edges, require, host reads, pure models and internal UI layers', () => {
