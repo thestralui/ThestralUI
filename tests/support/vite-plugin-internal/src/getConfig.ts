@@ -114,6 +114,13 @@ export function getConfig(thestraluiPlugin: any) {
 
       {
         name: 'native-test',
+        // Transform static dependencies in parallel as each importer is requested.
+        // Dynamic entries stay cold and still execute in the worker's own graph.
+        configEnvironment(name) {
+          if (isNative && name === 'client') {
+            return { dev: { preTransformRequests: true } }
+          }
+        },
         async config() {
           if (isNative) {
             return {
