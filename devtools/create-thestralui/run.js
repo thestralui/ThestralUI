@@ -1,3 +1,7 @@
 #!/usr/bin/env node
 
-require('./dist/index.cjs')
+if (require.main === module) main()
+
+function main() {
+  return require('./dist/index.cjs').main()
+}

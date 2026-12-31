@@ -80,7 +80,7 @@ function transformFile(file, options) {
   return _transformFile(file, transformOptions)
 }
 
-exports.es5Plugin = function es5Plugin(nativeTransforms) {
+function es5Plugin(nativeTransforms) {
   return {
     name: 'es5',
     setup(build) {
@@ -106,3 +106,5 @@ const convertError = (error) => {
     text: error.message,
   }
 }
+
+module.exports = { es5Plugin }

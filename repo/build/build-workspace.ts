@@ -35,8 +35,7 @@ try {
       console.info([name, relative(root, resolve(directory, dir)), command].join('\t'))
     }
   } else {
-    process.argv.splice(2, Infinity, ...args)
-    requireModule(entry)
+    requireModule(entry)(args)
   }
 } finally {
   process.off('exit', cleanup)
