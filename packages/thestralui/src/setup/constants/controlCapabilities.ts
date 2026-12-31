@@ -138,12 +138,11 @@ function reportFailure(component: string, reason: string, view?: string) {
   }
 }
 
-export function validateNativeControls(
-  components: readonly NativeControl[] = Object.keys(
-    controlImplementations
-  ) as NativeControl[]
-): boolean {
+export function validateNativeControls(components?: readonly NativeControl[]): boolean {
   if (process.env.THESTRALUI_TARGET === 'web') return true
+  if (components === undefined) {
+    components = Object.keys(controlImplementations) as NativeControl[]
+  }
   const { capabilities, viewExists } = controlRuntime()
   const modules = registeredModules()
   let valid = true
