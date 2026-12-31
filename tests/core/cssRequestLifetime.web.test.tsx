@@ -10,6 +10,26 @@ import {
 } from '../../packages/thestralui/src/setup/styling/helpers/insertStyleRule'
 import { mutateThemes } from '@thestralui/ui/styling/theme/_mutateTheme'
 
+test('server setup leaves React and frame globals absent and supplies a cancelable clock', async () => {
+  const { createFrontendViews } =
+    await import('../../packages/thestralui/src/setup/styling/internal-runtime')
+  createThestralUI(getDefaultThestralUIConfig('web'))
+  for (const key of ['React', 'requestAnimationFrame', 'cancelAnimationFrame']) {
+    expect(Object.hasOwn(globalThis, key)).toBe(false)
+  }
+  const host = createFrontendViews('host')
+  let canceled = false
+  const pending = host.requestFrame(() => {
+    canceled = true
+  })
+  host.cancelFrame(pending)
+  const time = await new Promise<number>((resolve) => {
+    host.requestFrame(resolve)
+  })
+  expect(Number.isFinite(time)).toBe(true)
+  expect(canceled).toBe(false)
+})
+
 test('interleaved server extractions cannot consume one another’s styles', () => {
   const config = createThestralUI(getDefaultThestralUIConfig('web'))
   const extract = () => config.getNewCSS({ exclude: 'design-system' })

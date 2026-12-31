@@ -1,5 +1,4 @@
 import { rmSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import path from 'node:path'
 
 import webpack from 'webpack'
@@ -8,7 +7,6 @@ import { excludedModuleSource } from '@thestralui/compiler'
 import { externalizeModules } from './externalizeModules.js'
 import { specDir } from './test-constants.js'
 
-const require = createRequire(import.meta.url)
 const outFileWebpack = 'out-webpack.js'
 
 const alias = {
@@ -17,21 +15,6 @@ const alias = {
   'react-native-gesture-handler$': `data:text/javascript,${encodeURIComponent(excludedModuleSource('cjs'))}`,
   'react-native-safe-area-context$': '@thestralui/test-native',
   'react-native-svg': '@thestralui/web/svg',
-
-  'react/jsx-dev-runtime': path.resolve(
-    require.resolve('react/jsx-dev-runtime').replace('.web.js', '.js')
-  ),
-  'react/jsx-runtime': path.resolve(
-    require.resolve('react/jsx-runtime').replace('.web.js', '.js')
-  ),
-  'react/compiler-runtime': path.resolve(
-    require.resolve('react/compiler-runtime').replace('.web.js', '.js')
-  ),
-  react: path.resolve(require.resolve('react').replace('.web.js', '.js')),
-  'react-dom/client': path.resolve(
-    require.resolve('react-dom/client').replace('.web.js', '.js')
-  ),
-  'react-dom': path.resolve(require.resolve('react-dom').replace('.web.js', '.js')),
 }
 
 process.env.NODE_ENV = 'test'
@@ -77,6 +60,7 @@ async function extractStaticWebpackApp(outDir) {
               loader: 'esbuild-loader',
               options: {
                 loader: 'tsx',
+                jsx: 'automatic',
                 target: 'es2021',
                 keepNames: true,
                 // Prevent esbuild-loader from trying to parse tsconfig files in node_modules

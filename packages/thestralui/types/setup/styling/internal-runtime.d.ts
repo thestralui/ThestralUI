@@ -12,7 +12,7 @@ export { getStyleNonce } from '@thestralui/web/server/node/request-store';
 import { checkedRuntime } from '@thestralui/ui/runtime/runtime';
 import type { TagName } from '@thestralui/core/html/index';
 import { getBrowserWindow } from '@thestralui/web/environment/browserMedia';
-import * as browserFrames from '@thestralui/web/environment/component-frames';
+import { requestFrame, cancelFrame } from '@thestralui/web/environment/component-frames';
 import type { FrontendComponent, StyleFrontend } from '@thestralui/ui/styling/styleFrontend';
 export declare const createCompiledThemeUpdateState: (values: {
     values: Record<string, string | number>;
@@ -81,8 +81,6 @@ type RuntimeProviderProps = {
     config?: undefined;
     children: ReactNode;
 });
-declare const requestFrame: typeof browserFrames.requestFrame;
-declare const cancelFrame: typeof browserFrames.cancelFrame;
 type ViewHost = {
     view: typeof getBrowserWindow;
     requestFrame: typeof requestFrame;

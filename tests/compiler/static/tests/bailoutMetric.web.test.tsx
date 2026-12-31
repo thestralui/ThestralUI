@@ -4,13 +4,10 @@
 // found/lowered/flattened/bailed come from the compiler's own LoweredModuleStats.
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import expectedMetric from './fixtures/bailoutMetric.expected.json'
 import { extractForWeb } from './lib/extract'
-
-window['React'] = React
 
 const structurallyRetainedComponents: Record<string, string> = {
   AlphaSample: 'inherits the Square behavior HOC',

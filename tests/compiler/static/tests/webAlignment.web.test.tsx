@@ -5,12 +5,9 @@
  * and that RN-specific props are not extracted after migration.
  */
 
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import { extractForWeb } from './lib/extract'
-
-window['React'] = React
 
 test('aria-label is preserved in extracted output', async () => {
   const output = await extractForWeb(

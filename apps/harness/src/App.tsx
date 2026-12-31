@@ -1,12 +1,9 @@
 import 'thestralui/reset.css'
 import config from './thestralui.config'
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Separator, Theme, ThestralUIProvider, XStack, YStack } from 'thestralui'
 import { useCases } from './usecases/index.web'
-
-// Some compiler regression fixtures emit the classic JSX runtime.
-globalThis['React'] = React
 
 export default function App() {
   const params = new URLSearchParams(window.location.search)

@@ -3,7 +3,6 @@
  */
 
 import { render } from '@testing-library/react'
-import React from 'react'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
@@ -18,12 +17,6 @@ beforeAll(() => {
   })
 }, 60_000)
 afterAll(project.dispose)
-
-// Make React available globally for the webpack output
-;(global as any).React = React
-if (typeof window !== 'undefined') {
-  ;(window as any).React = React
-}
 
 /**
  * What to snapshot for a rendered container.

@@ -1,9 +1,6 @@
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import { extractForNative, extractForWeb } from './lib/extract'
-
-window['React'] = React
 
 const fixture = `
   import { html, style } from 'thestralui/dom'

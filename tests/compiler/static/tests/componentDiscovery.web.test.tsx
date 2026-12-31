@@ -1,12 +1,9 @@
 import dedent from 'dedent'
-import * as React from 'react'
 import { describe, expect, test } from 'vitest'
 
 import { extractForWeb } from './lib/extract'
 
 process.env.THESTRALUI_TARGET = 'web'
-window['React'] = React
-
 // `@fixture/ui` is resolved as an external package by the harness
 // and is not in the configured `components` list, so the only way the compiler
 // can know its static configs is by evaluating it on demand
