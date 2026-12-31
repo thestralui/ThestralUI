@@ -50,6 +50,7 @@ export interface Runtime<Config> {
   media?: { unlisten(): void }
   queries?: object
   matches?: object
+  matchMedia?: (query: string) => unknown
   disableMediaTouch?: boolean
   themes?: object
   profile?: ((parts: TemplateStringsArray, ...args: unknown[]) => void) & {

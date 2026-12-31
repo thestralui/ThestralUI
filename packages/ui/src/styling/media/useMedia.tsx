@@ -10,7 +10,7 @@ import {
   getMedia,
   mediaKeyMatch,
   setMediaQueries,
-  mediaQueryConfig,
+  getMediaQueries,
   setMediaState,
 } from './mediaState'
 export { mediaKeyMatch } from './mediaState'
@@ -93,6 +93,7 @@ function setupMediaListeners() {
   if (isWeb && isServer) return
   if (process.env.IS_STATIC) return
 
+  const mediaQueryConfig = getMediaQueries()
   for (const key in mediaQueryConfig) {
     const str = mediaObjectToString(mediaQueryConfig[key])
     const match = matchMedia(str)

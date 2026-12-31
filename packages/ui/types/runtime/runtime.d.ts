@@ -65,6 +65,7 @@ export interface Runtime<Config> {
     };
     queries?: object;
     matches?: object;
+    matchMedia?: (query: string) => unknown;
     disableMediaTouch?: boolean;
     themes?: object;
     profile?: ((parts: TemplateStringsArray, ...args: unknown[]) => void) & {

@@ -2,6 +2,8 @@ import { runtimeState } from '../../runtime/runtime'
 import { matchesMediaQuery } from '@thestralui/core/style/config/media'
 import type { MediaQueries, MediaQueryState } from '../types/types'
 
+// Public snapshots belong to the graph that configured them. Runtime
+// readers follow the active configuration even across module formats.
 export let mediaState: MediaQueryState = {} as any
 
 export const setMediaState = (next: MediaQueryState) => {
@@ -19,12 +21,11 @@ export function setMediaQueries(media: MediaQueries) {
   runtimeState().queries = Object.assign(mediaQueryConfig, media)
 }
 
+export const getMediaQueries = () => (runtimeState().queries ?? {}) as MediaQueries
+
 export function mediaKeyMatch(
   key: string,
   dimensions: { width: number; height: number }
 ) {
-  return matchesMediaQuery(
-    ((runtimeState().queries ?? {}) as MediaQueries)[key],
-    dimensions
-  )
+  return matchesMediaQuery(getMediaQueries()[key], dimensions)
 }
