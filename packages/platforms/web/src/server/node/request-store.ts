@@ -45,7 +45,7 @@ export function withCSSRequest<T>(render: () => T): T {
 }
 
 function currentRequest(write = false) {
-  const local = (requests && requests.getStore()) || synchronousRequest
+  const local = requests?.getStore() ?? synchronousRequest
   if (local?.cursors) return local
   if (!requestStore) return
   if (local && (!write || (asyncHooks && local.owner === asyncHooks.executionAsyncId())))
@@ -60,11 +60,10 @@ export function getCSSState(session: GetCSSState): GetCSSState {
     ? currentRequest()?.cursors
     : (persistent().cursors ??= new WeakMap())
   // Unscoped callers must not consume another response's cursor.
-  if (!cursors) return { static: null }
-  let state = cursors.get(session)
+  let state = cursors?.get(session)
   if (!state) {
     state = { static: null }
-    cursors.set(session, state)
+    cursors?.set(session, state)
   }
   return state
 }
@@ -85,10 +84,7 @@ export function ruleStore(write = false) {
     requests.enterWith(local)
     setTimeout(() => {
       local.rules = Object.create(null)
-      local.sorted = undefined
-      local.owner = undefined
-      local.nonce = undefined
-      local.tags = undefined
+      local.sorted = local.owner = local.nonce = local.tags = undefined
     }, 0)
     return local
   }
