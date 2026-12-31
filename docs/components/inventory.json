@@ -1886,6 +1886,7 @@
       "thestralui/glass/same-style:PageIndicator",
       "thestralui/glass/same-style:PopUpButton",
       "thestralui/glass/same-style:PullDownButton",
+      "thestralui/glass/same-style:setupSameStyleGlass",
       "thestralui/glass/same-style:useActionPresentation",
       "thestralui/glass:Glass",
       "thestralui/glass:isSystemGlassPlatform",

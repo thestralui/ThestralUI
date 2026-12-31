@@ -49,9 +49,13 @@ On iPhone, press and hold the trigger to show an iOS-style callout. ThestralUI d
 
 Both `Tooltip` and `TooltipSimple` use this behavior by default on iPhone. On iPad, a long press does not show a callout. Android shows a system tooltip on long press or hover. The trigger keeps its accessibility hint on all mobile devices. Web keeps the positioned React tooltip.
 
+Omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/). A `same-style` setting
+keeps the default mobile behavior above. Use `native={false}` to keep just the
+spoken hint on both platforms.
+
 Set `native` to request a plain text tooltip with automatic visibility, timing and placement. In this mode custom graphics, size, content styles, placement, timing or visibility options use only the spoken hint and warn in development. Without a text label the trigger remains usable and no popup appears.
 
-Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms. Unselected mobile platforms keep only the spoken hint. Use `native={false}` for that behavior on both platforms.
+Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms. Unselected mobile platforms keep only the spoken hint.
 
 ## API reference
 

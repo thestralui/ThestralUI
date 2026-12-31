@@ -4,7 +4,7 @@ type ImageOptions = {
 };
 export type NativeMenuProps = {
     children: React.ReactNode;
-    native?: boolean;
+    native?: import('@thestralui/core/controls/platform').NativeValue<'mobile' | 'ios' | 'android'>;
     open?: boolean;
     defaultOpen?: boolean;
     dir?: 'ltr' | 'rtl';

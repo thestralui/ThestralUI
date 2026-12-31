@@ -57,10 +57,16 @@ async function writeIfUnchanged(filePath, contents) {
     }
     return false
   }
-  await FSE.outputFile(filePath, contents, {
+  // Facade entries are read while the next raw emit is being prepared.
+  const target =
+    pkg.scripts?.afterEmit && existing !== null
+      ? path.join(packageBuildLock, 'replace', path.relative(process.cwd(), filePath))
+      : filePath
+  await FSE.outputFile(target, contents, {
     encoding: 'utf8',
     mode: isExecutableScript ? 0o755 : 0o666,
   })
+  if (target !== filePath) await FSE.rename(target, filePath)
   if (isExecutableScript) {
     await FSE.chmod(filePath, 0o755).catch(() => {})
   }
@@ -1158,6 +1164,21 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
       )
     }
 
+    // Consumers may still be loading the previous entry graph. Let the
+    // hook replace its generated modules and report the live set before GC.
+    if (
+      !skipJS &&
+      !shouldWatch &&
+      pkg.scripts?.afterEmit &&
+      [...distBuild.outputs].some((file) => file.endsWith('.mjs'))
+    ) {
+      const report = path.resolve(packageBuildLock, 'afterEmit.json')
+      runBuildScript('afterEmit', { THESTRALUI_BUILD_OUTPUTS: report })
+      if (FSE.existsSync(report)) {
+        for (const file of FSE.readJSONSync(report)) distBuild.outputs.add(file)
+      }
+    }
+
     if (cleanOutput && !skipJS) {
       if (sharedEntries.size) {
         await pruneStaleOutputs('types/entries', distBuild.outputs, [
@@ -1176,16 +1197,6 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
       }
     }
 
-    // Bundle selection reads the emitted graph. Watch mode keeps the full
-    // graph available for changes to imports and re-exports between builds.
-    if (
-      !skipJS &&
-      !shouldWatch &&
-      pkg.scripts?.afterEmit &&
-      [...distBuild.outputs].some((file) => file.endsWith('.mjs'))
-    )
-      runBuildScript('afterEmit')
-
     console.info('built', pkg.name, 'in', Date.now() - start, 'ms')
   } catch (error) {
     printBuildError(error, pkg.name, process.cwd())
@@ -1195,7 +1206,7 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
   }
 }
 
-function runBuildScript(name) {
+function runBuildScript(name, env) {
   const command = pkg.scripts?.[name]
   if (!command) return
 
@@ -1206,6 +1217,7 @@ function runBuildScript(name) {
     childProcess.execSync(command, {
       stdio: 'inherit',
       cwd: process.cwd(),
+      env: env ? { ...process.env, ...env } : process.env,
     })
 
     console.info(name, 'completed in', Date.now() - start, 'ms')

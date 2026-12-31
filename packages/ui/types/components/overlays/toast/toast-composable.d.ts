@@ -79,7 +79,7 @@ export interface ToastRootProps {
     reducedMotion?: boolean;
     /**
      * Uses Android Toast for titles, Material Snackbar for actions or descriptions, and Burnt on iOS.
-     * @default false
+     * @default settings.design or false
      */
     native?: NativeValue;
     /**

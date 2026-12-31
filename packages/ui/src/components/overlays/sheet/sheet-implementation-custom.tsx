@@ -5,7 +5,7 @@ import {
 } from '../../../runtime/overlay/dismissal'
 import { useAdaptedOverlay } from './use-adapted-overlay'
 import {
-  getNativeCapabilities,
+  shouldRenderNativePlatform,
   guardDrawnControl,
 } from '../../../runtime/ports/control-mode'
 import {
@@ -1451,10 +1451,7 @@ export const SheetImplementationCustom =
     ? SameStyleSheet
     : createRefComponent<View, SheetProps>(
         function SheetImplementationCustom(props, forwardedRef) {
-          const { platform } = getNativeCapabilities()
-          const native =
-            platform !== 'web' &&
-            (props.native === true || (!!props.native && props.native.includes(platform)))
+          const native = shouldRenderNativePlatform(props.native)
           if (
             !guardDrawnControl('Sheet', 'custom sheet', native ? 'native' : 'same-style')
           )

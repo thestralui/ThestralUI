@@ -51,6 +51,9 @@ export default () => (
 
 ### AlertDialog
 
+Omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/) on iOS and Android.
+Pass `native` to request the platform control or `native={false}` to keep the styled version.
+
 An alert dialog always blocks interaction with the rest of the page. Use [Dialog](/docs/components/dialog#api-reference) for a non-modal panel. Attach a ref to the trigger or content to access its host element.
 
 <PropsTable
@@ -58,9 +61,9 @@ An alert dialog always blocks interaction with the rest of the page. Use [Dialog
     { name: 'cancelable', type: 'boolean', description: 'Allow system Back and outside taps to dismiss the dialog.' },
     {
       name: 'native',
-      type: '(NativeValue<"android" | "ios" | "mobile"> & boolean)',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
       required: false,
-      description: `When true, present a system alert on iOS and Android.`,
+      description: `Present a system alert on the selected mobile platforms.`,
     },
     { name: 'children', type: 'ReactNode', description: 'Place the trigger and alert dialog parts inside the root.' },
     { name: 'open', type: 'boolean', description: 'Control whether the alert is visible.' },

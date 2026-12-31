@@ -1,4 +1,10 @@
-import { getConfigMaybe, setConfig, setTokens } from '@thestralui/ui/styling/config'
+import { getNativeCapabilities } from './constants/controlCapabilities'
+import {
+  getConfigMaybe,
+  runtime,
+  setConfig,
+  setTokens,
+} from '@thestralui/ui/styling/config'
 import type { DeepVariableObject } from '@thestralui/ui/styling/createVariables'
 import { createVariables } from '@thestralui/ui/styling/createVariables'
 import { configureNativeStyleEngine } from './styling/helpers/nativeStyleEngine'
@@ -93,7 +99,19 @@ function shouldTokenCategoryHaveUnits(category: string): boolean {
 function initializeThestralUIConfig(config: ThestralUIInternalConfig) {
   setConfig(config)
   if (process.env.THESTRALUI_TARGET === 'native') {
-    configureNativeStyleEngine(getConfigMaybe()?.settings?.nativeStyleEngine !== false)
+    const settings = getConfigMaybe()?.settings
+    const design = settings?.design
+    let choice
+    if (typeof design === 'object') {
+      const { platform } = getNativeCapabilities()
+      if (platform !== 'web') choice = design[platform]
+    } else {
+      choice = design
+    }
+    // Snapshot just this device's choice. The caller can reuse or mutate the input map.
+    const systemUi = (runtime().systemUi ??= {})
+    systemUi.nativeDesign = choice === undefined ? undefined : choice === 'native'
+    configureNativeStyleEngine(settings?.nativeStyleEngine !== false)
   }
   initializeMedia(config)
 }
@@ -126,8 +144,14 @@ function isNamesOnlyThemeProjection(
   })
 }
 
+// The generic preserves theme and token literals, but would otherwise allow a
+// misspelled platform alongside a valid key in a design map.
+type CheckDesign<Conf> = Conf extends { settings: { design: infer D extends object } }
+  ? { settings: { design: Record<Exclude<keyof D, 'ios' | 'android'>, never> } }
+  : unknown
+
 export function createThestralUI<Conf extends CreateThestralUIProps>(
-  configIn: Conf
+  configIn: Conf & CheckDesign<Conf>
 ): InferThestralUIConfig<Conf> {
   // Zero-runtime mode: config parsing and CSS generation run in the separate
   // 'full' evaluation environment that produces the owned CSS artifact, so

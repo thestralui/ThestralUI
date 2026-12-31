@@ -25,8 +25,10 @@ Usage and composition examples appear in [3.0.0.mdx](../../../reference/componen
 Pass `native` to use a UIKit `UISlider` on iOS or a Material `Slider` on Android.
 With two or more values, Android uses a single Material `RangeSlider`. UIKit has no
 multiple-thumb slider, so iOS draws a system-style track with individually adjustable
-thumbs. Omit `native` to compose your own track and thumbs. Web keeps that composition.
+thumbs. Use `native={false}` to compose your own track and thumbs. Web keeps that composition.
 Use `native="ios"`, `native="android"` or `native={['mobile']}` to target platforms.
+
+Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
 ## Slots
 

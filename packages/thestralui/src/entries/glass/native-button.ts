@@ -1,4 +1,4 @@
-export type { GlassButtonProps } from '../../setup/glass/actions'
+export type { GlassButtonProps } from '@thestralui/ui/components/surfaces/glass/system-actions'
 export const GlassButton:
-  | typeof import('../../setup/glass/actions').GlassButton
+  | typeof import('@thestralui/ui/components/surfaces/glass/system-actions').GlassButton
   | undefined = undefined

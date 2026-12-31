@@ -32,6 +32,11 @@ ContextMenu displays a menu triggered by right-click on web or long-press on mob
 
 ContextMenu is included in `thestralui`.
 
+On iOS and Android, `ContextMenu` follows [`settings.design`](/docs/guides/design-per-platform/) when you omit `native`.
+With no setting for that platform, registering a menu adapter selects the system menu.
+Use `native={false}` on the root to keep the styled menu, or `native="ios"`
+to request the system menu only on iOS.
+
 For Expo 57 and React Native 0.86, use the Expo UI adapter:
 
 ```bash
@@ -201,7 +206,7 @@ Contains every component for the ContextMenu.
       required: false,
       description: 'Constrains the menu to fit within available viewport space.',
     },
-    { name: 'native', type: 'boolean', description: 'Use the system menu on supported mobile platforms.' },
+    { name: 'native', type: 'NativeValue<"android" | "ios" | "mobile">', description: 'Use the system menu on the selected mobile platforms.' },
     { name: 'dir', type: 'Direction', description: 'Choose the reading order for items and submenus.' },
     { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
     { name: 'strategy', type: 'Strategy', description: 'Choose absolute or fixed positioning for the floating panel.' },

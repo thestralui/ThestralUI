@@ -20,7 +20,7 @@ package: switch
     `Accessible, composable, and customizable`,
     `Independent frame and thumb styling and animation`,
     `Sizing with controlled or uncontrolled state`,
-    `Native mobile Switch through the native prop`,
+    `System or styled switches on iOS and Android`,
   ]}
 />
 
@@ -39,6 +39,11 @@ export default () => (
   </Switch>
 )
 ```
+
+Omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/) on iOS and Android.
+`<Switch native />` requests the system switch. Use `native={false}` to keep
+the styled track and thumb. `native="ios"` requests the system switch only
+on iOS, even when the app requests system controls on Android.
 
 On web, an uncontrolled Switch updates `aria-checked` with the click. The thumb can
 still animate while assistive technology reads the new state. A controlled Switch
@@ -160,7 +165,7 @@ function MySwitch({ defaultChecked = false, ...props }: { defaultChecked?: boole
     {
       name: 'native',
       type: 'NativeValue<"android" | "ios" | "mobile">',
-      description: `Render to a native switch. (Not supported on web)`,
+      description: `Request the system switch on the selected mobile platforms.`,
     },
     {
       name: 'nativeProps',

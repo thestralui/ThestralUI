@@ -1,1 +1,1 @@
-export * from '../../setup/glass/actions'
+export * from '@thestralui/ui/components/surfaces/glass/entries/actions'

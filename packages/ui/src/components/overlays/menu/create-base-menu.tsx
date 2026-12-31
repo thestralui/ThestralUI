@@ -126,7 +126,9 @@ interface MenuBaseProps extends PopperPrimitive.PopperProps {
   onOpenChange?(open: boolean): void
   dir?: Direction
   modal?: boolean
-  native?: boolean
+  native?: import('@thestralui/core/controls/platform').NativeValue<
+    'mobile' | 'ios' | 'android'
+  >
 }
 
 /* -------------------------------------------------------------------------------------------------

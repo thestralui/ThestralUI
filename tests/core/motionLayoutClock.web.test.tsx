@@ -1,5 +1,6 @@
 import * as motion from '@thestralui/motion'
-import { render } from '@testing-library/react'
+import { AnimatePresence } from 'thestralui/unstyled'
+import { act, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import {
   createAnimations,
@@ -56,5 +57,53 @@ test('a Motion layout tween starts on the painted frame and hands off that posit
     if (timeline) Object.defineProperty(document, 'timeline', timeline)
     else Reflect.deleteProperty(document, 'timeline')
     page.unmount()
+  }
+})
+
+test('a Motion exit keeps its start time when keyframes resolve on a late frame', async () => {
+  const panel = (visible: boolean) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <AnimatePresence>
+        {visible && <View key="panel" transition={{ duration: 1 }} opacity="1 exit:0" />}
+      </AnimatePresence>
+    </ThestralUIProvider>
+  )
+  const original = Object.getOwnPropertyDescriptor(Element.prototype, 'animate')
+  const active = {
+    startTime: null,
+    currentTime: 0,
+    playState: 'running',
+    cancel: vi.fn(),
+  }
+  const animate = vi.fn().mockReturnValue(active)
+  Object.defineProperty(Element.prototype, 'animate', {
+    configurable: true,
+    value: animate,
+  })
+  const wall = vi.spyOn(performance, 'now').mockReturnValue(100)
+  const page = render(panel(true))
+  try {
+    const frame = () =>
+      new Promise<number>((resolve) => {
+        requestAnimationFrame(resolve)
+      })
+    // Commit the mount before requesting the exit.
+    await act(async () => {
+      await frame()
+    })
+    page.rerender(panel(false))
+    // Resolve the exit on a busy frame, after its whole duration elapsed.
+    wall.mockReturnValue(145)
+    await frame()
+    expect(animate).toHaveBeenCalledWith(
+      expect.objectContaining({ opacity: expect.any(Array) }),
+      expect.objectContaining({ duration: 1 })
+    )
+    expect(active.startTime).toBe(100)
+  } finally {
+    page.unmount()
+    wall.mockRestore()
+    if (original) Object.defineProperty(Element.prototype, 'animate', original)
+    else Reflect.deleteProperty(Element.prototype, 'animate')
   }
 })

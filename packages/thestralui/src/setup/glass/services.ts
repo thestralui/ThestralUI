@@ -1,7 +1,6 @@
 'use client'
 
 export {
-  Map,
   LivePhoto,
   SystemServiceButton,
   canMakeApplePayment,

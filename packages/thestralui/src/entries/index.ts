@@ -21,8 +21,11 @@ export {
   type GlassGroupExtraProps,
   type GlassGroupProps,
   type GlassProps,
-} from '../setup/glass/index'
-export { GlassButton, type GlassButtonProps } from '../setup/glass/actions'
+} from '@thestralui/ui/components/surfaces/glass/entries/index'
+export {
+  GlassButton,
+  type GlassButtonProps,
+} from '@thestralui/ui/components/surfaces/glass/entries/actions'
 export * from '@thestralui/ui/components/layout/group/index'
 export * from '../setup/media/index'
 export * from '../setup/components/index'

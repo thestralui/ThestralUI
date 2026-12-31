@@ -11,6 +11,22 @@
         "$TURBO_ROOT$/repo/build/workspaces.ts",
         "$TURBO_ROOT$/repo/patches/**"
       ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build",
+        "thestralui#build",
+        "@thestralui/vite-plugin#build",
+        "@thestralui/eslint-plugin#build"
+      ]
+    },
+    "test:web": {
+      "dependsOn": [
+        "^build",
+        "thestralui#build",
+        "@thestralui/vite-plugin#build",
+        "@thestralui/eslint-plugin#build"
+      ]
     }
   }
 }

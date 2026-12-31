@@ -27,13 +27,15 @@ iOS screens and adapts to a sheet at compact widths. Android presents a
 Material 3 dialog window with a scrollable React body. Android uses the
 system's centered dialog placement and scrim. `disableDismissable` locks
 Back and outside taps. Web uses the responsive anchored panel or compact
-sheet. Omit `native` for the styled Popover, or pass a platform name or array
+sheet. Use `native={false}` for the styled Popover, or pass a platform name or array
 to request the system presentation selectively.
 
 On mobile, `Popover.Content` styles apply to the React body. The system
 positions the window and manages focus. Custom focus, outside-interaction
 and position animation props warn in development. Use `onOpenChange` for
-dismissal requests or omit `native` to use the web event handlers.
+dismissal requests or set `native={false}` to use the web event handlers.
+
+Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
 ## Slots
 

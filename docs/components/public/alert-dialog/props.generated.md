@@ -9,7 +9,7 @@
 | `defaultOpen?` | `boolean \| undefined` |
 | `disableRemoveScroll?` | `boolean \| undefined` |
 | `keepChildrenMounted?` | `boolean \| undefined` |
-| `native?` | `(NativeValue<"android" \| "ios" \| "mobile"> & boolean) \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |

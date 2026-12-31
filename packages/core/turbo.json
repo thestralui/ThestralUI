@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "dependsOn": ["^build", "@thestralui/compiler#build"]
+    },
+    "test:web": {
+      "dependsOn": ["^build", "@thestralui/compiler#build"]
+    }
+  }
+}

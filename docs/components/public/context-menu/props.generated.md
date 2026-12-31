@@ -10,7 +10,7 @@
 | `dir?` | `Direction \| undefined` |
 | `disableRTL?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
-| `native?` | `boolean \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `offset?` | `OffsetOptions \| undefined` |
 | `onOpenChange?` | `((open: boolean, event?: ContextMenuOpenChangeEvent \| undefined) => void) \| undefined` |
 | `onOpenWillChange?` | `((willOpen: boolean) => void) \| undefined` |

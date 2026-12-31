@@ -88,7 +88,9 @@ import { setupExpoUIMenu } from 'thestralui/native'
 setupExpoUIMenu()
 ```
 
-Then use the `native` prop:
+On iOS and Android, Menu and ContextMenu follow [`settings.design`](/docs/guides/design-per-platform/).
+When the setting is absent, a registered adapter selects system menus.
+Use `native={false}` for one styled menu or explicitly request the system menu.
 
 ```tsx
 <Menu native>{/* menu content */}</Menu>
@@ -110,13 +112,16 @@ See [Menu docs](/docs/components/menu) and
 
 ## Toast
 
-**Native toasts** use platform-native toast implementations:
+Toast follows the app’s mobile design when you omit `native`. With no setting,
+it shows messages in the app. System delivery depends on the platform.
 
-- iOS: SPIndicator (system-style indicators)
-- Android: ToastAndroid
-- Web: Notification API
+- iOS uses Burnt for transient notices and a system alert for actions.
+- Android uses a system Toast for a title and a Material Snackbar for actions or details.
+- Web can use the Notification API when you request it explicitly.
 
 ### Setup
+
+On iOS, install and register Burnt. Android does not require Burnt.
 
 ```bash
 npm install burnt
@@ -128,10 +133,10 @@ import { setupBurnt } from 'thestralui/native'
 setupBurnt()
 ```
 
-Then use the `native` prop on ToastProvider:
+Pass `native` on the Toast root to request system delivery or `native={false}` for the in-app list.
 
 ```tsx
-<Toast.Provider native>{/* your app */}</Toast.Provider>
+<Toast native>{/* your app */}</Toast>
 ```
 
 See [Toast docs](/docs/components/toast) for full details.

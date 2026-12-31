@@ -1,7 +1,7 @@
 // Keep a single mutable owner for every host. Browser entry points request the
 // straight-line assignments they can observe, including transitive references
 // through the host implementation. Everything else runs in normal setup order.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, relative, resolve } from 'node:path'
 import { build, type BuildOptions, type Plugin } from 'esbuild'
@@ -450,10 +450,19 @@ for (const [before, after] of [...originals, [runtime, runtime] as const]) {
   map.mappings = encodedMappings(new TraceMap({ ...map, mappings }))
   generated.set(file, JSON.stringify(map))
 }
-for (const [file, text] of generated) {
+// Replace complete files, publishing the redirecting entries only after
+// their targets exist. The package lock owns both the draft and the report.
+const report = process.env.THESTRALUI_BUILD_OUTPUTS
+const entries = new Set([runtime, ...originals.keys()])
+function publish(file: string) {
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, text + '\n')
+  const target = report ? report + '.tmp' : file
+  writeFileSync(target, generated.get(file)! + '\n')
+  if (target !== file) renameSync(target, file)
 }
+for (const file of generated.keys()) if (!entries.has(file)) publish(file)
+for (const file of entries) publish(file)
+if (report) writeFileSync(report, JSON.stringify([...generated.keys()]))
 console.log(
   'Browser host selection',
   records.length,

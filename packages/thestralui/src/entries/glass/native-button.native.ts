@@ -1,1 +1,4 @@
-export { GlassButton, type GlassButtonProps } from '../../setup/glass/actions'
+export {
+  GlassButton,
+  type GlassButtonProps,
+} from '@thestralui/ui/components/surfaces/glass/system-actions'

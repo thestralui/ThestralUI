@@ -76,7 +76,9 @@ export type SheetProps = SheetScopedProps<{
    * The iOS system sheet does not expose continuous position, so
    * `Sheet.useAnimatedPosition` and `onTransition` are unavailable in this mode.
    */
-  native?: SheetNativePlatforms[] | boolean
+  native?: import('@thestralui/core/controls/platform').NativeValue<
+    SheetNativePlatforms | 'mobile'
+  >
 
   /**
    * Pass if you're using the CSS animation driver

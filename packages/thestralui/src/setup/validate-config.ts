@@ -1,5 +1,4 @@
 import { createThestralUI as createThestralUICore } from './runtime'
-import type { CreateThestralUIProps } from '../entries/styling'
 
 /**
  * Adds some helpful validation at dev time only for `thestralui` specifically
@@ -8,7 +7,7 @@ import type { CreateThestralUIProps } from '../entries/styling'
 export const createThestralUI: typeof createThestralUICore =
   process.env.NODE_ENV !== 'development'
     ? createThestralUICore
-    : <Conf extends CreateThestralUIProps>(conf: Conf) => {
+    : (conf) => {
         const thestraluiConfig = createThestralUICore(conf)
 
         // others must define subset of size tokens

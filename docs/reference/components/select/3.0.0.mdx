@@ -135,6 +135,10 @@ not render HTML form controls.
 
 ### Select
 
+On phones, omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/).
+Use `native` for the platform picker or `native={false}` for your own trigger and
+viewport. Web ignores the setting and still honors `native="web"`.
+
 The `Value` type describes one option. Set `multiple` to true to work with an ordered array of those values.
 
 <PropsTable
@@ -354,7 +358,7 @@ elements directly in the tree, including within fragments or groups, so the
 platform can read their labels and disabled states before opening. Use
 `textValue` if a custom item has no text children. A disabled trigger or a
 list with no enabled choices disables the control. The system owns the
-trigger, open state, styling and menu layout. Omit `native` for a custom
+trigger, open state, styling and menu layout. Use `native={false}` for a custom
 trigger, adapted sheet or custom value renderer.
 
 Use `defaultValue` for an initial selection or `value` with `onValueChange`

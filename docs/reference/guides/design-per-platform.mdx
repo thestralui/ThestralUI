@@ -1,0 +1,115 @@
+---
+title: Choose the app design per platform
+description: Use system controls on one mobile platform and ThestralUI controls on the other, with per-component overrides.
+---
+
+Set `settings.design` when you create the app configuration. For example, this
+uses Apple controls on iOS and draws ThestralUI controls on Android.
+
+```ts
+import { createThestralUI } from 'thestralui'
+import { defaultConfig as config } from 'thestralui/presets/v6'
+
+export default createThestralUI({
+  ...config,
+  settings: { design: { ios: 'native', android: 'same-style' } },
+})
+```
+
+If you have other settings, spread `...config.settings` inside `settings` too.
+The choice applies to the whole app at startup. Web ignores it, including
+when a component supports a native HTML control.
+
+| Set `design` to | Result on phones |
+| --- | --- |
+| `'native'` | Request a system control on both platforms. |
+| `'same-style'` | Use the drawn ThestralUI design on both platforms where available. |
+| `{ ios: 'native' }` | Request system controls on iOS. Keep each Android component’s default. |
+| `{ ios: 'same-style', android: 'native' }` | Draw controls on iOS and use Android controls on Android. |
+
+Omitting a platform or the entire setting preserves the existing defaults.
+For example, Switch is drawn, glass uses the platform implementation, and
+menus use the system when their native setup is installed.
+
+## Override one component
+
+The `native` prop always wins. A platform name or list opts out everywhere
+it does not match, even when the app requests native controls there.
+
+```tsx
+import { Switch } from 'thestralui/switch'
+
+export function Choices() {
+  return (
+    <>
+      <Switch aria-label="App default" />
+      <Switch native aria-label="System on both phones" />
+      <Switch native="ios" aria-label="System on iOS only" />
+      <Switch native={['android']} aria-label="System on Android only" />
+      <Switch native={false} aria-label="Drawn on both phones" />
+    </>
+  )
+}
+```
+
+The first switch follows the app. The next four request system controls on
+both phones, only on iOS, only on Android, and on neither phone, respectively.
+
+## Using glass
+
+On phones, controls with both designs in `thestralui/glass` and
+`thestralui/glass/action` follow the same precedence. If a setting or prop can select drawn glass, register the family
+once in the app setup file. This keeps the drawn implementation out of apps
+that only use platform glass.
+
+```ts
+import { createThestralUI } from 'thestralui'
+import { defaultConfig as config } from 'thestralui/presets/v6'
+import { setupSameStyleGlass } from 'thestralui/glass/same-style'
+
+setupSameStyleGlass()
+export default createThestralUI({
+  ...config,
+  settings: { ...config.settings, design: 'same-style' },
+})
+```
+
+Rendering drawn glass without registration reports the missing setup call.
+For a fixed choice, import directly from `thestralui/glass/native` or
+`thestralui/glass/same-style`. These imports ignore the setting and need no
+registration. The dedicated `thestralui/glass/native-button` entry also
+keeps its platform button. For mobile-only exports such as `Glass` from
+`thestralui/glass/native`, use a native file and enable the `react-native`
+custom condition in the mobile TypeScript project. The web entries keep
+their existing set of controls.
+
+The `useActionPresentation()` hook follows its provider. A drawn
+`ActionPresentationProvider` draws alerts, action sheets and share previews.
+
+## When only one design exists
+
+A native request keeps the existing platform fallbacks. A required native
+module or view missing from the build still reports its usual error.
+Install the component's native dependencies and rebuild the app.
+
+| Platform | Controls with a drawn fallback in native mode |
+| --- | --- |
+| iOS | Card and card-shaped Surface, Checkbox, RadioGroup, range Slider, multiple ToggleGroup and Toast. A touch Tooltip on iPhone uses the available touch implementation or an accessibility hint. Portal can draw inside the existing window without a relay. |
+| Android | Accordion and Collapsible disclosure rows, Glass, Glass.Group, GlassBackdrop and GlassButton use their existing Material alternatives. Map uses its fallback without a maps SDK. Chart, SwipeActionRow, LivePhoto, SystemColorWell, SystemColorPicker and SystemServiceButton also have platform-specific alternatives. |
+
+On phones, `'same-style'` keeps the existing implementation for controls with
+no drawn phone version.
+
+- NavigationTabs keeps the system tab bar. NavigationStack, NavigationBar,
+  NavigationSplitView, their headers, search fields, toolbars, sidebars and
+  accessories also keep the platform navigation UI. The page-level Tabs
+  component has both designs.
+- Spinner keeps the platform activity indicator. Tooltip and TooltipSimple
+  have no separate drawn phone popup. An explicit `native={false}` on Tooltip
+  still requests an accessibility hint.
+- Dedicated platform controls such as SystemToggle, SystemSlider, SystemStepper,
+  SystemSegmentedControl, SystemPicker, SystemDatePicker, SystemColorWell,
+  SystemColorPicker, SystemTextField, SystemFilterChip, SystemLabel, SystemSymbol
+  and SystemServiceButton retain their platform behavior. So do WebView,
+  SelectableText, Chart, Gauge, GaugeGroup, LivePhoto and SwipeActionRow.
+  Platform services outside the adaptive family keep using their OS APIs.

@@ -32,8 +32,11 @@ Pass `native` to use `UISegmentedControl` on iOS or a Material
 `MaterialButtonToggleGroup` on Android for `type="single"`. With `type="multiple"`,
 Android enables multiple selection on the same control. UIKit has no multi-select
 segmented control, so iOS draws independently pressable segments in the iOS style.
-Omit `native` to keep the authored buttons. Web keeps the authored buttons in both
-modes. You can also scope the opt-in to `"ios"`, `"android"` or `['mobile']`.
+Web keeps the authored buttons in both modes.
+
+On mobile, omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/).
+Use `native={false}` to keep the authored buttons, or `native="ios"` to request
+the platform control only on iOS.
 
 ```tsx
 import { Text, ToggleGroup } from 'thestralui'
@@ -131,7 +134,7 @@ ToggleGroup manages toggle state and keyboard navigation. It does not render any
     {
       name: 'native',
       type: 'NativeValue',
-      default: 'false',
+      default: 'settings.design or false',
       description: 'Use the platform control on the requested mobile platforms.',
     },
     {

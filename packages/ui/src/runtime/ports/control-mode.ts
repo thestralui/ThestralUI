@@ -116,7 +116,8 @@ export let guardDrawnControl: (
 ) => boolean
 
 export let shouldRenderNativePlatform: (
-  value?: NativeValue
+  value?: NativeValue,
+  fallback?: boolean | (() => boolean)
 ) => ExplicitNativePlatform | null = () => null
 
 export function bindControlMode(host: {

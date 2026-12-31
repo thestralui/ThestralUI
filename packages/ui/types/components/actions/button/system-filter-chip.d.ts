@@ -1,5 +1,5 @@
 import type { GlassButtonProps } from '../../surfaces/glass/glass.types.js';
-export type SystemFilterChipProps = GlassButtonProps & {
+export type SystemFilterChipProps = Omit<GlassButtonProps, 'native'> & {
     title: string;
     /** Place a disclosure after the label, retaining an optional leading symbol. */
     disclosure?: boolean;

@@ -26,3 +26,11 @@ test('a styled component subpath lowers on web', async () => {
     bailed: 0,
   })
 })
+
+test('the mobile design default leaves web host lowering unchanged', async () => {
+  const output = await extractForWeb(source, {
+    options: { ...options.options, config: './tests/fixtures/native-design.config.cjs' },
+  })
+  expect(output.diagnostics).toEqual([])
+  expect(output.stats).toMatchObject({ found: 1, flattened: 1, bailed: 0 })
+})

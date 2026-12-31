@@ -7,7 +7,7 @@ import {
   useAdaptContext,
   useAdaptTargetScope,
 } from '../../../behaviors/layering/adapt/Adapt'
-import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
+import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useComposedRefs } from '../../../runtime/refs'
 import { createChangeEventDetails } from '../../../styling/eventDetails'
@@ -376,15 +376,11 @@ export const SheetRoot = createRefComponent<RNView, SheetProps>(
     const isShowingAdaptNonSheet =
       isAdaptTarget && !adaptContext.active && adaptContext.open
 
-    const platform =
-      process.env.THESTRALUI_TARGET === 'web' ? 'web' : getNativeCapabilities().platform
-    const requested =
-      !isWeb &&
-      platform !== 'web' &&
-      (props.native === true || (!!props.native && props.native.includes(platform)))
-    const SheetImplementation = requested
-      ? getNativeSheet(platform, props)
-      : SheetImplementationCustom
+    const platform = !isWeb && shouldRenderNativePlatform(props.native)
+    const SheetImplementation =
+      platform && platform !== 'web'
+        ? getNativeSheet(platform, props)
+        : SheetImplementationCustom
     if (!SheetImplementation) return null
 
     if (isShowingAdaptNonSheet || isShowingNonSheet || !hydrated) {

@@ -216,7 +216,7 @@ export function createNativeToastQueue(): NativeToastQueue {
       } else if (material?.showToast && material.dismissToast) {
         if (process.env.NODE_ENV !== 'production' && toast.jsx) {
           console.warn(
-            '[ThestralUI] Android displays only the text of a custom toast. Omit native for custom views.'
+            '[ThestralUI] Android displays only the text of a custom toast. Set native={false} for custom views.'
           )
         }
         active.set(id, current)

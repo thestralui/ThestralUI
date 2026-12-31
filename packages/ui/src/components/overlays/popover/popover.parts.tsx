@@ -619,7 +619,7 @@ export const PopoverContent = createStyledHOC(
     React.useEffect(() => {
       if (process.env.NODE_ENV !== 'production' && ignored)
         console.warn(
-          `[ThestralUI] Popover.Content ignores ${ignored} in a native presentation. Use disableDismissable and onOpenChange for dismissal, or omit native for custom focus and positioning.`
+          `[ThestralUI] Popover.Content ignores ${ignored} in a native presentation. Use disableDismissable and onOpenChange for dismissal, or set native={false} for custom focus and positioning.`
         )
     }, [ignored])
 

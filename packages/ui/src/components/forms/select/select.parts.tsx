@@ -514,10 +514,11 @@ export function SelectRoot<
   Multiple extends boolean | undefined = false,
 >(props: SelectScopedProps<SelectProps<Value, Multiple>>) {
   const adaptScope = `AdaptSelect${props.scope || ''}`
+  const platform = shouldRenderNativePlatform(props.native)
   if (
     process.env.NODE_ENV !== 'production' &&
     !isWeb &&
-    shouldRenderNativePlatform(props.native) &&
+    platform &&
     (props.open != null ||
       props.defaultOpen != null ||
       props.onOpenChange ||
@@ -525,7 +526,7 @@ export function SelectRoot<
       props.renderValue)
   ) {
     console.warn(
-      'A native Select uses system menu visibility and item labels. Omit native for controlled opening, active-item events or renderValue.'
+      'A native Select uses system menu visibility and item labels. Omit native for controlled opening, active-item events or renderValue. If the app requests native controls, set native={false}.'
     )
   }
 
@@ -571,9 +572,7 @@ export function SelectRoot<
       scope={adaptScope}
       // System pickers consume the option model directly. Their Adapt
       // subtree is never mounted and cannot register a sheet target.
-      adaptChildren={
-        !isWeb && shouldRenderNativePlatform(props.native) ? undefined : props.children
-      }
+      adaptChildren={!isWeb && platform ? undefined : props.children}
       open={open}
       state={
         isWeb
@@ -586,6 +585,7 @@ export function SelectRoot<
     >
       <SelectInner
         {...(props as SelectScopedProps<SelectProps<string, boolean>>)}
+        native={!!platform}
         adaptScope={adaptScope}
         open={open}
         requestOpenChange={requestOpenChange}
@@ -628,6 +628,7 @@ function createEmitter<Value>() {
 
 function SelectInner(
   props: SelectScopedProps<SelectProps<string, boolean>> & {
+    native: boolean
     adaptScope: string
     open: boolean
     requestOpenChange: ControllableStateSetter<boolean, SelectOpenChangeDetails>
@@ -730,12 +731,6 @@ function SelectInner(
     listRef.current = registry.getNodes()
   }, [registry, registryVersion])
 
-  const shouldRenderWebNative =
-    (process.env.THESTRALUI_TARGET === 'web' || isWeb) &&
-    (native === true ||
-      native === 'web' ||
-      (Array.isArray(native) && native.includes('web')))
-
   const setActiveIndex = useEvent(
     (index: number | null, details?: SelectActiveChangeDetails) => {
       if (activeIndexRef.current === index) return
@@ -826,11 +821,7 @@ function SelectInner(
     requestSelection(nextValue, details, normalizeSelectSelection(mode, nextValue))
   })
 
-  if (
-    process.env.THESTRALUI_TARGET !== 'web' &&
-    !isWeb &&
-    shouldRenderNativePlatform(native)
-  ) {
+  if (process.env.THESTRALUI_TARGET !== 'web' && !isWeb && native) {
     return (
       <NativeSelectPicker
         id={id}
@@ -852,11 +843,7 @@ function SelectInner(
 
   if (
     process.env.THESTRALUI_TARGET !== 'web' &&
-    !guardDrawnControl(
-      'Select',
-      'same-style Select',
-      shouldRenderNativePlatform(native) ? 'native' : 'same-style'
-    )
+    !guardDrawnControl('Select', 'same-style Select', native ? 'native' : 'same-style')
   )
     return null
   const content = (
@@ -876,7 +863,7 @@ function SelectInner(
       form={form}
       selectValue={selectValue}
       changeNativeValue={changeNativeValue}
-      shouldRenderWebNative={shouldRenderWebNative}
+      shouldRenderWebNative={native}
       setActiveIndex={setActiveIndex}
       selectedIndex={selectedIndex}
       lastPointerRef={lastPointerRef}
@@ -907,7 +894,7 @@ function SelectInner(
         renderValue={renderValue}
         lazyMount={lazyMount}
       >
-        {shouldRenderWebNative ? (
+        {native ? (
           <NativeField scope={scope} controlled={valueProp !== undefined}>
             {children}
           </NativeField>
@@ -925,9 +912,7 @@ function SelectInner(
           </DeferredLabels.Provider>
         )}
       </SelectProvider>
-      {(process.env.THESTRALUI_TARGET === 'web' || isWeb) &&
-      !shouldRenderWebNative &&
-      name
+      {(process.env.THESTRALUI_TARGET === 'web' || isWeb) && !native && name
         ? (mode === 'multiple' ? selectedValues : [value as string]).map((inputValue) => (
             <input
               key={inputValue}

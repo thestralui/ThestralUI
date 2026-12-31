@@ -31,8 +31,11 @@ Slider is included in `thestralui`.
 Pass `native` to use a UIKit `UISlider` on iOS or a Material `Slider` on Android.
 With two or more values, Android uses a single Material `RangeSlider`. UIKit has no
 multiple-thumb slider, so iOS draws a system-style track with individually adjustable
-thumbs. Omit `native` to compose your own track and thumbs. Web keeps that composition.
-Use `native="ios"`, `native="android"` or `native={['mobile']}` to target platforms.
+thumbs. Web keeps the authored track and thumbs.
+
+On mobile, omit `native` to follow the app’s [`settings.design`](/docs/guides/design-per-platform/).
+Use `native={false}` to compose the track and thumbs yourself, or `native="ios"`
+to use the platform slider only on iOS.
 
 ```tsx
 <Slider
@@ -49,7 +52,7 @@ Values are arrays in both modes. Use `defaultValue` for initial positions, or
 `value` and `onValueChange` to control them. Set `min`, `max`, `step`,
 `minStepsBetweenThumbs` and `disabled` on the root. Both Material controls support
 vertical orientation. A vertical single-thumb request on iOS warns in development
-and uses the horizontal UIKit slider. Omit `native` for a vertical single-thumb
+and uses the horizontal UIKit slider. Use `native={false}` for a vertical single-thumb
 slider on iOS, custom thumb or track styling, or gesture callbacks
 (`onSlideStart`, `onSlideMove`, `onSlideEnd`). System controls report edits through
 `onValueChange` and warn in development when gesture callbacks are supplied.
@@ -144,7 +147,7 @@ Contains every component for the slider.
     {
       name: 'native',
       type: 'NativeValue<NativePlatform>',
-      default: 'false',
+      default: 'settings.design or false',
       description: 'Use the platform control on the requested mobile platforms.',
     },
     {

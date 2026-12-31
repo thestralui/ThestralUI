@@ -68,8 +68,6 @@ export function nativeGlassLayout(style: ViewStyle, button = false): ViewStyle {
   return frame
 }
 
-export const isSystemGlassPlatform = () => getNativeCapabilities().liquidGlassActive
-
 // Expo integer props consume signed Android ARGB, including opaque colors.
 export function materialARGB(color: Parameters<typeof processColor>[0]) {
   const value = processColor(color)

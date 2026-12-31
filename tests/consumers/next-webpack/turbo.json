@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "dependsOn": ["^build", "@thestralui/font-inter#build"]
+    },
+    "test:web": {
+      "dependsOn": ["^build", "@thestralui/font-inter#build"]
+    }
+  }
+}

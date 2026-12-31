@@ -1,0 +1,28 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "dependsOn": [
+        "^build",
+        "@thestralui/vite-plugin#build",
+        "@thestralui/test-config#build",
+        "thestralui-loader#build"
+      ]
+    },
+    "test:web": {
+      "dependsOn": [
+        "^build",
+        "@thestralui/vite-plugin#build",
+        "@thestralui/test-config#build",
+        "thestralui-loader#build"
+      ]
+    },
+    "test:native": {
+      "dependsOn": [
+        "^build",
+        "@thestralui/vite-plugin#build",
+        "@thestralui/test-config#build"
+      ]
+    }
+  }
+}

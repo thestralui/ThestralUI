@@ -1077,6 +1077,690 @@ WebScrollViewProps = export type WebScrollViewProps = Omit<StackNonStyleProps, '
     onMomentumScrollBegin?: WebScrollEventHandler;
     onMomentumScrollEnd?: WebScrollEventHandler;
 };
+[./components/surfaces/glass/entries/actions types default] types/components/surfaces/glass/entries/actions.d.ts
+ActionPresentationProvider = export declare function ActionPresentationProvider({ children }: PropsWithChildren): import("react").JSX.Element;
+AlertRequest = export interface AlertRequest extends DialogRequest {
+    fields?: readonly {
+        id: string;
+        label?: string;
+        placeholder?: string;
+        value?: string;
+        secure?: boolean;
+    }[];
+}
+ContextMenu = ContextMenu: (props: ContextMenuProps) => import("react").JSX.Element
+ContextMenuProps = export type ContextMenuProps = InteractionProps & {
+    /** Optional content to display in the lifted preview. The child supplies the default preview. */
+    preview?: ReactNode;
+    /** Called after the user taps the preview and the menu closes. */
+    onCommit?: () => void;
+    commitLabel?: string;
+};
+DialogRequest = export interface DialogRequest {
+    title: string;
+    message?: string;
+    anchorID?: string;
+    actions: readonly {
+        id: string;
+        title: string;
+        role?: 'cancel' | 'destructive';
+        disabled?: boolean;
+    }[];
+}
+DialogResult = export interface DialogResult {
+    /** Null when dismissed without activating a button. */
+    action: string | null;
+    values: Record<string, string>;
+}
+EditMenu = EditMenu: (props: EditMenuProps) => import("react").JSX.Element
+EditMenuProps = export type EditMenuProps = InteractionProps & {
+    /** Represents the selection as plain text for the standard Copy command. */
+    selectedText?: string;
+    /** Localized Copy action for drawn menus. UIKit supplies its own translation. */
+    copyLabel?: string;
+};
+GlassButton = export declare function GlassButton(props: GlassButtonProps): import("react").JSX.Element;
+GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
+    ref?: React.Ref<ThestralUIElement>;
+    /** Select the title's semantic size while preserving the native minimum touch target. */
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    /** System configuration selected by Button. Omit to retain the glass action style. */
+    buttonVariant?: 'filled' | 'tinted' | 'bordered' | 'plain' | 'destructive' | 'glass';
+    /** Use the compact system filter style for a native chip. */
+    filterChip?: boolean;
+    /** Override the title role. Native buttons use the platform font by default. */
+    typographyRole?: TypographyRole;
+    /** Localized title drawn by the system button. */
+    title?: string;
+    /** SF Symbol used by the iOS button. Supply children for custom fallback content. */
+    systemImage?: string;
+    /** Additional leading SF Symbol in a title with a trailing disclosure. */
+    leadingSystemImage?: string;
+    /** Decoration applied to the title text of an inline choice. */
+    titleUnderline?: 'dotted';
+    /** Preferred SF Symbol size in points. Icon-only controls fit the symbol inside their content margins. */
+    systemImageSize?: number;
+    /** Ink for the iOS button's SF Symbol when it differs from its title. Prominent glass uses the system foreground. */
+    systemImageColor?: GlassProps['tint'];
+    /** Animate a changed symbol or selection through the system button. */
+    symbolEffect?: SymbolEffect;
+    /** Optical height of the iOS button, solid title or Android material inside its touch target. */
+    compactHeight?: number;
+    /** Optical width with compactHeight. Icons default to a square. Android rectangular titles may grow beyond this width. */
+    compactWidth?: number;
+    /** Stretch the Android circular icon's touch target to its row, keeping its face centered. */
+    matchRowHeight?: boolean;
+    imagePlacement?: 'leading' | 'trailing' | 'top';
+    'aria-pressed'?: boolean;
+    /** Override the system Dynamic Type category for an app-requested accessibility size. */
+    contentSizeCategory?: 'accessibilityExtraExtraExtraLarge';
+    shape?: 'capsule' | 'roundedRectangle' | 'circle';
+    /** Override the iOS system button's material appearance over fixed artwork. Defaults to the current theme. */
+    materialAppearance?: 'light' | 'dark';
+    /** Backing tint of regular iOS glass or an Android material button while pressed. */
+    highlightedTint?: GlassProps['tint'];
+    /** Native prominent glass adjusts its tint for legibility and uses the system title color. */
+    prominent?: boolean;
+    /** Use an opaque system fill for a solid action alongside glass controls. */
+    filled?: boolean;
+    /** Regular and drawn button content color. On prominent iOS glass UIKit selects the foreground for contrast. */
+    foregroundColor?: GlassProps['tint'];
+    /** Preserve a disabled iOS title or a filled Android action's ink without fading its surface. Custom children supply their own ink. */
+    disabledForegroundColor?: GlassProps['tint'];
+    /** Menu owned by the button. The primary action opens it by default. */
+    menu?: readonly MenuItem[];
+    menuTrigger?: 'press' | 'longPress';
+    menuSelection?: 'single';
+    /** UIKit reports both presentation and dismissal, including dismissal without a selection. */
+    onMenuOpenChange?: (open: boolean) => void;
+    onPress?: () => void;
+};
+MenuItem = export type MenuItem = {
+    type?: 'action';
+    id: string;
+    title: string;
+    systemImage?: string;
+    destructive?: boolean;
+    disabled?: boolean;
+    state?: 'off' | 'on' | 'mixed';
+    onPress: () => void;
+} | {
+    type: 'section' | 'group' | 'submenu';
+    id: string;
+    title?: string;
+    systemImage?: string;
+    items: readonly MenuItem[];
+} | {
+    type: 'deferred';
+    id: string;
+    load: () => readonly MenuItem[] | Promise<readonly MenuItem[]>;
+};
+PopUpButton = PopUpButton: ({ value, options, onValueChange, ...props }: import("./menu-button-parts.js").PopUpButtonProps) => import("react").JSX.Element
+PopUpButtonProps = export type PopUpButtonProps = ButtonProps & {
+    value: string;
+    options: readonly PopUpOption[];
+    onValueChange: (value: string) => void;
+};
+PopUpOption = export type PopUpOption = {
+    value: string;
+    title: string;
+    systemImage?: string;
+    disabled?: boolean;
+};
+PresentationActions = export interface PresentationActions {
+    share(request: ShareRequest): Promise<ShareResult>;
+    alert(request: AlertRequest): Promise<DialogResult>;
+    actionSheet(request: DialogRequest): Promise<DialogResult>;
+}
+PullDownButton = PullDownButton: ({ items, ...props }: import("./menu-button-parts.js").PullDownButtonProps) => import("react").JSX.Element
+PullDownButtonProps = export type PullDownButtonProps = Omit<ButtonProps, 'items'> & {
+    items: readonly MenuItem[];
+};
+SelectableText = export declare function SelectableText(props: SelectableTextProps): import("react").JSX.Element;
+SelectableTextProps = export type SelectableTextProps = Omit<SystemTextProps, 'children' | 'render'> & {
+    children: string;
+};
+ShareRequest = export interface ShareRequest {
+    /** Android opens the system chooser by default. Set false to preview items first. */
+    direct?: boolean;
+    /** testID of the originating view or navigation item, used for iPad popovers. */
+    anchorID?: string;
+    title?: string;
+    /** Mail subject for text and image shares on iOS. Defaults to the title.
+     * An empty subject leaves the item and its preview entirely to UIKit. */
+    iosSubject?: string;
+    items: readonly ({
+        type: 'text';
+        value: string;
+    } | {
+        type: 'url';
+        value: string;
+        /** Supplies the system share preview on iOS. Artwork uses a local file or image data URL. */
+        preview?: {
+            title: string;
+            imageURL?: string;
+        };
+    }
+    /** A local file URL or image data URL. Android needs an attachment opener. */
+     | {
+        type: 'image';
+        value: string;
+        name?: string;
+    })[];
+    excludedActivityTypes?: readonly string[];
+    shareLabel?: string;
+    cancelLabel?: string;
+    copyLabel?: string;
+}
+ShareResult = export interface ShareResult {
+    completed: boolean;
+    activityType: string | null;
+}
+SystemFilterChip = export declare function SystemFilterChip({ disclosure, systemImage, compactHeight, ...props }: SystemFilterChipProps): import("react").JSX.Element;
+SystemFilterChipProps = export type SystemFilterChipProps = Omit<GlassButtonProps, 'native'> & {
+    title: string;
+    /** Place a disclosure after the label, retaining an optional leading symbol. */
+    disclosure?: boolean;
+};
+useActionPresentation = export declare function useActionPresentation(): PresentationActions;
+[./components/surfaces/glass/entries/actions types react-native] types/components/surfaces/glass/entries/actions.native.d.ts
+ActionPresentationProvider = ActionPresentationProvider: Adaptive<typeof System.ActionPresentationProvider>
+AlertRequest = export interface AlertRequest extends DialogRequest {
+    fields?: readonly {
+        id: string;
+        label?: string;
+        placeholder?: string;
+        value?: string;
+        secure?: boolean;
+    }[];
+}
+ContextMenu = ContextMenu: Adaptive<typeof System.ContextMenu>
+ContextMenuProps = export type ContextMenuProps = InteractionProps & {
+    /** Optional content to display in the lifted preview. The child supplies the default preview. */
+    preview?: ReactNode;
+    /** Called after the user taps the preview and the menu closes. */
+    onCommit?: () => void;
+    commitLabel?: string;
+};
+DialogRequest = export interface DialogRequest {
+    title: string;
+    message?: string;
+    anchorID?: string;
+    actions: readonly {
+        id: string;
+        title: string;
+        role?: 'cancel' | 'destructive';
+        disabled?: boolean;
+    }[];
+}
+DialogResult = export interface DialogResult {
+    /** Null when dismissed without activating a button. */
+    action: string | null;
+    values: Record<string, string>;
+}
+EditMenu = EditMenu: Adaptive<typeof System.EditMenu>
+EditMenuProps = export type EditMenuProps = InteractionProps & {
+    /** Represents the selection as plain text for the standard Copy command. */
+    selectedText?: string;
+    /** Localized Copy action for drawn menus. UIKit supplies its own translation. */
+    copyLabel?: string;
+};
+GlassButton = GlassButton: typeof System.GlassButton
+GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
+    ref?: React.Ref<ThestralUIElement>;
+    /** Select the title's semantic size while preserving the native minimum touch target. */
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    /** System configuration selected by Button. Omit to retain the glass action style. */
+    buttonVariant?: 'filled' | 'tinted' | 'bordered' | 'plain' | 'destructive' | 'glass';
+    /** Use the compact system filter style for a native chip. */
+    filterChip?: boolean;
+    /** Override the title role. Native buttons use the platform font by default. */
+    typographyRole?: TypographyRole;
+    /** Localized title drawn by the system button. */
+    title?: string;
+    /** SF Symbol used by the iOS button. Supply children for custom fallback content. */
+    systemImage?: string;
+    /** Additional leading SF Symbol in a title with a trailing disclosure. */
+    leadingSystemImage?: string;
+    /** Decoration applied to the title text of an inline choice. */
+    titleUnderline?: 'dotted';
+    /** Preferred SF Symbol size in points. Icon-only controls fit the symbol inside their content margins. */
+    systemImageSize?: number;
+    /** Ink for the iOS button's SF Symbol when it differs from its title. Prominent glass uses the system foreground. */
+    systemImageColor?: GlassProps['tint'];
+    /** Animate a changed symbol or selection through the system button. */
+    symbolEffect?: SymbolEffect;
+    /** Optical height of the iOS button, solid title or Android material inside its touch target. */
+    compactHeight?: number;
+    /** Optical width with compactHeight. Icons default to a square. Android rectangular titles may grow beyond this width. */
+    compactWidth?: number;
+    /** Stretch the Android circular icon's touch target to its row, keeping its face centered. */
+    matchRowHeight?: boolean;
+    imagePlacement?: 'leading' | 'trailing' | 'top';
+    'aria-pressed'?: boolean;
+    /** Override the system Dynamic Type category for an app-requested accessibility size. */
+    contentSizeCategory?: 'accessibilityExtraExtraExtraLarge';
+    shape?: 'capsule' | 'roundedRectangle' | 'circle';
+    /** Override the iOS system button's material appearance over fixed artwork. Defaults to the current theme. */
+    materialAppearance?: 'light' | 'dark';
+    /** Backing tint of regular iOS glass or an Android material button while pressed. */
+    highlightedTint?: GlassProps['tint'];
+    /** Native prominent glass adjusts its tint for legibility and uses the system title color. */
+    prominent?: boolean;
+    /** Use an opaque system fill for a solid action alongside glass controls. */
+    filled?: boolean;
+    /** Regular and drawn button content color. On prominent iOS glass UIKit selects the foreground for contrast. */
+    foregroundColor?: GlassProps['tint'];
+    /** Preserve a disabled iOS title or a filled Android action's ink without fading its surface. Custom children supply their own ink. */
+    disabledForegroundColor?: GlassProps['tint'];
+    /** Menu owned by the button. The primary action opens it by default. */
+    menu?: readonly MenuItem[];
+    menuTrigger?: 'press' | 'longPress';
+    menuSelection?: 'single';
+    /** UIKit reports both presentation and dismissal, including dismissal without a selection. */
+    onMenuOpenChange?: (open: boolean) => void;
+    onPress?: () => void;
+};
+MenuItem = export type MenuItem = {
+    type?: 'action';
+    id: string;
+    title: string;
+    systemImage?: string;
+    destructive?: boolean;
+    disabled?: boolean;
+    state?: 'off' | 'on' | 'mixed';
+    onPress: () => void;
+} | {
+    type: 'section' | 'group' | 'submenu';
+    id: string;
+    title?: string;
+    systemImage?: string;
+    items: readonly MenuItem[];
+} | {
+    type: 'deferred';
+    id: string;
+    load: () => readonly MenuItem[] | Promise<readonly MenuItem[]>;
+};
+PopUpButton = PopUpButton: Adaptive<typeof System.PopUpButton>
+PopUpButtonProps = export type PopUpButtonProps = ButtonProps & {
+    value: string;
+    options: readonly PopUpOption[];
+    onValueChange: (value: string) => void;
+};
+PopUpOption = export type PopUpOption = {
+    value: string;
+    title: string;
+    systemImage?: string;
+    disabled?: boolean;
+};
+PresentationActions = export interface PresentationActions {
+    share(request: ShareRequest): Promise<ShareResult>;
+    alert(request: AlertRequest): Promise<DialogResult>;
+    actionSheet(request: DialogRequest): Promise<DialogResult>;
+}
+PullDownButton = PullDownButton: Adaptive<typeof System.PullDownButton>
+PullDownButtonProps = export type PullDownButtonProps = Omit<ButtonProps, 'items'> & {
+    items: readonly MenuItem[];
+};
+SelectableText = export declare function SelectableText(props: SelectableTextProps): import("react").JSX.Element;
+SelectableTextProps = export type SelectableTextProps = Omit<SystemTextProps, 'children' | 'render'> & {
+    children: string;
+};
+ShareRequest = export interface ShareRequest {
+    /** Android opens the system chooser by default. Set false to preview items first. */
+    direct?: boolean;
+    /** testID of the originating view or navigation item, used for iPad popovers. */
+    anchorID?: string;
+    title?: string;
+    /** Mail subject for text and image shares on iOS. Defaults to the title.
+     * An empty subject leaves the item and its preview entirely to UIKit. */
+    iosSubject?: string;
+    items: readonly ({
+        type: 'text';
+        value: string;
+    } | {
+        type: 'url';
+        value: string;
+        /** Supplies the system share preview on iOS. Artwork uses a local file or image data URL. */
+        preview?: {
+            title: string;
+            imageURL?: string;
+        };
+    }
+    /** A local file URL or image data URL. Android needs an attachment opener. */
+     | {
+        type: 'image';
+        value: string;
+        name?: string;
+    })[];
+    excludedActivityTypes?: readonly string[];
+    shareLabel?: string;
+    cancelLabel?: string;
+    copyLabel?: string;
+}
+ShareResult = export interface ShareResult {
+    completed: boolean;
+    activityType: string | null;
+}
+SystemFilterChip = export declare function SystemFilterChip({ disclosure, systemImage, compactHeight, ...props }: SystemFilterChipProps): import("react").JSX.Element;
+SystemFilterChipProps = export type SystemFilterChipProps = Omit<GlassButtonProps, 'native'> & {
+    title: string;
+    /** Place a disclosure after the label, retaining an optional leading symbol. */
+    disclosure?: boolean;
+};
+useActionPresentation = export declare function useActionPresentation(): PresentationActions;
+[./components/surfaces/glass/entries/index types default] types/components/surfaces/glass/entries/index.d.ts
+Glass = Glass: GlassComponent
+GlassExtraProps = export type GlassExtraProps = {
+    /** Override the app design on the adaptive glass entry. */
+    native?: import('@thestralui/core/controls/platform').NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Override the system appearance of this effect only. */
+    materialAppearance?: 'light' | 'dark';
+    /** `regular` frosts the backdrop; `clear` lets more of it through. Default `regular`. */
+    glassStyle?: 'regular' | 'clear';
+    /** Theme or color token that tints the material. */
+    tint?: ColorTokens | ThemeTokens;
+    /** Explain why this surface requires an authored tint above 60% opacity. */
+    opaqueTint?: string;
+    /** Let the system effect respond to touches on this enabled surface and its content. */
+    interactive?: boolean;
+    /** Theme or color token drawn when no material is available or transparency is reduced. Default `background`. */
+    surface?: ColorTokens | ThemeTokens;
+};
+GlassGroupExtraProps = export type GlassGroupExtraProps = {
+    /** Override the app design on the adaptive glass entry. */
+    native?: import('@thestralui/core/controls/platform').NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Space token: how close Liquid Glass children get before they merge. */
+    spacing?: SpaceTokens;
+};
+GlassGroupProps = export type GlassGroupProps = SurfaceProps & GlassGroupExtraProps;
+GlassProps = export type GlassProps = Omit<SurfaceProps, keyof GlassExtraProps> & GlassExtraProps;
+isSystemGlassPlatform = isSystemGlassPlatform: () => boolean
+[./components/surfaces/glass/entries/index types react-native] types/components/surfaces/glass/entries/index.native.d.ts
+ActionPresentationProvider = ActionPresentationProvider: Adaptive<typeof System.ActionPresentationProvider>
+ContextMenu = ContextMenu: Adaptive<typeof System.ContextMenu>
+EditMenu = EditMenu: Adaptive<typeof System.EditMenu>
+Glass = Glass: typeof System.Glass
+GlassBackdrop = GlassBackdrop: Adaptive<typeof SystemBackdrop>
+GlassButton = GlassButton: typeof System.GlassButton
+GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
+    ref?: React.Ref<ThestralUIElement>;
+    /** Select the title's semantic size while preserving the native minimum touch target. */
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    /** System configuration selected by Button. Omit to retain the glass action style. */
+    buttonVariant?: 'filled' | 'tinted' | 'bordered' | 'plain' | 'destructive' | 'glass';
+    /** Use the compact system filter style for a native chip. */
+    filterChip?: boolean;
+    /** Override the title role. Native buttons use the platform font by default. */
+    typographyRole?: TypographyRole;
+    /** Localized title drawn by the system button. */
+    title?: string;
+    /** SF Symbol used by the iOS button. Supply children for custom fallback content. */
+    systemImage?: string;
+    /** Additional leading SF Symbol in a title with a trailing disclosure. */
+    leadingSystemImage?: string;
+    /** Decoration applied to the title text of an inline choice. */
+    titleUnderline?: 'dotted';
+    /** Preferred SF Symbol size in points. Icon-only controls fit the symbol inside their content margins. */
+    systemImageSize?: number;
+    /** Ink for the iOS button's SF Symbol when it differs from its title. Prominent glass uses the system foreground. */
+    systemImageColor?: GlassProps['tint'];
+    /** Animate a changed symbol or selection through the system button. */
+    symbolEffect?: SymbolEffect;
+    /** Optical height of the iOS button, solid title or Android material inside its touch target. */
+    compactHeight?: number;
+    /** Optical width with compactHeight. Icons default to a square. Android rectangular titles may grow beyond this width. */
+    compactWidth?: number;
+    /** Stretch the Android circular icon's touch target to its row, keeping its face centered. */
+    matchRowHeight?: boolean;
+    imagePlacement?: 'leading' | 'trailing' | 'top';
+    'aria-pressed'?: boolean;
+    /** Override the system Dynamic Type category for an app-requested accessibility size. */
+    contentSizeCategory?: 'accessibilityExtraExtraExtraLarge';
+    shape?: 'capsule' | 'roundedRectangle' | 'circle';
+    /** Override the iOS system button's material appearance over fixed artwork. Defaults to the current theme. */
+    materialAppearance?: 'light' | 'dark';
+    /** Backing tint of regular iOS glass or an Android material button while pressed. */
+    highlightedTint?: GlassProps['tint'];
+    /** Native prominent glass adjusts its tint for legibility and uses the system title color. */
+    prominent?: boolean;
+    /** Use an opaque system fill for a solid action alongside glass controls. */
+    filled?: boolean;
+    /** Regular and drawn button content color. On prominent iOS glass UIKit selects the foreground for contrast. */
+    foregroundColor?: GlassProps['tint'];
+    /** Preserve a disabled iOS title or a filled Android action's ink without fading its surface. Custom children supply their own ink. */
+    disabledForegroundColor?: GlassProps['tint'];
+    /** Menu owned by the button. The primary action opens it by default. */
+    menu?: readonly MenuItem[];
+    menuTrigger?: 'press' | 'longPress';
+    menuSelection?: 'single';
+    /** UIKit reports both presentation and dismissal, including dismissal without a selection. */
+    onMenuOpenChange?: (open: boolean) => void;
+    onPress?: () => void;
+};
+GlassExtraProps = export type GlassExtraProps = {
+    /** Override the app design on the adaptive glass entry. */
+    native?: import('@thestralui/core/controls/platform').NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Override the system appearance of this effect only. */
+    materialAppearance?: 'light' | 'dark';
+    /** `regular` frosts the backdrop; `clear` lets more of it through. Default `regular`. */
+    glassStyle?: 'regular' | 'clear';
+    /** Theme or color token that tints the material. */
+    tint?: ColorTokens | ThemeTokens;
+    /** Explain why this surface requires an authored tint above 60% opacity. */
+    opaqueTint?: string;
+    /** Let the system effect respond to touches on this enabled surface and its content. */
+    interactive?: boolean;
+    /** Theme or color token drawn when no material is available or transparency is reduced. Default `background`. */
+    surface?: ColorTokens | ThemeTokens;
+};
+GlassGroupExtraProps = export type GlassGroupExtraProps = {
+    /** Override the app design on the adaptive glass entry. */
+    native?: import('@thestralui/core/controls/platform').NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Space token: how close Liquid Glass children get before they merge. */
+    spacing?: SpaceTokens;
+};
+GlassGroupProps = export type GlassGroupProps = SurfaceProps & GlassGroupExtraProps;
+GlassProps = export type GlassProps = Omit<SurfaceProps, keyof GlassExtraProps> & GlassExtraProps;
+Map = Map: Adaptive<typeof System.Map>
+PageIndicator = PageIndicator: Adaptive<typeof System.PageIndicator>
+PopUpButton = PopUpButton: Adaptive<typeof System.PopUpButton>
+PullDownButton = PullDownButton: Adaptive<typeof System.PullDownButton>
+isSystemGlassPlatform = isSystemGlassPlatform: () => boolean
+useActionPresentation = export declare function useActionPresentation(): PresentationActions;
+[./components/surfaces/glass/entries/system types default] types/components/surfaces/glass/entries/system.d.ts
+Map = export declare function PortableMap(props: MapProps): import("react").JSX.Element | null;
+PageIndicator = export declare function PageIndicator(props: PageIndicatorProps): import("react").JSX.Element;
+[./components/surfaces/glass/entries/system types react-native] types/components/surfaces/glass/entries/system.native.d.ts
+ActionPresentationProvider = export declare function ActionPresentationProvider({ children }: PropsWithChildren): import("react").JSX.Element;
+AlertRequest = export interface AlertRequest extends DialogRequest {
+    fields?: readonly {
+        id: string;
+        label?: string;
+        placeholder?: string;
+        value?: string;
+        secure?: boolean;
+    }[];
+}
+ContextMenu = ContextMenu: (props: ContextMenuProps) => import("react").JSX.Element
+ContextMenuProps = export type ContextMenuProps = InteractionProps & {
+    /** Optional content to display in the lifted preview. The child supplies the default preview. */
+    preview?: ReactNode;
+    /** Called after the user taps the preview and the menu closes. */
+    onCommit?: () => void;
+    commitLabel?: string;
+};
+DialogRequest = export interface DialogRequest {
+    title: string;
+    message?: string;
+    anchorID?: string;
+    actions: readonly {
+        id: string;
+        title: string;
+        role?: 'cancel' | 'destructive';
+        disabled?: boolean;
+    }[];
+}
+DialogResult = export interface DialogResult {
+    /** Null when dismissed without activating a button. */
+    action: string | null;
+    values: Record<string, string>;
+}
+EditMenu = EditMenu: (props: EditMenuProps) => import("react").JSX.Element
+EditMenuProps = export type EditMenuProps = InteractionProps & {
+    /** Represents the selection as plain text for the standard Copy command. */
+    selectedText?: string;
+    /** Localized Copy action for drawn menus. UIKit supplies its own translation. */
+    copyLabel?: string;
+};
+Glass = Glass: GlassComponent
+GlassButton = export declare function GlassButton(props: GlassButtonProps): import("react").JSX.Element;
+GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
+    ref?: React.Ref<ThestralUIElement>;
+    /** Select the title's semantic size while preserving the native minimum touch target. */
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    /** System configuration selected by Button. Omit to retain the glass action style. */
+    buttonVariant?: 'filled' | 'tinted' | 'bordered' | 'plain' | 'destructive' | 'glass';
+    /** Use the compact system filter style for a native chip. */
+    filterChip?: boolean;
+    /** Override the title role. Native buttons use the platform font by default. */
+    typographyRole?: TypographyRole;
+    /** Localized title drawn by the system button. */
+    title?: string;
+    /** SF Symbol used by the iOS button. Supply children for custom fallback content. */
+    systemImage?: string;
+    /** Additional leading SF Symbol in a title with a trailing disclosure. */
+    leadingSystemImage?: string;
+    /** Decoration applied to the title text of an inline choice. */
+    titleUnderline?: 'dotted';
+    /** Preferred SF Symbol size in points. Icon-only controls fit the symbol inside their content margins. */
+    systemImageSize?: number;
+    /** Ink for the iOS button's SF Symbol when it differs from its title. Prominent glass uses the system foreground. */
+    systemImageColor?: GlassProps['tint'];
+    /** Animate a changed symbol or selection through the system button. */
+    symbolEffect?: SymbolEffect;
+    /** Optical height of the iOS button, solid title or Android material inside its touch target. */
+    compactHeight?: number;
+    /** Optical width with compactHeight. Icons default to a square. Android rectangular titles may grow beyond this width. */
+    compactWidth?: number;
+    /** Stretch the Android circular icon's touch target to its row, keeping its face centered. */
+    matchRowHeight?: boolean;
+    imagePlacement?: 'leading' | 'trailing' | 'top';
+    'aria-pressed'?: boolean;
+    /** Override the system Dynamic Type category for an app-requested accessibility size. */
+    contentSizeCategory?: 'accessibilityExtraExtraExtraLarge';
+    shape?: 'capsule' | 'roundedRectangle' | 'circle';
+    /** Override the iOS system button's material appearance over fixed artwork. Defaults to the current theme. */
+    materialAppearance?: 'light' | 'dark';
+    /** Backing tint of regular iOS glass or an Android material button while pressed. */
+    highlightedTint?: GlassProps['tint'];
+    /** Native prominent glass adjusts its tint for legibility and uses the system title color. */
+    prominent?: boolean;
+    /** Use an opaque system fill for a solid action alongside glass controls. */
+    filled?: boolean;
+    /** Regular and drawn button content color. On prominent iOS glass UIKit selects the foreground for contrast. */
+    foregroundColor?: GlassProps['tint'];
+    /** Preserve a disabled iOS title or a filled Android action's ink without fading its surface. Custom children supply their own ink. */
+    disabledForegroundColor?: GlassProps['tint'];
+    /** Menu owned by the button. The primary action opens it by default. */
+    menu?: readonly MenuItem[];
+    menuTrigger?: 'press' | 'longPress';
+    menuSelection?: 'single';
+    /** UIKit reports both presentation and dismissal, including dismissal without a selection. */
+    onMenuOpenChange?: (open: boolean) => void;
+    onPress?: () => void;
+};
+Map = export declare function PortableMap(props: MapProps): import("react").JSX.Element | null;
+MenuItem = export type MenuItem = {
+    type?: 'action';
+    id: string;
+    title: string;
+    systemImage?: string;
+    destructive?: boolean;
+    disabled?: boolean;
+    state?: 'off' | 'on' | 'mixed';
+    onPress: () => void;
+} | {
+    type: 'section' | 'group' | 'submenu';
+    id: string;
+    title?: string;
+    systemImage?: string;
+    items: readonly MenuItem[];
+} | {
+    type: 'deferred';
+    id: string;
+    load: () => readonly MenuItem[] | Promise<readonly MenuItem[]>;
+};
+PageIndicator = export declare function PageIndicator(props: PageIndicatorProps): import("react").JSX.Element;
+PopUpButton = PopUpButton: ({ value, options, onValueChange, ...props }: import("./menu-button-parts.js").PopUpButtonProps) => import("react").JSX.Element
+PopUpButtonProps = export type PopUpButtonProps = ButtonProps & {
+    value: string;
+    options: readonly PopUpOption[];
+    onValueChange: (value: string) => void;
+};
+PopUpOption = export type PopUpOption = {
+    value: string;
+    title: string;
+    systemImage?: string;
+    disabled?: boolean;
+};
+PresentationActions = export interface PresentationActions {
+    share(request: ShareRequest): Promise<ShareResult>;
+    alert(request: AlertRequest): Promise<DialogResult>;
+    actionSheet(request: DialogRequest): Promise<DialogResult>;
+}
+PullDownButton = PullDownButton: ({ items, ...props }: import("./menu-button-parts.js").PullDownButtonProps) => import("react").JSX.Element
+PullDownButtonProps = export type PullDownButtonProps = Omit<ButtonProps, 'items'> & {
+    items: readonly MenuItem[];
+};
+SelectableText = export declare function SelectableText(props: SelectableTextProps): import("react").JSX.Element;
+SelectableTextProps = export type SelectableTextProps = Omit<SystemTextProps, 'children' | 'render'> & {
+    children: string;
+};
+ShareRequest = export interface ShareRequest {
+    /** Android opens the system chooser by default. Set false to preview items first. */
+    direct?: boolean;
+    /** testID of the originating view or navigation item, used for iPad popovers. */
+    anchorID?: string;
+    title?: string;
+    /** Mail subject for text and image shares on iOS. Defaults to the title.
+     * An empty subject leaves the item and its preview entirely to UIKit. */
+    iosSubject?: string;
+    items: readonly ({
+        type: 'text';
+        value: string;
+    } | {
+        type: 'url';
+        value: string;
+        /** Supplies the system share preview on iOS. Artwork uses a local file or image data URL. */
+        preview?: {
+            title: string;
+            imageURL?: string;
+        };
+    }
+    /** A local file URL or image data URL. Android needs an attachment opener. */
+     | {
+        type: 'image';
+        value: string;
+        name?: string;
+    })[];
+    excludedActivityTypes?: readonly string[];
+    shareLabel?: string;
+    cancelLabel?: string;
+    copyLabel?: string;
+}
+ShareResult = export interface ShareResult {
+    completed: boolean;
+    activityType: string | null;
+}
+SystemFilterChip = export declare function SystemFilterChip({ disclosure, systemImage, compactHeight, ...props }: SystemFilterChipProps): import("react").JSX.Element;
+SystemFilterChipProps = export type SystemFilterChipProps = Omit<GlassButtonProps, 'native'> & {
+    title: string;
+    /** Place a disclosure after the label, retaining an optional leading symbol. */
+    disclosure?: boolean;
+};
+isSystemGlassPlatform = isSystemGlassPlatform: () => boolean
+useActionPresentation = export declare function useActionPresentation(): PresentationActions;
 [./styling/types/native/index react-native-legacy-deep-imports types] types/styling/types/native/legacy.d.ts
 $$Image = $$Image: ImageType
 $$View = export declare function $$View(

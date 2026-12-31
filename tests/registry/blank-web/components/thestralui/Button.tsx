@@ -326,7 +326,7 @@ const ButtonComponent = createStyledHOC(
           'bg' in frame
         )
           console.warn(
-            'A native Button uses the platform appearance. Use variant and size, or omit native for custom styling.'
+            'A native Button uses the platform appearance. Use variant and size, or set native={false} for custom styling.'
           )
         if (typeof preset === 'string' && preset !== controlSize)
           console.warn('A native Button uses the medium preset for custom size names.')

@@ -89,6 +89,7 @@ const nativePointerEventProps = new Set([
 
 interface PropRules {
   platform: CandidateInput['target']
+  mayUseNativeDesign: boolean
   isStyleProp: Host['isStyleProp']
   canLowerConditionalStyleProp: Host['isStyleProp']
   domStyleAttributes: ReadonlyMap<string, string>
@@ -210,11 +211,14 @@ export function readCandidateProps(
   // path (including native={false}) still lowers to a plain view.
   if (platform === 'native' && component.staticConfig.renderNative) {
     const native = componentOnlyProp('native')
-    if (native.unknown || props.native) {
+    const requested = native.unknown || props.native
+    if (requested ?? rules.mayUseNativeDesign) {
       return bailout(
         input,
         'local/unsupported-target',
-        'The native prop selects a platform control at runtime',
+        requested
+          ? 'The native prop selects a platform control at runtime'
+          : 'The app design can select a platform control at runtime',
         native.span
       )
     }

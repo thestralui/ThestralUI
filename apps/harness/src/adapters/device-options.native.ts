@@ -3,6 +3,26 @@ import type { CreateThestralUIProps } from 'thestralui/styling'
 
 export const motionHost = undefined
 
+// Select the fixture's app-wide design before the first component mounts.
+// The compiler can also load this file in Node without a running application.
+function designFixtureSettings() {
+  if (typeof navigator === 'undefined' || navigator.product !== 'ReactNative') return {}
+  const { LaunchArguments } =
+    require('react-native-launch-arguments') as typeof import('react-native-launch-arguments')
+  const { directUseCase, nativeDesignPlatform } = LaunchArguments.value()
+  if (directUseCase !== 'PlatformDesignCase') return {}
+  const { setupSameStyleGlass } =
+    require('thestralui/glass/same-style') as typeof import('thestralui/glass/same-style')
+  setupSameStyleGlass()
+  const design =
+    nativeDesignPlatform === 'android'
+      ? ({ ios: 'same-style', android: 'native' } as const)
+      : ({ ios: 'native', android: 'same-style' } as const)
+  return { design }
+}
+
+export const deviceSettings = designFixtureSettings()
+
 interface ShareModule extends TurboModule {
   open: NonNullable<CreateThestralUIProps['shareImageFiles']>
 }

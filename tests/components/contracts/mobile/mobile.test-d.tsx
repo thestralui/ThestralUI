@@ -101,3 +101,50 @@ const BrandedSwitch = createSwitch({
 ;<BrandedSwitch trackIntent="danger" checked>
   <BrandedSwitch.Thumb dotIntent="quiet" />
 </BrandedSwitch>
+
+import { createThestralUI } from 'thestralui'
+
+createThestralUI({ settings: { design: 'native' } })
+createThestralUI({ settings: { design: { android: 'same-style' } } })
+createThestralUI({ settings: { design: { ios: 'native', android: 'same-style' } } })
+// First check the general config shape, then the inferred argument. The latter
+// rejects extra platform names even when the map also has a valid key.
+type AcceptedConfig<C> = C extends Parameters<typeof createThestralUI>[0]
+  ? C extends Parameters<typeof createThestralUI<C>>[0]
+    ? C
+    : never
+  : never
+type AppDesign<D> = { settings: { design: D } }
+export type InvalidDesignBindings = RejectKeys<
+  AcceptedConfig<
+    | AppDesign<{ web: 'native' }>
+    | AppDesign<{ ios: 'native'; andriod: 'native' }>
+    | AppDesign<true>
+    | AppDesign<'system'>
+    | AppDesign<{ android: 'material' }>
+  >
+>
+
+import * as GlassKit from 'thestralui/glass'
+import * as System from 'thestralui/glass/native'
+import * as Drawn from 'thestralui/glass/same-style'
+
+Drawn.setupSameStyleGlass()
+type GlassControls = keyof typeof Drawn & Capitalize<string>
+type HasOverride<T extends { [K in GlassControls]: React.ElementType }> = {
+  [K in GlassControls]: 'native' extends keyof ComponentProps<T[K]> ? never : K
+}[GlassControls]
+export type InvalidGlassBindings = [
+  RejectKeys<HasOverride<typeof GlassKit>>,
+  RejectKeys<Exclude<GlassControls, keyof typeof System>>,
+]
+;<GlassKit.Glass.Group native="ios">
+  <GlassKit.Glass native={['android']}>
+    <GlassKit.GlassButton title="Save" native={false} />
+  </GlassKit.Glass>
+</GlassKit.Glass.Group>
+;<System.Glass.Group>
+  <System.Glass>
+    <System.GlassButton title="Save" />
+  </System.Glass>
+</System.Glass.Group>

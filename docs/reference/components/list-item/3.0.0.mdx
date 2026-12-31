@@ -41,7 +41,9 @@ Set `native` to use a UIKit table row with `UIListContentConfiguration` on iOS o
 
 The OS controls insets, fonts and highlights. The row grows with wrapped text and system font size. It follows the device’s reading direction unless you supply `dir`. Layout props apply to the outer frame, so padding insets the native row without changing its system text margins. Rich or additional children, custom React icons, the outlined variant, `asChild` and long-press handlers warn in development and use the drawn row. Use `onPress` for the native action.
 
-Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+On mobile, omitting `native` follows the app’s [`settings.design`](/docs/guides/design-per-platform/).
+Use `native={false}` to keep the styled version or `native={['android']}` to request
+the platform control only on Android. Web ignores the setting.
 
 ## Usage
 
@@ -256,7 +258,7 @@ ListItem extends View, inheriting all the
     {
       name: 'native',
       type: 'NativeValue<"android" | "ios" | "mobile">',
-      default: 'false',
+      default: 'settings.design or false',
       description: 'Use a UIKit table row on iOS or a Material list row on Android for text content.',
     },
     {

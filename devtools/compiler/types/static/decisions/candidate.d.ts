@@ -27,6 +27,7 @@ export declare function bailout(input: CandidateInput, code: 'local/unsupported-
 }, prop?: string): Rejected;
 interface PropRules {
     platform: CandidateInput['target'];
+    mayUseNativeDesign: boolean;
     isStyleProp: Host['isStyleProp'];
     canLowerConditionalStyleProp: Host['isStyleProp'];
     domStyleAttributes: ReadonlyMap<string, string>;

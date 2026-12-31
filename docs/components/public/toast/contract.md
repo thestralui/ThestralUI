@@ -22,9 +22,11 @@ Usage and composition examples appear in [3.0.0.mdx](../../../reference/componen
 
 ### Native behavior
 
-By default Toast renders its in-app list. Set `native` on the root to use platform messages, or pass a platform name or array such as `native={['android']}`. A plain title uses Android Toast. A duration from 1 through 2000 ms selects the short interval (about 2 seconds). All other values, including `Infinity`, select the long interval (about 3.5 seconds). Android controls the exact timing. Development builds warn when you request a duration other than 2000 or 3500 ms. `onAutoClose` runs when the toast disappears. If Android silently drops a queued toast, it runs after the queue timeout.
+With no prop or app setting, Toast renders its in-app list. Set `native` on the root to use platform messages, or pass a platform name or array such as `native={['android']}`. A plain title uses Android Toast. A duration from 1 through 2000 ms selects the short interval (about 2 seconds). All other values, including `Infinity`, select the long interval (about 3.5 seconds). Android controls the exact timing. Development builds warn when you request a duration other than 2000 or 3500 ms. `onAutoClose` runs when the toast disappears. If Android silently drops a queued toast, it runs after the queue timeout.
 
 An action, cancel action, description or loading state uses a Material Snackbar. Loading messages stay open until updated or dismissed unless you set a duration. Android uses the text in custom content and warns in development. Provide a title or description for content without readable text. Android supports one action, so `action` takes precedence over `cancel` and development builds warn if both are supplied. The OS positions messages independently of the width of their React parent. On iOS, UIKit has no toast. The declared Burnt adapter displays transient notices and a system alert presents actions. Import `setupBurnt()` from `thestralui/native` for iOS. On web, notification requests that cannot be shown use the in-app list.
+
+Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
 ## Slots
 
