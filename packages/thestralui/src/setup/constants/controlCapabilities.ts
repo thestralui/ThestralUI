@@ -101,9 +101,15 @@ export function onNativeControlFailure(listener: (failure: Error) => void): () =
 
 export function resolveControl(
   name: NativeControl,
-  capabilities: ControlCapabilities = getNativeCapabilities()
+  capabilities?: ControlCapabilities
 ): Mobile<Peer> | Web {
-  const entry = controlImplementations[name][capabilities.platform]
+  const implementations = controlImplementations[name]
+  if (capabilities === undefined) {
+    // Web defaults are fixed. An explicit snapshot can still preview mobile controls.
+    if (process.env.THESTRALUI_TARGET === 'web') return implementations.web
+    capabilities = getNativeCapabilities()
+  }
+  const entry = implementations[capabilities.platform]
   return typeof entry === 'function' ? entry(capabilities) : entry
 }
 

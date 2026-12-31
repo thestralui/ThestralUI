@@ -15,6 +15,7 @@ export interface Runtime<Config> {
             delay?: number;
         };
     };
+    nativeStyleSetup?: object;
     nativeStyles?: {
         dispose(): void;
     };

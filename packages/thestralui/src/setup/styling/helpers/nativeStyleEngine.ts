@@ -1,4 +1,4 @@
-import { currentRuntime, getRuntime } from '@thestralui/ui/runtime/runtime'
+import { currentRuntime, getRuntime, runtimeState } from '@thestralui/ui/runtime/runtime'
 import type {
   NativeViewStateUpdate,
   NativeStyleEngineLinkHandle,
@@ -51,11 +51,26 @@ interface CompiledMapping {
 
 type LinkedRef = { nativeLink?: NativeStyleEngineLinkHandle | null }
 
+// An engine and its instrumentation can be supplied before a view mounts.
+// Registration needs no mapping cache, host discovery or pending work.
+type NativeStyleSetup = {
+  installed?: NativeStyleEngine | null
+  engine?: NativeStyleEngine | null
+  disabled?: boolean
+  listener?: ((entries: NativeViewStateUpdate[]) => void) | null
+}
+
+function styleSetup() {
+  const runtime = process.env.THESTRALUI_TARGET === 'web' ? runtimeState() : getRuntime()
+  return (runtime.nativeStyleSetup ??= {}) as NativeStyleSetup
+}
+
 function createNativeStyles() {
+  const setup = styleSetup()
   const owner = {
-    enabled: true,
-    engine: null as NativeStyleEngine | null,
-    installedEngine: null as NativeStyleEngine | null,
+    get engine() {
+      return setup.engine ?? null
+    },
     scopeStates: new Map<string, { name: string; theme: object }>(),
     mappingKeys: new WeakMap<object, string>(),
     compiledMappings: new Map<string, CompiledMapping>(),
@@ -98,9 +113,10 @@ function createNativeStyles() {
       owner.reset()
       owner.batch.setNativeStyleEngineFlushListener(null)
       owner.scopeStates.clear()
-      owner.engine = owner.installedEngine = null
+      setup.engine = setup.installed = setup.listener = null
     },
   }
+  owner.batch.setNativeStyleEngineFlushListener(setup.listener ?? null)
   return owner
 }
 
@@ -184,13 +200,14 @@ function syncTableState(
 }
 
 export function setNativeStyleEngine(next: NativeStyleEngine | null): void {
-  const owner = nativeStyles()
-  owner.installedEngine = next
-  if (!owner.enabled) next = null
-  if (owner.engine === next) return
-  owner.reset()
-  owner.engine = next
-  if (next) {
+  const setup = styleSetup()
+  setup.installed = next
+  if (setup.disabled) next = null
+  if ((setup.engine ?? null) === next) return
+  const owner = process.env.THESTRALUI_TARGET === 'web' ? activeStyles() : nativeStyles()
+  owner?.reset()
+  setup.engine = next
+  if (next && owner) {
     for (const [scopeId, state] of owner.scopeStates) {
       next.setStateName(state.name, scopeId)
     }
@@ -198,14 +215,16 @@ export function setNativeStyleEngine(next: NativeStyleEngine | null): void {
 }
 
 export function configureNativeStyleEngine(nextEnabled: boolean): void {
-  const owner = nativeStyles()
-  if (owner.enabled === nextEnabled) return
-  owner.enabled = nextEnabled
-  setNativeStyleEngine(owner.installedEngine)
+  const setup = styleSetup()
+  if ((setup.disabled ?? false) === !nextEnabled) return
+  setup.disabled = !nextEnabled
+  setNativeStyleEngine(setup.installed ?? null)
 }
 
 export function getNativeStyleEngine(): NativeStyleEngine | null {
-  return activeStyles()?.engine ?? null
+  return (
+    (currentRuntime()?.nativeStyleSetup as NativeStyleSetup | undefined)?.engine ?? null
+  )
 }
 
 export function updateNativeStyleScope(
@@ -413,11 +432,16 @@ export const getNativeStyleEngineCacheStats = () => {
 export function setNativeStyleEngineFlushListener(
   cb: ((entries: NativeViewStateUpdate[]) => void) | null
 ) {
-  nativeStyles().batch.setNativeStyleEngineFlushListener(cb)
+  styleSetup().listener = cb
+  activeStyles()?.batch.setNativeStyleEngineFlushListener(cb)
+}
+
+function linkedStyles() {
+  return activeStyles() ?? (getNativeStyleEngine() ? nativeStyles() : undefined)
 }
 
 export function queueNativeViewState(entry: NativeViewStateUpdate) {
-  activeStyles()?.batch.queueNativeViewState(entry)
+  linkedStyles()?.batch.queueNativeViewState(entry)
 }
 
 export function supersedeNativeViewStates(id: number) {
@@ -439,7 +463,7 @@ export function updateNativeStyleLink(
   },
   host: unknown
 ): void {
-  const owner = activeStyles()
+  const owner = linkedStyles()
   if (ref.nativeLink) {
     owner?.links.delete(ref)
     ref.nativeLink.unlink()

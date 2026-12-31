@@ -12,6 +12,7 @@ export interface Runtime<Config> {
   pending?: ReturnType<typeof setTimeout>
   configuredBy?: WeakSet<object>
   dev?: { visualizer?: boolean | { key?: string; delay?: number } }
+  nativeStyleSetup?: object
   nativeStyles?: { dispose(): void }
   nativeHosts?: { dispose(): void }
   nativeBridgeIds?: WeakMap<object, number>
