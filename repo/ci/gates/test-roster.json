@@ -16412,6 +16412,11 @@
       "tests/core/fractionalToken.native.test.tsx": [
         "a fractional size key remains distinct from opacity on a color"
       ],
+      "tests/core/frameOwnership.web.test.ts": [
+        "canceling an enter frame leaves the same handle on another window alone",
+        "switching windows before the first paint keeps the second frame and cleanup on its owner",
+        "timer paints remain cancelable if hydration installs a new window"
+      ],
       "tests/core/gestureHandlerFreeze.native.test.tsx": [
         "gesture handler enabled freeze > ignores late disable after ThestralUIProvider mounts"
       ],
