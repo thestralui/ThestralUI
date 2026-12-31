@@ -36,7 +36,9 @@ export interface Runtime<Config> {
   classes?: WeakMap<object, Record<string, string>>
   originals?: WeakMap<object, Record<string, unknown>>
   tokens?: object
+  controls?: object
   input?: {
+    pointer?: object
     web?: { release?(): void }
     gestures?: {
       press: {

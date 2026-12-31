@@ -1,3 +1,4 @@
+import { checkedRuntime } from '@thestralui/ui/runtime/runtime'
 import type { NativeControl } from '@thestralui/core/controls/decide'
 import { controlImplementations, type Peer } from './controlCatalogue'
 import {
@@ -33,8 +34,10 @@ export function controlCapabilities(
 
 // The core bundle and an external package can load different copies of this
 // module. They must agree on one immutable snapshot and one set of diagnostics.
-const runtimeKey = Symbol.for('@thestralui/native-controls/runtime/1')
+
 type Runtime = {
+  registry?: object
+  hosts?: object
   capabilities: ControlCapabilities
   viewExists?: (module: string, view: string) => boolean
   reported: Set<string>
@@ -42,56 +45,53 @@ type Runtime = {
   listeners: Set<(failure: Error) => void>
 }
 const host = globalThis as typeof globalThis & {
-  [runtimeKey]?: WeakMap<object, Runtime>
   expo?: {
     modules?: Record<string, unknown>
     getViewConfig?: (module: string, view: string) => unknown
   }
 }
-let startup: Runtime | undefined
-let unlinked: Runtime | undefined
-function runtime(): Runtime {
-  if (startup) return startup
+export function controlRuntime(): Runtime {
+  const owner = checkedRuntime()
+  const previous = owner.controls as Runtime | undefined
+  const registry =
+    process.env.THESTRALUI_TARGET === 'web' ? undefined : host.expo?.modules
+  if (previous && previous.registry === registry) return previous
   // A DOM renderer has no native view managers, even when an Expo web
   // adapter is present. Explicit capabilities still support platform previews.
   if (process.env.THESTRALUI_TARGET === 'web') {
-    return (startup = {
+    return (owner.controls = {
       capabilities: Object.freeze({
         platform: 'web',
         version: 0,
         liquidGlassActive: false,
         modules: Object.freeze(Object.create(null)),
       }),
-      reported: new Set(),
-      listeners: new Set(),
+      reported: new Set<string>(),
+      listeners: new Set<(failure: Error) => void>(),
     })
   }
-  const runtimes = (host[runtimeKey] ??= new WeakMap<object, Runtime>())
-  const registry = host.expo?.modules
-  // Media listeners can run while Expo is still installing. Keep diagnostics
-  // for an unlinked host, but only pin a snapshot to a real registry.
-  if (!registry && unlinked) return unlinked
-  const existing = registry && runtimes.get(registry)
-  if (existing) return (startup = existing)
+  // A listener can register while Expo is still installing. Transfer
+  // that subscription only until the first real registry is available.
+  const unlinked = previous?.registry ? undefined : previous
   const { platform, version, isPad } = readPlatform()
   const getViewConfig = host.expo?.getViewConfig?.bind(host.expo)
   const state: Runtime = {
+    registry,
     capabilities: controlCapabilities(platform, version, registry, isPad),
     viewExists: createViewLookup(getViewConfig),
+    failure: unlinked?.failure,
     reported: unlinked?.reported ?? new Set(),
     listeners: unlinked?.listeners ?? new Set(),
   }
-  if (!registry) return (unlinked = state)
-  runtimes.set(registry, state)
-  return (startup = state)
+  return (owner.controls = state)
 }
 export function getNativeCapabilities(): ControlCapabilities {
-  return runtime().capabilities
+  return controlRuntime().capabilities
 }
 
 /** A host application can route startup and later control failures to its error boundary. */
 export function onNativeControlFailure(listener: (failure: Error) => void): () => void {
-  const state = runtime()
+  const state = controlRuntime()
   state.listeners.add(listener)
   if (state.failure) listener(state.failure)
   return () => {
@@ -119,7 +119,7 @@ function reportFailure(component: string, reason: string, view?: string) {
   // but keep one diagnostic for app-wide adapters and imperative bridges.
   const bridge = reason.match(/^Missing native module [^. ]+/)?.[0]
   const key = view ? message : (bridge ?? message)
-  const state = runtime()
+  const state = controlRuntime()
   if (!state.reported.has(key)) {
     state.reported.add(key)
     if (view && bridge) state.reported.add(bridge)
@@ -138,7 +138,7 @@ export function validateNativeControls(
   ) as NativeControl[]
 ): boolean {
   if (process.env.THESTRALUI_TARGET === 'web') return true
-  const { capabilities, viewExists } = runtime()
+  const { capabilities, viewExists } = controlRuntime()
   const modules = registeredModules()
   let valid = true
   for (const name of components) {

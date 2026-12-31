@@ -7,20 +7,24 @@ import {
   resolveControl,
   validateNativeControls,
 } from '../constants/index'
+import { controlRuntime } from '../constants/controlCapabilities'
 import type { ReactNode } from 'react'
 import { createControlHosts, type ControlHosts } from './controlHost'
 import { createNativeLayer, type NativeLayerProps } from './layer'
 
-const hosts = createControlHosts({
-  guardDrawnControl,
-  nativeControlFailure,
-  resolveControl,
-  validateNativeControls,
-})
+function hosts(): ControlHosts {
+  return (controlRuntime().hosts ??= createControlHosts({
+    guardDrawnControl,
+    nativeControlFailure,
+    resolveControl,
+    validateNativeControls,
+  })) as ControlHosts
+}
 
-export const controlHost: ControlHosts['controlHost'] = hosts.controlHost
-export const selectTriggerHost: ControlHosts['selectTriggerHost'] =
-  hosts.selectTriggerHost
+export const controlHost: ControlHosts['controlHost'] = (name) =>
+  hosts().controlHost(name)
+export const selectTriggerHost: ControlHosts['selectTriggerHost'] = () =>
+  hosts().selectTriggerHost()
 export type { NativeLayerProps }
 export const NativeLayer: (props: NativeLayerProps) => ReactNode = createNativeLayer(
   controlHost,
