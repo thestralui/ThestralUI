@@ -6,7 +6,7 @@ import { checkPolicyRoot, inspect } from './check'
 import ciRoot from './ci-root.json'
 import usage from '../../../devtools/cli/tests/package-migration/usage.json'
 
-function audit(files: Record<string, string>) {
+function auditCounts(files: Record<string, string>) {
   const root = mkdtempSync(join(tmpdir(), 'ring-check-'))
   try {
     const inputs = {
@@ -17,11 +17,36 @@ function audit(files: Record<string, string>) {
       mkdirSync(dirname(join(root, path)), { recursive: true })
       writeFileSync(join(root, path), source)
     }
-    return Object.keys(inspect(root, Object.keys(inputs))).join('\n')
+    return inspect(root, Object.keys(inputs))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
 }
+
+function audit(files: Record<string, string>) {
+  return Object.keys(auditCounts(files)).join('\n')
+}
+
+// The ratchet is now fixed at zero. Reinspect actual source after every edit.
+// Even a stale baseline left in an old checkout must never suppress a finding.
+test('a ratchet reports new, stale and repeated violations independently', () => {
+  const file = 'devtools/sample/src/library.js'
+  const first = file + ' | import-call | main'
+  const second = file + ' | import-call | process.on'
+  const scan = (code: string) =>
+    auditCounts({
+      'devtools/sample/package.json': '{"name":"sample"}',
+      'repo/ci/architecture/baseline.json': JSON.stringify({ [first]: 2, [second]: 1 }),
+      [file]: code,
+    })
+  expect(scan('main()')).toEqual({ [first]: 1 })
+  expect(scan('main(); main(); process.on("exit", main)')).toEqual({
+    [first]: 2,
+    [second]: 1,
+  })
+  expect(scan('process.on("exit", main)')).toEqual({ [second]: 1 })
+  expect(scan('export function main() {}')).toEqual({})
+})
 
 test('the CI Engine policy lives at root alongside separate repository tooling', () => {
   const files = [...ciRoot, '.github/CODEOWNERS', 'repo/ci/architecture/check.ts']
