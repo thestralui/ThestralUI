@@ -4,8 +4,8 @@ import React from 'react'
 import { useDidFinishSSR } from '../../runtime/hydration'
 import { useThemeConfig } from '../ThemeConfigContext'
 import { ThemeName } from '../types/types'
-import { LanguageClasses } from '../typography/FontLanguage'
-import { getThemedChildren, Theme } from './Theme'
+import { LanguageClasses, languageScope } from '../typography/FontLanguage'
+import { Theme } from './Theme'
 
 /**
  * Applies default font class and CSS variable inheritance via display:contents.
@@ -56,11 +56,7 @@ export function ThestralUIRoot({
 
   return (
     <Theme passThrough={passThrough} forceClassName name={theme}>
-      {Object.keys(languages).length
-        ? getThemedChildren(contents, {
-            languageClassName: Object.values(languages).join(' '),
-          })
-        : contents}
+      {Object.keys(languages).length ? languageScope(contents, languages) : contents}
     </Theme>
   )
 }

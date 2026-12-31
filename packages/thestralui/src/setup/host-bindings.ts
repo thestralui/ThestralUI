@@ -3,8 +3,6 @@ import { getCSSStylesAtomic } from '@thestralui/ui/styling/getCSSStylesAtomic'
 import { bindHostStyles } from '@thestralui/web/rendering/host-styles'
 import { useTypography } from '@thestralui/ui/styling/typography/typographyContext'
 import { useDidFinishSSR } from '@thestralui/ui/runtime/hydration/index'
-import { bindAfterPaint } from '@thestralui/ui/runtime/ports/afterPaint'
-import * as afterPaintHost from '@thestralui/web/environment/after-paint'
 import { bindAspectRatio } from '@thestralui/ui/runtime/ports/aspect-ratio'
 import * as aspectRatioHost from '@thestralui/web/rendering/aspect-ratio'
 import { bindBreadcrumbFocus } from '@thestralui/ui/runtime/ports/breadcrumb-focus'
@@ -169,7 +167,6 @@ import * as styleTagsHost from '@thestralui/web/server/style-tags'
 export function installHostBindings() {
   setupWebNavigation()
   bindHostStyles({ useTypography, useDidFinishSSR, hostAtomicStyles: getCSSStylesAtomic })
-  bindAfterPaint({ afterNextPaint: afterPaintHost.afterNextPaint })
   bindAspectRatio({ supportsRatio: aspectRatioHost.supportsRatio })
   bindBreadcrumbFocus({
     openCrumbMenu: breadcrumbFocusHost.openCrumbMenu,

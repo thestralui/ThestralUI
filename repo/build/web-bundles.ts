@@ -308,7 +308,7 @@ for (const record of records)
       required.add(id)
   }
 // The shared responder, direction, focus and form services operate across
-// control boundaries. View key handling and paint callbacks activate with their readers.
+// control boundaries. View key handling activates with its readers.
 for (const { id, key, receiver } of slots) {
   if (
     receiver.endsWith('/runtime/overlay/focus') ||
@@ -325,7 +325,7 @@ for (const { id, key, receiver } of slots) {
     ].includes(key)
   )
     required.add(id)
-  if (key === 'webPressKeys' || key === 'afterNextPaint') required.delete(id)
+  if (key === 'webPressKeys') required.delete(id)
 }
 const groups = new Map<string, Slot[]>()
 for (const slot of slots) {

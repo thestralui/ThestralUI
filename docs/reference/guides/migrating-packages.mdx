@@ -504,3 +504,15 @@ The `@thestralui/ui/runtime/ports/frontend` entry and its `bindFrontend` and
 `bindComponentHost` and the `ThestralUIProvider` binding from
 `@thestralui/ui/runtime/ports/component-host`. Browser Select constructs its own
 option and group hosts when first used.
+
+Use `FontLanguage` to scope localized fonts. For an adapter that already holds
+the classes from `LanguageClasses`, call `languageScope(children, classes)`
+from `@thestralui/ui/styling/typography/FontLanguage`. The `getThemedChildren`
+helper now accepts theme state only. Its `{ languageClassName }` overload is
+retired.
+
+For a paint callback use `afterNextPaint` from
+`@thestralui/ui/runtime/ports/afterPaint`. The browser-only
+`@thestralui/web/environment/after-paint` entry and `bindAfterPaint` on the UI
+entry have retired. The installed renderer supplies the frame clock used by
+this operation.
