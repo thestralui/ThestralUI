@@ -105,3 +105,68 @@ test('unscoped writes inherited from startup cannot join sibling buffers or accu
   await delay(0)
   expect(getAllRules()).toEqual([])
 })
+
+test('interleaved SSR streams reuse an uncompiled rule id without sharing its CSS or nonce', async () => {
+  const { Suspense, use } = await import('react')
+  const { renderToReadableStream } = await import('react-dom/server')
+  const { getStyleTags, setNonce } = await import('thestralui/styling')
+  const config = createThestralUI(getDefaultThestralUIConfig('web'))
+  const id = '_shared_stream'
+  const open = (color: string, nonce: string) =>
+    withCSSRequest(async () => {
+      const pending = Promise.withResolvers<void>()
+      const rule = '.' + id + '{color:' + color + '}'
+      setNonce(nonce)
+      function Style({ late = false }: { late?: boolean }) {
+        if (late) use(pending.promise)
+        updateRules(id, [rule])
+        return getStyleTags([['color', color, id, undefined, [rule]]])
+      }
+      const stream = await renderToReadableStream(
+        <main>
+          <Style />
+          <Suspense fallback={<span>pending</span>}>
+            <Style late />
+          </Suspense>
+        </main>
+      )
+      // Observe a real shell before opening the sibling or releasing suspense.
+      // React can otherwise coalesce both renders into a single response.
+      const [head, body] = stream.tee()
+      const reader = head.getReader()
+      const chunk = await reader.read()
+      void reader.cancel()
+      expect(new TextDecoder().decode(chunk.value)).toContain('pending')
+      const html = new Response(body).text()
+      const extract = () => config.getNewCSS({ exclude: 'design-system' })
+      const shell = extract()
+      const result = stream.allReady.then(async () => ({
+        html: await html,
+        shell,
+        tail: extract(),
+        rules: getAllRules(),
+      }))
+      return { release: pending.resolve, result, rule, nonce }
+    })
+
+  const first = await open('red', 'first-request')
+  const second = await open('blue', 'second-request')
+  second.release()
+  await second.result
+  first.release()
+  for (const [own, other] of [
+    [first, second],
+    [second, first],
+  ]) {
+    const { html, shell, tail, rules } = await own.result
+    expect(shell).toBe(own.rule)
+    expect(tail).toBe('')
+    expect(rules).toEqual([own.rule])
+    expect(html).toContain('pending')
+    expect(
+      html.split('<style nonce="' + own.nonce + '">' + own.rule + '</style>')
+    ).toHaveLength(3)
+    expect(html).not.toContain(other.nonce)
+    expect(html).not.toContain(other.rule)
+  }
+})
