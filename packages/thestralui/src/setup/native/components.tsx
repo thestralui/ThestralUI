@@ -19,10 +19,6 @@ export function NativePortal({
   return <binding.Portal hostName={hostName}>{children}</binding.Portal>
 }
 
-// Teleport measures the host itself to lay out the source's absolute children.
-// An empty destination without a height leaves those children at zero size.
-const fillHost = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }
-
 /**
  * Renders a teleport PortalHost when available.
  * Returns null when teleport is not set up.
@@ -30,9 +26,7 @@ const fillHost = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }
 export function NativePortalHost({ name, fill }: NativePortalHostProps): ReactNode {
   const binding = portalBinding()
   if (!binding) return null
-  if ('preservesContext' in binding) return <binding.PortalHost name={name} fill={fill} />
-  const { PortalHost, hostStyle } = binding
-  return <PortalHost name={name} style={hostStyle ?? (fill ? fillHost : undefined)} />
+  return <binding.PortalHost name={name} fill={fill} />
 }
 
 /**

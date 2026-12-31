@@ -1,3 +1,4 @@
+import { installTestPortal } from './nativePortalFixture'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
@@ -566,7 +567,7 @@ test('dialog portals target their own window, including named hosts and nested d
 
 test('teleport uses distinct root names for the presenter and each modal window', async () => {
   const previous = getPortal().state
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     Portal: 'TeleportItem',
     PortalHost: 'TeleportHost',
   })

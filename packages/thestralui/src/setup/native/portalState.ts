@@ -1,7 +1,6 @@
 import { checkedRuntime } from '@thestralui/ui/runtime/runtime'
 import type { PortalBinding } from '@thestralui/contracts/overlay/portal'
 import type { NativePortalState } from './types'
-import type { ComponentType } from 'react'
 
 type Selection = { state: NativePortalState; binding?: PortalBinding }
 
@@ -44,20 +43,7 @@ export function installPortal(create: () => PortalBinding | undefined): void {
   overlay().portal = { state: { enabled: true, type: 'teleport' }, binding }
 }
 
-// Older hosts provide the two raw components. One also supplies the host style.
-type LegacyPortal = {
-  Portal: PortalBinding['Portal']
-  PortalHost: ComponentType<{ name: string; style?: object }>
-  PortalProvider?: PortalBinding['PortalProvider']
-  hostStyle?: object
-}
-
-export function portalBinding(): PortalBinding | LegacyPortal | undefined {
+export function portalBinding(): PortalBinding | undefined {
   const selected = selection()
-  if (selected.state.type !== 'teleport') return
-  if (selected.binding) return selected.binding
-  const legacy = (
-    globalThis as typeof globalThis & { __thestralui_teleport?: LegacyPortal }
-  ).__thestralui_teleport
-  if (legacy?.Portal && legacy.PortalHost) return legacy
+  if (selected.state.type === 'teleport') return selected.binding
 }
