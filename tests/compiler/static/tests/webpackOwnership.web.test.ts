@@ -1,15 +1,17 @@
 // @vitest-environment node
 import { writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { afterAll, describe, expect, test } from 'vitest'
 import type { LoaderContext, Module } from 'webpack'
 import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 
+const load = createRequire(import.meta.url)
 const project = createTestWorkspace('webpack-ownership-')
 afterAll(project.dispose)
 
 describe('webpack compilation ownership', () => {
-  test('importing the loader leaves the host environment and stack limit untouched', async () => {
+  test('importing the loader leaves the host environment and stack limit untouched', () => {
     const snapshot = () => ({
       target: process.env.THESTRALUI_TARGET,
       server: process.env.THESTRALUI_IS_SERVER,
@@ -18,17 +20,19 @@ describe('webpack compilation ownership', () => {
       controller: Object.hasOwn(globalThis, '__thestralui_webpack_zero_controllers__'),
     })
     const original = snapshot()
-    await import('../../../../devtools/bundlers/webpack/src/index')
+    load('thestralui-loader')
     expect(snapshot()).toEqual(original)
   })
 
-  test('overlapping compilations can reuse an island id and replay only their own cached CSS', async () => {
+  test('overlapping compilations can reuse an island id and replay only their own cached CSS', () => {
     const {
       webpackBuild,
       bindWebpackIsland,
       publishZeroBuildInfo,
       collectZeroBuildInfo,
-    } = await import('../../../../devtools/bundlers/webpack/src/zeroRuntime')
+    } = load(
+      join(load.resolve('thestralui-loader/package.json'), '../dist/cjs/zeroRuntime.cjs')
+    ) as typeof import('../../../../devtools/bundlers/webpack/src/zeroRuntime')
     const root = project.root
     const resource = join(root, 'Panel.tsx')
     writeFileSync(resource, 'export default function Panel() { return null }')
