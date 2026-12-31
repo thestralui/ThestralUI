@@ -14,8 +14,8 @@ export function listenForEvents(
   ) => void
 ) {
   const apply = (method: 'addEventListener' | 'removeEventListener') =>
-    change((target, type, listener, capture) =>
-      target?.[method](type, listener as EventListener, capture)
+    change((target, type, listener, ...options) =>
+      target?.[method](type, listener as EventListener, ...options)
     )
   apply('addEventListener')
   return () => apply('removeEventListener')
