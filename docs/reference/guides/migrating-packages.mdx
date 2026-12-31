@@ -511,11 +511,10 @@ classes from `LanguageClasses`, import `languageScopeProps` from
 `languageScopeProps(classes)` on a span. The `getThemedChildren` helper now
 accepts theme state only. Its `{ languageClassName }` overload is retired.
 
-For a paint callback use `afterNextPaint` from
-`@thestralui/ui/runtime/ports/afterPaint`. The browser-only
-`@thestralui/web/environment/after-paint` entry and `bindAfterPaint` on the UI
-entry have retired. The installed renderer supplies the frame clock used by
-this operation.
+Import `afterNextPaint` from `@thestralui/web/environment/component-frames`
+in place of `@thestralui/web/environment/after-paint`. Both animation frames
+and cancellation use the window that scheduled the transition. The UI adapter
+continues to receive this operation through `bindAfterPaint`.
 
 The UI build now determines `isWeb` from the selected renderer. Custom hosts
 calling `bindRuntimeEnvironment` omit that field. Device flags remain runtime

@@ -1,11 +1,5 @@
-import { ThestralUIProvider as renderer } from './component-host'
+export let afterNextPaint: (run: () => void) => () => void
 
-// A layout effect can flush passive effects before paint. Wait for the next
-// two frames so the browser paints the enter styles before the transition.
-export function afterNextPaint(run: () => void): () => void {
-  const { requestFrame, cancelFrame } = renderer
-  let frame = requestFrame(() => {
-    frame = requestFrame(run)
-  })
-  return () => cancelFrame(frame)
+export function bindAfterPaint(host: { afterNextPaint: typeof afterNextPaint }) {
+  ;({ afterNextPaint } = host)
 }

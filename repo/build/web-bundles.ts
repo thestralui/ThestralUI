@@ -325,7 +325,7 @@ for (const { id, key, receiver } of slots) {
     ].includes(key)
   )
     required.add(id)
-  if (key === 'webPressKeys') required.delete(id)
+  if (key === 'webPressKeys' || key === 'afterNextPaint') required.delete(id)
 }
 const groups = new Map<string, Slot[]>()
 for (const slot of slots) {
