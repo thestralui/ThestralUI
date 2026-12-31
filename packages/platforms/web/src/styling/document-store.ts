@@ -1,5 +1,5 @@
-import { perDocument } from '../../styling/browserStyles'
-import type { GetCSSState } from '../../styling/design-system'
+import { perDocument } from './browserStyles'
+import type { GetCSSState } from './design-system'
 
 export type RuleStore = {
   rules: Record<string, [text: string, rules: string[]]>

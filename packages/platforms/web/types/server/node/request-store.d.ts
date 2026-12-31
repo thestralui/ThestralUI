@@ -1,5 +1,5 @@
 import type { GetCSSState } from '../../styling/design-system.js';
-import { type RuleStore } from '../browser/request-store.js';
+import { type RuleStore } from '../../styling/document-store.js';
 /**
  * Run one server render and all its CSS extractions together. Classic React
  * DOM streams schedule work in child tasks, so establish the request before

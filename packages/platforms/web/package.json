@@ -140,13 +140,13 @@
         "require": "./dist/cjs/server/node/request-store.cjs",
         "default": "./dist/esm/server/node/request-store.mjs"
       },
-      "browser": "./dist/esm/server/browser/request-store.mjs",
+      "browser": "./dist/esm/styling/document-store.mjs",
       "module": "./dist/esm/server/node/request-store.mjs",
       "import": "./dist/esm/server/node/request-store.mjs",
       "require": "./dist/cjs/server/node/request-store.cjs",
       "default": "./dist/esm/server/node/request-store.mjs"
     },
-    "./server/browser/request-store": null,
+    "./styling/document-store": null,
     "./*": {
       "types": "./types/*.d.ts",
       "thestralui-compiler": {

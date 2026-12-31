@@ -6,7 +6,7 @@ import {
   getCSSState as getCursor,
   ruleStore as persistent,
   type RuleStore,
-} from '../browser/request-store'
+} from '../../styling/document-store'
 
 const createStore = (): RuleStore => ({ rules: Object.create(null) })
 // Island loaders mount in a browser effect. Only full renders collect CSS per request.
