@@ -1,3 +1,4 @@
+import { listenForEvents } from '../input/component-events'
 import { DocumentMarker } from './document-marker'
 
 type Host = NonNullable<React.ComponentRef<'div'>['parentElement']>
@@ -29,12 +30,10 @@ export function observeSelectPosition(reference: unknown, update: () => void) {
       update()
   }
   update()
-  win?.addEventListener('resize', update)
-  doc.addEventListener('scroll', onScroll, true)
-  return () => {
-    win?.removeEventListener('resize', update)
-    doc.removeEventListener('scroll', onScroll, true)
-  }
+  return listenForEvents((listen) => {
+    listen(win, 'resize', update)
+    listen(doc, 'scroll', onScroll, true)
+  })
 }
 
 export function revealSelectOption(host: Host | null | undefined) {

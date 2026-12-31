@@ -1,3 +1,4 @@
+import { listenForEvents } from './component-events'
 type TextField = HTMLInputElement | HTMLTextAreaElement
 
 export function isTextArea(host: TextField) {
@@ -24,12 +25,10 @@ export function observeSelection(
     onSelectionChange({ nativeEvent: { selection: { start, end } } })
   }
 
-  node.addEventListener('selectionchange', handleSelectionChange)
-  node.addEventListener('select', handleSelectionChange)
-  return () => {
-    node.removeEventListener('selectionchange', handleSelectionChange)
-    node.removeEventListener('select', handleSelectionChange)
-  }
+  return listenForEvents((listen) => {
+    listen(node, 'selectionchange', handleSelectionChange)
+    listen(node, 'select', handleSelectionChange)
+  })
 }
 
 export function applySelection(

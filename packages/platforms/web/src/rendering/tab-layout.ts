@@ -1,3 +1,4 @@
+import { listenForEvents } from '../input/component-events'
 type Host = NonNullable<React.ComponentRef<'div'>['parentElement']>
 
 export function restoreTabFocus(host: unknown) {
@@ -49,13 +50,13 @@ export function observeTabLayout(
     attributeFilter: ['class', 'style'],
   })
   // Sticky tabs move in the viewport without changing their layout box.
-  doc.addEventListener('scroll', updateTriggerSize, true)
-  list.addEventListener('transitionend', updateTriggerSize)
-  list.addEventListener('animationend', updateTriggerSize)
+  const disconnect = listenForEvents((listen) => {
+    listen(doc, 'scroll', updateTriggerSize, true)
+    listen(list, 'transitionend', updateTriggerSize)
+    listen(list, 'animationend', updateTriggerSize)
+  })
   return () => {
-    doc.removeEventListener('scroll', updateTriggerSize, true)
-    list.removeEventListener('transitionend', updateTriggerSize)
-    list.removeEventListener('animationend', updateTriggerSize)
+    disconnect()
     positions.disconnect()
     observer.disconnect()
   }
