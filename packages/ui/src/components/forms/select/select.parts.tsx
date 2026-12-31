@@ -1,6 +1,10 @@
 import { createComponent } from '../../../styling/createComponent'
 import { htmlTemplates } from '../../../styling/html/htmlHosts'
-import { htmlHostConfig, htmlStaticConfig, htmlTextStaticConfig } from '../../../styling/html/htmlStaticConfig'
+import {
+  htmlHostConfig,
+  htmlStaticConfig,
+  htmlTextStaticConfig,
+} from '../../../styling/html/htmlStaticConfig'
 import { selectValue } from '../../../runtime/ports/select-field'
 import { optionLayout } from '../../../runtime/ports/select-layout'
 import { guardDrawnControl } from '../../../runtime/ports/control-mode'
@@ -25,7 +29,8 @@ import { styled } from '../../../styling/styled'
 import { Text } from '../../../styling/types/native-view'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { useEvent } from '../../../runtime/event'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { selectMessages } from '../../../behaviors/messages/en'
 import { View } from '../../../styling/types/native-view'
 import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { FocusScopeController } from '../../../behaviors/focus/scope/FocusScopeController'
@@ -141,7 +146,7 @@ export const SelectValue = createStyledHOC(
   SelectValueFrame,
   function SelectValue(propsIn: SelectValueExtraProps, forwardedRef) {
     const context = useSelectContext(propsIn.scope)
-    const messages = useMessages()
+    const messages = useComponentMessages(selectMessages)
     const {
       scope,
       children: childrenProp,
@@ -327,8 +332,12 @@ let hosts: SelectHosts | undefined
 function getSelectHosts() {
   if (!isWeb) return null
   return (hosts ??= {
-    option: createComponent(htmlHostConfig(htmlTextStaticConfig, htmlTemplates.option.type)),
-    optgroup: createComponent(htmlHostConfig(htmlStaticConfig, htmlTemplates.optgroup.type)),
+    option: createComponent(
+      htmlHostConfig(htmlTextStaticConfig, htmlTemplates.option.type)
+    ),
+    optgroup: createComponent(
+      htmlHostConfig(htmlStaticConfig, htmlTemplates.optgroup.type)
+    ),
   })
 }
 

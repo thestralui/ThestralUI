@@ -1,4 +1,34 @@
-declare const _default: {
+export declare const dialogMessages: {
+    'dialog.close': string;
+};
+export declare const alertDialogMessages: {
+    'alertDialog.action': string;
+    'alertDialog.destructive': string;
+    'alertDialog.cancel': string;
+    'alertDialog.ok': string;
+};
+export declare const selectMessages: {
+    'select.placeholder': string;
+    'select.valueSeparator': string;
+};
+export declare const popoverMessages: {
+    'popover.close': string;
+};
+export declare const sheetMessages: {
+    'sheet.close': string;
+    'sheet.handle': string;
+};
+declare const english: {
+    'dialog.close': string;
+    'alertDialog.action': string;
+    'alertDialog.destructive': string;
+    'alertDialog.cancel': string;
+    'alertDialog.ok': string;
+    'select.placeholder': string;
+    'select.valueSeparator': string;
+    'popover.close': string;
+    'sheet.close': string;
+    'sheet.handle': string;
     'menu.open': string;
     'menu.loading': string;
     'menu.error': string;
@@ -6,11 +36,6 @@ declare const _default: {
     'menu.label': string;
     'menu.close': string;
     'anchor.error': string;
-    'dialog.close': string;
-    'alertDialog.action': string;
-    'alertDialog.destructive': string;
-    'alertDialog.cancel': string;
-    'alertDialog.ok': string;
     'field.required': string;
     'alert.dismiss': string;
     'badge.overflow': string;
@@ -24,11 +49,6 @@ declare const _default: {
     'checkbox.checked': string;
     'checkbox.unchecked': string;
     'checkbox.mixed': string;
-    'select.placeholder': string;
-    'select.valueSeparator': string;
-    'popover.close': string;
-    'sheet.close': string;
-    'sheet.handle': string;
     'slider.minimum': string;
     'slider.maximum': string;
     'slider.value': string;
@@ -50,5 +70,5 @@ declare const _default: {
     'presentation.share': string;
     'presentation.cancel': string;
 };
-export default _default;
+export default english;
 //# sourceMappingURL=en.d.ts.map

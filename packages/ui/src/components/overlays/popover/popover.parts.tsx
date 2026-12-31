@@ -32,7 +32,8 @@ import { createStyledContext } from '../../../styling/createStyledContext'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { useCreateShallowSetState } from '../../../styling/state/is-equal-shallow'
 import { useEvent } from '../../../runtime/event'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { popoverMessages } from '../../../behaviors/messages/en'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { getPressLabelProps } from '../../../behaviors/accessibility/getPressLabelProps'
 import { View } from '../../../styling/types/native-view'
@@ -895,7 +896,7 @@ function PopoverPortal({
 }) {
   'use no memo'
 
-  const messages = useMessages()
+  const messages = useComponentMessages(popoverMessages)
   let content = children
 
   // native without teleport
@@ -1185,7 +1186,7 @@ export const PopoverClose = createRefComponent<ThestralUIElement, PopoverClosePr
   function PopoverClose(props: ScopedPopoverProps<PopoverCloseProps>, forwardedRef) {
     const { scope, className, ...rest } = props
     const context = usePopoverContext(scope)
-    const messages = useMessages()
+    const messages = useComponentMessages(popoverMessages)
     return (
       <YStack
         {...(!rest.accessibilityLabel &&

@@ -18,7 +18,8 @@ import { createRefComponent } from '../../../runtime/refs/compose-refs'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { styled } from '../../../styling/styled'
 import { getPressLabelProps } from '../../../behaviors/accessibility/getPressLabelProps'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { sheetMessages } from '../../../behaviors/messages/en'
 import { View, type ViewProps } from '../../../styling/types/native-view'
 import { type GetProps, type ThestralUIElement } from '../../../styling/types/types'
 import { resolveViewZIndex } from '../../../behaviors/layering/portal/helpers'
@@ -121,7 +122,7 @@ export const SheetHandle = createStyledHOC(
       if (props.onPress === undefined) delete props.onPress
     }
     const context = useSheetContext(scope)
-    const messages = useMessages()
+    const messages = useComponentMessages(sheetMessages)
     useNativeGrabber(context.onlyShowContainer)
     const composedRef = useComposedRefs<ThestralUIElement>(
       context.handleRef,
@@ -180,7 +181,7 @@ export const SheetOverlay = createStyledHOC(
     const context = useSheetContext(scope)
     const adapted = useAdaptedOverlay()
     const registerOverlay = useContext(SheetOverlayLayerContext)
-    const messages = useMessages()
+    const messages = useComponentMessages(sheetMessages)
     const didWarn = useRef(false)
 
     useIsomorphicLayoutEffect(() => {
