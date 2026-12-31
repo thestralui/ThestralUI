@@ -131,12 +131,22 @@ test('two windows insert the same rule id once each into their own document with
   const { insertStyleRules, setNonce } = await import('thestralui/styling')
   const left = frame()
   const right = frame()
+  const { getCSSState, withCSSRequest } =
+    await import('@thestralui/web/server/node/request-store')
+  const session = { static: null }
+  const cursors = new Map<Window, ReturnType<typeof getCSSState>>()
   const id = '_host_shared'
   function insert(target: Window, color: string, nonce?: string) {
     vi.stubGlobal('window', target)
     vi.stubGlobal('document', target.document)
     try {
-      if (nonce) setNonce(nonce)
+      const cursor = withCSSRequest(() => getCSSState(session))
+      if (nonce) {
+        setNonce(nonce)
+        cursors.set(target, cursor)
+      } else {
+        expect(cursor).toBe(cursors.get(target))
+      }
       insertStyleRules({
         [id]: ['color', color, id, undefined, ['.' + id + '{color:' + color + '}']],
       })
@@ -148,6 +158,7 @@ test('two windows insert the same rule id once each into their own document with
   insert(right, 'blue', 'right')
   insert(left, 'blue')
   insert(right, 'red')
+  expect(cursors.get(left)).not.toBe(cursors.get(right))
 
   for (const [target, color, nonce] of [
     [left, 'red', 'left'],

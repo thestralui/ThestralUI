@@ -1,17 +1,14 @@
 import { cache } from 'react'
-import { hasDocument, perDocument } from '../../styling/browserStyles'
+import { hasDocument } from '../../styling/browserStyles'
 import type { GetCSSState } from '../../styling/design-system'
 
-type RuleStore = {
-  rules: Record<string, [text: string, rules: string[]]>
-  sorted?: string[]
-  cursors?: WeakMap<GetCSSState, GetCSSState>
-  owner?: number
-  nonce?: string
-  tags?: Map<string, { text: string; css: string }>
-}
+import {
+  getCSSState as getCursor,
+  ruleStore as persistent,
+  type RuleStore,
+} from '../browser/request-store'
+
 const createStore = (): RuleStore => ({ rules: Object.create(null) })
-const persistent = perDocument(createStore)
 // Island loaders mount in a browser effect. Only full renders collect CSS per request.
 const server =
   process.env.THESTRALUI_TARGET === 'web' &&
@@ -56,16 +53,10 @@ function currentRequest(write = false) {
 }
 
 export function getCSSState(session: GetCSSState): GetCSSState {
-  const cursors = server
-    ? currentRequest()?.cursors
-    : (persistent().cursors ??= new WeakMap())
+  if (!server) return getCursor(session)
+  const cursors = currentRequest()?.cursors
   // Unscoped callers must not consume another response's cursor.
-  let state = cursors?.get(session)
-  if (!state) {
-    state = { static: null }
-    cursors?.set(session, state)
-  }
-  return state
+  return cursors ? getCursor(session, cursors) : { static: null }
 }
 
 // Legacy synchronous renderers can extract immediately without a wrapper.
