@@ -164,8 +164,9 @@ function compilerStamp() {
   )}`
 }
 
-const compilerVersion = compilerStamp()
-export const compilerBuildHash: string = contentHash(compilerVersion)
+export function compilerBuildHash(): string {
+  return contentHash(compilerStamp())
+}
 
 /**
  * The non-module half of every plan cache key. Null when the project named no
@@ -205,7 +206,7 @@ export function compilerProjectStamp(input: {
     stableStringify({
       schema: PLAN_CACHE_SCHEMA_VERSION,
       plan: LOWERED_MODULE_PLAN_VERSION,
-      packages: [compilerVersion, ...input.hostVersions].sort(),
+      packages: [compilerStamp(), ...input.hostVersions].sort(),
       target: input.target,
       development: input.development,
       componentModules: input.componentModules.map(({ moduleName, id }) => [
@@ -317,22 +318,9 @@ export class CompilerFrontend {
   }
 
   compile(input: CompilerInput): Promise<CompilerResult> {
-    // compiling must not leak process-global state: internal stages set
-    // THESTRALUI_TARGET / IS_STATIC while evaluating modules for a platform, and
-    // an embedder (or a test that renders at runtime after compiling) must see
-    // its own environment unchanged afterward
-    const operation = this.queue.then(async () => {
-      const previousTarget = process.env.THESTRALUI_TARGET
-      const previousStatic = process.env.IS_STATIC
-      try {
-        return await this.compileNow(input)
-      } finally {
-        if (previousTarget === undefined) delete process.env.THESTRALUI_TARGET
-        else process.env.THESTRALUI_TARGET = previousTarget
-        if (previousStatic === undefined) delete process.env.IS_STATIC
-        else process.env.IS_STATIC = previousStatic
-      }
-    })
+    // Only synchronous evaluation scopes borrow process flags. Restoring a
+    // snapshot after awaiting a host callback would overwrite the host's edits.
+    const operation = this.queue.then(() => this.compileNow(input))
     this.queue = operation.catch(() => undefined)
     return operation
   }

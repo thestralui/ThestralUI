@@ -866,8 +866,8 @@ export const buildEnvironment = {
       },
       { compilerCacheRoot: cacheRoot, config: thestraluiConfigPath }
     )
-    expect(config.cacheVersion).toBe(`app:${compilerBuildHash}`)
-    expect(compilerBuildHash).toMatch(/^[a-f0-9]{64}$/)
+    expect(config.cacheVersion).toBe(`app:${compilerBuildHash()}`)
+    expect(compilerBuildHash()).toMatch(/^[a-f0-9]{64}$/)
   })
 
   test('reuses per-file plans across processes and recompiles only what an edit reached', async () => {

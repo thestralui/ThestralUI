@@ -448,3 +448,13 @@ Keep mocks in the test project.
 - **`@thestralui/fake-react-native`** — `Pressable`, `usePressability`, `default`, `Platform`, `PlatformColor`, `StyleSheet`, `Image`, `View`, `Text`, `TextInput`, `ScrollView`, `Dimensions`, `PixelRatio`, `Animated`, `Easing`, `Appearance`, `useColorScheme`, `findNodeHandle`, `unstable_batchedUpdates`, `unstable_TextAncestorContext`, `codegenNativeCommands`, `codegenNativeComponent`. Use your React Native test environment or explicit test doubles. The repository’s fake host is private.
 
 - **`@thestralui/fake-react-native/pressEvent`** — `pressEvent`. Create a press event in your test framework.
+
+### Compiler build lifetime
+
+Call `compilerBuildHash()` when configuring a build. The compiler now reads its
+installed files at that point. The previous string export read them during import.
+
+Read `nameToPaths` from the loaded project in place of `getNameToPaths()`, which
+returned an empty table. Pass evaluated component modules to
+`loadThestralUIFromModules` instead of calling `setRequireResult`. A module loaded
+for one build is no longer registered for every subsequent build in the process.

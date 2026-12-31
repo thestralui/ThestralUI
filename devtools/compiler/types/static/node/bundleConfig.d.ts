@@ -32,10 +32,7 @@ export type BundledConfig = {
     dependencies?: string[];
     stampSources?: string[];
 };
-export declare function hasBundledConfigChanged(): boolean;
-export declare const getLoadedConfig: () => ThestralUIInternalConfig | null;
-export declare const setLoadedConfig: (config: ThestralUIInternalConfig) => void;
-export declare function getBundledConfig(props: ThestralUIOptions, rebuild?: boolean): Promise<BundledConfig>;
+export { bundleConfig as getBundledConfig };
 export declare function bundleConfig(props: ThestralUIOptions, rebuild?: boolean): Promise<BundledConfig>;
 export declare function writeThestralUICSS(outputCSS: string, config: ThestralUIInternalConfig): Promise<void>;
 /**
@@ -52,5 +49,4 @@ export declare function getComponentStaticConfigByName(name: string, exported: a
     staticConfig: StaticConfig;
     displayName?: string;
 }>;
-export {};
 //# sourceMappingURL=bundleConfig.d.ts.map
