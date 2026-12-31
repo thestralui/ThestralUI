@@ -2566,17 +2566,6 @@ const formatScanFailure = (
             ? `a clause with more than ${grammarMaxNonPlatformDepth} non-platform conditions`
             : 'an unterminated "("'
 
-const warnScanFailure = (
-  property: string,
-  source: string,
-  failure: string | undefined | null,
-  failureIndex: number
-) => {
-  if (!isProd && process.env.NODE_ENV === 'development') {
-    warnRefusedValue(property, source, formatScanFailure(failure, source, failureIndex))
-  }
-}
-
 const parsedSlices = new WeakMap<object, (string | undefined)[]>()
 
 function ownsSourceLayer(state: GetStyleState, property: string, conditional = false) {
@@ -3312,7 +3301,7 @@ export function walkConditionalValue(
   let lastPayload = ''
   if (typeof value === 'string') {
     const parsed = getConfigRevisionState(state.conf).parseFlatValue(value)
-    const [segments, failure, failureIndex] = parsed
+    const segments = parsed[0]
     if (!isProd && process.env.NODE_ENV === 'development') {
       const syntax = getSetting('styleValueSyntax')
       if (syntax === 'object') {
@@ -3368,7 +3357,7 @@ export function walkConditionalValue(
         process.env.NODE_ENV !== 'production' &&
         warnMode &&
         !chainCount &&
-        (failure === 'invalid-character' || failure === 'stray-comment-close')
+        (parsed[1] === 'invalid-character' || parsed[1] === 'stray-comment-close')
       ) {
         emitConditionalValue(
           state,
@@ -3381,8 +3370,8 @@ export function walkConditionalValue(
           contextOnly
         )
         hasBase = true
-      } else if (warnMode) {
-        warnScanFailure(property, value, failure, failureIndex)
+      } else if (warnMode && !isProd && process.env.NODE_ENV === 'development') {
+        warnRefusedValue(property, value, formatScanFailure(parsed[1], value, parsed[2]))
       }
     }
     let lastPayloadStart = 0
@@ -3392,10 +3381,16 @@ export function walkConditionalValue(
       const flags = segments[index + 4]
       if (flags & 1) continue
       if (!(flags & 4) || !(flags & 2)) {
-        if (warnMode) warnScanFailure(property, value, failure, failureIndex)
+        if (warnMode && !isProd && process.env.NODE_ENV === 'development') {
+          warnRefusedValue(
+            property,
+            value,
+            formatScanFailure(parsed[1], value, parsed[2])
+          )
+        }
         continue
       }
-      lastPayloadStart = start
+      if (!isProd && process.env.NODE_ENV !== 'production') lastPayloadStart = start
       if (start === end) {
         if (warnMode && !isProd && process.env.NODE_ENV === 'development') {
           warnRefusedValue(property, value, 'a conditional clause has no value')

@@ -73,7 +73,9 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
   // under this id and need to be notified when our propsKey changes.
   const [, themeState] = useThemeWithState(props, isRoot, true)
 
-  useNativeThemeScope(themeState, props.disable)
+  const useScope =
+    process.env.THESTRALUI_TARGET === 'native' ? useNativeThemeScope : undefined
+  useScope?.(themeState, props.disable)
 
   const disableDirectChildTheme = props['disable-child-theme']
 

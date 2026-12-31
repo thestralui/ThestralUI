@@ -123,7 +123,8 @@ export const SheetHandle = createStyledHOC(
     }
     const context = useSheetContext(scope)
     const messages = useComponentMessages(sheetMessages)
-    useNativeGrabber(context.onlyShowContainer)
+    const useGrabber = isWeb ? undefined : useNativeGrabber
+    useGrabber?.(context.onlyShowContainer)
     const composedRef = useComposedRefs<ThestralUIElement>(
       context.handleRef,
       forwardedRef

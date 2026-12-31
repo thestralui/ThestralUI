@@ -236,8 +236,9 @@ export const useThemeState = (
 
   useEffect(() => {
     if (disable) return
-    return () => cleanupThemeState(r)
-  }, [disable, r])
+    const current = ref.current
+    return () => cleanupThemeState(current)
+  }, [disable])
 
   // Publish only committed renders. Keeping the context object stable allows
   // consumers that read no theme keys to skip palette changes.
