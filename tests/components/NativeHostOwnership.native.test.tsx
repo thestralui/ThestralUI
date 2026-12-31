@@ -137,3 +137,40 @@ test('runtime disposal cancels pending static images once and keeps IDs unique o
     loader.restore()
   }
 })
+
+test('a new setup owns its pointer, portal, capabilities and safe-area listeners', async () => {
+  const { getSafeArea, getPortal } = await import('thestralui/native')
+  const { setupPlatformDriver, getPlatformDriver } = await import('thestralui/styling')
+  const { installTestPortal } = await import('./nativePortalFixture')
+  const runtime = getRuntime()
+  runtime.dispose()
+  const driver = { pseudo: { subscribe: vi.fn(() => () => {}) } }
+  const safeArea = getSafeArea()
+  const change = vi.fn()
+  const media = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia')
+  try {
+    setupPlatformDriver(driver)
+    installTestPortal({ Portal: 'PortalItem', PortalHost: 'PortalHost' })
+    const first = getNativeCapabilities()
+    safeArea.set({ enabled: true, didSetup: true })
+    const detach = safeArea.subscribe(change)
+    setup()
+    setup()
+    expect(getNativeCapabilities()).toBe(first)
+    expect(getPlatformDriver()).toBe(driver)
+    expect(getPortal().ready).toBe(true)
+    expect(safeArea.didSetup).toBe(true)
+    runtime.dispose()
+    setup()
+    expect(getNativeCapabilities()).not.toBe(first)
+    expect(getPlatformDriver()).toBeNull()
+    expect(getPortal().ready).toBe(false)
+    expect(safeArea.didSetup).toBe(false)
+    safeArea.set({ enabled: true, didSetup: true })
+    expect(change).not.toHaveBeenCalled()
+    detach()
+    expect(Object.getOwnPropertyDescriptor(globalThis, 'matchMedia')).toEqual(media)
+  } finally {
+    runtime.dispose()
+  }
+})
