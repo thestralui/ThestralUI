@@ -92,7 +92,7 @@ import { Slot } from './Slot'
 import {
   getThemeProviderScope,
   isThemeDeoptimized,
-  ThemeStateContext,
+  getThemeStateContext,
   getThemeDebugProps,
 } from './theme/useThemeState'
 import { doesRootSchemeMatchSystem } from '../runtime/ports/doesRootSchemeMatchSystem'
@@ -2306,6 +2306,7 @@ export function createComponent<
           rawChildren
         )
     }
+    const ThemeStateContext = getThemeStateContext()
     const hostChildren =
       plainHost && rawChildren && typeof rawChildren === 'object' ? (
         <ThemeStateContext.Provider value={scopeId}>

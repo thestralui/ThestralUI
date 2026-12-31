@@ -13,6 +13,8 @@ export interface Runtime<Config> {
   nativeStyles?: { dispose(): void }
   nativeHosts?: { dispose(): void }
   nativeBridgeIds?: WeakMap<object, number>
+  themeContext?: object
+  configContext?: object
   menuContext?: object
   presentationContext?: object
   systemUi?: {

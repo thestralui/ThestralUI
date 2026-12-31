@@ -92,3 +92,32 @@ test('another module copy shares the realm and refuses an incompatible owner', a
     realm[key] = current
   }
 })
+
+test('an ESM provider supplies the theme to a CommonJS hook and shares imperative config reads', async () => {
+  const { createRequire } = await import('node:module')
+  const require = createRequire(import.meta.url)
+  const { useThemeName } =
+    require('@thestralui/ui/styling/theme/useThemeName') as typeof import('@thestralui/ui/styling/theme/useThemeName')
+  const { getConfig, getTokenValue } =
+    require('@thestralui/ui/styling/config') as typeof import('@thestralui/ui/styling/config')
+  expect(require.resolve('@thestralui/ui/styling/theme/useThemeName')).toMatch(/\.cjs$/)
+  const defaults = getDefaultThestralUIConfig('web')
+  const config = createThestralUI(defaults)
+  const Probe = () => <output>{useThemeName()}</output>
+  const scene = (name: 'light' | 'dark') => (
+    <ThestralUIProvider config={config} defaultTheme={name}>
+      <Probe />
+    </ThestralUIProvider>
+  )
+  expect(getConfig()).toBe(config)
+  expect(getTokenValue('1', 'size')).toBe(defaults.tokens.size[1].val)
+  const view = render(scene('dark'))
+  try {
+    expect(view.container.querySelector('output')?.textContent).toBe('dark')
+    view.rerender(scene('light'))
+    expect(view.container.querySelector('output')?.textContent).toBe('light')
+    expect(getConfig()).toBe(config)
+  } finally {
+    view.unmount()
+  }
+})

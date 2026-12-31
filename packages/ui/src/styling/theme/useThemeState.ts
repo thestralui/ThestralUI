@@ -18,7 +18,8 @@ import { getThemeScheme as getScheme } from '@thestralui/core/theme/themeClassNa
 import { themeUpdateStateKey, type ThemeUpdateLayerInfo } from './themeUpdateState'
 import { getConfig } from '../config'
 import { htmlTemplates } from '../html/htmlHosts'
-import { ThemeConfigContext } from '../ThemeConfigContext'
+import { runtimeState } from '../../runtime/runtime'
+import { getThemeConfigContext } from '../ThemeConfigContext'
 import { MISSING_THEME_MESSAGE } from '../../runtime/constants'
 import type {
   ThestralUIInternalConfig,
@@ -47,6 +48,13 @@ export const isThemeDeoptimized = (state?: ThemeState) =>
   !!(state as RuntimeSnapshot | undefined)?.deopt
 
 export const ThemeStateContext = createContext<ID | ThemeScope | ThemeState>('')
+
+// Context creation is inert. Only a render selects the instance shared by
+// providers and consumers from different dependency graphs.
+export function getThemeStateContext() {
+  return (runtimeState().themeContext ??= ThemeStateContext) as typeof ThemeStateContext
+}
+
 // Compiled native hosts have no theme subscription. When React renders new
 // children concurrently, they need the rendering tree's own palette.
 export const NativeRenderTheme = createContext<{ snapshot?: ThemeState } | null>(null)
@@ -105,9 +113,9 @@ export const useThemeState = (
   'use no memo'
 
   const { disable } = props
-  const scopedConfig = useContext(ThemeConfigContext)
+  const scopedConfig = useContext(getThemeConfigContext())
   const config = scopedConfig ?? (isRoot && props.passThrough ? undefined : getConfig())
-  const outerScope = useContext(ThemeStateContext)
+  const outerScope = useContext(getThemeStateContext())
   const parentScope = isRoot ? '' : outerScope
   const parentId = typeof parentScope === 'string' ? parentScope : parentScope.id
 

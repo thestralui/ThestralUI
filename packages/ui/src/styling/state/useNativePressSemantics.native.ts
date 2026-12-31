@@ -1,5 +1,5 @@
 import { isAndroid } from '../../runtime/environment'
-import { NativeMenuContext } from '../../runtime/overlay/native-menu-context'
+import { getNativeMenuContext } from '../../runtime/overlay/native-menu-context'
 import { use, type ReactElement } from 'react'
 import { hooks } from '../hosts'
 import type { GetStyleResult, StaticConfig } from '../types/types'
@@ -57,7 +57,7 @@ export function useNativePressSemantics(
     viewProps.accessible !== false &&
     viewProps.focusable !== false &&
     viewProps.tabIndex == null &&
-    !use(NativeMenuContext)
+    !use(getNativeMenuContext())
   ) {
     // Both native View implementations map tabIndex to focusable, which installs
     // the Android click listener consumed by Pressability.
@@ -66,5 +66,5 @@ export function useNativePressSemantics(
 }
 
 export function useInsideNativeMenu(): boolean {
-  return isAndroid && use(NativeMenuContext)
+  return isAndroid && use(getNativeMenuContext())
 }

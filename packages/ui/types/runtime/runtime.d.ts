@@ -15,6 +15,8 @@ export interface Runtime<Config> {
         dispose(): void;
     };
     nativeBridgeIds?: WeakMap<object, number>;
+    themeContext?: object;
+    configContext?: object;
     menuContext?: object;
     presentationContext?: object;
     systemUi?: {

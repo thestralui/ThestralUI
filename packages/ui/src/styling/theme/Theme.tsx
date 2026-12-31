@@ -18,7 +18,7 @@ import { useThemeWithState } from './useTheme'
 import {
   getThemeProviderScope,
   getThemeDebugProps,
-  ThemeStateContext,
+  getThemeStateContext,
 } from './useThemeState'
 import type { ThemeState, UseThemeWithStateProps } from '../types/types'
 import { ThemeDebug } from '../../runtime/ports/ThemeDebug'
@@ -85,6 +85,7 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
     ? props.children
     : null
   const mergedRef = useComposedRefs(ref, directChild?.props.ref)
+  const ThemeStateContext = getThemeStateContext()
   const outer = React.useContext(ThemeStateContext)
   const scope = getThemeProviderScope(themeState)!
   function prepareChild(child: React.ReactNode) {
