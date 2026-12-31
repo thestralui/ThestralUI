@@ -5,6 +5,11 @@ import { browserMatrixProjects } from './browser-matrix-setup'
 
 const DRIVERS = ['css', 'reanimated', 'motion'] as const
 const PORT = process.env.PORT || '9000'
+// The drivers run side by side, so they share the worker count the behavior run gets alone.
+const workers = Number(process.env.WEB_TEST_WORKERS)
+const driverWorkers = workers
+  ? { WEB_TEST_WORKERS: String(Math.max(1, Math.floor(workers / DRIVERS.length))) }
+  : undefined
 // esbuild-register resolves tsconfig paths from the invoking app.
 const harness = resolve(import.meta.dir, '../../apps/harness')
 const playwright = [
@@ -91,6 +96,7 @@ async function runDriver(
       PORT,
       REUSE_SERVER: 'true',
       THESTRALUI_TEST_ANIMATION_DRIVER: driver,
+      ...driverWorkers,
     },
     stdout: 'pipe',
     stderr: 'pipe',
