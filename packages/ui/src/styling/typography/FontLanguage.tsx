@@ -9,15 +9,11 @@ export const LanguageClasses = createContext<Record<string, string>>({})
 
 // The component and a portaled subtree use the same CSS boundary. A
 // text component here would add a text ancestor and require a provider.
-export function languageScope(
-  children: React.ReactNode,
-  classes: Record<string, string>
-) {
-  return cloneElement(
-    htmlTemplates.span,
-    { className: Object.values(classes).join(' '), style: { display: 'contents' } },
-    children
-  )
+export function languageScopeProps(classes: Record<string, string>) {
+  return {
+    className: Object.values(classes).join(' '),
+    style: { display: 'contents' },
+  } as const
 }
 
 export const FontLanguage = /* @__PURE__ */ defineComponent(
@@ -27,7 +23,7 @@ export const FontLanguage = /* @__PURE__ */ defineComponent(
       classes[name] = `t_lang-${name}-${language}`
     return (
       <LanguageClasses.Provider value={classes}>
-        {languageScope(children, classes)}
+        {cloneElement(htmlTemplates.span, languageScopeProps(classes), children)}
       </LanguageClasses.Provider>
     )
   },

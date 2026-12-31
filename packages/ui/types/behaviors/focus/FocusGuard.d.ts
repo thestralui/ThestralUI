@@ -5,6 +5,5 @@ declare function FocusGuards(props: React.PropsWithChildren<Record<string, unkno
  * to ensure `focusin` & `focusout` events can be caught consistently.
  */
 declare function useFocusGuards(): void;
-declare const Root: typeof FocusGuards;
-export { FocusGuards, Root, useFocusGuards };
+export { FocusGuards, FocusGuards as Root, useFocusGuards };
 //# sourceMappingURL=FocusGuard.d.ts.map

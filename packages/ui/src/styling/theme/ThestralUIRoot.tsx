@@ -4,7 +4,7 @@ import React from 'react'
 import { useDidFinishSSR } from '../../runtime/hydration'
 import { useThemeConfig } from '../ThemeConfigContext'
 import { ThemeName } from '../types/types'
-import { LanguageClasses, languageScope } from '../typography/FontLanguage'
+import { LanguageClasses, languageScopeProps } from '../typography/FontLanguage'
 import { Theme } from './Theme'
 
 /**
@@ -56,7 +56,11 @@ export function ThestralUIRoot({
 
   return (
     <Theme passThrough={passThrough} forceClassName name={theme}>
-      {Object.keys(languages).length ? languageScope(contents, languages) : contents}
+      {Object.keys(languages).length ? (
+        <span {...languageScopeProps(languages)}>{contents}</span>
+      ) : (
+        contents
+      )}
     </Theme>
   )
 }

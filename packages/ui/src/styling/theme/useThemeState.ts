@@ -1,7 +1,5 @@
-import {
-  supportsDynamicColorIOS,
-  useIsomorphicLayoutEffect,
-} from '../../runtime/environment'
+import { supportsDynamicColorIOS } from '../../runtime/environment'
+import { useIsomorphicLayoutEffect } from '../../runtime/layout-effect'
 import {
   createContext,
   useContext,
@@ -57,7 +55,9 @@ export function getThemeStateContext() {
 
 // Compiled native hosts have no theme subscription. When React renders new
 // children concurrently, they need the rendering tree's own palette.
-export const NativeRenderTheme = createContext<{ snapshot?: ThemeState } | null>(null)
+export const NativeRenderTheme = /* @__PURE__ */ createContext<{
+  snapshot?: ThemeState
+} | null>(null)
 
 type WebThemeScope = ThemeScope & {
   subscribe?: (notify: () => void) => () => void
@@ -237,7 +237,7 @@ export const useThemeState = (
   useEffect(() => {
     if (disable) return
     return () => cleanupThemeState(r)
-  }, [disable])
+  }, [disable, r])
 
   // Publish only committed renders. Keeping the context object stable allows
   // consumers that read no theme keys to skip palette changes.

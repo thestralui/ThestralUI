@@ -130,7 +130,7 @@ export function useTabActivation(
         onKeyDown: (event: React.KeyboardEvent | { nativeEvent: unknown }) => {
           if (!('key' in event) || tabPressBlocked(web, event)) return
           navigation?.moveFocus(event, dir)
-          if (!disabled && [' ', 'Enter'].includes(event.key)) {
+          if (!disabled && (event.key === ' ' || event.key === 'Enter')) {
             activateTab(event, requestSelection)
           }
         },

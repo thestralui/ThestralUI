@@ -25,6 +25,4 @@ function useFocusGuards() {
   React.useEffect(() => retainGuards(DocumentMarker.owner), [])
 }
 
-const Root = FocusGuards
-
-export { FocusGuards, Root, useFocusGuards }
+export { FocusGuards, FocusGuards as Root, useFocusGuards }
