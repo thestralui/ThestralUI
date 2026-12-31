@@ -1783,7 +1783,12 @@ export const getSplitStyles: StyleSplitter = (
   if (effectiveTransition != null) result.effectiveTransition = effectiveTransition
   if (conditionalStates) result.programStates = conditionalStates
   if (usesSafeArea) result.usesSafeArea = true
-  if ((styleState as DirectState).flatUsesWindow) windowDependentStyles.add(result)
+  if (
+    process.env.THESTRALUI_TARGET === 'native' &&
+    (styleState as DirectState).flatUsesWindow
+  ) {
+    windowDependentStyles.add(result)
+  }
   if ((styleState as DirectState).flatDynamicThemeAccess) result.dynamicThemeAccess = true
 
   if (styleState.flatEnterKeys || styleState.flatExitKeys) {

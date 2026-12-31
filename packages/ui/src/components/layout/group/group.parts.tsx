@@ -4,7 +4,7 @@ import { isThestralUIElement } from '../../../styling/isThestralUIElement'
 import { mergeSlotStyleProps } from '../../../styling/mergeSlotStyleProps'
 import { styled } from '../../../styling/styled'
 import { Slot } from '../../../styling/Slot'
-import { isWeb } from '../../../runtime/environment'
+import { isWeb as runtimeIsWeb } from '../../../runtime/environment'
 import { Text } from '../../../styling/types/native-view'
 import { useComposedRefs } from '../../../runtime/refs'
 import type { Scope } from '../../../hooks/create-context'
@@ -18,6 +18,10 @@ import { buttonGroupGap } from './button-group-gap'
 import { createRowDirectionRef } from '../../../runtime/ports/group-direction'
 import { mirrorGroupEdges } from './mirror-group-edges'
 import { useIndex, useIndexedChildren } from './use-indexed-children'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 interface GroupContextValue {
   depth: number
@@ -147,12 +151,14 @@ function createGroup(verticalDefault: boolean) {
       const itemIndices = children.flatMap((child, index) =>
         hasGroupItem(child) ? [index] : []
       )
-      const materialGap = buttonGroupGap(children, GroupItem)
+      const materialGap = isWeb ? undefined : buttonGroupGap(children, GroupItem)
       // Material spaces native buttons apart. Only connected controls
       // should lose corners and borders on the edges they share.
-      const axisGap = vertical ? props.rowGap : props.columnGap
-      const separated = materialGap != null && !!(axisGap ?? props.gap ?? materialGap)
+      const separated =
+        materialGap != null &&
+        !!((vertical ? props.rowGap : props.columnGap) ?? props.gap ?? materialGap)
       const actions =
+        !isWeb &&
         !vertical &&
         !reversed &&
         !props.asChild &&

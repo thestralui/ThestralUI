@@ -23,7 +23,7 @@ export let useEvents: (
   isInsideNativeMenu?: boolean,
   debugName?: string | null,
   hasRealPressEvents?: boolean
-) => unknown
+) => unknown = () => null
 
 export let wrapWithGestureDetector: <T>(
   content: T,
