@@ -33,9 +33,17 @@ function tapPopover(id: string) {
 
 async function openPopover() {
   await tapPopover('native-portal-popover-trigger')
+  // The portal frame can be visible while its caption is still clipped on entry.
+  // Both must be visible within the same opening deadline.
+  const deadline = Date.now() + 5000
   await waitFor(testElement('native-portal-popover-content'))
     .toBeVisible()
     .withTimeout(5000)
+  const remaining = deadline - Date.now()
+  if (remaining <= 0) throw new Error('Popover did not finish opening within 5 seconds')
+  await waitFor(testElement('native-portal-popover-text'))
+    .toBeVisible()
+    .withTimeout(remaining)
 }
 
 async function closePopover() {
