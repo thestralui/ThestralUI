@@ -69,18 +69,6 @@ const ISLAND_SRC = ${JSON.stringify(input.scriptUrl)}
 const CSS_HREF = ${JSON.stringify(input.cssHref)}
 const INTEGRATION = ${JSON.stringify(input.integration)}
 
-function sharedRuntime() {
-  const scope = globalThis
-  if (!scope[${JSON.stringify(ISLAND_RUNTIME_KEY)}]) {
-    scope[${JSON.stringify(ISLAND_RUNTIME_KEY)}] = {
-      react: React,
-      reactDom: ReactDOM,
-      jsxRuntime: JSXRuntime,
-    }
-  }
-  return scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}] ||= new WeakMap()
-}
-
 // The one accepted runtime recovery in zero-runtime mode, and it is loud on
 // purpose. "Unimported" is not decidable at build time for a published zero
 // artifact on Next or Metro, so the loader still guarantees the island has its
@@ -113,15 +101,19 @@ let pending = null
 
 function loadIsland() {
   if (!pending) {
-    const registry = sharedRuntime()
+    globalThis[${JSON.stringify(ISLAND_RUNTIME_KEY)}] ||= {
+      react: React,
+      reactDom: ReactDOM,
+      jsxRuntime: JSXRuntime,
+    }
     pending = new Promise((resolve, reject) => {
       ensureZeroStylesheet()
       const script = document.createElement('script')
       script.src = ISLAND_SRC
       script.async = true
       script.onload = () => {
-        const mod = registry.get(script)
-        registry.delete(script)
+        const mod = script[${JSON.stringify(ISLAND_REGISTRY_KEY)}]
+        delete script[${JSON.stringify(ISLAND_REGISTRY_KEY)}]
         if (mod && mod.id === ISLAND_ID) resolve(mod)
         else reject(new Error('thestralui island ' + ISLAND_ID + ' did not register'))
       }
@@ -209,9 +201,9 @@ export function Island(props) {
 
 // Each child is a classic script. The activating loader owns that script
 // even when a second build reuses both the URL and the island id.
-globalThis[${JSON.stringify(ISLAND_REGISTRY_KEY)}].set(document.currentScript, {
+document.currentScript[${JSON.stringify(ISLAND_REGISTRY_KEY)}] = {
   id: ${JSON.stringify(input.island.id)}, Island,
-})
+}
 `
 }
 

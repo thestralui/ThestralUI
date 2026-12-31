@@ -210,4 +210,7 @@ test('overlapping builds can activate the same island id and URL in one document
   expect(loaded).toHaveLength(2)
   expect(loaded[0]).toBe(entries[1])
   expect(loaded[1]).toBe(entries[0])
+  expect(scope).not.toHaveProperty('__thestralui_islands__')
+  for (const script of scripts)
+    expect(script).not.toHaveProperty('__thestralui_islands__')
 })
