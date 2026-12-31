@@ -69,21 +69,6 @@ const ISLAND_SRC = ${JSON.stringify(input.scriptUrl)}
 const CSS_HREF = ${JSON.stringify(input.cssHref)}
 const INTEGRATION = ${JSON.stringify(input.integration)}
 
-function sharedRuntime() {
-  const scope = globalThis
-  if (!scope[${JSON.stringify(ISLAND_RUNTIME_KEY)}]) {
-    scope[${JSON.stringify(ISLAND_RUNTIME_KEY)}] = {
-      react: React,
-      reactDom: ReactDOM,
-      jsxRuntime: JSXRuntime,
-    }
-  }
-  if (!scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}]) {
-    scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}] = {}
-  }
-  return scope
-}
-
 // The one accepted runtime recovery in zero-runtime mode, and it is loud on
 // purpose. "Unimported" is not decidable at build time for a published zero
 // artifact on Next or Metro, so the loader still guarantees the island has its
@@ -115,18 +100,21 @@ function ensureZeroStylesheet() {
 let pending = null
 
 function loadIsland() {
-  const scope = sharedRuntime()
-  const registered = scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}][ISLAND_ID]
-  if (registered) return Promise.resolve(registered)
   if (!pending) {
+    globalThis[${JSON.stringify(ISLAND_RUNTIME_KEY)}] ||= {
+      react: React,
+      reactDom: ReactDOM,
+      jsxRuntime: JSXRuntime,
+    }
     pending = new Promise((resolve, reject) => {
       ensureZeroStylesheet()
       const script = document.createElement('script')
       script.src = ISLAND_SRC
       script.async = true
       script.onload = () => {
-        const mod = scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}][ISLAND_ID]
-        if (mod) resolve(mod)
+        const mod = script[${JSON.stringify(ISLAND_REGISTRY_KEY)}]
+        delete script[${JSON.stringify(ISLAND_REGISTRY_KEY)}]
+        if (mod && mod.id === ISLAND_ID) resolve(mod)
         else reject(new Error('thestralui island ' + ISLAND_ID + ' did not register'))
       }
       script.onerror = () => reject(new Error('thestralui island ' + ISLAND_ID + ' failed to load ' + ISLAND_SRC))
@@ -211,9 +199,11 @@ export function Island(props) {
   )
 }
 
-const scope = globalThis
-if (!scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}]) scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}] = {}
-scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}][${JSON.stringify(input.island.id)}] = { Island }
+// Each child is a classic script. The activating loader owns that script
+// even when a second build reuses both the URL and the island id.
+document.currentScript[${JSON.stringify(ISLAND_REGISTRY_KEY)}] = {
+  id: ${JSON.stringify(input.island.id)}, Island,
+}
 `
 }
 

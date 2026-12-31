@@ -2,7 +2,6 @@
 // element with program classes and skips the runtime component entirely. The
 // extractor rides the same getSplitStyles pipeline as the runtime, so program
 // lowering and class identity come from one implementation.
-import * as React from 'react'
 import { createRequire } from 'node:module'
 import { expect, test } from 'vitest'
 import {
@@ -14,7 +13,6 @@ import {
 
 import { extractForWeb } from './lib/extract'
 
-window['React'] = React
 const hostCore = createRequire(import.meta.url)(
   'thestralui/styling'
 ) as typeof import('thestralui/styling')

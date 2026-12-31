@@ -54,7 +54,7 @@ export interface OwningPackage {
   manifest: string
 }
 
-const owningPackageCache = new Map<string, OwningPackage | null>()
+type PackageCache = Map<string, OwningPackage | null>
 
 /**
  * The package that owns a module, read from the nearest package.json.
@@ -65,23 +65,31 @@ const owningPackageCache = new Map<string, OwningPackage | null>()
  * whole runtime.
  */
 export function owningPackageOf(id: string): OwningPackage | null {
+  return moduleOwner(id)
+}
+
+function moduleOwner(id: string, cache?: PackageCache): OwningPackage | null {
   const clean = id.split(/[?#]/, 1)[0]!
   if (!clean || clean.startsWith('\0') || !path.isAbsolute(clean)) return null
-  return owningPackageOfDir(path.dirname(clean))
+  return directoryOwner(path.dirname(clean), cache)
 }
 
 /** The same walk from a directory, for the project root itself. */
 export function owningPackageOfDir(from: string): OwningPackage | null {
+  return directoryOwner(from)
+}
+
+function directoryOwner(from: string, cache?: PackageCache): OwningPackage | null {
   if (!from || !path.isAbsolute(from)) return null
   let dir = from
   const visited: string[] = []
   while (true) {
-    const cached = owningPackageCache.get(dir)
+    const cached = cache?.get(dir)
     if (cached !== undefined) {
-      for (const seen of visited) owningPackageCache.set(seen, cached)
+      for (const seen of visited) cache?.set(seen, cached)
       return cached
     }
-    visited.push(dir)
+    if (cache) visited.push(dir)
     const manifest = path.join(dir, 'package.json')
     if (existsSync(manifest)) {
       let owner: OwningPackage | null
@@ -93,12 +101,12 @@ export function owningPackageOfDir(from: string): OwningPackage | null {
       } catch {
         owner = { name: null, manifest }
       }
-      for (const seen of visited) owningPackageCache.set(seen, owner)
+      for (const seen of visited) cache?.set(seen, owner)
       return owner
     }
     const parent = path.dirname(dir)
     if (parent === dir) {
-      for (const seen of visited) owningPackageCache.set(seen, null)
+      for (const seen of visited) cache?.set(seen, null)
       return null
     }
     dir = parent
@@ -117,18 +125,27 @@ export function owningPackageOfDir(from: string): OwningPackage | null {
  * a name-free rule rather than a list of names to carve out.
  */
 export function isThestralUIModuleId(id: string, ownManifest?: string | null): boolean {
-  const owner = owningPackageOf(id)
-  if (!owner?.name) return false
-  if (ownManifest && owner.manifest === ownManifest) return false
+  return !!thestralUIOwner(id, ownManifest)
+}
+
+function thestralUIOwner(id: string, ownManifest?: string | null, cache?: PackageCache) {
+  const owner = moduleOwner(id, cache)
+  if (!owner?.name || owner.manifest === ownManifest) return null
   return owner.name === 'thestralui' || owner.name.startsWith('@thestralui/')
+    ? owner.name
+    : null
 }
 
 export function isForbiddenZeroModuleId(
   id: string,
   ownManifest?: string | null
 ): boolean {
-  if (!isThestralUIModuleId(id, ownManifest)) return false
-  return owningPackageOf(id)?.name !== '@thestralui/web' || !ALLOWED_ZERO_MODULE.test(id)
+  const owner = thestralUIOwner(id, ownManifest)
+  return !!owner && forbiddenModule(id, owner)
+}
+
+function forbiddenModule(id: string, owner: string) {
+  return owner !== '@thestralui/web' || !ALLOWED_ZERO_MODULE.test(id)
 }
 
 function shortestChain(
@@ -180,20 +197,19 @@ export function checkZeroGraph(input: {
   for (const module of input.modules) {
     if (!importersOf.has(module.id)) importersOf.set(module.id, module.importers ?? [])
   }
-  const ownManifest = input.root
-    ? (owningPackageOfDir(input.root)?.manifest ?? null)
-    : null
-  const thestraluiModules = input.modules
-    .map((module) => module.id)
-    .filter((id) => isThestralUIModuleId(id, ownManifest))
-    .sort()
-  const forbidden = thestraluiModules
-    .filter((id) => isForbiddenZeroModuleId(id, ownManifest))
-    .map((id) => ({
-      id,
-      chain: shortestChain(id, input.entries, importersOf),
-      owner: owningPackageOf(id)?.name ?? '',
-    }))
+  // A following build may replace a dependency under the same absolute path.
+  const cache: PackageCache = new Map()
+  const ownManifest = directoryOwner(input.root, cache)?.manifest
+  const thestraluiModules: string[] = []
+  const forbidden: ZeroForbiddenModule[] = []
+  for (const id of input.modules.map((module) => module.id).sort()) {
+    const owner = thestralUIOwner(id, ownManifest, cache)
+    if (!owner) continue
+    thestraluiModules.push(id)
+    if (forbiddenModule(id, owner)) {
+      forbidden.push({ id, owner, chain: shortestChain(id, input.entries, importersOf) })
+    }
+  }
   return { thestraluiModules, forbidden }
 }
 

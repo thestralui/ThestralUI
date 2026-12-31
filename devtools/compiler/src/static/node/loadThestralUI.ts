@@ -8,15 +8,12 @@ import esbuild from 'esbuild'
 import fsExtra from 'fs-extra'
 
 import { requireThestralUICore } from '../helpers/requireThestralUICore'
-import { getNameToPaths, registerRequire, setRequireResult } from './registerRequire'
+import { registerRequire } from './registerRequire'
 import {
   type ThestralUIProjectInfo,
   getComponentStaticConfigByName,
   getBundledConfig,
-  getLoadedConfig,
-  hasBundledConfigChanged,
   loadComponentsSync,
-  setLoadedConfig,
   writeThestralUICSS,
 } from './bundleConfig'
 import { getThestralUIConfigPathFromOptionsConfig } from './getThestralUIConfigPathFromOptionsConfig'
@@ -38,50 +35,15 @@ const getFilledOptions = (propsIn: Partial<ThestralUIOptions>): ThestralUIOption
   ...(propsIn as Partial<ThestralUIOptions>),
 })
 
-let isLoadingPromise: null | Promise<any>
-
 export async function loadThestralUI(
   propsIn: Partial<ThestralUIOptions>,
   rebuild = false
 ): Promise<ThestralUIProjectInfo | null> {
-  if (isLoadingPromise) return await isLoadingPromise
-
-  isLoadingPromise = (async () => {
-    const props = getFilledOptions(propsIn)
-
-    const bundleInfo = await getBundledConfig(props, rebuild)
-    if (!bundleInfo) {
-      throw new Error(
-        `[thestralui] The config and component bundle completed without a project result`
-      )
-    }
-
-    // this affects the bundled config so run it first
-    await generateThemesAndLog(props, rebuild)
-
-    // if they accidently pass in a config without createThestralUI called,call it
-    const maybeThestralUIConfig = bundleInfo.thestraluiConfig as ThestralUIInternalConfig
-    if (maybeThestralUIConfig && !maybeThestralUIConfig.parsed) {
-      const { createThestralUI } = requireThestralUICore(props.platform || 'web')
-      bundleInfo.thestraluiConfig = createThestralUI(
-        bundleInfo.thestraluiConfig
-      ) as ThestralUIInternalConfig
-    }
-
-    if (!hasBundledConfigChanged()) {
-      return bundleInfo
-    }
-
-    await regenerateConfig(props, bundleInfo)
-
-    return bundleInfo
-  })()
-
-  try {
-    return await isLoadingPromise
-  } finally {
-    isLoadingPromise = null
-  }
+  const props = getFilledOptions(propsIn)
+  const bundle = await getBundledConfig(props, rebuild)
+  await generateThemesAndLog(props, rebuild)
+  await regenerateConfig(props, bundle)
+  return bundle
 }
 
 export type EvaluatedThestralUIModule = {
@@ -145,10 +107,7 @@ export async function loadThestralUIFromModules(
     hostCore.installThestralUIConfig(thestraluiConfig as ThestralUIInternalConfig)
   }
 
-  setLoadedConfig(thestraluiConfig as ThestralUIInternalConfig)
-
   const components = evaluated.components.map(({ moduleName, module }) => {
-    setRequireResult(moduleName, module)
     return {
       moduleName,
       nameToInfo: getComponentStaticConfigByName(moduleName, module.default ?? module),
@@ -171,44 +130,16 @@ export async function loadThestralUIFromModules(
   return projectInfo
 }
 
-// debounce a bit
-let waiting = false
-
 export const generateThemesAndLog = async (options: ThestralUIOptions, force = false) => {
-  if (waiting) return
-  if (!options.themeBuilder) return
-  try {
-    waiting = true
-    await new Promise((res) => {
-      setTimeout(res, 30)
-    })
-    const didGenerate = await generateThestralUIThemes(options, force)
-
-    // only logs when changed
-    if (didGenerate) {
-      const whitespaceBefore = `  `
-      colorLog(
-        Color.FgYellow,
-        `${whitespaceBefore}➡ [thestralui] generated themes: ${relative(
-          options.root || process.cwd(),
-          options.themeBuilder.output
-        )}`
-      )
-
-      if (options.outputCSS) {
-        const loadedConfig = getLoadedConfig()
-        if (loadedConfig) {
-          await writeThestralUICSS(options.outputCSS, loadedConfig)
-        }
-      }
-    }
-  } finally {
-    waiting = false
-  }
+  if (!options.themeBuilder || !(await generateThestralUIThemes(options, force))) return
+  colorLog(
+    Color.FgYellow,
+    `  ➡ [thestralui] generated themes: ${relative(
+      options.root || process.cwd(),
+      options.themeBuilder.output
+    )}`
+  )
 }
-
-const last: Record<string, ThestralUIProjectInfo | null> = {}
-const lastVersion: Record<string, string> = {}
 
 const buildConfigDependencies = new WeakMap<ThestralUIOptions, readonly string[]>()
 
@@ -364,34 +295,14 @@ export function loadThestralUISync({
   forceExports?: boolean
   cacheKey?: string
 }): ThestralUIProjectInfo {
-  const key = JSON.stringify(propsIn)
-
-  if (last[key] && !hasBundledConfigChanged()) {
-    if (!lastVersion[key] || lastVersion[key] === cacheKey) {
-      return last[key]!
-    }
-  }
-
-  lastVersion[key] = cacheKey || ''
-
   const props = getFilledOptions(propsIn)
-  const previousIsStatic = process.env.IS_STATIC
-  const previousIsServer = process.env.THESTRALUI_IS_SERVER
-  const runtime: typeof globalThis & { __DEV__?: boolean } = globalThis
-  const previousDev = runtime.__DEV__
-
-  // lets shim require and avoid importing react-native + react-native-web
-  // we just need to read the config around them
-  process.env.IS_STATIC = 'is_static'
-  process.env.THESTRALUI_IS_SERVER = 'true'
-
   const { unregister } = registerRequire(props.platform || 'web', {
     ignoredModules: props.dangerouslyIgnoreStaticEvaluationModules,
     nativePlatform: props.nativePlatform,
   })
-
+  const previousIsStatic = process.env.IS_STATIC
   try {
-    runtime.__DEV__ = process.env.NODE_ENV === 'development'
+    process.env.IS_STATIC = 'is_static'
     // config
     let thestraluiConfig: ThestralUIInternalConfig | null = null
     if (propsIn.config) {
@@ -399,6 +310,8 @@ export function loadThestralUISync({
         propsIn.config,
         propsIn.root
       )
+      if (cacheKey !== undefined)
+        delete nodeRequire.cache[nodeRequire.resolve(configPath)]
       const exp = nodeRequire(configPath)
 
       if (!exp) {
@@ -438,7 +351,7 @@ export function loadThestralUISync({
     const info = {
       components,
       thestraluiConfig,
-      nameToPaths: getNameToPaths(),
+      nameToPaths: {},
     } satisfies ThestralUIProjectInfo
 
     if (info.thestraluiConfig) {
@@ -453,18 +366,10 @@ export function loadThestralUISync({
       )
     }
 
-    last[key] = {
-      ...info,
-      cached: true,
-    }
-
     return info as any
   } finally {
     if (previousIsStatic === undefined) delete process.env.IS_STATIC
     else process.env.IS_STATIC = previousIsStatic
-    if (previousIsServer === undefined) delete process.env.THESTRALUI_IS_SERVER
-    else process.env.THESTRALUI_IS_SERVER = previousIsServer
-    runtime.__DEV__ = previousDev
     unregister()
   }
 }
@@ -512,7 +417,6 @@ export async function getOptions({
 export { resolveWebOrNativeSpecificEntry } from './resolvePlatformEntry'
 
 const defaultPaths = ['thestralui.config.ts', join('src', 'thestralui.config.ts')]
-let hasWarnedOnce = false
 
 async function getDefaultThestralUIConfigPath(root: string, configPath?: string) {
   const searchPaths = [
@@ -527,12 +431,9 @@ async function getDefaultThestralUIConfigPath(root: string, configPath?: string)
     }
   }
 
-  if (!hasWarnedOnce) {
-    hasWarnedOnce = true
-    console.warn(`Warning: couldn't find thestralui.config.ts in the following paths given configuration "${configPath}":
+  console.warn(`Warning: couldn't find thestralui.config.ts in the following paths given configuration "${configPath}":
     ${searchPaths.join(`\n  `)}
   `)
-  }
 }
 
 export type { ThestralUIProjectInfo }
@@ -577,8 +478,12 @@ export async function esbuildWatchFiles(entry: string, onChanged: () => void) {
     ],
   })
 
-  // just returns after dispose is called i think
-  void context.watch()
+  try {
+    await context.watch()
+  } catch (error) {
+    await context.dispose()
+    throw error
+  }
 
   return () => {
     context.dispose()

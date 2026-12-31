@@ -20,14 +20,15 @@ import { SystemLabel } from '../../../styling/systemLabel'
 import { styled } from '../../../styling/styled'
 import { Text } from '../../../styling/types/native-view'
 import { useEvent } from '../../../runtime/event'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { fieldMessages } from '../../../behaviors/messages/en'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { View } from '../../../styling/types/native-view'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { useFieldText, useErrorAnnouncement } from './use-field-text'
 import type { FormFieldRegistration } from '../form'
 import { useFormRegistryContext } from '../form'
-import { focusFocusable } from '../../../runtime/overlay/registry'
+import { useFocusFocusable } from '../../../runtime/overlay/registry'
 import * as React from 'react'
 import { fieldLabel, fieldText, floatsLabel, inlineLabelStyle } from './field-style'
 import {
@@ -513,7 +514,7 @@ const FieldComponent = createStyledHOC(
     }: FieldProps,
     forwardedRef
   ) {
-    const messages = useMessages()
+    const messages = useComponentMessages(fieldMessages)
     const disabledProp = useConfiguration().fieldsetDisabled || ownDisabled
     const form = useFormRegistryContext()
     const {
@@ -1117,6 +1118,7 @@ const FieldComponent = createStyledHOC(
       return registerFormField(fieldId, formRegistration)
     }, [fieldId, formRegistration, registerFormField])
 
+    const focusFocusable = useFocusFocusable()
     const focusControl = React.useCallback(
       (id: string) => {
         if (disabledRef.current) return
@@ -1130,7 +1132,7 @@ const FieldComponent = createStyledHOC(
         }
         focusFocusable(id)
       },
-      [formElementRef]
+      [focusFocusable, formElementRef]
     )
 
     const rootContext = React.useMemo<FieldRootContextValue>(

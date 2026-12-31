@@ -10,10 +10,9 @@ export function retainGuards(
   marker?: HTMLTemplateElement
 ) {
   const doc: GuardDocument | undefined = marker?.ownerDocument ?? current()
-  if (!doc) return
-  const view = doc.defaultView
-  if (!view) return
-  if (!doc[guardKey]) {
+  if (!doc?.defaultView) return
+  let guards = doc[guardKey]
+  if (!guards) {
     const body = doc.body
     const first = createFocusGuard(doc)
     const last = createFocusGuard(doc)
@@ -22,9 +21,9 @@ export function retainGuards(
       if (body.lastElementChild !== last) body.append(last)
     }
     place()
-    const observer = new view.MutationObserver(place)
+    const observer = new doc.defaultView.MutationObserver(place)
     observer.observe(body, { childList: true })
-    doc[guardKey] = {
+    guards = doc[guardKey] = {
       owners: 0,
       dispose() {
         observer.disconnect()
@@ -34,7 +33,6 @@ export function retainGuards(
       },
     }
   }
-  const guards = doc[guardKey]
   guards.owners++
   return () => {
     if (--guards.owners === 0) guards.dispose()

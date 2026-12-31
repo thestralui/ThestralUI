@@ -27,8 +27,9 @@ import { styled } from '../../../styling/styled'
 import { useCreateShallowSetState } from '../../../styling/state/is-equal-shallow'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { useEvent } from '../../../runtime/event'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
-import { registerFocusable } from '../../../runtime/overlay/registry'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { sliderMessages } from '../../../behaviors/messages/en'
+import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { useNativeControlLabel } from '../../../behaviors/accessibility/nativeControlLabels'
 import { clamp } from '@thestralui/core/controls/range'
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
@@ -551,7 +552,7 @@ const SliderThumb = createStyledHOC(
       !isWeb && formatter && value !== undefined
         ? formatter.format(valueStyle === 'percent' ? percent / 100 : value)
         : thumbProps['aria-valuetext']
-    const messages = useMessages()
+    const messages = useComponentMessages(sliderMessages)
     const endpoint = getLabel(index, context.values.length, messages)
     const label = context.label
       ? endpoint
@@ -788,7 +789,7 @@ const SliderComponent = createRefComponent(
       },
     })
 
-    const messages = useMessages()
+    const messages = useComponentMessages(sliderMessages)
     const systemParts = useSliderPlatform(props, Slider)
     const platform = systemParts?.platform
     const iosRange = !isWeb && platform === 'ios' && values.length > 1
@@ -828,12 +829,13 @@ const SliderComponent = createRefComponent(
         }
       }
     })
+    const registerFocusable = useRegisterFocusable()
     React.useEffect(() => {
       if (!isWeb && id) {
         const target = { disabled, focus }
         return registerFocusable(id, target)
       }
-    }, [id, disabled, focus])
+    }, [registerFocusable, id, disabled, focus])
     // Keep the rail as the measurement host. Native focus does not bubble
     // from a view to its adjustable descendants.
     const expose = useComposedRefs(forwardedRef)

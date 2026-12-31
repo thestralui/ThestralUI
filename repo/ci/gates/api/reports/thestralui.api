@@ -25804,7 +25804,7 @@ rgba = export declare function rgba(colorInt: number): {
 setConfig = setConfig: (next: ThestralUIInternalConfig) => void
 setMediaState = setMediaState: (next: MediaQueryState) => void
 setNativeStyleEngine = export declare function setNativeStyleEngine(next: NativeStyleEngine | null): void;
-setNativeStyleEngineFlushListener = setNativeStyleEngineFlushListener: (cb: ((entries: import("@thestralui/contracts/styling/mounted-styles").NativeViewStateUpdate[]) => void) | null) => void
+setNativeStyleEngineFlushListener = export declare function setNativeStyleEngineFlushListener(cb: ((entries: NativeViewStateUpdate[]) => void) | null): void;
 setNonce = export declare function setNonce(_: string): void;
 setRef = export declare function setRef<T>(ref: PossibleRef<T>, value: T): void;
 setupDev = export declare function setupDev(conf: DevConfig): void;
@@ -29851,7 +29851,7 @@ ResponsiveGridProps = export type ResponsiveGridProps = Omit<GetProps<typeof Con
     /** The space between adjacent cells, in layout points. */
     gap?: number;
 };
-Root = Root: typeof FocusGuards
+Root = declare function FocusGuards(props: React.PropsWithChildren<Record<string, unknown>>): React.ReactNode;
 RovingFocusChangeDetails = export type RovingFocusChangeDetails = ThestralUIChangeEventDetails<'keyboard' | 'trigger-focus' | 'focus-out', React.KeyboardEvent | React.MouseEvent | React.FocusEvent>;
 RovingFocusEntryDetails = export type RovingFocusEntryDetails = ThestralUIChangeEventDetails<'trigger-focus', React.FocusEvent>;
 RovingFocusGroup = RovingFocusGroup: import("../../styling/withStaticProperties.js").Combined<import("../../runtime/refs/index.js").RefComponent<import("../../styling/types/types.js").ThestralUIElement, ScopedProps<RovingFocusGroupProps>>, {

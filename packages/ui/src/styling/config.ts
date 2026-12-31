@@ -18,8 +18,6 @@ export type StyleCompat = 'legacy' | 'react-native' | 'web'
 
 export const runtime = () => getRuntime<ThestralUIInternalConfig>()
 
-let setConfigCalledByThisInstance = false
-
 const haventCalledErrorMessage =
   !isProd && process.env.NODE_ENV === 'development'
     ? `
@@ -34,15 +32,14 @@ export const getConfigMaybe = (): ThestralUIInternalConfig | null => {
   if (
     !isProd &&
     process.env.NODE_ENV === 'development' &&
-    !setConfigCalledByThisInstance &&
-    shared?.config
+    shared?.config &&
+    !shared.configuredBy?.has(setConfig)
   ) {
     // defer warning - if createThestralUI runs in THIS instance, it's HMR (safe)
     // if it never runs, it's a true duplicate (warn)
     if (shared.evaluationConfig !== shared.config && !shared.warned && !shared.pending) {
-      shared.pending = true
-      setTimeout(() => {
-        if (!setConfigCalledByThisInstance && !shared.warned) {
+      shared.pending = setTimeout(() => {
+        if (!shared.configuredBy?.has(setConfig) && !shared.warned) {
           shared.warned = true
           console.warn(
             `⚠️⚠️⚠️⚠️⚠️
@@ -52,7 +49,7 @@ ThestralUI: Using global config fallback. This may indicate duplicate thestralui
 ⚠️⚠️⚠️⚠️⚠️`
           )
         }
-        shared.pending = false
+        shared.pending = undefined
       }, 500)
     }
   }
@@ -75,8 +72,10 @@ export function getStyleCompat(): StyleCompat {
 }
 
 export const setConfig = (next: ThestralUIInternalConfig) => {
-  setConfigCalledByThisInstance = true
   const shared = runtime()
+  if (!isProd && process.env.NODE_ENV === 'development') {
+    ;(shared.configuredBy ??= new WeakSet()).add(setConfig)
+  }
   const previousGlobal = shared.config
   prepareConfigRevision(next)
   if (shared.config !== previousGlobal) return
@@ -186,11 +185,9 @@ type DevConfig = {
       }
 }
 
-export let devConfig: DevConfig | undefined
-
 export function setupDev(conf: DevConfig) {
   if (!isProd && process.env.NODE_ENV === 'development') {
-    devConfig = conf
+    runtime().dev = conf
   }
 }
 

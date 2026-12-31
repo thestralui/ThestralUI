@@ -1,6 +1,6 @@
 'use client'
 
-import { useIsomorphicLayoutEffect } from '../../runtime/environment'
+import { useIsomorphicLayoutEffect } from '../../runtime/layout-effect'
 import { useId, useRef, type ComponentProps } from 'react'
 import { DocumentMarker } from '../../runtime/ports/DocumentMarker'
 import { getSetting } from '../config'

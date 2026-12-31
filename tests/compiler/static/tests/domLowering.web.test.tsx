@@ -1,12 +1,9 @@
 import { resolve } from 'node:path'
 
 import { build } from 'esbuild'
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import { extractForNative, extractForWeb } from './lib/extract'
-
-window['React'] = React
 
 const repositoryRoot = resolve(process.cwd(), '../../..')
 

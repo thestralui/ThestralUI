@@ -4,6 +4,7 @@ import { installBindings } from './bindings'
 import { installPlatformBindings } from './platform-bindings'
 import { installHostBindings } from './host-bindings'
 import { getRuntime } from '@thestralui/ui/runtime/runtime'
+import { requestFrame } from '@thestralui/web/environment/component-frames'
 import { initialize } from './initialize'
 import { measure, measureInWindow, measureLayout } from './layout/index'
 import type {
@@ -26,10 +27,7 @@ function prepareRuntime() {
   installBindings()
   installPlatformBindings()
   installHostBindings()
-  getRuntime().requestFrame =
-    typeof requestAnimationFrame === 'function'
-      ? (callback) => requestAnimationFrame(callback)
-      : undefined
+  getRuntime().requestFrame = requestFrame
   initialize()
   installRenderer()
 }

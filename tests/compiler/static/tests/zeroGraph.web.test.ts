@@ -46,6 +46,16 @@ describe('the zero graph gate', () => {
     expect(checked.forbidden).toEqual([])
   })
 
+  test('rechecks the same installed path when a different build replaces its owner', () => {
+    const app = project('app')
+    const manifest = path.resolve(app.runtime, '../../package.json')
+    const graph = { root: app.root, entries: [app.entry], modules: [{ id: app.runtime }] }
+    writeFileSync(manifest, '{"name":"foreign"}')
+    expect(checkZeroGraph(graph).forbidden).toEqual([])
+    writeFileSync(manifest, '{"name":"@thestralui/fixture-runtime"}')
+    expect(checkZeroGraph(graph).forbidden.map(({ id }) => id)).toEqual([app.runtime])
+  })
+
   test('still reports a resolved ThestralUI dependency in that same project', () => {
     const app = project('@thestralui/app')
 

@@ -9,13 +9,22 @@ export interface Runtime<Config> {
   config?: Config
   evaluationConfig?: Config
   warned?: boolean
-  pending?: boolean
+  pending?: ReturnType<typeof setTimeout>
+  configuredBy?: WeakSet<object>
+  dev?: { visualizer?: boolean | { key?: string; delay?: number } }
+  nativeStyleSetup?: object
+  nativeStyles?: { dispose(): void }
+  nativeHosts?: { dispose(): void }
+  nativeBridgeIds?: WeakMap<object, number>
+  themeContext?: object
+  configContext?: object
   menuContext?: object
   presentationContext?: object
   systemUi?: {
     nativeDesign?: boolean
     sameStyleGlass?: object
     menus?: object
+    burnt?: object
     toasts?: { dispose(): void }
     toastNative?: { next: number; indicator?: object }
   }
@@ -29,9 +38,12 @@ export interface Runtime<Config> {
   classes?: WeakMap<object, Record<string, string>>
   originals?: WeakMap<object, Record<string, unknown>>
   tokens?: object
+  controls?: object
   input?: {
+    pointer?: object
     web?: { release?(): void }
     gestures?: {
+      config?: object
       press: {
         enabled: boolean
         Gesture: unknown
@@ -47,6 +59,8 @@ export interface Runtime<Config> {
   media?: { unlisten(): void }
   queries?: object
   matches?: object
+  safeArea?: object
+  matchMedia?: (query: string) => unknown
   disableMediaTouch?: boolean
   themes?: object
   profile?: ((parts: TemplateStringsArray, ...args: unknown[]) => void) & {
@@ -80,8 +94,13 @@ export function getRuntime<Config = unknown>() {
 }
 
 function dispose(this: Runtime<unknown>) {
+  if (process.env.THESTRALUI_TARGET === 'native') {
+    this.nativeStyles?.dispose()
+    this.nativeHosts?.dispose()
+  }
   this.systemUi?.toasts?.dispose()
   if (this.systemUi?.toastNative) this.systemUi.toastNative.indicator = undefined
+  if (process.env.NODE_ENV === 'development' && this.pending) clearTimeout(this.pending)
   this.media?.unlisten()
   this.input?.web?.release?.()
   // Driver registration outlives a mounted app, as does the realm slot itself.
@@ -90,6 +109,7 @@ function dispose(this: Runtime<unknown>) {
       key !== 'version' &&
       key !== 'dispose' &&
       key !== 'motion' &&
+      (process.env.THESTRALUI_TARGET !== 'native' || key !== 'nativeBridgeIds') &&
       key !== 'menuContext' &&
       key !== 'presentationContext'
     )

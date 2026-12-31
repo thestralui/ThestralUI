@@ -1,13 +1,11 @@
 import { transform } from 'esbuild'
 import { createRequire } from 'node:module'
 import { compileFunction } from 'node:vm'
-import * as React from 'react'
+import type * as React from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test } from 'vitest'
 
 import { extractForNative } from './lib/extract'
-
-window['React'] = React
 
 test('lowers logical AND expression on native', async () => {
   const output = await extractForNative(`

@@ -1,3 +1,4 @@
+import { installTestPortal } from './nativePortalFixture'
 import { createContext, createRef, useContext, useImperativeHandle } from 'react'
 import {
   Adapt,
@@ -18,7 +19,7 @@ const config = createThestralUI(getDefaultThestralUIConfig('native'))
 
 test('an adapted Dialog lays its live content out in the sheet with Teleport', async () => {
   const previous = getPortal().state
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     Portal: 'TeleportItem',
     PortalHost: 'TeleportHost',
   })
@@ -211,7 +212,7 @@ test('adapted Select options participate in sheet layout and receive presses wit
   const previous = getPortal().state
   const changed = vi.fn()
   const opened = vi.fn()
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     Portal: 'TeleportItem',
     PortalHost: 'TeleportHost',
   })

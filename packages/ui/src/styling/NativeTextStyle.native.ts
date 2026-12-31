@@ -1,6 +1,6 @@
 import { createContext, use } from 'react'
 import type { NativeTextDefaults } from './NativeTextStyle'
-import { getThemeProviderScope, ThemeStateContext } from './theme/useThemeState'
+import { getThemeProviderScope, getThemeStateContext } from './theme/useThemeState'
 
 export const NativeTextStyleContext = createContext<NativeTextDefaults | null>(null)
 
@@ -13,7 +13,7 @@ export function useNativeTextStyle(ancestor?: React.Context<boolean>, enabled = 
   const defaults = use(NativeTextStyleContext)
   if (!defaults) return null
   if (ancestor && use(ancestor)) return inlineText
-  const scope = getThemeProviderScope(use(ThemeStateContext))
+  const scope = getThemeProviderScope(use(getThemeStateContext()))
   const theme = scope?.current
   if (scope?.layer || (theme && theme.name !== theme.scheme)) return null
   return defaults

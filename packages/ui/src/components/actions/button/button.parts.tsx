@@ -160,7 +160,7 @@ export type UseButtonOptions = {
 // Selecting the hook at module load keeps the development diagnostic out of production bundles.
 const useIconNameWarning =
   process.env.NODE_ENV === 'production'
-    ? () => {}
+    ? undefined
     : function useIconNameWarning(propsIn: ButtonBehaviorProps, isNested: boolean) {
         const { id, icon, iconAfter, children, render } = propsIn
         const checkName =
@@ -225,7 +225,7 @@ export function useButton<Props extends ButtonBehaviorProps>(
   const disabled = useConfiguration().fieldsetDisabled || ownDisabled
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
 
-  useIconNameWarning(propsIn, isNested)
+  useIconNameWarning?.(propsIn, isNested)
 
   if (
     process.env.NODE_ENV !== 'production' &&

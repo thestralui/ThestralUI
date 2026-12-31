@@ -8,7 +8,7 @@ import { ChoiceInput } from '../../../runtime/ports/choice'
 import { useNativeControlLabel } from '../../../behaviors/accessibility/nativeControlLabels'
 import { useComposedRefs } from '../../../runtime/refs'
 import { isWeb as runtimeIsWeb } from '../../../runtime/environment'
-import { registerFocusable } from '../../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
 import { useLabelContext } from '../../typography/label'
 import { useControllableState } from '../../../hooks/use-controllable-state'
@@ -125,6 +125,7 @@ function useNativeRadioBinding(
   checked: boolean
 ) {
   const caption = useNativeControlLabel(id)
+  const registerFocusable = useRegisterFocusable()
   useEffect(() => {
     if (process.env.THESTRALUI_TARGET !== 'native' || !id) return
 
@@ -136,7 +137,7 @@ function useNativeRadioBinding(
       focus: () => {},
     }
     return registerFocusable(id, control)
-  }, [id, value, isDisabled, onChange, checked])
+  }, [registerFocusable, id, value, isDisabled, onChange, checked])
   return caption
 }
 

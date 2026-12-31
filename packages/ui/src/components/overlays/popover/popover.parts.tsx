@@ -1,4 +1,4 @@
-import { createFrontendViews } from '../../../runtime/ports/frontend'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { returnPopoverFocus, virtualAnchor } from '../../../runtime/ports/placement'
 import { guardDrawnControl } from '../../../runtime/control-mode'
 
@@ -32,7 +32,8 @@ import { createStyledContext } from '../../../styling/createStyledContext'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { useCreateShallowSetState } from '../../../styling/state/is-equal-shallow'
 import { useEvent } from '../../../runtime/event'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { popoverMessages } from '../../../behaviors/messages/en'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { getPressLabelProps } from '../../../behaviors/accessibility/getPressLabelProps'
 import { View } from '../../../styling/types/native-view'
@@ -88,7 +89,7 @@ const NativePopoverPlacement = React.createContext<
 >({})
 
 function openPopovers() {
-  const runtime = createFrontendViews('host').getOverlayRuntime()
+  const runtime = renderer.getOverlayRuntime()
   runtime.overlay ??= {}
   return (runtime.overlay.popovers ??= new Set())
 }
@@ -895,7 +896,7 @@ function PopoverPortal({
 }) {
   'use no memo'
 
-  const messages = useMessages()
+  const messages = useComponentMessages(popoverMessages)
   let content = children
 
   // native without teleport
@@ -1185,7 +1186,7 @@ export const PopoverClose = createRefComponent<ThestralUIElement, PopoverClosePr
   function PopoverClose(props: ScopedPopoverProps<PopoverCloseProps>, forwardedRef) {
     const { scope, className, ...rest } = props
     const context = usePopoverContext(scope)
-    const messages = useMessages()
+    const messages = useComponentMessages(popoverMessages)
     return (
       <YStack
         {...(!rest.accessibilityLabel &&

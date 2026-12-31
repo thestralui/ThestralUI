@@ -1,11 +1,8 @@
-import * as React from 'react'
 import { NATIVE_BACKING } from '@thestralui/compiler/html/native-backing'
 import { EVENTS, TAGS, TAG_NAMES } from '@thestralui/core/html'
 import { expect, test } from 'vitest'
 
 import { extractForNative } from './lib/extract'
-
-window['React'] = React
 
 test('every supported semantic tag lowers to its declared primitive', async () => {
   const supported = TAG_NAMES.filter((tag) => TAGS[tag].native !== 'none')

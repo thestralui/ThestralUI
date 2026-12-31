@@ -5,12 +5,12 @@ import {
   useIsomorphicLayoutEffect,
 } from '../../../runtime/environment'
 import { createContext } from '../../../hooks/create-context'
-import { focusFocusable } from '../../../runtime/overlay/registry'
+import { useFocusFocusable } from '../../../runtime/overlay/registry'
 import { SizableText } from '../text'
 import type { GetProps } from '../../../styling/types/types'
 import { createStyledHOC as styledHOC } from '../../../styling/createStyledHOC'
 import { styled } from '../../../styling/styled'
-import { registerNativeControlLabel } from '../../../behaviors/accessibility/nativeControlLabels'
+import { useNativeHost } from '../../../runtime/ports/control-labels'
 import * as React from 'react'
 
 const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
@@ -51,6 +51,7 @@ export type LabelProps = GetProps<typeof LabelFrame> & {
 const useCaption = isWeb ? () => undefined : useNativeCaption
 
 function useNativeCaption(props: LabelProps, htmlFor?: string, externalId?: string) {
+  const { labels } = useNativeHost()
   const [rendered, setRendered] = React.useState<{
     children: React.ReactNode
     text: string
@@ -64,17 +65,18 @@ function useNativeCaption(props: LabelProps, htmlFor?: string, externalId?: stri
         ? rendered?.text
         : undefined)
   useIsomorphicLayoutEffect(() => {
-    if (htmlFor && caption) return registerNativeControlLabel(htmlFor, caption)
-  }, [htmlFor, caption])
+    if (htmlFor && caption) return labels.register(htmlFor, caption)
+  }, [labels, htmlFor, caption])
   useIsomorphicLayoutEffect(() => {
     if (externalId && caption)
-      return registerNativeControlLabel('aria-labelledby:' + externalId, caption)
-  }, [externalId, caption])
+      return labels.register('aria-labelledby:' + externalId, caption)
+  }, [labels, externalId, caption])
 
   return setRendered
 }
 
 export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, outerRef) {
+  const focusFocusable = useFocusFocusable()
   const { htmlFor: explicitTarget, id: idProp, ...labelProps } = props
   const controlRef = React.useRef<React.ComponentRef<'span'> | null>(null)
   const ref = React.useRef<any>(null)

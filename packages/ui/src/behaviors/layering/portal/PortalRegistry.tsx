@@ -3,7 +3,7 @@
 // MIT License Copyright (c) 2020 Mo Gorhom
 
 import { View } from '../../../styling/View'
-import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import { useIsomorphicLayoutEffect } from '../../../runtime/layout-effect'
 import { PortalRelay, portalBinding } from '../../../runtime/overlay/provider'
 
 import { StackZIndexRoot } from '../z-index/StackZIndex'
@@ -337,7 +337,7 @@ function WebPortalProvider({
   )
 }
 
-export const PortalProvider = memo(PortalProviderComponent)
+export const PortalProvider = /* @__PURE__ */ memo(PortalProviderComponent)
 
 export interface PortalHostProps {
   /**
@@ -355,7 +355,9 @@ export interface PortalHostProps {
 }
 const defaultRenderer = (children: React.ReactNode) => <>{children}</>
 
-export const PortalHost = memo(function PortalHost(props: PortalHostProps) {
+export const PortalHost = /* @__PURE__ */ memo(function PortalHost(
+  props: PortalHostProps
+) {
   if (isWeb) {
     return <PortalHostWeb {...props} />
   } else {

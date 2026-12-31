@@ -15,31 +15,35 @@ import { withMetro } from './metro'
 import { parseDetoxArgs, runDetoxTests } from './detox'
 import { ensureIOSFolder, ensureIOSApp } from './ios-utils'
 
-const options = parseDetoxArgs('ios')
+if (import.meta.main) await main()
 
-console.info('=== iOS Detox Test Runner ===')
-console.info(`Config: ${options.config}`)
-console.info(`Project root: ${options.projectRoot}`)
+async function main() {
+  const options = parseDetoxArgs('ios')
 
-// Change to project root
-process.chdir(options.projectRoot)
+  console.info('=== iOS Detox Test Runner ===')
+  console.info(`Config: ${options.config}`)
+  console.info(`Project root: ${options.projectRoot}`)
 
-// Ensure ios folder exists (in case build artifacts were separated)
-await ensureIOSFolder()
+  // Change to project root
+  process.chdir(options.projectRoot)
 
-// Ensure iOS app is built (skipped on CI where app is pre-built)
-await ensureIOSApp(options.config)
+  // Ensure ios folder exists (in case build artifacts were separated)
+  await ensureIOSFolder()
 
-// Run tests with Metro
-const exitCode = await withMetro('ios', async () => {
-  return runDetoxTests({
-    config: options.config,
-    projectRoot: options.projectRoot,
-    recordLogs: options.recordLogs,
-    retries: options.retries,
-    workers: options.workers,
-    testFiles: options.testFiles,
+  // Ensure iOS app is built (skipped on CI where app is pre-built)
+  await ensureIOSApp(options.config)
+
+  // Run tests with Metro
+  const exitCode = await withMetro('ios', async () => {
+    return runDetoxTests({
+      config: options.config,
+      projectRoot: options.projectRoot,
+      recordLogs: options.recordLogs,
+      retries: options.retries,
+      workers: options.workers,
+      testFiles: options.testFiles,
+    })
   })
-})
 
-process.exit(exitCode)
+  process.exit(exitCode)
+}

@@ -1,10 +1,12 @@
 process.env.THESTRALUI_TARGET = 'web'
 
-import { describe, expectTypeOf, test } from 'vitest'
+import { describe, expect, expectTypeOf, test } from 'vitest'
 import type {
   resolveTransition,
   TransitionPropInput,
 } from '@thestralui/ui/styling/motion/index'
+import { getTransitionResolver } from '@thestralui/ui/runtime/transitionResolver'
+import { setConfig } from '@thestralui/ui/styling/config'
 import { createAnimations } from 'thestralui/animations/css'
 import {
   createThestralUI,
@@ -76,4 +78,20 @@ describe('transition type inference', () => {
     expectTypeOf<HasFast>().toEqualTypeOf<true>()
     expectTypeOf<HasSlow>().toEqualTypeOf<true>()
   })
+})
+
+test('transition resolution follows the revision and the selected driver', () => {
+  const animations = { quick: { duration: 90, bounce: 0 } }
+  const current = createThestralUI({
+    ...config.getDefaultThestralUIConfig(),
+    animations: createAnimations(animations),
+  })
+  const resolve = getTransitionResolver()!.resolve
+  const first = resolve('quick', { animations })
+  expect(resolve('quick', { animations })).toBe(first)
+  expect(
+    resolve('quick', { animations: { quick: { duration: 2000, bounce: 0 } } })
+  ).not.toBe(first)
+  setConfig(current)
+  expect(resolve('quick', { animations })).not.toBe(first)
 })

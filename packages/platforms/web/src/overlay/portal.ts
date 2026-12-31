@@ -1,3 +1,4 @@
+import { listenForEvents } from '../input/component-events'
 import type { ReactNode, ReactPortal } from 'react'
 
 type PortalHost = HTMLElement
@@ -125,12 +126,10 @@ export function observeDestination(
     publish(dialog ?? (externalModal || fullscreen) ?? doc.body)
   }
   resolve()
-  doc.addEventListener('fullscreenchange', resolve)
-  doc.addEventListener('toggle', resolve, true)
-  return () => {
-    doc.removeEventListener('fullscreenchange', resolve)
-    doc.removeEventListener('toggle', resolve, true)
-  }
+  return listenForEvents((listen) => {
+    listen(doc, 'fullscreenchange', resolve)
+    listen(doc, 'toggle', resolve, true)
+  })
 }
 
 export function bindPortalHost(
@@ -154,11 +153,12 @@ export function bindPortalHost(
       .join(' ')
   }
   update()
-  viewport.addEventListener('resize', update)
-  viewport.addEventListener('scroll', update)
+  const disconnect = listenForEvents((listen) => {
+    listen(viewport, 'resize', update)
+    listen(viewport, 'scroll', update)
+  })
   return () => {
-    viewport.removeEventListener('resize', update)
-    viewport.removeEventListener('scroll', update)
+    disconnect()
     releaseOwner?.()
   }
 }

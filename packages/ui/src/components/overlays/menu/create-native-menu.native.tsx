@@ -10,7 +10,7 @@ import {
   unstable_claimExternalPressOwnership,
   unstable_releaseExternalPressOwnership,
 } from '../../../styling/ports/native-controls'
-import { NativeMenuContext } from '../../../runtime/overlay/native-menu-context'
+import { getNativeMenuContext } from '../../../runtime/overlay/native-menu-context'
 import { isWeb, isIos } from '../../../runtime/environment'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
@@ -621,6 +621,7 @@ export const createNativeMenu = (
     onOpenChange,
     onOpenWillChange,
   }) => {
+    const NativeMenuContext = getNativeMenuContext()
     const direction = useDirection(dir, null)
     const colorScheme = useThemeScheme()
     const [{ claim: claimTriggerBoundary, release: releaseTriggerBoundary }] =

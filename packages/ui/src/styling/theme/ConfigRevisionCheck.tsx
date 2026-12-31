@@ -1,5 +1,5 @@
 import { htmlTemplates } from '../html/htmlHosts'
-import { useIsomorphicLayoutEffect } from '../../runtime/environment'
+import { useIsomorphicLayoutEffect } from '../../runtime/layout-effect'
 import React from 'react'
 import { getConfigRevisionSnapshot, type ConfigRevisionParts } from '../grammarConfig'
 import type { ThestralUIInternalConfig } from '../types/types'

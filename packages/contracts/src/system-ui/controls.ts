@@ -54,3 +54,11 @@ export interface Controls {
   selectTriggerHost<Props extends object>(): ComponentType<Props> | null
   resolveHost<Id extends ControlHost>(id: Id): ComponentType<HostProps<Id>> | null
 }
+
+// A native bridge can serve several windows. IDs belong to the bridge,
+// releases to the window that scheduled the operation.
+export interface BridgeOwner {
+  next(bridge: object): number
+  track(release: () => void): () => void
+  dispose(): void
+}

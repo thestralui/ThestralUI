@@ -3,7 +3,7 @@ import type { MaterialToasts } from '@thestralui/contracts/system-ui/toasts';
 import type { Presentations } from '@thestralui/contracts/system-ui/presentations';
 import type { NativeControl } from '@thestralui/core/controls/decide';
 import type { NativeValue, ExplicitNativePlatform } from '@thestralui/core/controls/platform';
-import type { bindImageRequests } from './device-image-requests.js';
+import type { Downloader } from './device-image-requests.js';
 import type { bindIndicator } from './indicator.js';
 import type { copySelection } from './device-clipboard.js';
 import type { createMaterialTextMetrics } from './text-metrics.js';
@@ -44,7 +44,7 @@ type ToastMethods = MaterialToasts | {
 };
 type Modules = {
     ThestralAppearance?: Preferences['ThestralAppearance'] & Feedback;
-    ThestralBehaviours?: Parameters<typeof nativeHistory>[0] & ReturnType<Parameters<typeof bindImageRequests>[2]> & ReturnType<Parameters<typeof measureKeyboardInset>[5]['readBridge']>;
+    ThestralBehaviours?: Parameters<typeof nativeHistory>[0] & Downloader & ReturnType<Parameters<typeof measureKeyboardInset>[5]['readBridge']>;
     ThestralComponents?: Symbols & ReturnType<Parameters<typeof fitNativeImage>[2]> & {
         circularProgress?: boolean;
         contentUnavailable?: boolean;

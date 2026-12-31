@@ -608,7 +608,7 @@ checkZeroGraph = export declare function checkZeroGraph(input: {
     forbidden: ZeroForbiddenModule[];
 };
 clearFormatCache = export declare function clearFormatCache(): void;
-compilerBuildHash = compilerBuildHash: string
+compilerBuildHash = export declare function compilerBuildHash(): string;
 compilerProjectStamp = export declare function compilerProjectStamp(input: {
     stampSources: readonly string[];
     hostVersions: readonly string[];
@@ -756,7 +756,6 @@ generateConfigMarkdown = export declare function generateConfigMarkdown(config: 
 generateIslandEntrySource = export declare function generateIslandEntrySource(input: IslandGenerationInput): string;
 generateIslandLoaderSource = export declare function generateIslandLoaderSource(input: IslandGenerationInput): string;
 generateThemesAndLog = generateThemesAndLog: (options: ThestralUIOptions, force?: boolean) => Promise<void>
-getNameToPaths = getNameToPaths: () => {}
 getOptions = export declare function getOptions({ root, tsconfigPath, thestraluiOptions, host, debug, }?: Partial<CLIUserOptions>): Promise<CLIResolvedOptions>;
 getPragmaOptions = export declare function getPragmaOptions({ source, path }: {
     source: string;
@@ -773,6 +772,7 @@ isForbiddenZeroModuleId = export declare function isForbiddenZeroModuleId(id: st
 isThestralUIModuleId = export declare function isThestralUIModuleId(id: string, ownManifest?: string | null): boolean;
 isThestralUISpecifier = export declare function isThestralUISpecifier(specifier: string): boolean;
 islandIdFor = export declare function islandIdFor(moduleId: string): string;
+linkIslandHosts = export declare function linkIslandHosts(root: string): Map<string, AppliedLoweredModule>;
 loadCompilerProject = export declare function loadCompilerProject({ root, target, options: optionsIn, generation, rebuild, hostVersions, missingProjectMessage, load, resolveComponents, }: LoadCompilerProjectInput): Promise<CompilerProject>;
 loadThestralUI = export declare function loadThestralUI(propsIn: Partial<ThestralUIOptions>, rebuild?: boolean): Promise<ThestralUIProjectInfo | null>;
 loadThestralUIBuildConfigAsync = export declare function loadThestralUIBuildConfigAsync(thestraluiOptions: Partial<ThestralUIOptions> | undefined, loadBuildConfigModule?: BuildConfigLoader): Promise<ThestralUIOptions>;
@@ -807,12 +807,11 @@ resolveThemeChain = export declare function resolveThemeChain(chain: readonly St
 resolveWebOrNativeSpecificEntry = export declare function resolveWebOrNativeSpecificEntry(entry: string, platform?: string): string;
 resolveZeroRuntime = export declare function resolveZeroRuntime(options: ZeroRuntimeInput, root: string): Promise<ZeroRuntimeResolved>;
 resolveZeroRuntimeSync = export declare function resolveZeroRuntimeSync(options: ZeroRuntimeInput, root: string): ZeroRuntimeResolved;
-setRequireResult = export declare function setRequireResult(name: string, result: any): void;
 sortZeroViolations = export declare function sortZeroViolations(sites: readonly ZeroViolationSite[]): ZeroViolationSite[];
 transformZeroModule = export declare function transformZeroModule(input: ZeroModuleTransformInput): ZeroModuleTransformResult;
 watchThestralUIConfig = export declare function watchThestralUIConfig(thestraluiOptions: ThestralUIOptions): Promise<{
     dispose(): void;
-} | undefined>;
+}>;
 writeIslandModules = export declare function writeIslandModules(input: IslandGenerationInput): void;
 writeZeroGraphReceipt = export declare function writeZeroGraphReceipt(outDir: string, name: string, receipt: ZeroGraphReceipt): string;
 writeZeroViolationReport = export declare function writeZeroViolationReport(outDir: string, name: string, report: {

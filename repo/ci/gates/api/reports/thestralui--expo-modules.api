@@ -13,6 +13,8 @@ missingRegistration = export declare function missingRegistration(modules: Reado
     method?: string;
 }, viewExists?: (module: string, view: string) => boolean): string | undefined;
 snapshotControls = export declare function snapshotControls(registered: readonly string[], platform: ControlSnapshot<unknown>['platform'], osVersion: number | string, registry?: Record<string, any>, isPad?: boolean): ControlSnapshot<any>;
+[./bridge-owner types] types/bridge-owner.d.ts
+createBridgeOwner = export declare function createBridgeOwner(ids: WeakMap<object, number>): BridgeOwner;
 [./optional-view types] types/optional-view.d.ts
 optionalNativeView = export declare function optionalNativeView<Props = any>(available: unknown, ...names: [module: string, view?: string]): ComponentType<Props> | undefined;
 [./registry types] types/registry.d.ts

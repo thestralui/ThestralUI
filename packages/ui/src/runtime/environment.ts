@@ -23,7 +23,8 @@ export let isServer: boolean
 
 export let isTouchable: boolean
 
-export let isWeb: boolean = process.env.THESTRALUI_TARGET !== 'native'
+// The package build fixes the renderer target. Simulated devices only change the host flags.
+export const isWeb: boolean = process.env.THESTRALUI_TARGET !== 'native'
 
 export let supportsDynamicColorIOS: boolean
 
@@ -41,7 +42,6 @@ export function bindRuntimeEnvironment(host: {
   isNativeDesktop: typeof isNativeDesktop
   isServer: typeof isServer
   isTouchable: typeof isTouchable
-  isWeb: typeof isWeb
   supportsDynamicColorIOS: typeof supportsDynamicColorIOS
   isTV: typeof isTV
 }) {
@@ -55,7 +55,6 @@ export function bindRuntimeEnvironment(host: {
     isNativeDesktop,
     isServer,
     isTouchable,
-    isWeb,
     supportsDynamicColorIOS,
     isTV,
   } = host)

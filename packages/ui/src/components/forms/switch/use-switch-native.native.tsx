@@ -9,7 +9,7 @@ import { useComposedRefs } from '../../../runtime/refs'
 import { useEvent } from '../../../runtime/event'
 import { stylePropsView } from '../../../styling/helpers'
 import { getVariableValue } from '../../../styling/createVariable'
-import { registerFocusable } from '../../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { useDirection } from '../../../hooks/use-direction'
 import * as React from 'react'
 import {
@@ -151,6 +151,7 @@ export function useSwitchNative(
     else setChecked((value) => !value)
   })
 
+  const registerFocusable = useRegisterFocusable()
   React.useEffect(() => {
     if (!id) return
     if (!disabled && renderNative && !switchRef.current) return
@@ -161,7 +162,7 @@ export function useSwitchNative(
       focus: () => switchRef.current?.focus?.(),
     }
     return registerFocusable(id, control)
-  }, [id, disabled, renderNative, activateLabel])
+  }, [registerFocusable, id, disabled, renderNative, activateLabel])
 
   if (renderNative === 'android' || renderNative === 'ios') {
     const root = props.rootProps

@@ -5,7 +5,7 @@ import esbuild from 'esbuild'
 import FS from 'fs-extra'
 import type { ThestralUIPlatform } from '../types'
 import { staticEvaluationIgnorePlugin } from '../staticEvaluationIgnoredModules'
-import { detectModuleFormat } from './detectModuleFormat'
+import { readModuleFormat } from './detectModuleFormat'
 import { esbuildAliasPlugin } from './esbuildAliasPlugin'
 import { resolveWebOrNativeSpecificEntry } from './resolvePlatformEntry'
 import { TsconfigPathsPlugin } from './esbuildTsconfigPaths'
@@ -346,7 +346,7 @@ module.exports = Object.defineProperties({}, bindings)`,
 function detectEntryFormat(entryPoint: string): esbuild.BuildOptions['format'] {
   // file path - detect from file/package.json
   if (entryPoint.startsWith('/') || entryPoint.startsWith('.')) {
-    return detectModuleFormat(entryPoint)
+    return readModuleFormat(entryPoint)
   }
   // bare module specifier - check package.json type field
   try {
@@ -374,19 +374,12 @@ export async function esbundleThestralUIConfig(
   // renamed first left the other renaming a file that no longer existed.
   const tmpFile = `${props.outfile}.tmp.${process.pid}-${randomBytes(6).toString('hex')}`
 
-  const result = await esbuild
-    .build({
-      ...config,
-      outfile: tmpFile,
-    })
-    .catch(async (err) => {
-      // a failed build can still leave a partial temp file behind
-      await FS.remove(tmpFile).catch(() => {})
-      throw err
-    })
-
-  // atomic rename prevents other threads from reading partial files
-  await FS.rename(tmpFile, props.outfile)
-
-  return result
+  try {
+    const result = await esbuild.build({ ...config, outfile: tmpFile })
+    await FS.rename(tmpFile, props.outfile)
+    return result
+  } catch (error) {
+    await FS.remove(tmpFile).catch(() => {})
+    throw error
+  }
 }

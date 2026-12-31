@@ -27,8 +27,6 @@ import { bindBehaviorsPositioningMiddlewareNative } from '@thestralui/ui/behavio
 import * as overlayNativeHost from '@thestralui/floating-ui/overlay.native'
 import { bindBlurNative } from '@thestralui/ui/runtime/ports/blur.native'
 import * as blurNativeHost from '@thestralui/expo-blur/blur.native'
-import { bindControlLabels } from '@thestralui/ui/runtime/ports/control-labels'
-import * as controlLabelsHost from '@thestralui/native/rendering/control-labels'
 import { bindDeviceClipboard } from '@thestralui/ui/runtime/ports/device-clipboard'
 import * as clipboardHost from '@thestralui/native/device/clipboard'
 import { bindDeviceDocument } from '@thestralui/ui/runtime/ports/device-document'
@@ -114,7 +112,6 @@ export function installHostBindings() {
     overlayMiddleware: overlayNativeHost.overlayMiddleware,
   } as Parameters<typeof bindBehaviorsPositioningMiddlewareNative>[0])
   bindBlurNative({ loadBlur: blurNativeHost.loadBlur })
-  bindControlLabels({ controlLabels: controlLabelsHost.controlLabels })
   bindDeviceClipboard({ copySelection: clipboardHost.copySelection })
   bindDeviceDocument({ renderDocument: documentHost.renderDocument })
   bindDeviceKeyboardLayout({

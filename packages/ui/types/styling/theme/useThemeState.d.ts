@@ -4,6 +4,7 @@ export { forceUpdateThemes } from './themeRegistry.js';
 type ID = string;
 export declare const isThemeDeoptimized: (state?: ThemeState) => boolean;
 export declare const ThemeStateContext: import("react").Context<string | ThemeScope | ThemeState>;
+export declare function getThemeStateContext(): typeof ThemeStateContext;
 export declare const NativeRenderTheme: import("react").Context<{
     snapshot?: ThemeState;
 } | null>;

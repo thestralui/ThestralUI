@@ -17,29 +17,12 @@ function getThestralUICoreSpecifier(platform: ThestralUIPlatform) {
   return platform === 'native' ? 'thestralui/native' : 'thestralui/styling'
 }
 
-// avoid tree shaking out themes; returns restore
-function enterThestralUICoreEnv() {
-  const og1 = process.env.THESTRALUI_IS_SERVER
-  const og2 = process.env.THESTRALUI_KEEP_THEMES
-  process.env.THESTRALUI_IS_SERVER ||= '1'
-  process.env.THESTRALUI_KEEP_THEMES ||= '1'
-  return () => {
-    process.env.THESTRALUI_IS_SERVER = og1
-    process.env.THESTRALUI_KEEP_THEMES = og2
-  }
-}
-
 export function requireThestralUICore(
   platform: ThestralUIPlatform,
   ogRequire: Function = nodeRequire
 ): typeof import('thestralui/styling') {
   const specifier = getThestralUICoreSpecifier(platform)
-  const restore = enterThestralUICoreEnv()
-  try {
-    return ogRequire(specifier)
-  } finally {
-    restore()
-  }
+  return ogRequire(specifier)
 }
 
 /**
@@ -57,10 +40,5 @@ export async function importThestralUICoreFrom(
       ? `export { View, Text, validStyles, stylePropsView, stylePropsText, stylePropsAll } from '${specifier}'\n`
       : ''
   writeFileSync(entry, `export * from 'thestralui/styling'\n${descriptors}`)
-  const restore = enterThestralUICoreEnv()
-  try {
-    return await import(pathToFileURL(entry).href)
-  } finally {
-    restore()
-  }
+  return import(pathToFileURL(entry).href)
 }

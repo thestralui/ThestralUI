@@ -5,20 +5,9 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { LoaderContext } from 'webpack'
 import { cssLoaderPath } from './css'
-import {
-  getWebpackZeroController,
-  publishZeroBuildInfo,
-  zeroModuleKey,
-} from './zeroRuntime'
+import { webpackBuild, publishZeroBuildInfo, zeroModuleKey } from './zeroRuntime'
 
 const { getPragmaOptions, isThestralUISpecifier } = Static
-
-Error.stackTraceLimit = Number.POSITIVE_INFINITY
-
-let index = 0
-const compilerFrontends = new Map<string, InstanceType<typeof Static.CompilerFrontend>>()
-
-process.env.THESTRALUI_TARGET = 'web'
 
 export const loader = async function loader(
   this: LoaderContext<ThestralUIOptions>,
@@ -61,9 +50,14 @@ export const loader = async function loader(
       return callback(null, source)
     }
 
-    const cssPath = `${sourcePath}.${index++}.thestralui.css`
-
-    const root = this.rootContext || process.cwd()
+    const root = options.root || this.rootContext || process.cwd()
+    let compilation = this._compilation
+    while (compilation?.compiler.parentCompilation) {
+      compilation = compilation.compiler.parentCompilation
+    }
+    const build = webpackBuild(compilation?.params ?? {}, options, root)
+    const { zero, island } = build
+    const cssPath = `${sourcePath}.${build.index++}.thestralui.css`
     const key = createHash('sha256')
       .update(root)
       .update('\0')
@@ -71,18 +65,13 @@ export const loader = async function loader(
       .update('\0')
       .update(JSON.stringify(options.components || []))
       .digest('hex')
-    let compiler = compilerFrontends.get(key)
-    if (!compiler) {
-      compiler = new Static.CompilerFrontend()
-      compilerFrontends.set(key, compiler)
-    }
-    const zero = getWebpackZeroController(options, root)
     const webpackResolve = this.getResolve({})
     const project = await Static.loadCompilerProject({
       root,
       target: 'web',
       options,
       generation: key,
+      load: build.load,
       missingProjectMessage:
         'Unable to load the ThestralUI project for webpack compilation',
       async resolveComponents(moduleNames) {
@@ -95,7 +84,7 @@ export const loader = async function loader(
       },
     })
     const { projectInfo } = project
-    const extracted = await compiler.compile({
+    const extracted = await build.frontend.compile({
       id: sourcePath,
       source,
       root,
@@ -119,9 +108,9 @@ export const loader = async function loader(
 
     // island child compilation: the parent owns the one CSS artifact, so route
     // this module's atomic rules there and inject nothing
-    if (zero?.islandBuild) {
+    if (zero && island) {
       publishZeroBuildInfo(zero, this, {
-        island: zero.islandBuild,
+        island,
         css: extracted.plan.css,
         bridgeCSS: [],
         bridges: [],

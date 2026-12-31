@@ -1,17 +1,14 @@
 import { cache } from 'react'
-import { hasDocument, perDocument } from '../../styling/browserStyles'
+import { hasDocument } from '../../styling/browserStyles'
 import type { GetCSSState } from '../../styling/design-system'
 
-type RuleStore = {
-  rules: Record<string, [text: string, rules: string[]]>
-  sorted?: string[]
-  cursors?: WeakMap<GetCSSState, GetCSSState>
-  owner?: number
-  nonce?: string
-  tags?: Map<string, { text: string; css: string }>
-}
+import {
+  getCSSState as getCursor,
+  ruleStore as persistent,
+  type RuleStore,
+} from '../../styling/document-store'
+
 const createStore = (): RuleStore => ({ rules: Object.create(null) })
-const persistent = perDocument(createStore)
 // Island loaders mount in a browser effect. Only full renders collect CSS per request.
 const server =
   process.env.THESTRALUI_TARGET === 'web' &&
@@ -45,7 +42,7 @@ export function withCSSRequest<T>(render: () => T): T {
 }
 
 function currentRequest(write = false) {
-  const local = (requests && requests.getStore()) || synchronousRequest
+  const local = requests?.getStore() ?? synchronousRequest
   if (local?.cursors) return local
   if (!requestStore) return
   if (local && (!write || (asyncHooks && local.owner === asyncHooks.executionAsyncId())))
@@ -56,17 +53,10 @@ function currentRequest(write = false) {
 }
 
 export function getCSSState(session: GetCSSState): GetCSSState {
-  const cursors = server
-    ? currentRequest()?.cursors
-    : (persistent().cursors ??= new WeakMap())
+  if (!server) return getCursor(session)
+  const cursors = currentRequest()?.cursors
   // Unscoped callers must not consume another response's cursor.
-  if (!cursors) return { static: null }
-  let state = cursors.get(session)
-  if (!state) {
-    state = { static: null }
-    cursors.set(session, state)
-  }
-  return state
+  return cursors ? getCursor(session, cursors) : { static: null }
 }
 
 // Legacy synchronous renderers can extract immediately without a wrapper.
@@ -85,10 +75,7 @@ export function ruleStore(write = false) {
     requests.enterWith(local)
     setTimeout(() => {
       local.rules = Object.create(null)
-      local.sorted = undefined
-      local.owner = undefined
-      local.nonce = undefined
-      local.tags = undefined
+      local.sorted = local.owner = local.nonce = local.tags = undefined
     }, 0)
     return local
   }

@@ -1,4 +1,5 @@
-import Module from 'node:module'
+import Module, { createRequire } from 'node:module'
+import { registerEvaluation } from '../registerEvaluation'
 import { join } from 'node:path'
 
 // resolver internals used to purge caches between invocations, absent from
@@ -6,47 +7,20 @@ import { join } from 'node:path'
 // off the ambient `module`, which does not exist when this package is loaded
 // as ESM.
 const ModuleInternals = Module as unknown as {
-  _resolveFilename(request: string, ...args: any[]): string
   _pathCache?: Record<string, string>
 }
 
-let didRegisterOnce = false
+const nodeRequire = createRequire(
+  typeof __filename === 'string' ? __filename : import.meta.url
+)
 
 export async function generateThemes(inputFile: string) {
   const inputFilePath = inputFile[0] === '.' ? join(process.cwd(), inputFile) : inputFile
 
-  if (!didRegisterOnce) {
-    didRegisterOnce = true
-    const nodeResolve = ModuleInternals._resolveFilename
-    // the unregsiter does basically nothing and keeps a process running
-    require('esbuild-register/dist/node').register({
-      hookIgnoreNodeModules: false,
-    })
-    // esbuild-register installs a tsconfig-paths hook that rewrites bare workspace
-    // workspace specifiers can resolve to source-tree directories that node cannot load.
-    // prefer real node
-    // resolution (package exports) for bare specifiers, falling back to the
-    // tsconfig-paths chain for packages whose dist isn't built.
-    const chained = ModuleInternals._resolveFilename
-    ModuleInternals._resolveFilename = function (request: string, ...args: any[]) {
-      if (request[0] !== '.' && !request.startsWith('/')) {
-        try {
-          return nodeResolve.call(this, request, ...args)
-        } catch {
-          // fall through to the tsconfig-paths chain
-        }
-      }
-      return chained.call(this, request, ...args)
-    }
-  } else {
-    purgeCache(inputFilePath)
-  }
-
-  let og = process.env.THESTRALUI_KEEP_THEMES
-  process.env.THESTRALUI_KEEP_THEMES = '1'
-
+  const restore = registerEvaluation()
   try {
-    const requiredThemes = require(inputFilePath)
+    purgeCache(inputFilePath)
+    const requiredThemes = nodeRequire(inputFilePath)
 
     const themes =
       requiredThemes['default'] ||
@@ -64,7 +38,7 @@ export async function generateThemes(inputFile: string) {
       (err as { stack?: unknown } | null)?.stack || err
     )
   } finally {
-    process.env.THESTRALUI_KEEP_THEMES = og
+    restore()
   }
 }
 
@@ -191,7 +165,7 @@ function purgeCache(moduleName: string) {
   // Traverse the cache looking for the files
   // loaded by the specified module name
   searchCache(moduleName, (mod) => {
-    delete require.cache[mod.id]
+    delete nodeRequire.cache[mod.id]
   })
 
   const pathCache = ModuleInternals._pathCache
@@ -213,7 +187,7 @@ function purgeCache(moduleName: string) {
  * files of the specified module name
  */
 function searchCache(moduleName: string, callback: (mod: NodeModule) => void) {
-  const root = require.cache[require.resolve(moduleName)]
+  const root = nodeRequire.cache[nodeRequire.resolve(moduleName)]
   if (root) {
     // Recursively go over the results
     ;(function traverse(mod: NodeModule, depth = 0) {

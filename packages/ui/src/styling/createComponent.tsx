@@ -14,7 +14,7 @@ import {
 import { composeEventHandlers } from './helpers'
 import { isEqualShallow } from './state/is-equal-shallow'
 import React, { ReactElement, ReactNode, useMemo } from 'react'
-import { getConfig, runtime, devConfig } from './config'
+import { getConfig, runtime } from './config'
 import { isDevTools } from '../runtime/ports/isDevTools'
 import { ComponentContext } from './ComponentContext'
 import { GroupContext } from './GroupContext'
@@ -92,7 +92,7 @@ import { Slot } from './Slot'
 import {
   getThemeProviderScope,
   isThemeDeoptimized,
-  ThemeStateContext,
+  getThemeStateContext,
   getThemeDebugProps,
 } from './theme/useThemeState'
 import { doesRootSchemeMatchSystem } from '../runtime/ports/doesRootSchemeMatchSystem'
@@ -147,8 +147,6 @@ function hasAnimatedStyleValue(style: object) {
 
 const staticFrame = () => null
 const skipEffect = () => {}
-const useInspectorId =
-  !isProd && process.env.NODE_ENV === 'development' ? React.useId : () => ''
 export function createComponent<
   ComponentPropTypes extends Record<string, any> = {},
   Ref extends ThestralUIElement = ThestralUIElement,
@@ -291,20 +289,22 @@ export function createComponent<
     const { context } = staticConfig
     const debugProp = propsIn['debug'] as DebugProp
     // The client and platform are bound by setup, after this module loads.
+    const useInspectorId =
+      process.env.NODE_ENV === 'development' ? React.useId : undefined
+    const internalID = useInspectorId?.()
     const useInspectorTypographyOptions =
       !isProd && process.env.NODE_ENV === 'development' && isWeb && isClient
         ? useTypographyOptions
-        : () => undefined
+        : undefined
     const useInspectorEffect =
       !isProd && process.env.NODE_ENV === 'development' && isWeb && isClient
         ? React.useEffect
-        : skipEffect
+        : undefined
     const useInspectorLayoutEffect =
       !isProd && process.env.NODE_ENV === 'development' && isWeb
         ? useIsomorphicLayoutEffect
-        : skipEffect
-    const internalID = useInspectorId()
-    const inspectorTypography = useInspectorTypographyOptions()
+        : undefined
+    const inspectorTypography = useInspectorTypographyOptions?.()
 
     if (process.env.THESTRALUI_TARGET === 'native') {
       // todo this could be moved to a cleaner location
@@ -334,19 +334,20 @@ export function createComponent<
     )
 
     // Android native menus must receive direct press events before RNGH.
-    const isInsideNativeMenu = useInsideNativeMenu()
+    const useMenuContext = isWeb ? undefined : useInsideNativeMenu
+    const isInsideNativeMenu = useMenuContext?.()
 
     const time =
       !isProd && process.env.NODE_ENV === 'development' ? runtime().profile : undefined
     if (!isProd && process.env.NODE_ENV === 'development' && time)
       void time`non-thestralui time (ignore)`
 
-    useInspectorEffect(() => {
+    useInspectorEffect?.(() => {
       if (process.env.NODE_ENV === 'development') {
         return inspectComponent(
           () => stateRef.current.host,
           displayName,
-          devConfig?.visualizer,
+          runtime().dev?.visualizer,
           async () => {
             const { getTypography } = await import('./typography/typographyTokens')
             return getTypography('caption', {
@@ -1609,8 +1610,9 @@ export function createComponent<
       }
     }, [forwardedRef])
 
-    // handle pointer events (native: maps to touch events, web: no-op)
-    usePointerEvents(props, viewProps)
+    // Browsers already deliver pointer events. Only native maps them to touches.
+    const useNativePointerEvents = isWeb ? undefined : usePointerEvents
+    useNativePointerEvents?.(props, viewProps)
 
     if (isExiting && !isWeb) {
       viewProps.pointerEvents = 'none'
@@ -1640,7 +1642,7 @@ export function createComponent<
       setStateShallow(releasedPress)
     }
 
-    useInspectorLayoutEffect(() => {
+    useInspectorLayoutEffect?.(() => {
       if (process.env.NODE_ENV === 'development' && isWeb && debugProp === 'verbose') {
         inspectStyles(stateRef.current.host)
       }
@@ -1690,16 +1692,14 @@ export function createComponent<
 
     useIsomorphicLayoutEffect(() => {
       let disposeSafeArea: (() => void) | undefined
-      if (splitStyles?.usesSafeArea) {
+      if (!isWeb && splitStyles?.usesSafeArea) {
         const updateSafeArea = () => {
           setState((previous) => ({ ...previous }))
         }
         disposeSafeArea = subscribeToSafeArea(updateSafeArea)
         // close the render-to-subscribe race: the provider tracker may have
         // published new insets after this component evaluated its styles.
-        if (process.env.THESTRALUI_TARGET === 'native') {
-          updateSafeArea()
-        }
+        updateSafeArea()
       }
 
       if (!pseudoGroups && !mediaGroups) return disposeSafeArea
@@ -2035,7 +2035,7 @@ export function createComponent<
         current.androidPressTarget = androidPressTarget
         current.androidNativeID = androidNativeID
       }
-      const cancelMenu = current.cancelNativeMenuPress
+      const cancelMenu = isWeb ? undefined : current.cancelNativeMenuPress
       if (!shouldAttach || !attachPress || actionChanged) cancelMenu?.()
       const hadPressPlumbing = current.hadAttachPress
       current.hadAttachPress = attachPress
@@ -2133,7 +2133,8 @@ export function createComponent<
           : displayName
         : pressDebugDetail || null
     }
-    const pressGesture = useEvents(
+    const useNativeEvents = isWeb ? undefined : useEvents
+    const pressGesture = useNativeEvents?.(
       asChild ? null : events,
       viewProps,
       stateRef,
@@ -2306,6 +2307,7 @@ export function createComponent<
           rawChildren
         )
     }
+    const ThemeStateContext = getThemeStateContext()
     const hostChildren =
       plainHost && rawChildren && typeof rawChildren === 'object' ? (
         <ThemeStateContext.Provider value={scopeId}>

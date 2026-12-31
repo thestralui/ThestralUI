@@ -1,4 +1,3 @@
-import './polyfills.js';
 import { loader } from './loader.js';
 export default loader;
 export * from './ThestralUIPlugin.js';

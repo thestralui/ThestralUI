@@ -28,7 +28,11 @@ const baseViews = process.env.THESTRALUI_TARGET === 'native' ? getBaseViews() : 
 
 export const usePropsTransform: NonNullable<RuntimeHooks['usePropsTransform']> =
   process.env.THESTRALUI_TARGET === 'web'
-    ? bindPropsTransform(isValidElement, useElementLayout, useResponderEvents)
+    ? /* @__PURE__ */ bindPropsTransform(
+        isValidElement,
+        useElementLayout,
+        useResponderEvents
+      )
     : () => undefined
 
 export const useChildren: NonNullable<RuntimeHooks['useChildren']> =

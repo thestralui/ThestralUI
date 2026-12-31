@@ -10,7 +10,7 @@ import { firstEnumerableKey } from '@thestralui/core/style/expand/firstEnumerabl
 import type { NativeTextMetrics } from '../typography/nativeTextMetrics'
 import { useMedia } from '../media/useMediaSubscription'
 import { useThemeWithState } from '../theme/useTheme'
-import { ThemeStateContext } from '../theme/useThemeState'
+import { getThemeStateContext } from '../theme/useThemeState'
 
 const isProd = process.env.NODE_ENV === 'production'
 
@@ -45,7 +45,7 @@ export const _withStableStyle = (
   const Stable = React.memo(function WithStableStyle(props: any) {
     const { ref, _expressions = EMPTY_EXPRESSIONS, style, ...rest } = props
 
-    const parentId = useContext(ThemeStateContext)
+    const parentId = useContext(getThemeStateContext())
 
     const theme = useCompiledTheme(!!parentId)
     const media = useCompiledMedia()

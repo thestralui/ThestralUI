@@ -1,6 +1,6 @@
 'use client'
 
-import { createFrontendViews } from '../../../runtime/ports/frontend'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import {
   trackMenuInput,
   selectionEvent,
@@ -1886,7 +1886,7 @@ export function createBaseMenu() {
 
                     context.onOpenChange(true)
                     // force popper to recalculate position after render
-                    createFrontendViews('host').requestFrame(() => {
+                    renderer.requestFrame(() => {
                       popperContext.update?.()
                     })
                     // The trigger may hold focus if opened via pointer interaction

@@ -3,12 +3,9 @@
 // value built only from those folds at compile time. Every other clause kind
 // reads state the bundle only has at render, and each one gets a control here
 // proving it still keeps the element on the runtime path.
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import { extractForNative } from './lib/extract'
-
-window['React'] = React
 
 function nativeStyle(code: string): string {
   const match = code.match(/__ThestralUINativeStyle\d+\._ = (\{.*?\})\);/)

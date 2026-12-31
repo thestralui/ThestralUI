@@ -15,10 +15,18 @@ type CoreMessageKey =
 
 export type MessageCatalog = Pick<typeof english, CoreMessageKey> &
   Partial<typeof english>
-const MessageContext = createContext(english)
+const MessageContext = createContext<typeof english | null>(null)
+
+// A provider always supplies a complete catalog. Without one a component
+// can ship just its own English labels.
+export function useComponentMessages<K extends keyof typeof english>(
+  defaults: Pick<typeof english, K>
+): Readonly<Pick<typeof english, K>> {
+  return useContext(MessageContext) ?? defaults
+}
 
 export function useMessages(): Readonly<typeof english> {
-  return useContext(MessageContext)
+  return useComponentMessages(english)
 }
 
 /** Component props override these messages. Omitted entries inherit the enclosing catalog. */

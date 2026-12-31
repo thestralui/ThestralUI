@@ -5,6 +5,16 @@ export { controlImplementations };
 export type { NativeControl } from '@thestralui/core/controls/decide';
 export type { ControlCapabilities, ControlPlatform } from './control-implementations.js';
 export declare function controlCapabilities(platform: ControlPlatform, osVersion: number | string, registry?: Record<string, any>, isPad?: boolean): ControlCapabilities;
+type Runtime = {
+    registry?: object;
+    hosts?: object;
+    capabilities: ControlCapabilities;
+    viewExists?: (module: string, view: string) => boolean;
+    reported: Set<string>;
+    failure?: Error;
+    listeners: Set<(failure: Error) => void>;
+};
+export declare function controlRuntime(): Runtime;
 export declare function getNativeCapabilities(): ControlCapabilities;
 /** A host application can route startup and later control failures to its error boundary. */
 export declare function onNativeControlFailure(listener: (failure: Error) => void): () => void;

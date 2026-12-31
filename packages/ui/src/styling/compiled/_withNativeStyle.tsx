@@ -17,7 +17,7 @@ import {
 } from '../../runtime/ports/nativeStyleEngine'
 import {
   getThemeProviderScope,
-  ThemeStateContext,
+  getThemeStateContext,
   NativeRenderTheme,
 } from '../theme/useThemeState'
 import { hooks } from '../hosts'
@@ -118,7 +118,6 @@ export const _withNativeStyle = (
   }
   // bundlers inline imports as a module lookup at every use; bind them once
   // here, outside the per-mount path
-  const ScopeContext = ThemeStateContext
   const engineOf = getNativeStyleEngine
   const scopeOwner = getThemeProviderScope
   const resolve = resolveNativeStyleMapping
@@ -132,7 +131,7 @@ export const _withNativeStyle = (
   // `use` reads context from whichever render calls it, so the compiler can
   // call this straight from the parent component's render (see `inline`)
   const RenderNativeStyle = (props: any, key?: React.Key | null) => {
-    const scope = use(ScopeContext)
+    const scope = use(getThemeStateContext())
     const scopeId = typeof scope === 'string' ? scope : scope.id
     const inText = TextAncestor ? use(TextAncestor) : false
     const owner = scopeOwner(scope)

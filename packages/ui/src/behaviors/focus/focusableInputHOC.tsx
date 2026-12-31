@@ -4,7 +4,7 @@ import { useComposedRefs } from '../../runtime/refs'
 import { useEvent } from '../../runtime/event'
 import React from 'react'
 
-import { registerFocusable } from '../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../runtime/overlay/registry'
 
 type FocusableProps = {
   id?: string
@@ -22,22 +22,15 @@ export function useFocusable({
   props: FocusableProps
   ref?: React.Ref<any>
 }) {
+  const registerFocusable = useRegisterFocusable()
   const { id, onChangeText, value, defaultValue } = props
   const binding = React.useRef({ id, text: defaultValue ?? '' })
-  React.useLayoutEffect(() => {
-    if (binding.current.id !== id) binding.current = { id, text: defaultValue ?? '' }
-  }, [id, defaultValue])
   const controlled = React.useRef(value)
   React.useLayoutEffect(() => {
+    if (binding.current.id !== id) binding.current = { id, text: defaultValue ?? '' }
     controlled.current = value
-  }, [value])
+  }, [id, defaultValue, value])
   const unregisterFocusable = React.useRef<() => void | undefined>(undefined)
-
-  const focusAndSelect = React.useCallback((input: any) => {
-    if (typeof input.focusAndSelect === 'function') return input.focusAndSelect()
-    input.focus()
-    input.setSelection?.(0, (controlled.current ?? binding.current.text).length)
-  }, [])
 
   const inputRef = React.useCallback(
     (input: any) => {
@@ -48,11 +41,15 @@ export function useFocusable({
       unregisterFocusable.current = registerFocusable(id, {
         focus: () => input.focus(),
         ...(isInput && {
-          focusAndSelect: () => focusAndSelect(input),
+          focusAndSelect() {
+            if (typeof input.focusAndSelect === 'function') return input.focusAndSelect()
+            input.focus()
+            input.setSelection?.(0, (controlled.current ?? binding.current.text).length)
+          },
         }),
       })
     },
-    [id, isInput, focusAndSelect]
+    [registerFocusable, id, isInput]
   )
 
   const handleChangeText = useEvent((value: string) => {

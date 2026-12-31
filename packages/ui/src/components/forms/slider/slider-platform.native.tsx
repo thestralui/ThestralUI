@@ -2,7 +2,7 @@ import { ControlInput } from '../../../styling/controlInput'
 import { getVariableValue } from '../../../styling/createVariable'
 import { isThestralUIElement } from '../../../styling/isThestralUIElement'
 import { useTheme } from '../../../styling/theme/useTheme'
-import { type MessageCatalog } from '../../../behaviors/messages/MessageProvider'
+import type { sliderMessages } from '../../../behaviors/messages/en'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { View } from '../../../styling/types/native-view'
@@ -281,7 +281,7 @@ export function renderSystemSlider({
 }: {
   sliderProps: SliderProps
   systemParts: SystemParts
-  messages: MessageCatalog
+  messages: typeof sliderMessages
   composedRefs: React.ComponentProps<typeof ControlInput>['ref']
   values: number[]
   disabled: boolean

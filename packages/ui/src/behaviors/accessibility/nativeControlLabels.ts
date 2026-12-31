@@ -1,7 +1,7 @@
 'use client'
 
 import { isWeb } from '../../runtime/environment'
-import { controlLabels } from '../../runtime/ports/control-labels'
+import { nativeHosts, useNativeHost } from '../../runtime/ports/control-labels'
 import {
   cloneElement,
   createContext,
@@ -16,15 +16,16 @@ import {
 
 /** Labels and controls can mount in either order and in separate subtrees. */
 export function registerNativeControlLabel(id: string, text: string): () => void {
-  return controlLabels.register(id, text)
+  return nativeHosts().fallback.labels.register(id, text)
 }
 
 function useNativeCaption(id?: string): string | undefined {
+  const { labels } = useNativeHost()
   const subscribe = useCallback(
-    (update: () => void) => (id ? controlLabels.subscribe(id, update) : () => {}),
-    [id]
+    (update: () => void) => (id ? labels.subscribe(id, update) : () => {}),
+    [labels, id]
   )
-  const read = () => (id ? controlLabels.read(id) : undefined)
+  const read = () => (id ? labels.read(id) : undefined)
   return useSyncExternalStore(subscribe, read, () => undefined)
 }
 
@@ -51,10 +52,13 @@ export function NativePressLabel({
   )
 }
 
-export function useNativePressCaption(text?: string) {
+function usePressCaption(text?: string) {
+  const { labels } = useNativeHost()
   const id = useContext(CaptionOwner)
   useLayoutEffect(() => {
-    if (id && text && /[\p{L}\p{N}]/u.test(text))
-      return registerNativeControlLabel(id, text)
-  }, [id, text])
+    if (id && text && /[\p{L}\p{N}]/u.test(text)) return labels.register(id, text)
+  }, [labels, id, text])
 }
+
+export const useNativePressCaption =
+  process.env.THESTRALUI_TARGET === 'native' ? usePressCaption : (_text?: string) => {}

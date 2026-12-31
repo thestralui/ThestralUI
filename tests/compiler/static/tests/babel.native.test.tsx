@@ -1,12 +1,9 @@
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import { extractForNative } from './lib/extract'
 
 process.env.THESTRALUI_TARGET = 'native'
 process.env.IS_STATIC = ''
-
-window['React'] = React
 
 test('basic extraction', async () => {
   const output = await extractForNative(`

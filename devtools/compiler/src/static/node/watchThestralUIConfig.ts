@@ -7,8 +7,6 @@ const nodeRequire = createRequire(
   typeof __filename === 'string' ? __filename : import.meta.url
 )
 
-let isWatching = false
-
 export async function watchThestralUIConfig(thestraluiOptions: ThestralUIOptions) {
   // when the compiler is disabled there's nothing to regenerate, so don't boot
   // a persistent esbuild watch service just to track the config graph. this is
@@ -21,16 +19,9 @@ export async function watchThestralUIConfig(thestraluiOptions: ThestralUIOptions
     }
   }
 
-  if (isWatching) {
-    return
-  }
-
-  isWatching = true
-
-  const options = await getOptions({ thestraluiOptions })
+  const options = await getOptions({ root: thestraluiOptions.root, thestraluiOptions })
 
   if (!options.thestraluiOptions.config) {
-    isWatching = false
     throw new Error(`No config`)
   }
 
@@ -45,21 +36,27 @@ export async function watchThestralUIConfig(thestraluiOptions: ThestralUIOptions
   const themeBuilderInput = options.thestraluiOptions.themeBuilder?.input
   let disposeThemesWatcher: Function | undefined
 
-  if (themeBuilderInput) {
-    let inputPath = themeBuilderInput
-    try {
-      inputPath = nodeRequire.resolve(themeBuilderInput)
-    } catch {
-      // ok
+  try {
+    if (themeBuilderInput) {
+      let inputPath = themeBuilderInput
+      try {
+        inputPath = nodeRequire.resolve(themeBuilderInput)
+      } catch {
+        // ok
+      }
+      disposeThemesWatcher = await esbuildWatchFiles(inputPath, async () => {
+        await generateThemesAndLog(options.thestraluiOptions)
+        if (options.thestraluiOptions.outputCSS)
+          await regenerateConfig(options.thestraluiOptions, null, true)
+      })
     }
-    disposeThemesWatcher = await esbuildWatchFiles(inputPath, async () => {
-      await generateThemesAndLog(options.thestraluiOptions)
-    })
+  } catch (error) {
+    disposeConfigWatcher()
+    throw error
   }
 
   return {
     dispose() {
-      isWatching = false
       disposeConfigWatcher()
       disposeThemesWatcher?.()
     },

@@ -1,12 +1,13 @@
 'use client'
 
 import { useIsomorphicLayoutEffect } from '../../runtime/environment'
+import { NativeHostRoot } from '../../runtime/ports/control-labels'
 import { getGestures } from '../../runtime/runtime'
 import { ClientOnly } from '../../runtime/hydration'
 import React, { useEffect } from 'react'
 import { simpleHash } from '@thestralui/core/style/hash'
 import { getSetting } from '../config'
-import { ThemeConfigContext, useThemeConfig } from '../ThemeConfigContext'
+import { getThemeConfigContext, useThemeConfig } from '../ThemeConfigContext'
 import { ComponentContext } from '../ComponentContext'
 import { stopAccumulatingRules } from '../../runtime/ports/styleOutput'
 import { getStyleNonce } from '../../runtime/ports/requestStore'
@@ -39,6 +40,7 @@ export function ThestralUIProvider({
     }
   }
 
+  const ThemeConfigContext = getThemeConfigContext()
   const inherited = useThemeConfig()
   const resolved = config ?? inherited
   const defaultTheme = React.useMemo(
@@ -103,6 +105,10 @@ export function ThestralUIProvider({
       </ThemeConfigContext.Provider>
     </ComponentContext.Provider>
   )
+
+  if (process.env.THESTRALUI_TARGET === 'native') {
+    contents = <NativeHostRoot>{contents}</NativeHostRoot>
+  }
 
   const disableSSR =
     process.env.THESTRALUI_TARGET === 'native'
