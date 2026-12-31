@@ -30,6 +30,7 @@ export interface Runtime<Config> {
         nativeDesign?: boolean;
         sameStyleGlass?: object;
         menus?: object;
+        burnt?: object;
         toasts?: {
             dispose(): void;
         };
@@ -55,6 +56,7 @@ export interface Runtime<Config> {
             release?(): void;
         };
         gestures?: {
+            config?: object;
             press: {
                 enabled: boolean;
                 Gesture: unknown;
@@ -76,6 +78,7 @@ export interface Runtime<Config> {
     };
     queries?: object;
     matches?: object;
+    safeArea?: object;
     matchMedia?: (query: string) => unknown;
     disableMediaTouch?: boolean;
     themes?: object;

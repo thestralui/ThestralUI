@@ -1,3 +1,4 @@
+import { getRuntime } from '@thestralui/ui/runtime/runtime'
 process.env.THESTRALUI_TARGET = 'native'
 
 import { useLayoutEffect } from 'react'
@@ -81,19 +82,14 @@ test('safe-area values follow provider inset changes without a parent rerender',
 })
 
 test('ordinary components never read or subscribe to the safe-area store', () => {
-  const globalState = globalThis as typeof globalThis & {
-    __thestralui_safe_area__: object
-    __thestralui_safe_area_subscriptions__: {
-      listeners: Set<() => void>
-    }
-  }
-  const state = globalState.__thestralui_safe_area__
+  const owner = getRuntime().safeArea as { state: object; listeners: Set<() => void> }
+  const state = owner.state
   // subscription storage is intentionally lazy; initialize it through the
   // public accessor before measuring that ordinary components add nothing.
   const disposeProbe = safeArea.subscribe(() => {})
   disposeProbe()
   let reads = 0
-  globalState.__thestralui_safe_area__ = new Proxy(state, {
+  owner.state = new Proxy(state, {
     get(target, property, receiver) {
       reads++
       return Reflect.get(target, property, receiver)
@@ -102,8 +98,7 @@ test('ordinary components never read or subscribe to the safe-area store', () =>
 
   const measure = (count: number) => {
     reads = 0
-    const listenersBefore =
-      globalState.__thestralui_safe_area_subscriptions__.listeners.size
+    const listenersBefore = owner.listeners.size
     const node = render(
       <SafeAreaHarness>
         <ThestralUIProvider config={config} defaultTheme="light">
@@ -115,9 +110,7 @@ test('ordinary components never read or subscribe to the safe-area store', () =>
     )
     const result = {
       reads,
-      subscriptions:
-        globalState.__thestralui_safe_area_subscriptions__.listeners.size -
-        listenersBefore,
+      subscriptions: owner.listeners.size - listenersBefore,
     }
     node.unmount()
     return result
@@ -129,7 +122,7 @@ test('ordinary components never read or subscribe to the safe-area store', () =>
     one = measure(1)
     fifty = measure(50)
   } finally {
-    globalState.__thestralui_safe_area__ = state
+    owner.state = state
   }
 
   expect(fifty.reads).toBe(one.reads)

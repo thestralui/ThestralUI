@@ -1,15 +1,21 @@
-import { createGlobalState } from './globalState'
+import { checkedRuntime } from '@thestralui/ui/runtime/runtime'
 import type { BurntState } from './types'
 
-const state = createGlobalState<{ installed: boolean; binding: BurntState }>('burnt', {
-  installed: false,
-  binding: { enabled: false, toast: null, dismissAllAlerts: null },
-})
+function state() {
+  const system = (checkedRuntime().systemUi ??= {})
+  return (system.burnt ??= {
+    installed: false,
+    binding: { enabled: false, toast: null, dismissAllAlerts: null },
+  }) as { installed: boolean; binding: BurntState }
+}
 
 // Retain the lazy binding across copies of the legacy setup entry without
 // a separate first-import flag on the realm or an eager read of peer.enabled.
 export function setupBurnt(create: () => BurntState): void {
-  if (!state.get().installed) state.set({ installed: true, binding: create() })
+  const owner = state()
+  if (owner.installed) return
+  owner.binding = create()
+  owner.installed = true
 }
 
 export interface BurntAccessor {
@@ -21,13 +27,13 @@ export interface BurntAccessor {
 export function getBurnt(): BurntAccessor {
   return {
     get isEnabled(): boolean {
-      return state.get().binding.enabled
+      return state().binding.enabled
     },
     get state(): BurntState {
-      return state.get().binding
+      return state().binding
     },
     set(newState: BurntState): void {
-      state.set({ ...state.get(), binding: newState })
+      state().binding = newState
     },
   }
 }

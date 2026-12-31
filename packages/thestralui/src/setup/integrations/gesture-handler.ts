@@ -26,19 +26,18 @@ import {
 
 export type { GestureHandlerConfig } from '@thestralui/gesture-handler/index'
 
-let currentConfig: GestureHandlerConfig = {
-  pressEvents: true,
-  sheet: true,
-}
-
 export function getGestureHandlerConfig(): GestureHandlerConfig {
-  return currentConfig
+  return (getGestures().config ??= {
+    pressEvents: true,
+    sheet: true,
+  }) as GestureHandlerConfig
 }
 
 export function setupGestureHandler(config?: GestureHandlerConfig): void {
+  const gestures = getGestures()
   // override config if provided
   if (config) {
-    currentConfig = config
+    gestures.config = config
 
     if (
       config.pressEvents !== undefined &&
@@ -47,17 +46,17 @@ export function setupGestureHandler(config?: GestureHandlerConfig): void {
         'setupGestureHandler()'
       )
     ) {
-      currentConfig = {
-        ...currentConfig,
+      gestures.config = {
+        ...config,
         pressEvents: getGestureHandler().isEnabled,
       }
     }
   }
 
-  const binding = createGestureHandler(currentConfig)
+  const binding = createGestureHandler(getGestureHandlerConfig())
   if (binding) {
     getGestureHandler().set(binding.press)
-    getGestures().sheet = binding.sheet
+    gestures.sheet = binding.sheet
   }
 }
 
