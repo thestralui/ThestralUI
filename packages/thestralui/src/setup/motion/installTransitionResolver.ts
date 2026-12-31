@@ -14,8 +14,7 @@ export function installTransitionResolver() {
       const config = currentRuntime<ThestralUIInternalConfig>()?.config
       // Object transitions are editable. Cache only strings and keep each
       // driver's presets separate, even if two drivers use the same names.
-      if (!config || typeof value !== 'string') return resolveTransition(value, options)
-      const state = getConfigRevisionState(config)
+      const state = typeof value === 'string' && config && getConfigRevisionState(config)
       if (!state) return resolveTransition(value, options)
       const drivers = (state.transitions ??= new WeakMap())
       const key = options.animations ?? config
