@@ -1333,14 +1333,6 @@ export function createThestralUIPlugins({
         return {}
       }
 
-      // the dep scanner does not follow transitive packages through the
-      // react-native to rnw-lite alias. pre-include the CJS dependencies that
-      // would otherwise reach the browser raw or trigger a mid-load optimize.
-      const include: string[] = []
-      for (const dependency of ['memoize-one', '@react-native/normalize-color']) {
-        if (isInstalled(process.cwd(), dependency)) include.push(dependency)
-      }
-
       return {
         resolve: {
           alias: thestraluiAliases({ rnwLite: useReactNativeWebLite }),
@@ -1365,7 +1357,9 @@ export function createThestralUIPlugins({
           },
           // upstream react-native-web must not be pre-bundled when aliased to lite
           exclude: ['react-native-web'],
-          include,
+          include: isInstalled(process.cwd(), '@react-native/normalize-color')
+            ? ['@react-native/normalize-color']
+            : [],
         },
       }
     },
