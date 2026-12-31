@@ -94,25 +94,22 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
       isValidElement<{ ref?: React.Ref<unknown>; children?: React.ReactNode }>(next) &&
       next.type !== Fragment
     ) {
+      const contents = next.props.children
       if (ref && directChild) next = cloneElement(next, { ref: mergedRef })
-      if (
-        shallow !== undefined &&
-        isValidElement<{ children?: React.ReactNode }>(next) &&
-        (React.isValidElement(next.props.children) || Array.isArray(next.props.children))
-      ) {
-        next = cloneElement(
-          next,
-          undefined,
-          <ThemeStateContext.Provider value={shallow && !passThrough ? outer : scope}>
-            {isWeb && shallow && !passThrough && getThemeProviderScope(outer)
-              ? getThemedChildren(
-                  next.props.children,
-                  getThemeProviderScope(outer)!.current,
-                  { forceClassName: true }
-                )
-              : next.props.children}
-          </ThemeStateContext.Provider>
-        )
+      if (shallow !== undefined) {
+        if (isValidElement(contents) || Array.isArray(contents)) {
+          const inherit = shallow && !passThrough
+          const parent = isWeb && inherit && getThemeProviderScope(outer)
+          next = cloneElement(
+            next,
+            undefined,
+            <ThemeStateContext.Provider value={inherit ? outer : scope}>
+              {parent
+                ? getThemedChildren(contents, parent.current, { forceClassName: true })
+                : contents}
+            </ThemeStateContext.Provider>
+          )
+        }
       }
     }
     return next
@@ -142,9 +139,7 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
       (props.contain && typeof directChild?.type === 'string'))
   if (direct) children = scopeHosts(children, themeState, props, isRoot)
   children = (
-    <ThemeStateContext.Provider value={getThemeProviderScope(themeState)!}>
-      {children}
-    </ThemeStateContext.Provider>
+    <ThemeStateContext.Provider value={scope}>{children}</ThemeStateContext.Provider>
   )
 
   if (!isProd && process.env.NODE_ENV === 'development' && props.debug && !passThrough) {
