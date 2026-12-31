@@ -27,5 +27,8 @@ export function mediaKeyMatch(
   key: string,
   dimensions: { width: number; height: number }
 ) {
-  return matchesMediaQuery(getMediaQueries()[key], dimensions)
+  return matchesMediaQuery(
+    ((runtimeState().queries ?? {}) as MediaQueries)[key],
+    dimensions
+  )
 }
