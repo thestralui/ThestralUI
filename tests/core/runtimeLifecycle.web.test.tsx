@@ -6,6 +6,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { runtime } from '@thestralui/ui/styling/config'
 import {
   ThestralUIProvider,
+  type Token,
   View,
   createThestralUI,
   getThemeProviderChainSizes,
@@ -110,7 +111,7 @@ test('an ESM provider supplies the theme to a CommonJS hook and shares imperativ
     </ThestralUIProvider>
   )
   expect(getConfig()).toBe(config)
-  expect(getTokenValue('1', 'size')).toBe(defaults.tokens.size[1].val)
+  expect(getTokenValue('1' as Token, 'size')).toBe(defaults.tokens.size[1].val)
   const view = render(scene('dark'))
   try {
     expect(view.container.querySelector('output')?.textContent).toBe('dark')
