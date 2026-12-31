@@ -12,7 +12,7 @@ import {
   collectDefinitions,
   collectZeroBuildInfo,
   flattenModules,
-  getWebpackZeroController,
+  webpackBuild,
   ZERO_CSS_FILENAME,
 } from './zeroRuntime'
 
@@ -26,24 +26,6 @@ export type PluginOptions = ThestralUIOptions & {
   disableWatchConfig?: boolean
   disableAliases?: boolean
   useThestralUISVG?: boolean
-}
-
-/**
- * One generation of the owned CSS artifact per build process, shared by every
- * compilation in it.
- */
-const globalCSSGeneration = new Map<string, Promise<string>>()
-
-function generateGlobalCSSOnce(
-  cssPath: string,
-  generate: () => Promise<string>
-): Promise<string> {
-  let pending = globalCSSGeneration.get(cssPath)
-  if (!pending) {
-    pending = generate()
-    globalCSSGeneration.set(cssPath, pending)
-  }
-  return pending
 }
 
 export class ThestralUIPlugin {
@@ -72,32 +54,29 @@ export class ThestralUIPlugin {
     )
     if (!globalCSS) return
 
-    // Every compilation waits on the same generation, because Next builds the
-    // server and client together and both resolve the app module that imports
-    // the artifact. Generating it only on the client fails a build whose
-    // artifact does not exist yet with "Module not found" on whichever pass
-    // resolves first. Generating it once, before either resolves, is also what
-    // keeps a later compilation from silently recreating a file this build
-    // deliberately invalidated.
-    let expectedCSS = ''
-    compiler.hooks.beforeCompile.tapPromise(this.pluginName, async () => {
-      expectedCSS = await generateGlobalCSSOnce(globalCSS.cssPath, async () => {
-        const { projectInfo } = await Static.loadCompilerProject({
-          root,
-          target: 'web',
-          options: { components: ['thestralui'], ...this.options },
-          generation: 'next-webpack:global-css',
-          missingProjectMessage:
-            '[thestralui] outputCSS is set but the ThestralUI config did not evaluate, so no CSS artifact can be generated',
-        })
-        return projectInfo.thestraluiConfig!.getCSS()
+    // Both server and client resolve the app's CSS import. Prime the artifact
+    // before resolution and remember the expected bytes on this compilation.
+    compiler.hooks.beforeCompile.tapPromise(this.pluginName, async (params) => {
+      const build = webpackBuild(params, this.options, root)
+      const { projectInfo } = await Static.loadCompilerProject({
+        root,
+        target: 'web',
+        options: this.options,
+        load: build.load,
+        generation: 'next-webpack:global-css',
+        missingProjectMessage:
+          '[thestralui] outputCSS is set but the ThestralUI config did not evaluate, so no CSS artifact can be generated',
       })
+      build.expectedCSS = projectInfo.thestraluiConfig!.getCSS()
     })
 
     // the client compilation is the entry graph that has to load the artifact
     if (this.options.isServer) return
 
     compiler.hooks.afterEmit.tap(this.pluginName, (compilation) => {
+      const { expectedCSS } = webpackBuild(compilation.params, this.options, root)
+      if (expectedCSS === undefined)
+        throw new Error('[thestralui] Missing CSS generation')
       const loadedModuleIds: string[] = []
       for (const module of flattenModules(compilation.modules)) {
         const resource = (module as any)?.resource as string | undefined
@@ -122,14 +101,16 @@ export class ThestralUIPlugin {
    */
   applyZeroRuntime(compiler: Compiler) {
     const root = this.options.root || compiler.context || process.cwd()
-    const zero = getWebpackZeroController({ platform: 'web', ...this.options }, root)
-    if (!zero || zero.islandBuild) return
+    if (!this.options.experimental?.zeroRuntime) return
 
-    compiler.hooks.beforeCompile.tapPromise(this.pluginName, async () => {
+    compiler.hooks.beforeCompile.tapPromise(this.pluginName, async (params) => {
+      const build = webpackBuild(params, this.options, root)
+      const zero = build.zero!
       const { projectInfo } = await Static.loadCompilerProject({
         root,
         target: 'web',
-        options: { components: ['thestralui'], ...this.options },
+        options: this.options,
+        load: build.load,
         generation: 'next-webpack:zero-runtime',
         missingProjectMessage:
           '[thestralui zero-runtime] the ThestralUI config did not evaluate, so no CSS artifact can be generated',
@@ -144,15 +125,12 @@ export class ThestralUIPlugin {
     if (this.options.isServer) return
 
     compiler.hooks.afterEmit.tapPromise(this.pluginName, async (compilation) => {
+      const build = webpackBuild(compilation.params, this.options, root)
+      const zero = build.zero!
       // Replay every module's recorded CSS, bridge rules and violations. A warm
       // webpack cache skips the loader, so reading these off the loader's own
       // return path would emit an artifact missing every rule this process never
       // collected and silently drop violations that must fail the build.
-      // The client compilation is the whole zero entry graph, so its modules are
-      // the complete set: reset first rather than accumulate across compilations.
-      zero.artifact.clearGraphs()
-      zero.bridges.clear()
-      zero.violations.length = 0
       const collected = collectZeroBuildInfo(zero, compilation.modules)
 
       // Written in both modes and before the failure, so `report` and `enforce`
@@ -171,7 +149,7 @@ export class ThestralUIPlugin {
       for (const island of zero.resolved.islands) {
         const built = await buildWebpackIsland({
           island,
-          controller: zero,
+          parent: build,
           webpack,
           mode: compiler.options.mode === 'development' ? 'development' : 'production',
           resolve: compiler.options.resolve,
@@ -401,26 +379,38 @@ export class ThestralUIPlugin {
   }
 
   apply(compiler: Compiler) {
-    // Prime the same main-process config used by the shared compiler frontend.
-    // In zero mode the combined artifact owns that path, so priming must not
-    // write config-only CSS over it.
-    void Static.loadCompilerProject({
-      root: this.options.root || compiler.context || process.cwd(),
-      target: 'web',
-      options: { components: ['thestralui'], ...this.options },
-      generation: 'next-webpack:warmup',
-    })
-
     this.applyZeroRuntime(compiler)
     this.applyGlobalCSS(compiler)
 
-    if (compiler.options.mode === 'development' && !this.options.disableWatchConfig) {
-      void Static.watchThestralUIConfig(this.options).then((watcher) => {
-        // yes this is weirdly done promise...
-        process.once('exit', () => {
-          watcher?.dispose()
+    const root = this.options.root || compiler.context || process.cwd()
+    const development = compiler.options.mode === 'development'
+    if (
+      !this.options.experimental?.zeroRuntime &&
+      (development || !Static.resolveGlobalCSSOwnership(this.options, root))
+    ) {
+      // The two CSS tiers already prime their config before resolving imports.
+      compiler.hooks.beforeCompile.tapPromise(this.pluginName, async (params) => {
+        await Static.loadCompilerProject({
+          root,
+          target: 'web',
+          options: this.options,
+          load: webpackBuild(params, this.options, root).load,
+          generation: 'next-webpack:warmup',
         })
       })
+    }
+
+    if (development && !this.options.disableWatchConfig) {
+      let watcher: Awaited<ReturnType<typeof Static.watchThestralUIConfig>> | undefined
+      const close = () => {
+        watcher?.dispose()
+        watcher = undefined
+      }
+      compiler.hooks.watchRun.tapPromise(this.pluginName, async () => {
+        watcher ??= await Static.watchThestralUIConfig({ ...this.options, root })
+      })
+      compiler.hooks.watchClose.tap(this.pluginName, close)
+      compiler.hooks.shutdown.tap(this.pluginName, close)
     }
 
     // Next's Pages router limits global CSS to _app. Extracted rules belong to

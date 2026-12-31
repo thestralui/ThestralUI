@@ -1,13 +1,6 @@
+import Static from '@thestralui/compiler';
 import type { IslandThemeBridge, ThestralUIOptions, ZeroCSSArtifact, ZeroIsland, ZeroRuntimeResolved, ZeroViolationSite } from '@thestralui/compiler';
 import type { Compiler, LoaderContext, Module } from 'webpack';
-/**
- * Webpack's half of the zero-runtime mode.
- *
- * One controller instance is shared by every compilation of a build (server,
- * client, and each island child compilation), so the loader, the plugin, and
- * the island builds all write into the same CSS artifact and the same
- * violation list.
- */
 export declare const ZERO_CSS_FILENAME = "thestralui-zero.css";
 export interface WebpackZeroController {
     options: ThestralUIOptions;
@@ -21,8 +14,6 @@ export interface WebpackZeroController {
     violations: ZeroViolationSite[];
     loaderIds: Map<string, string>;
     islandModuleIds: Map<string, string>;
-    /** Set while an island child compilation runs, so it never re-enters zero mode. */
-    islandBuild: string | null;
     /** Modules whose loader actually ran this build, for the warm-cache receipt. */
     loaderModules: Set<string>;
     /** False in `report` mode, where the analysis runs and nothing else changes. */
@@ -31,8 +22,16 @@ export interface WebpackZeroController {
     configHash: string;
 }
 export declare const zeroModuleKey: (value: string) => string;
-/** One controller per project root, shared across this build's compilations. */
-export declare function getWebpackZeroController(options: ThestralUIOptions, root: string): WebpackZeroController | null;
+interface WebpackBuild {
+    zero: WebpackZeroController | null;
+    island?: string;
+    index: number;
+    frontend: InstanceType<typeof Static.CompilerFrontend>;
+    load: typeof Static.loadThestralUI;
+    expectedCSS?: string;
+}
+export declare function webpackBuild(params: object, options: ThestralUIOptions, root: string): WebpackBuild;
+export declare function bindWebpackIsland(params: object, parent: WebpackBuild, island: string): void;
 /**
  * One module's zero-build side effects, carried on webpack's own module record.
  *
@@ -82,7 +81,7 @@ export declare function collectZeroBuildInfo(controller: WebpackZeroController, 
  */
 export declare function buildWebpackIsland(input: {
     island: ZeroIsland;
-    controller: WebpackZeroController;
+    parent: WebpackBuild;
     webpack: typeof import('webpack');
     mode: 'development' | 'production';
     resolve: Compiler['options']['resolve'];
@@ -108,4 +107,5 @@ export declare function collectDefinitions(compiler: Compiler): {
     define: Record<string, unknown>;
     provide: Record<string, unknown>;
 };
+export {};
 //# sourceMappingURL=zeroRuntime.d.ts.map

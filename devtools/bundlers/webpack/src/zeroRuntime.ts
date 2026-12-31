@@ -27,15 +27,6 @@ const { finalizeIslandScript } = nodeRequire(
   ): Promise<{ file: string; hash: string }>
 }
 
-/**
- * Webpack's half of the zero-runtime mode.
- *
- * One controller instance is shared by every compilation of a build (server,
- * client, and each island child compilation), so the loader, the plugin, and
- * the island builds all write into the same CSS artifact and the same
- * violation list.
- */
-
 export const ZERO_CSS_FILENAME = 'thestralui-zero.css'
 const ZERO_ISLAND_DIRNAME = 'thestralui-islands'
 
@@ -51,8 +42,6 @@ export interface WebpackZeroController {
   violations: ZeroViolationSite[]
   loaderIds: Map<string, string>
   islandModuleIds: Map<string, string>
-  /** Set while an island child compilation runs, so it never re-enters zero mode. */
-  islandBuild: string | null
   /** Modules whose loader actually ran this build, for the warm-cache receipt. */
   loaderModules: Set<string>
   /** False in `report` mode, where the analysis runs and nothing else changes. */
@@ -66,28 +55,73 @@ const normalizePath = (value: string) => value.replace(/\\/g, '/')
 export const zeroModuleKey = (value: string) =>
   normalizePath(value).replace(/\.(?:js|jsx|ts|tsx|mjs|cjs)$/, '')
 
-/**
- * Process-level, not module-level. The plugin is imported as ESM while webpack
- * resolves the loader through the CJS entry, so a module-scoped map gives the
- * loader and the plugin two different controllers and the artifact silently
- * loses every contribution the loader made.
- */
-const CONTROLLERS_KEY = '__thestralui_webpack_zero_controllers__'
-const controllers: Map<string, WebpackZeroController> = ((globalThis as any)[
-  CONTROLLERS_KEY
-] ||= new Map())
+// Webpack passes the same params object to beforeCompile, the loader's
+// compilation and afterEmit. The identity key works across the ESM plugin and
+// CJS loader without keeping any build state on the process or project root.
+const buildKey = Symbol.for('thestralui.webpack.compilation')
 
-/** One controller per project root, shared across this build's compilations. */
-export function getWebpackZeroController(
+interface WebpackBuild {
+  zero: WebpackZeroController | null
+  island?: string
+  index: number
+  frontend: InstanceType<typeof Static.CompilerFrontend>
+  load: typeof Static.loadThestralUI
+  expectedCSS?: string
+}
+
+type BuildOwner = { [buildKey]?: WebpackBuild }
+
+function projectLoader(): WebpackBuild['load'] {
+  const projects = new Map<string, ReturnType<typeof Static.loadThestralUI>>()
+  return (options, rebuild) => {
+    const key = JSON.stringify([
+      options.root,
+      options.config,
+      options.components,
+      options.outputCSS,
+      options.dangerouslyIgnoreStaticEvaluationModules,
+    ])
+    let project = projects.get(key)
+    if (!project || rebuild) {
+      project = Static.loadThestralUI(options, rebuild)
+      projects.set(key, project)
+    }
+    return project
+  }
+}
+
+export function webpackBuild(
+  params: object,
+  options: ThestralUIOptions,
+  root: string
+): WebpackBuild {
+  return ((params as BuildOwner)[buildKey] ??= {
+    zero: createWebpackZeroController(options, root),
+    index: 0,
+    frontend: new Static.CompilerFrontend(),
+    load: projectLoader(),
+  })
+}
+
+// Island builds are separate webpack invocations. Give only this child the
+// parent's artifact and evaluated config, never a shared "current island" flag.
+export function bindWebpackIsland(params: object, parent: WebpackBuild, island: string) {
+  ;(params as BuildOwner)[buildKey] = {
+    zero: parent.zero,
+    island,
+    index: 0,
+    frontend: new Static.CompilerFrontend(),
+    load: parent.load,
+  }
+}
+
+function createWebpackZeroController(
   options: ThestralUIOptions,
   root: string
 ): WebpackZeroController | null {
   const resolved = Static.resolveZeroRuntimeSync(options, root)
   if (resolved.mode === 'off') return null
   Static.assertZeroIntegrationSupport('next-webpack', resolved)
-
-  const existing = controllers.get(root)
-  if (existing) return existing
 
   const publicDir = path.join(root, 'public')
   const cssHref = `/${ZERO_CSS_FILENAME}`
@@ -108,7 +142,7 @@ export function getWebpackZeroController(
     })
   }
 
-  const controller: WebpackZeroController = {
+  return {
     options,
     resolved,
     artifact,
@@ -123,13 +157,10 @@ export function getWebpackZeroController(
     islandModuleIds: new Map(
       resolved.islands.map((island) => [zeroModuleKey(island.module), island.id])
     ),
-    islandBuild: null,
     loaderModules: new Set(),
     isEnforcing: resolved.mode === 'enforce',
     configHash: '',
   }
-  controllers.set(root, controller)
-  return controller
 }
 
 /**
@@ -244,7 +275,7 @@ export function collectZeroBuildInfo(
  */
 export async function buildWebpackIsland(input: {
   island: ZeroIsland
-  controller: WebpackZeroController
+  parent: WebpackBuild
   webpack: typeof import('webpack')
   mode: 'development' | 'production'
   resolve: Compiler['options']['resolve']
@@ -252,83 +283,84 @@ export async function buildWebpackIsland(input: {
   /** The parent compilation's DefinePlugin and ProvidePlugin definitions. */
   defines: { define: Record<string, unknown>; provide: Record<string, unknown> }
 }): Promise<{ file: string; hash: string }> {
-  const { controller, island } = input
+  const { parent, island } = input
+  const controller = parent.zero!
   const linked = Static.linkIslandHosts(controller.root)
   const outputPath = path.join(controller.publicDir, ZERO_ISLAND_DIRNAME)
-  controller.islandBuild = island.id
-  try {
-    await new Promise<void>((resolve, reject) => {
-      input.webpack(
-        {
-          mode: input.mode,
-          devtool: false,
-          entry: island.entry,
-          context: controller.root,
-          target: 'web',
-          resolve: input.resolve as any,
-          module: {
-            rules: [
-              {
-                enforce: 'pre',
-                include: (file: string) => linked.has(file),
-                use({ resource }: { resource: string }) {
-                  const { code, map } = linked.get(resource)!
-                  return [
-                    {
-                      loader: linkedModuleLoaderPath,
-                      options: { code, map: JSON.stringify(map) },
-                    },
-                  ]
-                },
+  await new Promise<void>((resolve, reject) => {
+    input.webpack(
+      {
+        mode: input.mode,
+        devtool: false,
+        entry: island.entry,
+        context: controller.root,
+        target: 'web',
+        resolve: input.resolve as any,
+        module: {
+          rules: [
+            {
+              enforce: 'pre',
+              include: (file: string) => linked.has(file),
+              use({ resource }: { resource: string }) {
+                const { code, map } = linked.get(resource)!
+                return [
+                  {
+                    loader: linkedModuleLoaderPath,
+                    options: { code, map: JSON.stringify(map) },
+                  },
+                ]
               },
-              ...(input.moduleRules as any),
-            ],
-          },
-          // 'global' plus segment arrays, because webpack treats a dotted
-          // external string as one literal property name
-          externalsType: 'global',
-          externals: { ...Static.ISLAND_EXTERNAL_GLOBAL_PATHS },
-          output: {
-            path: outputPath,
-            filename: `${island.id}.js`,
-            iife: true,
-            library: { type: 'var', name: `thestraluiIsland_${island.id}` },
-          },
-          plugins: [
-            new input.webpack.ProvidePlugin(input.defines.provide as any),
-            new input.webpack.DefinePlugin({
-              // The island handoff already requires globalThis. Resolve browser
-              // global references without pulling in webpack's legacy fallback.
-              global: 'globalThis',
-              // the parent compilation's env surface first, so the island sees the
-              // same `process.env` shape the zero entry was built against
-              ...input.defines.define,
-              'process.env.THESTRALUI_RUNTIME': JSON.stringify('island'),
-              'process.env.THESTRALUI_DID_OUTPUT_CSS': JSON.stringify('1'),
-              'process.env.THESTRALUI_TARGET': JSON.stringify('web'),
-              'process.env.THESTRALUI_IS_SERVER': JSON.stringify(''),
-              'process.env.THESTRALUI_ENVIRONMENT': JSON.stringify('client'),
-              'process.env.IS_STATIC': JSON.stringify(''),
-              'process.env.NODE_ENV': JSON.stringify('production'),
-              __DEV__: JSON.stringify(false),
-            }),
+            },
+            ...(input.moduleRules as any),
           ],
         },
-        (error, stats) => {
-          if (error) return reject(error)
-          if (stats?.hasErrors()) {
-            return reject(new Error(stats.toString({ all: false, errors: true })))
-          }
-          // the island's own modules carry their atomic CSS the same way the
-          // zero graph's do, so a cached island module still contributes
-          if (stats) collectZeroBuildInfo(controller, stats.compilation.modules)
-          resolve()
+        // 'global' plus segment arrays, because webpack treats a dotted
+        // external string as one literal property name
+        externalsType: 'global',
+        externals: { ...Static.ISLAND_EXTERNAL_GLOBAL_PATHS },
+        output: {
+          path: outputPath,
+          filename: `${island.id}.js`,
+          iife: true,
+          library: { type: 'var', name: `thestraluiIsland_${island.id}` },
+        },
+        plugins: [
+          (compiler) => {
+            compiler.hooks.thisCompilation.tap('ThestralUIIsland', (_, params) => {
+              bindWebpackIsland(params, parent, island.id)
+            })
+          },
+          new input.webpack.ProvidePlugin(input.defines.provide as any),
+          new input.webpack.DefinePlugin({
+            // The island handoff already requires globalThis. Resolve browser
+            // global references without pulling in webpack's legacy fallback.
+            global: 'globalThis',
+            // the parent compilation's env surface first, so the island sees the
+            // same `process.env` shape the zero entry was built against
+            ...input.defines.define,
+            'process.env.THESTRALUI_RUNTIME': JSON.stringify('island'),
+            'process.env.THESTRALUI_DID_OUTPUT_CSS': JSON.stringify('1'),
+            'process.env.THESTRALUI_TARGET': JSON.stringify('web'),
+            'process.env.THESTRALUI_IS_SERVER': JSON.stringify(''),
+            'process.env.THESTRALUI_ENVIRONMENT': JSON.stringify('client'),
+            'process.env.IS_STATIC': JSON.stringify(''),
+            'process.env.NODE_ENV': JSON.stringify('production'),
+            __DEV__: JSON.stringify(false),
+          }),
+        ],
+      },
+      (error, stats) => {
+        if (error) return reject(error)
+        if (stats?.hasErrors()) {
+          return reject(new Error(stats.toString({ all: false, errors: true })))
         }
-      )
-    })
-  } finally {
-    controller.islandBuild = null
-  }
+        // the island's own modules carry their atomic CSS the same way the
+        // zero graph's do, so a cached island module still contributes
+        if (stats) collectZeroBuildInfo(controller, stats.compilation.modules)
+        resolve()
+      }
+    )
+  })
 
   const file = path.join(outputPath, `${island.id}.js`)
   const result = await finalizeIslandScript(file, input.mode === 'production')
