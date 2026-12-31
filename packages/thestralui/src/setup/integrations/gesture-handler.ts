@@ -1,22 +1,3 @@
-/**
- * Setup gesture handler for ThestralUI native components.
- *
- * Simply import this module at the top of your app entry point:
- *
- * @example
- * ```tsx
- * // auto-setup with all features enabled
- * import './gesture-handler'
- *
- * // or configure selectively
- * import { setupGestureHandler } from './gesture-handler'
- * setupGestureHandler({ pressEvents: true, sheet: false })
- * ```
- *
- * This automatically detects and configures react-native-gesture-handler
- * for use with Sheet and other gesture-aware components.
- */
-
 import { getGestures } from '@thestralui/ui/runtime/runtime'
 import { canChangeGestureHandlerEnabled, getGestureHandler } from '../native/gestureState'
 import {
@@ -33,6 +14,7 @@ export function getGestureHandlerConfig(): GestureHandlerConfig {
   }) as GestureHandlerConfig
 }
 
+/** Configure press handling and Sheet dragging before the first provider mounts. */
 export function setupGestureHandler(config?: GestureHandlerConfig): void {
   const gestures = getGestures()
   // override config if provided

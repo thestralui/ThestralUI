@@ -65,12 +65,12 @@ function at the app entry point before rendering.
 A typical entry file with several integrations looks like this:
 
 ```tsx
-// index.js, before any thestralui imports
 import { setupGestureHandler } from 'thestralui/gesture-handler'
+import { setupSafeArea, setupTeleport } from 'thestralui/native'
+
+// Run once for this app before mounting the first provider.
 setupGestureHandler()
-import { setupTeleport } from 'thestralui/native'
 setupTeleport()
-import { setupSafeArea } from 'thestralui/native'
 setupSafeArea()
 ```
 
@@ -100,7 +100,8 @@ export default function App() {
 }
 ```
 
-To use it for only one of the two, call `setupGestureHandler` instead:
+To enable only one feature, pass both switches before the first native provider
+mounts. The provider freezes the press setting for the lifetime of the runtime.
 
 ```tsx
 import { setupGestureHandler } from 'thestralui/gesture-handler'

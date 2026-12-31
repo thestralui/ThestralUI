@@ -454,10 +454,16 @@ Keep mocks in the test project.
 Call `compilerBuildHash()` when configuring a build. The compiler now reads its
 installed files at that point. The previous string export read them during import.
 
-Read `nameToPaths` from the loaded project in place of `getNameToPaths()`, which
-returned an empty table. Pass evaluated component modules to
-`loadThestralUIFromModules` instead of calling `setRequireResult`. A module loaded
-for one build is no longer registered for every subsequent build in the process.
+Remove calls to `getNameToPaths()`. The built-in loaders still return an empty
+`nameToPaths` table. If your adapter supplies that metadata, read it from
+`project.projectInfo.nameToPaths` after `loadCompilerProject`. To get resolved
+module paths, pass a `resolveComponents` callback and read the resulting
+`{ moduleName, id }` records from `project.componentModules`.
+
+Replace `setRequireResult` with `loadThestralUIFromModules(options, evaluated)`.
+Pass the evaluated config as `evaluated.config` and the array of
+`{ moduleName, module }` records as `evaluated.components`. These values belong
+to that build. Concurrent builds can evaluate the same module name differently.
 
 ### Native host ownership
 
@@ -485,11 +491,16 @@ Read `runtime().dev` from `@thestralui/ui/styling/config` in place of
 `devConfig`. Call `setupDev` for each new application. Disposing the runtime
 also releases the visualizer options and pending duplicate-config warning.
 
-Native hosts use `setupTeleport` or `setupOnePortal` from `thestralui/native`
-and supply the corresponding peer. Test hosts can substitute the peer before
-setup. For safe-area metrics use `setupSafeArea` and the nearest
-`SafeAreaProvider`. A host that supplies metrics directly can call
-`getSafeArea().set(...)`.
+Install the peer for your chosen portal and call `setupTeleport()` or
+`setupOnePortal()` from `thestralui/native` before rendering. The first linked
+portal stays selected until disposal. Call `setupSafeArea()` and wrap the app
+in `SafeAreaProvider` to read the nearest provider’s insets. Hosts that supply
+metrics directly can use `getSafeArea().set(...)`.
+
+Configure `pressEvents` and `sheet` independently with `setupGestureHandler` from
+`thestralui/gesture-handler`. The first native provider freezes the press choice
+for that runtime. If you dispose the runtime and start a new app in the same
+process, call the setup functions again before mounting the new provider.
 
 ### Browser host operations
 
