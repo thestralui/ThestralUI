@@ -1,3 +1,4 @@
+import type { BridgeOwner } from '@thestralui/contracts/system-ui/controls';
 type Direction = 'undo' | 'redo';
 type Replay = {
     owner: number;
@@ -12,7 +13,7 @@ interface UndoBridge {
         remove(): void;
     };
 }
-export declare let nativeHistory: (bridge?: UndoBridge) => {
+export declare let nativeHistory: (bridge: UndoBridge | undefined, host: BridgeOwner) => {
     register: (id: number, title: string) => Promise<boolean>;
     perform: (direction: Direction, id: number) => Promise<boolean>;
     clear: () => void;

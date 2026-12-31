@@ -8,7 +8,7 @@ export declare let isIos: boolean;
 export declare let isNativeDesktop: boolean;
 export declare let isServer: boolean;
 export declare let isTouchable: boolean;
-export declare let isWeb: boolean;
+export declare const isWeb: boolean;
 export declare let supportsDynamicColorIOS: boolean;
 export declare let isTV: boolean;
 export declare let normalizeColor: (color?: string | null, opacity?: number) => string | undefined;
@@ -22,7 +22,6 @@ export declare function bindRuntimeEnvironment(host: {
     isNativeDesktop: typeof isNativeDesktop;
     isServer: typeof isServer;
     isTouchable: typeof isTouchable;
-    isWeb: typeof isWeb;
     supportsDynamicColorIOS: typeof supportsDynamicColorIOS;
     isTV: typeof isTV;
 }): void;

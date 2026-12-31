@@ -1,4 +1,6 @@
+import { currentRuntime, getRuntime, runtimeState } from '@thestralui/ui/runtime/runtime'
 import type {
+  NativeViewStateUpdate,
   NativeStyleEngineLinkHandle,
   NativeStyleThemeMapping,
   NativeStyleEngine,
@@ -30,11 +32,6 @@ import { createHostDiscovery, hostKey } from '@thestralui/nitro-style-engine/dis
 import { normalizeNativeStyle, createViewStateBatch } from './mounted-styles'
 export { normalizeNativeStyle, nativeTextInputColorProps } from './mounted-styles'
 
-let enabled = true
-let installedEngine: NativeStyleEngine | null = null
-let engine: NativeStyleEngine | null = null
-const scopeStates = new Map<string, { name: string; theme: object }>()
-
 interface ResolvedMappingState {
   theme: object
   /** raw resolved values, what React renders through RN's own style normalizer */
@@ -52,15 +49,92 @@ interface CompiledMapping {
   sent: Map<string, ResolvedMappingState>
 }
 
-const mappingKeys = new WeakMap<object, string>()
-const compiledMappings = new Map<string, CompiledMapping>()
-// linked mappings per scope, with their live link counts. they remain update
-// owners across memo-generation rollovers, and a scope change only syncs the
-// mappings linked under that scope
-const scopeMappings = new Map<string, Set<CompiledMapping>>()
-let nextTableId = 1
+type LinkedRef = { nativeLink?: NativeStyleEngineLinkHandle | null }
 
-function getCompiledMapping(mapping: NativeStyleThemeMapping): CompiledMapping {
+// An engine and its instrumentation can be supplied before a view mounts.
+// Registration needs no mapping cache, host discovery or pending work.
+type NativeStyleSetup = {
+  installed?: NativeStyleEngine | null
+  engine?: NativeStyleEngine | null
+  disabled?: boolean
+  listener?: ((entries: NativeViewStateUpdate[]) => void) | null
+}
+
+function styleSetup() {
+  return ((process.env.THESTRALUI_TARGET === 'web'
+    ? runtimeState()
+    : getRuntime()
+  ).nativeStyleSetup ??= {}) as NativeStyleSetup
+}
+
+function createNativeStyles() {
+  const setup = styleSetup()
+  const owner = {
+    get engine() {
+      return setup.engine ?? null
+    },
+    scopeStates: new Map<string, { name: string; theme: object }>(),
+    mappingKeys: new WeakMap<object, string>(),
+    compiledMappings: new Map<string, CompiledMapping>(),
+    // Linked mappings outlive memo-generation rollovers.
+    scopeMappings: new Map<string, Set<CompiledMapping>>(),
+    nextTableId: 1,
+    pendingHosts: [] as unknown[],
+    pendingStates: [] as NativeStyleLinkState[],
+    idleFlush: undefined as number | undefined,
+    linkedHostState: new WeakMap<object, NativeStyleLinkState>(),
+    links: new Set<LinkedRef>(),
+    discovery:
+      process.env.THESTRALUI_TARGET === 'web'
+        ? undefined
+        : createHostDiscovery(linkNativeStyleHost, queueIdleFlush),
+    batch: createViewStateBatch(setup),
+    reset() {
+      const { engine } = owner
+      if (engine) {
+        for (const id of owner.scopeStates.keys()) engine.removeScope(id)
+      }
+      for (const ref of owner.links) {
+        ref.nativeLink?.unlink()
+        ref.nativeLink = null
+      }
+      owner.links.clear()
+      owner.compiledMappings.clear()
+      owner.scopeMappings.clear()
+      owner.pendingHosts = []
+      owner.pendingStates = []
+      owner.discovery?.reset()
+      owner.linkedHostState = new WeakMap()
+      owner.batch.reset()
+      if (owner.idleFlush != null && typeof cancelIdleCallback === 'function') {
+        cancelIdleCallback(owner.idleFlush)
+      }
+      owner.idleFlush = undefined
+    },
+    dispose() {
+      owner.reset()
+      owner.scopeStates.clear()
+      setup.engine = setup.installed = setup.listener = null
+    },
+  }
+  return owner
+}
+
+type NativeStyles = ReturnType<typeof createNativeStyles>
+
+function nativeStyles() {
+  return (getRuntime().nativeStyles ??= createNativeStyles()) as NativeStyles
+}
+
+function activeStyles() {
+  return currentRuntime()?.nativeStyles as NativeStyles | undefined
+}
+
+function getCompiledMapping(
+  owner: NativeStyles,
+  mapping: NativeStyleThemeMapping
+): CompiledMapping {
+  const { mappingKeys, compiledMappings } = owner
   let key = mappingKeys.get(mapping)
   if (!key) {
     key = JSON.stringify(
@@ -75,7 +149,7 @@ function getCompiledMapping(mapping: NativeStyleThemeMapping): CompiledMapping {
     compiled = {
       mapping,
       states: new Map(),
-      tableId: nextTableId++,
+      tableId: owner.nextTableId++,
       sent: new Map(),
     }
     if (compiledMappings.size >= 10_000) {
@@ -87,6 +161,7 @@ function getCompiledMapping(mapping: NativeStyleThemeMapping): CompiledMapping {
 }
 
 function resolveCompiledMapping(
+  owner: NativeStyles,
   compiled: CompiledMapping,
   stateName: string,
   theme: Record<string, unknown>
@@ -102,7 +177,7 @@ function resolveCompiledMapping(
   renderProps = normalizeNativeStyle(renderProps, true)
   // the engine's color form (srgb maps for Fabric's C++ parser) must not flow
   // back through React: RN's JS style normalizer misreads it
-  const nativeProps = engine?.processStyleColors(renderProps) ?? renderProps
+  const nativeProps = owner.engine?.processStyleColors(renderProps) ?? renderProps
   if (compiled.states.size >= 10_000) {
     compiled.states.clear()
   }
@@ -113,45 +188,43 @@ function resolveCompiledMapping(
 
 /** resolves one state of a mapping and sends it to the engine table once */
 function syncTableState(
+  owner: NativeStyles,
   compiled: CompiledMapping,
   stateName: string,
   theme: Record<string, unknown>
 ): void {
-  const resolved = resolveCompiledMapping(compiled, stateName, theme)
+  const resolved = resolveCompiledMapping(owner, compiled, stateName, theme)
   if (compiled.sent.get(stateName) === resolved) return
   compiled.sent.set(stateName, resolved)
-  engine!.setTableState(compiled.tableId, stateName, resolved.nativeProps)
+  owner.engine!.setTableState(compiled.tableId, stateName, resolved.nativeProps)
 }
 
 export function setNativeStyleEngine(next: NativeStyleEngine | null): void {
-  if (process.env.THESTRALUI_TARGET === 'native') {
-    installedEngine = next
-    if (!enabled) next = null
-  }
-  if (process.env.THESTRALUI_TARGET !== 'web' && engine !== next) {
-    compiledMappings.clear()
-    scopeMappings.clear()
-    pendingHosts = []
-    pendingStates = []
-    discovery?.reset()
-    linkedHostState = new WeakMap()
-  }
-  engine = next
-  if (next) {
-    for (const [scopeId, state] of scopeStates) {
+  const setup = styleSetup()
+  setup.installed = next
+  if (setup.disabled) next = null
+  if ((setup.engine ?? null) === next) return
+  const owner = process.env.THESTRALUI_TARGET === 'web' ? activeStyles() : nativeStyles()
+  owner?.reset()
+  setup.engine = next
+  if (next && owner) {
+    for (const [scopeId, state] of owner.scopeStates) {
       next.setStateName(state.name, scopeId)
     }
   }
 }
 
 export function configureNativeStyleEngine(nextEnabled: boolean): void {
-  if (enabled === nextEnabled) return
-  enabled = nextEnabled
-  setNativeStyleEngine(installedEngine)
+  const setup = styleSetup()
+  if ((setup.disabled ?? false) === !nextEnabled) return
+  setup.disabled = !nextEnabled
+  setNativeStyleEngine(setup.installed ?? null)
 }
 
 export function getNativeStyleEngine(): NativeStyleEngine | null {
-  return engine
+  return (
+    (currentRuntime()?.nativeStyleSetup as NativeStyleSetup | undefined)?.engine ?? null
+  )
 }
 
 export function updateNativeStyleScope(
@@ -159,6 +232,8 @@ export function updateNativeStyleScope(
   stateName: string,
   theme: object
 ): void {
+  const owner = nativeStyles()
+  const { scopeStates, scopeMappings, engine } = owner
   const previous = scopeStates.get(scopeId)
   if (previous?.name === stateName && previous.theme === theme) return
   // pending views rendered the outgoing state: link them before it changes
@@ -171,7 +246,7 @@ export function updateNativeStyleScope(
     const linked = scopeMappings.get(scopeId)
     if (linked) {
       for (const compiled of linked) {
-        syncTableState(compiled, stateName, theme as Record<string, unknown>)
+        syncTableState(owner, compiled, stateName, theme as Record<string, unknown>)
       }
     }
   }
@@ -179,7 +254,9 @@ export function updateNativeStyleScope(
 }
 
 export function removeNativeStyleScope(scopeId: string): void {
-  if (!scopeStates.delete(scopeId)) return
+  const owner = activeStyles()
+  if (!owner?.scopeStates.delete(scopeId)) return
+  const { scopeStates, scopeMappings, engine } = owner
   // a <Theme> removes and re-adds its scope in one commit whenever its state
   // changes; only a scope still gone after that commit drops its mappings
   if (process.env.THESTRALUI_TARGET !== 'web') {
@@ -195,7 +272,13 @@ export function resolveNativeStyleMapping(
   stateName: string,
   theme: Record<string, unknown>
 ): Record<string, unknown> {
-  return resolveCompiledMapping(getCompiledMapping(mapping), stateName, theme).renderProps
+  const owner = nativeStyles()
+  return resolveCompiledMapping(
+    owner,
+    getCompiledMapping(owner, mapping),
+    stateName,
+    theme
+  ).renderProps
 }
 
 /**
@@ -231,47 +314,37 @@ export function createNativeStyleLinkState(
 // later flush walks the root for hosts whose style array was registered here.
 // that walk runs once the JS thread idles after the render that needs it, so a
 // theme switch only walks when it lands before that idle.
-let pendingHosts: unknown[] = []
-let pendingStates: NativeStyleLinkState[] = []
-// past this many pending hosts, link them once the JS thread idles, so hosts
-// that mount and unmount without a scope change never accumulate
 const maxPendingHosts = 4096
-let idleFlushQueued = false
-
-// Discovery holds no scope policy. A mounted host keeps its table link until
-// its mapping or scope changes, even across a Fabric instance replacement.
-let linkedHostState = new WeakMap<object, NativeStyleLinkState>()
-const discovery =
-  process.env.THESTRALUI_TARGET === 'web'
-    ? undefined
-    : createHostDiscovery(linkNativeStyleHost, queueIdleFlush)
 
 export function registerNativeStyle(style: object, state: NativeStyleLinkState): void {
-  discovery?.register(style, state)
+  activeStyles()?.discovery?.register(style, state)
 }
 
 /** true once a host ref has captured a react root that is still mounted */
 export function nativeStyleMountMode(): 'discover' | 'ref' {
-  return discovery?.mode() ?? 'ref'
+  return activeStyles()?.discovery?.mode() ?? 'ref'
 }
 
 /** records the react root from a host ref, when the instance carries a fiber */
 export function captureNativeStyleRoot(node: unknown): void {
-  discovery?.capture(node)
-}
-
-function idleFlush() {
-  idleFlushQueued = false
-  flushNativeStyleLinks()
+  activeStyles()?.discovery?.capture(node)
 }
 
 function queueIdleFlush() {
-  if (idleFlushQueued) return
-  idleFlushQueued = true
-  requestIdleCallback(idleFlush)
+  const owner = activeStyles()
+  if (!owner || owner.idleFlush != null) return
+  owner.idleFlush = requestIdleCallback(() => {
+    owner.idleFlush = undefined
+    if (activeStyles() === owner) flushNativeStyleLinks()
+  })
 }
 
-function addScopeMapping(scopeId: string, compiled: CompiledMapping) {
+function addScopeMapping(
+  owner: NativeStyles,
+  scopeId: string,
+  compiled: CompiledMapping
+) {
+  const { scopeMappings } = owner
   let linked = scopeMappings.get(scopeId)
   if (!linked) scopeMappings.set(scopeId, (linked = new Set()))
   linked.add(compiled)
@@ -282,12 +355,13 @@ export function flushNativeStyleLinks(): void {
   // The web wrapper uses the themed fallback and never enqueues a host.
   // Keep scope notifications, but don't ship the Fabric tree walker to DOM.
   if (process.env.THESTRALUI_TARGET === 'web') return
-  discovery?.flush()
-  if (!pendingHosts.length) return
-  const hosts = pendingHosts
-  const states = pendingStates
-  pendingHosts = []
-  pendingStates = []
+  const owner = activeStyles()
+  if (!owner) return
+  owner.discovery?.flush()
+  if (!owner.pendingHosts.length) return
+  const { pendingHosts: hosts, pendingStates: states, engine } = owner
+  owner.pendingHosts = []
+  owner.pendingStates = []
   if (!engine) return
   const tableIds: number[] = new Array(hosts.length)
   const scopeIndexes: number[] = new Array(hosts.length)
@@ -299,10 +373,10 @@ export function flushNativeStyleLinks(): void {
     const state = states[i]!
     if (state !== last) {
       last = state
-      const compiled = getCompiledMapping(state.mapping)
+      const compiled = getCompiledMapping(owner, state.mapping)
       // the table must hold the state each view rendered before the switch
-      syncTableState(compiled, state.stateName, state.theme)
-      addScopeMapping(state.scopeId, compiled)
+      syncTableState(owner, compiled, state.stateName, state.theme)
+      addScopeMapping(owner, state.scopeId, compiled)
       tableId = compiled.tableId
       scopeIndex = scopes.indexOf(state.scopeId)
       if (scopeIndex === -1) scopeIndex = scopes.push(state.scopeId) - 1
@@ -315,7 +389,9 @@ export function flushNativeStyleLinks(): void {
 
 /** records a mounted host for linking. a host attaching twice links once */
 export function linkNativeStyleHost(host: unknown, state: NativeStyleLinkState): void {
-  if (process.env.THESTRALUI_TARGET === 'web' || !engine || host == null) return
+  const owner = activeStyles()
+  if (process.env.THESTRALUI_TARGET === 'web' || !owner?.engine || host == null) return
+  const { engine, linkedHostState, scopeStates, pendingHosts, pendingStates } = owner
   const key = hostKey(host as object)
   const linked = linkedHostState.get(key)
   if (linked && linked.mapping === state.mapping && linked.scopeId === state.scopeId) {
@@ -328,9 +404,9 @@ export function linkNativeStyleHost(host: unknown, state: NativeStyleLinkState):
   // stale React commit.
   const live = scopeStates.get(state.scopeId)
   if (live && (live.name !== state.stateName || live.theme !== state.theme)) {
-    const compiled = getCompiledMapping(state.mapping)
-    syncTableState(compiled, live.name, live.theme as Record<string, unknown>)
-    addScopeMapping(state.scopeId, compiled)
+    const compiled = getCompiledMapping(owner, state.mapping)
+    syncTableState(owner, compiled, live.name, live.theme as Record<string, unknown>)
+    addScopeMapping(owner, state.scopeId, compiled)
     engine.link(host, compiled.tableId, state.scopeId, true)
     return
   }
@@ -341,6 +417,7 @@ export function linkNativeStyleHost(host: unknown, state: NativeStyleLinkState):
 
 /** memo-generation and live-owner sizes for development diagnostics and probes */
 export const getNativeStyleEngineCacheStats = () => {
+  const { scopeMappings, compiledMappings } = nativeStyles()
   const active = new Set([...scopeMappings.values()].flatMap((linked) => [...linked]))
   return {
     mappings: compiledMappings.size,
@@ -352,11 +429,24 @@ export const getNativeStyleEngineCacheStats = () => {
   }
 }
 
-export const {
-  setNativeStyleEngineFlushListener,
-  queueNativeViewState,
-  supersedeNativeViewStates,
-} = createViewStateBatch(() => engine)
+/** Instrumentation for benchmarks and parity tests, called after each native flush. */
+export function setNativeStyleEngineFlushListener(
+  cb: ((entries: NativeViewStateUpdate[]) => void) | null
+) {
+  styleSetup().listener = cb
+}
+
+function linkedStyles() {
+  return activeStyles() ?? (getNativeStyleEngine() ? nativeStyles() : undefined)
+}
+
+export function queueNativeViewState(entry: NativeViewStateUpdate) {
+  linkedStyles()?.batch.queueNativeViewState(entry)
+}
+
+export function supersedeNativeViewStates(id: number) {
+  activeStyles()?.batch.supersedeNativeViewStates(id)
+}
 
 /**
  * Host-ref hook for createComponent: links eligible mounted hosts to the
@@ -373,12 +463,15 @@ export function updateNativeStyleLink(
   },
   host: unknown
 ): void {
+  const owner = linkedStyles()
   if (ref.nativeLink) {
+    owner?.links.delete(ref)
     ref.nativeLink.unlink()
     ref.nativeLink = null
   }
-  if (host && engine && ref.nativeStyleUpdate) {
-    ref.nativeLink = engine.link(host, {})
+  if (host && owner?.engine && ref.nativeStyleUpdate) {
+    ref.nativeLink = owner.engine.link(host, {})
+    if (ref.nativeLink) owner.links.add(ref)
     if (host !== ref.nativeHost) {
       ref.nativeHost = host
       ref.nativePushedKeys = undefined

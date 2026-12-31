@@ -1,10 +1,10 @@
-import type { MessageCatalog } from '../../../behaviors/messages/MessageProvider.js';
+import type { sliderMessages } from '../../../behaviors/messages/en.js';
 export declare function getNextSortedValues(prevValues: number[] | undefined, nextValue: number, atIndex: number): number[];
 export declare function convertValueToPercentage(value: number, min: number, max: number): number;
 /**
  * Returns a label for each thumb when there are two or more thumbs
  */
-export declare function getLabel(index: number, totalValues: number, messages: MessageCatalog): string | undefined;
+export declare function getLabel(index: number, totalValues: number, messages: typeof sliderMessages): string | undefined;
 /**
  * Given a `values` array and a `nextValue`, determine which value in
  * the array is closest to `nextValue` and return its index.

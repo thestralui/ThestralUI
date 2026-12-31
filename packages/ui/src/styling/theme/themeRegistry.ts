@@ -69,8 +69,9 @@ export function getThemeProviderChainSizes() {
   }
 }
 
-export function scheduleUpdate(id: string) {
+export function scheduleUpdate(id: string, reconnect?: true) {
   const store = themeRegistry()
-  store.revision++
-  store.notify(new Set(store.listenersByParent[id]))
+  // Reconnecting descendants catch up to a revision already published.
+  if (!reconnect) store.revision++
+  store.notify(new Set(store.listenersByParent[id]), reconnect)
 }

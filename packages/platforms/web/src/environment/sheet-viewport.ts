@@ -1,3 +1,4 @@
+import { listenForEvents } from '../input/component-events'
 import { ThestralUIProvider as renderer } from './component-host'
 import { DocumentMarker } from '../rendering/document-marker'
 import { viewport } from './viewport'
@@ -149,27 +150,23 @@ export function observeSheetKeyboard(update: (editable: boolean) => void) {
   if (!view || !vv) return
   const notify = () => update(isEditableElement(DocumentMarker.owner()!.activeElement))
   // Safari pans the visual viewport during focus even after its height has settled.
-  vv.addEventListener('resize', notify)
-  vv.addEventListener('scroll', notify)
-  view.addEventListener('focusin', notify)
-  view.addEventListener('focusout', notify)
+  const disconnect = listenForEvents((listen) => {
+    listen(vv, 'resize', notify)
+    listen(vv, 'scroll', notify)
+    listen(view, 'focusin', notify)
+    listen(view, 'focusout', notify)
+  })
   notify()
-  return () => {
-    vv.removeEventListener('resize', notify)
-    vv.removeEventListener('scroll', notify)
-    view.removeEventListener('focusin', notify)
-    view.removeEventListener('focusout', notify)
-  }
+  return disconnect
 }
 
 export function observeFocusedInput(schedule: () => void) {
   const view = renderer.view()
-  view?.addEventListener('focusin', schedule)
-  view?.visualViewport?.addEventListener('resize', schedule)
-  return () => {
-    view?.removeEventListener('focusin', schedule)
-    view?.visualViewport?.removeEventListener('resize', schedule)
-  }
+  const vv = view?.visualViewport
+  return listenForEvents((listen) => {
+    listen(view, 'focusin', schedule)
+    listen(vv, 'resize', schedule)
+  })
 }
 
 export function revealFocusedInput(host: unknown, occludedHeight: number) {
@@ -218,8 +215,7 @@ export function sheetEscapeTarget(host: unknown): {
   return {
     doc,
     listen(escape: (event: KeyboardEvent) => void) {
-      view?.addEventListener('keydown', escape)
-      return () => view?.removeEventListener('keydown', escape)
+      return listenForEvents((listen) => listen(view, 'keydown', escape))
     },
   }
 }

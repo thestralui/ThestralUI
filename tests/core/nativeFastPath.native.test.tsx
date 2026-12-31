@@ -6,6 +6,7 @@ process.env.THESTRALUI_TARGET = 'native'
 // cache, dropped-key null semantics, disableNativeStyle opt-out. the theme
 // listener path only engages for memoized children (same as real apps): the
 // provider re-renders on toggle but square elements keep identity.
+import { getRuntime } from '@thestralui/ui/runtime/runtime'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
@@ -31,7 +32,7 @@ import { act, cleanup, render } from '@testing-library/react-native'
 import React, { useLayoutEffect, Suspense, forwardRef, useMemo, useState } from 'react'
 import { setFlagsFromString } from 'node:v8'
 import { runInNewContext } from 'node:vm'
-import { View as NativeView } from 'react-native'
+import { StyleSheet, View as NativeView } from 'react-native'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { createMockAnimationDriver, type EmittedStyle } from './mockAnimationDriver'
 
@@ -656,6 +657,75 @@ test('compiled mapping fallback renders the same live styles as the stable helpe
 
   expect(await readStyles(CompiledFallback)).toEqual(await readStyles(Stable))
 })
+
+test.each([true, false])(
+  'staggered native roots share setup and update only their own theme scope (Nitro: %s)',
+  async (nitro) => {
+    if (!nitro) setNativeStyleEngine(null)
+    const runtime = getRuntime()
+    const Compiled = _withNativeStyle(NativeView, {}, { backgroundColor: 'background' })
+    const color = (name: 'red' | 'blue') =>
+      (config.themes[`dark_${name}`].background as any).val
+    function mount(id: string) {
+      const child = <Compiled testID={id} />
+      const scene = (name: 'red' | 'blue') => (
+        <ThestralUIProvider config={config} defaultTheme="dark">
+          <Theme name={name}>{child}</Theme>
+        </ThestralUIProvider>
+      )
+      const tree = render(scene('red'), { createNodeMock: () => ({}) })
+      return {
+        color: () => StyleSheet.flatten(tree.getByTestId(id).props.style).backgroundColor,
+        blue: async () => {
+          tree.rerender(scene('blue'))
+          await flush()
+        },
+        unmount: tree.unmount,
+      }
+    }
+
+    const first = mount('first')
+    await flush()
+    expect(first.color()).toBe(color('red'))
+    expect(mock.links).toHaveLength(nitro ? 1 : 0)
+    const second = mount('second')
+    await flush()
+    expect(getRuntime()).toBe(runtime)
+    expect(second.color()).toBe(color('red'))
+    expect(mock.links).toHaveLength(nitro ? 2 : 0)
+    const [a, b] = mock.links
+    if (nitro) {
+      expect(a.scopeId).not.toBe(b.scopeId)
+      expect(a.table).toBe(b.table)
+    }
+    const mounted = mock.broadcasts.length
+    await first.blue()
+    expect(second.color()).toBe(color('red'))
+    if (nitro) {
+      expect(mock.broadcasts.slice(mounted)).toContainEqual([a.scopeId, 'dark_blue'])
+      expect(mock.broadcasts.slice(mounted)).not.toContainEqual([b.scopeId, 'dark_blue'])
+      expect(mock.states(0).dark_blue.backgroundColor).toBe(color('blue'))
+    } else {
+      expect(first.color()).toBe(color('blue'))
+    }
+
+    first.unmount()
+    const remaining = mock.broadcasts.length
+    await second.blue()
+    if (nitro) {
+      expect(mock.broadcasts.slice(remaining)).toContainEqual([b.scopeId, 'dark_blue'])
+      expect(mock.broadcasts.slice(remaining)).not.toContainEqual([
+        a.scopeId,
+        'dark_blue',
+      ])
+      expect(mock.states(1).dark_blue.backgroundColor).toBe(color('blue'))
+    } else {
+      expect(second.color()).toBe(color('blue'))
+      expect(mock.links).toHaveLength(0)
+    }
+    second.unmount()
+  }
+)
 
 test('compiled mappings refresh the active native table after a theme mutation', async () => {
   let hostRenders = 0

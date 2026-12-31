@@ -1,9 +1,6 @@
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import { extractForNative } from './lib/extract'
-
-window['React'] = React
 
 test('native DOM elements lower to backing primitives and wrap literal text', async () => {
   const output = await extractForNative(`

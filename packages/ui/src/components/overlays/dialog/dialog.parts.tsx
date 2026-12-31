@@ -40,7 +40,8 @@ import { Theme } from '../../../styling/theme/Theme'
 import { getPressLabelProps } from '../../../behaviors/accessibility/getPressLabelProps'
 import { hooks } from '../../../styling/hosts'
 import { useEvent } from '../../../runtime/event'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { dialogMessages } from '../../../behaviors/messages/en'
 import { useThemeName } from '../../../styling/theme/useThemeName'
 import { View } from '../../../styling/types/native-view'
 import { createContext } from '../../../hooks/create-context'
@@ -1263,7 +1264,7 @@ const DialogClose = createStyledHOC(
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const isInsideButton = React.useContext(ButtonNestingContext)
-    const messages = useMessages()
+    const messages = useComponentMessages(dialogMessages)
 
     if (isAdapted && !displayWhenAdapted) {
       return null

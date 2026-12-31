@@ -19,11 +19,12 @@ import { isThestralUIElement } from '../../../styling/isThestralUIElement'
 import { isWeb } from '../../../runtime/environment'
 import { useComposedRefs } from '../../../runtime/refs'
 import { useConfiguration } from '../../../styling/ComponentContext'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { checkboxMessages } from '../../../behaviors/messages/en'
 import { styled } from '../../../styling/styled'
 import { View } from '../../../styling/types/native-view'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
-import { registerFocusable } from '../../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { LabelFrame } from '../../typography/label'
 import { useDirection } from '../../../hooks/use-direction'
 import { useControllableState } from '../../../hooks/use-controllable-state'
@@ -178,10 +179,11 @@ const CheckboxComponent = createStyledHOC(
       delete (checkboxProps as CheckboxProps).checked
       delete (checkboxProps as CheckboxProps).defaultChecked
     }
-    const messages = useMessages()
+    const messages = useComponentMessages(checkboxMessages)
     const platform = shouldRenderNativePlatform(native)
     const mobile = platform === 'ios' || platform === 'android'
 
+    const registerFocusable = useRegisterFocusable()
     React.useEffect(() => {
       if (process.env.THESTRALUI_TARGET !== 'native' || !props.id) return
 
@@ -193,7 +195,7 @@ const CheckboxComponent = createStyledHOC(
         focus: () => target.current?.focus?.(),
       }
       return registerFocusable(props.id, control)
-    }, [props.id, props.disabled, setChecked])
+    }, [registerFocusable, props.id, props.disabled, setChecked])
 
     const memoizedContext = useMemo(
       () => ({

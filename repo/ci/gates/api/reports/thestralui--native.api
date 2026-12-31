@@ -52,10 +52,10 @@ createSharing = export declare function createSharing(platform: () => string, re
 [./device/share-images types] types/device/share-images.d.ts
 shareImages = export declare function shareImages(request: ShareRequest, open: OpenAttachments): ShareOption[];
 [./device/undo-history types] types/device/undo-history.d.ts
-nativeHistory = export declare function nativeHistory(bridge?: UndoBridge): {
+nativeHistory = export declare function nativeHistory(bridge: UndoBridge | undefined, host: BridgeOwner): {
     register: (id: number, title: string) => Promise<boolean>;
     perform: (direction: Direction, id: number) => Promise<boolean>;
-    clear: () => void;
+    clear: () => void | undefined;
     subscribe(fn: (id: number, direction: Direction) => void): () => void;
 } | undefined;
 [./environment/constants types] types/environment/constants.d.ts
@@ -145,7 +145,7 @@ useDialogBack = export declare function useDialogBack(active: boolean, setOpen: 
 [./input/dismissal types] types/input/dismissal.d.ts
 subscribeBack = export declare function subscribeBack(native: Activity, listener: () => boolean): (() => void) | undefined;
 [./input/keyboard-target types] types/input/keyboard-target.d.ts
-useNativeKeyboardTarget = export declare function useNativeKeyboardTarget(bridge: KeyboardTargets | undefined, findNodeHandle: (node: unknown) => number | null | undefined, host: unknown, axis: string, observe: boolean, invoke: (event: TargetKey) => void): () => void;
+useNativeKeyboardTarget = export declare function useNativeKeyboardTarget(bridge: KeyboardTargets | undefined, findNodeHandle: (node: unknown) => number | null | undefined, host: unknown, axis: string, observe: boolean, invoke: (event: TargetKey) => void, owner: BridgeOwner): () => void;
 [./input/main-thread-press types] types/input/main-thread-press.d.ts
 createPressEvents = export declare function createPressEvents<GestureResponderEvent extends Touch>(readAndroid: () => boolean, hasExternalPressOwnership: () => boolean, useNativePressability: (config: object | null) => PressHandlers<GestureResponderEvent> | null): (events: any, viewProps: any, enabled?: boolean, _debugName?: string | null) => Record<string, (event: GestureResponderEvent) => unknown> | undefined;
 [./input/map-gestures types] types/input/map-gestures.d.ts
@@ -203,7 +203,18 @@ createAnchorObserver = export declare function createAnchorObserver(native: Wind
     observeAnchor: (reference: unknown, update: () => void) => (() => void) | undefined;
 };
 [./overlay/focus-registry types] types/overlay/focus-registry.d.ts
-createFocusRegistry = export declare function createFocusRegistry(): Pick<Focus, 'registerFocusable' | 'unregisterFocusable' | 'focusFocusable'>;
+createFocusRegistry = export declare function createFocusRegistry(): {
+    registerFocusable: (id: string, input: Focusable) => () => void;
+    unregisterFocusable: (id: string) => void;
+    focusFocusable: (id: string, select?: boolean) => void;
+    dispose: () => void;
+    createHost: () => {
+        registerFocusable: (id: string, input: Focusable) => () => void;
+        unregisterFocusable: (id: string) => void;
+        focusFocusable: (id: string, select?: boolean) => void;
+        dispose: () => void;
+    };
+};
 [./overlay/modal types] types/overlay/modal.d.ts
 createPortalWindow = export declare function createPortalWindow(native: {
     useColorScheme(): string | null | undefined;
@@ -253,12 +264,8 @@ getBaseViews = export declare function getBaseViews(): {
     getPixelRatio: () => number;
 };
 [./rendering/control-labels types] types/rendering/control-labels.d.ts
-controlLabels = controlLabels: {
-    register(id: string, text: string): () => void;
-    subscribe(id: string, update: () => void): () => void;
-    read(id: string): string | undefined;
-}
 createControlLabels = export declare function createControlLabels(): {
+    dispose: () => void;
     register(id: string, text: string): () => void;
     subscribe(id: string, update: () => void): () => void;
     read(id: string): string | undefined;
@@ -290,7 +297,7 @@ bindImageRequests = export declare function bindImageRequests<Host extends {
     abortPrefetch?: (id: number) => void;
 }>(Image: Host, RNImage: {
     prefetch: Prefetch;
-}, download: () => Downloader | null | undefined): Host;
+}, download: () => Downloader | null | undefined, owner: BridgeOwner): Host;
 [./rendering/image-sources types] types/rendering/image-sources.d.ts
 resolveNativeSourceSet = export declare function resolveNativeSourceSet(props: Record<string, any>, isAndroid: boolean, pixelRatio: () => number): void;
 [./rendering/keyboard-layout types] types/rendering/keyboard-layout.d.ts
@@ -902,6 +909,7 @@ export { DEFAULT_INITIAL_NUM_TO_RENDER as unstable_DEFAULT_INITIAL_NUM_TO_RENDER
 processColor = $$processColor: typeof processColor
 declare type $$processColor = typeof $$processColor;
 useColorScheme = declare function useColorScheme(): ColorSchemeName | null;
+[./rendering/primitives.native types thestralui-compiler] types/rendering/primitives.native.d.ts
 [./rendering/refresh-control types] types/rendering/refresh-control.d.ts
 NativeRefreshControl = export declare function NativeRefreshControl({ host: RefreshControl, ...props }: RefreshProps & {
     host: JSXElementConstructor<RefreshProps>;

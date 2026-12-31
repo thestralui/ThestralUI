@@ -16,35 +16,39 @@ import { withMetro } from './metro'
 import { parseDetoxArgs, runDetoxTests } from './detox'
 import { waitForDevice, setupAdbReverse, ensureAndroidFolder } from './android-utils'
 
-const options = parseDetoxArgs('android')
+if (import.meta.main) await main()
 
-console.info('=== Android Detox Test Runner ===')
-console.info(`Config: ${options.config}`)
-console.info(`Project root: ${options.projectRoot}`)
-console.info(`Headless: ${options.headless}`)
+async function main() {
+  const options = parseDetoxArgs('android')
 
-// Change to project root
-process.chdir(options.projectRoot)
+  console.info('=== Android Detox Test Runner ===')
+  console.info(`Config: ${options.config}`)
+  console.info(`Project root: ${options.projectRoot}`)
+  console.info(`Headless: ${options.headless}`)
 
-// Ensure android folder exists (CI only caches APKs, not the full project)
-await ensureAndroidFolder()
+  // Change to project root
+  process.chdir(options.projectRoot)
 
-// Wait for Android device to be ready
-await waitForDevice()
+  // Ensure android folder exists (CI only caches APKs, not the full project)
+  await ensureAndroidFolder()
 
-// Setup ADB reverse for Metro (Detox handles its own port via reversePorts config, but we need Metro early)
-await setupAdbReverse()
+  // Wait for Android device to be ready
+  await waitForDevice()
 
-// Run tests with Metro
-const exitCode = await withMetro('android', async () => {
-  return runDetoxTests({
-    config: options.config,
-    projectRoot: options.projectRoot,
-    recordLogs: options.recordLogs,
-    retries: options.retries,
-    headless: options.headless,
-    testFiles: options.testFiles,
+  // Setup ADB reverse for Metro (Detox handles its own port via reversePorts config, but we need Metro early)
+  await setupAdbReverse()
+
+  // Run tests with Metro
+  const exitCode = await withMetro('android', async () => {
+    return runDetoxTests({
+      config: options.config,
+      projectRoot: options.projectRoot,
+      recordLogs: options.recordLogs,
+      retries: options.retries,
+      headless: options.headless,
+      testFiles: options.testFiles,
+    })
   })
-})
 
-process.exit(exitCode)
+  process.exit(exitCode)
+}

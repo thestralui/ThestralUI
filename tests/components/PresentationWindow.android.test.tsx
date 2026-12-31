@@ -51,22 +51,17 @@ test('same-style · keeps the share preview and its actions inside an Android di
   require.cache[path] = expo
   const selectShareText = vi.fn(async () => true)
   const prepareShareText = vi.fn(async () => {})
-  vi.stubGlobal('expo', {
-    modules: {
-      ThestralMaterial: {
-        presentationWindowAvailable: true,
-        selectShareText,
-        prepareShareText,
-      },
-    },
-  })
-  Object.assign(getNativeCapabilities().modules.ThestralMaterial, {
+  const material = {
+    presentationWindowAvailable: true,
+    shareText: openChooser,
     selectShareText,
     prepareShareText,
-  })
+  }
+  vi.stubGlobal('expo', { modules: { ThestralMaterial: material } })
   const windows = () =>
     tree.root.findAll((node) => isNativeHost(node, 'MaterialPresentationWindow'))
   try {
+    expect(getNativeCapabilities().modules.ThestralMaterial).toBe(material)
     await act(async () => {
       tree = create(
         <ThestralUIProvider config={config} defaultTheme="light">

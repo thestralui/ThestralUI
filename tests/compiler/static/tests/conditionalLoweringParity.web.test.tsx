@@ -1,9 +1,6 @@
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import { extractForWeb } from './lib/extract'
-
-window['React'] = React
 
 test('lowers logical AND expression on web', async () => {
   const output = await extractForWeb(

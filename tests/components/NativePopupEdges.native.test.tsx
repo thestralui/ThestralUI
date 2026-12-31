@@ -1,3 +1,4 @@
+import { installTestPortal } from './nativePortalFixture'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import {
@@ -102,7 +103,7 @@ test('an edge popper stays on screen on both axes unless collision handling is e
   expect(await placed(70, -50, 100)).toEqual({ x: 70, y: -50 })
 })
 test('lazy popover layout recomputes the native position after its content grows', async () => {
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     PortalHost: () => null,
     Portal: ({ children }: { children: ReactNode }) => children,
   })

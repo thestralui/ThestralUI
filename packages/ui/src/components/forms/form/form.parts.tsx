@@ -17,7 +17,7 @@ import { styled } from '../../../styling/styled'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { useComposedRefs } from '../../../runtime/refs'
 import { View } from '../../../styling/types/native-view'
-import { focusFocusable } from '../../../runtime/overlay/registry'
+import { useFocusFocusable } from '../../../runtime/overlay/registry'
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import * as React from 'react'
@@ -284,35 +284,39 @@ const FormComponent = createStyledHOC(
       setErrors(next)
     }, [])
 
-    const focusFirstInvalid = React.useCallback((serverOnly = false) => {
-      let hasInvalid = false
+    const focusFocusable = useFocusFocusable()
+    const focusFirstInvalid = React.useCallback(
+      (serverOnly = false) => {
+        let hasInvalid = false
 
-      for (const field of registryRef.current.values()) {
-        if (
-          !hasError(errorsRef.current, field.name) &&
-          (serverOnly || field.validityData.state.valid !== false)
-        ) {
-          continue
+        for (const field of registryRef.current.values()) {
+          if (
+            !hasError(errorsRef.current, field.name) &&
+            (serverOnly || field.validityData.state.valid !== false)
+          ) {
+            continue
+          }
+
+          hasInvalid = true
+          const control = field.controlRef.current
+          if (isWeb) {
+            if (focusInvalid(control)) return true
+          } else if (control?.focus) {
+            control.focus()
+            return true
+          }
+
+          if (!isWeb && field.controlId) {
+            // Request focus only. The default label action can toggle a control.
+            focusFocusable(field.controlId, false)
+            return true
+          }
         }
 
-        hasInvalid = true
-        const control = field.controlRef.current
-        if (isWeb) {
-          if (focusInvalid(control)) return true
-        } else if (control?.focus) {
-          control.focus()
-          return true
-        }
-
-        if (!isWeb && field.controlId) {
-          // Request focus only. The default label action can toggle a control.
-          focusFocusable(field.controlId, false)
-          return true
-        }
-      }
-
-      return hasInvalid
-    }, [])
+        return hasInvalid
+      },
+      [focusFocusable]
+    )
 
     const submitSequence = React.useRef(0)
     React.useEffect(

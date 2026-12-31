@@ -6,7 +6,7 @@ import type {
   NativeValue,
   ExplicitNativePlatform,
 } from '@thestralui/core/controls/platform'
-import type { bindImageRequests } from './device-image-requests'
+import type { Downloader } from './device-image-requests'
 import type { bindIndicator } from './indicator'
 import type { copySelection } from './device-clipboard'
 import type { createMaterialTextMetrics } from './text-metrics'
@@ -53,7 +53,7 @@ type ToastMethods =
 type Modules = {
   ThestralAppearance?: Preferences['ThestralAppearance'] & Feedback
   ThestralBehaviours?: Parameters<typeof nativeHistory>[0] &
-    ReturnType<Parameters<typeof bindImageRequests>[2]> &
+    Downloader &
     ReturnType<Parameters<typeof measureKeyboardInset>[5]['readBridge']>
   ThestralComponents?: Symbols &
     ReturnType<Parameters<typeof fitNativeImage>[2]> & {

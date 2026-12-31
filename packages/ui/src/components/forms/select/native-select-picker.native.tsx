@@ -1,5 +1,5 @@
 import { Adapt } from '../../../behaviors/layering/adapt/Adapt'
-import { registerFocusable } from '../../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { useNativeControlLabel } from '../../../behaviors/accessibility/nativeControlLabels'
 import { isIos } from '../../../runtime/environment'
 import { splitStyleProps } from '../../../styling/splitStyleProps'
@@ -262,12 +262,13 @@ export function NativeSelectPicker({
   const firstEnabled = options.find((option) => !option.disabled)
   const pickerDisabled = disabled || !firstEnabled
   const target = useRef<{ focus?(): void }>(null)
+  const registerFocusable = useRegisterFocusable()
   useEffect(() => {
     if (!id) return
     // The picker owns focus. A caption must never open the unused drawn popup.
     const control = { disabled: pickerDisabled, focus: () => target.current?.focus?.() }
     return registerFocusable(id, control)
-  }, [id, pickerDisabled])
+  }, [registerFocusable, id, pickerDisabled])
   // Keep the native tap target at the default rung. Add the extra space
   // requested by larger presets without clipping a multiline system title.
   const rung = typeof size === 'string' && resolveSizing(size as ComponentSize)

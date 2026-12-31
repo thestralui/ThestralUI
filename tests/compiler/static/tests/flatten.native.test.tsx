@@ -1,7 +1,7 @@
 import { compileFunction } from 'node:vm'
 import { transform } from 'esbuild'
 import { createRequire } from 'node:module'
-import * as React from 'react'
+import type * as React from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { describe, expect, test } from 'vitest'
 
@@ -9,8 +9,6 @@ import { extractForNative } from './lib/extract'
 
 Error.stackTraceLimit = Number.POSITIVE_INFINITY
 process.env.THESTRALUI_TARGET = 'native'
-
-window['React'] = React
 
 describe('flatten-tests', () => {
   test('reuses a lowered static style across native renders', async () => {

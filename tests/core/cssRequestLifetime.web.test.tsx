@@ -10,6 +10,25 @@ import {
 } from '../../packages/thestralui/src/setup/styling/helpers/insertStyleRule'
 import { mutateThemes } from '@thestralui/ui/styling/theme/_mutateTheme'
 
+test('server setup leaves React and frame globals absent and supplies a cancelable clock', async () => {
+  const { ThestralUIProvider: host } =
+    await import('../../packages/thestralui/src/setup/styling/internal-runtime')
+  createThestralUI(getDefaultThestralUIConfig('web'))
+  for (const key of ['React', 'requestAnimationFrame', 'cancelAnimationFrame']) {
+    expect(Object.hasOwn(globalThis, key)).toBe(false)
+  }
+  let canceled = false
+  const pending = host.requestFrame(() => {
+    canceled = true
+  })
+  host.cancelFrame(pending)
+  const time = await new Promise<number>((resolve) => {
+    host.requestFrame(resolve)
+  })
+  expect(Number.isFinite(time)).toBe(true)
+  expect(canceled).toBe(false)
+})
+
 test('interleaved server extractions cannot consume one another’s styles', () => {
   const config = createThestralUI(getDefaultThestralUIConfig('web'))
   const extract = () => config.getNewCSS({ exclude: 'design-system' })
@@ -104,4 +123,69 @@ test('unscoped writes inherited from startup cannot join sibling buffers or accu
   expect(getAllRules()).toEqual(['.startup {}'])
   await delay(0)
   expect(getAllRules()).toEqual([])
+})
+
+test('interleaved SSR streams reuse an uncompiled rule id without sharing its CSS or nonce', async () => {
+  const { Suspense, use } = await import('react')
+  const { renderToReadableStream } = await import('react-dom/server')
+  const { getStyleTags, setNonce } = await import('thestralui/styling')
+  const config = createThestralUI(getDefaultThestralUIConfig('web'))
+  const id = '_shared_stream'
+  const open = (color: string, nonce: string) =>
+    withCSSRequest(async () => {
+      const pending = Promise.withResolvers<void>()
+      const rule = '.' + id + '{color:' + color + '}'
+      setNonce(nonce)
+      function Style({ late = false }: { late?: boolean }) {
+        if (late) use(pending.promise)
+        updateRules(id, [rule])
+        return getStyleTags([['color', color, id, undefined, [rule]]])
+      }
+      const stream = await renderToReadableStream(
+        <main>
+          <Style />
+          <Suspense fallback={<span>pending</span>}>
+            <Style late />
+          </Suspense>
+        </main>
+      )
+      // Observe a real shell before opening the sibling or releasing suspense.
+      // React can otherwise coalesce both renders into a single response.
+      const [head, body] = stream.tee()
+      const reader = head.getReader()
+      const chunk = await reader.read()
+      void reader.cancel()
+      expect(new TextDecoder().decode(chunk.value)).toContain('pending')
+      const html = new Response(body).text()
+      const extract = () => config.getNewCSS({ exclude: 'design-system' })
+      const shell = extract()
+      const result = stream.allReady.then(async () => ({
+        html: await html,
+        shell,
+        tail: extract(),
+        rules: getAllRules(),
+      }))
+      return { release: pending.resolve, result, rule, nonce }
+    })
+
+  const first = await open('red', 'first-request')
+  const second = await open('blue', 'second-request')
+  second.release()
+  await second.result
+  first.release()
+  for (const [own, other] of [
+    [first, second],
+    [second, first],
+  ]) {
+    const { html, shell, tail, rules } = await own.result
+    expect(shell).toBe(own.rule)
+    expect(tail).toBe('')
+    expect(rules).toEqual([own.rule])
+    expect(html).toContain('pending')
+    expect(
+      html.split('<style nonce="' + own.nonce + '">' + own.rule + '</style>')
+    ).toHaveLength(3)
+    expect(html).not.toContain(other.nonce)
+    expect(html).not.toContain(other.rule)
+  }
 })

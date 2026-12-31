@@ -8,6 +8,7 @@ export declare function NativePressLabel({ children, }: {
         'aria-label'?: string;
     }>;
 }): import("react").FunctionComponentElement<import("react").ProviderProps<string | undefined>>;
-export declare function useNativePressCaption(text?: string): void;
+declare function usePressCaption(text?: string): void;
+export declare const useNativePressCaption: typeof usePressCaption;
 export {};
 //# sourceMappingURL=nativeControlLabels.d.ts.map

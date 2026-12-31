@@ -1,3 +1,4 @@
+import { useNativeHost } from '../../../runtime/ports/control-labels'
 import { nativeControlView } from '../../../styling/ports/native-controls'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { isAndroid } from '../../../runtime/environment'
@@ -49,10 +50,11 @@ export function CardInteraction({
 }
 
 export function useUndoHistory() {
+  const { bridge } = useNativeHost()
   return useHistory(() =>
     isAndroid
       ? undefined
-      : nativeHistory(getNativeCapabilities().modules.ThestralBehaviours)
+      : nativeHistory(getNativeCapabilities().modules.ThestralBehaviours, bridge)
   )
 }
 

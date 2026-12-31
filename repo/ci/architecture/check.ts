@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { lstatSync, readFileSync } from 'node:fs'
+import { lstatSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import ts from 'typescript-ast'
 import {
@@ -346,24 +346,7 @@ export function inspect(root: string, paths: string[]) {
   )
 }
 
-type Counts = Record<string, number>
-
-export function compare(actual: Counts, baseline: Counts) {
-  const differences: string[] = []
-  for (const [key, value] of Object.entries(baseline)) {
-    if (!Number.isSafeInteger(value) || value < 1)
-      differences.push('invalid count for ' + key)
-  }
-  for (const key of new Set([...Object.keys(actual), ...Object.keys(baseline)])) {
-    const delta = (actual[key] ?? 0) - (baseline[key] ?? 0)
-    if (delta !== 0)
-      differences.push((delta > 0 ? 'new' : 'stale') + ' ×' + Math.abs(delta) + ' ' + key)
-  }
-  return differences
-}
-
 // Like .github/, ci/ is an allowed root with fixed paths read by the CI Engine.
-// Missing policy files are errors independent of the shrinking violation baseline.
 export function checkPolicyRoot(paths: string[]) {
   const files = new Set(paths)
   return ciRoot
@@ -379,32 +362,24 @@ export function repoPaths(root: string) {
       maxBuffer: 16 * 1024 * 1024,
     })
       .split('\0')
-      // The index still names unstaged deletions. Compare their absent findings
-      // with the baseline, just like deletions already staged for commit.
+      // The index still names unstaged deletions.
       .filter((path) => path && lstatSync(join(root, path), { throwIfNoEntry: false }))
   )
 }
 
 if (import.meta.main) {
   const root = process.cwd()
-  const baseline = JSON.parse(
-    readFileSync(join(import.meta.dir, 'baseline.json'), 'utf8')
-  )
   const paths = repoPaths(root)
   const findings = inspect(root, paths)
   const differences = [
     ...checkPolicyRoot(paths),
     ...checkLegacyReferences(root, paths),
-    ...compare(findings, baseline),
+    ...Object.entries(findings).map(([key, count]) => `×${count} ${key}`),
   ]
   if (differences.length) {
     console.error(differences.join('\n'))
     process.exitCode = 1
   } else {
-    console.log(
-      'Ring boundaries verified against ' +
-        Object.keys(findings).length +
-        ' outstanding entries.'
-    )
+    console.log('Ring boundaries verified.')
   }
 }

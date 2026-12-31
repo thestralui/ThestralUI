@@ -2,15 +2,12 @@ import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import dedent from 'dedent'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import * as React from 'react'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 
 import { extractForWeb } from './lib/extract'
 
 Error.stackTraceLimit = Number.MAX_SAFE_INTEGER
 process.env.THESTRALUI_TARGET = 'web'
-window['React'] = React
-
 // a media block is conditional and the compiler has no window to match it
 // against. every case here is one where it used to resolve the block against
 // whichever medias node considered active and emit the result as an

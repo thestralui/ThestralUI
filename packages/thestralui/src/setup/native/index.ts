@@ -29,8 +29,7 @@ export type {
   GestureHandlerAccessor,
   PressGestureConfig,
 } from './gestureState'
-// NOTE: setupGestureHandler is exported from setup-gesture-handler.ts entry point,
-// not here, to avoid bundler pulling in RNGH require during tree-shaking
+// Keep the optional peer behind the thestralui/gesture-handler entry.
 export type { GestureHandlerConfig } from '../integrations/gesture-handler'
 
 // safe area

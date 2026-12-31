@@ -1,3 +1,4 @@
+import type { BridgeOwner } from '@thestralui/contracts/system-ui/controls'
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { TargetKey } from '@thestralui/contracts/input/hardware-keys'
 
@@ -16,8 +17,6 @@ interface KeyboardTargets {
   ): { remove(): void }
 }
 
-// IDs are meaningful only to the bridge which registered the target.
-const sequences = new WeakMap<KeyboardTargets, number>()
 // Register the actual painted host. A second React view would change Yoga's
 // measurements, including compact thumb hit targets and connected tab borders.
 export function useNativeKeyboardTarget(
@@ -26,15 +25,15 @@ export function useNativeKeyboardTarget(
   host: unknown,
   axis: string,
   observe: boolean,
-  invoke: (event: TargetKey) => void
+  invoke: (event: TargetKey) => void,
+  owner: BridgeOwner
 ): () => void {
   const binding = useRef<number | undefined>(undefined)
   useLayoutEffect(() => {
     if (!host || !bridge?.registerKeyboardTarget) return
     const tag = findNodeHandle(host)
     if (tag == null) return
-    const id = (sequences.get(bridge) ?? 0) + 1
-    sequences.set(bridge, id)
+    const id = owner.next(bridge)
     binding.current = id
     const sub = bridge.addListener(
       'onKeyboardTarget',
@@ -43,17 +42,15 @@ export function useNativeKeyboardTarget(
           invoke(event)
       }
     )
-    // Fabric may retire the host before the UI-thread registration resolves.
-    void bridge.registerKeyboardTarget(tag, id, axis, observe).catch(() => {
+    const release = owner.track(() => {
       if (binding.current === id) binding.current = undefined
       sub.remove()
-    })
-    return () => {
-      binding.current = undefined
-      sub.remove()
       void bridge.releaseKeyboardTarget(id)
-    }
-  }, [host, axis, observe, bridge, invoke, findNodeHandle])
+    })
+    // Fabric may retire the host before the UI-thread registration resolves.
+    void bridge.registerKeyboardTarget(tag, id, axis, observe).catch(release)
+    return release
+  }, [owner, host, axis, observe, bridge, invoke, findNodeHandle])
   return useCallback(() => {
     if (binding.current != null) void bridge?.focusKeyboardTarget(binding.current)
   }, [bridge])

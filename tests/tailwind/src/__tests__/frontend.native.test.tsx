@@ -1,3 +1,4 @@
+import { getSafeArea } from 'thestralui/native'
 import type { FixtureTokens } from './fixtureConfig'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { safeAreaVariableNames } from '@thestralui/core/style-grammar/runtime'
@@ -273,30 +274,21 @@ describe('claimed candidates resolve to native style values', () => {
   })
 
   test('safe-area length candidates use the live native value', () => {
-    const globalState = globalThis as typeof globalThis & {
-      __thestralui_safe_area__?: {
-        didSetup: boolean
-        enabled: boolean
-        initialMetrics: {
-          insets: { top: number; right: number; bottom: number; left: number }
-          frame: { x: number; y: number; width: number; height: number }
-        }
-      }
-    }
-    const previousState = globalState.__thestralui_safe_area__
-    globalState.__thestralui_safe_area__ = {
+    const safeArea = getSafeArea()
+    const previousState = { ...safeArea.state }
+    safeArea.set({
       didSetup: true,
       enabled: true,
       initialMetrics: {
         insets: { top: 31, right: 0, bottom: 0, left: 0 },
         frame: { x: 0, y: 0, width: 390, height: 844 },
       },
-    }
+    })
 
     const styles = splitTailwindStyles(View, {
       className: `pt-${safeAreaVariableNames.top}`,
     })
-    globalState.__thestralui_safe_area__ = previousState
+    safeArea.set(previousState)
 
     expect(styleOf(styles).paddingTop).toBe(31)
     expect(styles.usesSafeArea).toBe(true)

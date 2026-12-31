@@ -1,6 +1,5 @@
 import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import dedent from 'dedent'
-import * as React from 'react'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -9,8 +8,6 @@ import { extractForWeb } from './lib/extract'
 
 Error.stackTraceLimit = Number.MAX_SAFE_INTEGER
 process.env.THESTRALUI_TARGET = 'web'
-window['React'] = React
-
 const compilerLaneAComponents = resolve(__dirname, 'fixtures/compilerLaneAComponents.tsx')
 
 describe('styled() tests', () => {

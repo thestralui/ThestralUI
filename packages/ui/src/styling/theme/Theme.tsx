@@ -18,7 +18,7 @@ import { useThemeWithState } from './useTheme'
 import {
   getThemeProviderScope,
   getThemeDebugProps,
-  ThemeStateContext,
+  getThemeStateContext,
 } from './useThemeState'
 import type { ThemeState, UseThemeWithStateProps } from '../types/types'
 import { ThemeDebug } from '../../runtime/ports/ThemeDebug'
@@ -73,7 +73,9 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
   // under this id and need to be notified when our propsKey changes.
   const [, themeState] = useThemeWithState(props, isRoot, true)
 
-  useNativeThemeScope(themeState, props.disable)
+  const useScope =
+    process.env.THESTRALUI_TARGET === 'native' ? useNativeThemeScope : undefined
+  useScope?.(themeState, props.disable)
 
   const disableDirectChildTheme = props['disable-child-theme']
 
@@ -85,6 +87,7 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
     ? props.children
     : null
   const mergedRef = useComposedRefs(ref, directChild?.props.ref)
+  const ThemeStateContext = getThemeStateContext()
   const outer = React.useContext(ThemeStateContext)
   const scope = getThemeProviderScope(themeState)!
   function prepareChild(child: React.ReactNode) {
@@ -93,25 +96,22 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
       isValidElement<{ ref?: React.Ref<unknown>; children?: React.ReactNode }>(next) &&
       next.type !== Fragment
     ) {
+      const contents = next.props.children
       if (ref && directChild) next = cloneElement(next, { ref: mergedRef })
-      if (
-        shallow !== undefined &&
-        isValidElement<{ children?: React.ReactNode }>(next) &&
-        (React.isValidElement(next.props.children) || Array.isArray(next.props.children))
-      ) {
-        next = cloneElement(
-          next,
-          undefined,
-          <ThemeStateContext.Provider value={shallow && !passThrough ? outer : scope}>
-            {isWeb && shallow && !passThrough && getThemeProviderScope(outer)
-              ? getThemedChildren(
-                  next.props.children,
-                  getThemeProviderScope(outer)!.current,
-                  { forceClassName: true }
-                )
-              : next.props.children}
-          </ThemeStateContext.Provider>
-        )
+      if (shallow !== undefined) {
+        if (isValidElement(contents) || Array.isArray(contents)) {
+          const inherit = shallow && !passThrough
+          const parent = isWeb && inherit && getThemeProviderScope(outer)
+          next = cloneElement(
+            next,
+            undefined,
+            <ThemeStateContext.Provider value={inherit ? outer : scope}>
+              {parent
+                ? getThemedChildren(contents, parent.current, { forceClassName: true })
+                : contents}
+            </ThemeStateContext.Provider>
+          )
+        }
       }
     }
     return next
@@ -141,9 +141,7 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
       (props.contain && typeof directChild?.type === 'string'))
   if (direct) children = scopeHosts(children, themeState, props, isRoot)
   children = (
-    <ThemeStateContext.Provider value={getThemeProviderScope(themeState)!}>
-      {children}
-    </ThemeStateContext.Provider>
+    <ThemeStateContext.Provider value={scope}>{children}</ThemeStateContext.Provider>
   )
 
   if (!isProd && process.env.NODE_ENV === 'development' && props.debug && !passThrough) {
@@ -228,19 +226,10 @@ function scopeHosts(
 // Opaque hosts and explicit Theme boundaries need a CSS scope of their own.
 export function getThemedChildren(
   children: React.ReactNode,
-  state: ThemeState | { languageClassName: string },
+  state: ThemeState,
   props: ThemeComponentPropsOnly = {},
   isRoot = false
 ) {
-  // A language boundary only scopes CSS. Establishing a Text component here
-  // would make descendants inherit a text ancestor and require a provider.
-  if ('languageClassName' in state) {
-    return (
-      <span className={state.languageClassName} style={{ display: 'contents' }}>
-        {children}
-      </span>
-    )
-  }
   const active = !props.passThrough && !props.disable && props.forceClassName !== false
   const classes =
     active && (state.isNew || props.forceClassName)

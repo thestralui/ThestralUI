@@ -1,3 +1,4 @@
+import { listenForEvents } from '../input/component-events'
 // The layer can be a slotted child of any HTML tag, including a host in a frame.
 type Layer = NonNullable<ParentNode['parentElement']>
 type Owner = Layer['ownerDocument']
@@ -180,19 +181,17 @@ export function observePointerLayer(doc: Owner, update: Listener) {
 export function consumeEscapeRelease(node: Layer | null) {
   const view = node?.ownerDocument.defaultView
   if (!view || !node?.closest('[aria-modal="true"]')) return
-  const clear = () => {
-    view.removeEventListener('keyup', release, true)
-    view.removeEventListener('keydown', clear, true)
-    view.removeEventListener('blur', clear)
-  }
+  const clear = () => disconnect()
   const release = (event: KeyboardEvent) => {
     if (event.key !== 'Escape') return
     event.stopPropagation()
     clear()
   }
-  view.addEventListener('keyup', release, true)
-  view.addEventListener('keydown', clear, true)
-  view.addEventListener('blur', clear)
+  const disconnect = listenForEvents((listen) => {
+    listen(view, 'keyup', release, true)
+    listen(view, 'keydown', clear, true)
+    listen(view, 'blur', clear)
+  })
 }
 
 export function observePointerOutside(
@@ -229,15 +228,14 @@ export function observePointerOutside(
     }
     inside.current = false
   }
-  view.addEventListener('pointerdown', capture, true)
-  doc.addEventListener('pointerdown', down)
-  doc.addEventListener('pointercancel', cancel, true)
-  doc.addEventListener('contextmenu', cancel, true)
+  const disconnect = listenForEvents((listen) => {
+    listen(view, 'pointerdown', capture, true)
+    listen(doc, 'pointerdown', down)
+    listen(doc, 'pointercancel', cancel, true)
+    listen(doc, 'contextmenu', cancel, true)
+  })
   return () => {
-    view.removeEventListener('pointerdown', capture, true)
-    doc.removeEventListener('pointerdown', down)
-    doc.removeEventListener('pointercancel', cancel, true)
-    doc.removeEventListener('contextmenu', cancel, true)
+    disconnect()
     cancel()
   }
 }
@@ -253,8 +251,7 @@ export function observeFocusOutside(
     if (event.target && !inside.current && !(event.target as Layer).contains(node))
       outside(event)
   }
-  doc.addEventListener('focusin', focus)
-  return () => doc.removeEventListener('focusin', focus)
+  return listenForEvents((listen) => listen(doc, 'focusin', focus))
 }
 
 export function dispatchDiscrete<E extends CustomEvent>(

@@ -133,6 +133,7 @@ module.exports = {
                 options: {
                   target: 'es2020',
                   loader: 'tsx',
+                  jsx: 'automatic',
                   minify: false,
                 },
               },

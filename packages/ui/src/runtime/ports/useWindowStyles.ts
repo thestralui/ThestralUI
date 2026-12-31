@@ -1,6 +1,6 @@
 import type { SafeAreaInsets } from '@thestralui/contracts/environment/insets'
 
-export let useWindowStyles: (enabled: boolean) => void
+export let useWindowStyles: (enabled: boolean) => void = () => {}
 
 export let useLocalInsets: () => SafeAreaInsets | null | undefined
 

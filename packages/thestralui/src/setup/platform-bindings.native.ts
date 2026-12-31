@@ -41,8 +41,7 @@ import * as keyboardFrameNativeHost from './styling/keyboard-frame.native'
 import * as keyboardFrameHost from '@thestralui/ui/hooks/use-keyboard-visible/keyboard-frame'
 import { bindRuntimeOverlayCommit } from '@thestralui/ui/runtime/overlay/commit'
 import * as commitHost from '@thestralui/ui/behaviors/positioning/commit'
-import { bindRuntimeOverlayRegistry } from '@thestralui/ui/runtime/overlay/registry'
-import * as registerFocusableNativeHost from './behaviors/focusable/registerFocusable.native'
+import { installNativeOwners } from './native/owners'
 import { bindSheetRows } from '@thestralui/ui/runtime/ports/sheet-rows'
 import * as sheetRowsHost from '@thestralui/native/rendering/sheet-rows'
 import { bindThemeDebug } from '@thestralui/ui/runtime/ports/ThemeDebug'
@@ -116,10 +115,7 @@ export function installPlatformBindings() {
     keyboardVisibility: keyboardFrameHost.keyboardVisibility,
   } as Parameters<typeof bindRuntimeHookPortsPlatform>[0])
   bindRuntimeOverlayCommit({ flushSync: commitHost.flushSync })
-  bindRuntimeOverlayRegistry({
-    registerFocusable: registerFocusableNativeHost.registerFocusable,
-    focusFocusable: registerFocusableNativeHost.focusFocusable,
-  })
+  installNativeOwners()
   bindSheetRows({ observeSheetRows: sheetRowsHost.observeSheetRows })
   bindThemeDebug({ ThemeDebug: themeDebugNativeHost.ThemeDebug })
   bindVector({

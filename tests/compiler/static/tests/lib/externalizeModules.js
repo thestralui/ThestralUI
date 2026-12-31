@@ -1,9 +1,7 @@
 export const externalizeModules = ({ context, request }, callback) => {
-  if (request === './cjs/react.development.js') {
-    return callback(undefined, 'react')
-  }
-  if (request === './cjs/react-dom.development.js') {
-    return callback(undefined, 'react-dom')
+  // The test renderer and its CommonJS bundle must use the same React modules.
+  if (/^react(?:-dom)?(?:\/|$)/.test(request)) {
+    return callback(undefined, request, 'commonjs')
   }
   if (context.includes('node_modules')) {
     if (context.includes('react-native/')) {

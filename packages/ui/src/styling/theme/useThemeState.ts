@@ -1,7 +1,5 @@
-import {
-  supportsDynamicColorIOS,
-  useIsomorphicLayoutEffect,
-} from '../../runtime/environment'
+import { supportsDynamicColorIOS } from '../../runtime/environment'
+import { useIsomorphicLayoutEffect } from '../../runtime/layout-effect'
 import {
   createContext,
   useContext,
@@ -18,7 +16,8 @@ import { getThemeScheme as getScheme } from '@thestralui/core/theme/themeClassNa
 import { themeUpdateStateKey, type ThemeUpdateLayerInfo } from './themeUpdateState'
 import { getConfig } from '../config'
 import { htmlTemplates } from '../html/htmlHosts'
-import { ThemeConfigContext } from '../ThemeConfigContext'
+import { runtimeState } from '../../runtime/runtime'
+import { getThemeConfigContext } from '../ThemeConfigContext'
 import { MISSING_THEME_MESSAGE } from '../../runtime/constants'
 import type {
   ThestralUIInternalConfig,
@@ -47,9 +46,18 @@ export const isThemeDeoptimized = (state?: ThemeState) =>
   !!(state as RuntimeSnapshot | undefined)?.deopt
 
 export const ThemeStateContext = createContext<ID | ThemeScope | ThemeState>('')
+
+// Context creation is inert. Only a render selects the instance shared by
+// providers and consumers from different dependency graphs.
+export function getThemeStateContext() {
+  return (runtimeState().themeContext ??= ThemeStateContext) as typeof ThemeStateContext
+}
+
 // Compiled native hosts have no theme subscription. When React renders new
 // children concurrently, they need the rendering tree's own palette.
-export const NativeRenderTheme = createContext<{ snapshot?: ThemeState } | null>(null)
+export const NativeRenderTheme = /* @__PURE__ */ createContext<{
+  snapshot?: ThemeState
+} | null>(null)
 
 type WebThemeScope = ThemeScope & {
   subscribe?: (notify: () => void) => () => void
@@ -104,10 +112,10 @@ export const useThemeState = (
 ): ThemeState => {
   'use no memo'
 
-  const { disable } = props
-  const scopedConfig = useContext(ThemeConfigContext)
+  const { disable, name: requestedName } = props
+  const scopedConfig = useContext(getThemeConfigContext())
   const config = scopedConfig ?? (isRoot && props.passThrough ? undefined : getConfig())
-  const outerScope = useContext(ThemeStateContext)
+  const outerScope = useContext(getThemeStateContext())
   const parentScope = isRoot ? '' : outerScope
   const parentId = typeof parentScope === 'string' ? parentScope : parentScope.id
 
@@ -123,10 +131,10 @@ export const useThemeState = (
   // Theme names can contain the same characters as modifiers. Keep each
   // string boundary explicit without serializing a new array for every host.
   const outer = props._outerTheme || ''
-  const name = props.name || ''
+  const name = requestedName || ''
   const propsKey = `${props.deopt ? '!' : ''}${props.passThrough ? '/' : ''}${props.forceClassName ? '+' : ''}${outer.length}:${outer}${name.length}:${name}${props._themeUpdate?.key || ''}`
 
-  const providesTheme = !disable && (cascadeOnChange || !!props.name)
+  const providesTheme = !disable && (cascadeOnChange || !!requestedName)
   const ref = useRef<ThemeStateRef>(null as any)
   const r = (ref.current ||= {
     id,
@@ -172,12 +180,12 @@ export const useThemeState = (
       updateNativeStyleScope(id, scope.name, scope.theme)
     }
 
-    const nameKey = props.name && propsKey
+    const nameKey = requestedName && propsKey
     if (!cascadeOnChange && r.committedName !== nameKey) {
       // A named host keeps its scope id between themes. Notify its subscribed
       // descendants even when their React elements were reused by the caller.
-      if (r.committedName && props.name) scheduleUpdate(id)
-      if (!props.name) {
+      if (r.committedName && requestedName) scheduleUpdate(id)
+      if (!requestedName) {
         themeRegistry().providerScopes.delete(id)
         if (process.env.THESTRALUI_TARGET === 'native') removeNativeStyleScope(id)
       }
@@ -214,12 +222,11 @@ export const useThemeState = (
           notify(true)
           // Descendant effects reconnect first and may have read the old palette.
           if (providesTheme && previous?.theme !== r.lastSnap?.theme) {
-            const store = themeRegistry()
-            store.notify(new Set(store.listenersByParent[id]), true)
+            scheduleUpdate(id, true)
           }
         }
       }
-    } else if (r.unsubscribe) {
+    } else {
       r.unsubscribe?.()
     }
 
@@ -229,8 +236,8 @@ export const useThemeState = (
 
   useEffect(() => {
     if (disable) return
-    const instance = ref.current
-    return () => cleanupThemeState(instance)
+    const current = ref.current
+    return () => cleanupThemeState(current)
   }, [disable])
 
   // Publish only committed renders. Keeping the context object stable allows
@@ -488,6 +495,7 @@ const getNextState = (
       !!(authoredName && getScheme(authoredName) && authoredName in themes) ||
       !!(outer && getScheme(outer) && outer in themes)
   const resolvedName = name || outerName || parentState?.name
+  const matchesParent = parentState && resolvedName === parentState.name
   const sameAsLast =
     lastState &&
     lastState.name === resolvedName &&
@@ -506,8 +514,7 @@ const getNextState = (
   if (
     pendingUpdate === true &&
     sameAsLast &&
-    parentState &&
-    resolvedName === parentState.name &&
+    matchesParent &&
     isThemeDeoptimized(lastState) === isThemeDeoptimized(parentState) &&
     lastState.theme === parentState.theme &&
     lastState.rootScheme === parentState.rootScheme &&
@@ -517,11 +524,7 @@ const getNextState = (
   ) {
     return [false, lastState]
   }
-  if (
-    parentState &&
-    resolvedName === parentState.name &&
-    schemeAuthored === parentSchemeAuthored
-  ) {
+  if (matchesParent && schemeAuthored === parentSchemeAuthored) {
     return [shouldRerender, parentState]
   }
 
@@ -546,16 +549,15 @@ const getNextState = (
   const nextState: ThemeState = {
     id,
     name: resolvedName,
-    theme:
-      parentState && resolvedName === parentState.name
-        ? parentState.theme
-        : parentState && resolvedName.startsWith(parentState.name + '_')
-          ? inheritThemeOverrides(
-              themes[resolvedName],
-              themes[parentState.name],
-              parentState.theme
-            )
-          : themes[resolvedName],
+    theme: matchesParent
+      ? parentState.theme
+      : parentState && resolvedName.startsWith(parentState.name + '_')
+        ? inheritThemeOverrides(
+            themes[resolvedName],
+            themes[parentState.name],
+            parentState.theme
+          )
+        : themes[resolvedName],
     scheme,
     inverses,
     isInverse,

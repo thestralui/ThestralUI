@@ -1,5 +1,7 @@
 'use client'
 
+import { requestFrame } from '@thestralui/web/environment/component-frames'
+
 import * as React from 'react'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useEvent } from '@thestralui/ui/runtime/event/index'
@@ -168,9 +170,7 @@ export function useListNavigation(
       runFocus(initialItem)
     }
 
-    const scheduler = forceSyncFocusRef.current
-      ? (v: () => void) => v()
-      : requestAnimationFrame
+    const scheduler = forceSyncFocusRef.current ? (v: () => void) => v() : requestFrame
 
     scheduler(() => {
       const waitedItem = listRef.current[indexRef.current] || initialItem
@@ -243,7 +243,7 @@ export function useListNavigation(
         const waitForListPopulated = () => {
           if (listRef.current[0] == null) {
             if (runs < 2) {
-              const scheduler = runs ? requestAnimationFrame : queueMicrotask
+              const scheduler = runs ? requestFrame : queueMicrotask
               scheduler(waitForListPopulated)
             }
             runs++

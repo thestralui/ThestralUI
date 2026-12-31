@@ -1,6 +1,6 @@
 import Static from '@thestralui/compiler'
 import type { ThestralUIOptions, ZeroGraphReceipt } from '@thestralui/compiler'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { readFile } from 'node:fs/promises'
@@ -506,8 +506,6 @@ export default rn`
   }
 }
 
-const PLUGIN_INSTANCE_KEY = '__thestralui_vite_plugin_instance__'
-
 function reportCompilerStats(root: string, reports: Map<string, CompilerModuleReport>) {
   const report = createCompilerStatsReport(root, reports)
   console.info(
@@ -520,12 +518,6 @@ function reportCompilerStats(root: string, reports: Map<string, CompilerModuleRe
       `[thestralui] compiler stats JSON: ${path.relative(process.cwd(), outputPath)}`
     )
   }
-}
-
-function getNextPluginInstanceId() {
-  const next = ((globalThis as any)[PLUGIN_INSTANCE_KEY] || 0) + 1
-  ;(globalThis as any)[PLUGIN_INSTANCE_KEY] = next
-  return next
 }
 
 // resolves package ids against the user's project root (not the plugin's
@@ -941,7 +933,7 @@ export function createThestralUIPlugins({
     }
     return frontend
   }
-  const pluginInstanceId = getNextPluginInstanceId()
+  const pluginInstanceId = randomUUID()
   const configuredEvaluationPackages = new Set<string>()
   let buildEnvironmentPromise: Promise<void> | null = null
   let buildCleanupPromise: Promise<void> | null = null
@@ -1341,14 +1333,6 @@ export function createThestralUIPlugins({
         return {}
       }
 
-      // the dep scanner does not follow transitive packages through the
-      // react-native to rnw-lite alias. pre-include the CJS dependencies that
-      // would otherwise reach the browser raw or trigger a mid-load optimize.
-      const include: string[] = []
-      for (const dependency of ['memoize-one', '@react-native/normalize-color']) {
-        if (isInstalled(process.cwd(), dependency)) include.push(dependency)
-      }
-
       return {
         resolve: {
           alias: thestraluiAliases({ rnwLite: useReactNativeWebLite }),
@@ -1373,7 +1357,9 @@ export function createThestralUIPlugins({
           },
           // upstream react-native-web must not be pre-bundled when aliased to lite
           exclude: ['react-native-web'],
-          include,
+          include: isInstalled(process.cwd(), '@react-native/normalize-color')
+            ? ['@react-native/normalize-color']
+            : [],
         },
       }
     },

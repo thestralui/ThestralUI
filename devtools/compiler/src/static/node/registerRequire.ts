@@ -1,6 +1,6 @@
 import { dirname } from 'node:path'
 import { buildSync } from 'esbuild'
-import { register } from 'esbuild-register/dist/node'
+import { registerEvaluation } from '../../node/registerEvaluation'
 import { createRequire } from 'node:module'
 
 import { esbuildIgnoreFilesRegex } from './bundle'
@@ -15,17 +15,13 @@ import {
 } from '../staticEvaluationIgnoredModules'
 import type { ThestralUIPlatform } from '../types'
 
-const nameToPaths = {}
 const nodeRequire = createRequire(
   typeof __filename === 'string' ? __filename : import.meta.url
 )
 
-export const getNameToPaths = () => nameToPaths
-
 const Module = nodeRequire('node:module')
 
-let isRegistered = false
-let og: any
+const baseRequire = Symbol('original require')
 
 class StaticEvaluationError extends Error {
   code = 'THESTRALUI_STATIC_EVALUATION_ERROR' as const
@@ -42,11 +38,6 @@ class StaticEvaluationError extends Error {
       options
     )
   }
-}
-
-const compiled: Record<string, unknown> = {}
-export function setRequireResult(name: string, result: any) {
-  compiled[name] = result
 }
 
 // evaluate the whole native dependency graph under the compiler's require hook.
@@ -134,55 +125,18 @@ export function registerRequire(
     ignoredModules: [],
   }
 ) {
-  // already registered
-  if (isRegistered) {
-    return {
-      thestraluiRequire: nodeRequire,
-      unregister: () => {},
-    }
-  }
-
-  // capture original resolve BEFORE esbuild-register patches it
-  // so we can use Node's native exports resolution for @thestralui packages
-  const originalResolveFilename = Module._resolveFilename
-
-  const { unregister } = register({
-    hookIgnoreNodeModules: false,
-    // Prebuilt ESM includes the neutral JS entries alongside their declarations.
-    hookMatcher: (filename) => {
-      if (
-        filename.includes('@thestralui') ||
-        /\/(?:node_modules\/thestralui|packages\/thestralui\/types\/entries|packages\/[^/]+(?:\/[^/]+){0,2}\/dist)\//.test(
-          filename
-        )
-      ) {
-        return false
-      }
-      return true
-    },
-  })
-
-  // esbuild-register's registerTsconfigPaths replaces Module._resolveFilename
-  // but tsconfig paths resolution bypasses Node's package exports
-  // we need to restore Node's native resolution for @thestralui packages
-  const tsconfigPatchedResolve = Module._resolveFilename
-  Module._resolveFilename = function (request: string, ...args: any[]) {
-    // for @thestralui packages, use Node's native resolution (respects exports)
-    if (/^(?:@thestralui\/|thestralui(?:\/|$))/.test(request)) {
-      return originalResolveFilename.call(this, request, ...args)
-    }
-    // for everything else, use tsconfig-paths resolution
-    return tsconfigPatchedResolve.call(this, request, ...args)
-  }
-
-  if (!og) {
-    og = Module.prototype.require // capture esbuild require
-  }
-
-  isRegistered = true
-
-  Module.prototype.require = thestraluiRequire
-
+  const previous = Module.prototype.require
+  const og = previous[baseRequire] ?? previous
+  const compiled: Record<string, unknown> = Object.create(null)
+  const restore = registerEvaluation(
+    (filename) =>
+      !filename.includes('@thestralui') &&
+      !/\/(?:node_modules\/thestralui|packages\/thestralui\/types\/entries|packages\/[^/]+(?:\/[^/]+){0,2}\/dist)\//.test(
+        filename
+      )
+  )
+  Module.prototype.require = Object.assign(thestraluiRequire, { [baseRequire]: og })
+  let active = true
   let nativeModule: Record<string, unknown> | undefined
 
   function thestraluiRequire(this: any, path: string) {
@@ -230,10 +184,6 @@ export function registerRequire(
 
     if (esbuildIgnoreFilesRegex.test(path)) {
       return {}
-    }
-
-    if (path in compiled) {
-      return compiled[path]
     }
 
     if (path === 'react-native-svg' || path === '@thestralui/react-native-svg') {
@@ -299,9 +249,10 @@ export function registerRequire(
   return {
     thestraluiRequire,
     unregister: () => {
-      unregister()
-      isRegistered = false
-      Module.prototype.require = og
+      if (!active) return
+      active = false
+      Module.prototype.require = previous
+      restore()
     },
   }
 }

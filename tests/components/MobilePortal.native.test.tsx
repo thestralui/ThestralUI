@@ -1,3 +1,4 @@
+import { installTestPortal } from './nativePortalFixture'
 import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
@@ -129,7 +130,7 @@ test('an independent dialog above a sheet uses a higher portal level', async () 
 test('teleport hosts retain imperative items, lifecycle callbacks and render props', async () => {
   const mountItem = vi.fn((commit: () => void) => commit())
   const removeItem = vi.fn((commit: () => void) => commit())
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     PortalHost: () => null,
     Portal: ({ children }: { children: ReactNode }) => children,
   })
@@ -176,7 +177,7 @@ test('teleport hosts retain imperative items, lifecycle callbacks and render pro
   }
 })
 test('teleport fills each window destination while named slots stay in flow', async () => {
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     PortalHost: 'TeleportHost',
     Portal: 'TeleportItem',
   })
@@ -214,7 +215,7 @@ test('teleport fills each window destination while named slots stay in flow', as
 })
 
 test('an iOS modal portal isolates the entire teleport destination from app siblings', async () => {
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     PortalHost: 'TeleportHost',
     Portal: ({ children }: { children: ReactNode }) => children,
   })
@@ -260,7 +261,7 @@ test('the native portal wrapper applies caller styles', async () => {
 })
 
 test('pass-through stays at the original location even with teleport installed', async () => {
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     PortalHost: 'TeleportHost',
     Portal: 'TeleportItem',
   })
@@ -279,7 +280,7 @@ test('pass-through stays at the original location even with teleport installed',
 })
 
 test('independent native providers do not compete for the global root destination', async () => {
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     PortalHost: 'TeleportHost',
     Portal: 'TeleportItem',
   })
@@ -358,7 +359,7 @@ test('native teleport releases the nesting state of a button around a panel', as
       />
     )
   }
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     PortalHost: 'TeleportHost',
     Portal: 'TeleportItem',
   })

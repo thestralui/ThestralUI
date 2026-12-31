@@ -183,6 +183,23 @@ export function inspectSyntax(
         /\/(?:bin|cli)(?:\/|\.)/.test(path.slice(file.pkg.dir.length)))
     ) &&
     !(ring === 'thestralui' && /\/src\/setup[/.]/.test(path))
+  // A CommonJS executable may dispatch its own main only when run directly.
+  // Evaluate its imports, assignments and every other call as usual.
+  const bin = file.pkg.manifest.bin
+  const executable =
+    ring === 'devtools' &&
+    !!bin &&
+    (typeof bin === 'string' ? [bin] : Object.values(bin)).some(
+      (entry) => typeof entry === 'string' && join(file.pkg.dir, entry) === path
+    )
+  const entry =
+    executable &&
+    ast.statements.some(
+      (statement) =>
+        ts.isFunctionDeclaration(statement) &&
+        statement.name?.text === 'main' &&
+        statement.body
+    )
   for (const statement of ast.statements) {
     if (
       ring === 'contracts' &&
@@ -281,6 +298,15 @@ export function inspectSyntax(
           callee === 'Object.assign' && target?.getText() === 'module.exports'
         if (
           !exportAssignment &&
+          !(
+            entry &&
+            callee === 'main' &&
+            !node.arguments.length &&
+            ts.isExpressionStatement(node.parent) &&
+            ts.isIfStatement(node.parent.parent) &&
+            node.parent.parent.thenStatement === node.parent &&
+            node.parent.parent.expression.getText() === 'require.main === module'
+          ) &&
           (ts.isExpressionStatement(node.parent) || effect.test(last))
         ) {
           emit(path, 'import-call', callee.slice(0, 100))

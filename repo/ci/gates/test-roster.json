@@ -9822,6 +9822,9 @@
         "created logical styles resolve inline for the requested writing direction",
         "getSheet returns the shared server stylesheet and create leaves it unchanged"
       ],
+      "packages/platforms/web/src/rendering/dom/__tests__/FlatList.test.ts": [
+        "FlatList keeps only the last matching renderer on each instance"
+      ],
       "packages/platforms/web/src/rendering/dom/__tests__/choiceInput.test.tsx": [
         "the validation input stays over its control across layout zoom and resize"
       ],
@@ -10127,6 +10130,11 @@
         "compiler AST lookup > returns the first match without decoding its children or later siblings",
         "compiler AST lookup > uses the declaration parent for const, mutable, and non-variable symbols"
       ],
+      "tests/compiler/static/tests/compilerSession.web.test.ts": [
+        "async component evaluation owns only its own temporary files and no process signals",
+        "failed and nested synchronous evaluations restore the exact host loader and environment",
+        "overlapping builds with one root and target isolate ignored imports, failures and artifacts"
+      ],
       "tests/compiler/static/tests/componentDiscovery.web.test.tsx": [
         "component discovery > a discovered HOC such as a themed icon is never flattened",
         "component discovery > a discovered module is evaluated once per project",
@@ -10392,6 +10400,7 @@
       ],
       "tests/compiler/static/tests/islandTheme.web.test.ts": [
         "island linking preserves source locations and leaves stateful setup intact",
+        "overlapping builds can activate the same island id and URL in one document",
         "the compiled theme bridge replays layers without shipping the live CSS emitter"
       ],
       "tests/compiler/static/tests/loadThestralUI.web.test.tsx": [
@@ -10636,10 +10645,15 @@
         "webpack-tests > 8. styleExpansions",
         "webpack-tests > 9. combines with classname"
       ],
+      "tests/compiler/static/tests/webpackOwnership.web.test.ts": [
+        "webpack compilation ownership > importing the loader leaves the host environment and stack limit untouched",
+        "webpack compilation ownership > overlapping compilations can reuse an island id and replay only their own cached CSS"
+      ],
       "tests/compiler/static/tests/zeroGraph.web.test.ts": [
         "the zero graph gate > does not report a project's own modules for being named like ThestralUI",
         "the zero graph gate > holds when the entry is not the project's own module",
         "the zero graph gate > names the owning package in the failure, which the path does not show",
+        "the zero graph gate > rechecks the same installed path when a different build replaces its owner",
         "the zero graph gate > still reports a resolved ThestralUI dependency in that same project"
       ],
       "tests/components/A11yDialogReturn.native.test.tsx": [
@@ -12330,7 +12344,8 @@
         "keyboard presses complete and clean up in the host document",
         "responders in separate documents own independent gestures and listeners",
         "selection and Dimensions tolerate a window shim without a document",
-        "selection changes from text fields use the host document for paths and selection"
+        "selection changes from text fields use the host document for paths and selection",
+        "two windows insert the same rule id once each into their own document with their own nonce"
       ],
       "tests/components/HostPassthrough.native.test.tsx": [
         "'Button' points to its native host and detaches",
@@ -13787,6 +13802,11 @@
         "registered ContextMenu receives the scoped trigger, open state and selected action without opening a React panel",
         "registered Menu receives the scoped trigger, open state and selected action without opening a React panel",
         "the action hosts are mounted against iOS with Liquid Glass enabled"
+      ],
+      "tests/components/NativeHostOwnership.native.test.tsx": [
+        "a new setup owns its pointer, portal, capabilities and safe-area listeners",
+        "runtime disposal cancels pending static images once and keeps IDs unique on a live bridge",
+        "two native roots isolate matching field IDs, labels and simultaneous bridge requests"
       ],
       "tests/components/NativeInputDirection.native.test.tsx": [
         "native inputs in an RTL=false app mirror rows once with dir='rtl'",
@@ -15838,6 +15858,9 @@
       "tests/core/atomicIdentityContent.web.test.tsx": [
         "a variant numeric and a direct numeric produce the same declaration"
       ],
+      "tests/core/bareComponentImport.web.test.ts": [
+        "a bare component import and a user style declaration leave the host untouched"
+      ],
       "tests/core/baseTierFrame.web.test.tsx": [
         "a call-site base replaces the styled default; a clause-only program keeps it",
         "a clause-only program emits both the styled base and the clause as CSS",
@@ -16035,10 +16058,12 @@
         "the parent owns the target and memoized descendants follow its live values"
       ],
       "tests/core/cssRequestLifetime.web.test.tsx": [
+        "interleaved SSR streams reuse an uncompiled rule id without sharing its CSS or nonce",
         "interleaved server extractions cannot consume one another’s styles",
         "parallel React DOM streams keep independent rules and incremental extraction across awaits",
         "server extraction releases rules after abandoned renders",
         "server mutation ignores a named batch without a document",
+        "server setup leaves React and frame globals absent and supplies a cancelable clock",
         "synchronous SSR requests discard abandoned and nested rules before a sibling render",
         "unscoped writes inherited from startup cannot join sibling buffers or accumulate across turns"
       ],
@@ -16386,6 +16411,11 @@
       ],
       "tests/core/fractionalToken.native.test.tsx": [
         "a fractional size key remains distinct from opacity on a color"
+      ],
+      "tests/core/frameOwnership.web.test.ts": [
+        "canceling an enter frame leaves the same handle on another window alone",
+        "switching windows before the first paint keeps the second frame and cleanup on its owner",
+        "timer paints remain cancelable if hydration installs a new window"
       ],
       "tests/core/gestureHandlerFreeze.native.test.tsx": [
         "gesture handler enabled freeze > ignores late disable after ThestralUIProvider mounts"
@@ -16922,6 +16952,8 @@
         "keys dropped by a re-render are pushed as null resets",
         "native theme commits retain the measured dashed contour",
         "re-toggling a pushed theme is warm: bare entry, no style computation",
+        "staggered native roots share setup and update only their own theme scope (Nitro: false)",
+        "staggered native roots share setup and update only their own theme scope (Nitro: true)",
         "theme toggle commits through the engine with zero re-renders"
       ],
       "tests/core/nativeFastPathV6Config.native.test.tsx": [
@@ -17379,6 +17411,7 @@
         "react-native RTL style props on web > the browser actually applies the renamed property"
       ],
       "tests/core/runtimeLifecycle.web.test.tsx": [
+        "an ESM provider supplies the theme to a CommonJS hook and shares imperative config reads",
         "an existing component uses the next setup across independent provider roots",
         "another module copy shares the realm and refuses an incompatible owner",
         "declaring styles does not run an application callback or compile a piece",
@@ -17962,6 +17995,7 @@
         "transition target w resolves identically to width"
       ],
       "tests/core/transitionTypes.web.test.tsx": [
+        "transition resolution follows the revision and the selected driver",
         "transition type inference > ExtractAnimationConfig properly extracts config from AnimationDriver",
         "transition type inference > InferThestralUIConfig extracts animation keys from AnimationDriver",
         "transition type inference > the public transition input matches the resolver and accepts web props"

@@ -10,7 +10,7 @@ import type {
 } from '@thestralui/core/motion/resolveTransition'
 import type { AnimationDriver } from '@thestralui/contracts/motion/animation-driver'
 import React from 'react'
-import { frames } from '../environment/frames'
+import { requestFrame, cancelFrame } from '../environment/component-frames'
 
 // CSS transitions register after style recalc. A rejected animation may have a replacement.
 function waitForAnimations(
@@ -75,11 +75,11 @@ function waitForAnimations(
     )
   }
   if (typeof node.getAnimations !== 'function') queueMicrotask(() => finish(true))
-  else if (typeof requestAnimationFrame === 'function') frame = frames.requestFrame(check)
+  else if (typeof requestAnimationFrame === 'function') frame = requestFrame(check)
   else queueMicrotask(check)
   return () => {
     clearTimeout(timer)
-    if (frame !== undefined) frames.cancelFrame(frame)
+    if (frame !== undefined) cancelFrame(frame)
     frame = undefined
     wait = undefined
   }
@@ -115,31 +115,23 @@ function registerExitOpacityProperty(node: HTMLElement): boolean {
   return true
 }
 
-const CSS_TRANSFORM_PROPERTIES: Record<string, string[]> = {
-  transform: ['translate', 'scale', 'rotate', 'transform'],
-  x: ['translate'],
-  y: ['translate'],
-  scale: ['scale'],
-  scaleX: ['scale'],
-  scaleY: ['scale'],
-  rotate: ['rotate'],
-  rotateX: ['transform'],
-  rotateY: ['transform'],
-  rotateZ: ['transform'],
-  skewX: ['transform'],
-  skewY: ['transform'],
+// Seed the cache with transform parts whose CSS property is not their hyphenated name.
+const cssProperties: Record<string, string> = {
+  x: 'translate',
+  y: 'translate',
+  scaleX: 'scale',
+  scaleY: 'scale',
+  rotateX: 'transform',
+  rotateY: 'transform',
+  rotateZ: 'transform',
+  skewX: 'transform',
+  skewY: 'transform',
 }
-
-const getCSSProperties = (key: string) => {
-  return CSS_TRANSFORM_PROPERTIES[key] || [key]
-}
-
-const hyphenatedPropertyCache: Record<string, string> = {}
 const emptyProperties: string[] = []
 
-function hyphenateProperty(property: string): string {
+function cssProperty(property: string): string {
   if (property.startsWith('--')) return property
-  return (hyphenatedPropertyCache[property] ||= property.replace(
+  return (cssProperties[property] ||= property.replace(
     /[A-Z]/g,
     (letter) => `-${letter.toLowerCase()}`
   ))
@@ -151,9 +143,8 @@ function getLifecycleCSSProperties(keys: Set<string> | undefined): string[] {
   for (const key of keys) {
     // timing clauses configure the transition, not its destination properties.
     if (key === 'transition' || key === 'transitionProperty') continue
-    for (const property of getCSSProperties(key)) {
-      properties.add(hyphenateProperty(property))
-    }
+    if (key === 'transform') properties.add('translate').add('scale').add('rotate')
+    properties.add(cssProperty(key))
   }
   return [...properties].sort()
 }

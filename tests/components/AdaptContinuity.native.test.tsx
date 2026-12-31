@@ -1,3 +1,4 @@
+import { installTestPortal } from './nativePortalFixture'
 import {
   Adapt,
   AdaptParent,
@@ -49,7 +50,7 @@ test('native teleport moves the same mounted editor within its source provider',
     </AdaptParent>
   )
   const previous = getPortal().state
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     Portal: ({ children }: { children: ReactNode }) => children,
     PortalHost: () => null,
   })
@@ -156,7 +157,7 @@ test('the linked fallback keeps context and the editor owner across two in-flow 
 
 test('a drawn popover measures its editor inline when there is no adaptation target', async () => {
   const previous = getPortal().state
-  vi.stubGlobal('__thestralui_teleport', {
+  installTestPortal({
     Portal: 'TeleportItem',
     PortalHost: 'TeleportHost',
   })

@@ -17,11 +17,13 @@ export function createControlLabels() {
   }
 
   function notify(id: string, association: Association) {
+    if (associations.get(id) !== association) return
     if (!association.captions.size && !association.controls.size) associations.delete(id)
     for (const update of association.controls) update()
   }
 
   return {
+    dispose: () => associations.clear(),
     register(id: string, text: string) {
       const association = entry(id)
       const token = Symbol()
@@ -48,6 +50,3 @@ export function createControlLabels() {
     },
   }
 }
-
-// The existing free-function entry serves one default host per bridge.
-export const controlLabels = /* @__PURE__ */ createControlLabels()

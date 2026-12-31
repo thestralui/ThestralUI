@@ -1,4 +1,4 @@
-import { createFrontendViews } from '../../../runtime/ports/frontend'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import {
   contextAnchor,
   contextPointer,
@@ -543,9 +543,7 @@ export function createNonNativeContextMenu() {
               if (!isWeb) context.triggerRef.current?.focus()
               else {
                 const trigger = context.triggerRef.current
-                createFrontendViews('host').requestFrame(() =>
-                  restoreContextTrigger(trigger)
-                )
+                renderer.requestFrame(() => restoreContextTrigger(trigger))
               }
             }
             hasInteractedOutsideRef.current = false

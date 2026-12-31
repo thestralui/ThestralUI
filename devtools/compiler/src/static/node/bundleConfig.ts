@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
-import { existsSync, readFileSync, unlinkSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   basename,
   dirname,
@@ -18,7 +18,7 @@ import { type StaticConfig, type ThestralUIInternalConfig } from 'thestralui/sty
 import esbuild from 'esbuild'
 import FS from 'fs-extra'
 import { readFile } from 'node:fs/promises'
-import { registerRequire, setRequireResult } from './registerRequire'
+import { registerRequire } from './registerRequire'
 import type { ThestralUIOptions } from '../types'
 import { addLocalExports } from '../extractor/addLocalExports'
 import { esbuildLoaderConfig, esbundleThestralUIConfig } from './bundle'
@@ -27,7 +27,7 @@ import {
   importThestralUICoreFrom,
   requireThestralUICore,
 } from '../helpers/requireThestralUICore'
-import { detectModuleFormat } from './detectModuleFormat'
+import { readModuleFormat } from './detectModuleFormat'
 import { staticEvaluationIgnorePlugin } from '../staticEvaluationIgnoredModules'
 
 const nodeRequire = createRequire(
@@ -35,24 +35,22 @@ const nodeRequire = createRequire(
 )
 const componentDisplayName = /* @__PURE__ */ Symbol.for('thestralui.componentDisplayName')
 
-// track temp files for cleanup on exit
-const activeTempFiles = new Set<string>()
-
-function getDynamicEvalOutfile(name: string, format: 'esm' | 'cjs', contents: string) {
+function getDynamicEvalOutfile(
+  name: string,
+  format: 'esm' | 'cjs',
+  root = process.cwd()
+) {
   const ext = format === 'esm' ? 'mjs' : 'cjs'
-  const hash = createHash('sha1')
-    .update(name)
-    .update('\0')
-    .update(format)
-    .update('\0')
-    .update(contents)
-    .digest('hex')
-    .slice(0, 10)
   return join(
-    process.cwd(),
+    root,
     '.thestralui',
-    `dynamic-eval-${hash}-${basename(name)}.${ext}`
+    `dynamic-eval-${randomUUID()}-${basename(name)}.${ext}`
   )
+}
+
+function disposeTempFile(file: string) {
+  delete nodeRequire.cache[file]
+  FS.removeSync(file)
 }
 
 function getEsbuildStdinLoader(filePath: string): esbuild.Loader {
@@ -85,43 +83,6 @@ function resolvePackageEntry(packageName: string, format: 'esm' | 'cjs') {
   }
 
   return nodeRequire.resolve(packageName)
-}
-
-function cleanupTempFiles() {
-  for (const f of activeTempFiles) {
-    try {
-      unlinkSync(f)
-    } catch {
-      // Another build may already have removed this temporary file.
-    }
-  }
-  activeTempFiles.clear()
-}
-
-function exitWithCleanup() {
-  cleanupTempFiles()
-  process.exit()
-}
-
-// A bare compiler import must never claim an application's signal handlers.
-// Keep exit cleanup alive only while there are files awaiting evaluation.
-function trackTempFile(file: string) {
-  if (!activeTempFiles.size) {
-    process.on('exit', cleanupTempFiles)
-    process.on('SIGINT', exitWithCleanup)
-    process.on('SIGTERM', exitWithCleanup)
-  }
-  activeTempFiles.add(file)
-}
-
-function disposeTempFile(file: string) {
-  FS.removeSync(file)
-  activeTempFiles.delete(file)
-  if (!activeTempFiles.size) {
-    process.off('exit', cleanupTempFiles)
-    process.off('SIGINT', exitWithCleanup)
-    process.off('SIGTERM', exitWithCleanup)
-  }
 }
 
 type NameToPaths = {
@@ -169,17 +130,11 @@ const external = [
   'react-native-screens/experimental',
 ]
 
-const esbuildExtraOptions = {
-  define: {
-    __DEV__: `${process.env.NODE_ENV === 'development'}`,
-  },
-}
-
-// Component descriptors are evaluated in Node and can outlive the synchronous
-// registerRequire scope (notably ESM). Only these compiler-private bundles
-// should see the static flag. Application bundles still link real native views.
-const evaluationOptions = {
-  define: { ...esbuildExtraOptions.define, 'process.env.IS_STATIC': '"is_static"' },
+function evaluationDefines() {
+  return {
+    __DEV__: String(process.env.NODE_ENV === 'development'),
+    'process.env.IS_STATIC': '"is_static"',
+  }
 }
 
 // plugin to handle ESM-only features when bundling to CJS
@@ -245,7 +200,6 @@ const esbuildTransformOptions = {
   format: 'cjs',
   jsx: 'automatic',
   platform: 'node',
-  ...esbuildExtraOptions,
 } satisfies esbuild.TransformOptions
 
 // options for buildSync - NO plugins (buildSync doesn't support plugins)
@@ -267,38 +221,23 @@ export type BundledConfig = {
   stampSources?: string[]
 }
 
-// will use cached one if watching
-let currentBundle: BundledConfig | null = null
-let currentBundleKey = ''
-let isBundling = false
-let lastBundle: BundledConfig | null = null
-const waitForBundle = new Set<Function>()
-
-export function hasBundledConfigChanged() {
-  if (lastBundle === currentBundle) {
-    return false
-  }
-  lastBundle = currentBundle
-  return true
-}
-
-let loadedConfig: ThestralUIInternalConfig | null = null
-
-export const getLoadedConfig = () => loadedConfig
-export const setLoadedConfig = (config: ThestralUIInternalConfig) => {
-  loadedConfig = config
-}
-
 function getBundleKey(props: ThestralUIOptions) {
-  return JSON.stringify({
-    root: props.root,
-    components: props.components,
-    config: props.config,
-    platform: props.platform,
-    nativePlatform: props.nativePlatform,
-    dangerouslyIgnoreStaticEvaluationModules:
-      props.dangerouslyIgnoreStaticEvaluationModules,
-  })
+  return createHash('sha256')
+    .update(
+      JSON.stringify({
+        development: process.env.NODE_ENV === 'development',
+        device: props.nativePlatform || process.env.EXPO_OS,
+        root: props.root,
+        components: props.components,
+        config: props.config,
+        platform: props.platform,
+        nativePlatform: props.nativePlatform,
+        dangerouslyIgnoreStaticEvaluationModules:
+          props.dangerouslyIgnoreStaticEvaluationModules,
+      })
+    )
+    .digest('hex')
+    .slice(0, 16)
 }
 
 function getPackageNameFromPath(modulePath: string) {
@@ -341,38 +280,13 @@ function findStaticEvaluationError(error: unknown):
   }
 }
 
-export async function getBundledConfig(props: ThestralUIOptions, rebuild = false) {
-  const bundleKey = getBundleKey(props)
-  if (isBundling) {
-    await new Promise((res) => {
-      waitForBundle.add(res)
-    })
-  }
-
-  if (!currentBundle || currentBundleKey !== bundleKey || rebuild) {
-    return await bundleConfig(props, rebuild)
-  }
-
-  return currentBundle
-}
-
-let lastLoaded: { time: number; config: BundledConfig; key: string } | undefined
-
-function updateLastLoaded(config: BundledConfig, key: string) {
-  lastLoaded = { time: Date.now(), config, key }
-}
-
-let hasBundledOnce = false
-
-// Deduplicate logging within this compiler instance.
-// but may log multiple times if worker threads are recreated
-// that's acceptable - better than nothing
-let hasLoggedBuild = false
-
-const packageNameByDirectory = new Map<string, string | null>()
+export { bundleConfig as getBundledConfig }
 
 /** The name of the package a file belongs to, by nearest package.json. */
-function owningPackageName(file: string): string | null {
+function owningPackageName(
+  file: string,
+  packageNameByDirectory: Map<string, string | null>
+): string | null {
   let directory = dirname(file)
   const walked: string[] = []
   while (true) {
@@ -405,17 +319,29 @@ function owningPackageName(file: string): string | null {
 // Node exposes the CJS cache, but not the ESM dependencies of a required
 // module. Follow the external styling entry through its actual import map so
 // editing any engine module in place invalidates plans at the same version.
-function requiredThestralUIPackageFiles(platform: 'web' | 'native'): string[] {
-  const found: string[] = []
-  for (const file of Object.keys(nodeRequire.cache)) {
-    if (!file.includes('.')) continue
-    const name = owningPackageName(file)
-    if (name === 'thestralui' || name?.startsWith('@thestralui/')) found.push(file)
+function requiredThestralUIPackageFiles(
+  platform: 'web' | 'native',
+  outputs: string[]
+): string[] {
+  // Walking the process cache would include unrelated projects, and even the
+  // compiler's own manifest after the first request for a project stamp.
+  const entry = nodeRequire.resolve(
+    platform === 'native' ? 'thestralui/native' : 'thestralui/styling'
+  )
+  const graph = new Set([entry])
+  const loaded = new Set([entry, ...outputs])
+  const packageNames = new Map<string, string | null>()
+  for (const file of loaded) {
+    for (const child of nodeRequire.cache[file]?.children ?? []) {
+      const name = owningPackageName(child.filename, packageNames)
+      if (name === 'thestralui' || name?.startsWith('@thestralui/')) {
+        loaded.add(child.filename)
+        graph.add(child.filename)
+      }
+    }
   }
-  // Native uses self-contained CommonJS descriptors, already tracked above.
-  if (platform === 'native') return found
+  if (platform === 'native') return [...graph]
 
-  const graph = new Set([nodeRequire.resolve('thestralui/styling')])
   const conditions = new Set(['node', 'import'])
   for (const file of graph) {
     const from = createRequire(file)
@@ -430,7 +356,7 @@ function requiredThestralUIPackageFiles(platform: 'web' | 'native'): string[] {
       }
     }
   }
-  return [...found, ...graph]
+  return [...graph]
 }
 
 export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
@@ -444,32 +370,17 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
   )
   let componentOutPaths: string[] = []
   let componentImports: string[][] = []
-  // webpack is calling this a ton for no reason
-  if (
-    !rebuild &&
-    lastLoaded &&
-    lastLoaded.key === bundleKey &&
-    Date.now() - lastLoaded.time < 3000
-  ) {
-    // just loaded recently
-    return lastLoaded.config
-  }
-
   try {
-    isBundling = true
-
     const rootRequire = createRequire(join(root, 'package.json'))
-    const tmpDir = join(root, '.thestralui')
-    // esbuild inlines process.env.THESTRALUI_TARGET into these bundles (see bundle.ts),
-    // so their contents are platform-specific. keep web and native on separate paths:
-    // sharing one path let a native bundle be picked up as the web config (and vice
-    // versa) by the mtime reuse check below, emitting web classes with no CSS variables.
+    // Different component lists, config paths and ignored imports must never
+    // overwrite one another, even with the same root and platform.
+    const tmpDir = join(root, '.thestralui', 'bundles', bundleKey)
     const platformSuffix =
       props.platform === 'native'
         ? `.native${props.nativePlatform ? `.${props.nativePlatform}` : ''}`
         : '.web'
     // detect module format from config entry point
-    const configFormat = configEntry ? detectModuleFormat(configEntry) : 'cjs'
+    const configFormat = configEntry ? readModuleFormat(configEntry) : 'cjs'
     const configExt = configFormat === 'esm' ? '.mjs' : '.cjs'
     const configOutPath = join(tmpDir, `thestralui.config${platformSuffix}${configExt}`)
     // resolve from the consumer root, then walk from the exported subpath because
@@ -500,7 +411,7 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
           .replace(/[^a-z0-9]+/gi, '')}-components.config${platformSuffix}${ext}`
       )
     })
-    let compilerDependencies: string[] = currentBundle?.dependencies ?? []
+    let compilerDependencies: string[] = []
 
     if (
       process.env.NODE_ENV === 'development' &&
@@ -509,36 +420,8 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
       console.info(`Building config entry`, configEntry)
     }
 
-    // check if ALL output files (config + components) already exist and are recent
-    // (built by another worker) - this prevents duplicate builds across worker threads
-    // we must check ALL files, not just the config, to avoid a race where another
-    // worker has written the config but not yet finished writing component files
-    let shouldBuild = rebuild || !props.disableInitialBuild
-    if (shouldBuild && props.config && !rebuild) {
-      const allOutFiles = [configOutPath, ...componentOutPaths]
-      try {
-        const stats = await Promise.all(
-          allOutFiles.map((f) => FS.stat(f).catch(() => null))
-        )
-        const allExistAndRecent = stats.every(
-          (s) => s !== null && Date.now() - s.mtimeMs < 3000
-        )
-        if (allExistAndRecent) {
-          shouldBuild = false
-        }
-      } catch {
-        // something went wrong checking files, just build
-      }
-    }
-
-    if (shouldBuild) {
-      // build them to node-compat versions
-      try {
-        await FS.ensureDir(tmpDir)
-      } catch {
-        //
-      }
-
+    if (rebuild || !props.disableInitialBuild) {
+      await FS.ensureDir(tmpDir)
       const start = Date.now()
 
       const buildResults = await Promise.all([
@@ -555,7 +438,7 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
                 dangerouslyIgnoreStaticEvaluationModules:
                   props.dangerouslyIgnoreStaticEvaluationModules,
                 nativePlatform: props.nativePlatform,
-                ...evaluationOptions,
+                define: evaluationDefines(),
               },
               props.platform || 'web'
             )
@@ -579,7 +462,7 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
               dangerouslyIgnoreStaticEvaluationModules:
                 props.dangerouslyIgnoreStaticEvaluationModules,
               nativePlatform: props.nativePlatform,
-              ...evaluationOptions,
+              define: evaluationDefines(),
             },
             props.platform || 'web'
           )
@@ -611,13 +494,7 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
         ]
       })
 
-      // only log once per process to avoid duplicate messages
-      // also skip if _skipBuildLog is set (used during worker recycle warmup)
-      if (
-        !hasLoggedBuild &&
-        !(props as ThestralUIOptions & { _skipBuildLog?: boolean })._skipBuildLog
-      ) {
-        hasLoggedBuild = true
+      if (!(props as ThestralUIOptions & { _skipBuildLog?: boolean })._skipBuildLog) {
         colorLog(
           Color.FgYellow,
           `
@@ -636,25 +513,10 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
       }
     }
 
-    // clear specific output file caches so we pick up the fresh (or newly discovered) build
-    // only clear the built output files - not all require.cache entries, since that breaks
-    // external requires like thestralui/presets/v6 that are externalized in the bundled CJS
-    if (hasBundledOnce) {
-      try {
-        delete nodeRequire.cache[nodeRequire.resolve(configOutPath)]
-      } catch {
-        // file may not exist yet
-      }
-      for (const p of componentOutPaths) {
-        try {
-          delete nodeRequire.cache[nodeRequire.resolve(p)]
-        } catch {
-          // file may not exist yet
-        }
-      }
-    } else {
-      hasBundledOnce = true
-    }
+    // Keep application dependencies intact. Only our generated modules belong
+    // to this evaluation.
+    for (const file of [configOutPath, ...componentOutPaths])
+      delete nodeRequire.cache[file]
 
     let out: any
     if (configFormat === 'esm') {
@@ -675,8 +537,6 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
     if (!config) {
       throw new Error(`No config: ${config}`)
     }
-
-    loadedConfig = config
 
     if (!config.parsed) {
       const { createThestralUI } = requireThestralUICore(props.platform || 'web')
@@ -705,10 +565,7 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
       await writeThestralUICSS(props.outputCSS, config)
     }
 
-    if (rebuild) {
-      delete cacheComponents[componentOutPaths.join('\0')]
-    }
-    let components = await loadComponents({
+    const components = await loadComponents({
       ...props,
       components: componentOutPaths,
     })
@@ -760,13 +617,12 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
         // the same version - exactly what `bun run watch` and
         // `bun release --into` produce - would serve plans built by the
         // previous engine.
-        ...requiredThestralUIPackageFiles(props.platform || 'web'),
+        ...requiredThestralUIPackageFiles(props.platform || 'web', [
+          configOutPath,
+          ...componentOutPaths,
+        ]),
       ],
     }
-
-    currentBundle = res
-    currentBundleKey = bundleKey
-    updateLastLoaded(res, bundleKey)
 
     return res
   } catch (err: any) {
@@ -792,10 +648,6 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
       `[thestralui] Static evaluation could not proceed for configured ThestralUI config "${configEntry || '<default config>'}".\nReason: ${err instanceof Error ? err.message : String(err)}\nFix the failing import so it can run in Node during the build. If it is runtime-only and none of its exports create your ThestralUI config or components, add its exact module name to dangerouslyIgnoreStaticEvaluationModules in thestralui.build.ts.`,
       { cause: err }
     )
-  } finally {
-    isBundling = false
-    waitForBundle.forEach((cb) => cb())
-    waitForBundle.clear()
   }
 }
 
@@ -840,15 +692,13 @@ export async function evaluateComponentModule(
   props: ThestralUIOptions,
   id: string
 ): Promise<Record<string, unknown>> {
-  const previousIsStatic = process.env.IS_STATIC
-  const previousIsServer = process.env.THESTRALUI_IS_SERVER
-  process.env.IS_STATIC = 'is_static'
-  process.env.THESTRALUI_IS_SERVER = 'true'
   const { unregister } = registerRequire(props.platform || 'web', {
     ignoredModules: props.dangerouslyIgnoreStaticEvaluationModules,
     nativePlatform: props.nativePlatform,
   })
+  const previousIsStatic = process.env.IS_STATIC
   try {
+    process.env.IS_STATIC = 'is_static'
     try {
       return nodeRequire(id)
     } catch (error) {
@@ -856,11 +706,9 @@ export async function evaluateComponentModule(
       if (code !== 'ERR_REQUIRE_ESM' && code !== 'ERR_REQUIRE_ASYNC_MODULE') throw error
     }
   } finally {
-    unregister()
     if (previousIsStatic === undefined) delete process.env.IS_STATIC
     else process.env.IS_STATIC = previousIsStatic
-    if (previousIsServer === undefined) delete process.env.THESTRALUI_IS_SERVER
-    else process.env.THESTRALUI_IS_SERVER = previousIsServer
+    unregister()
   }
   return import(`${pathToFileURL(id).href}?v=${FS.statSync(id).mtimeMs}`)
 }
@@ -896,156 +744,138 @@ export async function loadComponentsInner(
 ): Promise<LoadedComponents[]> {
   const componentsModules = props.components || []
 
-  const key = JSON.stringify([
-    props.platform,
-    props.nativePlatform,
-    componentsModules,
-    props.dangerouslyIgnoreStaticEvaluationModules,
-  ])
+  const results: LoadedComponents[] = []
 
-  if (!forceExports && cacheComponents[key]) {
-    return cacheComponents[key]
-  }
+  for (const name of componentsModules) {
+    const extension = extname(name)
+    const isLocal = Boolean(extension)
+    const isDynamic = isLocal && forceExports
+    const format = isLocal ? readModuleFormat(name) : ('cjs' as const)
 
-  const { unregister } = registerRequire(props.platform || 'web', {
-    ignoredModules: props.dangerouslyIgnoreStaticEvaluationModules,
-    nativePlatform: props.nativePlatform,
-  })
+    const fileContents = isDynamic ? readFileSync(name, 'utf-8') : ''
+    let loadModule = name
+    let writtenContents = fileContents
 
-  try {
-    const results: LoadedComponents[] = []
+    const attemptLoad = async ({ forceExports = false } = {}) => {
+      if (isDynamic) {
+        writtenContents = forceExports
+          ? addLocalExports(esbuildit(fileContents, 'modern'), name)
+          : fileContents
+        loadModule = getDynamicEvalOutfile(name, format, props.root)
 
-    for (const name of componentsModules) {
-      const extension = extname(name)
-      const isLocal = Boolean(extension)
-      const isDynamic = isLocal && forceExports
-      const format = isLocal ? detectModuleFormat(name) : ('cjs' as const)
+        FS.ensureDirSync(dirname(loadModule))
 
-      const fileContents = isDynamic ? readFileSync(name, 'utf-8') : ''
-      let loadModule = name
-      let writtenContents = fileContents
+        await esbuild.build({
+          ...esbuildOptionsWithPlugins,
+          define: evaluationDefines(),
+          plugins: [
+            ...(esbuildOptionsWithPlugins.plugins || []),
+            staticEvaluationIgnorePlugin(props.dangerouslyIgnoreStaticEvaluationModules),
+          ],
+          format,
+          outfile: loadModule,
+          stdin: {
+            contents: writtenContents,
+            resolveDir: dirname(name),
+            sourcefile: name,
+            loader: getEsbuildStdinLoader(name),
+          },
+          alias: {
+            'react-native': resolvePackageEntry(
+              '@thestralui/web/react-native-compat/index',
+              format
+            ),
+            '@thestralui/web/react-native-compat/index': resolvePackageEntry(
+              '@thestralui/web/react-native-compat/index',
+              format
+            ),
+            '@thestralui/web/react-native-web-internals': resolvePackageEntry(
+              '@thestralui/web/react-native-web-internals',
+              format
+            ),
+          },
+          bundle: true,
+          packages: 'external',
+          allowOverwrite: true,
+          sourcemap: false,
+          loader: esbuildLoaderConfig,
+        })
+      }
 
-      const attemptLoad = async ({ forceExports = false } = {}) => {
-        if (isDynamic) {
-          writtenContents = forceExports
-            ? addLocalExports(esbuildit(fileContents, 'modern'), name)
-            : fileContents
-          loadModule = getDynamicEvalOutfile(name, format, writtenContents)
+      if (process.env.DEBUG === 'thestralui') {
+        console.info(`loadModule`, loadModule, format)
+      }
 
-          FS.ensureDirSync(dirname(loadModule))
-          trackTempFile(loadModule)
-
-          await esbuild.build({
-            ...esbuildOptionsWithPlugins,
-            plugins: [
-              ...(esbuildOptionsWithPlugins.plugins || []),
-              staticEvaluationIgnorePlugin(
-                props.dangerouslyIgnoreStaticEvaluationModules
-              ),
-            ],
-            format,
-            outfile: loadModule,
-            stdin: {
-              contents: writtenContents,
-              resolveDir: dirname(name),
-              sourcefile: name,
-              loader: getEsbuildStdinLoader(name),
-            },
-            alias: {
-              'react-native': resolvePackageEntry(
-                '@thestralui/web/react-native-compat/index',
-                format
-              ),
-              '@thestralui/web/react-native-compat/index': resolvePackageEntry(
-                '@thestralui/web/react-native-compat/index',
-                format
-              ),
-              '@thestralui/web/react-native-web-internals': resolvePackageEntry(
-                '@thestralui/web/react-native-web-internals',
-                format
-              ),
-            },
-            bundle: true,
-            packages: 'external',
-            allowOverwrite: true,
-            sourcemap: false,
-            loader: esbuildLoaderConfig,
-          })
-        }
-
-        if (process.env.DEBUG === 'thestralui') {
-          console.info(`loadModule`, loadModule, format)
-        }
-
-        let moduleResult: any
-        if (format === 'esm') {
-          // use file:// URL for proper ESM resolution
-          moduleResult = await import(
-            `${pathToFileURL(loadModule).href}?v=${FS.statSync(loadModule).mtimeMs}`
-          )
-        } else {
-          moduleResult = nodeRequire(loadModule)
-        }
-
-        if (!forceExports) {
-          setRequireResult(name, moduleResult)
-        }
-
-        const nameToInfo = getComponentStaticConfigByName(
-          name,
-          interopDefaultExport(moduleResult)
+      let moduleResult: any
+      if (format === 'esm') {
+        // use file:// URL for proper ESM resolution
+        moduleResult = await import(
+          `${pathToFileURL(loadModule).href}?v=${FS.statSync(loadModule).mtimeMs}`
         )
-
-        return {
-          moduleName: name,
-          nameToInfo,
-        }
-      }
-
-      const dispose = () => {
-        if (isDynamic) disposeTempFile(loadModule)
-      }
-
-      let loaded: LoadedComponents | LoadedComponents[] | undefined
-
-      try {
-        loaded = await attemptLoad({ forceExports: isDynamic })
-      } catch (err) {
-        if (!isDynamic) {
-          throw new Error(
-            `[thestralui] Failed to statically evaluate configured component module "${name}". ${err instanceof Error ? err.message : String(err)}`,
-            { cause: err }
-          )
-        }
-        writtenContents = fileContents
-        if (process.env.DEBUG?.startsWith('thestralui')) {
-          console.info(`Error adding local component exports`, err)
-        }
-
+      } else {
+        const registration = registerRequire(props.platform || 'web', {
+          ignoredModules: props.dangerouslyIgnoreStaticEvaluationModules,
+          nativePlatform: props.nativePlatform,
+        })
         try {
-          loaded = await attemptLoad({ forceExports: false })
-        } catch (err2) {
-          throw new Error(
-            `[thestralui] Failed to statically evaluate configured component module "${name}" at "${loadModule}". ${err2 instanceof Error ? err2.message : String(err2)}`,
-            { cause: err2 }
-          )
+          moduleResult = nodeRequire(loadModule)
+        } finally {
+          registration.unregister()
         }
-      } finally {
-        dispose()
       }
 
-      if (Array.isArray(loaded)) {
-        results.push(...loaded)
-      } else if (loaded) {
-        results.push(loaded)
+      const nameToInfo = getComponentStaticConfigByName(
+        name,
+        interopDefaultExport(moduleResult)
+      )
+
+      return {
+        moduleName: name,
+        nameToInfo,
       }
     }
 
-    cacheComponents[key] = results
-    return results
-  } finally {
-    unregister()
+    const dispose = () => {
+      if (isDynamic && loadModule !== name) disposeTempFile(loadModule)
+    }
+
+    let loaded: LoadedComponents | LoadedComponents[] | undefined
+
+    try {
+      loaded = await attemptLoad({ forceExports: isDynamic })
+    } catch (err) {
+      if (!isDynamic) {
+        throw new Error(
+          `[thestralui] Failed to statically evaluate configured component module "${name}". ${err instanceof Error ? err.message : String(err)}`,
+          { cause: err }
+        )
+      }
+      dispose()
+      writtenContents = fileContents
+      if (process.env.DEBUG?.startsWith('thestralui')) {
+        console.info(`Error adding local component exports`, err)
+      }
+
+      try {
+        loaded = await attemptLoad({ forceExports: false })
+      } catch (err2) {
+        throw new Error(
+          `[thestralui] Failed to statically evaluate configured component module "${name}" at "${loadModule}". ${err2 instanceof Error ? err2.message : String(err2)}`,
+          { cause: err2 }
+        )
+      }
+    } finally {
+      dispose()
+    }
+
+    if (Array.isArray(loaded)) {
+      results.push(...loaded)
+    } else if (loaded) {
+      results.push(loaded)
+    }
   }
+
+  return results
 }
 
 // sync version - uses cjs format for buildSync (no plugin support)
@@ -1054,17 +884,6 @@ export function loadComponentsInnerSync(
   forceExports = false
 ): LoadedComponents[] {
   const componentsModules = props.components || []
-
-  const key = JSON.stringify([
-    props.platform,
-    props.nativePlatform,
-    componentsModules,
-    props.dangerouslyIgnoreStaticEvaluationModules,
-  ])
-
-  if (!forceExports && cacheComponents[key]) {
-    return cacheComponents[key]
-  }
 
   const { unregister } = registerRequire(props.platform || 'web', {
     ignoredModules: props.dangerouslyIgnoreStaticEvaluationModules,
@@ -1087,13 +906,13 @@ export function loadComponentsInnerSync(
           writtenContents = forceExports
             ? addLocalExports(esbuildit(fileContents, 'modern'), name)
             : fileContents
-          loadModule = getDynamicEvalOutfile(name, 'cjs', writtenContents)
+          loadModule = getDynamicEvalOutfile(name, 'cjs', props.root)
 
           FS.ensureDirSync(dirname(loadModule))
-          trackTempFile(loadModule)
 
           esbuild.buildSync({
             ...esbuildOptions,
+            define: evaluationDefines(),
             outfile: loadModule,
             stdin: {
               contents: writtenContents,
@@ -1129,10 +948,6 @@ export function loadComponentsInnerSync(
 
         const moduleResult = nodeRequire(loadModule)
 
-        if (!forceExports) {
-          setRequireResult(name, moduleResult)
-        }
-
         const nameToInfo = getComponentStaticConfigByName(
           name,
           interopDefaultExport(moduleResult)
@@ -1145,7 +960,7 @@ export function loadComponentsInnerSync(
       }
 
       const dispose = () => {
-        if (isDynamic) disposeTempFile(loadModule)
+        if (isDynamic && loadModule !== name) disposeTempFile(loadModule)
       }
 
       try {
@@ -1177,7 +992,6 @@ export function loadComponentsInnerSync(
         dispose()
       }
     }
-    cacheComponents[key] = info
     return info
   } finally {
     unregister()
@@ -1187,6 +1001,7 @@ export function loadComponentsInnerSync(
 const esbuildit = (src: string, target?: 'modern') => {
   return esbuild.transformSync(src, {
     ...esbuildTransformOptions,
+    define: evaluationDefines(),
     ...(target === 'modern' && {
       target: 'es2022',
       jsx: 'automatic',
@@ -1238,5 +1053,3 @@ function getThestralUIComponent(
 function interopDefaultExport(mod: any) {
   return mod?.default ?? mod
 }
-
-const cacheComponents: Record<string, LoadedComponents[]> = {}

@@ -7,6 +7,15 @@ type ModuleFormat = 'cjs' | 'esm'
 const formatCache = new Map<string, ModuleFormat>()
 
 export function detectModuleFormat(filePath: string): ModuleFormat {
+  return readModuleFormat(filePath, formatCache)
+}
+
+// Compiler builds must observe a package type changed since the previous build.
+// The standalone detector keeps its documented cache until clearFormatCache().
+export function readModuleFormat(
+  filePath: string,
+  cache?: Map<string, ModuleFormat>
+): ModuleFormat {
   const ext = extname(filePath)
 
   // definitive by extension
@@ -16,14 +25,14 @@ export function detectModuleFormat(filePath: string): ModuleFormat {
   // walk up to find nearest package.json with "type" field
   let dir = dirname(filePath)
   while (true) {
-    if (formatCache.has(dir)) {
-      return formatCache.get(dir)!
+    if (cache?.has(dir)) {
+      return cache.get(dir)!
     }
 
     try {
       const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf-8'))
       const format: ModuleFormat = pkg.type === 'module' ? 'esm' : 'cjs'
-      formatCache.set(dir, format)
+      cache?.set(dir, format)
       return format
     } catch {
       // no package.json or malformed, keep walking

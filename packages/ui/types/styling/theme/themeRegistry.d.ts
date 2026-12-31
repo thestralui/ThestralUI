@@ -23,6 +23,6 @@ export declare function getThemeProviderChainSizes(): {
     listeners: number;
     listenerParents: number;
 };
-export declare function scheduleUpdate(id: string): void;
+export declare function scheduleUpdate(id: string, reconnect?: true): void;
 export {};
 //# sourceMappingURL=themeRegistry.d.ts.map

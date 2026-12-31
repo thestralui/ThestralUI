@@ -448,3 +448,85 @@ Keep mocks in the test project.
 - **`@thestralui/fake-react-native`** — `Pressable`, `usePressability`, `default`, `Platform`, `PlatformColor`, `StyleSheet`, `Image`, `View`, `Text`, `TextInput`, `ScrollView`, `Dimensions`, `PixelRatio`, `Animated`, `Easing`, `Appearance`, `useColorScheme`, `findNodeHandle`, `unstable_batchedUpdates`, `unstable_TextAncestorContext`, `codegenNativeCommands`, `codegenNativeComponent`. Use your React Native test environment or explicit test doubles. The repository’s fake host is private.
 
 - **`@thestralui/fake-react-native/pressEvent`** — `pressEvent`. Create a press event in your test framework.
+
+### Compiler build lifetime
+
+Call `compilerBuildHash()` when configuring a build. The compiler now reads its
+installed files at that point. The previous string export read them during import.
+
+Remove calls to `getNameToPaths()`. The built-in loaders still return an empty
+`nameToPaths` table. If your adapter supplies that metadata, read it from
+`project.projectInfo.nameToPaths` after `loadCompilerProject`. To get resolved
+module paths, pass a `resolveComponents` callback and read the resulting
+`{ moduleName, id }` records from `project.componentModules`.
+
+Replace `setRequireResult` with `loadThestralUIFromModules(options, evaluated)`.
+Pass the evaluated config as `evaluated.config` and the array of
+`{ moduleName, module }` records as `evaluated.components`. These values belong
+to that build. Concurrent builds can evaluate the same module name differently.
+
+### Native host ownership
+
+Applications keep using `Image`, `Label`, and their existing providers. A custom
+native host creates its own label registry with `createControlLabels()` from
+`@thestralui/native/rendering/control-labels`. Dispose it when that host unmounts.
+This replaces the shared `controlLabels` export.
+
+Inside a host, read `useNativeHost().labels` or `useNativeHost().images` from
+`@thestralui/ui/runtime/ports/control-labels`. This replaces `bindControlLabels`
+and `controlLabels` on that entry, and `bindDeviceImageRequests` and
+`bindImageRequests` on `@thestralui/ui/runtime/ports/device-image-requests`.
+
+Standalone adapters pass a final bridge owner to `bindImageRequests` in
+`@thestralui/native/rendering/image-requests`, `useNativeKeyboardTarget` in
+`@thestralui/native/input/keyboard-target`, and `nativeHistory` in
+`@thestralui/native/device/undo-history`. Share a `WeakMap<object, number>`
+across hosts on the same bridge. Call `createBridgeOwner(ids)` from
+`@thestralui/expo-modules/bridge-owner` for each host and call `owner.dispose()`
+when it unmounts.
+
+### Setup state
+
+Read `runtime().dev` from `@thestralui/ui/styling/config` in place of
+`devConfig`. Call `setupDev` for each new application. Disposing the runtime
+also releases the visualizer options and pending duplicate-config warning.
+
+Install the peer for your chosen portal and call `setupTeleport()` or
+`setupOnePortal()` from `thestralui/native` before rendering. The first linked
+portal stays selected until disposal. Call `setupSafeArea()` and wrap the app
+in `SafeAreaProvider` to read the nearest provider’s insets. Hosts that supply
+metrics directly can use `getSafeArea().set(...)`.
+
+Configure `pressEvents` and `sheet` independently with `setupGestureHandler` from
+`thestralui/gesture-handler`. The first native provider freezes the press choice
+for that runtime. If you dispose the runtime and start a new app in the same
+process, call the setup functions again before mounting the new provider.
+
+### Browser host operations
+
+Applications can continue to use `Select`, `Image`, and the existing providers.
+Custom renderers can read `view`, `requestFrame`, and `cancelFrame` on the
+`ThestralUIProvider` binding in `@thestralui/web/environment/component-host`.
+This replaces the `createFrontendViews('host')` export on that entry. Set these
+operations through `bindWebEnvironmentComponentHost`.
+
+The `@thestralui/ui/runtime/ports/frontend` entry and its `bindFrontend` and
+`createFrontendViews` exports have been retired. For UI adapters use
+`bindComponentHost` and the `ThestralUIProvider` binding from
+`@thestralui/ui/runtime/ports/component-host`. Browser Select constructs its own
+option and group hosts when first used.
+
+Use `FontLanguage` to scope localized fonts. If your adapter already holds the
+classes from `LanguageClasses`, import `languageScopeProps` from
+`@thestralui/ui/styling/typography/FontLanguage` and spread
+`languageScopeProps(classes)` on a span. The `getThemedChildren` helper now
+accepts theme state only. Its `{ languageClassName }` overload is retired.
+
+Import `afterNextPaint` from `@thestralui/web/environment/component-frames`
+in place of `@thestralui/web/environment/after-paint`. Both animation frames
+and cancellation use the window that scheduled the transition. The UI adapter
+continues to receive this operation through `bindAfterPaint`.
+
+The UI build now determines `isWeb` from the selected renderer. Custom hosts
+calling `bindRuntimeEnvironment` omit that field. Device flags remain runtime
+values so a web host can still preview a mobile platform.

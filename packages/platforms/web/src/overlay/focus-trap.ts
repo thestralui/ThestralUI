@@ -1,3 +1,4 @@
+import { listenForEvents } from '../input/component-events'
 // Recovery waits for a complete browser focus transition, including removal
 // of the active control. Pointer selection inside the panel takes precedence.
 function trapFocus(
@@ -61,27 +62,19 @@ function trapFocus(
     attributes: true,
     attributeFilter: ['disabled', 'hidden', 'inert', 'style', 'class'],
   })
-  function listen<Key extends keyof DocumentEventMap>(
-    type: Key,
-    listener: (event: DocumentEventMap[Key]) => void,
-    capture = false
-  ) {
-    doc.addEventListener(type, listener, capture)
-    return () => doc.removeEventListener(type, listener, capture)
-  }
-  const listeners = [
-    listen('pointerdown', startSelection, true),
-    listen('pointerup', endSelection, true),
-    listen('pointercancel', endSelection, true),
-    listen('focusin', handleFocusIn),
-    listen('focusout', handleFocusOut),
-  ]
+  const disconnect = listenForEvents((listen) => {
+    listen(doc, 'pointerdown', startSelection, true)
+    listen(doc, 'pointerup', endSelection, true)
+    listen(doc, 'pointercancel', endSelection, true)
+    listen(doc, 'focusin', handleFocusIn)
+    listen(doc, 'focusout', handleFocusOut)
+  })
   if (recoverOnEnable) recover()
 
   return () => {
     if (frame !== undefined) view.cancelAnimationFrame(frame)
     observer.disconnect()
-    for (const remove of listeners) remove()
+    disconnect()
   }
 }
 
@@ -91,8 +84,7 @@ function suppressFocus(doc: FocusDocument) {
     if (current && current !== doc.body) current.blur?.()
   }
   blur()
-  doc.addEventListener('focusin', blur, true)
-  return () => doc.removeEventListener('focusin', blur, true)
+  return listenForEvents((listen) => listen(doc, 'focusin', blur, true))
 }
 
 // Scope ancestry can cross React portals, but each browsing context owns its trap.
@@ -185,8 +177,7 @@ export function observeTab(container: FocusHost, trapped: boolean, loop: boolean
       if (loop) focus(event.shiftKey ? last : first, true, false)
     }
   }
-  container.addEventListener('keydown', handleKeyDown, true)
-  return () => container.removeEventListener('keydown', handleKeyDown, true)
+  return listenForEvents((listen) => listen(container, 'keydown', handleKeyDown, true))
 }
 
 // Before the containing ref attaches, capture the opener in the active document.

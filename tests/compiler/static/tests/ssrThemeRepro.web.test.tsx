@@ -1,9 +1,6 @@
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import { extractForWeb } from './lib/extract'
-
-window['React'] = React
 
 // Regression for sandbox ssr-theme failure: tokens inside extracted theme
 // clauses must resolve to var(--x) references — a raw

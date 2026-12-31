@@ -1,3 +1,4 @@
+import { listenForEvents } from './component-events'
 import { DocumentMarker } from '../rendering/document-marker'
 
 type Host = NonNullable<React.ComponentRef<'div'>['parentElement']>
@@ -9,12 +10,10 @@ export function observeSelectPointer(
 ) {
   const doc = DocumentMarker.owner()!
   const events = ['mousedown', 'mousemove', 'mouseup'] as const
-  for (const type of events) doc.addEventListener(type, trackOpening, true)
-  doc.addEventListener('mouseup', mouseUp)
-  return () => {
-    for (const type of events) doc.removeEventListener(type, trackOpening, true)
-    doc.removeEventListener('mouseup', mouseUp)
-  }
+  return listenForEvents((listen) => {
+    for (const type of events) listen(doc, type, trackOpening, true)
+    listen(doc, 'mouseup', mouseUp)
+  })
 }
 
 export function isEditableComboBox(host: unknown) {

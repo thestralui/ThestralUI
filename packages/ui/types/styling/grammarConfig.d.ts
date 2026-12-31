@@ -31,6 +31,7 @@ declare const webStylePiece: {
     resolveVariableValue: typeof resolveVariableValue;
 };
 export interface ConfigRevisionState {
+    transitions?: WeakMap<object, Map<string, import('@thestralui/core/motion/resolveTransition').ResolvedTransition>>;
     componentStyles?: WeakMap<StaticConfig, StyleStaticConfig>;
     revision: number;
     modifiers: CompiledModifierVocabulary;

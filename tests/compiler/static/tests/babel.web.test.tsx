@@ -1,9 +1,6 @@
-import * as React from 'react'
 import { expect, test } from 'vitest'
 
 import { extractForWeb } from './lib/extract'
-
-window['React'] = React
 
 test('theme props with a dynamic sibling bail out transactionally', async () => {
   const output = await extractForWeb(

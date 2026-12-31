@@ -368,7 +368,11 @@ describe('thestralui-build integration test', () => {
     const manifest = readFileSync(simplePackageJsonPath, 'utf8')
     const componentDir = join(simplePackagePath, 'src', 'components')
     const component = join(componentDir, 'bindings.tsx')
+    const target = join(componentDir, 'target.ts')
+    const runtime = join(simplePackagePath, 'src', 'runtime')
+    const environment = join(runtime, 'environment.ts')
     mkdirSync(componentDir, { recursive: true })
+    mkdirSync(runtime, { recursive: true })
     try {
       const pkg = JSON.parse(manifest)
       // A consumer may already have resolved a generated file before the
@@ -387,8 +391,25 @@ describe('thestralui-build integration test', () => {
         simplePackageJsonPath,
         JSON.stringify({
           ...pkg,
+          name: '@thestralui/ui',
           thestralui: { ring: 'ui' },
         })
+      )
+      writeFileSync(
+        environment,
+        "export const isWeb = process.env.THESTRALUI_TARGET !== 'native'"
+      )
+      writeFileSync(
+        target,
+        `
+        import { isWeb as browser } from '../runtime/environment'
+        export function target() {
+          return browser ? 'browser-path' : 'device-path'
+        }
+        export function shadow(browser: boolean) {
+          return { browser }
+        }
+        `
       )
       writeFileSync(
         component,
@@ -397,6 +418,7 @@ describe('thestralui-build integration test', () => {
         import * as React from 'react'
         import Default, { useState as state } from 'react'
         export { React, Default, state }
+        export { target, shadow } from './target'
         function lookup() { return React.Fragment }
         export const fragment = /* @__PURE__ */ lookup()
         export function render() { return <div /> }
@@ -406,6 +428,8 @@ describe('thestralui-build integration test', () => {
     } finally {
       writeFileSync(simplePackageJsonPath, manifest)
       rmSync(component, { force: true })
+      rmSync(environment, { force: true })
+      rmSync(target, { force: true })
     }
 
     const origin = join(distPath, 'esm', 'index.origin.mjs')
@@ -431,6 +455,15 @@ describe('thestralui-build integration test', () => {
     )
     expect(namespace).toContain('import * as namespace from "react"')
     expect(namespace).toContain('export { namespace }')
+    const targetFile = join(distPath, 'esm', 'components', 'target')
+    const browser = readFileSync(targetFile + '.mjs', 'utf8')
+    expect(browser).not.toContain('runtime/environment')
+    expect(browser).not.toContain('device-path')
+    expect(output).not.toContain('runtime/environment')
+    expect(output).not.toContain('device-path')
+    expect(bindings.target()).toBe('browser-path')
+    expect(bindings.shadow(false)).toEqual({ browser: false })
+    expect(readFileSync(targetFile + '.native.js', 'utf8')).toContain('device-path')
     expect(bindings.React.useState).toBe(react.useState)
     expect(bindings.Default).toBe(react.default)
     expect(bindings.state).toBe(react.useState)

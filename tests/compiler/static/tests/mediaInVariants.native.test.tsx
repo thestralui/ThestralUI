@@ -1,4 +1,3 @@
-import * as React from 'react'
 import { resolve } from 'node:path'
 import { expect, test } from 'vitest'
 
@@ -6,8 +5,6 @@ import { extractForNative } from './lib/extract'
 
 Error.stackTraceLimit = Number.POSITIVE_INFINITY
 process.env.THESTRALUI_TARGET = 'native'
-
-window['React'] = React
 
 const compilerLaneAComponents = resolve(__dirname, 'fixtures/compilerLaneAComponents.tsx')
 

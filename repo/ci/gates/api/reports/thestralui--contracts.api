@@ -721,6 +721,11 @@ StyleFrontendConfig = export type StyleFrontendConfig = Omit<GrammarSourceConfig
     themes?: Readonly<Record<string, unknown>>;
 };
 [./system-ui/controls types] types/system-ui/controls.d.ts
+BridgeOwner = export interface BridgeOwner {
+    next(bridge: object): number;
+    track(release: () => void): () => void;
+    dispose(): void;
+}
 ControlEvent = export type ControlEvent<Payload> = {
     nativeEvent: Payload;
 };

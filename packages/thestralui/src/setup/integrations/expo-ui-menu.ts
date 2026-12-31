@@ -1,12 +1,5 @@
 'use client'
 
-/**
- * Setup Expo UI for ThestralUI native Menu and ContextMenu components.
- *
- * Import this module once at the top of the app entry point after installing
- * `@expo/ui`.
- */
-
 import { loadExpoMenu } from '@thestralui/expo-ui/load-menu'
 import { createExpoUIMenuAdapter } from '../native/expoUIMenuAdapter'
 import { createExpoUIMenuView } from '../native/expoUIMenuView'

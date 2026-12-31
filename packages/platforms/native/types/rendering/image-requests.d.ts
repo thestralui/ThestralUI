@@ -1,6 +1,5 @@
-declare const nextRequest: unique symbol;
+import type { BridgeOwner } from '@thestralui/contracts/system-ui/controls';
 type Downloader = {
-    [nextRequest]?: number;
     prefetchImage?(url: string, id: number): Promise<boolean>;
     abortImagePrefetch?(id: number): void;
 };
@@ -10,6 +9,6 @@ export declare function bindImageRequests<Host extends {
     abortPrefetch?: (id: number) => void;
 }>(Image: Host, RNImage: {
     prefetch: Prefetch;
-}, download: () => Downloader | null | undefined): Host;
+}, download: () => Downloader | null | undefined, owner: BridgeOwner): Host;
 export {};
 //# sourceMappingURL=image-requests.d.ts.map

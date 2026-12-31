@@ -6,7 +6,8 @@ import {
 } from '../../../runtime/ports/control-mode'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { getPressLabelProps } from '../../../behaviors/accessibility/getPressLabelProps'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { alertDialogMessages } from '../../../behaviors/messages/en'
 import { useControllableState } from '../../../hooks/use-controllable-state'
 // forked from radix-ui
 // https://github.com/radix-ui/primitives/blob/main/packages/react/alert-dialog/src/AlertDialog.tsx
@@ -352,7 +353,7 @@ const AlertDialogAction = createStyledHOC(
   AlertDialogActionFrame,
   function AlertDialogAction(props: AlertDialogActionProps, forwardedRef) {
     const { scope, ...actionProps } = props
-    const messages = useMessages()
+    const messages = useComponentMessages(alertDialogMessages)
     const label = getPressLabelProps(props.children, messages['alertDialog.action'])
     return (
       <DialogClose
@@ -389,7 +390,7 @@ const AlertDialogCancel = createStyledHOC(
   AlertDialogCancelFrame,
   function AlertDialogCancel(props: AlertDialogCancelProps, forwardedRef) {
     const { scope, ...cancelProps } = props
-    const messages = useMessages()
+    const messages = useComponentMessages(alertDialogMessages)
     const label = getPressLabelProps(props.children, messages['alertDialog.cancel'])
     const { cancelRef } = useAlertDialogContentContext(scope)
     const ref = useComposedRefs(forwardedRef, cancelRef)
@@ -428,7 +429,7 @@ const AlertDialogDestructive = createStyledHOC(
   AlertDialogDestructiveFrame,
   function AlertDialogDestructive(props: AlertDialogDestructiveProps, forwardedRef) {
     const { scope, ...destructiveProps } = props
-    const messages = useMessages()
+    const messages = useComponentMessages(alertDialogMessages)
     const label = getPressLabelProps(props.children, messages['alertDialog.destructive'])
     const { destructiveRef } = useAlertDialogContentContext(scope)
     const ref = useComposedRefs(forwardedRef, destructiveRef)

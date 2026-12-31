@@ -5518,21 +5518,21 @@ getThemeSuitePalettes = export declare function getThemeSuitePalettes(palette: B
 hslToString = export declare function hslToString(hsl: HSL): string;
 interpolateColor = export declare function interpolateColor(color1: string, color2: string, amount: number): string;
 masks = masks: {
-    identity: import("../create-theme/createThemeTypes").CreateMask;
-    soften: import("../create-theme/createThemeTypes").CreateMask;
-    soften2: import("../create-theme/createThemeTypes").CreateMask;
-    soften3: import("../create-theme/createThemeTypes").CreateMask;
-    strengthen: import("../create-theme/createThemeTypes").CreateMask;
-    inverse: import("../create-theme/createThemeTypes").CreateMask;
-    inverseSoften: import("../create-theme/createThemeTypes").CreateMask;
-    inverseSoften2: import("../create-theme/createThemeTypes").CreateMask;
-    inverseSoften3: import("../create-theme/createThemeTypes").CreateMask;
-    inverseStrengthen2: import("../create-theme/createThemeTypes").CreateMask;
-    strengthenButSoftenBorder: import("../create-theme/createThemeTypes").CreateMask;
-    soften2Border1: import("../create-theme/createThemeTypes").CreateMask;
-    soften3FlatBorder: import("../create-theme/createThemeTypes").CreateMask;
-    softenBorder: import("../create-theme/createThemeTypes").CreateMask;
-    softenBorder2: import("../create-theme/createThemeTypes").CreateMask;
+    identity: import("../create-theme/createThemeTypes.js").CreateMask;
+    soften: import("../create-theme/createThemeTypes.js").CreateMask;
+    soften2: import("../create-theme/createThemeTypes.js").CreateMask;
+    soften3: import("../create-theme/createThemeTypes.js").CreateMask;
+    strengthen: import("../create-theme/createThemeTypes.js").CreateMask;
+    inverse: import("../create-theme/createThemeTypes.js").CreateMask;
+    inverseSoften: import("../create-theme/createThemeTypes.js").CreateMask;
+    inverseSoften2: import("../create-theme/createThemeTypes.js").CreateMask;
+    inverseSoften3: import("../create-theme/createThemeTypes.js").CreateMask;
+    inverseStrengthen2: import("../create-theme/createThemeTypes.js").CreateMask;
+    strengthenButSoftenBorder: import("../create-theme/createThemeTypes.js").CreateMask;
+    soften2Border1: import("../create-theme/createThemeTypes.js").CreateMask;
+    soften3FlatBorder: import("../create-theme/createThemeTypes.js").CreateMask;
+    softenBorder: import("../create-theme/createThemeTypes.js").CreateMask;
+    softenBorder2: import("../create-theme/createThemeTypes.js").CreateMask;
 }
 objectEntries = export declare function objectEntries<OBJ_T extends ObjectType>(obj: OBJ_T): ObjectEntries<OBJ_T>;
 objectFromEntries = export declare function objectFromEntries<ARR_T extends EntriesType>(arr: ARR_T): EntriesToObject<ARR_T>;

@@ -6,7 +6,7 @@ import type { TextStyle as NativeTextStyle } from './types/native'
 import { MISSING_THEME_MESSAGE } from '../runtime/constants'
 import { resolveStandaloneStylePiece } from './standaloneStylePiece'
 import type { StylePiece, TextStyle } from './types/types'
-import { ThemeStateContext, getThemeProviderScope } from './theme/useThemeState'
+import { getThemeStateContext, getThemeProviderScope } from './theme/useThemeState'
 import { themeRegistry } from './theme/themeRegistry'
 
 const skip = () => () => {}
@@ -17,7 +17,7 @@ const inactive = () => 0
 export function useStyle(
   piece?: StylePiece | null
 ): (NativeTextStyle & TextStyle) | undefined {
-  const scope = getThemeProviderScope(useContext(ThemeStateContext))
+  const scope = getThemeProviderScope(useContext(getThemeStateContext()))
   if (!scope) throw new Error(MISSING_THEME_MESSAGE)
   const snapshot = piece ? version : inactive
   useSyncExternalStore((piece && scope.subscribe) || skip, snapshot, snapshot)

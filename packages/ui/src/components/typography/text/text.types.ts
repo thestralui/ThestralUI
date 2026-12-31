@@ -19,7 +19,9 @@ export const textParentProps = {
 
 // a styled() layer over a skin resolves style props itself, so the skin never
 // sees them; naming these inline passes them on for the skin to give its text.
-export const textParentInlineProps = new Set(Object.keys(textParentProps))
+export const textParentInlineProps = /* @__PURE__ */ new Set(
+  /* @__PURE__ */ Object.keys(textParentProps)
+)
 
 export type TextContextStyles = {
   color?: SizableTextProps['color']

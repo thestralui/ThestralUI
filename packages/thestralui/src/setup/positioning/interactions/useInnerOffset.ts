@@ -1,5 +1,7 @@
 'use client'
 
+import { requestFrame } from '@thestralui/web/environment/component-frames'
+
 import { observeWheel } from '@thestralui/web/overlay/floating'
 
 import * as React from 'react'
@@ -99,7 +101,7 @@ export function useInnerOffset(
         }
 
         // [firefox] wait for the height change to have been applied
-        requestAnimationFrame(() => {
+        requestFrame(() => {
           prevScrollTopRef.current = el!.scrollTop
         })
       },

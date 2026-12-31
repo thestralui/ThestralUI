@@ -1,5 +1,3 @@
-import './polyfills'
-
 import { loader } from './loader'
 
 export default loader
