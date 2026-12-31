@@ -4,7 +4,7 @@ import { useComposedRefs } from '../../runtime/refs'
 import { useEvent } from '../../runtime/event'
 import React from 'react'
 
-import { registerFocusable } from '../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../runtime/overlay/registry'
 
 type FocusableProps = {
   id?: string
@@ -22,6 +22,7 @@ export function useFocusable({
   props: FocusableProps
   ref?: React.Ref<any>
 }) {
+  const registerFocusable = useRegisterFocusable()
   const { id, onChangeText, value, defaultValue } = props
   const binding = React.useRef({ id, text: defaultValue ?? '' })
   React.useLayoutEffect(() => {
@@ -52,7 +53,7 @@ export function useFocusable({
         }),
       })
     },
-    [id, isInput, focusAndSelect]
+    [registerFocusable, id, isInput, focusAndSelect]
   )
 
   const handleChangeText = useEvent((value: string) => {

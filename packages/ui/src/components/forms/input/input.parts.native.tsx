@@ -34,7 +34,7 @@ import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { type GetProps } from '../../../styling/types/types'
 import { styled } from '../../../styling/styled'
 import { useFieldControl, useFieldInputLabel } from '../field'
-import { registerFocusable } from '../../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { useNativeInputRef } from '../../../hooks/element/useNativeRef'
 import { resolveMultilineInputSize, styledBody } from './input.shared'
 import type { InputExtraProps as SharedInputExtraProps } from './input.types'
@@ -527,6 +527,7 @@ export const Input = createStyledHOC(
 
     // Standalone labels use the supplied id. Field.Label and Form use the
     // association's control id, even when the editor has no explicit id.
+    const registerFocusable = useRegisterFocusable()
     React.useEffect(() => {
       if ((!id && !fieldId) || hidden) return
       const focus = () => ref.current?.focus?.()
@@ -544,6 +545,7 @@ export const Input = createStyledHOC(
         unlink?.()
       }
     }, [
+      registerFocusable,
       id,
       fieldId,
       field.disabled,

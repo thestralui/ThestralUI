@@ -1,7 +1,5 @@
 import { bindDeviceFrames } from '@thestralui/ui/runtime/ports/device-frames'
 import * as framesHost from '@thestralui/native/environment/frames'
-import { bindDeviceImageRequests } from '@thestralui/ui/runtime/ports/device-image-requests'
-import * as imageRequestsHost from '@thestralui/native/rendering/image-requests'
 import { bindImage } from '@thestralui/ui/runtime/ports/image'
 import { bindDevicePreferences } from '@thestralui/ui/runtime/ports/device-preferences'
 import * as preferencesHost from '@thestralui/native/environment/preferences'
@@ -33,7 +31,6 @@ import * as optionalViewHost from '@thestralui/expo-modules/optional-view'
 
 export function installNativeHosts() {
   bindDeviceFrames({ createFrameClock: framesHost.createFrameClock })
-  bindDeviceImageRequests({ bindImageRequests: imageRequestsHost.bindImageRequests })
   bindDevicePreferences({ observePreferences: preferencesHost.observePreferences })
   bindDeviceServices({ createSystemServices: servicesHost.createSystemServices })
   bindDeviceShare({ createSharing: shareHost.createSharing })

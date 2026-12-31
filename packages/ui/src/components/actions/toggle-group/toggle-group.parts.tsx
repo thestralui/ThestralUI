@@ -1,6 +1,6 @@
 import { createRefComponent } from '../../../runtime/refs/compose-refs'
 import { isWeb as runtimeIsWeb, isAndroid } from '../../../runtime/environment'
-import { registerFocusable } from '../../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { RovingFocusGroup } from '../../../behaviors/focus/RovingFocusGroup'
 import { useControllableState } from '../../../hooks/use-controllable-state'
@@ -159,6 +159,7 @@ function createToggleGroup() {
         const frame = React.useRef<ThestralUIElement>(null)
         const ref = useComposedRefs(forwardedRef, frame)
         if (!isWeb) {
+          const registerFocusable = useRegisterFocusable()
           React.useEffect(() => {
             if (!props.id) return
             return registerFocusable(props.id, {
@@ -166,7 +167,7 @@ function createToggleGroup() {
                 if (!toggleGroupProps.disabled) frame.current?.focus?.()
               },
             })
-          }, [props.id, toggleGroupProps.disabled])
+          }, [registerFocusable, props.id, toggleGroupProps.disabled])
         }
 
         if (type === 'single') {

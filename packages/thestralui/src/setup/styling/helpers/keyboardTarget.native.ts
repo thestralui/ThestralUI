@@ -1,3 +1,4 @@
+import { useNativeHost } from '@thestralui/ui/runtime/ports/control-labels'
 import { getNativeCapabilities } from '../../constants/index'
 import { useEvent } from '@thestralui/ui/runtime/event/index'
 import { findNodeHandle } from '@thestralui/native/rendering/primitives.native'
@@ -16,7 +17,8 @@ export const useKeyboardTarget = bindKeyboardTarget(
       host,
       axis,
       observe,
-      onKey
+      onKey,
+      useNativeHost().bridge
     ),
   useEvent
 )

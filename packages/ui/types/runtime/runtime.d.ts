@@ -8,6 +8,10 @@ export interface Runtime<Config> {
     evaluationConfig?: Config;
     warned?: boolean;
     pending?: boolean;
+    nativeHosts?: {
+        dispose(): void;
+    };
+    nativeBridgeIds?: WeakMap<object, number>;
     menuContext?: object;
     presentationContext?: object;
     systemUi?: {

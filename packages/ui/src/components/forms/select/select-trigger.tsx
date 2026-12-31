@@ -1,6 +1,6 @@
 import { ButtonNestingContext } from '../../../behaviors/accessibility/NestingContext'
 import { NativeTriggerContext, type NativeTriggerState } from './native-select-parts'
-import { registerFocusable } from '../../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { useNativeControlLabel } from '../../../behaviors/accessibility/nativeControlLabels'
 import { useComposedRefs } from '../../../runtime/refs'
 import { createChangeEventDetails } from '../../../styling/eventDetails'
@@ -71,6 +71,7 @@ function useNativeTriggerBinding(
   const recovery = useSelectFocusReturn(open)
   const trigger = React.useRef<React.ComponentRef<typeof SelectTriggerFrame>>(null)
   const { id, requestOpenChange } = itemParentContext
+  const registerFocusable = useRegisterFocusable()
   React.useEffect(() => {
     if (!id) return
     // A native picker never mounts the drawn trigger, so a label must
@@ -85,7 +86,7 @@ function useNativeTriggerBinding(
         ),
     }
     return registerFocusable(id, control)
-  }, [id, disabled, open, requestOpenChange])
+  }, [registerFocusable, id, disabled, open, requestOpenChange])
   return { recovery, trigger, caption }
 }
 

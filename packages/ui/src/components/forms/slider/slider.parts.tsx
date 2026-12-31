@@ -28,7 +28,7 @@ import { useCreateShallowSetState } from '../../../styling/state/is-equal-shallo
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { useEvent } from '../../../runtime/event'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
-import { registerFocusable } from '../../../runtime/overlay/registry'
+import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { useNativeControlLabel } from '../../../behaviors/accessibility/nativeControlLabels'
 import { clamp } from '@thestralui/core/controls/range'
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
@@ -828,12 +828,13 @@ const SliderComponent = createRefComponent(
         }
       }
     })
+    const registerFocusable = useRegisterFocusable()
     React.useEffect(() => {
       if (!isWeb && id) {
         const target = { disabled, focus }
         return registerFocusable(id, target)
       }
-    }, [id, disabled, focus])
+    }, [registerFocusable, id, disabled, focus])
     // Keep the rail as the measurement host. Native focus does not bubble
     // from a view to its adjustable descendants.
     const expose = useComposedRefs(forwardedRef)

@@ -1,6 +1,7 @@
 'use client'
 
 import { useIsomorphicLayoutEffect } from '../../runtime/environment'
+import { NativeHostRoot } from '../../runtime/ports/control-labels'
 import { getGestures } from '../../runtime/runtime'
 import { ClientOnly } from '../../runtime/hydration'
 import React, { useEffect } from 'react'
@@ -103,6 +104,10 @@ export function ThestralUIProvider({
       </ThemeConfigContext.Provider>
     </ComponentContext.Provider>
   )
+
+  if (process.env.THESTRALUI_TARGET === 'native') {
+    contents = <NativeHostRoot>{contents}</NativeHostRoot>
+  }
 
   const disableSSR =
     process.env.THESTRALUI_TARGET === 'native'

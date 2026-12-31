@@ -458,3 +458,23 @@ Read `nameToPaths` from the loaded project in place of `getNameToPaths()`, which
 returned an empty table. Pass evaluated component modules to
 `loadThestralUIFromModules` instead of calling `setRequireResult`. A module loaded
 for one build is no longer registered for every subsequent build in the process.
+
+### Native host ownership
+
+Applications keep using `Image`, `Label`, and their existing providers. A custom
+native host creates its own label registry with `createControlLabels()` from
+`@thestralui/native/rendering/control-labels`. Dispose it when that host unmounts.
+This replaces the shared `controlLabels` export.
+
+Inside a host, read `useNativeHost().labels` or `useNativeHost().images` from
+`@thestralui/ui/runtime/ports/control-labels`. This replaces `bindControlLabels`
+and `controlLabels` on that entry, and `bindDeviceImageRequests` and
+`bindImageRequests` on `@thestralui/ui/runtime/ports/device-image-requests`.
+
+Standalone adapters pass a final bridge owner to `bindImageRequests` in
+`@thestralui/native/rendering/image-requests`, `useNativeKeyboardTarget` in
+`@thestralui/native/input/keyboard-target`, and `nativeHistory` in
+`@thestralui/native/device/undo-history`. Share a `WeakMap<object, number>`
+across hosts on the same bridge. Call `createBridgeOwner(ids)` from
+`@thestralui/expo-modules/bridge-owner` for each host and call `owner.dispose()`
+when it unmounts.

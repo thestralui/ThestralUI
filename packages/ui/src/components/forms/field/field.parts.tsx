@@ -27,7 +27,7 @@ import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { useFieldText, useErrorAnnouncement } from './use-field-text'
 import type { FormFieldRegistration } from '../form'
 import { useFormRegistryContext } from '../form'
-import { focusFocusable } from '../../../runtime/overlay/registry'
+import { useFocusFocusable } from '../../../runtime/overlay/registry'
 import * as React from 'react'
 import { fieldLabel, fieldText, floatsLabel, inlineLabelStyle } from './field-style'
 import {
@@ -1117,6 +1117,7 @@ const FieldComponent = createStyledHOC(
       return registerFormField(fieldId, formRegistration)
     }, [fieldId, formRegistration, registerFormField])
 
+    const focusFocusable = useFocusFocusable()
     const focusControl = React.useCallback(
       (id: string) => {
         if (disabledRef.current) return
@@ -1130,7 +1131,7 @@ const FieldComponent = createStyledHOC(
         }
         focusFocusable(id)
       },
-      [formElementRef]
+      [focusFocusable, formElementRef]
     )
 
     const rootContext = React.useMemo<FieldRootContextValue>(

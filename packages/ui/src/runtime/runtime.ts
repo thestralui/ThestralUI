@@ -10,6 +10,8 @@ export interface Runtime<Config> {
   evaluationConfig?: Config
   warned?: boolean
   pending?: boolean
+  nativeHosts?: { dispose(): void }
+  nativeBridgeIds?: WeakMap<object, number>
   menuContext?: object
   presentationContext?: object
   systemUi?: {
@@ -80,6 +82,7 @@ export function getRuntime<Config = unknown>() {
 }
 
 function dispose(this: Runtime<unknown>) {
+  if (process.env.THESTRALUI_TARGET === 'native') this.nativeHosts?.dispose()
   this.systemUi?.toasts?.dispose()
   if (this.systemUi?.toastNative) this.systemUi.toastNative.indicator = undefined
   this.media?.unlisten()
@@ -90,6 +93,7 @@ function dispose(this: Runtime<unknown>) {
       key !== 'version' &&
       key !== 'dispose' &&
       key !== 'motion' &&
+      (process.env.THESTRALUI_TARGET !== 'native' || key !== 'nativeBridgeIds') &&
       key !== 'menuContext' &&
       key !== 'presentationContext'
     )
