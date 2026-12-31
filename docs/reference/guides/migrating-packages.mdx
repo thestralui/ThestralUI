@@ -490,3 +490,17 @@ and supply the corresponding peer. Test hosts can substitute the peer before
 setup. For safe-area metrics use `setupSafeArea` and the nearest
 `SafeAreaProvider`. A host that supplies metrics directly can call
 `getSafeArea().set(...)`.
+
+### Browser host operations
+
+Applications can continue to use `Select`, `Image`, and the existing providers.
+Custom renderers can read `view`, `requestFrame`, and `cancelFrame` on the
+`ThestralUIProvider` binding in `@thestralui/web/environment/component-host`.
+This replaces the `createFrontendViews('host')` export on that entry. Set these
+operations through `bindWebEnvironmentComponentHost`.
+
+The `@thestralui/ui/runtime/ports/frontend` entry and its `bindFrontend` and
+`createFrontendViews` exports have been retired. For UI adapters use
+`bindComponentHost` and the `ThestralUIProvider` binding from
+`@thestralui/ui/runtime/ports/component-host`. Browser Select constructs its own
+option and group hosts when first used.

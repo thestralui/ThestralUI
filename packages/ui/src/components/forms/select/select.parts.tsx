@@ -1,3 +1,6 @@
+import { createComponent } from '../../../styling/createComponent'
+import { htmlTemplates } from '../../../styling/html/htmlHosts'
+import { htmlHostConfig, htmlStaticConfig, htmlTextStaticConfig } from '../../../styling/html/htmlStaticConfig'
 import { selectValue } from '../../../runtime/ports/select-field'
 import { optionLayout } from '../../../runtime/ports/select-layout'
 import { guardDrawnControl } from '../../../runtime/ports/control-mode'
@@ -24,7 +27,7 @@ import { useConfiguration } from '../../../styling/ComponentContext'
 import { useEvent } from '../../../runtime/event'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { View } from '../../../styling/types/native-view'
-import { createFrontendViews } from '../../../runtime/ports/frontend'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { FocusScopeController } from '../../../behaviors/focus/scope/FocusScopeController'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { LabelFrame } from '../../typography/label'
@@ -268,8 +271,8 @@ export const SelectIndicator = createStyledHOC(
     useIsomorphicLayoutEffect(() => {
       const update = (index: number | null) => {
         if (typeof index !== 'number') return
-        createFrontendViews('host').cancelFrame(rafRef.current)
-        rafRef.current = createFrontendViews('host').requestFrame(() => {
+        renderer.cancelFrame(rafRef.current)
+        rafRef.current = renderer.requestFrame(() => {
           const node = itemContext.listRef?.current?.[index]
           if (node) {
             setLayout(optionLayout(node))
@@ -312,9 +315,21 @@ const NativeSelectFrame = styled(Text, {
   overflowWrap: 'anywhere',
 })
 const NativeSelect = NativeSelectFrame as any
-let hosts: ReturnType<typeof createFrontendViews> | undefined
+
+// Only a browser Select needs these DOM hosts. Reuse the HTML reset and the
+// option's text context without installing a component factory at app setup.
+type SelectHosts = {
+  option: React.FunctionComponent<{ value: string; children?: React.ReactNode }>
+  optgroup: React.FunctionComponent<{ label: string; children?: React.ReactNode }>
+}
+
+let hosts: SelectHosts | undefined
 function getSelectHosts() {
-  return isWeb ? (hosts ??= createFrontendViews('select')) : null
+  if (!isWeb) return null
+  return (hosts ??= {
+    option: createComponent(htmlHostConfig(htmlTextStaticConfig, htmlTemplates.option.type)),
+    optgroup: createComponent(htmlHostConfig(htmlStaticConfig, htmlTemplates.optgroup.type)),
+  })
 }
 
 type SelectGroupProps = SelectScopedProps<GetProps<typeof SelectGroupFrame>>

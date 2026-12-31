@@ -11,13 +11,12 @@ import {
 import { mutateThemes } from '@thestralui/ui/styling/theme/_mutateTheme'
 
 test('server setup leaves React and frame globals absent and supplies a cancelable clock', async () => {
-  const { createFrontendViews } =
+  const { ThestralUIProvider: host } =
     await import('../../packages/thestralui/src/setup/styling/internal-runtime')
   createThestralUI(getDefaultThestralUIConfig('web'))
   for (const key of ['React', 'requestAnimationFrame', 'cancelAnimationFrame']) {
     expect(Object.hasOwn(globalThis, key)).toBe(false)
   }
-  const host = createFrontendViews('host')
   let canceled = false
   const pending = host.requestFrame(() => {
     canceled = true

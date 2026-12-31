@@ -17,7 +17,6 @@ import * as ConstantsindexHost from './constants/index'
 import * as shouldRenderNativePlatformHost from './properties/shouldRenderNativePlatform'
 import { bindDoesRootSchemeMatchSystem } from '@thestralui/ui/runtime/ports/doesRootSchemeMatchSystem'
 import * as doesRootSchemeMatchSystemHost from './styling/hooks/doesRootSchemeMatchSystem'
-import { bindFrontend } from '@thestralui/ui/runtime/ports/frontend'
 import { bindIsDevTools } from '@thestralui/ui/runtime/ports/isDevTools'
 import * as isDevToolsHost from './styling/constants/isDevTools'
 import { bindSelectionEvent } from '@thestralui/ui/runtime/ports/menu-events'
@@ -100,7 +99,6 @@ export function installBindings() {
   bindDoesRootSchemeMatchSystem({
     doesRootSchemeMatchSystem: doesRootSchemeMatchSystemHost.doesRootSchemeMatchSystem,
   })
-  bindFrontend({ createFrontendViews: internalRuntimeHost.createFrontendViews })
   if (process.env.NODE_ENV === 'development')
     bindIsDevTools({ isDevTools: isDevToolsHost.isDevTools })
   bindSelectionEvent(selectionEvent)
@@ -193,7 +191,6 @@ export function installBindings() {
   })
   bindWebEnvironmentComponentHost({
     ThestralUIProvider: internalRuntimeHost.ThestralUIProvider,
-    createFrontendViews: internalRuntimeHost.createFrontendViews,
   })
   bindWebPropsToSkip({ webPropsToSkip: webPropsToSkipHost.webPropsToSkip })
   bindWebRenderingLayoutBinding({

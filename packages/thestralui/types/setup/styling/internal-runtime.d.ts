@@ -91,22 +91,10 @@ export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps>
     getSheetGestures(): object;
 };
 export declare function createFrontendStyled(frontend: StyleFrontend): (ComponentIn: any, optionsOrBaseClassName?: any, configOrOptions?: any, maybeConfig?: any) => FrontendComponent;
-type SelectHosts = {
-    option: FunctionComponent<{
-        value: string;
-        children?: ReactNode;
-    }>;
-    optgroup: FunctionComponent<{
-        label: string;
-        children?: ReactNode;
-    }>;
-};
 type FrontendViews = {
     View: FrontendComponent;
     Text: FrontendComponent;
 };
-export declare function createFrontendViews(frontend: 'host'): ViewHost;
-export declare function createFrontendViews(frontend: 'select'): SelectHosts;
 /**
  * Distinct View/Text component objects carrying `frontend`. The regular singletons
  * are untouched: only their static configuration is shared, and `createComponent`

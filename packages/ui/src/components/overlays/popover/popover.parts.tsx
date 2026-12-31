@@ -1,4 +1,4 @@
-import { createFrontendViews } from '../../../runtime/ports/frontend'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { returnPopoverFocus, virtualAnchor } from '../../../runtime/ports/placement'
 import { guardDrawnControl } from '../../../runtime/control-mode'
 
@@ -88,7 +88,7 @@ const NativePopoverPlacement = React.createContext<
 >({})
 
 function openPopovers() {
-  const runtime = createFrontendViews('host').getOverlayRuntime()
+  const runtime = renderer.getOverlayRuntime()
   runtime.overlay ??= {}
   return (runtime.overlay.popovers ??= new Set())
 }

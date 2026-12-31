@@ -24,11 +24,6 @@ import { html } from '@thestralui/ui/styling/html/html'
 import { getBrowserWindow } from '@thestralui/web/environment/browserMedia'
 import { requestFrame, cancelFrame } from '@thestralui/web/environment/component-frames'
 import { htmlTemplates as domTemplates } from '@thestralui/ui/styling/html/htmlHosts'
-import {
-  htmlHostConfig,
-  htmlStaticConfig,
-  htmlTextStaticConfig,
-} from '@thestralui/ui/styling/html/htmlStaticConfig'
 import { fixStyles as fixStylesImpl } from '@thestralui/ui/styling/expandStyles'
 import { styleToCSS as styleToCSSImpl } from '../platform/ui/styling/styleToCSS'
 import { getThemeCSSRules as getThemeCSSRulesImpl } from '../platform/ui/styling/theme/getThemeCSSRules'
@@ -161,15 +156,6 @@ type ViewHost = {
   >
 }
 
-// Both host surfaces share the same live operations. Acquiring the host
-// must not touch the document, start a clock or install a runtime.
-const viewHost: ViewHost = {
-  view: getBrowserWindow,
-  requestFrame,
-  cancelFrame,
-  getOverlayRuntime: checkedRuntime,
-}
-
 // The provider owns the gesture-mode freeze. Sheet reads the same selection
 // on every render, including an injected scroll host on the web.
 export const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> &
@@ -202,37 +188,14 @@ export function createFrontendStyled(
   return createFrontendStyledImpl(frontend)
 }
 
-// A browser select needs just these two hosts. Use the regular HTML configs
-// so the option keeps its text context and both tags retain the is_DOM reset.
-type SelectHosts = {
-  option: FunctionComponent<{ value: string; children?: ReactNode }>
-  optgroup: FunctionComponent<{ label: string; children?: ReactNode }>
-}
-
 type FrontendViews = { View: FrontendComponent; Text: FrontendComponent }
 
-// Layout can run before a provider mounts. Return the renderer operations
-// without reading a browser or capturing its scheduler during module loading.
-export function createFrontendViews(frontend: 'host'): ViewHost
-export function createFrontendViews(frontend: 'select'): SelectHosts
 /**
  * Distinct View/Text component objects carrying `frontend`. The regular singletons
  * are untouched: only their static configuration is shared, and `createComponent`
  * does not mutate the config it receives.
  */
-export function createFrontendViews(frontend: StyleFrontend): FrontendViews
-export function createFrontendViews(
-  frontend: StyleFrontend | 'select' | 'host'
-): SelectHosts | FrontendViews | ViewHost {
-  if (frontend === 'host') return viewHost
-  if (frontend === 'select') {
-    const option = domTemplates.option.type
-    const optgroup = domTemplates.optgroup.type
-    return {
-      option: createComponent(htmlHostConfig(htmlTextStaticConfig, option)),
-      optgroup: createComponent(htmlHostConfig(htmlStaticConfig, optgroup)),
-    }
-  }
+export function createFrontendViews(frontend: StyleFrontend): FrontendViews {
   return {
     View: createComponent({
       ...viewStaticConfig,
