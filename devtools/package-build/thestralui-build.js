@@ -230,12 +230,23 @@ function main() {
     return sideEffectsMatch(packageInfo.sideEffects, subpath)
   }
 
-  function stripRolldownRegionComments(contents, sourceMap) {
+  function stripRolldownRegionComments(contents, sourceMap, webUI = false) {
     // Region markers are unmapped lines. Remove their empty mapping rows with
     // them so the next statement keeps its original generated position.
     const rows = sourceMap?.mappings.split(';')
     const lines = contents.split('\n')
-    const keep = lines.map((line, i) => !/^\/\/#(?:end)?region/.test(line) || !!rows?.[i])
+    const keep = lines.map((line, i) => {
+      if (rows?.[i]) return true
+      // Folding a native branch can leave a local import with no readers.
+      // Only discard these when the UI package declares them side-effect free.
+      if (
+        webUI &&
+        pkg.sideEffects === false &&
+        /^import ["']\.\.?\/[^"']+["'];$/.test(line)
+      )
+        return false
+      return !/^\/\/#(?:end)?region/.test(line)
+    })
     if (rows) sourceMap.mappings = rows.filter((_, i) => keep[i] !== false).join(';')
     return lines.filter((_, i) => keep[i]).join('\n')
   }
@@ -472,12 +483,38 @@ function main() {
   // Share web React imports across components. Keep each external binding in
   // its own module so a consumer importing one hook can drop the other hooks.
   // A namespace import must still resolve to React's original namespace.
-  function sharedReactImports(peers, file) {
+  function browserImports(peers, file) {
     return ({ types: t }) => ({
       visitor: {
         ImportDeclaration(declaration) {
           const { source, specifiers } = declaration.node
           const id = source.value
+          // Host selection can vary by device but the renderer is fixed in
+          // this output. Only fold named reads of the local UI environment.
+          if (
+            !shouldSkipTargetDCE &&
+            pkg.name === '@thestralui/ui' &&
+            specifiers.length &&
+            id.startsWith('.') &&
+            path.resolve(dirname(file), id) ===
+              path.resolve('dist/esm/runtime/environment')
+          ) {
+            for (const item of declaration.get('specifiers')) {
+              if (!item.isImportSpecifier() || item.node.imported.name !== 'isWeb')
+                continue
+              const binding = item.scope.getBinding(item.node.local.name)
+              if (
+                !binding?.constant ||
+                binding.referencePaths.some((ref) => ref.parentPath.isExportSpecifier())
+              )
+                continue
+              for (const ref of binding.referencePaths)
+                ref.replaceWith(t.booleanLiteral(true))
+              item.remove()
+            }
+            if (!declaration.removed && !specifiers.length) declaration.remove()
+            return
+          }
           if (!specifiers.length || (id !== 'react' && id !== 'react/jsx-runtime')) return
           declaration.replaceWithMultiple(
             specifiers.map((specifier) => {
@@ -522,8 +559,12 @@ function main() {
     const plugins = []
     if (/\(\{[\w$,\s]+\}\s*=\s*[\w$]+\s*\)/.test(file.contents))
       plugins.push(require('@babel/plugin-transform-destructuring'))
-    if (peers && /from ["']react(?:\/jsx-runtime)?["']/.test(file.contents))
-      plugins.push(sharedReactImports(peers, file.path))
+    if (
+      peers &&
+      (file.contents.includes('runtime/environment') ||
+        /from ["']react(?:\/jsx-runtime)?["']/.test(file.contents))
+    )
+      plugins.push(browserImports(peers, file.path))
     if (splitHosts && /\bfunction bind[\w$]+\(/.test(file.contents))
       plugins.push(browserHostSetters)
     if (!plugins.length) return file.contents
@@ -643,7 +684,8 @@ function main() {
           transformed.set(file.path, {
             code: stripRolldownRegionComments(
               restoreGlobalRequire(chunk.code),
-              map
+              map,
+              webRing === 'ui' && pkg.name === '@thestralui/ui' && !shouldSkipTargetDCE
             ).replace(/\n?\/\/# sourceMappingURL=.*(?:\n|$)/g, ''),
             map,
           })

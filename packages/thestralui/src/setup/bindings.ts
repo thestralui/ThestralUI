@@ -134,7 +134,6 @@ export function installBindings() {
     isNativeDesktop: ConstantsindexHost.isNativeDesktop,
     isServer: ConstantsindexHost.isServer,
     isTouchable: ConstantsindexHost.isTouchable,
-    isWeb: ConstantsindexHost.isWeb,
     supportsDynamicColorIOS: ConstantsindexHost.supportsDynamicColorIOS,
     isTV: ConstantsindexHost.isTV,
   })
