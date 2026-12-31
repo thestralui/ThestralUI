@@ -14,7 +14,7 @@ import {
 import { composeEventHandlers } from './helpers'
 import { isEqualShallow } from './state/is-equal-shallow'
 import React, { ReactElement, ReactNode, useMemo } from 'react'
-import { getConfig, runtime, devConfig } from './config'
+import { getConfig, runtime } from './config'
 import { isDevTools } from '../runtime/ports/isDevTools'
 import { ComponentContext } from './ComponentContext'
 import { GroupContext } from './GroupContext'
@@ -346,7 +346,7 @@ export function createComponent<
         return inspectComponent(
           () => stateRef.current.host,
           displayName,
-          devConfig?.visualizer,
+          runtime().dev?.visualizer,
           async () => {
             const { getTypography } = await import('./typography/typographyTokens')
             return getTypography('caption', {

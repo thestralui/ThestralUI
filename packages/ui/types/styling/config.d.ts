@@ -27,7 +27,6 @@ type DevConfig = {
         delay?: number;
     };
 };
-export declare let devConfig: DevConfig | undefined;
 export declare function setupDev(conf: DevConfig): void;
 /**
  * Dynamically load an animation driver at runtime.

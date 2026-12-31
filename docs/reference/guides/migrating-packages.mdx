@@ -478,3 +478,15 @@ Standalone adapters pass a final bridge owner to `bindImageRequests` in
 across hosts on the same bridge. Call `createBridgeOwner(ids)` from
 `@thestralui/expo-modules/bridge-owner` for each host and call `owner.dispose()`
 when it unmounts.
+
+### Setup state
+
+Read `runtime().dev` from `@thestralui/ui/styling/config` in place of
+`devConfig`. Call `setupDev` for each new application. Disposing the runtime
+also releases the visualizer options and pending duplicate-config warning.
+
+Native hosts use `setupTeleport` or `setupOnePortal` from `thestralui/native`
+and supply the corresponding peer. Test hosts can substitute the peer before
+setup. For safe-area metrics use `setupSafeArea` and the nearest
+`SafeAreaProvider`. A host that supplies metrics directly can call
+`getSafeArea().set(...)`.

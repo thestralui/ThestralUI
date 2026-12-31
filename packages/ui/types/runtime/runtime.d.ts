@@ -7,7 +7,14 @@ export interface Runtime<Config> {
     config?: Config;
     evaluationConfig?: Config;
     warned?: boolean;
-    pending?: boolean;
+    pending?: ReturnType<typeof setTimeout>;
+    configuredBy?: WeakSet<object>;
+    dev?: {
+        visualizer?: boolean | {
+            key?: string;
+            delay?: number;
+        };
+    };
     nativeStyles?: {
         dispose(): void;
     };

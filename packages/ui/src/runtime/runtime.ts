@@ -9,7 +9,9 @@ export interface Runtime<Config> {
   config?: Config
   evaluationConfig?: Config
   warned?: boolean
-  pending?: boolean
+  pending?: ReturnType<typeof setTimeout>
+  configuredBy?: WeakSet<object>
+  dev?: { visualizer?: boolean | { key?: string; delay?: number } }
   nativeStyles?: { dispose(): void }
   nativeHosts?: { dispose(): void }
   nativeBridgeIds?: WeakMap<object, number>
@@ -92,6 +94,7 @@ function dispose(this: Runtime<unknown>) {
   }
   this.systemUi?.toasts?.dispose()
   if (this.systemUi?.toastNative) this.systemUi.toastNative.indicator = undefined
+  if (process.env.NODE_ENV === 'development' && this.pending) clearTimeout(this.pending)
   this.media?.unlisten()
   this.input?.web?.release?.()
   // Driver registration outlives a mounted app, as does the realm slot itself.
