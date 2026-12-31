@@ -1,5 +1,5 @@
 import { ControlInput } from '../../../styling/controlInput.js';
-import { type MessageCatalog } from '../../../behaviors/messages/MessageProvider.js';
+import type { sliderMessages } from '../../../behaviors/messages/en.js';
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode.js';
 import * as React from 'react';
 import type { Slider } from './slider.parts.js';
@@ -34,7 +34,7 @@ export declare function IOSRangeParts({ scope, count, systemParts, parts: { Trac
 export declare function renderSystemSlider({ sliderProps, systemParts, messages, composedRefs, values, disabled, min, lastTick, step, minStepsBetweenThumbs, direction, platform, snappedValue, updateValues, setValues, }: {
     sliderProps: SliderProps;
     systemParts: SystemParts;
-    messages: MessageCatalog;
+    messages: typeof sliderMessages;
     composedRefs: React.ComponentProps<typeof ControlInput>['ref'];
     values: number[];
     disabled: boolean;

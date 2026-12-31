@@ -18,6 +18,27 @@ export declare const sheetMessages: {
     'sheet.close': string;
     'sheet.handle': string;
 };
+export declare const fieldMessages: {
+    'field.required': string;
+};
+export declare const checkboxMessages: {
+    'checkbox.checked': string;
+    'checkbox.unchecked': string;
+    'checkbox.mixed': string;
+};
+export declare const sliderMessages: {
+    'slider.minimum': string;
+    'slider.maximum': string;
+    'slider.value': string;
+};
+export declare const toastShortcutMessages: {
+    'toast.shortcut': string;
+    'toast.alt': string;
+};
+export declare const toastMessages: {
+    'toast.region': string;
+    'toast.close': string;
+};
 declare const english: {
     'dialog.close': string;
     'alertDialog.action': string;
@@ -29,6 +50,17 @@ declare const english: {
     'popover.close': string;
     'sheet.close': string;
     'sheet.handle': string;
+    'field.required': string;
+    'checkbox.checked': string;
+    'checkbox.unchecked': string;
+    'checkbox.mixed': string;
+    'slider.minimum': string;
+    'slider.maximum': string;
+    'slider.value': string;
+    'toast.shortcut': string;
+    'toast.alt': string;
+    'toast.region': string;
+    'toast.close': string;
     'menu.open': string;
     'menu.loading': string;
     'menu.error': string;
@@ -36,7 +68,6 @@ declare const english: {
     'menu.label': string;
     'menu.close': string;
     'anchor.error': string;
-    'field.required': string;
     'alert.dismiss': string;
     'badge.overflow': string;
     'breadcrumbs.label': string;
@@ -44,16 +75,6 @@ declare const english: {
     'chip.remove': string;
     'chip.removeTag': string;
     'skeleton.loading': string;
-    'toast.shortcut': string;
-    'toast.alt': string;
-    'checkbox.checked': string;
-    'checkbox.unchecked': string;
-    'checkbox.mixed': string;
-    'slider.minimum': string;
-    'slider.maximum': string;
-    'slider.value': string;
-    'toast.region': string;
-    'toast.close': string;
     'chart.dataPoint': string;
     'map.cluster': string;
     'map.zoomIn': string;

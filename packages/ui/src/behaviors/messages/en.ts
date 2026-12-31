@@ -23,6 +23,32 @@ export const sheetMessages = {
   'sheet.handle': 'Adjust sheet position',
 }
 
+export const fieldMessages = {
+  'field.required': 'Please fill out this field.',
+}
+
+export const checkboxMessages = {
+  'checkbox.checked': 'Checked',
+  'checkbox.unchecked': 'Unchecked',
+  'checkbox.mixed': 'Partially checked',
+}
+
+export const sliderMessages = {
+  'slider.minimum': 'Minimum',
+  'slider.maximum': 'Maximum',
+  'slider.value': 'Value {index} of {total}',
+}
+
+export const toastShortcutMessages = {
+  'toast.shortcut': '{label} {shortcut}',
+  'toast.alt': 'alt',
+}
+
+export const toastMessages = {
+  'toast.region': 'Notifications',
+  'toast.close': 'Close toast',
+}
+
 function englishCatalog() {
   return {
     'menu.open': 'Open',
@@ -34,7 +60,7 @@ function englishCatalog() {
     'anchor.error': 'Unable to open this link.',
     ...dialogMessages,
     ...alertDialogMessages,
-    'field.required': 'Please fill out this field.',
+    ...fieldMessages,
     'alert.dismiss': 'Dismiss',
     'badge.overflow': '99+',
     'breadcrumbs.label': 'Breadcrumbs',
@@ -42,19 +68,13 @@ function englishCatalog() {
     'chip.remove': 'Remove {label}',
     'chip.removeTag': 'Remove tag',
     'skeleton.loading': 'Loading',
-    'toast.shortcut': '{label} {shortcut}',
-    'toast.alt': 'alt',
-    'checkbox.checked': 'Checked',
-    'checkbox.unchecked': 'Unchecked',
-    'checkbox.mixed': 'Partially checked',
+    ...toastShortcutMessages,
+    ...checkboxMessages,
     ...selectMessages,
     ...popoverMessages,
     ...sheetMessages,
-    'slider.minimum': 'Minimum',
-    'slider.maximum': 'Maximum',
-    'slider.value': 'Value {index} of {total}',
-    'toast.region': 'Notifications',
-    'toast.close': 'Close toast',
+    ...sliderMessages,
+    ...toastMessages,
     'chart.dataPoint': '{label} · {value}',
     'map.cluster': '{label} ({count})',
     'map.zoomIn': 'Zoom in',

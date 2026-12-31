@@ -26,7 +26,8 @@ import { useComposedRefs } from '../../../runtime/refs'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { useEvent } from '../../../runtime/event'
 import { getPressLabelProps } from '../../../behaviors/accessibility/getPressLabelProps'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { toastMessages, toastShortcutMessages } from '../../../behaviors/messages/en'
 import { useReducedMotion } from '../../../styling/motion/useReducedMotion'
 import { View } from '../../../styling/types/native-view'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
@@ -50,6 +51,8 @@ import {
   ToastItemFrame,
   ToastPositionWrapper,
 } from './toast-item-frame'
+
+const viewportMessages = { ...toastMessages, ...toastShortcutMessages }
 
 const nativeIos = process.env.THESTRALUI_TARGET === 'native' && isIos
 const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
@@ -284,7 +287,7 @@ function createToastRoot() {
       } = props
 
       const native = !!shouldRenderNativePlatform(requestedNative)
-      const messages = useMessages()
+      const messages = useComponentMessages(toastMessages)
       const accessibleLayout = !!useConfiguration().largeText
       const systemReducedMotion = useReducedMotion()
       const reducedMotion = reducedMotionProp ?? systemReducedMotion
@@ -557,7 +560,7 @@ export type ToastViewportProps = Omit<GetProps<typeof ToastViewportFrame>, 'offs
 const ToastViewport = createStyledHOC(
   ToastViewportFrame,
   function ToastViewport(props: ToastViewportProps, ref) {
-    const messages = useMessages()
+    const messages = useComponentMessages(viewportMessages)
     const {
       offset = VIEWPORT_OFFSET,
       hotkey = DEFAULT_HOTKEY,
@@ -1468,7 +1471,7 @@ const ToastDescription = styled(SizableText, {
 const ToastClose = createStyledHOC(ToastCloseFrame, function ToastClose(props, ref) {
   const item = React.useContext(ToastItemContext)
   const ctx = useToastContext('Toast.Close')
-  const messages = useMessages()
+  const messages = useComponentMessages(toastMessages)
   const mark = props.children ?? ctx.icons?.close ?? <DefaultCloseIcon />
 
   return (

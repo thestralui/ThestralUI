@@ -19,7 +19,8 @@ import { isThestralUIElement } from '../../../styling/isThestralUIElement'
 import { isWeb } from '../../../runtime/environment'
 import { useComposedRefs } from '../../../runtime/refs'
 import { useConfiguration } from '../../../styling/ComponentContext'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { checkboxMessages } from '../../../behaviors/messages/en'
 import { styled } from '../../../styling/styled'
 import { View } from '../../../styling/types/native-view'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
@@ -178,7 +179,7 @@ const CheckboxComponent = createStyledHOC(
       delete (checkboxProps as CheckboxProps).checked
       delete (checkboxProps as CheckboxProps).defaultChecked
     }
-    const messages = useMessages()
+    const messages = useComponentMessages(checkboxMessages)
     const platform = shouldRenderNativePlatform(native)
     const mobile = platform === 'ios' || platform === 'android'
 

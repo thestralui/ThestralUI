@@ -20,7 +20,8 @@ import { SystemLabel } from '../../../styling/systemLabel'
 import { styled } from '../../../styling/styled'
 import { Text } from '../../../styling/types/native-view'
 import { useEvent } from '../../../runtime/event'
-import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useComponentMessages } from '../../../behaviors/messages/MessageProvider'
+import { fieldMessages } from '../../../behaviors/messages/en'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { View } from '../../../styling/types/native-view'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
@@ -513,7 +514,7 @@ const FieldComponent = createStyledHOC(
     }: FieldProps,
     forwardedRef
   ) {
-    const messages = useMessages()
+    const messages = useComponentMessages(fieldMessages)
     const disabledProp = useConfiguration().fieldsetDisabled || ownDisabled
     const form = useFormRegistryContext()
     const {

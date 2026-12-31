@@ -1,4 +1,4 @@
-import type { MessageCatalog } from '../../../behaviors/messages/MessageProvider'
+import type { sliderMessages } from '../../../behaviors/messages/en'
 
 export function getNextSortedValues(
   prevValues: number[] = [],
@@ -23,7 +23,11 @@ export function convertValueToPercentage(value: number, min: number, max: number
 /**
  * Returns a label for each thumb when there are two or more thumbs
  */
-export function getLabel(index: number, totalValues: number, messages: MessageCatalog) {
+export function getLabel(
+  index: number,
+  totalValues: number,
+  messages: typeof sliderMessages
+) {
   if (totalValues > 2) {
     return messages['slider.value']
       .replaceAll('{index}', String(index + 1))
