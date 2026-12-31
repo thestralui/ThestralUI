@@ -3,8 +3,12 @@ import { dirname, resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { SourceMap } from 'node:module'
 import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
-import { generateIslandEntrySource, linkIslandHosts } from '@thestralui/compiler'
-import { build } from 'esbuild'
+import {
+  generateIslandEntrySource,
+  generateIslandLoaderSource,
+  linkIslandHosts,
+} from '@thestralui/compiler'
+import { build, transformSync } from 'esbuild'
 import { expect, onTestFinished, test } from 'vitest'
 
 const root = resolve(process.cwd(), '../../..')
@@ -150,4 +154,60 @@ test('island linking preserves source locations and leaves stateful setup intact
   expect(module.exports.value).toBe(42)
   expect(module.exports.tools).toBe(84)
   expect(output.outputFiles[0].text).not.toContain('bindState')
+})
+
+test('overlapping builds can activate the same island id and URL in one document', async () => {
+  const scripts: { onload(): void }[] = []
+  const document = {
+    currentScript: undefined as object | undefined,
+    querySelectorAll: () => [{ getAttribute: () => '/fixture.css' }],
+    createElement: () => ({}),
+    head: { appendChild: (script: { onload(): void }) => scripts.push(script) },
+  }
+  const scope = {}
+  const loaded: unknown[] = []
+  const evaluate = (source: string) => {
+    const module = { exports: {} as { default: Function; Island: Function } }
+    const react = {
+      useEffect: (effect: () => void) => effect(),
+      useState: () => [null, (update: () => unknown) => loaded.push(update())],
+      createElement: () => null,
+    }
+    runInNewContext(transformSync(source, { format: 'cjs' }).code, {
+      module,
+      globalThis: scope,
+      document,
+      require: (name: string) => (name === 'react' ? react : {}),
+    })
+    return module.exports
+  }
+  const builds = ['first', 'second'].map((name) => ({
+    integration: 'test',
+    island: {
+      id: 'fixture',
+      entry: resolve(root, name, 'entry.js'),
+      loader: resolve(root, name, 'loader.js'),
+      module: resolve(root, name, 'fixture.js'),
+    },
+    configPath: resolve(root, name, 'config.js'),
+    scriptUrl: '/fixture.js',
+    cssHref: '/fixture.css',
+  }))
+  const loaders = builds.map(
+    (input) => evaluate(generateIslandLoaderSource(input)).default
+  )
+  expect(Object.keys(scope)).toEqual([])
+  loaders.forEach((load) => load({}))
+  expect(scripts).toHaveLength(2)
+  const entries = builds.map((input, index) => {
+    document.currentScript = scripts[index]
+    return evaluate(generateIslandEntrySource(input)).Island
+  })
+  document.currentScript = undefined
+  scripts[1].onload()
+  scripts[0].onload()
+  await Promise.resolve()
+  expect(loaded).toHaveLength(2)
+  expect(loaded[0]).toBe(entries[1])
+  expect(loaded[1]).toBe(entries[0])
 })

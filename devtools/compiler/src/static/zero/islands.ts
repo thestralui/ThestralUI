@@ -78,10 +78,7 @@ function sharedRuntime() {
       jsxRuntime: JSXRuntime,
     }
   }
-  if (!scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}]) {
-    scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}] = {}
-  }
-  return scope
+  return scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}] ||= new WeakMap()
 }
 
 // The one accepted runtime recovery in zero-runtime mode, and it is loud on
@@ -115,18 +112,17 @@ function ensureZeroStylesheet() {
 let pending = null
 
 function loadIsland() {
-  const scope = sharedRuntime()
-  const registered = scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}][ISLAND_ID]
-  if (registered) return Promise.resolve(registered)
   if (!pending) {
+    const registry = sharedRuntime()
     pending = new Promise((resolve, reject) => {
       ensureZeroStylesheet()
       const script = document.createElement('script')
       script.src = ISLAND_SRC
       script.async = true
       script.onload = () => {
-        const mod = scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}][ISLAND_ID]
-        if (mod) resolve(mod)
+        const mod = registry.get(script)
+        registry.delete(script)
+        if (mod && mod.id === ISLAND_ID) resolve(mod)
         else reject(new Error('thestralui island ' + ISLAND_ID + ' did not register'))
       }
       script.onerror = () => reject(new Error('thestralui island ' + ISLAND_ID + ' failed to load ' + ISLAND_SRC))
@@ -211,9 +207,11 @@ export function Island(props) {
   )
 }
 
-const scope = globalThis
-if (!scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}]) scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}] = {}
-scope[${JSON.stringify(ISLAND_REGISTRY_KEY)}][${JSON.stringify(input.island.id)}] = { Island }
+// Each child is a classic script. The activating loader owns that script
+// even when a second build reuses both the URL and the island id.
+globalThis[${JSON.stringify(ISLAND_REGISTRY_KEY)}].set(document.currentScript, {
+  id: ${JSON.stringify(input.island.id)}, Island,
+})
 `
 }
 
