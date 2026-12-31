@@ -765,6 +765,13 @@ isPrimaryPointerDown = export declare function isPrimaryPointerDown(domEvent: an
 isSelectionValid = export declare function isSelectionValid(doc?: Document): boolean;
 setResponderId = export declare function setResponderId(node: any, id: any, previousId?: any): void;
 useResponderEvents = export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;
+[./server/node/request-store types] types/server/node/request-store.d.ts
+getCSSState = export declare function getCSSState(session: GetCSSState): GetCSSState;
+getRequestTags = export declare function getRequestTags(): Map<any, any> | undefined;
+getStyleNonce = export declare function getStyleNonce(): string;
+ruleStore = export declare function ruleStore(write?: boolean): RuleStore;
+setNonce = export declare function setNonce(_: string): void;
+withCSSRequest = export declare function withCSSRequest<T>(render: () => T): T;
 [./svg types] types/rendering/vector.d.ts
 Circle = Circle: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGCircleElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGCircleElement>>
 ClipPath = ClipPath: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGClipPathElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGClipPathElement>>
