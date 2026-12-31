@@ -8,6 +8,7 @@ export declare const nativeTextInputColorProps: Readonly<Record<string, string>>
 /** drops CSS values Fabric cannot accept; state tables use null to clear lower layers */
 export declare function normalizeNativeStyle(style: Record<string, unknown>, reset?: boolean): Record<string, unknown>;
 export declare function createViewStateBatch(readEngine: () => NativeStyleEngine | null): {
+    reset(): void;
     setNativeStyleEngineFlushListener: (cb: ((entries: NativeViewStateUpdate[]) => void) | null) => void;
     queueNativeViewState: (entry: NativeViewStateUpdate) => void;
     supersedeNativeViewStates: (id: number) => void;

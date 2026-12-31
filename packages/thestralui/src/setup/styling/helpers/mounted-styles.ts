@@ -84,9 +84,11 @@ export function createViewStateBatch(readEngine: () => NativeStyleEngine | null)
   function queueNativeViewState(entry: NativeViewStateUpdate): void {
     if (!readEngine()) return
     if (!pending) {
-      pending = []
+      const batch: NativeViewStateUpdate[] = []
+      pending = batch
       queueMicrotask(() => {
-        let entries = pending!
+        if (pending !== batch) return
+        let entries = batch
         const dropped = superseded
         pending = null
         superseded = null
@@ -115,6 +117,9 @@ export function createViewStateBatch(readEngine: () => NativeStyleEngine | null)
   }
 
   return {
+    reset() {
+      pending = superseded = null
+    },
     setNativeStyleEngineFlushListener,
     queueNativeViewState,
     supersedeNativeViewStates,

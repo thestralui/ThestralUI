@@ -8,6 +8,9 @@ export interface Runtime<Config> {
     evaluationConfig?: Config;
     warned?: boolean;
     pending?: boolean;
+    nativeStyles?: {
+        dispose(): void;
+    };
     nativeHosts?: {
         dispose(): void;
     };

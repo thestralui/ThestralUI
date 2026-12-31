@@ -104,22 +104,23 @@ export function installBindings() {
   if (process.env.NODE_ENV === 'development')
     bindIsDevTools({ isDevTools: isDevToolsHost.isDevTools })
   bindSelectionEvent(selectionEvent)
-  bindNativeStyleEngine({
-    getNativeStyleEngine: nativeStyleEngineHost.getNativeStyleEngine,
-    nativeStyleMountMode: nativeStyleEngineHost.nativeStyleMountMode,
-    captureNativeStyleRoot: nativeStyleEngineHost.captureNativeStyleRoot,
-    createNativeStyleLinkState: nativeStyleEngineHost.createNativeStyleLinkState,
-    registerNativeStyle: nativeStyleEngineHost.registerNativeStyle,
-    linkNativeStyleHost: nativeStyleEngineHost.linkNativeStyleHost,
-    updateNativeStyleLink: nativeStyleEngineHost.updateNativeStyleLink,
-    queueNativeViewState: nativeStyleEngineHost.queueNativeViewState,
-    supersedeNativeViewStates: nativeStyleEngineHost.supersedeNativeViewStates,
-    updateNativeStyleScope: nativeStyleEngineHost.updateNativeStyleScope,
-    removeNativeStyleScope: nativeStyleEngineHost.removeNativeStyleScope,
-    resolveNativeStyleMapping: nativeStyleEngineHost.resolveNativeStyleMapping,
-    normalizeNativeStyle: nativeStyleEngineHost.normalizeNativeStyle,
-    nativeTextInputColorProps: nativeStyleEngineHost.nativeTextInputColorProps,
-  })
+  if (process.env.THESTRALUI_TARGET === 'native')
+    bindNativeStyleEngine({
+      getNativeStyleEngine: nativeStyleEngineHost.getNativeStyleEngine,
+      nativeStyleMountMode: nativeStyleEngineHost.nativeStyleMountMode,
+      captureNativeStyleRoot: nativeStyleEngineHost.captureNativeStyleRoot,
+      createNativeStyleLinkState: nativeStyleEngineHost.createNativeStyleLinkState,
+      registerNativeStyle: nativeStyleEngineHost.registerNativeStyle,
+      linkNativeStyleHost: nativeStyleEngineHost.linkNativeStyleHost,
+      updateNativeStyleLink: nativeStyleEngineHost.updateNativeStyleLink,
+      queueNativeViewState: nativeStyleEngineHost.queueNativeViewState,
+      supersedeNativeViewStates: nativeStyleEngineHost.supersedeNativeViewStates,
+      updateNativeStyleScope: nativeStyleEngineHost.updateNativeStyleScope,
+      removeNativeStyleScope: nativeStyleEngineHost.removeNativeStyleScope,
+      resolveNativeStyleMapping: nativeStyleEngineHost.resolveNativeStyleMapping,
+      normalizeNativeStyle: nativeStyleEngineHost.normalizeNativeStyle,
+      nativeTextInputColorProps: nativeStyleEngineHost.nativeTextInputColorProps,
+    })
   bindResolveNativeUnits({
     resolveNativeUnits: resolveNativeUnitsHost.resolveNativeUnits,
   })

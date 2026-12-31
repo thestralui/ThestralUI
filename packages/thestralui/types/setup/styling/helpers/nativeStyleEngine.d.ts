@@ -1,4 +1,4 @@
-import type { NativeStyleEngineLinkHandle, NativeStyleThemeMapping, NativeStyleEngine } from '@thestralui/contracts/styling/mounted-styles';
+import type { NativeViewStateUpdate, NativeStyleEngineLinkHandle, NativeStyleThemeMapping, NativeStyleEngine } from '@thestralui/contracts/styling/mounted-styles';
 export type { NativeStyleEngineLinkHandle, NativeViewStateUpdate, NativeStyleEngineSlots, NativeStyleThemeMapping, NativeStyleEngine, } from '@thestralui/contracts/styling/mounted-styles';
 export { normalizeNativeStyle, nativeTextInputColorProps } from './mounted-styles.js';
 export declare function setNativeStyleEngine(next: NativeStyleEngine | null): void;
@@ -34,7 +34,9 @@ export declare const getNativeStyleEngineCacheStats: () => {
     activeMappings: number;
     states: number;
 };
-export declare const setNativeStyleEngineFlushListener: (cb: ((entries: import("@thestralui/contracts/styling/mounted-styles").NativeViewStateUpdate[]) => void) | null) => void, queueNativeViewState: (entry: import("@thestralui/contracts/styling/mounted-styles").NativeViewStateUpdate) => void, supersedeNativeViewStates: (id: number) => void;
+export declare function setNativeStyleEngineFlushListener(cb: ((entries: NativeViewStateUpdate[]) => void) | null): void;
+export declare function queueNativeViewState(entry: NativeViewStateUpdate): void;
+export declare function supersedeNativeViewStates(id: number): void;
 /**
  * Host-ref hook for createComponent: links eligible mounted hosts to the
  * engine, unlinks on detach. `nativeStyleUpdate` presence is the per-render
