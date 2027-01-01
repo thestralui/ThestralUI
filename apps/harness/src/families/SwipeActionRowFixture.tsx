@@ -29,7 +29,7 @@ export function SwipeActionRowFixture() {
         onOpen={open}
         action={{ title: 'Save', systemImage: 'bookmark', onPress: save }}
         fallback={(onOpen) => (
-          <XStack flexWrap="wrap" gap={8}>
+          <XStack alignItems="center" gap={8}>
             <Button testID="swipe-fallback-open" onPress={onOpen}>
               Train passes
             </Button>
