@@ -14,6 +14,19 @@ test('distinguishes duplicate labels, preserves composition and dismisses withou
   const owner = page.getByTestId('owner')
   await owner.click()
   await expect(page.getByRole('option', { name: 'Alex' })).toHaveCount(2)
+  const surface = page
+    .locator('[data-placement][data-strategy]')
+    .filter({ has: page.getByRole('listbox') })
+  const bounds = await owner.boundingBox()
+  await expect
+    .poll(async () => {
+      const box = await surface.boundingBox()
+      return (
+        box && Math.abs(box.x - bounds!.x) < 1 && Math.abs(box.width - bounds!.width) < 1
+      )
+    })
+    .toBe(true)
+  await expect(page.getByTestId('alex-design')).toHaveCSS('border-top-width', '0px')
   await owner.dispatchEvent('compositionstart')
   await owner.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
   await expect(page.getByTestId('owner-value')).toHaveText('Owner ID')

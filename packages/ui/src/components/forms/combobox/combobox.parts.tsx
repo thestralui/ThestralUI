@@ -7,10 +7,16 @@ import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useControllableState } from '../../../hooks/use-controllable-state'
 import { useDirection } from '../../../hooks/use-direction'
-import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import {
+  isAndroid,
+  isIos,
+  isWeb,
+  useIsomorphicLayoutEffect,
+} from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
+import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
@@ -25,6 +31,40 @@ import type { ComboboxProps } from './combobox.types'
 import { Results, useResults } from './results'
 import { useSelectionField } from './selection'
 
+function Magnifier({ size }: { size: number }) {
+  const stroke = Math.max(1.5, size / 10)
+  return (
+    <View
+      aria-hidden
+      accessible={false}
+      pointerEvents="none"
+      position="absolute"
+      insetInlineStart={12}
+      width={size}
+      height={size}
+      direction="ltr"
+    >
+      <View
+        width={size * 0.75}
+        height={size * 0.75}
+        borderRadius={size}
+        borderWidth={stroke}
+        borderColor="color-10"
+      />
+      <View
+        position="absolute"
+        width={size * 0.48}
+        height={stroke}
+        bottom={size * 0.16}
+        right={-stroke / 2}
+        rotate="45deg"
+        backgroundColor="color-10"
+        borderRadius={stroke}
+      />
+    </View>
+  )
+}
+
 export function Combobox(props: ComboboxProps) {
   const { label, testID, options, multiple, loading, error, presentation, placeholder } =
     props
@@ -36,6 +76,8 @@ export function Combobox(props: ComboboxProps) {
   const material = isAndroid && system && !inline
   const modal = !inline && !material && (!isWeb || compact)
   const typography = useControlTypography(props.typographyRole ?? 'body')
+  const iconSize = useAccessibleLayout() ? 28 : Math.max(18, typography.token.size)
+  const searchIcon = inline && !(isIos && system)
   const field = useSelectionField<{ focus(): void }>(props, system)
   const { values, disabled, readOnly, editorProps, controlRef } = field
   const [expanded, setExpanded] = useControllableState({
@@ -226,7 +268,9 @@ export function Combobox(props: ComboboxProps) {
       native={system}
       testID={testID && testID + '-clear'}
       aria-label={clear}
-      icon={<ControlSymbol name="close" />}
+      variant="plain"
+      iconSize={iconSize}
+      icon={<ControlSymbol name="close" size={iconSize} />}
       onPress={() => {
         if (query) setQuery('')
         else field.setValue('')
@@ -265,6 +309,7 @@ export function Combobox(props: ComboboxProps) {
           autoComplete="off"
           autoCorrect={false}
           placeholder={placeholder}
+          {...(searchIcon && { paddingInlineStart: iconSize + 22 })}
           direction={direction}
           testID={visible ? testID : undefined}
           aria-autocomplete="list"
@@ -299,6 +344,7 @@ export function Combobox(props: ComboboxProps) {
           minHeight={48}
           fontSize={typography.token.size}
         />
+        {searchIcon && <Magnifier size={iconSize} />}
         {visible && clearButton}
       </View>
     )
@@ -316,7 +362,8 @@ export function Combobox(props: ComboboxProps) {
             key={id}
             native={system}
             maxWidth="100%"
-            iconAfter={<ControlSymbol name="close" />}
+            iconSize={iconSize}
+            iconAfter={<ControlSymbol name="close" size={iconSize} />}
             ref={(node) => {
               if (i === values.length - 1) lastToken.current = node
             }}

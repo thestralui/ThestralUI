@@ -18,13 +18,28 @@ Find and run a screen action from a searchable dialog.
 import { CommandPalette } from 'thestralui/command-palette'
 
 export function ProjectActions({ createTask }: { createTask: () => void }) {
-  return <CommandPalette label="Project actions" commands={[
-    { value: 'create', label: 'New task', keywords: ['add'], run: createTask },
-  ]} />
+  return (
+    <CommandPalette
+      label="Project actions"
+      placeholder="Search actions"
+      commands={[
+        {
+          value: 'create',
+          label: 'New task',
+          section: 'Tasks',
+          keywords: ['add', '1'],
+          shortcut: '1 ↵',
+          run: createTask,
+        },
+      ]}
+    />
+  )
 }
 ```
 
 Mount one palette at screen level outside a form. Use a unique nonempty `value` and a readable `label` for each command. Include search synonyms in `keywords` and set `disabled` for actions the user cannot take. The component exports `CommandPaletteProps` and `Command` from the same entry.
+
+Give adjacent commands the same `section` to group them under a heading. The optional `shortcut` displays a hint at the end of the row. It does not register a key binding. In this example, typing `1` matches the command by keyword and pressing Enter runs it.
 
 The button and Control+K or Command+K open a modal with a focused [Combobox](/docs/components/combobox/). The first Escape hides the results and the next closes the dialog. Users can also tap Close. The palette resets its query on opening. Each accepted selection closes the dialog, returns focus and runs the command once. If you control `open`, accept the close request to allow the command to run.
 
@@ -37,6 +52,7 @@ A nonempty `error` takes priority over `loading`. Provide translated labels, err
 <PropsTable
   data={[
     { name: 'label', type: "string", required: true, description: "Accessible name for the control." },
+    { name: 'placeholder', type: "string", description: "Search prompt shown while the query is empty. Defaults to label." },
     { name: 'native', type: "NativeValue", description: "Choose the system look with true or the shared look with false. Phones follow app settings." },
     { name: 'locale', type: "string", description: "Language tag for localized content." },
     { name: 'direction', type: "'ltr' | 'rtl'", description: "Direction of the layout." },

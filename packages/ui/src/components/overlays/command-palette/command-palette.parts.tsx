@@ -8,10 +8,12 @@ import { useDirection } from '../../../hooks/use-direction'
 import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
 import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
+import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { View } from '../../../styling/types/native-view'
 import { Button } from '../../actions/button/button.skin'
 import { Combobox } from '../../forms/combobox/combobox.parts'
 import { FieldBoundary } from '../../forms/field/field-boundary'
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import { Dialog } from '../dialog/dialog.skin'
 import type { Command, CommandPaletteProps } from './command-palette.types'
 import { CommandScope } from './scope'
@@ -20,6 +22,7 @@ export function CommandPalette(props: CommandPaletteProps) {
   const { label, commands, disabled, loading, error, emptyText, testID } = props
   const system = useLook(props.native)
   const direction = useDirection(props.direction)
+  const iconSize = useAccessibleLayout() ? 28 : 18
   const close = useLeafMessage('dialog.close', 'Close')
   const [expanded, request] = useControllableState({
     prop: props.open,
@@ -126,11 +129,25 @@ export function CommandPalette(props: CommandPaletteProps) {
                 finish()
               }}
             >
-              <Dialog.Title>{label}</Dialog.Title>
+              <View flexDirection="row" alignItems="center" gap={8}>
+                <Dialog.Title flex={1}>{label}</Dialog.Title>
+                <Button
+                  testID={testID && testID + '-close'}
+                  native={system}
+                  aria-label={close}
+                  variant="plain"
+                  minWidth={44}
+                  minHeight={44}
+                  iconSize={iconSize}
+                  icon={<ControlSymbol name="close" size={iconSize} />}
+                  onPress={() => change(false)}
+                />
+              </View>
               <FieldBoundary>
                 {open && (
                   <Combobox
                     label={label}
+                    placeholder={props.placeholder ?? label}
                     native={system}
                     options={commands}
                     value=""
@@ -154,13 +171,6 @@ export function CommandPalette(props: CommandPaletteProps) {
                   />
                 )}
               </FieldBoundary>
-              <Button
-                testID={testID && testID + '-close'}
-                native={system}
-                onPress={() => change(false)}
-              >
-                {close}
-              </Button>
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog>

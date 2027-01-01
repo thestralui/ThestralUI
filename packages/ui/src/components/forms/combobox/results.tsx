@@ -3,6 +3,8 @@ import { useActiveItem } from '../../../behaviors/collection/active-item'
 import { useListWindow } from '../../../behaviors/collection/window'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { isWeb } from '../../../runtime/environment'
+import { getStyleTags } from '../../../runtime/ports/wrapStyleTags'
+import { useHighContrast } from '../../../styling/theme/useHighContrast'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { ControlSymbol } from '../../media/icon/control-symbol'
@@ -18,7 +20,11 @@ import {
 } from '../select/selection-controller'
 import type { Suggestion } from './combobox.model'
 
-type Result = Suggestion & { id: string }
+const forcedColors = `@media (forced-colors: active) {
+  [data-active-option] { outline: 2px solid Highlight; outline-offset: -2px; }
+}`
+
+type Result = Suggestion & { id: string; section?: string; shortcut?: string }
 export function useResults(
   items: Result[],
   values: string[],
@@ -65,6 +71,8 @@ export function Results({
 }) {
   const { items, active, list } = results
   const typography = useControlTypography('body')
+  const caption = useControlTypography('footnote')
+  const highContrast = useHighContrast()
   const previous = useLeafMessage('kit.previous', 'Previous')
   const next = useLeafMessage('kit.next', 'Next')
   const rows = (
@@ -74,55 +82,92 @@ export function Results({
         const selected = values.includes(item.id)
         const highlighted = active.index === index
         const onPress = () => pick(item.id)
+        const section = item.section && item.section !== items[index - 1]?.section
+        const hint = item.shortcut && (
+          <Text
+            {...caption.text}
+            aria-hidden
+            color="color-10"
+            flexShrink={1}
+            paddingHorizontal={6}
+            paddingVertical={2}
+            borderRadius={5}
+            borderWidth={1}
+            borderColor="border-color"
+          >
+            {item.shortcut}
+          </Text>
+        )
         return (
           <Fragment key={item.id}>
             {gap > 0 && <View height={gap} aria-hidden />}
-            {system && !isWeb ? (
-              <ListItem
-                native
-                onLayout={onLayout}
-                title={item.label}
-                testID={item.testID}
-                disabled={!!item.disabled}
-                accessory={selected ? 'checkmark' : 'none'}
-                onPress={onPress}
-              />
-            ) : (
-              <View
-                {...getSelectOptionProps(
-                  mode,
-                  selected,
-                  !!item.disabled,
-                  isWeb ? 'web' : 'native'
-                )}
-                id={id + '-' + index}
-                testID={item.testID}
-                onLayout={onLayout}
-                aria-setsize={items.length}
-                aria-posinset={index + 1}
-                onPress={onPress}
-                {...(isWeb && {
-                  onMouseDown: (e) => e.preventDefault(),
-                  onMouseEnter: () => active.activate(index),
-                })}
-                flexDirection="row"
-                alignItems="center"
-                gap={8}
-                paddingHorizontal={12}
-                paddingVertical={8}
-                minHeight={48}
-                opacity={item.disabled ? 0.5 : 1}
-                borderRadius={system ? 3 : 8}
-                borderWidth={2}
-                borderColor={highlighted ? 'outline-color' : 'transparent'}
-                backgroundColor={highlighted ? 'color/10' : 'background'}
-              >
-                <Text {...typography.text} flex={1} color="color">
-                  {item.label}
+            <View onLayout={onLayout}>
+              {section && (
+                <Text
+                  {...caption.text}
+                  color="color-10"
+                  paddingHorizontal={12}
+                  paddingTop={12}
+                  paddingBottom={6}
+                  fontWeight="600"
+                  accessibilityRole="header"
+                >
+                  {item.section}
                 </Text>
-                {selected && <ControlSymbol name="check" />}
-              </View>
-            )}
+              )}
+              {system && !isWeb ? (
+                <View flexDirection="row" alignItems="center" gap={8}>
+                  <ListItem
+                    native
+                    flex={1}
+                    title={item.label}
+                    testID={item.testID}
+                    disabled={!!item.disabled}
+                    accessory={selected ? 'checkmark' : 'none'}
+                    onPress={onPress}
+                  />
+                  {hint}
+                </View>
+              ) : (
+                <View
+                  {...getSelectOptionProps(
+                    mode,
+                    selected,
+                    !!item.disabled,
+                    isWeb ? 'web' : 'native'
+                  )}
+                  id={id + '-' + index}
+                  testID={item.testID}
+                  aria-setsize={items.length}
+                  aria-posinset={index + 1}
+                  onPress={onPress}
+                  {...(isWeb && {
+                    'data-active-option': highlighted ? '' : undefined,
+                    onMouseDown: (e) => e.preventDefault(),
+                    onMouseEnter: () => active.activate(index),
+                  })}
+                  flexDirection="row"
+                  alignItems="center"
+                  gap={8}
+                  paddingHorizontal={12}
+                  paddingVertical={8}
+                  minHeight={48}
+                  opacity={item.disabled ? 0.5 : 1}
+                  borderRadius={10}
+                  borderWidth={highContrast ? 2 : 0}
+                  borderColor={highlighted ? 'outline-color' : 'transparent'}
+                  backgroundColor={highlighted ? 'color/10' : 'background'}
+                >
+                  <Text {...typography.text} flex={1} color="color">
+                    {item.label}
+                  </Text>
+                  {hint}
+                  {selected && (
+                    <ControlSymbol name="check" size={typography.token.size} />
+                  )}
+                </View>
+              )}
+            </View>
           </Fragment>
         )
       })}
@@ -131,6 +176,7 @@ export function Results({
   )
   return (
     <>
+      {isWeb && getStyleTags([['', '', 'combobox', undefined, [forcedColors]]])}
       <ScrollView {...list.scrollProps} nestedScrollEnabled>
         {isWeb ? (
           <div
