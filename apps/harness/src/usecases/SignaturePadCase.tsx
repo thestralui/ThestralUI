@@ -1,12 +1,17 @@
 import { Field } from 'thestralui'
 import { SignaturePad } from 'thestralui/signature-pad'
-import { MessageProvider } from 'thestralui/styling'
+import { isWeb, MessageProvider } from 'thestralui/styling'
 import { SignaturePadFixture } from '../families/SignaturePadFixture'
 import { DemoFrame } from '../families/DemoFrame'
 
 export function SignaturePadCase() {
   return (
-    <DemoFrame gap={16} padding={12} maxWidth={500}>
+    <DemoFrame
+      scrollTestID={isWeb ? undefined : 'sign-scroll'}
+      gap={16}
+      padding={12}
+      maxWidth={500}
+    >
       <SignaturePadFixture />
       <Field name="witness" gap={6}>
         <Field.Label>Witness</Field.Label>
