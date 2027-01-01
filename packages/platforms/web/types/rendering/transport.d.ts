@@ -1,4 +1,10 @@
 import type { EngineProps } from '@thestralui/contracts/rendering/transport';
-export declare function BrowserVideo(props: EngineProps): import("react").JSX.Element;
-export declare function BrowserAudio(props: EngineProps): import("react").JSX.Element;
+type BrowserProps = EngineProps & {
+    description?: string;
+    descriptionLabel?: string;
+    language?: string;
+};
+export declare function BrowserVideo(props: BrowserProps): import("react").JSX.Element;
+export declare function BrowserAudio(props: BrowserProps): import("react").JSX.Element;
+export {};
 //# sourceMappingURL=transport.d.ts.map
