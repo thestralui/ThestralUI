@@ -1,5 +1,5 @@
 import { PlatformColor } from '../../../styling/ports/native-host'
-import { isAndroid, isIos } from '../../../runtime/environment'
+import { isAndroid } from '../../../runtime/environment'
 import { nativeControlTarget } from '../../native-control-target'
 
 // Native text hosts do not inherit the foreground from the field container.
@@ -11,7 +11,7 @@ export const fieldLabel = {
   ...fieldText,
   accessibilityRole: 'text',
   ...nativeControlTarget.minimumFrame,
-  ...(isIos &&
+  ...(!isAndroid &&
     nativeControlTarget.minimumFrame && {
       minHeight: nativeControlTarget.minimum - labelHitSlop.top - labelHitSlop.bottom,
       hitSlop: labelHitSlop,
