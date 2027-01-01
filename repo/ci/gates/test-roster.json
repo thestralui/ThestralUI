@@ -91,6 +91,9 @@
         "DialogSheetAdaptHandoff > live-publishes adapted Dialog prop updates without remounting content",
         "DialogSheetAdaptHandoff > releases adapted Dialog content after close during media handoff"
       ],
+      "tests/e2e/native/Drawer.test.ts": [
+        "Drawer > keeps filters usable with the keyboard and respects the owner on dismissal"
+      ],
       "tests/e2e/native/FieldForm.test.ts": [
         "FieldForm > validates required fields and focuses the first invalid native control"
       ],
@@ -212,6 +215,15 @@
         "Press targets with responders > selects a compact 64 by 40 tab from above its visible frame",
         "Press targets with responders > toggles the system switch at the edge of its 44 pt target"
       ],
+      "tests/e2e/native/Rating.test.ts": [
+        "Rating > adjusts both looks, clears a score and selects half a star from the RTL edge"
+      ],
+      "tests/e2e/native/ReorderableList.test.ts": [
+        "ReorderableList > moves a track by local drag and returns it with the row buttons"
+      ],
+      "tests/e2e/native/ResizablePanes.test.ts": [
+        "ResizablePanes > resizes the first pane from either side and leaves the other pane visible"
+      ],
       "tests/e2e/native/SelectAndroidOnPress.test.ts": [
         "SelectAndroidOnPress (#3436) > should allow multiple selections",
         "SelectAndroidOnPress (#3436) > should open the Select sheet when trigger is tapped",
@@ -291,10 +303,16 @@
         "ShorthandVariables > should render boxShadow with variable without crashing",
         "ShorthandVariables > should render plain boxShadow without variables"
       ],
+      "tests/e2e/native/SignaturePad.test.ts": [
+        "SignaturePad > captures finger strokes in both looks and submits a typed alternative"
+      ],
       "tests/e2e/native/StyleCompat.test.ts": [
         "native line-height metrics > matches raw native lengths for text, inputs, nesting and font scaling",
         "native line-height metrics > paints intermediate inherited ratios with the native driver",
         "native line-height metrics > paints intermediate inherited ratios with the reanimated driver"
+      ],
+      "tests/e2e/native/SwipeActionRow.test.ts": [
+        "SwipeActionRow > reveals drawn actions in both directions and activates the platform action"
       ],
       "tests/e2e/native/TabsOnInteraction.test.ts": [
         "TabsOnInteraction > should fire onInteraction when switching tabs",
@@ -362,6 +380,9 @@
         "DialogSheetAdaptHandoff > live-publishes adapted Dialog prop updates without remounting content",
         "DialogSheetAdaptHandoff > releases adapted Dialog content after close during media handoff"
       ],
+      "tests/e2e/native/Drawer.test.ts": [
+        "Drawer > keeps filters usable with the keyboard and respects the owner on dismissal"
+      ],
       "tests/e2e/native/FieldForm.test.ts": [
         "FieldForm > validates required fields and focuses the first invalid native control"
       ],
@@ -483,6 +504,15 @@
         "Press targets with responders > selects a compact 64 by 40 tab from above its visible frame",
         "Press targets with responders > toggles the system switch at the edge of its 44 pt target"
       ],
+      "tests/e2e/native/Rating.test.ts": [
+        "Rating > adjusts both looks, clears a score and selects half a star from the RTL edge"
+      ],
+      "tests/e2e/native/ReorderableList.test.ts": [
+        "ReorderableList > moves a track by local drag and returns it with the row buttons"
+      ],
+      "tests/e2e/native/ResizablePanes.test.ts": [
+        "ResizablePanes > resizes the first pane from either side and leaves the other pane visible"
+      ],
       "tests/e2e/native/SelectAndroidOnPress.test.ts": [
         "SelectAndroidOnPress (#3436) > should allow multiple selections",
         "SelectAndroidOnPress (#3436) > should open the Select sheet when trigger is tapped",
@@ -562,10 +592,16 @@
         "ShorthandVariables > should render boxShadow with variable without crashing",
         "ShorthandVariables > should render plain boxShadow without variables"
       ],
+      "tests/e2e/native/SignaturePad.test.ts": [
+        "SignaturePad > captures finger strokes in both looks and submits a typed alternative"
+      ],
       "tests/e2e/native/StyleCompat.test.ts": [
         "native line-height metrics > matches raw native lengths for text, inputs, nesting and font scaling",
         "native line-height metrics > paints intermediate inherited ratios with the native driver",
         "native line-height metrics > paints intermediate inherited ratios with the reanimated driver"
+      ],
+      "tests/e2e/native/SwipeActionRow.test.ts": [
+        "SwipeActionRow > reveals drawn actions in both directions and activates the platform action"
       ],
       "tests/e2e/native/TabsOnInteraction.test.ts": [
         "TabsOnInteraction > should fire onInteraction when switching tabs",
@@ -2266,6 +2302,12 @@
       "tests/web/DocumentReaderBrowser.test.ts": [
         "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
+      "tests/web/Drawer.test.tsx": [
+        "Tab stays in the drawer and Escape dismisses only the top layer",
+        "cancelling an edge drag restores the panel before a second drag closes it",
+        "the panel leaves a reachable backdrop at narrow widths",
+        "the system dialog follows both RTL edges and honors a refused dismissal"
+      ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
       ],
@@ -3067,6 +3109,11 @@
         "Tailwind View and Text keep body content and layout in stacks",
         "Theme persistence exposes the forced preference to descendants"
       ],
+      "tests/web/Rating.test.tsx": [
+        "Arabic digits and logical arrows fit a narrow row",
+        "arrow keys and endpoints select half stars in both looks",
+        "clearing a required rating shows the field error until the next selection"
+      ],
       "tests/web/RawAnimatedValue.test.tsx": [
         "Raw Animated.Value > animate in changes values over time",
         "Raw Animated.Value > animate out returns to initial values",
@@ -3129,6 +3176,16 @@
         "Render Prop > styled() render prop > renders button element when render=\"button\"",
         "Render Prop > styles are applied correctly > styled button has correct styles",
         "Render Prop > styles are applied correctly > styled nav has correct background"
+      ],
+      "tests/web/ReorderableList.test.tsx": [
+        "a jump mounts distant rows and move buttons keep the new position in view",
+        "a real drag moves once and a different list rejects the same track ID",
+        "keyboard pickup can be cancelled or dropped at the end"
+      ],
+      "tests/web/ResizablePanes.test.tsx": [
+        "Escape and lost capture revert a drag while release commits once",
+        "keyboard resizing follows the separator orientation and measured limits",
+        "stacking preserves the preferred percentage and RTL puts the first pane on the right"
       ],
       "tests/web/ResponderHostBrowser.test.ts": [
         "a keyboard avoiding host forwards its declared responder callbacks"
@@ -3343,6 +3400,11 @@
         "boxShadow with variable resolves correctly",
         "boxShadow without variables passes through unchanged"
       ],
+      "tests/web/SignaturePad.test.tsx": [
+        "a keyboard user can type a name and decide whether to discard it",
+        "captures one physical stroke per pen or mouse release and undoes to empty",
+        "lost capture discards the preview and leaves the page scrollable"
+      ],
       "tests/web/SliderForm.test.tsx": [
         "slider values participate in form submission"
       ],
@@ -3478,6 +3540,12 @@
       ],
       "tests/web/Surface.test.tsx": [
         "Surface: nothing on by default, facets opt-in, level re-binds the theme"
+      ],
+      "tests/web/SwipeActionRow.test.tsx": [
+        "a horizontal swipe only reveals and a new tap can still open the row",
+        "keyboard reveal, Escape and outside clicks leave the row untouched",
+        "the system fallback offers separate buttons and deletion needs confirmation",
+        "vertical touch motion yields to scrolling without activating the opener"
       ],
       "tests/web/SwitchStyled.test.tsx": [
         "styled Switch renders and toggles without errors"
@@ -4542,6 +4610,12 @@
       "tests/web/DocumentReaderBrowser.test.ts": [
         "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
+      "tests/web/Drawer.test.tsx": [
+        "Tab stays in the drawer and Escape dismisses only the top layer",
+        "cancelling an edge drag restores the panel before a second drag closes it",
+        "the panel leaves a reachable backdrop at narrow widths",
+        "the system dialog follows both RTL edges and honors a refused dismissal"
+      ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
       ],
@@ -5343,6 +5417,11 @@
         "Tailwind View and Text keep body content and layout in stacks",
         "Theme persistence exposes the forced preference to descendants"
       ],
+      "tests/web/Rating.test.tsx": [
+        "Arabic digits and logical arrows fit a narrow row",
+        "arrow keys and endpoints select half stars in both looks",
+        "clearing a required rating shows the field error until the next selection"
+      ],
       "tests/web/RawAnimatedValue.test.tsx": [
         "Raw Animated.Value > animate in changes values over time",
         "Raw Animated.Value > animate out returns to initial values",
@@ -5405,6 +5484,16 @@
         "Render Prop > styled() render prop > renders button element when render=\"button\"",
         "Render Prop > styles are applied correctly > styled button has correct styles",
         "Render Prop > styles are applied correctly > styled nav has correct background"
+      ],
+      "tests/web/ReorderableList.test.tsx": [
+        "a jump mounts distant rows and move buttons keep the new position in view",
+        "a real drag moves once and a different list rejects the same track ID",
+        "keyboard pickup can be cancelled or dropped at the end"
+      ],
+      "tests/web/ResizablePanes.test.tsx": [
+        "Escape and lost capture revert a drag while release commits once",
+        "keyboard resizing follows the separator orientation and measured limits",
+        "stacking preserves the preferred percentage and RTL puts the first pane on the right"
       ],
       "tests/web/ResponderHostBrowser.test.ts": [
         "a keyboard avoiding host forwards its declared responder callbacks"
@@ -5619,6 +5708,11 @@
         "boxShadow with variable resolves correctly",
         "boxShadow without variables passes through unchanged"
       ],
+      "tests/web/SignaturePad.test.tsx": [
+        "a keyboard user can type a name and decide whether to discard it",
+        "captures one physical stroke per pen or mouse release and undoes to empty",
+        "lost capture discards the preview and leaves the page scrollable"
+      ],
       "tests/web/SliderForm.test.tsx": [
         "slider values participate in form submission"
       ],
@@ -5754,6 +5848,12 @@
       ],
       "tests/web/Surface.test.tsx": [
         "Surface: nothing on by default, facets opt-in, level re-binds the theme"
+      ],
+      "tests/web/SwipeActionRow.test.tsx": [
+        "a horizontal swipe only reveals and a new tap can still open the row",
+        "keyboard reveal, Escape and outside clicks leave the row untouched",
+        "the system fallback offers separate buttons and deletion needs confirmation",
+        "vertical touch motion yields to scrolling without activating the opener"
       ],
       "tests/web/SwitchStyled.test.tsx": [
         "styled Switch renders and toggles without errors"
@@ -6679,6 +6779,12 @@
       "tests/web/DocumentReaderBrowser.test.ts": [
         "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
+      "tests/web/Drawer.test.tsx": [
+        "Tab stays in the drawer and Escape dismisses only the top layer",
+        "cancelling an edge drag restores the panel before a second drag closes it",
+        "the panel leaves a reachable backdrop at narrow widths",
+        "the system dialog follows both RTL edges and honors a refused dismissal"
+      ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
       ],
@@ -7480,6 +7586,11 @@
         "Tailwind View and Text keep body content and layout in stacks",
         "Theme persistence exposes the forced preference to descendants"
       ],
+      "tests/web/Rating.test.tsx": [
+        "Arabic digits and logical arrows fit a narrow row",
+        "arrow keys and endpoints select half stars in both looks",
+        "clearing a required rating shows the field error until the next selection"
+      ],
       "tests/web/RawAnimatedValue.test.tsx": [
         "Raw Animated.Value > animate in changes values over time",
         "Raw Animated.Value > animate out returns to initial values",
@@ -7542,6 +7653,16 @@
         "Render Prop > styled() render prop > renders button element when render=\"button\"",
         "Render Prop > styles are applied correctly > styled button has correct styles",
         "Render Prop > styles are applied correctly > styled nav has correct background"
+      ],
+      "tests/web/ReorderableList.test.tsx": [
+        "a jump mounts distant rows and move buttons keep the new position in view",
+        "a real drag moves once and a different list rejects the same track ID",
+        "keyboard pickup can be cancelled or dropped at the end"
+      ],
+      "tests/web/ResizablePanes.test.tsx": [
+        "Escape and lost capture revert a drag while release commits once",
+        "keyboard resizing follows the separator orientation and measured limits",
+        "stacking preserves the preferred percentage and RTL puts the first pane on the right"
       ],
       "tests/web/ResponderHostBrowser.test.ts": [
         "a keyboard avoiding host forwards its declared responder callbacks"
@@ -7756,6 +7877,11 @@
         "boxShadow with variable resolves correctly",
         "boxShadow without variables passes through unchanged"
       ],
+      "tests/web/SignaturePad.test.tsx": [
+        "a keyboard user can type a name and decide whether to discard it",
+        "captures one physical stroke per pen or mouse release and undoes to empty",
+        "lost capture discards the preview and leaves the page scrollable"
+      ],
       "tests/web/SliderForm.test.tsx": [
         "slider values participate in form submission"
       ],
@@ -7891,6 +8017,12 @@
       ],
       "tests/web/Surface.test.tsx": [
         "Surface: nothing on by default, facets opt-in, level re-binds the theme"
+      ],
+      "tests/web/SwipeActionRow.test.tsx": [
+        "a horizontal swipe only reveals and a new tap can still open the row",
+        "keyboard reveal, Escape and outside clicks leave the row untouched",
+        "the system fallback offers separate buttons and deletion needs confirmation",
+        "vertical touch motion yields to scrolling without activating the opener"
       ],
       "tests/web/SwitchStyled.test.tsx": [
         "styled Switch renders and toggles without errors"
@@ -11490,6 +11622,17 @@
       "tests/components/DividerStretch.native.test.tsx": [
         "a separator stretches across a centered column and a vertical one across a centered row"
       ],
+      "tests/components/DragSession.native.test.tsx": [
+        "a failed pan still permits a tap but an interrupted one never commits",
+        "a native recognizer can take over before or after the responder is cancelled",
+        "the responder path releases on Back, a second contact or termination"
+      ],
+      "tests/components/Drawer.web.test.tsx": [
+        "RTL edge drag cancels on Escape and disabled closes the drawer",
+        "a drag on a nested editor belongs to that editor only",
+        "a refused opening or dismissal leaves the page mounted",
+        "system modal honors backdrop policy and returns focus on Escape"
+      ],
       "tests/components/DrawnDirection.native.test.tsx": [
         "drawn iOS slider endpoints mirror the same inset at either end of a card",
         "drawn progress mirrors the fill translation when the physical origin is on the right",
@@ -14676,6 +14819,11 @@
         "one native slider and one native group stay inside a 160px card and reconcile edits",
         "vertical sliders use the native axis on Material and a rotated UISlider on UIKit"
       ],
+      "tests/components/Rating.web.test.tsx": [
+        "declined scores and clears leave the single submitted score unchanged",
+        "reconciles partial values silently and moves in logical order in RTL",
+        "required focuses the first choice and an accepted half star submits as a number"
+      ],
       "tests/components/ReaderFocus.android.test.tsx": [
         "Material reveal includes only mounted related choices with native context support set to false",
         "Material reveal includes only mounted related choices with native context support set to true",
@@ -14760,6 +14908,17 @@
         "replaces the debug SVG shapes on each safe-polygon mouse move",
         "web stylesheet updates preserve CSS as a text node",
         "writes the select scrollbar stylesheet through a text node"
+      ],
+      "tests/components/ReorderableList.web.test.tsx": [
+        "a large RTL collection pins a moving item and speaks localized positions",
+        "a refused move never announces and loading or read-only ends pickup",
+        "keyboard moves cancel on Escape and stale drops cannot move refreshed data",
+        "moves only accepted orders, announces once and submits one normalized array"
+      ],
+      "tests/components/ResizablePanes.web.test.tsx": [
+        "honors both pixel minima, suspends when cramped and restores the preference",
+        "logical arrows and explicit sizing actions update one localized value",
+        "vertical movement ignores RTL, a refusal leaves the panes unchanged and disabled keeps content usable"
       ],
       "tests/components/ResponderLifetime.web.test.tsx": [
         "URL-bearing anchors and their wrapped refs register the actual DOM element",
@@ -15044,6 +15203,13 @@
         "retains the largest viewport without measuring layout on each sheet render",
         "the visible viewport follows the larger of layout and inner height without reading layout"
       ],
+      "tests/components/SignaturePad.web.test.tsx": [
+        "a refused stroke, clear or method change preserves the accepted ink",
+        "accepts physical coordinates in RTL, ignores cancellation and undoes to null",
+        "an owner reset dismisses the old discard prompt and re-enables the pen",
+        "rejects a whole stroke at either budget while preserving endpoints",
+        "the typed method submits a discriminated value and requires confirmation to discard"
+      ],
       "tests/components/Skeleton.native.test.tsx": [
         "circles and rectangles resolve their dimensions and nested theme colors",
         "native Reduce Motion removes the shimmer and preserves the loading surface",
@@ -15281,6 +15447,11 @@
         "conditional fill and interaction agree during hover",
         "conditional fill and interaction agree during press",
         "interactive surfaces respect an object-only style configuration"
+      ],
+      "tests/components/SwipeActionRow.web.test.tsx": [
+        "logical swipe only reveals, cancellation and vertical motion yield to scrolling",
+        "reveal, cancel, activate and recycle leave covered actions inaccessible",
+        "system fallback is bypassed when locked and read-only navigation remains available"
       ],
       "tests/components/SwitchBinding.web.test.tsx": [
         "a measurement-only switch ref is not a DOM button",
