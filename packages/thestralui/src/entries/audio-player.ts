@@ -1,3 +1,5 @@
+'use client'
+
 import '../setup/integrations/transport'
 export {
   AudioPlayer,

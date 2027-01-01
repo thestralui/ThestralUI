@@ -1,3 +1,5 @@
+'use client'
+
 import '../setup/integrations/snap'
 export {
   Carousel,
