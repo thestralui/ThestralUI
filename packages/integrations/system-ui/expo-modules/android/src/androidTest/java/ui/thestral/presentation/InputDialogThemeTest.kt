@@ -334,7 +334,7 @@ class InputDialogThemeTest {
       val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
       for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
         val menu = materialInputButton(context)
-        val peer = MaterialButton(context)
+        val peer = MaterialButton(context, null, Material.attr.materialButtonOutlinedStyle)
         FrameLayout(context).apply { addView(menu); addView(peer) }
         for (label in listOf("Recommended", "Near me")) {
           for (button in listOf(menu, peer)) {

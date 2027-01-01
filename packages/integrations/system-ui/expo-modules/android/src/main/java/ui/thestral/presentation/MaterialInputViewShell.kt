@@ -80,7 +80,8 @@ internal fun materialSegmentGroup(context: Context) = MaterialButtonToggleGroup(
 internal fun materialSegmentButton(context: Context) =
   MaterialButton(context, null, R.attr.materialButtonOutlinedStyle)
 
-internal fun materialInputButton(context: Context) = MaterialButton(context)
+internal fun materialInputButton(context: Context) =
+  MaterialButton(context, null, R.attr.materialButtonOutlinedStyle)
 
 internal class MaterialSegmentScroll(context: Context, val group: MaterialButtonToggleGroup) :
   HorizontalScrollView(context) {
@@ -1082,8 +1083,8 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     val child = control ?: return
     val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-    naturalWidth = if (config.kind == "stepper" || (config.kind == "picker" && child is MaterialButton) ||
-      (config.kind == "color" && config.androidFitContent)) {
+    naturalWidth = if (config.kind == "stepper" ||
+      (child is MaterialButton && (config.kind != "color" || config.androidFitContent))) {
       child.measure(free, free)
       child.measuredWidth
     } else 0
