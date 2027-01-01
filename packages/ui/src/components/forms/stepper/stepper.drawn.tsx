@@ -186,7 +186,7 @@ export function StepperBody({
               role: 'group' as const,
               tabIndex: -1,
               'aria-label': label + ', ' + formatted,
-              onBlur: (e: React.FocusEvent<HTMLElement>) => {
+              onBlur: (e: React.FocusEvent<React.ComponentRef<'span'>>) => {
                 if (!containsTarget(e.currentTarget, e.relatedTarget)) field.onBlur()
               },
               onKeyDown: (e: React.KeyboardEvent) => {
