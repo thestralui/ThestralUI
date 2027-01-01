@@ -1,5 +1,14 @@
-import { type GestureResponderEvent } from 'react-native';
 import type { DragOwner } from '@thestralui/contracts/input/drag';
+import type { Contact } from '@thestralui/contracts/input/gestures';
+type Sample = Pick<Contact, 'pageX' | 'pageY'> & {
+    locationX: number;
+    locationY: number;
+    timestamp: number;
+    touches: readonly unknown[];
+};
+type Touch = {
+    nativeEvent: Sample;
+};
 type Translation = {
     translationX: number;
     translationY: number;
@@ -10,12 +19,12 @@ type Translation = {
 export declare function responderSession(owner: DragOwner, gesture: boolean): {
     release: () => void;
     handlers: {
-        onTouchStart: ({ nativeEvent: event }: GestureResponderEvent) => void;
-        onTouchEnd: ({ nativeEvent: event }: GestureResponderEvent) => void;
+        onTouchStart: ({ nativeEvent: event }: Touch) => void;
+        onTouchEnd: ({ nativeEvent: event }: Touch) => void;
         onTouchCancel(): void;
-        onMoveShouldSetResponderCapture?: (({ nativeEvent: event }: GestureResponderEvent) => boolean) | undefined;
-        onResponderMove?: (({ nativeEvent: event }: GestureResponderEvent) => boolean) | undefined;
-        onResponderRelease?: (({ nativeEvent: event }: GestureResponderEvent) => void) | undefined;
+        onMoveShouldSetResponderCapture?: (({ nativeEvent: event }: Touch) => boolean) | undefined;
+        onResponderMove?: (({ nativeEvent: event }: Touch) => boolean) | undefined;
+        onResponderRelease?: (({ nativeEvent: event }: Touch) => void) | undefined;
         onResponderTerminate?: (() => void) | undefined;
         onResponderTerminationRequest?: (() => boolean) | undefined;
     };
