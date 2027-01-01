@@ -32,6 +32,10 @@ export function AvatarGroup(props: AvatarGroupProps) {
       : numberFormat({ notation: 'compact', maximumFractionDigits: 0 }, locale).format(
           remaining
         )
+  const diameter = Math.max(
+    large ? 64 : 48,
+    (compact.length + 1) * (large ? 22 : 11) + 10
+  )
 
   return (
     <View
@@ -52,6 +56,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
         ) : (
           <View
             key={id}
+            position="relative"
             borderRadius={999}
             padding={2}
             backgroundColor="background"
@@ -77,11 +82,24 @@ export function AvatarGroup(props: AvatarGroupProps) {
         )
       )}
       {remaining > 0 && (
-        <View borderRadius={999} padding={2} backgroundColor="background">
+        <View
+          position="relative"
+          borderRadius={999}
+          padding={2}
+          backgroundColor="background"
+        >
           <Button
             native={system}
             circular
-            size="lg"
+            size="xl"
+            {...(isWeb && {
+              style: {
+                width: diameter,
+                height: diameter,
+                maxWidth: diameter,
+                maxHeight: diameter,
+              },
+            })}
             variant="filled"
             disabled={disabled}
             aria-label={
@@ -89,7 +107,15 @@ export function AvatarGroup(props: AvatarGroupProps) {
               `Show ${countText} more ${remaining === 1 ? 'member' : 'members'}`
             }
             textProps={
-              isWeb ? { style: { direction: 'ltr', unicodeBidi: 'isolate' } } : undefined
+              isWeb
+                ? {
+                    style: {
+                      direction: 'ltr',
+                      unicodeBidi: 'isolate',
+                      whiteSpace: 'nowrap',
+                    },
+                  }
+                : undefined
             }
             testID={testID && testID + '-more'}
             onPress={showAll}
