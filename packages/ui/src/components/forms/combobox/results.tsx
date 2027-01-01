@@ -54,6 +54,7 @@ export function useResults(
 
 export function Results({
   results,
+  direction,
   id,
   label,
   mode,
@@ -65,6 +66,7 @@ export function Results({
   readOnly,
 }: {
   results: ReturnType<typeof useResults>
+  direction: 'ltr' | 'rtl'
   id: string
   label: string
   mode: SelectMode
@@ -79,6 +81,7 @@ export function Results({
   const typography = useControlTypography('body')
   const caption = useControlTypography('footnote')
   const highContrast = useHighContrast()
+  const align = !isWeb && direction === 'rtl' ? ({ textAlign: 'right' } as const) : {}
   const hasHints = !isWeb && system && items.some((item) => item.shortcut)
   const [hintWidth, setHintWidth] = useState(0)
   const previous = useLeafMessage('kit.previous', 'Previous')
@@ -119,6 +122,7 @@ export function Results({
               {section && (
                 <Text
                   {...caption.text}
+                  {...align}
                   color="color-10"
                   paddingHorizontal={hasHints ? 16 : 12}
                   paddingTop={12}
@@ -145,6 +149,7 @@ export function Results({
                 >
                   <ListItem
                     native
+                    dir={direction}
                     flex={1}
                     title={item.label}
                     testID={item.testID}
@@ -189,7 +194,7 @@ export function Results({
                   borderColor={highlighted ? 'outline-color' : 'transparent'}
                   backgroundColor={highlighted ? 'color/10' : 'background'}
                 >
-                  <Text {...typography.text} flex={1} color="color">
+                  <Text {...typography.text} {...align} flex={1} color="color">
                     {item.label}
                   </Text>
                   {hint}

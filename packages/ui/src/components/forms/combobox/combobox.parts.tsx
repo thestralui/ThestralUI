@@ -329,6 +329,7 @@ export function Combobox(props: ComboboxProps) {
           placeholder={placeholder}
           {...(searchIcon && { paddingInlineStart: iconSize + 22 })}
           direction={direction}
+          {...(!isWeb && direction === 'rtl' && { textAlign: 'right' })}
           testID={visible ? testID : undefined}
           aria-autocomplete="list"
           aria-expanded={visible && open}
@@ -471,6 +472,7 @@ export function Combobox(props: ComboboxProps) {
             )}
             <Results
               results={results}
+              direction={direction}
               id={listId}
               label={label}
               mode={field.mode}
