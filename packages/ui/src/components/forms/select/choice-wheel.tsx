@@ -57,6 +57,7 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
   const current = Math.max(0, index)
   const [center, setCenter] = useState(current)
   const [height, setHeight] = useState(0)
+  const [rowHeight, setRowHeight] = useState(48)
   const measure = useMemo(
     () =>
       options.reduce(
@@ -72,6 +73,9 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
   const visibleCenter = Math.min(center, Math.max(0, options.length - 1))
   const start = list ? Math.floor(current / page) * page : Math.max(0, visibleCenter - 7)
   const end = Math.min(options.length, list ? start + page : center + 8)
+  // The list uses natural line heights. A fixed pixel cap can cut through
+  // the first or last label at accessibility font sizes.
+  const visibleRows = Math.min(end - start, 5, Math.max(3, Math.floor(280 / rowHeight)))
   const [revision, reconcile] = useReducer((n: number) => n + 1, 0)
   const scroller = useRef<ScrollView>(null)
   const session = useRef<SnapSession | undefined>(undefined)
@@ -257,8 +261,7 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
           position="relative"
           marginTop={-leading}
           marginBottom={-trailing}
-          height={extent * 5}
-          maxHeight={list ? 280 : undefined}
+          height={list ? rowHeight * visibleRows : extent * 5}
         >
           {!list && (
             <View
@@ -305,8 +308,11 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
                   testID={row.testID}
                   tabIndex={-1}
                   onLayout={
-                    list && i === index
-                      ? ({ nativeEvent: { layout } }) => revealChoice(scroller, layout)
+                    list && i === current
+                      ? ({ nativeEvent: { layout } }) => {
+                          if (layout.height > 0) setRowHeight(layout.height)
+                          revealChoice(scroller, layout)
+                        }
                       : undefined
                   }
                   height={list ? undefined : extent}
