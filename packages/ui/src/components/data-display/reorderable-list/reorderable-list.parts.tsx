@@ -39,6 +39,7 @@ type HandleProps = {
   active: boolean
   register(node: View | null): void
   start(touch: boolean): boolean
+  center(): number
   over(y: number): void
   finish(): void
   drop(token: string): void
@@ -54,6 +55,7 @@ function Handle({
   active,
   register,
   start,
+  center,
   over,
   finish,
   drop,
@@ -64,23 +66,25 @@ function Handle({
   const drag = useDragSession({
     axis: 'y',
     touchOnly: true,
-    disabled: !isWeb,
     owner: token,
     onStart() {
-      if (start(true)) top.current = pointerBounds(frame.current as Host).top
+      // UIKit and Android can take ownership first through the local card
+      // transfer. A finger pan on the grip also works without a system lift.
+      if (start(true))
+        top.current = isWeb ? pointerBounds(frame.current as Host).top : center()
     },
-    onMove({ y }) {
-      over(top.current + y)
+    onMove({ y, dy }) {
+      over(top.current + (isWeb ? y : dy))
     },
-    onEnd({ y }) {
-      over(top.current + y)
+    onEnd({ y, dy }) {
+      over(top.current + (isWeb ? y : dy))
       finish()
     },
     onCancel() {
       cancel(true)
     },
   })
-  return (
+  return drag.wrap(
     <View
       ref={(node) => {
         frame.current = node
@@ -100,6 +104,7 @@ function Handle({
         testID={testID && testID + '-handle-' + id}
       >
         <View
+          pointerEvents="none"
           minWidth={48}
           minHeight={48}
           alignItems="center"
@@ -210,6 +215,15 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
     [attach]
   )
   const scrollY = useRef(0)
+  const viewport = useRef(0)
+  const layouts = useRef(new WeakMap<View, { y: number; height: number }>())
+  function rowBox(id: string) {
+    const node = cells.current.get(id)
+    if (!node) return
+    if (isWeb) return pointerBounds(node as Host)
+    const layout = layouts.current.get(node)
+    if (layout) return { top: layout.y - scrollY.current, height: layout.height }
+  }
   const cursor = useRef(0)
   const reset = useEvent(() => {
     clearInterval(timer.current)
@@ -255,14 +269,13 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
     const scroll = scroller.current
     if (!current.current?.touch || !scroll) return
     cursor.current = y
-    const bounds = pointerBounds(scroll)
+    const bounds = isWeb ? pointerBounds(scroll) : { top: 0, bottom: viewport.current }
     let best = Infinity
     let index = -1
     let height = 60
     for (const row of list.rows) {
-      const node = cells.current.get(order[row.index])
-      if (!node) continue
-      const box = pointerBounds(node as Host)
+      const box = rowBox(order[row.index])
+      if (!box) continue
       const distance = Math.abs(box.top + box.height / 2 - y)
       if (distance < best) {
         index = row.index
@@ -322,6 +335,10 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
           nestedScrollEnabled
           role="list"
           ref={registerScroll}
+          onLayout={(event) => {
+            viewport.current = event.nativeEvent.layout.height
+            list.scrollProps.onLayout(event)
+          }}
           onScroll={(event) => {
             scrollY.current = event.nativeEvent.contentOffset.y
             list.scrollProps.onScroll(event)
@@ -341,7 +358,12 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
                   aria-label={name}
                   aria-posinset={index + 1}
                   aria-setsize={order.length}
-                  onLayout={onLayout}
+                  onLayout={(event) => {
+                    const node = cells.current.get(id)
+                    if (!isWeb && node)
+                      layouts.current.set(node, event.nativeEvent.layout)
+                    onLayout(event)
+                  }}
                   onFocus={() => focus(id)}
                   ref={(node) => {
                     if (node) cells.current.set(id, node)
@@ -374,6 +396,10 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
                         if (node) handles.current.set(id, node)
                         else handles.current.delete(id)
                         if (!index) field.controlRef.current = node
+                      }}
+                      center={() => {
+                        const box = rowBox(id)
+                        return box ? box.top + box.height / 2 : 0
                       }}
                       start={(touch) => {
                         if (current.current) return false
