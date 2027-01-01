@@ -188,6 +188,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
               <Fragment key={key}>
                 {gap > 0 && <View width={gap * width} flexShrink={0} />}
                 <View
+                  display={hidden && !width ? 'none' : 'flex'}
                   width={width || '100%'}
                   flexShrink={0}
                   height={hidden ? 0 : 'auto'}
@@ -198,11 +199,11 @@ export function Carousel<T>(props: CarouselProps<T>) {
                   accessibilityElementsHidden={hidden}
                   importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
                   pointerEvents={hidden ? 'none' : 'auto'}
-                  {...(isWeb && {
-                    inert: hidden,
-                    onFocusCapture: () => setFocused(key),
-                    onBlurCapture: () => setFocused(undefined),
-                  })}
+                  {...(isWeb && { inert: hidden })}
+                  onFocusCapture={() => setFocused(key)}
+                  onBlurCapture={() =>
+                    setFocused((old) => (old === key ? undefined : old))
+                  }
                 >
                   {renderItem(item, i)}
                 </View>

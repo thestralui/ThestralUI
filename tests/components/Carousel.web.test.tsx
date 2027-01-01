@@ -2,6 +2,7 @@ import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import type { ReactNode } from 'react'
+import { renderToString } from 'react-dom/server'
 import { Carousel } from 'thestralui/carousel'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -87,4 +88,22 @@ test('keeps the viewport inert outside the active slide and recovers the nearest
   expect(view.getByTestId('gallery-caption')).toHaveTextContent('Nothing here')
   view.rerender(scene(['B', 'A', 'D']))
   expect(view.getByRole('button', { name: 'A' })).toBeVisible()
+})
+
+test('shows the requested slide before the first viewport measurement', () => {
+  const root = document.createElement('div')
+  root.innerHTML = renderToString(wrap(<Carousel {...props} page={1} />))
+  document.body.append(root)
+  try {
+    const slides = root.querySelectorAll(
+      '[data-testid="gallery-viewport"] [role="group"]'
+    )
+    expect(slides).toHaveLength(3)
+    expect(slides[0]).not.toBeVisible()
+    expect(slides[1]).toBeVisible()
+    expect(slides[1]).toHaveTextContent('B')
+    expect(slides[2]).not.toBeVisible()
+  } finally {
+    root.remove()
+  }
 })
