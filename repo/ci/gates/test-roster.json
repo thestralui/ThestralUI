@@ -14065,6 +14065,9 @@
         "rejects an entire mixed batch when limited to photos and keeps read-only previews",
         "shows accepted media and removes only the selected ID"
       ],
+      "tests/components/MediaTextColor.native.test.tsx": [
+        "every media label, status, name, timer and transcript paints light text in dark mode"
+      ],
       "tests/components/MenuActions.native.test.tsx": [
         "Expo invokes both checkbox handlers and keeps the menu open",
         "SwiftUI distinguishes destructive checks and disables automatic dismissal on request",
