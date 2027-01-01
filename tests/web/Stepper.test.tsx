@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { setupPage } from './test-utils'
 
-test('holding stops at a bound and leaving cancels repeat', async ({ page }) => {
+test('holding stops at a bound and leaving cancels repeat', async ({
+  page,
+  browserName,
+}) => {
   await setupPage(page, { type: 'useCase', name: 'StepperCase' })
   const more = page.getByTestId('guests-increase')
   const less = page.getByTestId('guests-decrease')
@@ -20,7 +23,8 @@ test('holding stops at a bound and leaving cancels repeat', async ({ page }) => 
   await page.mouse.up()
   await expect(value).toHaveText('1')
   await more.focus()
-  await page.keyboard.press('Tab')
+  // On macOS WebKit, Option-Tab includes buttons in sequential navigation.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
   const bags = page.getByTestId('bags-host').getByRole('button').last()
   await expect(bags).toBeFocused()
   await bags.press('ArrowUp')
