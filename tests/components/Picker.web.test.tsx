@@ -4,6 +4,7 @@ import { Field, Form } from 'thestralui'
 import { Picker, type PickerOption } from 'thestralui/picker'
 import { Picker as Drawn } from 'thestralui/picker/same-style'
 import { afterEach, expect, test, vi } from 'vitest'
+import { connectSnap as connectNativeSnap } from '../../packages/platforms/native/src/rendering/snap'
 import { pickerOptions } from '../../packages/ui/src/components/forms/select/picker.model'
 import { wrap } from './controlFixture'
 
@@ -317,4 +318,50 @@ test('a missing key stays unselected while loading', () => {
   view.rerender(scene(true))
   fireEvent.submit(view.container.querySelector('form')!)
   expect(submit).toHaveBeenCalledExactlyOnceWith({ seat: '' }, expect.anything())
+})
+
+test('native keyboard scrolling settles without a drag and ignores corrections', () => {
+  vi.useFakeTimers()
+  const move = vi.fn()
+  const settle = vi.fn()
+  const scrollTo = vi.fn()
+  const snap = connectNativeSnap({ scrollTo }, move, settle, {
+    horizontal: true,
+    direction: 'rtl',
+    range: () => 400,
+  })
+  const event = (x: number) => ({ nativeEvent: { contentOffset: { x, y: 0 } } })
+  try {
+    snap.moveTo(100)
+    expect(scrollTo).toHaveBeenCalledWith({ x: 300, animated: false })
+    snap.onScroll?.(event(299.75))
+    expect(move).not.toHaveBeenCalled()
+    snap.onScroll?.(event(245))
+    vi.advanceTimersByTime(75)
+    snap.onScroll?.(event(200))
+    vi.advanceTimersByTime(99)
+    expect(settle).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(settle.mock.calls).toEqual([[200]])
+    snap.onMomentumScrollEnd?.(event(200))
+    snap.onScroll?.(event(180))
+    snap.moveTo(200)
+    snap.onScroll?.(event(200))
+    vi.runAllTimers()
+    expect(settle).toHaveBeenCalledTimes(1)
+    snap.onScrollBeginDrag?.()
+    snap.onScroll?.(event(120))
+    vi.advanceTimersByTime(150)
+    expect(settle).toHaveBeenCalledTimes(1)
+    snap.onScrollEndDrag?.(event(110))
+    snap.onMomentumScrollEnd?.(event(100))
+    expect(settle.mock.calls).toEqual([[200], [300]])
+    snap.dispose()
+    snap.onScroll?.(event(0))
+    vi.runAllTimers()
+    expect(settle).toHaveBeenCalledTimes(2)
+  } finally {
+    snap.dispose()
+    vi.useRealTimers()
+  }
 })

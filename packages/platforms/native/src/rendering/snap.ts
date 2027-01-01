@@ -6,6 +6,7 @@ export const connectSnap: ConnectSnap = (target, move, settle, axis) => {
     axis?.direction === 'rtl' ? Math.max(0, axis.range()) - x : x
   let active = false
   let dragging = false
+  let disposed = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let offset = 0
   function cancel() {
@@ -18,10 +19,14 @@ export const connectSnap: ConnectSnap = (target, move, settle, axis) => {
     settle(offset)
   }
   function scroll(event: SnapEvent) {
-    // No user drag precedes an echo of our own nonanimated correction.
-    if (!active) return
+    if (disposed) return
     const { x, y } = event.nativeEvent.contentOffset
-    offset = axis?.horizontal ? convert(x) : y
+    const next = axis?.horizontal ? convert(x) : y
+    // Keyboard and accessibility scrolls can arrive without a drag. Ignore
+    // pixel-rounded echoes of the last correction or settled position.
+    if (!active && Math.abs(next - offset) < 1) return
+    active = true
+    offset = next
     move(offset)
     clearTimeout(timer)
     if (!dragging) timer = setTimeout(finish, 100)
@@ -29,24 +34,29 @@ export const connectSnap: ConnectSnap = (target, move, settle, axis) => {
   return {
     moveTo(distance) {
       cancel()
+      offset = distance
       target.scrollTo(
         axis?.horizontal
           ? { x: convert(distance), animated: false }
           : { y: distance, animated: false }
       )
     },
-    dispose: cancel,
+    dispose() {
+      disposed = true
+      cancel()
+    },
     onScroll: scroll,
     onScrollBeginDrag() {
       clearTimeout(timer)
       active = dragging = true
     },
     onScrollEndDrag(event) {
+      if (!dragging) return
       dragging = false
       scroll(event)
     },
     onMomentumScrollEnd(event) {
-      if (dragging) return
+      if (!active || dragging) return
       scroll(event)
       finish()
     },
