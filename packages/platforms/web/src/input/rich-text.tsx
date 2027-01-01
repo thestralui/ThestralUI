@@ -122,6 +122,10 @@ export function EditorFrame({
           cancelable: true,
           clipboardData: data,
         })
+        // Firefox creates an empty transfer for synthetic clipboard events.
+        if (clean.clipboardData !== data) {
+          Object.defineProperty(clean, 'clipboardData', { value: data })
+        }
         forwarded.current = clean
         try {
           event.target.dispatchEvent(clean)

@@ -62,13 +62,9 @@ test('cleans supplied and pasted HTML before editing, submitting and previewing'
         '<a href="mailto:team@example.com" onclick="void 0">link</a>' +
         '<script>hidden script</script><img src="data:image/png;base64,AA==" onerror="void 0"></p></html>'
     )
-    target.dispatchEvent(
-      new ClipboardEvent('paste', {
-        bubbles: true,
-        cancelable: true,
-        clipboardData: data,
-      })
-    )
+    const paste = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(paste, 'clipboardData', { value: data })
+    target.dispatchEvent(paste)
   })
   await expect(page.getByTestId('rich-html')).toHaveText(
     '<p><i>Keep</i> this <a href="mailto:team@example.com">link</a></p>'
