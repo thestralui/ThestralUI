@@ -5,7 +5,7 @@ type Result = Suggestion & {
     section?: string;
     shortcut?: string;
 };
-export declare function useResults(items: Result[], values: string[], open: boolean, fontSize: number): {
+export declare function useResults(items: Result[], values: string[], open: boolean, fontSize: number, maxHeight: number): {
     items: Result[];
     active: {
         id: string;
