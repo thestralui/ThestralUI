@@ -2452,6 +2452,33 @@ class MaterialPickerLayoutTest {
     }
   }
 
+  @Test fun pickerAndColorActionsUseTheActiveMaterialPalette() {
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      scenario.onActivity { activity ->
+        for (dark in listOf(false, true)) {
+          val context = activity.materialTheme(dark)
+          val config = InputConfiguration().apply {
+            label = "Color"
+            value = "#11ccdd"
+            options = listOf(InputChoice().apply { label = "Blue"; value = "#11ccdd" })
+          }
+          fun checkAction(dialog: AlertDialog, which: Int) {
+            val button = dialog.getButton(which)
+            assertEquals(MaterialColors.getColor(button, androidx.appcompat.R.attr.colorPrimary), button.currentTextColor)
+          }
+          val menu = createInputChoiceDialog(context, config) {}
+          menu.show()
+          checkAction(menu, AlertDialog.BUTTON_NEGATIVE)
+          menu.dismiss()
+          val editor = showInputColor(context, config) {}
+          checkAction(editor, AlertDialog.BUTTON_POSITIVE)
+          checkAction(editor, AlertDialog.BUTTON_NEGATIVE)
+          editor.dismiss()
+        }
+      }
+    }
+  }
+
   @Test fun repeatedOrCancelledColorConfirmationsCannotCommitStaleEdits() {
     val changes = mutableListOf<String>()
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
