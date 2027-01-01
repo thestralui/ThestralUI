@@ -1,5 +1,4 @@
-import { Field } from 'thestralui'
-import { BoundInput } from 'thestralui/bound-input'
+import { Field, Input } from 'thestralui'
 
 export const summary =
   'Connect a labeled route input with its description and validation message.'
@@ -19,7 +18,7 @@ export default function Example() {
       gap={6}
     >
       <Field.Label>Waypoint name</Field.Label>
-      <BoundInput required />
+      <Input required />
       <Field.Description>Use the name printed on the trail marker.</Field.Description>
       <Field.Error />
     </Field>
