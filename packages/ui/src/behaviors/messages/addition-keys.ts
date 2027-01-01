@@ -6,4 +6,5 @@ export interface AdditionMessages {
   'number.range'?: string
   'number.precision'?: string
   'number.sign'?: string
+  'phone.country'?: string
 }

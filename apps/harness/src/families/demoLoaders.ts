@@ -37,6 +37,7 @@ export const demoLoaders = {
   ListItemDemoFixture: () => require('./ListItemDemoFixture').ListItemDemoFixture,
   MenuDemoFixture: () => require('./MenuDemoFixture').MenuDemoFixture,
   NumberFieldCase: () => require('../usecases/NumberFieldCase').NumberFieldCase,
+  PhoneFieldCase: () => require('../usecases/PhoneFieldCase').PhoneFieldCase,
   PopoverDemoFixture: () => require('./PopoverDemoFixture').PopoverDemoFixture,
   PopperDemoFixture: () => require('./PopperDemoFixture').PopperDemoFixture,
   PortalDemoFixture: () => require('./PortalDemoFixture').PortalDemoFixture,

@@ -803,6 +803,16 @@
         "react-native-gesture-handler",
       ],
     },
+    "packages/integrations/input/libphonenumber-js": {
+      "name": "@thestralui/libphonenumber-js",
+      "version": "4.1.0",
+      "dependencies": {
+        "libphonenumber-js": "1.13.19",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+      },
+    },
     "packages/integrations/motion/motion": {
       "name": "@thestralui/motion",
       "version": "4.1.0",
@@ -1099,6 +1109,7 @@
         "@thestralui/expo-ui": "workspace:*",
         "@thestralui/floating-ui": "workspace:*",
         "@thestralui/gesture-handler": "workspace:*",
+        "@thestralui/libphonenumber-js": "workspace:*",
         "@thestralui/icons": "workspace:*",
         "@thestralui/motion": "workspace:*",
         "@thestralui/native": "workspace:*",
@@ -2968,6 +2979,8 @@
     "@thestralui/font-silkscreen": ["@thestralui/font-silkscreen@workspace:packages/content/fonts/silkscreen"],
 
     "@thestralui/gesture-handler": ["@thestralui/gesture-handler@workspace:packages/integrations/input/gesture-handler"],
+
+    "@thestralui/libphonenumber-js": ["@thestralui/libphonenumber-js@workspace:packages/integrations/input/libphonenumber-js"],
 
     "@thestralui/helpers-thestralui-test": ["@thestralui/helpers-thestralui-test@workspace:tests/packages/helpers-thestralui"],
 
