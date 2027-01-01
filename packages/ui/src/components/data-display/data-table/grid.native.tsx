@@ -63,19 +63,20 @@ function rowLabel<T>(table: Table<T>, row: TableRow<T>) {
   ].join('. ')
 }
 
-function textAlign<T>(table: Table<T>, column: Column<T>) {
-  const align = column.align ?? 'start'
-  return align === 'center'
-    ? 'center'
-    : (align === 'start') === (table.direction === 'ltr')
-      ? 'left'
-      : 'right'
+// Yoga mirrors logical edges along with the bands. Keep the text boxes
+// aligned to those edges even for a Latin value in an RTL table.
+function alignment<T>(column: Column<T>) {
+  return column.align === 'end'
+    ? 'flex-end'
+    : column.align === 'center'
+      ? 'center'
+      : 'flex-start'
 }
 
 function heading<T>(table: Table<T>, column: Column<T>) {
   if (!canSort(column))
     return (
-      <Text {...table.text.text} color="color" textAlign={textAlign(table, column)}>
+      <Text {...table.text.text} color="color" alignSelf={alignment(column)}>
         {column.header}
       </Text>
     )
@@ -87,13 +88,7 @@ function heading<T>(table: Table<T>, column: Column<T>) {
       testID={table.testID && table.testID + '-sort-' + column.id}
       accessibilityLabel={sort.label + ', ' + sort.state}
       variant="plain"
-      alignSelf={
-        column.align === 'end'
-          ? 'flex-end'
-          : column.align === 'center'
-            ? 'center'
-            : 'flex-start'
-      }
+      alignSelf={alignment(column)}
       paddingHorizontal={0}
       icon={column.align === 'end' ? sort.symbol : undefined}
       iconAfter={column.align === 'end' ? undefined : sort.symbol}
@@ -109,13 +104,13 @@ function data<T>(table: Table<T>, column: Column<T>, row: TableRow<T>): ReactNod
     const cell = column.renderCell(row.data)
     if (typeof cell !== 'string' && typeof cell !== 'number') return cell
     return (
-      <Text {...table.text.text} color="color" textAlign={textAlign(table, column)}>
+      <Text {...table.text.text} color="color" alignSelf={alignment(column)}>
         {cell}
       </Text>
     )
   }
   return (
-    <Text {...table.text.text} color="color" textAlign={textAlign(table, column)}>
+    <Text {...table.text.text} color="color" alignSelf={alignment(column)}>
       {column.text(row.data)}
     </Text>
   )
@@ -176,7 +171,7 @@ function Records<T>({ table }: { table: Table<T> }) {
                     color="color-10"
                     fontWeight="600"
                     {...caption.text}
-                    textAlign={textAlign(table, c)}
+                    alignSelf={alignment(c)}
                   >
                     {c.header}
                   </Text>
