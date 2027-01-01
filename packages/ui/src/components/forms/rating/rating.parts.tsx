@@ -317,7 +317,7 @@ export function Rating(props: RatingProps) {
           alignItems="center"
           flexWrap="wrap"
           gap={8}
-          maxWidth="100%"
+          width="100%"
         >
           <Text
             {...typography.text}
@@ -336,7 +336,6 @@ export function Rating(props: RatingProps) {
               size="sm"
               textProps={isWeb || !system ? action.text : undefined}
               minHeight={minimum}
-              maxWidth="100%"
               testID={testID && testID + '-clear'}
               disabled={locked || score == null}
               onPress={() => edit(null)}
