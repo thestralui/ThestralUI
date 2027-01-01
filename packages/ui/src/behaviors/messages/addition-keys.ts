@@ -22,6 +22,18 @@ export interface AdditionMessages {
   'pick.type'?: string
   'pick.unavailable'?: string
   'pick.unnamed'?: string
+  'player.buffering'?: string
+  'player.interrupted'?: string
+  'player.mute'?: string
+  'player.network'?: string
+  'player.pause'?: string
+  'player.play'?: string
+  'player.replay'?: string
+  'player.seek'?: string
+  'player.transcript'?: string
+  'player.unavailable'?: string
+  'player.unmute'?: string
+  'player.unsupported'?: string
   'qr.tooLong'?: string
   'qr.tooSmall'?: string
 }
