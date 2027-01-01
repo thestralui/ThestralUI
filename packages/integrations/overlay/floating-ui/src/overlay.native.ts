@@ -53,8 +53,12 @@ export function overlayMiddleware<Root>(
     name: 'overlayPosition',
     async fn({ x, y, middlewareData, elements }) {
       const frame = middlewareData.overlayFrame?.rect
-      if (frame) return { x: x - frame.x, y: y - frame.y }
-      return relativePosition(elements.floating, x, y)
+      // The dialog bounds every panel. Only a portal draws directly in
+      // the dialog body. Inline panels use their own parent's origin.
+      const position = await relativePosition(elements.floating, x, y)
+      if (frame && position.x == null && position.y == null)
+        return { x: x - frame.x, y: y - frame.y }
+      return position
     },
   }
   const bounded = (middleware ?? [])

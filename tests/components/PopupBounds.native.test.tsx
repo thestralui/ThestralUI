@@ -181,6 +181,16 @@ test('positions are localized to an inline native parent in window coordinates',
       elements,
     } as never)
   ).toMatchObject({ x: 62, y: 50 })
+  // A native dialog bounds the panel, but an inline panel still draws
+  // in its immediate parent, which can be inset from the dialog body.
+  expect(
+    await middleware('overlayPosition').fn({
+      x: 96,
+      y: 101,
+      middlewareData: { overlayFrame: { rect: { x: 8, y: 10 } } },
+      elements,
+    } as never)
+  ).toMatchObject({ x: 62, y: 50 })
 })
 test('a drawn menu constrains its panel to the viewport by default', async () => {
   const { Menu } = createBaseMenu()
@@ -318,6 +328,14 @@ test('a portal positions a panel in the window even when Fabric reports its sour
     expect(refs.setFloating).toHaveBeenCalledWith(panel)
     const { x, y } = await position(panel)
     expect([x, y]).toEqual([96, 101])
+    expect(
+      await middleware('overlayPosition').fn({
+        x,
+        y,
+        middlewareData: { overlayFrame: { rect: { x: 8, y: 10 } } },
+        elements: { ...elements, floating: panel },
+      } as never)
+    ).toMatchObject({ x: 88, y: 91 })
 
     // The native positioning engine adds the Android status bar height
     // to measureInWindow. Edge-to-edge Fabric already includes it.
