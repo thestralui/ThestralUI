@@ -1673,6 +1673,22 @@
     ]
   },
   {
+    "id": "drawer",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/drawer:Drawer"
+    ],
+    "doc": "docs/reference/components/drawer/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DrawerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Drawer.web.test.tsx",
+      "tests/e2e/native/Drawer.test.ts",
+      "tests/web/Drawer.test.tsx"
+    ]
+  },
+  {
     "id": "empty",
     "owner": "thestral-ui",
     "exports": [

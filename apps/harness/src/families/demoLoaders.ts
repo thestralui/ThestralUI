@@ -19,6 +19,7 @@ export const demoLoaders = {
   DialogDemoFixture: () => require('./DialogDemoFixture').DialogDemoFixture,
   DismissableDemoFixture: () =>
     require('./DismissableDemoFixture').DismissableDemoFixture,
+  DrawerCase: () => require('../usecases/DrawerCase').DrawerCase,
   EnsureFlexedDemoFixture: () =>
     require('./EnsureFlexedDemoFixture').EnsureFlexedDemoFixture,
   FieldDemoFixture: () => require('./FieldDemoFixture').FieldDemoFixture,

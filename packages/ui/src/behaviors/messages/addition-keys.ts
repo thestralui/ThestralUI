@@ -2,6 +2,8 @@
 export interface AdditionMessages {
   'code.progress'?: string
   'code.invalid'?: string
+  'drawer.close'?: string
+  'drawer.open'?: string
   'rating.clear'?: string
   'rating.empty'?: string
   'rating.score'?: string
