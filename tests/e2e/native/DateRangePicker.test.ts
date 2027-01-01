@@ -18,8 +18,11 @@ describe('DateRangePicker', () => {
         .toBeVisible()
         .withTimeout(10000)
       // Send two distinct taps at the same iOS coordinates, outside the double-tap interval.
-      if (device.getPlatform() === 'ios')
-        await new Promise((done) => setTimeout(done, 400))
+      if (device.getPlatform() === 'ios') {
+        await new Promise<void>((done) => {
+          setTimeout(done, 400)
+        })
+      }
       await day.tap()
     })
     await waitFor(element(by.text('End date · Dec 19, 2024')))
