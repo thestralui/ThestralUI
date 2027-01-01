@@ -288,6 +288,15 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
                 key={row.value}
                 testID={row.testID}
                 tabIndex={-1}
+                onLayout={
+                  list && i === index
+                    ? ({ nativeEvent: { layout } }) =>
+                        scroller.current?.scrollTo({
+                          y: Math.max(0, layout.y - layout.height * 2),
+                          animated: false,
+                        })
+                    : undefined
+                }
                 height={list ? undefined : extent}
                 minHeight={list ? 48 : undefined}
                 paddingHorizontal={6}

@@ -32,7 +32,9 @@ export function ColorPickerFixture() {
           value={highlight}
           onValueChange={setHighlight}
         />
-        <Text testID="highlight-value">{highlight}</Text>
+        <Text testID="highlight-value" direction="ltr">
+          {highlight}
+        </Text>
       </Field>
     </YStack>
   )

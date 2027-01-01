@@ -157,6 +157,7 @@ function DrawnChoices(props: Choices) {
               value={item.value}
               testID={item.testID}
               disabled={item.disabled}
+              opacity={item.disabled ? 0.45 : 1}
             >
               <Select.ItemText>{item.label}</Select.ItemText>
               <Select.ItemIndicator />

@@ -7,6 +7,7 @@ import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useDidFinishSSR } from '../../../runtime/hydration'
 import { containsTarget } from '../../../runtime/overlay/roving'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
+import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
 import type { ThestralUIElement } from '../../../styling/types/types'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
@@ -65,6 +66,9 @@ function DateField({ Host, ...props }: BodyProps) {
   const value = field.value
   const instant = value.getTime()
   useIsomorphicLayoutEffect(() => setGap(false), [instant, mode, presentation, Host])
+  const large = useAccessibleLayout()
+  // The browser's fixed seven-column calendar cannot wrap enlarged date numbers.
+  const dateList = isWeb && Host && large && presentation === 'inline' && mode !== 'time'
   const compact = presentation === 'compact' && !Host
   const choice = useChoiceDraft(value, field.setValue, {
     equals: sameInstant,
@@ -171,20 +175,33 @@ function DateField({ Host, ...props }: BodyProps) {
             role="group"
             tabIndex={-1}
             ref={controlRef}
-            testID={Host ? undefined : testID}
+            testID={Host && !dateList ? undefined : testID}
             gap={8}
             onBlur={(event) => {
               if (!isWeb || !containsTarget(event.currentTarget, event.relatedTarget))
                 onBlur()
             }}
           >
-            {Host ? (
-              <Host
+            {dateList && (
+              <MonthGrid
                 {...common}
+                system
+                firstDayOfWeek={firstDayOfWeek}
                 value={value}
-                missing={() => setGap(true)}
-                onValueChange={edit}
+                onValueChange={(day) => edit(editLocal(value, range, day))}
               />
+            )}
+            {Host ? (
+              (!dateList || mode === 'datetime') && (
+                <Host
+                  {...common}
+                  mode={dateList ? 'time' : mode}
+                  testID={dateList && testID ? testID + '-time' : testID}
+                  value={value}
+                  missing={() => setGap(true)}
+                  onValueChange={edit}
+                />
+              )
             ) : (
               <SameStyle>{editor}</SameStyle>
             )}

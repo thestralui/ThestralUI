@@ -26,3 +26,22 @@ test('a compact dialog applies the chosen day once', async ({ page }) => {
   await expect(page.getByTestId('visit-day')).toHaveText('29')
   await expect(page.getByTestId('visit-surface')).toBeHidden()
 })
+
+test('enlarged text keeps the selected date visible in both inline calendars', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 1000 })
+  await page.addStyleTag({
+    content:
+      'html,body,input,button,label,span{font-size:30px!important;line-height:1.3!important}',
+  })
+  const arrival = page.getByTestId('arrival-2024-01-31')
+  await expect(arrival).toHaveText(/January/)
+  await expect(arrival).toBeInViewport()
+  const returning = page.getByTestId('return-2024-02-29')
+  await expect(returning).toHaveText(/February/)
+  await page.getByTestId('return').scrollIntoViewIfNeeded()
+  await expect(returning).toBeInViewport()
+  await returning.press('ArrowLeft')
+  await expect(page.getByTestId('return-2024-02-28')).toBeFocused()
+})
