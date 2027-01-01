@@ -1,4 +1,4 @@
-import { numberFormat } from '../../../runtime/numberFormat'
+import { numberFormat } from '../../../runtime/numberFormat.model'
 import {
   observeSlider,
   preventRailScroll,

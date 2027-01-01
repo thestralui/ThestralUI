@@ -1,4 +1,4 @@
-import { numberFormat } from '../../../runtime/numberFormat'
+import { numberFormat } from '../../../runtime/numberFormat.model'
 export type ChartMark = 'bar' | 'line' | 'area' | 'point'
 
 export type ChartDatum = {

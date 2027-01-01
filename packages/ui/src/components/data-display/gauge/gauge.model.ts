@@ -1,4 +1,4 @@
-import { numberFormat } from '../../../runtime/numberFormat'
+import { numberFormat } from '../../../runtime/numberFormat.model'
 import { inputRange } from '@thestralui/core/controls/range'
 
 // Track thickness is shared with the native meter, including flat-color fallbacks.
