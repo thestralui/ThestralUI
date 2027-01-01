@@ -1,10 +1,10 @@
-import { YStack } from 'thestralui'
 import { CarouselFixture } from '../families/CarouselFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function CarouselCase() {
   return (
-    <YStack width="100%" maxWidth={440} padding={16}>
+    <DemoFrame>
       <CarouselFixture />
-    </YStack>
+    </DemoFrame>
   )
 }

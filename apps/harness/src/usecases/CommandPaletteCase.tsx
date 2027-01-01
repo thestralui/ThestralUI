@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Button, Dialog, Text, YStack } from 'thestralui'
+import { Button, Dialog, Text } from 'thestralui'
 import { CommandPalette } from 'thestralui/command-palette'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function CommandPaletteCase() {
   const [count, setCount] = useState(0)
@@ -21,7 +22,7 @@ export function CommandPaletteCase() {
     },
   ]
   return (
-    <YStack width="100%" maxWidth={480} gap={16} padding={16}>
+    <DemoFrame maxWidth={480} gap={16}>
       <CommandPalette
         label={system ? 'Quick actions' : 'Project actions'}
         testID={system ? 'quick' : 'actions'}
@@ -46,6 +47,6 @@ export function CommandPaletteCase() {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog>
-    </YStack>
+    </DemoFrame>
   )
 }

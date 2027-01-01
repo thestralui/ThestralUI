@@ -1,9 +1,9 @@
-import { YStack } from 'thestralui'
+import { DemoFrame } from '../families/DemoFrame'
 import { Calendar } from 'thestralui/calendar'
 import { CalendarFixture } from '../families/CalendarFixture'
 export function CalendarCase() {
   return (
-    <YStack width="100%" maxWidth={480} gap={20} padding={12}>
+    <DemoFrame maxWidth={480} gap={20} padding={12}>
       <CalendarFixture />
       <Calendar
         label="الموعد"
@@ -13,6 +13,6 @@ export function CalendarCase() {
         locale="ar-EG-u-nu-arab"
         defaultValue={new Date(2024, 11, 31)}
       />
-    </YStack>
+    </DemoFrame>
   )
 }

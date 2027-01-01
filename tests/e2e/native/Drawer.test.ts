@@ -1,8 +1,9 @@
-import { by, device, element, expect, waitFor } from 'detox'
+import { device, expect, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
 import { useSoftwareKeyboard } from './utils/keyboard'
+import { controlParts } from './utils/navigation'
 
-const part = (name: string) => element(by.id('drawer-' + name))
+const part = controlParts('drawer')
 
 describe('Drawer', () => {
   useSoftwareKeyboard()

@@ -1,12 +1,10 @@
 import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { useState, createRef, type ComponentRef } from 'react'
 import { Field, Form, Input, TextArea } from 'thestralui'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
+import { ControlProvider } from './controlFixture'
 
-const config = createThestralUI(getDefaultThestralUIConfig())
 afterEach(cleanup)
 
 test('text editors preserve event targets, submit once and recover from disabled', () => {
@@ -14,7 +12,7 @@ test('text editors preserve event targets, submit once and recover from disabled
   const change = vi.fn()
   const focus = vi.fn()
   const scene = (disabled: boolean) => (
-    <ThestralUIProvider config={config}>
+    <ControlProvider>
       <Form onSubmit={submit}>
         <Field name="notes">
           <Field.Item>
@@ -31,7 +29,7 @@ test('text editors preserve event targets, submit once and recover from disabled
           </Field.Item>
         </Field>
       </Form>
-    </ThestralUIProvider>
+    </ControlProvider>
   )
   const view = render(scene(true))
   const form = view.container.querySelector('form')!
@@ -74,9 +72,9 @@ test('a delayed controlled edit clears errors only after acceptance', async () =
     )
   }
   const view = render(
-    <ThestralUIProvider config={config}>
+    <ControlProvider>
       <Owner />
-    </ThestralUIProvider>
+    </ControlProvider>
   )
   const input = view.getByRole('textbox', { name: 'Email' })
   expect(editor.current).toBe(input)
@@ -99,13 +97,13 @@ test('a refused proposal can be requested again on a later edit', async () => {
   const change = vi.fn()
   const submit = vi.fn()
   const view = render(
-    <ThestralUIProvider config={config}>
+    <ControlProvider>
       <Form onSubmit={submit}>
         <Field name="town">
           <Input value="Leeds" onChangeText={change} />
         </Field>
       </Form>
-    </ThestralUIProvider>
+    </ControlProvider>
   )
   const input = view.getByRole('textbox')
   for (let count = 1; count <= 2; count++) {

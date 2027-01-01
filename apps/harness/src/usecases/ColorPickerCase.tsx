@@ -1,10 +1,11 @@
-import { Field, YStack } from 'thestralui'
+import { Field } from 'thestralui'
 import { ColorPicker } from 'thestralui/color-picker'
 import { ColorPickerFixture } from '../families/ColorPickerFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function ColorPickerCase() {
   return (
-    <YStack width="100%" maxWidth={480} gap={20} padding={16}>
+    <DemoFrame maxWidth={480} gap={20}>
       <ColorPickerFixture />
       <Field name="outline" gap={8}>
         <Field.Label>Outline</Field.Label>
@@ -40,6 +41,6 @@ export function ColorPickerCase() {
           defaultValue="#1f2d3c"
         />
       </Field>
-    </YStack>
+    </DemoFrame>
   )
 }

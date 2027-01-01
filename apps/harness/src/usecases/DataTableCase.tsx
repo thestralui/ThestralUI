@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button, Text, XStack, YStack } from 'thestralui'
 import { DataTable, type Column, type Sort } from 'thestralui/data-table'
+import { DemoFrame } from '../families/DemoFrame'
 
 const invoices = [
   { id: 'A-12', customer: 'North Pier', amount: 90 },
@@ -74,7 +75,7 @@ export function DataTableCase() {
   }, [remote, page, sort])
 
   return (
-    <YStack width="100%" maxWidth={640} padding={16} gap={12}>
+    <DemoFrame maxWidth={640} gap={12}>
       <XStack flexWrap="wrap" gap={8}>
         <Button testID="table-look" onPress={() => setNative(!native)}>
           {native ? 'Shared look' : 'System look'}
@@ -125,6 +126,6 @@ export function DataTableCase() {
           onValueChange={setSelected}
         />
       </YStack>
-    </YStack>
+    </DemoFrame>
   )
 }

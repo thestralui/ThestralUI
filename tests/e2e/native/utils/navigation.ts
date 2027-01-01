@@ -6,6 +6,10 @@
 import { by, device, element, waitFor } from 'detox'
 import { withSync } from './detox'
 
+export function controlParts(prefix: string) {
+  return (name: string) => element(by.id(prefix + '-' + name))
+}
+
 /**
  * Fast navigation to any test case using the quick-nav grid
  * Taps the toggle button to expand the section, then taps the target test case

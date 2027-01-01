@@ -1,10 +1,10 @@
 import { Steps } from 'thestralui/steps'
-import { YStack } from 'thestralui'
 import { StepsFixture } from '../families/StepsFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function StepsCase() {
   return (
-    <YStack width="100%" maxWidth={480} padding={16} gap={16}>
+    <DemoFrame maxWidth={480} gap={16}>
       <StepsFixture />
       <Steps
         testID="empty"
@@ -22,6 +22,6 @@ export function StepsCase() {
         locale="ar-EG-u-nu-arab"
         currentLabel="الحالية"
       />
-    </YStack>
+    </DemoFrame>
   )
 }

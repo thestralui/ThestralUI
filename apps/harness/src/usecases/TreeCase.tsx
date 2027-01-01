@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Button, Text, XStack, YStack } from 'thestralui'
+import { Button, Text, XStack } from 'thestralui'
 import { Tree, type TreeNode } from 'thestralui/tree'
+import { DemoFrame } from '../families/DemoFrame'
 
 const inbox = {
   id: 'inbox',
@@ -22,7 +23,7 @@ export function TreeCase() {
     ? { id: 'shared', label: 'Shared', children: [{ id: 'team', label: 'Team' }] }
     : { id: 'shared', label: 'Shared', error: 'Could not load folders' }
   return (
-    <YStack width="100%" maxWidth={480} padding={16} gap={12}>
+    <DemoFrame maxWidth={480} gap={12}>
       <XStack gap={8} flexWrap="wrap">
         <Button testID="tree-look" onPress={() => setSystem(!system)}>
           {system ? 'Shared look' : 'System look'}
@@ -48,6 +49,6 @@ export function TreeCase() {
           if (id === 'shared') setRetried(true)
         }}
       />
-    </YStack>
+    </DemoFrame>
   )
 }

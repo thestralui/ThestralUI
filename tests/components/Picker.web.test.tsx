@@ -1,18 +1,12 @@
 import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import type { ReactNode } from 'react'
 import { Field, Form } from 'thestralui'
 import { Picker, type PickerOption } from 'thestralui/picker'
 import { Picker as Drawn } from 'thestralui/picker/same-style'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
 import { pickerOptions } from '../../packages/ui/src/components/forms/select/picker.model'
+import { wrap } from './controlFixture'
 
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
 const seats: readonly PickerOption[] = [
   { label: 'Aisle', value: 'a' },
   { label: 'Middle', value: 'm', disabled: true },

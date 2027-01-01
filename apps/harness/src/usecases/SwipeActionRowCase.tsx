@@ -3,12 +3,13 @@ import { Button, Text, XStack, YStack } from 'thestralui'
 import { MessageProvider } from 'thestralui/styling'
 import { SwipeActionRow } from 'thestralui/swipe-action-row'
 import { SwipeActionRowFixture } from '../families/SwipeActionRowFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function SwipeActionRowCase() {
   const [saved, setSaved] = useState(false)
   const [draft, setDraft] = useState<'ready' | 'confirm' | 'deleted'>('ready')
   return (
-    <YStack width="100%" maxWidth={440} gap={16} padding={16}>
+    <DemoFrame gap={16}>
       <SwipeActionRowFixture />
       <MessageProvider
         messages={{
@@ -54,6 +55,6 @@ export function SwipeActionRowCase() {
           </XStack>
         </YStack>
       )}
-    </YStack>
+    </DemoFrame>
   )
 }

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Text, YStack } from 'thestralui'
+import { Text } from 'thestralui'
 import { ReorderableList } from 'thestralui/reorderable-list'
 import { MessageProvider } from 'thestralui/styling'
 import { ReorderableListFixture } from '../families/ReorderableListFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 function makeQueue() {
   const numbers = new Intl.NumberFormat('ar-EG-u-nu-arab')
@@ -16,7 +17,7 @@ export function ReorderableListCase() {
   const [queue] = useState(makeQueue)
   const [change, setChange] = useState('')
   return (
-    <YStack width="100%" maxWidth={500} gap={12} padding={12}>
+    <DemoFrame maxWidth={500} gap={12} padding={12}>
       <ReorderableListFixture />
       <MessageProvider
         messages={{
@@ -42,6 +43,6 @@ export function ReorderableListCase() {
         />
       </MessageProvider>
       <Text testID="queue-change">{change}</Text>
-    </YStack>
+    </DemoFrame>
   )
 }

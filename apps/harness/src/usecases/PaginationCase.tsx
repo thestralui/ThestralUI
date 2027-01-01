@@ -1,10 +1,10 @@
-import { YStack } from 'thestralui'
 import { Pagination } from 'thestralui/pagination'
 import { PaginationFixture } from '../families/PaginationFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function PaginationCase() {
   return (
-    <YStack width="100%" padding={16} gap={20}>
+    <DemoFrame gap={20} maxWidth="100%">
       <PaginationFixture />
       <Pagination
         testID="pages-rtl"
@@ -14,6 +14,6 @@ export function PaginationCase() {
         pageCount={12}
         defaultPage={6}
       />
-    </YStack>
+    </DemoFrame>
   )
 }

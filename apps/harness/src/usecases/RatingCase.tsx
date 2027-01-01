@@ -1,11 +1,12 @@
-import { Field, YStack } from 'thestralui'
+import { Field } from 'thestralui'
 import { Rating } from 'thestralui/rating'
 import { MessageProvider } from 'thestralui/styling'
 import { RatingFixture } from '../families/RatingFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function RatingCase() {
   return (
-    <YStack width="100%" maxWidth={440} gap={16} padding={16}>
+    <DemoFrame gap={16}>
       <RatingFixture />
       <MessageProvider
         messages={{
@@ -27,6 +28,6 @@ export function RatingCase() {
           />
         </Field>
       </MessageProvider>
-    </YStack>
+    </DemoFrame>
   )
 }

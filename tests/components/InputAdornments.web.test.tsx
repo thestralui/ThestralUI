@@ -1,16 +1,10 @@
 import '@testing-library/jest-dom'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import { createRef, useState, type ComponentRef, type ReactNode } from 'react'
+import { createRef, useState, type ComponentRef } from 'react'
 import { Field, Form, Input } from 'thestralui'
 import { NumberField } from 'thestralui/number-field'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
-
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
+import { wrap } from './controlFixture'
 
 afterEach(cleanup)
 

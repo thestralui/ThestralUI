@@ -1,10 +1,10 @@
-import { YStack } from 'thestralui'
 import { DatePicker } from 'thestralui/date-picker'
 import { DatePickerFixture } from '../families/DatePickerFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function DatePickerCase() {
   return (
-    <YStack width="100%" maxWidth={480} padding={16} gap={20}>
+    <DemoFrame maxWidth={480} gap={20}>
       <DatePickerFixture />
       <DatePicker
         native={false}
@@ -39,6 +39,6 @@ export function DatePickerCase() {
         presentation="inline"
         defaultValue={new Date(2024, 1, 29)}
       />
-    </YStack>
+    </DemoFrame>
   )
 }

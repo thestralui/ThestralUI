@@ -1,17 +1,15 @@
 import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { Text } from 'thestralui'
 import { Rating } from 'thestralui/rating'
 import { Drawer, type DrawerProps } from 'thestralui/drawer'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
+import { ControlProvider } from './controlFixture'
 
-const config = createThestralUI(getDefaultThestralUIConfig())
 afterEach(cleanup)
 
 const scene = (props: Partial<DrawerProps>) => (
-  <ThestralUIProvider config={config}>
+  <ControlProvider>
     <Drawer
       label="Inbox"
       testID="inbox"
@@ -20,7 +18,7 @@ const scene = (props: Partial<DrawerProps>) => (
     >
       <input aria-label="Draft" />
     </Drawer>
-  </ThestralUIProvider>
+  </ControlProvider>
 )
 
 test('a refused opening or dismissal leaves the page mounted', async () => {

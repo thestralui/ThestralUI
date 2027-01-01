@@ -1,10 +1,11 @@
-import { Field, YStack } from 'thestralui'
+import { Field } from 'thestralui'
 import { CurrencyField, NumberField } from 'thestralui/number-field'
 import { NumberFieldFixture } from '../families/NumberFieldFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function NumberFieldCase() {
   return (
-    <YStack width="100%" maxWidth={440} gap={16} padding={16}>
+    <DemoFrame gap={16}>
       <NumberFieldFixture />
       <Field name="distance" gap={6}>
         <Field.Label>Distance (km)</Field.Label>
@@ -29,6 +30,6 @@ export function NumberFieldCase() {
           defaultValue="-1234.567"
         />
       </Field>
-    </YStack>
+    </DemoFrame>
   )
 }

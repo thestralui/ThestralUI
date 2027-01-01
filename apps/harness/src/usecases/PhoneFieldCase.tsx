@@ -1,10 +1,11 @@
-import { Field, YStack } from 'thestralui'
+import { Field } from 'thestralui'
 import { PhoneField } from 'thestralui/phone-field'
 import { PhoneFieldFixture } from '../families/PhoneFieldFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function PhoneFieldCase() {
   return (
-    <YStack width="100%" maxWidth={440} gap={16} padding={16}>
+    <DemoFrame gap={16}>
       <PhoneFieldFixture />
       <Field name="contact" gap={6} direction="rtl">
         <Field.Label>رقم الهاتف</Field.Label>
@@ -30,6 +31,6 @@ export function PhoneFieldCase() {
           defaultValue="+12025550123"
         />
       </Field>
-    </YStack>
+    </DemoFrame>
   )
 }

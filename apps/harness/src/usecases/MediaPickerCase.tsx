@@ -1,10 +1,10 @@
-import { YStack } from 'thestralui'
 import { MediaPickerFixture } from '../families/MediaPickerFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function MediaPickerCase() {
   return (
-    <YStack width="100%" maxWidth={440} padding={16}>
+    <DemoFrame>
       <MediaPickerFixture />
-    </YStack>
+    </DemoFrame>
   )
 }

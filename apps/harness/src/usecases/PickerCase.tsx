@@ -1,6 +1,7 @@
-import { Field, YStack } from 'thestralui'
+import { Field } from 'thestralui'
 import { Picker } from 'thestralui/picker'
 import { PickerFixture } from '../families/PickerFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 const meals = [
   { label: 'Standard', value: 'standard' },
@@ -10,7 +11,7 @@ const meals = [
 
 export function PickerCase() {
   return (
-    <YStack width="100%" maxWidth={480} gap={20} padding={16}>
+    <DemoFrame maxWidth={480} gap={20}>
       <PickerFixture />
       <Field name="meal" gap={8}>
         <Field.Label>Meal</Field.Label>
@@ -70,6 +71,6 @@ export function PickerCase() {
           ]}
         />
       </Field>
-    </YStack>
+    </DemoFrame>
   )
 }

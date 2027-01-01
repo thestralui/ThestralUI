@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Input, Label, YStack } from 'thestralui'
 import { InputAdornmentsFixture } from '../families/InputAdornmentsFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function InputAdornmentsCase() {
   const [owner, setOwner] = useState('Trail guide')
   return (
-    <YStack width="100%" maxWidth={440} gap={18} padding={16}>
+    <DemoFrame gap={18}>
       <InputAdornmentsFixture />
       <YStack gap={6}>
         <Label htmlFor="route-owner">Route owner</Label>
@@ -19,6 +20,6 @@ export function InputAdornmentsCase() {
           action={{ label: 'Reset', onPress: () => setOwner('') }}
         />
       </YStack>
-    </YStack>
+    </DemoFrame>
   )
 }

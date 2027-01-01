@@ -1,18 +1,12 @@
 import '@testing-library/jest-dom'
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { Component, useState, type ReactNode } from 'react'
 import { Field } from 'thestralui/field'
 import { Form } from 'thestralui/form'
 import { RichTextEditor, RichTextViewer } from 'thestralui/rich-text'
 import { RichTextViewer as Viewer } from 'thestralui/rich-text/viewer'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
-
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
+import { wrap } from './controlFixture'
 
 // The editing engine scrolls the caret into view after formatting. jsdom
 // provides DOM ranges without their two layout methods.

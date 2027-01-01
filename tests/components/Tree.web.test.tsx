@@ -1,16 +1,11 @@
 import '@testing-library/jest-dom'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import type { ReactNode } from 'react'
 import { Field, Form } from 'thestralui'
-import { createThestralUI, MessageProvider, ThestralUIProvider } from 'thestralui/styling'
+import { MessageProvider } from 'thestralui/styling'
 import { Tree, type TreeNode } from 'thestralui/tree'
 import { afterEach, expect, test, vi } from 'vitest'
+import { wrap } from './controlFixture'
 
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
 const nodes: TreeNode[] = [
   {
     id: 'work',

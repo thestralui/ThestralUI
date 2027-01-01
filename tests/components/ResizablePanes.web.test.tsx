@@ -1,15 +1,13 @@
 import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { ResizablePanes, type ResizablePanesProps } from 'thestralui/resizable-panes'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
 import { paneRange } from '../../packages/ui/src/components/layout/resizable-panes/resizable-panes.model'
+import { ControlProvider } from './controlFixture'
 
-const config = createThestralUI(getDefaultThestralUIConfig())
 afterEach(cleanup)
 const scene = (props: Partial<ResizablePanesProps>) => (
-  <ThestralUIProvider config={config}>
+  <ControlProvider>
     <ResizablePanes
       first={<button>Files</button>}
       second={<button>Details</button>}
@@ -17,7 +15,7 @@ const scene = (props: Partial<ResizablePanesProps>) => (
       testID="panes"
       {...props}
     />
-  </ThestralUIProvider>
+  </ControlProvider>
 )
 
 test('honors both pixel minima, suspends when cramped and restores the preference', () => {

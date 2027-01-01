@@ -1,6 +1,7 @@
-import { by, element, waitFor } from 'detox'
+import { waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
 import { useSoftwareKeyboard } from './utils/keyboard'
+import { controlParts } from './utils/navigation'
 
 describe('SignaturePad', () => {
   useSoftwareKeyboard()
@@ -9,7 +10,7 @@ describe('SignaturePad', () => {
       newInstance: true,
       launchArgs: { directUseCase: 'SignaturePadCase' },
     })
-    const part = (id: string) => element(by.id('sign-' + id))
+    const part = controlParts('sign')
     await waitFor(part('drawn-surface')).toBeVisible().withTimeout(180000)
     for (const mode of ['drawn', 'system']) {
       await part(mode + '-surface').swipe('right', 'slow', 0.55, 0.2, 0.5)

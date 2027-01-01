@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { YStack } from 'thestralui'
 import { AvatarGroup } from 'thestralui/avatar-group'
 import { AvatarGroupFixture } from '../families/AvatarGroupFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function AvatarGroupCase() {
   const [all, setAll] = useState(false)
   return (
-    <YStack padding={16} gap={20} width="100%" maxWidth={460}>
+    <DemoFrame gap={20} maxWidth={460}>
       <AvatarGroupFixture />
       <AvatarGroup
         testID="members"
@@ -21,6 +21,6 @@ export function AvatarGroupCase() {
         more={() => 'عرض عضو آخر'}
         showAll={() => setAll(true)}
       />
-    </YStack>
+    </DemoFrame>
   )
 }

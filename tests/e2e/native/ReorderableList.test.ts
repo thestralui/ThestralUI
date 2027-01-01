@@ -1,7 +1,8 @@
 import { by, element, expect, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
+import { controlParts } from './utils/navigation'
 
-const part = (id: string) => element(by.id('mix-' + id))
+const part = controlParts('mix')
 
 describe('ReorderableList', () => {
   it('moves a track by local drag and returns it with the row buttons', async () => {

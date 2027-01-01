@@ -1,8 +1,9 @@
 import { by, device, element, expect, waitFor } from 'detox'
 import { runAdb, safeLaunchApp, withSync } from './utils/detox'
 import { androidDisplayScale } from './utils/touchTarget'
+import { controlParts } from './utils/navigation'
 
-const part = (id: string) => element(by.id('rating-' + id))
+const part = controlParts('rating')
 const score = (id: string, text: RegExp) =>
   waitFor(element(by.id('rating-' + id + '-score').and(by.text(text))))
     .toBeVisible()

@@ -1,10 +1,10 @@
-import { YStack } from 'thestralui'
 import { FilePickerFixture } from '../families/FilePickerFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function FilePickerCase() {
   return (
-    <YStack width="100%" maxWidth={440} padding={16}>
+    <DemoFrame>
       <FilePickerFixture />
-    </YStack>
+    </DemoFrame>
   )
 }

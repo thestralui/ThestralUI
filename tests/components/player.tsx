@@ -1,12 +1,10 @@
 import '@testing-library/jest-dom'
 import { act, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createRef, type ComponentType } from 'react'
 import type { EngineProps, PlayerHandle, PlayerProps } from 'thestralui/audio-player'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { expect, vi } from 'vitest'
+import { ControlProvider } from './controlFixture'
 
-const config = createThestralUI(getDefaultThestralUIConfig())
 export function playerFixture(
   Player: ComponentType<PlayerProps>,
   initial: Partial<PlayerProps> & { poster?: string } = {}
@@ -24,7 +22,7 @@ export function playerFixture(
     return null
   }
   const scene = (extra: Partial<PlayerProps>) => (
-    <ThestralUIProvider config={config}>
+    <ControlProvider>
       <Player
         label="Lesson"
         engine={Engine}
@@ -39,7 +37,7 @@ export function playerFixture(
         {...initial}
         {...extra}
       />
-    </ThestralUIProvider>
+    </ControlProvider>
   )
   const view = render(scene({}))
   return {

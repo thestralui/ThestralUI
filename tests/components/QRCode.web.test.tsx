@@ -1,17 +1,11 @@
 import '@testing-library/jest-dom'
 import { act, cleanup, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import type { ReactNode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { QRCode } from 'thestralui/qr-code'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test } from 'vitest'
+import { wrap } from './controlFixture'
 
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
 afterEach(cleanup)
 
 test('keeps the quiet zone and exact payload for all correction levels', () => {

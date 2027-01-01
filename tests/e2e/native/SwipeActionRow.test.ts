@@ -1,7 +1,8 @@
 import { by, device, element, expect, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
+import { controlParts } from './utils/navigation'
 
-const part = (name: string) => element(by.id('swipe-' + name))
+const part = controlParts('swipe')
 
 describe('SwipeActionRow', () => {
   it('reveals drawn actions in both directions and activates the platform action', async () => {

@@ -1,15 +1,9 @@
 import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import { type ReactNode } from 'react'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
 import { CommandPalette } from 'thestralui/command-palette'
+import { wrap } from './controlFixture'
 
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
 afterEach(cleanup)
 
 test('runs an enabled command once after focus returns and allows a repeat', async () => {

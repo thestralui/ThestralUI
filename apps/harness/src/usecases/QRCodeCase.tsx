@@ -1,10 +1,10 @@
-import { YStack } from 'thestralui'
 import { QRCodeFixture } from '../families/QRCodeFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function QRCodeCase() {
   return (
-    <YStack width="100%" maxWidth={440} padding={16}>
+    <DemoFrame>
       <QRCodeFixture />
-    </YStack>
+    </DemoFrame>
   )
 }

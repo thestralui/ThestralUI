@@ -1,10 +1,11 @@
-import { Field, YStack } from 'thestralui'
+import { Field } from 'thestralui'
 import { CodeInput } from 'thestralui/code-input'
 import { CodeInputFixture } from '../families/CodeInputFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function CodeInputCase() {
   return (
-    <YStack width="100%" maxWidth={440} gap={20} padding={16}>
+    <DemoFrame gap={20}>
       <CodeInputFixture />
       <Field gap={8} name="pin">
         <Field.Label>Private PIN</Field.Label>
@@ -26,6 +27,6 @@ export function CodeInputCase() {
           defaultValue="0198"
         />
       </Field>
-    </YStack>
+    </DemoFrame>
   )
 }

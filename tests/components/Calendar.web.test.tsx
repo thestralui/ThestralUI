@@ -1,16 +1,10 @@
 import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import type { ReactNode } from 'react'
 import { Field, Form } from 'thestralui'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
 import { Calendar } from 'thestralui/calendar'
+import { wrap } from './controlFixture'
 
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
 afterEach(cleanup)
 
 test('moves across New Year in RTL and submits one local noon', () => {

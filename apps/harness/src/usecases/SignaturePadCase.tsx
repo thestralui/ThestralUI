@@ -1,10 +1,11 @@
-import { Field, YStack } from 'thestralui'
+import { Field } from 'thestralui'
 import { SignaturePad } from 'thestralui/signature-pad'
 import { SignaturePadFixture } from '../families/SignaturePadFixture'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function SignaturePadCase() {
   return (
-    <YStack gap={16} padding={12} width="100%" maxWidth={500}>
+    <DemoFrame gap={16} padding={12} maxWidth={500}>
       <SignaturePadFixture />
       <Field name="witness" gap={6}>
         <Field.Label>Witness</Field.Label>
@@ -31,6 +32,6 @@ export function SignaturePadCase() {
           ],
         }}
       />
-    </YStack>
+    </DemoFrame>
   )
 }

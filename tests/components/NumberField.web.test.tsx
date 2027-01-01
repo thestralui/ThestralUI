@@ -1,18 +1,11 @@
 import '@testing-library/jest-dom'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Field, Form } from 'thestralui'
 import { CurrencyField, NumberField, type Decimal } from 'thestralui/number-field'
-import { createThestralUI, MessageProvider, ThestralUIProvider } from 'thestralui/styling'
+import { MessageProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
-
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
-const edit = (input: HTMLElement, value: string) =>
-  fireEvent.change(input, { target: { value } })
+import { edit, wrap } from './controlFixture'
 
 afterEach(cleanup)
 

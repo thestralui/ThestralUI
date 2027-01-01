@@ -1,17 +1,10 @@
 import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import type { ReactNode } from 'react'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
 import { Gauge, GaugeGroup } from 'thestralui/gauge'
 import { Gauge as Fixed, GaugeGroup as FixedGroup } from 'thestralui/gauge/same-style'
 import { MessageProvider } from 'thestralui/styling'
-
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
+import { wrap } from './controlFixture'
 
 afterEach(cleanup)
 

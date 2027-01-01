@@ -1,8 +1,9 @@
 import { expect } from '@jest/globals'
-import { by, element, waitFor } from 'detox'
+import { waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
+import { controlParts } from './utils/navigation'
 
-const part = (name: string) => element(by.id('panes-' + name))
+const part = controlParts('panes')
 
 async function frame(name: string) {
   const attributes = await part(name).getAttributes()
