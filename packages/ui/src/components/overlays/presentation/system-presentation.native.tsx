@@ -123,6 +123,7 @@ function MountedPresentation({
   placement,
   modal,
   disableRemoveScroll,
+  managesCloseFocus,
   anchorRect,
   snapPoints,
   fitHeight,
@@ -136,6 +137,7 @@ function MountedPresentation({
   placement?: string
   modal?: boolean
   disableRemoveScroll?: boolean
+  managesCloseFocus?: boolean
 }) {
   const capabilities = getNativeCapabilities()
   const entry = useContext(SheetNativeSystemContext)
@@ -328,6 +330,7 @@ function MountedPresentation({
           pointerEvents="box-none"
           kind={kind === 'dialog' ? 'sheet' : kind}
           prefersFormSheet={kind === 'dialog'}
+          managesCloseFocus={managesCloseFocus}
           skipNextAnimation={kind === 'sheet' && open && !!entry?.skipNextAnimation}
           appearance={kind === 'dialog' ? scheme : (appearance ?? undefined)}
           fitWidth={(fitPopoverWidth && intrinsicWidth) || measuredWidth}

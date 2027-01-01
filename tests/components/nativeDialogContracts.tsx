@@ -393,6 +393,49 @@ test('a controlled dismissal can be declined without losing the editor or return
   expect(events.focus).toHaveBeenCalledExactlyOnceWith(launcher, 'focus')
 })
 
+test('system Dialog runs the latest close focus handler once after dismissal and honors cancellation', async () => {
+  const allow = vi.fn()
+  const cancel = vi.fn((event: { cancel(): void }) => event.cancel())
+  const scene = (open: boolean, onCloseAutoFocus = allow) => (
+    <Dialog native open={open}>
+      <Dialog.Trigger testID="launcher" />
+      <Dialog.Portal>
+        <Dialog.Content onCloseAutoFocus={onCloseAutoFocus} testID="panel">
+          <Dialog.Title>Edit trip</Dialog.Title>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
+  )
+  const app = await mount(scene(true))
+  await app.update(scene(true, cancel))
+  expect(app.byId('panel')[0].props.onCloseAutoFocus).toBeUndefined()
+  // UIKit would otherwise post its own VoiceOver notification before cancellation.
+  if (!android) expect(app.hosts()[0].props.managesCloseFocus).toBe(true)
+  await act(async () => requestClose(app.hosts()[0]))
+  // A rejected system request leaves this opening active.
+  expect(cancel).not.toHaveBeenCalled()
+  await app.update(scene(false, cancel))
+  expect(cancel).not.toHaveBeenCalled()
+  async function finish() {
+    await act(async () => {
+      const window = app.hosts()[0]
+      if (android) window.props.onDismiss()
+      else window.props.onRemoved({ nativeEvent: { interactive: false } })
+    })
+  }
+  await finish()
+  expect(cancel).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ reason: 'focus-out' })
+  )
+  expect(allow).not.toHaveBeenCalled()
+  expect(events.focus).not.toHaveBeenCalled()
+  await app.update(scene(true))
+  await app.update(scene(false))
+  await finish()
+  expect(allow).toHaveBeenCalledOnce()
+  expect(events.focus).toHaveBeenCalledExactlyOnceWith(launcher, 'focus')
+})
+
 test('native content keeps the accessible title and its trigger relationship', async () => {
   const app = await mount(
     <Dialog native defaultOpen>
