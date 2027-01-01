@@ -133,7 +133,6 @@ export function Carousel<T>(props: CarouselProps<T>) {
     direction,
     accessibilityLabel: label,
     valueText: caption,
-    compact: true,
     testID: testID && testID + '-indicator',
   }
   function arrow(step: -1 | 1) {
@@ -269,7 +268,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
             <PageIndicator {...indicator} />
           ) : (
             <SameStyle>
-              <DrawnIndicator {...indicator} />
+              <DrawnIndicator {...indicator} compact />
             </SameStyle>
           )}
         </View>
