@@ -10,7 +10,11 @@ describe('ColorPicker', () => {
     const accent = element(by.id('accent'))
     const code = element(by.id('accent-code'))
     const edits = element(by.id('accent-edits'))
-    const highlight = element(by.id('highlight'))
+    const highlight = element(
+      device.getPlatform() === 'ios'
+        ? by.id('highlight').and(by.type('UIColorWell'))
+        : by.id('highlight')
+    )
     await waitFor(accent).toBeVisible().withTimeout(180000)
     await expect(highlight).toBeVisible()
     for (const action of ['cancel', 'apply']) {

@@ -221,7 +221,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
                   typographyRole={typographyRole}
                   value={draft.start}
                   end={draft.end}
-                  onValueChange={(day) => setDraft(selectDay(draft, day))}
+                  onValueChange={(day) =>
+                    editor.updateDraft((previous) => selectDay(previous, day))
+                  }
                 />
               )}
               {draft.start && draft.end && !available(draft, range) && (

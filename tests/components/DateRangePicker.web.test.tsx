@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { Field, Form } from 'thestralui'
 import { afterEach, expect, test, vi } from 'vitest'
 import { DateRangePicker } from 'thestralui/date-range-picker'
@@ -100,8 +100,10 @@ test('live limits block an invalid draft and replacing the owner discards it', a
   const view = render(scene(end))
   fireEvent.click(view.getByTestId('trip'))
   const leap = await view.findByTestId('trip-2024-02-29')
-  fireEvent.click(leap)
-  fireEvent.click(leap)
+  act(() => {
+    fireEvent.click(leap)
+    fireEvent.click(leap)
+  })
   expect(view.getByTestId('trip-apply')).toBeEnabled()
   view.rerender(scene(end, start))
   expect(view.getByTestId('trip-apply')).toBeDisabled()

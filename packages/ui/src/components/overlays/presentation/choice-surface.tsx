@@ -71,15 +71,18 @@ export function useChoiceDraft<T>(
     if (!equals(value, edit.draft)) commit(edit.draft)
     onBlur?.()
   })
+  // A second press can arrive before React has rendered the first edit.
+  function updateDraft(update: (draft: T) => T) {
+    const edit = current.current
+    if (!edit || edit.token !== token) return
+    current.current = { ...edit, draft: update(edit.draft) }
+    setSession(current.current)
+  }
   return {
     open: !!active,
     draft: active ? active.draft : value,
-    setDraft(draft: T) {
-      const edit = current.current
-      if (!edit || edit.token !== token) return
-      current.current = { ...edit, draft }
-      setSession(current.current)
-    },
+    updateDraft,
+    setDraft: (draft: T) => updateDraft(() => draft),
     onOpenChange(next: boolean) {
       if (next) open()
       else if (current.current?.token === token) close()
