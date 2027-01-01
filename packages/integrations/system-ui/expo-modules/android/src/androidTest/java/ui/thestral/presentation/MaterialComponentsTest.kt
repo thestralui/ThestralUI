@@ -169,18 +169,36 @@ class MaterialComponentsTest {
   @Test fun staticLabelsFollowMaterialTextAppearanceAndLinkSemantics() = onMain { context, app ->
     val host = MaterialLabelView(context, app)
     for (night in listOf(false, true)) {
-      val config = MaterialLabelConfiguration().apply { text = "Station"; dark = night }
+      val config = MaterialLabelConfiguration().apply {
+        text = "Station"
+        label = "Rail station"
+        testID = "station"
+        dark = night
+      }
       host.configure(config)
       val label = host.getChildAt(0) as MaterialTextView
       val stock = MaterialTextView(context.materialTheme(night))
       assertEquals(stock.textSize, label.textSize, 0f)
       assertEquals(stock.currentTextColor, label.currentTextColor)
       assertFalse(label.isTextSelectable)
+      assertEquals("Station", label.text.toString())
+      assertEquals("Rail station", label.contentDescription)
+      assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, label.importantForAccessibility)
+      assertEquals("station", label.tag)
+      assertEquals("station", label.createAccessibilityNodeInfo().viewIdResourceName)
+      config.testID = null
+      config.label = null
+      host.configure(config)
+      assertEquals(null, label.tag)
+      assertEquals(null, label.contentDescription)
+      assertEquals(null, label.createAccessibilityNodeInfo().viewIdResourceName)
+      config.testID = "link"
       config.typography = "link"
       config.href = "https://example.org/"
       config.accessible = false
       host.configure(config)
       val link = host.getChildAt(0) as MaterialTextView
+      assertEquals("link", link.tag)
       assertEquals(config.href, link.urls.single().url)
       assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, link.importantForAccessibility)
       config.typography = "badge"

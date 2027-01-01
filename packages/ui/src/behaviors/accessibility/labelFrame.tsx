@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isAndroid } from '../../runtime/environment'
 import { useThemeScheme } from '../../styling/theme/useThemeName'
 import { useNativePressCaption } from './nativeControlLabels'
 import type { SystemLabelProps } from '../../styling/systemLabel'
@@ -24,6 +25,7 @@ export function bindSystemLabel(Label: React.ComponentType<Record<string, unknow
     return (
       <Label
         {...props}
+        testID={isAndroid ? undefined : props.testID}
         accessible={false}
         pointerEvents="none"
         configuration={{
@@ -34,6 +36,7 @@ export function bindSystemLabel(Label: React.ComponentType<Record<string, unknow
           accessible,
           heading,
           label: accessibilityLabel,
+          ...(isAndroid && { testID: props.testID }),
         }}
         style={[{ maxWidth: '100%' }, size, style]}
         onIntrinsicSize={({ nativeEvent }: { nativeEvent: Size }) =>
