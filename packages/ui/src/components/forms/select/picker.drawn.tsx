@@ -186,7 +186,10 @@ export function PickerBody({
     error,
     locale,
   } = props
-  const options = useMemo(() => pickerOptions(source), [source])
+  const options = useMemo(
+    () => pickerOptions(source, process.env.NODE_ENV !== 'production'),
+    [source]
+  )
   const direction = useDirection(props.direction)
   const first = options.find((item) => !item.disabled)
   const choice = useChoiceValue(props, first?.value ?? '', (key) =>

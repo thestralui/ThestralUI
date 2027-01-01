@@ -23,6 +23,9 @@ const seats: readonly PickerOption[] = [
 afterEach(cleanup)
 
 test('duplicate and empty option keys are authoring errors', () => {
+  expect(
+    pickerOptions([...seats, ...seats, { value: '', label: 'Choose' }], false)
+  ).toEqual(seats)
   expect(() => pickerOptions([...seats, { value: 'w', label: 'Other' }])).toThrow()
   expect(() => pickerOptions([{ value: '', label: 'Choose' }])).toThrow()
 })
