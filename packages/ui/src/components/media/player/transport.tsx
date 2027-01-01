@@ -18,7 +18,7 @@ import type { PlayerProps } from './transport.types'
 import { usePlayback } from './use-playback'
 
 type FrameProps = {
-  settings: PlayerProps
+  settings: PlayerProps & { poster?: string }
   video?: (
     engine: ReactNode,
     poster: boolean,
@@ -109,7 +109,12 @@ export function Transport({ settings, video }: FrameProps) {
       : undefined
   const engine =
     source && !error && Engine ? (
-      <Engine key={source + ':' + attempt} {...host} {...description} />
+      <Engine
+        key={source + ':' + attempt}
+        {...host}
+        {...description}
+        poster={video && host.systemControls ? settings.poster : undefined}
+      />
     ) : null
   return (
     <View
@@ -127,7 +132,10 @@ export function Transport({ settings, video }: FrameProps) {
       {video
         ? video(
             engine,
-            !engine || (!seconds && !playing),
+            !engine ||
+              (!seconds &&
+                !playing &&
+                (!host.systemControls || (!isWeb && state === 'loading'))),
             !!engine && busy,
             captions && !videoControls.captions ? plain : undefined
           )

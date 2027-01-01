@@ -61,6 +61,7 @@ function connect(
       else status()
     }),
     player.addListener('playingChange', ({ isPlaying }) => {
+      if (player.playing !== isPlaying) return
       if (!isPlaying && (ended || player.status === 'loading')) return
       if (isPlaying) ended = false
       const owner = latest.current
@@ -78,6 +79,7 @@ function connect(
       snapshot(isPlaying ? 'playing' : 'paused')
     }),
     player.addListener('mutedChange', ({ muted }) => {
+      if (player.muted !== muted) return
       const revision = mute?.muted === muted ? mute.revision : latest.current.revision
       mute = undefined
       latest.current.onMutedChange(muted, revision)
@@ -134,7 +136,11 @@ export function VideoEngine(props: EngineProps) {
   const surface = useRef<VideoViewInstance>(null)
   const [prepared, setPrepared] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
-  const systemControls = props.systemControls || fullscreen
+  const systemControls = !props.disabled && (props.systemControls || fullscreen)
+  useEffect(() => {
+    if (props.disabled && fullscreen)
+      void surface.current?.exitFullscreen().catch(() => {})
+  }, [props.disabled, fullscreen])
   const latest = useRef(props)
   const session = useRef<ReturnType<typeof connect> | null>(null)
   useLayoutEffect(() => {

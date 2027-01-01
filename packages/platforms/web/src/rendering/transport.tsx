@@ -234,6 +234,11 @@ function Media({
   useLayoutEffect(() => {
     commands.current?.(latest.current)
   }, [props.uri, props.revision])
+  useLayoutEffect(() => {
+    const doc = node.current?.ownerDocument
+    if (props.disabled && fullscreen && doc && doc.fullscreenElement === node.current)
+      void doc.exitFullscreen().catch(() => {})
+  }, [fullscreen, props.disabled])
   const common = {
     ref: (element: HTMLMediaElement | null) => {
       node.current = element
@@ -241,8 +246,9 @@ function Media({
     'aria-label': props.label,
     preload: 'metadata',
     controls:
-      fullscreen ||
-      (props.systemControls && (Surface === 'audio' || hasFrame || props.playing)),
+      !props.disabled &&
+      (fullscreen ||
+        (props.systemControls && (Surface === 'audio' || hasFrame || props.playing))),
   } as const
   return (
     <Surface
@@ -250,6 +256,7 @@ function Media({
       {...(Surface === 'video'
         ? {
             playsInline: true,
+            poster: props.poster,
             disablePictureInPicture: true,
             style: { width: '100%', height: '100%', objectFit: 'contain' as const },
           }

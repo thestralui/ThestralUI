@@ -200,6 +200,11 @@ export function usePlayback(
   })
   const intent = useEvent((event: Parameters<EngineProps['onIntent']>[0]) => {
     if (event.revision !== revision || event.cause === 'command') return
+    if (!enabled && event.playing) {
+      // A host can still send Play during the transition out of fullscreen.
+      reconcile()
+      return
+    }
     if (event.cause === 'interruption') {
       update({ interrupted: true })
       stop()
@@ -211,7 +216,9 @@ export function usePlayback(
     } else play(event.playing)
   })
   const volume = useEvent((next: boolean, version: number) => {
-    if (version === revision) mute(next)
+    if (version !== revision || next === muted) return
+    if (enabled) mute(next)
+    else reconcile()
   })
   const events = useMemo(
     () => ({
@@ -246,7 +253,8 @@ export function usePlayback(
     playing,
     muted,
     startAt: media.startAt,
-    systemControls: systemControls && !disabled,
+    systemControls: systemControls && enabled,
+    disabled: !enabled,
   }
   return {
     Engine,
