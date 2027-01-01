@@ -3,7 +3,7 @@ import { createChangeEventDetails } from '../../../styling/eventDetails'
 import { useEvent } from '../../../runtime/event'
 import type { FocusScopeProps } from '../../../behaviors/focus/scope/types'
 import { useEffect, type RefObject } from 'react'
-import { AccessibilityInfo, type View } from '../../../styling/ports/native-host'
+import { requestReaderFocus } from '../../../behaviors/accessibility/readerFocus.native'
 
 export function usePopoverFocus(
   open: boolean,
@@ -17,21 +17,13 @@ export function usePopoverFocus(
     if (onCloseAutoFocus === false) return
     const event = createChangeEventDetails<'focus-out', Event>('focus-out')
     onCloseAutoFocus?.(event)
-    if (!event.isCanceled && trigger.current)
-      AccessibilityInfo?.sendAccessibilityEvent?.(
-        trigger.current as React.ComponentRef<typeof View>,
-        'focus'
-      )
+    if (!event.isCanceled) requestReaderFocus(trigger.current)
   })
   useEffect(() => {
     if (!open || !target) return
     const event = createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
     beforeFocus?.(event)
-    if (!event.isCanceled)
-      AccessibilityInfo?.sendAccessibilityEvent?.(
-        target as React.ComponentRef<typeof View>,
-        'focus'
-      )
+    if (!event.isCanceled) requestReaderFocus(target)
     return () => {
       blurPanelEditor(target)
       restoreFocus()

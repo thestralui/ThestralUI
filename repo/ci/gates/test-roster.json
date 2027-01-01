@@ -12812,12 +12812,16 @@
         "a drawn alert focuses the title once on open without grouping its actions",
         "a drawn dialog focuses the title once on open without grouping its actions",
         "a submenu returns focus to its own parent item",
+        "dialog returns reader focus to the host inside an Expo launcher and skips a detached host",
         "drawn context focuses the first enabled item, then its launcher",
         "drawn menu focuses the first enabled item, then its launcher",
         "drawn popover respects cancel return focus behavior",
         "drawn popover respects disabled focus behavior",
         "drawn popover respects lazy focus behavior",
         "drawn popover respects no return focus behavior",
+        "menu returns reader focus to the host inside an Expo launcher and skips a detached host",
+        "popover returns reader focus to the host inside an Expo launcher and skips a detached host",
+        "select returns reader focus to the host inside an Expo launcher and skips a detached host",
         "the drawn popover moves reader focus inside its modal portal and back on close"
       ],
       "tests/components/LayerMenuModel.native.test.tsx": [
