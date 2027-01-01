@@ -1,23 +1,17 @@
 'use client'
 
-import {
-  createContext,
-  useContext,
-  type ComponentProps,
-  type ComponentType,
-  type ReactElement,
-} from 'react'
+import { createContext, useContext, type ComponentProps, type ReactElement } from 'react'
 import type { Input } from './input.parts'
 
-export type FieldEditorProps = { editor: ReactElement<ComponentProps<typeof Input>> }
+export type FieldEditor = ReactElement<ComponentProps<typeof Input>>
 
-// Field supplies the registration component so a standalone Input never
-// imports the form binding, validation or editor focus machinery.
-export const FieldEditorContext = createContext<ComponentType<FieldEditorProps> | null>(
-  null
-)
+// Field supplies the wrapper so a standalone Input never imports the form
+// binding, validation or editor focus machinery.
+export const FieldEditorContext = createContext<
+  ((editor: FieldEditor) => ReactElement) | null
+>(null)
 
-export function useFieldEditor(editor: FieldEditorProps['editor']) {
-  const Register = useContext(FieldEditorContext)
-  return Register ? <Register editor={editor} /> : editor
+export function useFieldEditor(editor: FieldEditor) {
+  const wrap = useContext(FieldEditorContext)
+  return wrap ? wrap(editor) : editor
 }

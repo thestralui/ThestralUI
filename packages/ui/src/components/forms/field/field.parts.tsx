@@ -26,7 +26,7 @@ import { useConfiguration } from '../../../styling/ComponentContext'
 import { View } from '../../../styling/types/native-view'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { FieldEditorContext } from '../input/field-editor'
-import { RegisteredEditor } from './registered-editor'
+import { registerEditor } from './registered-editor'
 import { useFieldText, useErrorAnnouncement } from './use-field-text'
 import type { FormFieldRegistration } from '../form'
 import { useFormRegistryContext } from '../form'
@@ -1171,7 +1171,7 @@ const FieldComponent = createStyledHOC(
           <FieldRootContext.Provider value={rootContext}>
             <AssociationContext.Provider value={association}>
               <FieldControlContext.Provider value={controlContext}>
-                <FieldEditorContext.Provider value={RegisteredEditor}>
+                <FieldEditorContext.Provider value={registerEditor}>
                   <FieldStyledContext.Provider {...styleState}>
                     <FieldFrame
                       {...fieldProps}

@@ -2,11 +2,15 @@
 
 import { cloneElement } from 'react'
 import { useComposedRefs } from '../../../runtime/refs'
-import type { FieldEditorProps } from '../input/field-editor'
+import type { FieldEditor } from '../input/field-editor'
 import { FieldBoundary } from './field-boundary'
 import { useValueField } from './use-value-field'
 
-export function RegisteredEditor({ editor }: FieldEditorProps) {
+export function registerEditor(editor: FieldEditor) {
+  return <RegisteredEditor editor={editor} />
+}
+
+function RegisteredEditor({ editor }: { editor: FieldEditor }) {
   const props = editor.props
   const field = useValueField<string>(
     {
