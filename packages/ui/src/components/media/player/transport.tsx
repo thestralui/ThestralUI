@@ -164,7 +164,7 @@ export function Transport({ settings, video }: FrameProps) {
               disabled={!duration}
               onValueChange={([next]) => seek(next)}
             >
-              <Slider.Track>
+              <Slider.Track backgroundColor={system ? undefined : 'color/28'}>
                 <Slider.TrackActive />
               </Slider.Track>
               <Slider.Thumb
