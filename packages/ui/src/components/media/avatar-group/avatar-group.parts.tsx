@@ -35,9 +35,11 @@ export function AvatarGroup(props: AvatarGroupProps) {
           remaining
         )
   const scale = isWeb ? (large ? 2 : 1) : fontScale || 1
-  const diameter = Math.ceil(
-    Math.max(48, 32 * scale, (compact.length + 1) * 11 * scale + 10)
-  )
+  const deviceButton = system && !isWeb
+  const diameter =
+    !isWeb && !names
+      ? 48
+      : Math.ceil(Math.max(48, 32 * scale, (compact.length + 1) * 11 * scale + 10))
 
   return (
     <View
@@ -90,21 +92,42 @@ export function AvatarGroup(props: AvatarGroupProps) {
           padding={2}
           backgroundColor="background"
         >
+          {/* Plain native actions keep their hit target without UIKit or
+              Material enlarging or dimming the count inside the circle. */}
+          {deviceButton && (
+            <View
+              position="absolute"
+              inset={2}
+              pointerEvents="none"
+              aria-hidden
+              alignItems="center"
+              justifyContent="center"
+              borderRadius={999}
+              backgroundColor={disabled ? 'color/10' : 'color'}
+            >
+              <Text
+                {...type.text}
+                color={disabled ? 'color/75' : 'background'}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                {`+${compact}`}
+              </Text>
+            </View>
+          )}
           <Button
             native={system}
-            circular
-            size="xl"
-            {...((isWeb || !system) && {
-              style: {
-                width: diameter,
-                height: diameter,
-                minWidth: diameter,
-                minHeight: diameter,
-                maxWidth: diameter,
-                maxHeight: diameter,
-              },
-            })}
-            variant="filled"
+            circular={!deviceButton}
+            size={deviceButton ? 'sm' : 'xl'}
+            style={{
+              width: diameter,
+              height: diameter,
+              minWidth: diameter,
+              minHeight: diameter,
+              maxWidth: diameter,
+              maxHeight: diameter,
+            }}
+            variant={deviceButton ? 'quiet' : 'filled'}
             disabled={disabled}
             aria-label={
               more?.(remaining) ??
@@ -124,7 +147,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
             testID={testID && testID + '-more'}
             onPress={showAll}
           >
-            {`+${compact}`}
+            {deviceButton ? ' ' : `+${compact}`}
           </Button>
         </View>
       )}
