@@ -13,6 +13,7 @@
 | `locale?` | `string \| undefined` |
 | `native?` | `NativeValue \| undefined` |
 | `onRetry?` | `(() => void) \| undefined` |
+| `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `pendingLabel?` | `string \| undefined` |
 | `style?` | `StyleProp<ViewStyle> \| undefined` |
 | `testID?` | `string \| undefined` |

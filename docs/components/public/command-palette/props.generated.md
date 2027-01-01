@@ -14,6 +14,7 @@
 | `native?` | `NativeValue \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
+| `placeholder?` | `string \| undefined` |
 | `style?` | `StyleProp<ViewStyle> \| undefined` |
 | `testID?` | `string \| undefined` |
 | `commands` | `readonly Command[]` |
