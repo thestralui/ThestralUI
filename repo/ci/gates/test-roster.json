@@ -72,6 +72,12 @@
         "AdaptLiveSlotSpike > renders slot content as plain children inside a no-portal Sheet target with working touch coordinates",
         "AdaptLiveSlotSpike > state preservation characterization matches the measured v2 baseline"
       ],
+      "tests/e2e/native/AudioPlayer.test.ts": [
+        "AudioPlayer > plays, pauses and opens the transcript in both looks"
+      ],
+      "tests/e2e/native/Carousel.test.ts": [
+        "Carousel > turns pages in both looks"
+      ],
       "tests/e2e/native/CompilerExtraction.test.ts": [
         "CompilerExtraction > should benchmark optimized vs non-optimized with shuffled median samples",
         "CompilerExtraction > should render and respond to theme changes"
@@ -94,6 +100,9 @@
       "tests/e2e/native/FieldForm.test.ts": [
         "FieldForm > validates required fields and focuses the first invalid native control"
       ],
+      "tests/e2e/native/FilePicker.test.ts": [
+        "FilePicker > opens the document chooser and keeps the selection on cancel"
+      ],
       "tests/e2e/native/FirstThemeChange.test.ts": [
         "the first theme change keeps the native input, focus and draft"
       ],
@@ -110,6 +119,9 @@
         "GroupPressTransitionMatrix > pp-ca: child reverts to default when press ends off-element",
         "GroupPressTransitionMatrix > pp-cp: child reverts to default when press ends off-element",
         "GroupPressTransitionMatrix > renders every cell and the release target"
+      ],
+      "tests/e2e/native/MediaPicker.test.ts": [
+        "MediaPicker > cancels the system photo picker without losing the previous video"
       ],
       "tests/e2e/native/MediaQueryGtMd.test.ts": [
         "MediaQueryGtMd > should have correct media query state - tests both TRUE and FALSE cases",
@@ -211,6 +223,9 @@
         "Press targets with responders > exposes the current nested text and explicit label on the press host",
         "Press targets with responders > selects a compact 64 by 40 tab from above its visible frame",
         "Press targets with responders > toggles the system switch at the edge of its 44 pt target"
+      ],
+      "tests/e2e/native/QRCode.test.ts": [
+        "QRCode > shows both symbols and their alternatives"
       ],
       "tests/e2e/native/SelectAndroidOnPress.test.ts": [
         "SelectAndroidOnPress (#3436) > should allow multiple selections",
@@ -322,6 +337,9 @@
         "ThemeUpdate values > flip back to light keeps the base patch value",
         "ThemeUpdate values > patch under dark: dark bucket wins, literal pair stays dynamic, reference deopts",
         "ThemeUpdate values > un-patching restores config values and the config pair"
+      ],
+      "tests/e2e/native/VideoPlayer.test.ts": [
+        "VideoPlayer > plays, pauses and opens the transcript in both looks"
       ],
       "tests/e2e/native/check-rngh-status.test.ts": [
         "RNGH Status Check > should show RNGH status on home screen"
@@ -343,6 +361,12 @@
         "AdaptLiveSlotSpike > renders slot content as plain children inside a no-portal Sheet target with working touch coordinates",
         "AdaptLiveSlotSpike > state preservation characterization matches the measured v2 baseline"
       ],
+      "tests/e2e/native/AudioPlayer.test.ts": [
+        "AudioPlayer > plays, pauses and opens the transcript in both looks"
+      ],
+      "tests/e2e/native/Carousel.test.ts": [
+        "Carousel > turns pages in both looks"
+      ],
       "tests/e2e/native/CompilerExtraction.test.ts": [
         "CompilerExtraction > should benchmark optimized vs non-optimized with shuffled median samples",
         "CompilerExtraction > should render and respond to theme changes"
@@ -365,6 +389,9 @@
       "tests/e2e/native/FieldForm.test.ts": [
         "FieldForm > validates required fields and focuses the first invalid native control"
       ],
+      "tests/e2e/native/FilePicker.test.ts": [
+        "FilePicker > opens the document chooser and keeps the selection on cancel"
+      ],
       "tests/e2e/native/FirstThemeChange.test.ts": [
         "the first theme change keeps the native input, focus and draft"
       ],
@@ -381,6 +408,9 @@
         "GroupPressTransitionMatrix > pp-ca: child reverts to default when press ends off-element",
         "GroupPressTransitionMatrix > pp-cp: child reverts to default when press ends off-element",
         "GroupPressTransitionMatrix > renders every cell and the release target"
+      ],
+      "tests/e2e/native/MediaPicker.test.ts": [
+        "MediaPicker > cancels the system photo picker without losing the previous video"
       ],
       "tests/e2e/native/MediaQueryGtMd.test.ts": [
         "MediaQueryGtMd > should have correct media query state - tests both TRUE and FALSE cases",
@@ -482,6 +512,9 @@
         "Press targets with responders > exposes the current nested text and explicit label on the press host",
         "Press targets with responders > selects a compact 64 by 40 tab from above its visible frame",
         "Press targets with responders > toggles the system switch at the edge of its 44 pt target"
+      ],
+      "tests/e2e/native/QRCode.test.ts": [
+        "QRCode > shows both symbols and their alternatives"
       ],
       "tests/e2e/native/SelectAndroidOnPress.test.ts": [
         "SelectAndroidOnPress (#3436) > should allow multiple selections",
@@ -593,6 +626,9 @@
         "ThemeUpdate values > flip back to light keeps the base patch value",
         "ThemeUpdate values > patch under dark: dark bucket wins, literal pair stays dynamic, reference deopts",
         "ThemeUpdate values > un-patching restores config values and the config pair"
+      ],
+      "tests/e2e/native/VideoPlayer.test.ts": [
+        "VideoPlayer > plays, pauses and opens the transcript in both looks"
       ],
       "tests/e2e/native/check-rngh-status.test.ts": [
         "RNGH Status Check > should show RNGH status on home screen"
@@ -1881,6 +1917,9 @@
         "AspectRatio resizes the image in RTL using CSS",
         "AspectRatio resizes the image in RTL using padding fallback"
       ],
+      "tests/web/AudioPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
+      ],
       "tests/web/ButtonCircular.test.tsx": [
         "copied skin default circular button is square"
       ],
@@ -1914,6 +1953,9 @@
       "tests/web/CardBrowser.test.ts": [
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
+      ],
+      "tests/web/Carousel.test.tsx": [
+        "settles a scroll and keeps arrow keys inside editors"
       ],
       "tests/web/ChoiceForms.test.tsx": [
         "validation anchors line up with the visible checkbox and switch"
@@ -2281,6 +2323,9 @@
       "tests/web/FieldReactHookFormBridge.test.tsx": [
         "react-hook-form errors render through Field and receive Form focus handling"
       ],
+      "tests/web/FilePicker.test.tsx": [
+        "handles nested file drags and same-file keyboard selection"
+      ],
       "tests/web/FirstThemeChange.test.tsx": [
         "the first hover theme keeps the focused Popover trigger attached",
         "typing through the first theme change keeps the input and its focus"
@@ -2551,6 +2596,9 @@
       "tests/web/MediaExit.test.ts": [
         "changing the exit property set keeps the running opacity transition",
         "the exit transition is active before the next animation frame"
+      ],
+      "tests/web/MediaPicker.test.tsx": [
+        "filters images and releases previews on replacement and removal"
       ],
       "tests/web/MediaQueries.test.tsx": [
         "Media Queries > Desktop-first (maxWidth) - smaller breakpoints should win > on huge viewport (1200px), base (red) should apply",
@@ -3066,6 +3114,10 @@
         "SystemPresentation leaves the sheet host alone on web",
         "Tailwind View and Text keep body content and layout in stacks",
         "Theme persistence exposes the forced preference to descendants"
+      ],
+      "tests/web/QRCode.test.tsx": [
+        "keeps whole physical modules at fractional and high display scales",
+        "renders a crisp plate in both looks and directions"
       ],
       "tests/web/RawAnimatedValue.test.tsx": [
         "Raw Animated.Value > animate in changes values over time",
@@ -3736,6 +3788,9 @@
       "tests/web/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "tests/web/VideoPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
       ],
       "tests/web/WebAppearance.test.tsx": [
         "a field label reserves its hit area without overlapping the next control",
@@ -4157,6 +4212,9 @@
         "AspectRatio resizes the image in RTL using CSS",
         "AspectRatio resizes the image in RTL using padding fallback"
       ],
+      "tests/web/AudioPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
+      ],
       "tests/web/ButtonCircular.test.tsx": [
         "copied skin default circular button is square"
       ],
@@ -4190,6 +4248,9 @@
       "tests/web/CardBrowser.test.ts": [
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
+      ],
+      "tests/web/Carousel.test.tsx": [
+        "settles a scroll and keeps arrow keys inside editors"
       ],
       "tests/web/ChoiceForms.test.tsx": [
         "validation anchors line up with the visible checkbox and switch"
@@ -4557,6 +4618,9 @@
       "tests/web/FieldReactHookFormBridge.test.tsx": [
         "react-hook-form errors render through Field and receive Form focus handling"
       ],
+      "tests/web/FilePicker.test.tsx": [
+        "handles nested file drags and same-file keyboard selection"
+      ],
       "tests/web/FirstThemeChange.test.tsx": [
         "the first hover theme keeps the focused Popover trigger attached",
         "typing through the first theme change keeps the input and its focus"
@@ -4827,6 +4891,9 @@
       "tests/web/MediaExit.test.ts": [
         "changing the exit property set keeps the running opacity transition",
         "the exit transition is active before the next animation frame"
+      ],
+      "tests/web/MediaPicker.test.tsx": [
+        "filters images and releases previews on replacement and removal"
       ],
       "tests/web/MediaQueries.test.tsx": [
         "Media Queries > Desktop-first (maxWidth) - smaller breakpoints should win > on huge viewport (1200px), base (red) should apply",
@@ -5342,6 +5409,10 @@
         "SystemPresentation leaves the sheet host alone on web",
         "Tailwind View and Text keep body content and layout in stacks",
         "Theme persistence exposes the forced preference to descendants"
+      ],
+      "tests/web/QRCode.test.tsx": [
+        "keeps whole physical modules at fractional and high display scales",
+        "renders a crisp plate in both looks and directions"
       ],
       "tests/web/RawAnimatedValue.test.tsx": [
         "Raw Animated.Value > animate in changes values over time",
@@ -6012,6 +6083,9 @@
       "tests/web/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "tests/web/VideoPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
       ],
       "tests/web/WebAppearance.test.tsx": [
         "a field label reserves its hit area without overlapping the next control",
@@ -6294,6 +6368,9 @@
         "AspectRatio resizes the image in RTL using CSS",
         "AspectRatio resizes the image in RTL using padding fallback"
       ],
+      "tests/web/AudioPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
+      ],
       "tests/web/ButtonCircular.test.tsx": [
         "copied skin default circular button is square"
       ],
@@ -6327,6 +6404,9 @@
       "tests/web/CardBrowser.test.ts": [
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
+      ],
+      "tests/web/Carousel.test.tsx": [
+        "settles a scroll and keeps arrow keys inside editors"
       ],
       "tests/web/ChoiceForms.test.tsx": [
         "validation anchors line up with the visible checkbox and switch"
@@ -6694,6 +6774,9 @@
       "tests/web/FieldReactHookFormBridge.test.tsx": [
         "react-hook-form errors render through Field and receive Form focus handling"
       ],
+      "tests/web/FilePicker.test.tsx": [
+        "handles nested file drags and same-file keyboard selection"
+      ],
       "tests/web/FirstThemeChange.test.tsx": [
         "the first hover theme keeps the focused Popover trigger attached",
         "typing through the first theme change keeps the input and its focus"
@@ -6964,6 +7047,9 @@
       "tests/web/MediaExit.test.ts": [
         "changing the exit property set keeps the running opacity transition",
         "the exit transition is active before the next animation frame"
+      ],
+      "tests/web/MediaPicker.test.tsx": [
+        "filters images and releases previews on replacement and removal"
       ],
       "tests/web/MediaQueries.test.tsx": [
         "Media Queries > Desktop-first (maxWidth) - smaller breakpoints should win > on huge viewport (1200px), base (red) should apply",
@@ -7479,6 +7565,10 @@
         "SystemPresentation leaves the sheet host alone on web",
         "Tailwind View and Text keep body content and layout in stacks",
         "Theme persistence exposes the forced preference to descendants"
+      ],
+      "tests/web/QRCode.test.tsx": [
+        "keeps whole physical modules at fractional and high display scales",
+        "renders a crisp plate in both looks and directions"
       ],
       "tests/web/RawAnimatedValue.test.tsx": [
         "Raw Animated.Value > animate in changes values over time",
@@ -8149,6 +8239,9 @@
       "tests/web/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "tests/web/VideoPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
       ],
       "tests/web/WebAppearance.test.tsx": [
         "a field label reserves its hit area without overlapping the next control",
@@ -10994,6 +11087,13 @@
       "tests/components/AspectRatio.web.test.tsx": [
         "keeps child semantics and forwards an explicit role, label and ref to the frame"
       ],
+      "tests/components/AudioPlayer.web.test.tsx": [
+        "clamps pending seeks and reports one end per play",
+        "keeps a blocked browser player usable and ignores a late play denial",
+        "leaves the transcript reachable on error and drops events from replaced engines",
+        "re-arms completion when a controlled player is restarted from props",
+        "respects owner refusal and latches interruptions"
+      ],
       "tests/components/Avatar.web.test.tsx": [
         "Avatar.Image sizing > fills the frame for a numeric size (not the size-token value)",
         "Avatar.Image sizing > fills the frame for a token size",
@@ -11095,6 +11195,12 @@
       "tests/components/Card.web.test.tsx": [
         "Card renders drawn variants and consumes platform props on web",
         "decorative card backgrounds exclude even interactive descendants from keyboard and speech"
+      ],
+      "tests/components/Carousel.web.test.tsx": [
+        "keeps the viewport inert outside the active slide and recovers the nearest survivor",
+        "preserves the selected key across reordering and ignores duplicate keys",
+        "restores a refused movement and blocks stale navigation",
+        "shows the requested slide before the first viewport measurement"
       ],
       "tests/components/CatalogControls.native.test.tsx": [
         "an explicit aria label replaces all dialog catalog feedback",
@@ -11906,6 +12012,14 @@
         "a legend names its native group without collapsing nested controls",
         "native fieldset wraps literal runs in text hosts",
         "native horizontal fieldsets can wrap wide localized controls"
+      ],
+      "tests/components/FilePicker.web.test.tsx": [
+        "discards a late choice after an owner edit or disable",
+        "ignores second launches and discards disabled and unmounted completions",
+        "onBlur validates the accepted controlled array on removal",
+        "removing the last required attachment directs Form validation to the chooser",
+        "submits one ordered array and never publishes a refused replacement",
+        "validates the whole selection in count, type and size order"
       ],
       "tests/components/FillerInline.native.test.tsx": [
         "a hidden flex helper consumes no text inside an enclosing paragraph"
@@ -13123,6 +13237,11 @@
       ],
       "tests/components/MediaAlignment.android.test.tsx": [
         "fractional pixel density leaves absolute media aligned by its parent"
+      ],
+      "tests/components/MediaPicker.web.test.tsx": [
+        "keeps the old Field value on denial or owner refusal",
+        "rejects an entire mixed batch when limited to photos and keeps read-only previews",
+        "shows accepted media and removes only the selected ID"
       ],
       "tests/components/MenuActions.native.test.tsx": [
         "Expo invokes both checkbox handlers and keeps the menu open",
@@ -14576,6 +14695,11 @@
       "tests/components/PullToRefresh.native.test.tsx": [
         "a failed refresh reports only to the app, clears the busy state and allows retry"
       ],
+      "tests/components/QRCode.web.test.tsx": [
+        "hydrates the same local matrix without exposing the payload",
+        "keeps the quiet zone and exact payload for all correction levels",
+        "suppresses stale symbols and preserves the alternative"
+      ],
       "tests/components/RadioFocus.web.test.tsx": [
         "the forwarded group ref focuses its selected enabled radio"
       ],
@@ -15826,6 +15950,13 @@
         "v6 default component size on native > an enlarged field grows above its target and an unsized field keeps its authored frame",
         "v6 default component size on native > keeps Tailwind numeric tokens",
         "v6 default component size on native > renders usable Button and Input geometry around the default type"
+      ],
+      "tests/components/VideoPlayer.web.test.tsx": [
+        "a null source retains its poster and transcript but no playback controls",
+        "clamps pending seeks and reports one end per play",
+        "never resumes from the background or source loss without a fresh play action",
+        "respects owner refusal and latches interruptions",
+        "restores refused system controls without treating buffering or acknowledgements as edits"
       ],
       "tests/components/WebView.web.test.tsx": [
         "URI-only navigation embeds a same-origin page directly when no document transport is supplied",
