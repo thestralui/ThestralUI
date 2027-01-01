@@ -125,7 +125,8 @@ export function CommandPalette(props: CommandPaletteProps) {
                 },
               })}
               onCloseAutoFocus={() => {
-                trigger.current?.focus()
+                // The native dialog restores reader focus to its own trigger.
+                if (isWeb) trigger.current?.focus()
                 finish()
               }}
             >
