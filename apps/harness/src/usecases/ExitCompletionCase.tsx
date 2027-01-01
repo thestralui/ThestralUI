@@ -14,6 +14,8 @@ declare global {
 
 type ExitProbe = {
   name: string
+  // Times when the target re-enters and exits again. Give these targets a long
+  // transition, so a stalled page cannot finish an exit before it is interrupted.
   interruption?: number[]
   repeatRender?: boolean
   siblings?: boolean
@@ -79,7 +81,7 @@ const probes: ExitProbe[] = [
         opacity="exit:0"
         testID={id}
         key={id}
-        transition="200ms"
+        transition="2000ms"
       />
     ),
   },
@@ -139,7 +141,7 @@ const probes: ExitProbe[] = [
         opacity="exit:0"
         testID={id}
         key={id}
-        transition="300ms"
+        transition="2000ms"
       />
     ),
   },
@@ -154,7 +156,7 @@ const probes: ExitProbe[] = [
         scale="exit:0.5"
         testID={id}
         key={id}
-        transition="200ms"
+        transition="2000ms"
       />
     ),
   },
