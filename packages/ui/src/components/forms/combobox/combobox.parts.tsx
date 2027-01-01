@@ -81,17 +81,24 @@ export function Combobox(props: ComboboxProps) {
   )
   const { active, list } = results
   const lastToken = useRef<{ focus(): void } | null>(null)
-  const snapshots = useRef(new Map<string, string>())
+  const [snapshots, remember] = useState(() => new Map<string, string>())
   useIsomorphicLayoutEffect(() => {
-    const current = new Map<string, string>()
-    for (const id of values) {
-      const text = byId.get(id)?.label ?? snapshots.current.get(id)
-      if (text !== undefined) current.set(id, text)
-    }
-    snapshots.current = current
+    remember((previous) => {
+      const current = new Map<string, string>()
+      for (const id of values) {
+        const text = byId.get(id)?.label ?? previous.get(id)
+        if (text !== undefined) current.set(id, text)
+      }
+      if (
+        previous.size === current.size &&
+        values.every((id) => previous.get(id) === current.get(id))
+      )
+        return previous
+      return current
+    })
   }, [byId, values])
   const textOf = (id: string) =>
-    byId.get(id)?.label ?? snapshots.current.get(id) ?? props.selectedLabel?.(id) ?? id
+    byId.get(id)?.label ?? snapshots.get(id) ?? props.selectedLabel?.(id) ?? id
   const selected = !multiple && values.length ? textOf(values[0]) : ''
   const clear = useLeafMessage('kit.clear', 'Clear')
   const remove = useLeafMessage('chip.remove', 'Remove {label}')
@@ -146,7 +153,7 @@ export function Combobox(props: ComboboxProps) {
       return
     // Clearing a manual query can replace the whole result set in this event.
     const picked = byId.get(id)
-    if (picked) snapshots.current.set(id, picked.label)
+    if (picked) remember((previous) => new Map(previous).set(id, picked.label))
     field.toggle(id)
     if (query) setQuery('')
     if (!multiple) show(false)

@@ -341,23 +341,19 @@ export function Tree(props: TreeProps) {
     if (!isWeb) controlRef.current = nativeTarget
   }, [nativeTarget, controlRef])
   function tree(children: ReactNode) {
-    const {
-      name,
-      required,
-      disabled: own,
-      readOnly: locked,
-      onFocus,
-      onBlur,
-      ...aria
-    } = editorProps
+    const aria = Object.fromEntries(
+      Object.entries(editorProps).filter(
+        ([name]) => name === 'id' || name.startsWith('aria-') || name.startsWith('data-')
+      )
+    )
     return isWeb ? (
       <div
         {...aria}
         role="tree"
         aria-multiselectable={!!multiple}
-        aria-required={required}
-        aria-disabled={own || undefined}
-        aria-readonly={locked}
+        aria-required={props.required}
+        aria-disabled={disabled || undefined}
+        aria-readonly={readOnly}
         aria-busy={!!loading}
         data-testid={testID}
       >

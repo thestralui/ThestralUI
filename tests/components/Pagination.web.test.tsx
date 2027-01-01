@@ -82,7 +82,7 @@ test('restores focus to the new current page only when a focused page disappears
   const scene = (count: number) =>
     wrap(
       <>
-        <button>Outside</button>
+        <button type="button">Outside</button>
         <Pagination label="Orders" page={19} pageCount={count} />
       </>
     )

@@ -39,6 +39,7 @@ export function CommandPalette(props: CommandPaletteProps) {
     if (next) setResults(true)
     request(next)
   })
+  const isOpen = useEvent(() => open)
   const run = useEvent((id: string) => {
     if (!open || loading || error || pending.current) return
     const command = commands.find((c) => c.value === id)
@@ -49,7 +50,6 @@ export function CommandPalette(props: CommandPaletteProps) {
       if (pending.current === command && isOpen()) pending.current = undefined
     })
   })
-  const isOpen = useEvent(() => open)
   const finish = useEvent(() => {
     const command = pending.current
     pending.current = undefined

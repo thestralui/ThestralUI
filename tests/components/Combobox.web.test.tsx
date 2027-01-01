@@ -263,7 +263,7 @@ test('keeps one focus session when Backspace enters a token and leaves on final 
     wrap(
       <>
         <Combobox {...base} multiple defaultValue={['d']} onFocus={enter} onBlur={exit} />
-        <button>Outside</button>
+        <button type="button">Outside</button>
       </>
     )
   )

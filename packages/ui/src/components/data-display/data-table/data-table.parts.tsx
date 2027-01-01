@@ -157,9 +157,10 @@ function useTable<T>(props: DataTableProps<T>, rows: TableRow<T>[], field?: Bind
     onChange: props.onSortChange,
   })
   const { index, total } = pageRange(Math.ceil(count / size), page)
+  const selecting = !!field
   const layout = useMemo(
-    () => columnLayout(props.columns, !!field, process.env.NODE_ENV !== 'production'),
-    [props.columns, !!field]
+    () => columnLayout(props.columns, selecting, process.env.NODE_ENV !== 'production'),
+    [props.columns, selecting]
   )
   const ordered = useMemo(
     () => (manual ? rows : sortedRows(rows, layout.columns, sort, locale)),
@@ -276,7 +277,7 @@ function useTable<T>(props: DataTableProps<T>, rows: TableRow<T>[], field?: Bind
     pending,
     testID,
     selection,
-    selecting: !!field,
+    selecting,
   }
 }
 

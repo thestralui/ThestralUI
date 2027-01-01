@@ -28,17 +28,25 @@ export function useListWindow(
   const scroll = useRef<Scroller | null>(null)
   const [viewport, setViewport] = useState({ width: 0, height: maxHeight })
   const [offset, setOffset] = useState(0)
-  const [revision, update] = useState(0)
-  const heights = useMemo(
-    () => new Map<string, number>(),
-    [viewport.width, estimate, items]
-  )
+  const width = viewport.width
+  const [measurements, measure] = useState(() => ({
+    width,
+    estimate,
+    items,
+    heights: new Map<string, number>(),
+  }))
+  const heights =
+    measurements.items === items &&
+    measurements.width === width &&
+    measurements.estimate === estimate
+      ? measurements.heights
+      : undefined
   const offsets = useMemo(() => {
     const offsets = [0]
     for (const item of items)
-      offsets.push(offsets[offsets.length - 1] + (heights.get(item.id) ?? estimate))
+      offsets.push(offsets[offsets.length - 1] + (heights?.get(item.id) ?? estimate))
     return offsets
-  }, [items, heights, estimate, revision])
+  }, [items, heights, estimate])
   const total = offsets[items.length]
   const height = Math.min(maxHeight, viewport.height || maxHeight)
   const y = Math.min(offset, Math.max(0, total - height))
@@ -76,9 +84,17 @@ export function useListWindow(
       index,
       gap,
       onLayout({ nativeEvent: { layout } }: Layout) {
-        if (layout.height <= 0 || (heights.get(id) ?? estimate) === layout.height) return
-        heights.set(id, layout.height)
-        update((n) => n + 1)
+        if (layout.height <= 0 || (heights?.get(id) ?? estimate) === layout.height) return
+        measure((previous) => {
+          const same =
+            previous.items === items &&
+            previous.width === width &&
+            previous.estimate === estimate
+          if (same && previous.heights.get(id) === layout.height) return previous
+          const heights = new Map(same ? previous.heights : undefined)
+          heights.set(id, layout.height)
+          return { width, estimate, items, heights }
+        })
       },
     }
   })

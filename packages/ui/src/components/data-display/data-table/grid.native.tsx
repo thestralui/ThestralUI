@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
 import { Button } from '../../actions/button/button.skin'
@@ -154,10 +154,7 @@ function Records<T>({ table }: { table: Table<T> }) {
 function Bands<T>({ table }: { table: Table<T> }) {
   const { layout, visible, selector, selection, selecting, system } = table
   const [heights, setHeights] = useState<Map<string, number>>(new Map())
-  const measured = useMemo(
-    () => new Map<string, Map<string, number>>(),
-    [layout, table.text.token.lineHeight]
-  )
+  const [measured] = useState(() => new Map<string, Map<string, number>>())
   const first = layout.columns[0]
   function band(name: 'start' | 'center' | 'end', columns: Column<T>[]) {
     const selectors = selecting && name === 'start'
@@ -244,6 +241,7 @@ export function Grid<T>({ table }: { table: Table<T> }) {
   const [width, setWidth] = useState(0)
   const large = useAccessibleLayout()
   const { leading, trailing } = table.layout
+  const bands = table.layout.columns.map((c) => [c.id, c.pin, table.layout.width(c)])
   const compact = large || (width > 0 && width - leading - trailing < 96)
   return (
     <View gap={8} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
@@ -253,7 +251,10 @@ export function Grid<T>({ table }: { table: Table<T> }) {
       {compact ? (
         <Records table={table} />
       ) : (
-        <Bands key={width + '-' + table.text.token.lineHeight} table={table} />
+        <Bands
+          key={JSON.stringify([width, table.text.token.lineHeight, bands])}
+          table={table}
+        />
       )}
     </View>
   )
