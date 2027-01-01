@@ -539,5 +539,26 @@
     "hosts": [
       "button"
     ]
+  },
+  {
+    "file": "packages/platforms/web/src/input/files.tsx",
+    "symbol": "Input",
+    "hosts": [
+      "input"
+    ]
+  },
+  {
+    "file": "packages/platforms/web/src/rendering/transport.tsx",
+    "symbol": "Media",
+    "hosts": [
+      "track"
+    ]
+  },
+  {
+    "file": "packages/ui/src/components/forms/select/picker.system.tsx",
+    "symbol": "PickerHost",
+    "hosts": [
+      "option"
+    ]
   }
 ]
