@@ -42,33 +42,6 @@ internal fun Context.systemColors(dark: Boolean): Map<String, String> {
   )
 }
 
-class MaterialServiceButtonView(context: Context, appContext: AppContext) : MaterialControlHost(context, appContext) {
-  private val onActivate by EventDispatcher<Map<String, String>>()
-  var kind = "appleSignIn"
-  var dark = false
-  var actionEnabled = true
-  var identifier: String? = null
-  private var appearance: Boolean? = null
-
-  fun update() {
-    if (appearance != dark) {
-      appearance = dark
-      replace(MaterialButton(themed(dark)).apply {
-        setOnClickListener { if (isEnabled && isAttachedToWindow) onActivate(emptyMap()) }
-      })
-    }
-    (getChildAt(0) as MaterialButton).apply {
-      setText(when (kind) {
-        "applePay" -> R.string.thestral_apple_pay
-        "appleWallet" -> R.string.thestral_apple_wallet
-        else -> R.string.thestral_apple_sign_in
-      })
-      isEnabled = this@MaterialServiceButtonView.actionEnabled
-      inputIdentifier(identifier)
-    }
-  }
-}
-
 @OptimizedRecord
 class MaterialPlace : Record {
   @Field var id = ""

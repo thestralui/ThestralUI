@@ -133,13 +133,10 @@ class MaterialPlatformContractTest {
     runner.runOnMainSync {
       val context = runner.targetContext
       val app = app(context)
-      val service = MaterialServiceButtonView(context, app)
-      for ((kind, name) in mapOf("appleSignIn" to R.string.thestral_apple_sign_in,
-        "appleWallet" to R.string.thestral_apple_wallet, "applePay" to R.string.thestral_apple_pay)) {
-        service.kind = kind
-        service.update()
-        assertEquals(context.getString(name), (service.getChildAt(0) as MaterialButton).text.toString())
-      }
+      val controls = ThestralMaterialControlsModule().definition().viewManagerDefinitions
+      assertTrue("MaterialMapView" in controls)
+      assertTrue("MaterialPhotoView" in controls)
+      assertFalse("MaterialServiceButtonView" in controls)
       val map = MaterialMapView(context, app).apply {
         label = "Ferry terminal"
         places = listOf(MaterialPlace().apply { id = "station"; title = "Central Station" })

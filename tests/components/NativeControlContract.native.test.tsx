@@ -187,11 +187,7 @@ const registrations: [readonly NativeControl[], string, string][] = [
   [['ContextMenuRoot'], 'NativeMenuAdapter.ContextMenu', 'NativeMenuAdapter.ContextMenu'],
   [['ReaderRevealGroup'], 'unavailable', 'ThestralMaterial.MaterialReaderGroup'],
   [['SystemWindowTint'], 'ThestralGlass.SystemWindowTintView', 'unavailable'],
-  [
-    ['SystemServiceButton'],
-    'ThestralPlaces.ServiceButtonView',
-    'drawn:ThestralMaterialControls.MaterialServiceButtonView',
-  ],
+  [['SystemServiceButton'], 'ThestralPlaces.ServiceButtonView', 'unavailable'],
   [
     ['LivePhoto'],
     'ThestralPlaces.PairedPhotoView',

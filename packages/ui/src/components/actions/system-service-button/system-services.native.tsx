@@ -29,12 +29,13 @@ function services() {
 const ButtonHost = nativeControlView('SystemServiceButton')
 export function SystemServiceButton({
   kind,
+  fallback,
   testID,
   onPress,
   disabled = false,
   style,
 }: SystemServiceButtonProps) {
-  const appearance = useThemeScheme()
+  if (isAndroid) return <>{fallback}</>
   const height = StyleSheet.flatten(style)?.height
   return (
     <ButtonHost
@@ -42,8 +43,7 @@ export function SystemServiceButton({
       preferredHeight={typeof height === 'number' ? height : undefined}
       enabled={!disabled}
       identifier={testID}
-      {...(isAndroid && { appearance })}
-      style={[isAndroid && { alignSelf: 'stretch', minHeight: 48 }, style]}
+      style={style}
       onActivate={disabled ? undefined : onPress}
     />
   )

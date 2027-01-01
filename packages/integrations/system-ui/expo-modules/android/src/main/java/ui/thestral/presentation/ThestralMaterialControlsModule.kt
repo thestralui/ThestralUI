@@ -151,14 +151,6 @@ class ThestralMaterialControlsModule : Module() {
     Function("systemColors") { dark: Boolean ->
       (appContext.currentActivity ?: requireNotNull(appContext.reactContext)).systemColors(dark)
     }
-    View(MaterialServiceButtonView::class) {
-      Events("onActivate")
-      Prop("kind") { view: MaterialServiceButtonView, value: String -> view.kind = value }
-      Prop("appearance") { view: MaterialServiceButtonView, value: String -> view.dark = value == "dark" }
-      Prop("enabled") { view: MaterialServiceButtonView, value: Boolean -> view.actionEnabled = value }
-      Prop("identifier") { view: MaterialServiceButtonView, value: String? -> view.identifier = value }
-      OnViewDidUpdateProps { view: MaterialServiceButtonView -> view.update() }
-    }
     View(MaterialMapView::class) {
       Events("onSelectPlace")
       Prop("places") { view: MaterialMapView, places: List<MaterialPlace> -> view.places = places }

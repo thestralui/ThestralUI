@@ -41,7 +41,6 @@ export type ControlHost =
   | 'materialReaderGroup'
   | 'materialSectionViewport'
   | 'materialSelectableText'
-  | 'materialServiceButton'
   | 'materialShape'
   | 'materialSheetBackdrop'
   | 'materialSheetFrame'
@@ -418,8 +417,7 @@ export const controlDecisions: Readonly<Record<NativeControl, ControlRule>> = {
   },
   SystemServiceButton: {
     ios: system('serviceButton'),
-    android: drawn(
-      system('materialServiceButton'),
+    android: unavailable(
       'Apple Pay, Wallet and Apple ID buttons require Apple frameworks.'
     ),
     web,

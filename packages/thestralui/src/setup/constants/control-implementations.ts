@@ -116,7 +116,6 @@ export function createControlImplementations<Peer extends string>(
     materialReaderGroup: material('MaterialReaderGroup'),
     materialSectionViewport: material('MaterialSectionViewport'),
     materialSelectableText: control('MaterialSelectableTextView'),
-    materialServiceButton: control('MaterialServiceButtonView'),
     materialShape: component('MaterialShapeView'),
     materialSheetBackdrop: material('MaterialSheetBackdropAnchor'),
     materialSheetFrame: material('MaterialSheetFrame'),
