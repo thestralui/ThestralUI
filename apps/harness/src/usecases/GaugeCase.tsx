@@ -1,12 +1,12 @@
 import { Gauge } from 'thestralui/gauge'
 import { GaugeFixture } from '../families/GaugeFixture'
-import { DemoFrame } from '../families/DemoFrame'
+import { DisplayFrame } from '../families/DisplayFrame'
 
 export function GaugeCase() {
   return (
-    <DemoFrame maxWidth={460} gap={16}>
+    <DisplayFrame maxWidth={460} gap={16}>
       <GaugeFixture />
       <Gauge label="Sensor" value={NaN} />
-    </DemoFrame>
+    </DisplayFrame>
   )
 }

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { AvatarGroup } from 'thestralui/avatar-group'
 import { AvatarGroupFixture } from '../families/AvatarGroupFixture'
-import { DemoFrame } from '../families/DemoFrame'
+import { DisplayFrame } from '../families/DisplayFrame'
 
 export function AvatarGroupCase() {
   const [all, setAll] = useState(false)
   return (
-    <DemoFrame gap={20} maxWidth={460}>
+    <DisplayFrame gap={20} maxWidth={460}>
       <AvatarGroupFixture />
       <AvatarGroup
         testID="members"
@@ -21,6 +21,6 @@ export function AvatarGroupCase() {
         more={() => 'عرض عضو آخر'}
         showAll={() => setAll(true)}
       />
-    </DemoFrame>
+    </DisplayFrame>
   )
 }
