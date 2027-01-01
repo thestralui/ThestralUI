@@ -1,0 +1,123 @@
+---
+title: PhoneField
+name: phone-field
+description: Choose a country, format a phone number while typing and collect the international value.
+component: PhoneField
+package: phone-field
+---
+
+PhoneField pairs a country picker with a telephone editor. Choose India
+(`+91`) and enter `98765 43210`. The editor formats the number as you type
+and your form receives `"+919876543210"`.
+
+<LiveExample name="phone-field" />
+
+[View the example source and prop types](/components/phone-field/).
+
+## Collect a phone number
+
+Import `PhoneField`, `PhoneFieldProps` and `PhoneCountry` from
+`thestralui/phone-field`. Use a two-letter country code such as `IN` for
+India or `GB` for the United Kingdom. Local entry defaults to `US`.
+
+```tsx
+import { useState } from 'react'
+import { PhoneField } from 'thestralui/phone-field'
+
+export function ContactNumber() {
+  const [mobile, setMobile] = useState('')
+  return (
+    <PhoneField
+      label="Mobile number"
+      countryLabel="Mobile country or region"
+      defaultCountry="IN"
+      value={mobile}
+      onValueChange={setMobile}
+    />
+  )
+}
+```
+
+For a controlled field, update `value` in `onValueChange` to accept each
+edit. If you leave the prop unchanged, the field keeps the accepted number.
+Use `defaultValue` for an initial uncontrolled number. Clearing the editor
+returns an empty string.
+
+Changing the country keeps the national digits and updates the dialling
+code. Pasting a full international number selects the matching country.
+For example, paste `+1 (202) 555-0123` into the example above to switch to
+the United States. The resulting value is `"+12025550123"`.
+
+## Check an entry before submitting
+
+The value uses E.164-style formatting, with a plus sign and ASCII digits.
+Partial edits also reach `onValueChange`. Use `required` to catch empty
+entries and [Field](/docs/components/field/) validation for your application's
+number rules. This example accepts ten national digits in India.
+
+```tsx
+import { Field } from 'thestralui'
+import { PhoneField } from 'thestralui/phone-field'
+
+export function DeliveryContact() {
+  return (
+    <Field
+      name="mobile"
+      validationMode="onBlur"
+      validate={(value) =>
+        /^\+91\d{10}$/.test(String(value ?? ''))
+          ? null
+          : 'Choose India and enter ten digits.'
+      }
+    >
+      <Field.Label>Mobile number in India</Field.Label>
+      <PhoneField label="Mobile number in India" defaultCountry="IN" required />
+      <Field.Error />
+    </Field>
+  )
+}
+```
+
+A matching format cannot confirm that a number works or belongs to the
+person entering it. Handle verification separately in your app.
+
+## Labels and direction
+
+Give the number a visible label. Use `countryLabel` to distinguish the
+pickers when a form asks for more than one number. Translate the default
+“Country or region” with the `phone.country` key in `MessageProvider`.
+The editor accepts local digits and keeps the number in left-to-right
+dialling order even when the surrounding form reads right to left.
+
+## API reference
+
+### PhoneField
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the telephone editor.' },
+    { name: 'defaultCountry', type: "GetProps<typeof PhoneField>['defaultCountry']", description: 'Initial country for local numbers. Defaults to US.' },
+    { name: 'countryLabel', type: 'string', description: 'Accessible name for the country picker. Defaults to Country or region.' },
+    { name: 'onCountryChange', type: "GetProps<typeof PhoneField>['onCountryChange']", description: 'Receive the country code when a selection or international paste changes the country.' },
+    { name: 'value', type: 'string', description: 'Controlled international number. Use an empty string to clear it.' },
+    { name: 'defaultValue', type: 'string', description: 'Initial uncontrolled international number. Defaults to an empty string.' },
+    { name: 'onValueChange', type: '(next: string) => void', description: 'Receive the proposed international string, including partial numbers and the empty string.' },
+    { name: 'placeholder', type: 'string', description: 'Prompt shown when the number is empty.' },
+    { name: 'prefix', type: 'string', description: 'Decorative text before the number. The picker already supplies the dialling code.' },
+    { name: 'suffix', type: 'string', description: 'Decorative text after the number. It stays out of the submitted value.' },
+    { name: 'action', type: "GetProps<typeof PhoneField>['action']", description: 'One labelled button inside the editor. It never submits the form.' },
+    { name: 'name', type: 'string', description: 'Editor name. An enclosing Field supplies its own name.' },
+    { name: 'required', type: 'boolean', description: 'Reject an empty number during Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Lock the picker and editor and omit the number from Form submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the number available for inspection and submission while preventing changes.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when editing starts.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when editing ends.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose the system look with true or the shared look with false. Phones follow the app design by default. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction of the surrounding field. Phone digits keep their dialling order.' },
+    { name: 'locale', type: 'string', description: 'Language tag for local digits. Choose the dialling plan separately with defaultCountry.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the number.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Test identifier on the telephone editor.' },
+  ]}
+/>

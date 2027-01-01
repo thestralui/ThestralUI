@@ -17,7 +17,7 @@ const controls = new Set([
   'SliderThumb',
 ])
 const roots = new Set(
-  [...controls, 'label', 'Label', 'FormField'].map((name) => name.split('.')[0])
+  [...controls, 'label', 'Label', 'FormField', 'Field'].map((name) => name.split('.')[0])
 )
 const labelledByProp = new Map([
   ['Checkbox', 'labelledBy'],
@@ -120,6 +120,54 @@ function ancestor(node, names, name) {
   for (let parent = node.parent; parent; parent = parent.parent) {
     if (names.get(parent) === name) return parent
   }
+}
+
+function publicEntry(source, node, entry) {
+  let root = node.openingElement.name
+  while (root.type === 'JSXMemberExpression') root = root.object
+  const def = binding(source, node, root.name)?.defs[0]
+  if (!['ImportSpecifier', 'ImportNamespaceSpecifier'].includes(def?.node.type))
+    return false
+  return ['thestralui', 'thestralui/web', 'thestralui/native', entry].includes(
+    def.parent.source.value
+  )
+}
+
+// Only the styled editors register automatically. Require one unambiguous
+// editor and a caption in the very same Field or Field.Item association.
+function namedFieldEditor(source, node, names) {
+  if (!['Input', 'TextArea'].includes(names.get(node))) return false
+  const parent = node.parent
+  const item = names.get(parent) === 'Field.Item'
+  const field = item ? parent.parent : parent
+  if (
+    names.get(field) !== 'Field' ||
+    !publicEntry(source, field, 'thestralui/field') ||
+    (item && !publicEntry(source, parent, 'thestralui/field')) ||
+    !publicEntry(source, node, 'thestralui/input')
+  )
+    return false
+  let label
+  for (const sibling of parent.children) {
+    if (sibling === node || sibling.type === 'JSXText') continue
+    if (
+      sibling.type === 'JSXExpressionContainer' &&
+      sibling.expression.type === 'JSXEmptyExpression'
+    )
+      continue
+    const part = names.get(sibling)
+    if (
+      !['Field.Label', 'Field.Description', 'Field.Error'].includes(part) ||
+      !publicEntry(source, sibling, 'thestralui/field')
+    )
+      return false
+    if (part === 'Field.Label') {
+      if (label || attribute(sibling, 'htmlFor') || attribute(sibling, 'aria-hidden'))
+        return false
+      label = sibling
+    }
+  }
+  return !!label && labelContent(label)
 }
 
 function webNativeSelect(select) {
@@ -264,7 +312,8 @@ function formControlHasLabel(context) {
           supplied(valueOf(attribute(node, 'aria-label'))) ||
           supplied(valueOf(attribute(node, 'aria-labelledby'))) ||
           supplied(valueOf(attribute(node, labelledByProp.get(name)))) ||
-          namedSelection(node, names)
+          namedSelection(node, names) ||
+          namedFieldEditor(source, node, names)
         )
           continue
         if (

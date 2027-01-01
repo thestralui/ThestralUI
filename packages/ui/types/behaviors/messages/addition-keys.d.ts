@@ -2,5 +2,10 @@
 export interface AdditionMessages {
     'code.progress'?: string;
     'code.invalid'?: string;
+    'number.invalid'?: string;
+    'number.range'?: string;
+    'number.precision'?: string;
+    'number.sign'?: string;
+    'phone.country'?: string;
 }
 //# sourceMappingURL=addition-keys.d.ts.map

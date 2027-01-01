@@ -1,0 +1,138 @@
+---
+title: NumberField and CurrencyField
+name: number-field
+description: Edit localized numbers and currency amounts without rounding your decimal strings.
+component: NumberField
+package: number-field
+---
+
+NumberField and CurrencyField let people enter numbers in a familiar format.
+For example, a German weight of `1.234,50` and an Indian price of `₹1,234.50`
+both give your form the exact string `"1234.50"`.
+
+<LiveExample name="number-field" />
+
+[View the example source and prop types](/components/number-field/).
+
+## Collect a number
+
+Import both controls and the types `Decimal`, `NumberFieldProps` and
+`CurrencyFieldProps` from `thestralui/number-field`.
+
+```tsx
+import { NumberField } from 'thestralui/number-field'
+
+export function Weight() {
+  return <NumberField label="Weight (kg)" suffix="kg" min="0" />
+}
+```
+
+A `Decimal` is a string with up to 30 whole digits and 12 fractional digits.
+Use ASCII digits, an optional leading minus and a period for the decimal point
+in your data and bounds. A cleared field returns `null`. Leading zeros and a
+minus on zero disappear, while trailing fractional zeros stay intact.
+For example, `-000.00` becomes `"0.00"`.
+
+The editor understands local digits and separators. On blur it groups the
+whole digits for the selected locale. A period can stand for the decimal
+separator only in locales where it cannot mean a grouping mark. Pasted
+currency amounts must match the selected currency. Incorrect groups,
+exponents, excess precision and amounts outside the bounds trigger errors.
+The editor never rounds these entries to fit.
+
+## Protect a form from an unfinished edit
+
+A draft like `12.` remains editable. While an entry is incomplete or invalid,
+the last accepted amount stays in [Field](/docs/components/field/). Keep the
+draft error in a ref so that an immediate submit can catch the problem before
+the editor loses focus. Use a separate ref for each field.
+
+```tsx
+import { useRef } from 'react'
+import { Field } from 'thestralui'
+import { CurrencyField } from 'thestralui/number-field'
+
+export function InsuredValue() {
+  const draftError = useRef<string | null>(null)
+  return (
+    <Field name="amount" validate={() => draftError.current}>
+      <Field.Label>Insured value (INR)</Field.Label>
+      <CurrencyField
+        label="Insured value (INR)"
+        locale="en-IN"
+        currency="INR"
+        required
+        defaultValue="123456.70"
+        onDraftErrorChange={(message) => {
+          draftError.current = message
+        }}
+      />
+      <Field.Error />
+    </Field>
+  )
+}
+```
+
+Escape restores the accepted amount. If you supply `value`, accept a proposed
+amount by updating that prop in `onValueChange`. Leaving the prop unchanged
+restores the previous amount.
+
+## Currency and accessibility
+
+Choose the currency separately from the locale. `currency="JPY"` accepts whole
+yen by default, `currency="INR"` accepts up to two fractional digits and
+`currency="KWD"` accepts up to three. To show `INR` in place of the rupee
+symbol, use `currencyDisplay="code"`.
+
+Give the field a persistent label that includes the unit. On phones, a sign
+button lets people enter negative amounts when the numeric keyboard lacks a
+minus. Set `min="0"` to exclude negative amounts. Translate validation and
+the sign action with the `number.invalid`, `number.range`, `number.precision`
+and `number.sign` keys in `MessageProvider`. Keep the `{digits}` placeholder
+in the precision message.
+
+## API reference
+
+### NumberField
+
+Both editors accept these props. Use `null` as the controlled empty value.
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the amount.' },
+    { name: 'value', type: 'string | null', description: 'Accepted decimal string, or null for an empty field.' },
+    { name: 'defaultValue', type: 'string | null', description: 'Initial uncontrolled value. Defaults to null.' },
+    { name: 'onValueChange', type: '(next: string | null) => void', description: 'Receive a complete valid decimal or null after clearing.' },
+    { name: 'onDraftErrorChange', type: '(message: string | null) => void', description: 'Receive each error transition immediately, including null when the problem clears.' },
+    { name: 'min', type: 'string', description: 'Inclusive lower bound in canonical decimal notation.' },
+    { name: 'max', type: 'string', description: 'Inclusive upper bound. Invalid or reversed bounds lock editing.' },
+    { name: 'fractionDigits', type: 'number', description: 'Maximum fractional digits from 0 to 12. Defaults to 3 for numbers and the currency precision for money.' },
+    { name: 'useGrouping', type: 'boolean', description: 'Group the whole digits on blur. Enabled by default.' },
+    { name: 'prefix', type: 'string', description: 'Decorative text before the editor. Include meaningful units in the label.' },
+    { name: 'suffix', type: 'string', description: 'Decorative text after the editor. The unit stays out of the submitted number.' },
+    { name: 'action', type: "GetProps<typeof NumberField>['action']", description: 'One labelled button inside the field. It never submits the form.' },
+    { name: 'placeholder', type: 'string', description: 'Prompt shown when the editor is empty.' },
+    { name: 'name', type: 'string', description: 'Editor name. An enclosing Field supplies its own name.' },
+    { name: 'required', type: 'boolean', description: 'Require a value. Zero is a filled value.' },
+    { name: 'disabled', type: 'boolean', description: 'Block editing and omit the field from Form submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the formatted value for inspection and submission.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when editing starts.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when editing ends.' },
+    { name: 'native', type: 'NativeValue', description: 'Use true for the system look or false for the shared look. By default phones follow the app design and web uses the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Direction of the surrounding field. Digits retain their order.' },
+    { name: 'locale', type: 'string', description: 'Language tag for separators, grouping, digits and currency placement.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the editor.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Test identifier on the editable input.' },
+  ]}
+/>
+
+### CurrencyField
+
+`CurrencyFieldProps` extends `NumberFieldProps` with two properties.
+
+| Prop | Type | Behavior |
+| --- | --- | --- |
+| `currency` | `string` | Required three-letter ISO currency code. Unsupported configurations lock editing. |
+| `currencyDisplay` | `'symbol' \| 'code'` | Show the local symbol by default, or the three-letter code. |

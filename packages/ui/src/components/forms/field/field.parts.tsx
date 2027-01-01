@@ -25,6 +25,8 @@ import { fieldMessages } from '../../../behaviors/messages/en'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { View } from '../../../styling/types/native-view'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
+import { FieldEditorContext } from '../input/field-editor'
+import { registerEditor } from './registered-editor'
 import { useFieldText, useErrorAnnouncement } from './use-field-text'
 import type { FormFieldRegistration } from '../form'
 import { useFormRegistryContext } from '../form'
@@ -1169,16 +1171,18 @@ const FieldComponent = createStyledHOC(
           <FieldRootContext.Provider value={rootContext}>
             <AssociationContext.Provider value={association}>
               <FieldControlContext.Provider value={controlContext}>
-                <FieldStyledContext.Provider {...styleState}>
-                  <FieldFrame
-                    {...fieldProps}
-                    {...controlContext.dataProps}
-                    disabled={disabled}
-                    ref={forwardedRef}
-                  >
-                    {linkedChildren}
-                  </FieldFrame>
-                </FieldStyledContext.Provider>
+                <FieldEditorContext.Provider value={registerEditor}>
+                  <FieldStyledContext.Provider {...styleState}>
+                    <FieldFrame
+                      {...fieldProps}
+                      {...controlContext.dataProps}
+                      disabled={disabled}
+                      ref={forwardedRef}
+                    >
+                      {linkedChildren}
+                    </FieldFrame>
+                  </FieldStyledContext.Provider>
+                </FieldEditorContext.Provider>
               </FieldControlContext.Provider>
             </AssociationContext.Provider>
           </FieldRootContext.Provider>

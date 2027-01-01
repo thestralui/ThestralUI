@@ -115,6 +115,9 @@
       "path": "packages/integrations/input/gesture-handler"
     },
     {
+      "path": "packages/integrations/input/libphonenumber-js"
+    },
+    {
       "path": "packages/integrations/motion/motion"
     },
     {

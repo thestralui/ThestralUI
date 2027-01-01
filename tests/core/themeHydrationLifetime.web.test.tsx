@@ -23,14 +23,21 @@ import {
 } from '../../packages/thestralui/src/setup/styling/helpers/insertStyleRule'
 const base = getDefaultThestralUIConfig()
 const key = 'theme key with spaces and a very long name that must be hashed'
-const config = createThestralUI({
-  ...base,
-  settings: { ...base.settings, addThemeClassName: 'html' },
-  themes: {
-    light: { color: 'red', [key]: 7, zIndex: 7 },
-    dark: { color: 'blue', [key]: 9 },
-  },
-})
+function documentConfig(shouldAddPrefersColorThemes: boolean) {
+  return createThestralUI({
+    ...base,
+    settings: {
+      ...base.settings,
+      addThemeClassName: 'html',
+      shouldAddPrefersColorThemes,
+    },
+    themes: {
+      light: { color: 'red', [key]: 7, zIndex: 7 },
+      dark: { color: 'blue', [key]: 9 },
+    },
+  })
+}
+const config = documentConfig(true)
 afterEach(cleanup)
 // Exercise the same scanner as a real CSS-only client, including when
 // comparing against versions that bypassed stylesheet reads in test mode.
@@ -248,9 +255,16 @@ test('suspended palette changes never publish into a committed scope', async () 
   view.rerender(tree(true, false))
   expect(committed.current.name).toBe('dark')
 })
-test('document theme paints before hydration and SVG, table, select and language hosts survive parsing', async () => {
+test('document theme paints before hydration and SVG, table, select and language hosts survive parsing', () =>
+  checkDocumentPaint(false))
+
+test('media rules paint the document without pinning a scheme during hydration', () =>
+  checkDocumentPaint(true))
+
+async function checkDocumentPaint(useMedia: boolean) {
+  const documentTheme = documentConfig(useMedia)
   const tree = (
-    <ThestralUIProvider config={config} defaultTheme="dark" disableInjectCSS>
+    <ThestralUIProvider config={documentTheme} defaultTheme="dark" disableInjectCSS>
       <svg>
         <filter>
           <Theme name="light">
@@ -285,18 +299,34 @@ test('document theme paints before hydration and SVG, table, select and language
   const container = document.createElement('div')
   container.innerHTML = renderToString(tree)
   const original = container.querySelector('g')
-  expect.soft(container.querySelector('.t_dark')).toBeTruthy()
+  if (useMedia) {
+    // Explicit child themes still pin light. Only the document root defers to CSS.
+    const scope = container.querySelector('._dsp_contents')!
+    expect(scope.classList.contains('t_light')).toBe(false)
+    expect(scope.classList.contains('t_dark')).toBe(false)
+    expect(documentTheme.getCSS()).toContain('@media(prefers-color-scheme:dark)')
+    expect(documentTheme.getCSS()).toContain('@media(prefers-color-scheme:light)')
+  } else {
+    expect.soft(container.querySelector('.t_dark')).toBeTruthy()
+  }
   expect.soft(container.querySelector('svg > g.t_light')).toBe(original)
   expect.soft(container.querySelector('filter > feGaussianBlur.t_light')).toBeTruthy()
   expect.soft(container.querySelector('table > tbody.t_light')).toBeTruthy()
   expect.soft(container.querySelector('select > option.t_light')).toBeTruthy()
   expect.soft(container.querySelector('p .t_lang-body-ja')?.textContent).toBe('日本語')
   const errors: unknown[] = []
-  let root!: ReturnType<typeof hydrateRoot>
-  await act(async () => {
-    root = hydrateRoot(container, tree, { onRecoverableError: (e) => errors.push(e) })
-  })
-  expect(errors).toEqual([])
-  expect(container.querySelector('g')).toBe(original)
-  await act(async () => root.unmount())
-})
+  const warnings = vi.spyOn(console, 'error')
+  let root: ReturnType<typeof hydrateRoot> | undefined
+  try {
+    await act(async () => {
+      root = hydrateRoot(container, tree, { onRecoverableError: (e) => errors.push(e) })
+    })
+    expect(errors).toEqual([])
+    expect(warnings).not.toHaveBeenCalled()
+    expect(container.querySelector('g')).toBe(original)
+  } finally {
+    warnings.mockRestore()
+    await act(async () => root?.unmount())
+    installThestralUIConfig(config)
+  }
+}

@@ -1,4 +1,5 @@
 import { createElement, useEffect, useState, type ReactNode } from 'react'
+import { html } from '../../styling/html/html'
 
 /** Mount the returned live region once. Use a delay of 200 ms for query counts. */
 export function useStatus(text = '', delayMs = 0): ReactNode {
@@ -9,7 +10,7 @@ export function useStatus(text = '', delayMs = 0): ReactNode {
     return () => clearTimeout(timer)
   }, [text, delayMs])
   return createElement(
-    'span',
+    html.span,
     {
       role: 'status',
       'aria-atomic': true,
