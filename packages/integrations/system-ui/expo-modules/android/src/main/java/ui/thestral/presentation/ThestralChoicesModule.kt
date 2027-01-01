@@ -78,6 +78,13 @@ class MaterialChoicesView(context: Context, appContext: AppContext) : ExpoView(c
   }
 }
 
+private class ChoiceRow(context: Context) : TextView(context) {
+  var choice: InputChoice? = null
+  val disabledAlpha = context.obtainStyledAttributes(intArrayOf(android.R.attr.disabledAlpha)).let {
+    try { it.getFloat(0, 1f) } finally { it.recycle() }
+  }
+}
+
 private class ChoiceRows(private val nearEnd: (ChoiceSnapshot) -> Unit) : BaseAdapter(), Filterable {
   @Volatile var snapshot = ChoiceSnapshot()
   override fun getCount() = snapshot.options.size
@@ -106,7 +113,7 @@ private class ChoiceRows(private val nearEnd: (ChoiceSnapshot) -> Unit) : BaseAd
   override fun getView(index: Int, recycled: View?, parent: ViewGroup): View {
     val source = snapshot
     val item = getItem(index)
-    val row = recycled as? TextView ?: TextView(parent.context).apply {
+    val row = recycled as? ChoiceRow ?: ChoiceRow(parent.context).apply {
       val dp = resources.displayMetrics.density
       minimumHeight = (PlatformLayout.minimumHitTarget * dp).toInt()
       val inset = (PlatformLayout.listItemInset * dp).toInt()
@@ -116,16 +123,18 @@ private class ChoiceRows(private val nearEnd: (ChoiceSnapshot) -> Unit) : BaseAd
       setTextAppearance(M.style.TextAppearance_Material3_BodyLarge)
     }
     val theme = parent.context.materialTheme(source.dark)
-    row.tag = item
+    row.choice = item
+    row.tag = item.testID
+    row.inputIdentifier(item.testID)
     row.setTag(com.facebook.react.R.id.react_test_id, item.testID)
     row.layoutDirection = if (source.direction == "rtl") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
     row.text = item.label
     row.isEnabled = isEnabled(index)
-    row.setTextColor(MaterialColors.getColor(theme,
-      if (row.isEnabled) M.attr.colorOnSurface else M.attr.colorOnSurfaceVariant, "Combobox"))
+    row.alpha = if (row.isEnabled) 1f else row.disabledAlpha
+    row.setTextColor(MaterialColors.getColor(theme, M.attr.colorOnSurface, "Combobox"))
     if (parent is ListView && index >= count - 5) {
       row.post {
-        if (snapshot === source && row.tag === item && row.isShown &&
+        if (snapshot === source && row.choice === item && row.isShown &&
             parent.lastVisiblePosition >= source.options.size - 5) nearEnd(source)
       }
     }
@@ -200,12 +209,13 @@ internal class ChoiceEditor(
     }
     setOnItemClickListener { _, view, index, id ->
       // A recycled view from the preceding page must not select by position.
-      if (id == rows.getItemId(index) && (view == null || view.tag === config.options.getOrNull(index))) pick(index)
+      val option = config.options.getOrNull(index)
+      if (id == rows.getItemId(index) && (view == null || (view as? ChoiceRow)?.choice === option)) pick(index)
     }
     onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
       override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
         val option = config.options.getOrNull(position) ?: return
-        if (view == null || view.tag === option) highlight(position)
+        if (view == null || (view as? ChoiceRow)?.choice === option) highlight(position)
       }
       override fun onNothingSelected(parent: AdapterView<*>?) = highlight(-1)
     }
@@ -299,6 +309,8 @@ internal class ChoiceEditor(
       layoutDirection = if (next.direction == "rtl") LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
       contentDescription = next.label
       hint = next.hint
+      tag = next.testID
+      inputIdentifier(next.testID)
       setTag(com.facebook.react.R.id.react_test_id, next.testID)
       if (previous.revision == 0 || previous.dark != next.dark) {
         val theme = context.materialTheme(next.dark)
@@ -312,6 +324,9 @@ internal class ChoiceEditor(
         }
       }
       if (previous.revision == 0 || next.readOnly != previous.readOnly) {
+        // The outlined TextInputLayout removes its editor's background insets.
+        val inset = (PlatformLayout.listItemInset * resources.displayMetrics.density).toInt()
+        setPaddingRelative(inset, paddingTop, inset, paddingBottom)
         inputType = InputType.TYPE_CLASS_TEXT
         if (next.readOnly) keyListener = null
         setTextIsSelectable(next.readOnly)

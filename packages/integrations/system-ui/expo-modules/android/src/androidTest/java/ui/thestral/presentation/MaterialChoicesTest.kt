@@ -36,10 +36,12 @@ class MaterialChoicesTest {
         expanded = true
         label = "Find a person"
         hint = "Search"
+        testID = "person-search"
         options = List(count) { index ->
           InputChoice().apply {
             value = "person-$index"
             label = "Alex"
+            testID = "option-$index"
             disabled = index == 1
           }
         }
@@ -73,6 +75,14 @@ class MaterialChoicesTest {
     {
       assertTrue(editor.isPopupShowing)
       assertEquals("Find a person", editor.createAccessibilityNodeInfo().contentDescription)
+      assertEquals("person-search", editor.tag)
+      assertTrue(editor.paddingStart > 0)
+      assertEquals(editor.paddingStart, editor.paddingEnd)
+      val first = rows.getView(0, null, root)
+      assertEquals("option-0", first.tag)
+      val recycled = rows.getView(1, first, root)
+      assertEquals("option-1", recycled.createAccessibilityNodeInfo().viewIdResourceName)
+      assertEquals("option-1", recycled.tag)
       assertTrue(rows.isEnabled(0))
       assertFalse(rows.isEnabled(1))
       assertFalse(rows.getView(1, null, root).createAccessibilityNodeInfo().isEnabled)
