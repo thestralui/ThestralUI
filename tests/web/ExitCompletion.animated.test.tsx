@@ -61,6 +61,22 @@ async function expectStableCompletionCount(
   ).toBe(expectedCount)
 }
 
+// The final exit of an interrupted sequence ends about two seconds after the
+// click. A completion before that belongs to an exit that was interrupted.
+async function expectOnlyFinalExitToComplete(
+  page: Page,
+  scenarioId: string
+): Promise<void> {
+  await expect
+    .poll(
+      async () =>
+        Math.max(0, ...((await getExitTrackingData(page)).times[scenarioId] ?? [])),
+      { timeout: 6000 }
+    )
+    .toBeGreaterThan(1000)
+  await expectStableCompletionCount(page, scenarioId, 1)
+}
+
 async function elementExists(page: Page, testId: string): Promise<boolean> {
   return page.evaluate((id) => !!document.querySelector(`[data-testid="${id}"]`), testId)
 }
@@ -127,15 +143,7 @@ test.describe('Duplicate Completion Guards', () => {
     // this test catches finding #4/#5: duplicate completions on re-renders
     await page.getByTestId('exit-04-trigger').click()
 
-    // wait for the sequence to complete (off -> on -> off)
-    // CI can be slow, give plenty of time for animations
-    await page.waitForTimeout(1500)
-
-    const data = await getExitTrackingData(page)
-    const count = data.counts['04-rapid-toggle'] || 0
-
-    // first exit is interrupted; only final exit should complete
-    expect(count, 'Rapid toggle should complete exactly once for the final exit').toBe(1)
+    await expectOnlyFinalExitToComplete(page, '04-rapid-toggle')
     expect(await elementExists(page, 'exit-04-target'), 'Element should be gone').toBe(
       false
     )
@@ -209,21 +217,7 @@ test.describe('Timing Validation', () => {
     // this test catches finding #2: canceled animations counted as complete
     await page.getByTestId('exit-08-trigger').click()
 
-    // wait for the full sequence: exit -> interrupt -> exit again
-    await page.waitForTimeout(1200)
-
-    const data = await getExitTrackingData(page)
-    const count = data.counts['08-interrupted'] || 0
-
-    // the interrupted exit should not count as complete:
-    // only the final successful exit should complete
-    expect(count, 'Interrupted exit should complete exactly once').toBe(1)
-
-    const completionTime = data.times['08-interrupted']?.[0] || 0
-    expect(
-      completionTime,
-      'Interrupted scenario should not complete early (final completion should be late)'
-    ).toBeGreaterThan(350)
+    await expectOnlyFinalExitToComplete(page, '08-interrupted')
 
     // final state should be hidden
     const status = await page.getByTestId('exit-08-status').textContent()
@@ -233,14 +227,7 @@ test.describe('Timing Validation', () => {
   test('scenario 09: stress test with many cancel/restart cycles', async ({ page }) => {
     await page.getByTestId('exit-09-trigger').click()
 
-    // wait for the stress test sequence to complete
-    await page.waitForTimeout(1500)
-
-    const data = await getExitTrackingData(page)
-    const count = data.counts['09-cancel-restart'] || 0
-
-    // all interim exits are interrupted; only the final exit should complete
-    expect(count, 'Stress test should complete exactly once').toBe(1)
+    await expectOnlyFinalExitToComplete(page, '09-cancel-restart')
 
     // final state should be hidden
     const status = await page.getByTestId('exit-09-status').textContent()
