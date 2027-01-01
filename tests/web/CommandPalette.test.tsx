@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test'
+import { setupPage } from './test-utils'
+
+test.beforeEach(async ({ page }) => {
+  await setupPage(page, { type: 'useCase', name: 'CommandPaletteCase' })
+})
+
+test('opens by shortcut and repeats a keyboard command after returning focus', async ({
+  page,
+}) => {
+  const actions = page.getByTestId('actions')
+  await actions.focus()
+  for (let i = 1; i <= 2; i++) {
+    await page.keyboard.press('ControlOrMeta+k')
+    const query = page.getByRole('combobox')
+    await expect(query).toBeFocused()
+    await expect(query).toHaveValue('')
+    await query.fill('add')
+    await query.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await query.press('Enter')
+    await expect(actions).toBeFocused()
+    await expect(page.getByTestId('task-count')).toHaveText('Tasks ' + i)
+  }
+})
+
+test('respects a higher modal and consumes one Escape per layer', async ({ page }) => {
+  await page.getByRole('button', { name: 'Help' }).click()
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(page.getByRole('combobox')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Done' }).click()
+  await page.getByTestId('switch-look').click()
+  await page.getByTestId('quick').click()
+  await expect(page.getByRole('listbox')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('listbox')).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('quick')).toBeFocused()
+})

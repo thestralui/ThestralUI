@@ -218,6 +218,7 @@
     "./checkbox": "./types/entries/checkbox.js",
     "./collapsible": "./types/entries/collapsible.js",
     "./combobox": "./types/entries/combobox.js",
+    "./command-palette": "./types/entries/command-palette.js",
     "./compiled": "./types/entries/compiled.js",
     "./dialog": "./types/entries/dialog.js",
     "./facets": "./types/entries/facets.js",

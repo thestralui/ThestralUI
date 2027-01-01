@@ -1,0 +1,169 @@
+'use client'
+
+import { useRef, useState } from 'react'
+import { useLook } from '../../../behaviors/control-mode/use-look'
+import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
+import { useControllableState } from '../../../hooks/use-controllable-state'
+import { useDirection } from '../../../hooks/use-direction'
+import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import { useEvent } from '../../../runtime/event'
+import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
+import { View } from '../../../styling/types/native-view'
+import { Button } from '../../actions/button/button.skin'
+import { Combobox } from '../../forms/combobox/combobox.parts'
+import { FieldBoundary } from '../../forms/field/field-boundary'
+import { Dialog } from '../dialog/dialog.skin'
+import type { Command, CommandPaletteProps } from './command-palette.types'
+import { CommandScope } from './scope'
+
+export function CommandPalette(props: CommandPaletteProps) {
+  const { label, commands, disabled, loading, error, emptyText, testID } = props
+  const system = useLook(props.native)
+  const direction = useDirection(props.direction)
+  const close = useLeafMessage('dialog.close', 'Close')
+  const [expanded, request] = useControllableState({
+    prop: props.open,
+    defaultProp: !!props.defaultOpen,
+    onChange: props.onOpenChange,
+    preventUpdate: disabled,
+    notifyOnEdit: true,
+  })
+  const open = expanded && !disabled
+  const [results, setResults] = useState(true)
+  const [query, setQuery] = useState('')
+  const pending = useRef<Command | undefined>(undefined)
+  const trigger = useRef<{ focus(): void } | null>(null)
+  const frame = useRef<ReturnType<typeof renderer.requestFrame> | undefined>(undefined)
+  const change = useEvent((next: boolean) => {
+    if (disabled || open === next) return
+    if (next) setResults(true)
+    request(next)
+  })
+  const run = useEvent((id: string) => {
+    if (!open || loading || error || pending.current) return
+    const command = commands.find((c) => c.value === id)
+    if (!command || command.disabled) return
+    pending.current = command
+    change(false)
+    queueMicrotask(() => {
+      if (pending.current === command && isOpen()) pending.current = undefined
+    })
+  })
+  const isOpen = useEvent(() => open)
+  const finish = useEvent(() => {
+    const command = pending.current
+    pending.current = undefined
+    if (!command || disabled || open || loading || error) return
+    frame.current = renderer.requestFrame(() => {
+      frame.current = undefined
+      if (!isOpen()) command.run()
+    })
+  })
+  useIsomorphicLayoutEffect(() => {
+    if (open) setResults(true)
+    else setQuery('')
+    if (disabled) pending.current = undefined
+    return () => {
+      if (frame.current !== undefined) renderer.cancelFrame(frame.current)
+    }
+  }, [open, disabled])
+
+  return (
+    <View direction={direction} style={props.style} minHeight={48}>
+      <CommandScope
+        commands={[
+          {
+            id: 'palette',
+            title: label,
+            key: 'k',
+            enabled: !disabled && !open,
+            onPress: () => change(true),
+          },
+        ]}
+      >
+        <Dialog
+          modal
+          native={system}
+          open={open}
+          onOpenChange={(next) => {
+            if (!isWeb && system && !next && results && !pending.current)
+              setResults(false)
+            else change(next)
+          }}
+        >
+          <Dialog.Trigger asChild>
+            <Button
+              native={system}
+              testID={testID}
+              disabled={disabled}
+              ref={(node) => {
+                trigger.current = node
+              }}
+            >
+              {label}
+            </Button>
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay backgroundColor="shadow-color" opacity={0.45} />
+            <Dialog.Content
+              width={isWeb ? '90%' : '100%'}
+              maxWidth={520}
+              maxHeight="90%"
+              gap={12}
+              padding={16}
+              aria-label={label}
+              {...((isWeb || !system) && {
+                onEscapeKeyDown: (event) => {
+                  if (results) {
+                    event.cancel()
+                    setResults(false)
+                  }
+                },
+              })}
+              onCloseAutoFocus={() => {
+                trigger.current?.focus()
+                finish()
+              }}
+            >
+              <Dialog.Title>{label}</Dialog.Title>
+              <FieldBoundary>
+                {open && (
+                  <Combobox
+                    label={label}
+                    native={system}
+                    options={commands}
+                    value=""
+                    onValueChange={run}
+                    testID={testID && testID + '-query'}
+                    presentation="inline"
+                    open={results}
+                    query={query}
+                    onQueryChange={(text) => {
+                      if (!pending.current) setQuery(text)
+                    }}
+                    onOpenChange={(next) => {
+                      if (!pending.current) setResults(next)
+                    }}
+                    autoFocus
+                    loading={loading}
+                    error={error}
+                    emptyText={emptyText}
+                    direction={direction}
+                    locale={props.locale}
+                  />
+                )}
+              </FieldBoundary>
+              <Button
+                testID={testID && testID + '-close'}
+                native={system}
+                onPress={() => change(false)}
+              >
+                {close}
+              </Button>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog>
+      </CommandScope>
+    </View>
+  )
+}

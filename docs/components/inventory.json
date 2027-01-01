@@ -564,6 +564,22 @@
     ]
   },
   {
+    "id": "command-palette",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/command-palette:CommandPalette"
+    ],
+    "doc": "docs/reference/components/command-palette/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CommandPaletteFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/CommandPalette.web.test.tsx",
+      "tests/e2e/native/CommandPalette.test.ts",
+      "tests/web/CommandPalette.test.tsx"
+    ]
+  },
+  {
     "id": "context-menu",
     "owner": "thestral-ui",
     "exports": [

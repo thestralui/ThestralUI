@@ -15,6 +15,7 @@ export const demoLoaders = {
   CollapsibleDemoFixture: () =>
     require('./CollapsibleDemoFixture').CollapsibleDemoFixture,
   ComboboxCase: () => require('../usecases/ComboboxCase').ComboboxCase,
+  CommandPaletteCase: () => require('../usecases/CommandPaletteCase').CommandPaletteCase,
   ContextMenuDemoFixture: () =>
     require('./ContextMenuDemoFixture').ContextMenuDemoFixture,
   DialogDemoFixture: () => require('./DialogDemoFixture').DialogDemoFixture,
