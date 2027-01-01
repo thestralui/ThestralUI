@@ -36,15 +36,14 @@ Field is included in `thestralui`.
 ## Usage
 
 ```tsx
-import { Field, Form } from 'thestralui'
-import { BoundInput } from 'thestralui/bound-input'
+import { Field, Form, Input } from 'thestralui'
 
 export function ProfileForm() {
   return (
     <Form onSubmit={(values) => console.log(values)}>
       <Field name="email" validationMode="onBlur">
         <Field.Label>Email</Field.Label>
-        <BoundInput type="email" autoComplete="email" required />
+        <Input type="email" autoComplete="email" required />
         <Field.Description>Used for account recovery.</Field.Description>
         <Field.Error />
       </Field>
@@ -55,11 +54,10 @@ export function ProfileForm() {
 }
 ```
 
-Use `BoundInput` to submit one text value from a custom field. Its `value` and
-`defaultValue` are strings and the initial value defaults to an empty string.
-Use `onValueChange` to receive edits. A controlled editor submits only the
-value its owner accepts. Other Input props, including `multiline`, `onFocus`
-and `onBlur`, work as usual. The Field name takes precedence. Read-only
+Place an `Input` or `TextArea` inside a named Field to submit its text.
+For example, `<Input type="email" />` uses the enclosing Field's name and label.
+Use `defaultValue` for initial text or pair `value` with `onChangeText` to
+control edits. Form receives the value your component accepts. Read-only
 editors still submit, and disabled editors are omitted.
 
 On web, `SystemDatePicker`, `SystemStepper`, `SystemColorWell` and `SystemPicker`
