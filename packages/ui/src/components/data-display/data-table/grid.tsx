@@ -93,7 +93,7 @@ function Choice({
   )
 }
 
-export function Grid<T>({ table }: { table: Table<T> }) {
+export function Grid<T>({ table, width: available }: { table: Table<T>; width: number }) {
   const {
     label,
     layout,
@@ -112,8 +112,11 @@ export function Grid<T>({ table }: { table: Table<T> }) {
   const border = '1px solid ' + (theme['border-color']?.get() ?? 'currentColor')
   const groupId = useId()
   const group = selection === 'single' ? groupId : undefined
+  // Retain the native table and allow horizontal scrolling when the two
+  // sticky bands would mask the center cells, including their focus rings.
+  const narrow = available > 0 && available - layout.leading - layout.trailing < 96
   function cell(column?: Column<T>): CSSProperties {
-    const pin = column ? column.pin : 'start'
+    const pin = column ? (narrow ? undefined : column.pin) : 'start'
     const offset = column ? layout.offsets.get(column.id) : 0
     const width = column ? layout.width(column) : selectorWidth
     return {
@@ -121,7 +124,7 @@ export function Grid<T>({ table }: { table: Table<T> }) {
       width,
       minWidth: width,
       maxWidth: width,
-      padding: column ? '12px' : '4px',
+      padding: column ? '12px 8px' : '4px',
       textAlign: column?.align ?? (column ? 'start' : 'center'),
       borderBottom: border,
       overflowWrap: 'anywhere',
@@ -140,6 +143,7 @@ export function Grid<T>({ table }: { table: Table<T> }) {
   return (
     <div
       style={{
+        width: 'fit-content',
         maxWidth: '100%',
         overflowX: 'auto',
         color: theme.color?.get(),
@@ -181,6 +185,9 @@ export function Grid<T>({ table }: { table: Table<T> }) {
                   title={sort.state}
                   style={{
                     font: 'inherit',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
                     textAlign: 'inherit',
                     color: 'inherit',
                     textDecoration: sort.order ? undefined : 'underline dotted',

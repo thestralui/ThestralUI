@@ -237,14 +237,13 @@ function Bands<T>({ table }: { table: Table<T> }) {
   )
 }
 
-export function Grid<T>({ table }: { table: Table<T> }) {
-  const [width, setWidth] = useState(0)
+export function Grid<T>({ table, width }: { table: Table<T>; width: number }) {
   const large = useAccessibleLayout()
   const { leading, trailing } = table.layout
   const bands = table.layout.columns.map((c) => [c.id, c.pin, table.layout.width(c)])
   const compact = large || (width > 0 && width - leading - trailing < 96)
   return (
-    <View gap={8} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View gap={8}>
       <Text {...table.text.text} accessibilityRole="header" color="color">
         {table.label}
       </Text>

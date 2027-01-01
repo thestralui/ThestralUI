@@ -1,7 +1,7 @@
 'use client'
 
 import { formatControlMessage } from '@thestralui/core/messages'
-import { useMemo, useRef, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStatus } from '../../../behaviors/accessibility/use-status'
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
@@ -307,7 +307,8 @@ function TableView<T>({
   const status = useStatus(message ?? range)
   const focus = useRef(false)
   const editor = field?.editorProps
-  const content: ReactNode = <Grid table={table} />
+  const [width, setWidth] = useState(0)
+  const content: ReactNode = <Grid table={table} width={width} />
   return (
     <View
       direction={direction}
@@ -315,6 +316,7 @@ function TableView<T>({
       testID={testID}
       gap={12}
       minWidth={0}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       {...(editor && {
         id: editor.id,
         'aria-invalid': editor['aria-invalid'],
@@ -340,7 +342,7 @@ function TableView<T>({
         </Text>
       ) : (
         <Text color="color" textAlign="center" testID={testID && testID + '-range'}>
-          {range}
+          {isWeb ? <bdi>{range}</bdi> : range}
         </Text>
       )}
       <Pagination

@@ -56,6 +56,23 @@ test('keeps pinned columns at logical edges in a zoomed RTL system table', async
   expect(after!.x).toBeCloseTo(before!.x, 0)
 })
 
+test('allows every column to scroll into view when the sticky bands would overlap', async ({
+  page,
+}) => {
+  await page.getByTestId('table-width').click()
+  const table = page.getByRole('table', { name: 'Invoices' })
+  const first = table.locator('tbody tr').first()
+  const customer = first.getByText('North Pier')
+  const amount = first.getByText('$90')
+  await expect(amount).toHaveCSS('position', 'static')
+  await customer.scrollIntoViewIfNeeded()
+  await expect(customer).toBeInViewport()
+  await amount.scrollIntoViewIfNeeded()
+  await expect(amount).toBeInViewport()
+  await page.getByTestId('table-width').click()
+  await expect(amount).toHaveCSS('position', 'sticky')
+})
+
 test('keeps the newest response when jumping through a million remote invoices', async ({
   page,
 }) => {
