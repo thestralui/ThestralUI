@@ -6,7 +6,8 @@ describe('Chart', () => {
     await safeLaunchApp({ newInstance: true, launchArgs: { directUseCase: 'ChartCase' } })
     const plot = element(by.id('flow'))
     await waitFor(plot).toBeVisible().withTimeout(180000)
-    await expect(element(by.id('weekly'))).toBeVisible()
+    // The Swift Charts accessibility surface shares the host's test identifier.
+    await expect(element(by.id('weekly')).atIndex(0)).toBeVisible()
     await expect(element(by.id('flow-value'))).not.toExist()
     await withSync(() => plot.tap({ x: 8, y: 40 }))
     await waitFor(element(by.id('flow-value')))
