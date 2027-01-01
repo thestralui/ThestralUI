@@ -137,7 +137,7 @@ export function SignaturePad(props: SignaturePadProps) {
             padding={4}
             gap={4}
             borderRadius={12}
-            backgroundColor="background-press"
+            backgroundColor="background-press dark:color/10"
           >
             {(['ink', 'typed'] as const).map((kind) => (
               <PresentationButton
@@ -150,7 +150,7 @@ export function SignaturePad(props: SignaturePadProps) {
                 padding={8}
                 backgroundColor={
                   method === kind
-                    ? 'background'
+                    ? 'background dark:color/20'
                     : 'transparent hover:background-hover press:background'
                 }
                 disabled={disabled}
