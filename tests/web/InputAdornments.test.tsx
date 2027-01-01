@@ -38,12 +38,51 @@ test('only the editor value reaches Form and Clear disables when empty', async (
   await clear.press('Space')
   await expect(distance).toHaveValue('')
   await expect(clear).toBeDisabled()
+  await expect(clear).toHaveCSS('border-style', 'solid')
+  await expect(clear).toHaveCSS('border-color', 'rgba(0, 0, 0, 0)')
   await expect(page.getByTestId('adorn-result')).toHaveText('No changes saved')
   await distance.fill('012')
   await page.getByTestId('adorn-save').click()
   await expect(page.getByTestId('adorn-result')).toHaveText('012 km · 30 min')
   await expect(page.getByTestId('adorn-disabled')).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Reset' })).toBeDisabled()
+  const reset = page.getByRole('button', { name: 'Reset' })
+  await expect(reset).toBeDisabled()
+  await expect(reset).toHaveCSS('border-style', 'solid')
+  await expect(reset).toHaveCSS('border-color', 'rgba(0, 0, 0, 0)')
+})
+
+test('large text keeps units beside the value and moves the action below', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 1200 })
+  await page.addStyleTag({
+    content:
+      'html, body, input, button, span, label { font-size: 30px !important; line-height: 1.3 !important }',
+  })
+  const distance = page.getByTestId('adorn-distance')
+  const clear = page.getByRole('button', { name: 'Clear' })
+  await expect
+    .poll(async () => {
+      const input = await distance.boundingBox()
+      const button = await clear.boundingBox()
+      return button!.y - (input!.y + input!.height)
+    })
+    .toBeGreaterThanOrEqual(0)
+  const [start, input, end] = await Promise.all([
+    page.getByText('About', { exact: true }).boundingBox(),
+    distance.boundingBox(),
+    page.getByText('km', { exact: true }).boundingBox(),
+  ])
+  const middle = input!.y + input!.height / 2
+  for (const unit of [start!, end!]) {
+    expect(unit.y).toBeLessThan(middle)
+    expect(unit.y + unit.height).toBeGreaterThan(middle)
+  }
+  expect(start!.x + start!.width).toBeLessThanOrEqual(input!.x)
+  expect(input!.x + input!.width).toBeLessThanOrEqual(end!.x)
+  expect(await distance.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(
+    true
+  )
 })
 
 test('RTL units flank the numeric editor and a narrow action stays in bounds', async ({

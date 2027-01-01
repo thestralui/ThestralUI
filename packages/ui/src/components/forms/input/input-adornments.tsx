@@ -1,4 +1,3 @@
-import { useContext } from 'react'
 import { useDirection } from '../../../hooks/use-direction'
 import { isAndroid, isWeb } from '../../../runtime/environment'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
@@ -9,7 +8,6 @@ import { splitStyleProps } from '../../../styling/splitStyleProps'
 import { Text, View } from '../../../styling/types/native-view'
 import { Button } from '../../actions/button/button.skin'
 import { nativeControlTarget } from '../../native-control-target'
-import { FieldControlContext } from '../field/field-context'
 import { Input as Editor } from './input.parts'
 import type { InputProps, InputSize } from './input.skin'
 
@@ -57,19 +55,13 @@ export function AdornedInput({
 }: InputProps & { ref?: React.Ref<React.ComponentRef<typeof Editor>> }) {
   const [layout, editor] = splitStyleProps(rest, { filter: layoutKeys })
   const system = !!shouldRenderNativePlatform(editor.native)
-  const field = useContext(FieldControlContext)
   const disabled =
-    useConfiguration().fieldsetDisabled ||
-    field.disabled ||
-    !!editor.disabled ||
-    !!editor.inert
+    useConfiguration().fieldsetDisabled || !!editor.disabled || !!editor.inert
   const large = useAccessibleLayout()
   const direction = useDirection(
     editor.direction === 'rtl' ? 'rtl' : editor.direction === 'ltr' ? 'ltr' : undefined
   )
-  const preset = resolveSizing(
-    typeof size === 'string' || typeof size === 'boolean' ? (size as InputSize) : true
-  )
+  const preset = resolveSizing(size as InputSize)
   const fontSize = editor.fontSize ?? preset?.fontSize
   const padding = preset?.paddingInline ?? 8
   const actionDisabled = disabled || !!action?.disabled
@@ -95,7 +87,7 @@ export function AdornedInput({
       minHeight={nativeControlTarget.minimum}
       gap={6}
       paddingInlineStart={padding}
-      paddingInlineEnd={action ? 2 : padding}
+      paddingInlineEnd={action && !large ? 2 : padding}
       backgroundColor="background"
       borderWidth={1}
       borderColor={
@@ -113,10 +105,11 @@ export function AdornedInput({
     >
       <View
         direction={direction}
-        flexDirection={large ? 'column' : 'row'}
-        alignItems={large ? 'stretch' : 'center'}
+        flexDirection="row"
+        alignItems="center"
+        flexWrap="wrap"
         flexGrow={1}
-        flexBasis={large ? 'auto' : 112}
+        flexBasis={large ? 'auto' : 144}
         minWidth={0}
         maxWidth="100%"
         gap={8}
@@ -135,7 +128,9 @@ export function AdornedInput({
               ? 'ltr'
               : direction
           }
-          flex={large ? undefined : 1}
+          flexGrow={1}
+          flexShrink={1}
+          flexBasis={large ? 72 : 48}
           minWidth={0}
           minHeight={Math.max(36, nativeControlTarget.minimum)}
           paddingInline={0}
