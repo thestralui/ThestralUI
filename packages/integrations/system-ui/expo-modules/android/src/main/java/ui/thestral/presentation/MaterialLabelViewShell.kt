@@ -25,7 +25,6 @@ class MaterialLabelConfiguration : Record {
   @Field var accessible = true
   @Field var heading = false
   @Field var label: String? = null
-  @Field var testID: String? = null
 }
 
 /** Static Material typography. The owner of a link or badge retains its semantics. */
@@ -33,6 +32,18 @@ class MaterialLabelView(context: Context, appContext: AppContext) : MaterialCont
   private val onIntrinsicSize by EventDispatcher<Map<String, Double>>()
   private var appearance: Pair<Boolean, String>? = null
   private var measured: Pair<Int, Int>? = null
+
+  internal var identifier: String? = null
+    set(value) {
+      field = value
+      (getChildAt(0) as? MaterialTextView)?.applyIdentifier()
+    }
+
+  private fun MaterialTextView.applyIdentifier() {
+    tag = identifier
+    setTag(com.facebook.react.R.id.react_test_id, identifier)
+    inputIdentifier(identifier)
+  }
 
   internal val surfaceBody get() = appearance?.second == "bodyLarge"
 
@@ -53,6 +64,7 @@ class MaterialLabelView(context: Context, appContext: AppContext) : MaterialCont
       appearance = next
       val theme = themed(config.dark)
       replace(MaterialTextView(theme).apply {
+        applyIdentifier()
         val badge = config.typography == "badge"
         if (badge || config.typography == "bodyLarge") {
           val attribute = if (badge) M.attr.textAppearanceLabelSmall else M.attr.textAppearanceBodyLarge
@@ -81,10 +93,6 @@ class MaterialLabelView(context: Context, appContext: AppContext) : MaterialCont
     val field = getChildAt(0) as MaterialTextView
     field.importantForAccessibility = if (config.accessible) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
     field.contentDescription = config.label
-    // Keep the identifier on the single node that owns the text and spoken label.
-    field.tag = config.testID
-    field.setTag(com.facebook.react.R.id.react_test_id, config.testID)
-    field.inputIdentifier(config.testID)
     ViewCompat.setAccessibilityHeading(field, config.heading)
     val link = config.href
     field.text = if (config.typography == "link" && link != null) SpannableString(config.text).apply {

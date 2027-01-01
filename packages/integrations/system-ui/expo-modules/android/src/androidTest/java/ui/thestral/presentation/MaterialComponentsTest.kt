@@ -172,9 +172,9 @@ class MaterialComponentsTest {
       val config = MaterialLabelConfiguration().apply {
         text = "Station"
         label = "Rail station"
-        testID = "station"
         dark = night
       }
+      host.identifier = "station"
       host.configure(config)
       val label = host.getChildAt(0) as MaterialTextView
       val stock = MaterialTextView(context.materialTheme(night))
@@ -186,13 +186,16 @@ class MaterialComponentsTest {
       assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, label.importantForAccessibility)
       assertEquals("station", label.tag)
       assertEquals("station", label.createAccessibilityNodeInfo().viewIdResourceName)
-      config.testID = null
+      assertEquals("station", label.getTag(com.facebook.react.R.id.react_test_id))
+      assertEquals(null, host.tag)
+      host.identifier = null
+      assertEquals(null, label.getTag(com.facebook.react.R.id.react_test_id))
       config.label = null
       host.configure(config)
       assertEquals(null, label.tag)
       assertEquals(null, label.contentDescription)
       assertEquals(null, label.createAccessibilityNodeInfo().viewIdResourceName)
-      config.testID = "link"
+      host.identifier = "link"
       config.typography = "link"
       config.href = "https://example.org/"
       config.accessible = false
