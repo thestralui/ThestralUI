@@ -310,6 +310,22 @@
     ]
   },
   {
+    "id": "avatar-group",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/avatar-group:AvatarGroup"
+    ],
+    "doc": "docs/reference/components/avatar-group/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/AvatarGroupFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AvatarGroup.web.test.tsx",
+      "tests/e2e/native/AvatarGroup.test.ts",
+      "tests/web/AvatarGroup.test.tsx"
+    ]
+  },
+  {
     "id": "badge",
     "owner": "thestral-ui",
     "exports": [

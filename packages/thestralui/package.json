@@ -213,6 +213,7 @@
     "./alert-dialog": "./types/entries/alert-dialog.js",
     "./animations/motion": "./types/entries/animations/motion.js",
     "./avatar": "./types/entries/avatar.js",
+    "./avatar-group": "./types/entries/avatar-group.js",
     "./button": "./types/entries/button.js",
     "./card": "./types/entries/card.js",
     "./checkbox": "./types/entries/checkbox.js",
