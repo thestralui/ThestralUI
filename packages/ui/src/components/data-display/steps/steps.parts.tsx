@@ -2,6 +2,7 @@
 
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useDirection } from '../../../hooks/use-direction'
+import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
@@ -23,6 +24,8 @@ export function Steps(props: StepsProps) {
   const system = useLook(props.native)
   const direction = useDirection(props.direction)
   const type = useControlTypography('label')
+  const { fontScale } = useWindowDimensions()
+  const markerSize = Math.max(28, Math.ceil(type.token.lineHeight * fontScale) + 6)
   const entries = uniqueMilestones(props.entries)
   const total = entries.length
   const count = Math.min(total, Math.max(0, Math.floor(completed) || 0))
@@ -37,8 +40,8 @@ export function Steps(props: StepsProps) {
       current={count}
       marker={(index) => (
         <View
-          minWidth={28}
-          minHeight={28}
+          minWidth={markerSize}
+          minHeight={markerSize}
           paddingInline={4}
           borderRadius={100}
           alignItems="center"
@@ -48,7 +51,7 @@ export function Steps(props: StepsProps) {
           backgroundColor={index < count ? 'color' : 'transparent'}
         >
           {index < count ? (
-            <ControlSymbol name="check" color="background" size={18} />
+            <ControlSymbol name="check" color="background" baseSize={18} />
           ) : (
             <Text {...type.text} color={index === count ? 'color' : 'color/70'}>
               {format.format(index + 1)}
