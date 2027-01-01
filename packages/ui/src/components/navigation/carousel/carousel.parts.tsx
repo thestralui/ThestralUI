@@ -18,7 +18,7 @@ import { useControlTypography } from '../../../styling/typography/useControlTypo
 import { Button } from '../../actions/button/button.skin'
 import { ScrollView } from '../../layout/scroll-view/scroll-view.parts'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
-import { DrawnPageIndicator } from '../page-indicator/drawn-page-indicator'
+import { DrawnIndicator } from './indicator'
 import { pageRange } from '../page-indicator/page-indicator.model'
 import { PageIndicator } from '../page-indicator/page-indicator.parts'
 import { mountedPages, pages } from './carousel.model'
@@ -244,11 +244,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
               <PageIndicator {...indicator} />
             ) : (
               <SameStyle>
-                {isWeb ? (
-                  <PageIndicator {...indicator} />
-                ) : (
-                  <DrawnPageIndicator {...indicator} />
-                )}
+                <DrawnIndicator {...indicator} />
               </SameStyle>
             ))}
           <Button

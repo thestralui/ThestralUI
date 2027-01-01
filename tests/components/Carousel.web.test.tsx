@@ -74,3 +74,17 @@ test('restores a refused movement and blocks stale navigation', () => {
   view.rerender(scene({ items: ['A'] }))
   expect(view.queryByTestId('gallery-next')).toBeNull()
 })
+
+test('keeps the viewport inert outside the active slide and recovers the nearest survivor', () => {
+  const scene = (items: string[]) =>
+    wrap(<Carousel {...props} defaultPage={2} items={items} />)
+  const view = render(scene(['A', 'B', 'C', 'D']))
+  const viewport = view.getByTestId('gallery-viewport')
+  expect(viewport.querySelectorAll('[inert]')).toHaveLength(2)
+  view.rerender(scene(['D', 'A']))
+  expect(view.getByRole('button', { name: 'A' })).toBeVisible()
+  view.rerender(scene([]))
+  expect(view.getByTestId('gallery-caption')).toHaveTextContent('Nothing here')
+  view.rerender(scene(['B', 'A', 'D']))
+  expect(view.getByRole('button', { name: 'A' })).toBeVisible()
+})
