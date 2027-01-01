@@ -97,7 +97,8 @@ test('submits one cleaned HTML value, excluding disabled and empty required fiel
 test('handles owner refusal and accepted undo and redo in the real editor', async () => {
   const request = vi.fn()
   function Note({ locked }: { locked: boolean }) {
-    const [html, setHtml] = useState('<p>Note</p>')
+    // The engine serializes a bare inline value inside a paragraph.
+    const [html, setHtml] = useState('Note')
     return (
       <RichTextEditor
         label="Body"
@@ -116,6 +117,7 @@ test('handles owner refusal and accepted undo and redo in the real editor', asyn
   fireEvent.keyDown(editor, { key: '1', code: 'Digit1', altKey: true, ctrlKey: true })
   await waitFor(() => expect(request).toHaveBeenCalledWith('<h1>Note</h1>'))
   await waitFor(() => expect(editor.querySelector('p')).toHaveTextContent('Note'))
+  expect(request).toHaveBeenCalledTimes(1)
   expect(view.getByRole('button', { name: 'Undo' })).toBeDisabled()
   view.rerender(wrap(<Note locked={false} />))
   fireEvent.click(view.getByRole('button', { name: 'Heading 2' }))
@@ -309,6 +311,10 @@ test('announces active formats and applies list and quote shortcuts to the curre
     const button = view.getByRole('button', { name })
     fireEvent.keyDown(editor, { key, shiftKey, ctrlKey: true })
     await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'true'))
+    if (name === 'Inline code') {
+      fireEvent.keyDown(editor, { key: 'k', ctrlKey: true })
+      expect(view.queryByRole('textbox', { name: 'Link address' })).toBeNull()
+    }
     fireEvent.click(button)
     await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'false'))
   }

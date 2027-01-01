@@ -104,6 +104,7 @@ export function createRichTextEditor({ Host, frame, parse, safeLink }: RichAdapt
             future: future.slice(1),
           })
       } else if (command === 'link') {
+        if (format.link?.isBlocking) return
         setUrl('')
         setInvalid(false)
         setLink(selection.current)

@@ -188,7 +188,9 @@ function Editor({
         onChangeHtml={({ nativeEvent }) => {
           if (!interacted.current || applying.current || !editable) return
           const next = parseDocument(nativeEvent.value).html
-          if (next === displayed.current) return
+          // Native setValue can echo after the command returns. The engine
+          // wraps inline fragments in a paragraph when serializing them.
+          if (next === displayed.current || next === `<p>${displayed.current}</p>`) return
           displayed.current = next
           props.onChange(next)
           redraw()
