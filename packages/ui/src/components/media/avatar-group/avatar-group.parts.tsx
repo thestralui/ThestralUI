@@ -2,6 +2,7 @@
 
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useDirection } from '../../../hooks/use-direction'
+import { isWeb } from '../../../runtime/environment'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
@@ -69,6 +70,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
           variant="bordered"
           maxWidth="100%"
           disabled={disabled}
+          textProps={isWeb ? { style: { unicodeBidi: 'plaintext' } } : undefined}
           testID={testID && testID + '-more'}
           onPress={showAll}
         >
