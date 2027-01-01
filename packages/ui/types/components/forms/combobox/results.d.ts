@@ -2,6 +2,8 @@ import { type SelectMode } from '../select/selection-controller.js';
 import type { Suggestion } from './combobox.model.js';
 type Result = Suggestion & {
     id: string;
+    section?: string;
+    shortcut?: string;
 };
 export declare function useResults(items: Result[], values: string[], open: boolean, fontSize: number): {
     items: Result[];

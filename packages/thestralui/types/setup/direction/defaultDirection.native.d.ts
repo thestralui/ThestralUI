@@ -1,2 +1,2 @@
-export declare function getDefaultDirection(): 'rtl' | 'ltr';
+export declare function useDefaultDirection(): 'rtl' | 'ltr';
 //# sourceMappingURL=defaultDirection.native.d.ts.map
