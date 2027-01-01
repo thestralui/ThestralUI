@@ -387,12 +387,13 @@ struct SystemInputTests {
       host.apply(["kind":"checkbox", "value":value, "label":"Mark"])
       let checkbox = host.widget as! UIButton
       host.layoutIfNeeded()
-      precondition(checkbox.buttonType == .system && checkbox.isSelected == (value == "true"))
+      precondition(checkbox.buttonType == .system && !checkbox.isSelected,
+                   "The SF Symbol alone represents the checkbox state, without UIKit's selection fill")
+      precondition(!checkbox.accessibilityTraits.contains(.selected))
       precondition(checkbox.image(for: .normal) == UIImage(systemName: symbol))
       precondition(checkbox.accessibilityLabel == "Mark" && checkbox.accessibilityValue == value)
       precondition(checkbox.bounds.size == checkbox.sizeThatFits(host.bounds.size))
       referenceCheck.setImage(UIImage(systemName: symbol), for: .normal)
-      referenceCheck.isSelected = value == "true"
       referenceHost.layoutIfNeeded()
       precondition(scale > 0 && checkbox.frame.size == referenceCheck.frame.size &&
                    pixelOrigin(checkbox.frame) == pixelOrigin(referenceCheck.frame),
