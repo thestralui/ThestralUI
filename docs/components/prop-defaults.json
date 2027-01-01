@@ -69,6 +69,12 @@
     "noFocus": "false",
     "focusOnIdle": "true"
   },
+  "Drawer": {
+    "side": "start",
+    "width": "320",
+    "defaultOpen": "false",
+    "dismissOnBackdrop": "true"
+  },
   "Field": {
     "disabled": "false",
     "invalid": "false",
@@ -130,6 +136,19 @@
   },
   "RadioGroup": {
     "native": "settings.design or false"
+  },
+  "Rating": {
+    "max": "5",
+    "step": "1",
+    "clearable": "false",
+    "defaultValue": "null"
+  },
+  "ResizablePanes": {
+    "orientation": "horizontal",
+    "defaultValue": "50",
+    "minFirst": "96",
+    "minSecond": "96",
+    "step": "5"
   },
   "Select": {
     "multiple": "false"

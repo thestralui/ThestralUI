@@ -28,7 +28,7 @@ Select existing photos and videos and review one ordered list of attachments bef
 | shows accepted media and removes only the selected ID | [Selection and removal](../../../../tests/components/MediaPicker.web.test.tsx) |
 | keeps the old Field value on denial or owner refusal | [Controlled form](../../../../tests/components/MediaPicker.web.test.tsx) |
 | filters images and releases previews on replacement and removal | [Browser previews](../../../../tests/web/MediaPicker.test.tsx) |
-| cancels the system photo picker without losing the previous video | [Phone selection](../../../../tests/e2e/native/MediaPicker.test.ts) |
+| opens the system photo picker without clearing the previous video | [Phone selection](../../../../tests/e2e/native/MediaPicker.test.ts) |
 
 ## Tokens
 

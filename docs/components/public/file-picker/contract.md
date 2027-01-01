@@ -28,7 +28,7 @@ Choose documents or drop files in a browser and submit one ordered attachment li
 | submits one ordered array and never publishes a refused replacement | [Controlled form](../../../../tests/components/FilePicker.web.test.tsx) |
 | validates the whole selection in count, type and size order | [Selection limits](../../../../tests/components/FilePicker.web.test.tsx) |
 | handles nested file drags and same-file keyboard selection | [Drag and keyboard access](../../../../tests/web/FilePicker.test.tsx) |
-| opens the document chooser and keeps the selection on cancel | [Phone selection](../../../../tests/e2e/native/FilePicker.test.ts) |
+| opens Files without clearing the existing document | [Phone selection](../../../../tests/e2e/native/FilePicker.test.ts) |
 
 ## Tokens
 

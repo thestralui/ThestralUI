@@ -39,19 +39,19 @@ The editor proposes a plus sign and ASCII digits, including partial entries. Cle
 
 ## Tokens
 
-The active theme supplies text, background, border and focus colors. The editor uses the configured typography role and platform touch targets. The `phone.country` message defaults to “Country or region”.
-
-## Number rules
-
-Only the PhoneField entry loads the `libphonenumber-js/min` integration. Version 1.13.19 uses the MIT license. Its maintained dialling plans account for national trunk prefixes and countries that share a calling code. A calling-code table alone cannot decide when to remove a leading zero or which country a pasted number belongs to.
-
-The minimal metadata covers 245 countries and occupies 83,638 raw bytes. The complete npm package occupies 10,201,243 bytes unpacked across all files. The packed web entry adds 48,200 gzip bytes to the styled View fixture, including the picker and editor. The View, Text, Button and Glass probes stayed the same size.
+The active theme supplies text, background, border and focus colors. The editor uses the configured typography role and platform touch targets.
 
 ## API
 
-`thestralui/phone-field` exports `PhoneField`, `PhoneFieldProps` and `PhoneCountry`. The country type uses the package's `CountryCode` union.
+`thestralui/phone-field` exports `PhoneField`, `PhoneFieldProps` and `PhoneCountry`. The country type uses the package's `CountryCode` union. The `phone.country` message defaults to “Country or region”.
 
 [Packed declaration table](props.generated.md)
+
+### Number rules
+
+Only the PhoneField entry loads the `libphonenumber-js/min` integration. Version 1.13.19 uses the MIT license. Its maintained dialling plans account for national trunk prefixes and countries that share a calling code. A calling-code table alone cannot decide when to remove a leading zero or which country a pasted number belongs to.
+
+The minimal metadata covers 245 countries and occupies 83,638 raw bytes. The complete npm package occupies 10,201,243 bytes unpacked across all files. The packed web entry adds 45,676 gzip bytes to the styled View fixture, including the picker and editor.
 
 ## Evidence
 

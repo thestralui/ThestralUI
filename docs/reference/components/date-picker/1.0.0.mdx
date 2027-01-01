@@ -43,7 +43,7 @@ proposal. Only an accepted value reaches the form.
   inherits="accessibility html"
   data={[
     { name: 'label', type: 'string', required: true, description: 'Accessible name for the control.' },
-    { name: 'mode', type: "'date' | 'time' | 'datetime'", description: 'Choose date by default, time only, or both.' },
+    { name: 'mode', type: 'DateMode', description: "Use 'date' (the default) for a date, 'time' for a time or 'datetime' for both." },
     { name: 'presentation', type: "'compact' | 'inline' | 'wheels'", description: 'Compact by default.' },
     { name: 'minimumDate', type: 'Date', description: 'First permitted instant.' },
     { name: 'maximumDate', type: 'Date', description: 'Last permitted instant. A reversed interval collapses to the minimum.' },

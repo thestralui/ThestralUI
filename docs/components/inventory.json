@@ -2518,6 +2518,7 @@
       "apps/harness/src/usecases/InputAdornmentsCase.tsx"
     ],
     "tests": [
+      "tests/components/FieldInput.web.test.tsx",
       "tests/components/InputAdornments.web.test.tsx",
       "tests/components/PublicContracts.web.test.tsx",
       "tests/e2e/native/AdaptLiveSlotSpike.test.ts",

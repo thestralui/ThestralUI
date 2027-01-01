@@ -97,12 +97,13 @@ restore the item and show the error in the surrounding list.
 
 ### RowAction
 
-<PropsTable
-  data={[
-    { name: 'title', type: 'string', required: true, description: 'Localized action name, such as Archive.' },
-    { name: 'onPress', type: '() => void', required: true, description: 'Run the action or ask for confirmation.' },
-    { name: 'systemImage', type: 'string', description: 'Optional platform symbol name.' },
-    { name: 'tone', type: "'neutral' | 'accent' | 'danger'", description: 'Color of the shared action. The default is accent. Danger also marks native actions as destructive.' },
-    { name: 'destructive', type: 'boolean', description: 'Mark a destructive action for visual emphasis.' },
-  ]}
-/>
+Pass a `RowAction` object to `action`. It requires two properties.
+
+- `title` (`string`) gives the localized action name, such as “Archive”.
+- `onPress` (`() => void`) runs the action or asks for confirmation.
+
+Three optional properties control how the action appears.
+
+- `systemImage` (`string`) names a platform symbol.
+- `tone` selects the shared action color. Choose `'neutral'`, `'accent'` (the default) or `'danger'`. The danger tone also marks the native action as destructive.
+- `destructive` (`boolean`) marks a destructive action and overrides the shared tone with `'danger'`.
