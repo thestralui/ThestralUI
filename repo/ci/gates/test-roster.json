@@ -18292,6 +18292,7 @@
         "Android takes the larger of status inset 24 and minimum NaN once",
         "Android takes the larger of status inset 64 and minimum 54 once",
         "Android uses the returned RTL pane for a plain Back bar when the window still reports landscape",
+        "Material headers reserve only the status area overlapping their current window",
         "UIKit sizes a changing value without a measured custom bar view",
         "a branded back action keeps its material and focus ring readable in a light browser",
         "a circular header action preserves its selected and expanded state and the full hit area",
