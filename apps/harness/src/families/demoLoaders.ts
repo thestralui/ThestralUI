@@ -59,6 +59,7 @@ export const demoLoaders = {
   SlotDemoFixture: () => require('./SlotDemoFixture').SlotDemoFixture,
   SpacerDemoFixture: () => require('./SpacerDemoFixture').SpacerDemoFixture,
   StacksDemoFixture: () => require('./StacksDemoFixture').StacksDemoFixture,
+  StepsCase: () => require('../usecases/StepsCase').StepsCase,
   SurfaceDemoFixture: () => require('./SurfaceDemoFixture').SurfaceDemoFixture,
   SwitchDemoFixture: () => require('./SwitchDemoFixture').SwitchDemoFixture,
   TabsDemoFixture: () => require('./TabsDemoFixture').TabsDemoFixture,

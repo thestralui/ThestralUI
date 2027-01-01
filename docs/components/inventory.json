@@ -3504,6 +3504,22 @@
     ]
   },
   {
+    "id": "steps",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/steps:Steps"
+    ],
+    "doc": "docs/reference/components/steps/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/StepsFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Steps.web.test.tsx",
+      "tests/e2e/native/Steps.test.ts",
+      "tests/web/Steps.test.tsx"
+    ]
+  },
+  {
     "id": "surface",
     "owner": "thestral-ui",
     "exports": [

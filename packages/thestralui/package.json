@@ -260,6 +260,7 @@
     "./spacer": "./types/entries/spacer.js",
     "./spinner": "./types/entries/spinner.js",
     "./stack": "./types/entries/stack.js",
+    "./steps": "./types/entries/steps.js",
     "./surface": "./types/entries/surface.js",
     "./switch": "./types/entries/switch.js",
     "./tabs": "./types/entries/tabs.js",
