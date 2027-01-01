@@ -119,6 +119,10 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
   const before = enabledRow(options, index - 1, -1)
   const after = enabledRow(options, index + 1, 1)
   const jump = (delta: number) => snapRow(options, current + delta, delta > 0)
+  // Clip only the empty slots at the ends. Keep the scroll coordinates stable
+  // and the selected rows of adjacent date columns aligned.
+  const leading = list ? 0 : Math.max(0, 2 - current) * extent
+  const trailing = list ? 0 : Math.max(0, current + 3 - options.length) * extent
   const search = useRef({ time: 0, text: '' })
   function keyDown(key: string) {
     if (locked) return false
@@ -163,6 +167,7 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
         testID={testID && testID + (up ? '-previous' : '-next') + (chunk ? '-page' : '')}
         disabled={unavailable}
         opacity={unavailable ? 0.45 : 1}
+        backgroundColor="transparent hover:background-hover press:background-press"
         minWidth={44}
         minHeight={Math.max(44, nativeControlTarget.minimum)}
         alignItems="center"
@@ -179,6 +184,8 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
       ref={isAndroid ? setTarget : undefined}
       testID={testID}
       alignSelf="stretch"
+      paddingTop={compact ? leading : 0}
+      paddingBottom={compact ? trailing : 0}
       minWidth={0}
       direction={direction}
       opacity={disabled ? 0.55 : 1}
@@ -245,74 +252,84 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
         </Text>
       )}
       {step(true)}
-      <View position="relative" height={extent * 5} maxHeight={list ? 280 : undefined}>
-        {!list && (
-          <View
-            position="absolute"
-            top={2 * extent}
-            left={0}
-            right={0}
-            height={extent}
-            pointerEvents="none"
-            borderColor="outline-color"
-            backgroundColor="color/10"
-            borderRadius={10}
-            borderWidth={1}
-          />
-        )}
-        <ScrollView
-          key={list ? start : 'wheel'}
-          ref={scroller}
-          testID={testID && testID + '-scroll'}
-          tabIndex={-1}
-          aria-hidden
-          importantForAccessibility="no-hide-descendants"
-          scrollEnabled={!disabled && (list || !readOnly)}
-          bounces={false}
-          nestedScrollEnabled
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={list}
-          scrollEventThrottle={16}
-          onContentSizeChange={list ? undefined : align}
-          {...(!isWeb && {
-            onScroll: (event) => session.current?.onScroll?.(event),
-            onScrollBeginDrag: () => session.current?.onScrollBeginDrag?.(),
-            onScrollEndDrag: (event) => session.current?.onScrollEndDrag?.(event),
-            onMomentumScrollEnd: (event) => session.current?.onMomentumScrollEnd?.(event),
-          })}
+      <View overflow="hidden">
+        <View
+          position="relative"
+          marginTop={-leading}
+          marginBottom={-trailing}
+          height={extent * 5}
+          maxHeight={list ? 280 : undefined}
         >
-          {!list && <View height={(start + 2) * extent} />}
-          {options.slice(start, end).map((row, offset) => {
-            const i = start + offset
-            return (
-              <View
-                key={row.value}
-                testID={row.testID}
-                tabIndex={-1}
-                onLayout={
-                  list && i === index
-                    ? ({ nativeEvent: { layout } }) => revealChoice(scroller, layout)
-                    : undefined
-                }
-                height={list ? undefined : extent}
-                minHeight={list ? 48 : undefined}
-                paddingHorizontal={6}
-                paddingVertical={list ? 6 : 0}
-                alignItems="center"
-                justifyContent="center"
-                opacity={row.disabled ? 0.5 : 1}
-                backgroundColor={list && i === index ? 'color/10' : undefined}
-                cursor={locked || row.disabled ? 'default' : 'pointer'}
-                onPress={locked || row.disabled ? undefined : () => choose(i)}
-              >
-                <Text {...typography.text} textAlign="center" color="color">
-                  {row.label}
-                </Text>
-              </View>
-            )
-          })}
-          {!list && <View height={(options.length - end + 2) * extent} />}
-        </ScrollView>
+          {!list && (
+            <View
+              position="absolute"
+              top={2 * extent}
+              left={0}
+              right={0}
+              height={extent}
+              pointerEvents="none"
+              borderColor="outline-color"
+              backgroundColor="color/10"
+              borderRadius={10}
+              borderWidth={1}
+            />
+          )}
+          <ScrollView
+            key={list ? start : 'wheel'}
+            ref={scroller}
+            testID={testID && testID + '-scroll'}
+            tabIndex={-1}
+            aria-hidden
+            importantForAccessibility="no-hide-descendants"
+            scrollEnabled={!disabled && (list || !readOnly)}
+            bounces={false}
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={list}
+            scrollEventThrottle={16}
+            onContentSizeChange={list ? undefined : align}
+            {...(!isWeb && {
+              onScroll: (event) => session.current?.onScroll?.(event),
+              onScrollBeginDrag: () => session.current?.onScrollBeginDrag?.(),
+              onScrollEndDrag: (event) => session.current?.onScrollEndDrag?.(event),
+              onMomentumScrollEnd: (event) =>
+                session.current?.onMomentumScrollEnd?.(event),
+            })}
+          >
+            {!list && <View height={(start + 2) * extent} />}
+            {options.slice(start, end).map((row, offset) => {
+              const i = start + offset
+              return (
+                <View
+                  key={row.value}
+                  testID={row.testID}
+                  tabIndex={-1}
+                  onLayout={
+                    list && i === index
+                      ? ({ nativeEvent: { layout } }) => revealChoice(scroller, layout)
+                      : undefined
+                  }
+                  height={list ? undefined : extent}
+                  minHeight={list ? 48 : undefined}
+                  paddingHorizontal={6}
+                  paddingVertical={list ? 6 : 0}
+                  alignItems="center"
+                  justifyContent="center"
+                  opacity={row.disabled ? 0.5 : 1}
+                  borderRadius={list ? 10 : undefined}
+                  backgroundColor={list && i === index ? 'color/10' : undefined}
+                  cursor={locked || row.disabled ? 'default' : 'pointer'}
+                  onPress={locked || row.disabled ? undefined : () => choose(i)}
+                >
+                  <Text {...typography.text} textAlign="center" color="color">
+                    {row.label}
+                  </Text>
+                </View>
+              )
+            })}
+            {!list && <View height={(options.length - end + 2) * extent} />}
+          </ScrollView>
+        </View>
       </View>
       {step(false)}
       {!compact && options.length > page && (
