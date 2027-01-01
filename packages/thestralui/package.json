@@ -258,6 +258,8 @@
     "./spinner": "./types/entries/spinner.js",
     "./stack": "./types/entries/stack.js",
     "./surface": "./types/entries/surface.js",
+    "./swipe-action-row": "./types/entries/swipe-action-row.js",
+    "./swipe-action-row/same-style": "./types/entries/swipe-action-row/same-style.js",
     "./switch": "./types/entries/switch.js",
     "./tabs": "./types/entries/tabs.js",
     "./tailwind": "./types/entries/tailwind.js",

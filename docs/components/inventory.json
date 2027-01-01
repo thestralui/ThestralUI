@@ -3527,6 +3527,23 @@
     ]
   },
   {
+    "id": "swipe-action-row",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/swipe-action-row:SwipeActionRow",
+      "thestralui/swipe-action-row/same-style:SwipeActionRow"
+    ],
+    "doc": "docs/reference/components/swipe-action-row/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/SwipeActionRowFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/SwipeActionRow.web.test.tsx",
+      "tests/e2e/native/SwipeActionRow.test.ts",
+      "tests/web/SwipeActionRow.test.tsx"
+    ]
+  },
+  {
     "id": "switch",
     "owner": "thestral-ui",
     "exports": [

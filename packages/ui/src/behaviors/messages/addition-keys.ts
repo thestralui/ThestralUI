@@ -5,4 +5,6 @@ export interface AdditionMessages {
   'rating.clear'?: string
   'rating.empty'?: string
   'rating.score'?: string
+  'swipe.hide'?: string
+  'swipe.show'?: string
 }

@@ -55,6 +55,7 @@ export const demoLoaders = {
   SpacerDemoFixture: () => require('./SpacerDemoFixture').SpacerDemoFixture,
   StacksDemoFixture: () => require('./StacksDemoFixture').StacksDemoFixture,
   SurfaceDemoFixture: () => require('./SurfaceDemoFixture').SurfaceDemoFixture,
+  SwipeActionRowCase: () => require('../usecases/SwipeActionRowCase').SwipeActionRowCase,
   SwitchDemoFixture: () => require('./SwitchDemoFixture').SwitchDemoFixture,
   TabsDemoFixture: () => require('./TabsDemoFixture').TabsDemoFixture,
   TextDemoFixture: () => require('./TextDemoFixture').TextDemoFixture,
