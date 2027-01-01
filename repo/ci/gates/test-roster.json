@@ -18045,6 +18045,8 @@
       ],
       "tests/core/themeReaders.native.test.tsx": [
         "a deoptimized palette boundary reaches descendants and can be toggled",
+        "a native reader wraps only the theme values it uses (first render false)",
+        "a native reader wraps only the theme values it uses (first render true)",
         "an asymmetric palette returns its plain color without a missing dynamic channel",
         "inline value edits rerender only readers of changed variables in updates mode",
         "numeric theme getters return numbers with and without the fast iOS path"

@@ -1,3 +1,4 @@
+import { getThemeProxied } from '@thestralui/ui/styling/theme/getThemeProxied'
 import { act, render } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
 import { createThestralUI, ThestralUIProvider, useTheme, Theme } from 'thestralui/styling'
@@ -82,3 +83,39 @@ test('inline value edits rerender only readers of changed variables in updates m
   await act(async () => tree.rerender(screen('#234', '#555')))
   expect(read.mock.calls).toEqual([['#444'], ['#555']])
 })
+
+test.each([false, true])(
+  'a native reader wraps only the theme values it uses (first render %s)',
+  (firstRender) => {
+    const unused = vi.fn(() => config.themes.light.width)
+    const theme = Object.freeze({
+      color: config.themes.light.color,
+      get width() {
+        return unused()
+      },
+    })
+    const state = { id: 'scope', theme, name: 'light' }
+    const a = { current: null as Set<string> | null }
+    const b = { current: null as Set<string> | null }
+    const reader = getThemeProxied({}, state, a, undefined, firstRender)
+    const color = reader.color
+    const sibling = getThemeProxied({}, state, b, undefined, firstRender)
+
+    expect(Object.keys(reader)).toEqual(['color', 'width'])
+    expect('width' in reader).toBe(true)
+    expect(reader.missing).toBeUndefined()
+    expect(reader.color === color).toBe(true)
+    expect(color === sibling.color).toBe(false)
+    expect(color?.val).toBe('#111')
+    expect(a.current).toEqual(firstRender ? null : new Set(['color']))
+    expect(b.current).toBeNull()
+    expect(unused).not.toHaveBeenCalled()
+
+    expect({ ...reader }.width?.get()).toBe(8)
+    expect(reader.width?.val).toBe(8)
+    expect(unused).toHaveBeenCalledOnce()
+
+    // Freezing a partially read theme must preserve the unread keys.
+    expect(Object.freeze(sibling).width?.val).toBe(8)
+  }
+)
