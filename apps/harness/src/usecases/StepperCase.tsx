@@ -1,10 +1,16 @@
+import { isWeb } from 'thestralui/styling'
 import { StepperFixture } from '../families/StepperFixture'
-import { YStack } from 'thestralui'
+import { DemoFrame } from '../families/DemoFrame'
 import { Stepper } from 'thestralui/stepper'
 
 export function StepperCase() {
   return (
-    <YStack padding={16} gap={24}>
+    <DemoFrame
+      scrollTestID={isWeb ? undefined : 'choice-scroll'}
+      maxWidth="100%"
+      padding={16}
+      gap={24}
+    >
       <StepperFixture />
       <Stepper
         testID="rtl"
@@ -15,6 +21,6 @@ export function StepperCase() {
         step={0.1}
         native={false}
       />
-    </YStack>
+    </DemoFrame>
   )
 }

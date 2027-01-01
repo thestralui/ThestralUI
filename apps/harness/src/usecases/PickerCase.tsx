@@ -1,3 +1,4 @@
+import { isWeb } from 'thestralui/styling'
 import { Field } from 'thestralui'
 import { Picker } from 'thestralui/picker'
 import { PickerFixture } from '../families/PickerFixture'
@@ -11,7 +12,7 @@ const meals = [
 
 export function PickerCase() {
   return (
-    <DemoFrame maxWidth={480} gap={20}>
+    <DemoFrame scrollTestID={isWeb ? undefined : 'choice-scroll'} maxWidth={480} gap={20}>
       <PickerFixture />
       <Field name="meal" gap={8}>
         <Field.Label>Meal</Field.Label>

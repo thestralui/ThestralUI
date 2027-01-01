@@ -1,10 +1,11 @@
+import { isWeb } from 'thestralui/styling'
 import { DatePicker } from 'thestralui/date-picker'
 import { DatePickerFixture } from '../families/DatePickerFixture'
 import { DemoFrame } from '../families/DemoFrame'
 
 export function DatePickerCase() {
   return (
-    <DemoFrame maxWidth={480} gap={20}>
+    <DemoFrame scrollTestID={isWeb ? undefined : 'choice-scroll'} maxWidth={480} gap={20}>
       <DatePickerFixture />
       <DatePicker
         native={false}

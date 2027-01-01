@@ -321,7 +321,8 @@ export function MonthGrid(props: Props) {
       ) : crowded ? (
         <ScrollView
           ref={list}
-          maxHeight={(minimumControlSize + 4) * 5}
+          height={(minimumControlSize + 4) * 5}
+          flexShrink={0}
           nestedScrollEnabled
         >
           {dayCells}

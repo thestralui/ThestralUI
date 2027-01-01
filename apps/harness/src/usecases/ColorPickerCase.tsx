@@ -1,3 +1,4 @@
+import { isWeb } from 'thestralui/styling'
 import { Field } from 'thestralui'
 import { ColorPicker } from 'thestralui/color-picker'
 import { ColorPickerFixture } from '../families/ColorPickerFixture'
@@ -5,7 +6,7 @@ import { DemoFrame } from '../families/DemoFrame'
 
 export function ColorPickerCase() {
   return (
-    <DemoFrame maxWidth={480} gap={20}>
+    <DemoFrame scrollTestID={isWeb ? undefined : 'choice-scroll'} maxWidth={480} gap={20}>
       <ColorPickerFixture />
       <Field name="outline" gap={8}>
         <Field.Label>Outline</Field.Label>

@@ -1,9 +1,15 @@
+import { isWeb } from 'thestralui/styling'
 import { DemoFrame } from '../families/DemoFrame'
 import { Calendar } from 'thestralui/calendar'
 import { CalendarFixture } from '../families/CalendarFixture'
 export function CalendarCase() {
   return (
-    <DemoFrame maxWidth={480} gap={20} padding={12}>
+    <DemoFrame
+      scrollTestID={isWeb ? undefined : 'choice-scroll'}
+      maxWidth={480}
+      gap={20}
+      padding={12}
+    >
       <CalendarFixture />
       <Calendar
         label="الموعد"
