@@ -2779,6 +2779,23 @@
     ]
   },
   {
+    "id": "qr-code",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/qr-code:QRCode"
+    ],
+    "doc": "docs/reference/components/qr-code/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/QRCodeFixture.tsx",
+      "apps/harness/src/usecases/QRCodeCase.tsx"
+    ],
+    "tests": [
+      "tests/components/QRCode.web.test.tsx",
+      "tests/e2e/native/QRCode.test.ts",
+      "tests/web/QRCode.test.tsx"
+    ]
+  },
+  {
     "id": "radio-group",
     "owner": "thestral-ui",
     "exports": [

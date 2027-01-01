@@ -246,6 +246,7 @@
     "./presets/v5-subtle": "./types/entries/presets/v5-subtle.js",
     "./progress": "./types/entries/progress.js",
     "./provider": "./types/entries/provider.js",
+    "./qr-code": "./types/entries/qr-code.js",
     "./radio-group": "./types/entries/radio-group.js",
     "./reset.css": "./reset.css",
     "./scroll-view": "./types/entries/scroll-view.js",

@@ -38,6 +38,7 @@ export const demoLoaders = {
   PortalDemoFixture: () => require('./PortalDemoFixture').PortalDemoFixture,
   ProgressDemoFixture: () => require('./ProgressDemoFixture').ProgressDemoFixture,
   ProviderDemoFixture: () => require('./ProviderDemoFixture').ProviderDemoFixture,
+  QRCodeCase: () => require('../usecases/QRCodeCase').QRCodeCase,
   RadioGroupDemoFixture: () => require('./RadioGroupDemoFixture').RadioGroupDemoFixture,
   ReactNativeWebDemoFixture: () =>
     require('./ReactNativeWebDemoFixture').ReactNativeWebDemoFixture,

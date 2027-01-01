@@ -20,7 +20,7 @@
     "integrations": ["react"],
     "integrations/styling/tailwind": [],
     "integrations/styling/nitro-style-engine": ["react-native-nitro-modules"],
-    "integrations/rendering/react-native-svg": ["react-native-svg"],
+    "integrations/rendering/react-native-svg": ["react-native-svg", "uqr"],
     "integrations/rendering/legend-list": ["@legendapp/list"],
     "integrations/overlay/floating-ui": ["@floating-ui/react-dom", "@floating-ui/react-native"],
     "integrations/overlay/teleport": ["react-native-teleport"],
