@@ -21,6 +21,10 @@ export type EngineProps = {
     startAt: number;
     muted: boolean;
     systemControls: boolean;
+    /** Suspend controls, including those on a full-screen surface. */
+    disabled?: boolean;
+    /** A system video surface can show this image behind its own controls. */
+    poster?: string;
     /** Optional capabilities of this video surface, refreshed when its tracks change. */
     onVideoControls?: (controls: {
         fullscreen?: () => void;
