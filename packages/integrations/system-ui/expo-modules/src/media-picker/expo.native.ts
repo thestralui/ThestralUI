@@ -11,7 +11,6 @@ import {
   type ImagePickerResult,
   type ImagePickerErrorResult,
 } from 'expo-image-picker'
-import { Platform } from 'react-native'
 
 let serial = 0
 function failure(error: unknown): PickResult {
@@ -77,7 +76,7 @@ let recovered = false
 export async function recoverPhoto(
   requestId: string | null
 ): Promise<{ requestId: string; result: PickResult } | null> {
-  if (recovered || Platform.OS !== 'android') return null
+  if (recovered) return null
   recovered = true
   try {
     const pending = await getPendingResultAsync()
