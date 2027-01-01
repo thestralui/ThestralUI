@@ -124,7 +124,7 @@ function Reader({
         frame.current = null
       }
     },
-    [observeFrameFocus, content?.release]
+    [observeFrameFocus, content]
   )
   const removeListener = useRef<() => void>(() => {})
   const entry = history.entries[history.index]
