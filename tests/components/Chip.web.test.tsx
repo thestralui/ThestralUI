@@ -202,3 +202,11 @@ it('keeps focus on a remaining chip after Delete and Backspace', async () => {
   expect(remove.mock.calls).toEqual([['Dill'], ['Sage']])
   await waitFor(() => expect(getByRole('button', { name: 'Mint' })).toHaveFocus())
 })
+
+it('removes the browser button border on both targets without a page reset', () => {
+  const tree = render(<Chip onRemove={() => {}}>Mint</Chip>, { wrapper: Provider })
+  for (const name of ['Mint', 'Remove Mint']) {
+    const button = tree.getByRole('button', { name })
+    expect.soft(getComputedStyle(button).borderTopWidth).toBe('0px')
+  }
+})

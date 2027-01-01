@@ -11098,6 +11098,7 @@
         "exposes independent selection and removal actions for a standalone chip",
         "keeps focus on a remaining chip after Delete and Backspace",
         "places decorative leading and trailing symbols on either side of the accessible name",
+        "removes the browser button border on both targets without a page reset",
         "roves in reading order across enabled chips in RTL",
         "tracks multiple choices and respects a controlled single value"
       ],
