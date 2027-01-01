@@ -11,7 +11,9 @@ async function cancelAndroidPicker() {
       runAdb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
       return
     }
-    await new Promise((resolve) => setTimeout(resolve, 200))
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 200)
+    })
   }
   throw new Error('The system picker did not take focus')
 }
