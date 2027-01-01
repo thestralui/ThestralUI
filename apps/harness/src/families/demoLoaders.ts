@@ -28,6 +28,7 @@ export const demoLoaders = {
   FocusGuardDemoFixture: () => require('./FocusGuardDemoFixture').FocusGuardDemoFixture,
   FocusScopeDemoFixture: () => require('./FocusScopeDemoFixture').FocusScopeDemoFixture,
   FormDemoFixture: () => require('./FormDemoFixture').FormDemoFixture,
+  GaugeCase: () => require('../usecases/GaugeCase').GaugeCase,
   GroupDemoFixture: () => require('./GroupDemoFixture').GroupDemoFixture,
   InputAdornmentsCase: () =>
     require('../usecases/InputAdornmentsCase').InputAdornmentsCase,

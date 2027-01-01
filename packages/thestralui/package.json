@@ -224,6 +224,8 @@
     "./facets": "./types/entries/facets.js",
     "./field": "./types/entries/field.js",
     "./form": "./types/entries/form.js",
+    "./gauge": "./types/entries/gauge.js",
+    "./gauge/same-style": "./types/entries/gauge/same-style.js",
     "./gesture-handler": "./types/entries/gesture-handler.js",
     "./glass": "./types/entries/glass/index.js",
     "./glass/action": "./types/entries/glass/action.js",

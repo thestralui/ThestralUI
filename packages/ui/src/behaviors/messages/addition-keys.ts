@@ -2,6 +2,7 @@
 export interface AdditionMessages {
   'code.progress'?: string
   'code.invalid'?: string
+  'gauge.unavailable'?: string
   'kit.empty'?: string
   'kit.loading'?: string
   'kit.retry'?: string

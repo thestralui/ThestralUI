@@ -1966,6 +1966,25 @@
     ]
   },
   {
+    "id": "gauge",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/gauge:Gauge",
+      "thestralui/gauge:GaugeGroup",
+      "thestralui/gauge/same-style:Gauge",
+      "thestralui/gauge/same-style:GaugeGroup"
+    ],
+    "doc": "docs/reference/components/gauge/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/GaugeFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AdaptiveGauge.web.test.tsx",
+      "tests/e2e/native/Gauge.test.ts",
+      "tests/web/Gauge.test.tsx"
+    ]
+  },
+  {
     "id": "glass",
     "owner": "thestral-ui",
     "exports": [
