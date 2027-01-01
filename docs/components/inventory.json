@@ -1741,6 +1741,22 @@
     ]
   },
   {
+    "id": "drawer",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/drawer:Drawer"
+    ],
+    "doc": "docs/reference/components/drawer/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DrawerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Drawer.web.test.tsx",
+      "tests/e2e/native/Drawer.test.ts",
+      "tests/web/Drawer.test.tsx"
+    ]
+  },
+  {
     "id": "empty",
     "owner": "thestral-ui",
     "exports": [
@@ -2985,6 +3001,22 @@
     "tests": []
   },
   {
+    "id": "rating",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/rating:Rating"
+    ],
+    "doc": "docs/reference/components/rating/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/RatingFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Rating.web.test.tsx",
+      "tests/e2e/native/Rating.test.ts",
+      "tests/web/Rating.test.tsx"
+    ]
+  },
+  {
     "id": "react-native-web",
     "owner": "thestral-ui",
     "exports": [
@@ -3022,6 +3054,38 @@
     ],
     "tests": [
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "reorderable-list",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/reorderable-list:ReorderableList"
+    ],
+    "doc": "docs/reference/components/reorderable-list/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ReorderableListFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/ReorderableList.web.test.tsx",
+      "tests/e2e/native/ReorderableList.test.ts",
+      "tests/web/ReorderableList.test.tsx"
+    ]
+  },
+  {
+    "id": "resizable-panes",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/resizable-panes:ResizablePanes"
+    ],
+    "doc": "docs/reference/components/resizable-panes/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ResizablePanesFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/ResizablePanes.web.test.tsx",
+      "tests/e2e/native/ResizablePanes.test.ts",
+      "tests/web/ResizablePanes.test.tsx"
     ]
   },
   {
@@ -3426,6 +3490,22 @@
     ]
   },
   {
+    "id": "signature-pad",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/signature-pad:SignaturePad"
+    ],
+    "doc": "docs/reference/components/signature-pad/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/SignaturePadFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/SignaturePad.web.test.tsx",
+      "tests/e2e/native/SignaturePad.test.ts",
+      "tests/web/SignaturePad.test.tsx"
+    ]
+  },
+  {
     "id": "skeleton",
     "owner": "thestral-ui",
     "exports": [
@@ -3683,6 +3763,23 @@
       "tests/web/Surface.test.tsx",
       "tests/web/ComponentDemos.test.tsx",
       "tests/web/PublicSubpaths.test.tsx"
+    ]
+  },
+  {
+    "id": "swipe-action-row",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/swipe-action-row:SwipeActionRow",
+      "thestralui/swipe-action-row/same-style:SwipeActionRow"
+    ],
+    "doc": "docs/reference/components/swipe-action-row/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/SwipeActionRowFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/SwipeActionRow.web.test.tsx",
+      "tests/e2e/native/SwipeActionRow.test.ts",
+      "tests/web/SwipeActionRow.test.tsx"
     ]
   },
   {

@@ -24,6 +24,7 @@ export const demoLoaders = {
   DialogDemoFixture: () => require('./DialogDemoFixture').DialogDemoFixture,
   DismissableDemoFixture: () =>
     require('./DismissableDemoFixture').DismissableDemoFixture,
+  DrawerCase: () => require('../usecases/DrawerCase').DrawerCase,
   EnsureFlexedDemoFixture: () =>
     require('./EnsureFlexedDemoFixture').EnsureFlexedDemoFixture,
   FieldDemoFixture: () => require('./FieldDemoFixture').FieldDemoFixture,
@@ -52,10 +53,14 @@ export const demoLoaders = {
   ProviderDemoFixture: () => require('./ProviderDemoFixture').ProviderDemoFixture,
   QRCodeCase: () => require('../usecases/QRCodeCase').QRCodeCase,
   RadioGroupDemoFixture: () => require('./RadioGroupDemoFixture').RadioGroupDemoFixture,
+  RatingCase: () => require('../usecases/RatingCase').RatingCase,
   ReactNativeWebDemoFixture: () =>
     require('./ReactNativeWebDemoFixture').ReactNativeWebDemoFixture,
   RemoveScrollDemoFixture: () =>
     require('./RemoveScrollDemoFixture').RemoveScrollDemoFixture,
+  ReorderableListCase: () =>
+    require('../usecases/ReorderableListCase').ReorderableListCase,
+  ResizablePanesCase: () => require('../usecases/ResizablePanesCase').ResizablePanesCase,
   RichTextCase: () => require('../usecases/RichTextCase').RichTextCase,
   RovingFocusDemoFixture: () =>
     require('./RovingFocusDemoFixture').RovingFocusDemoFixture,
@@ -63,12 +68,14 @@ export const demoLoaders = {
   SeparatorDemoFixture: () => require('./SeparatorDemoFixture').SeparatorDemoFixture,
   ShapesDemoFixture: () => require('./ShapesDemoFixture').ShapesDemoFixture,
   SheetDemoFixture: () => require('./SheetDemoFixture').SheetDemoFixture,
+  SignaturePadCase: () => require('../usecases/SignaturePadCase').SignaturePadCase,
   SliderDemoFixture: () => require('./SliderDemoFixture').SliderDemoFixture,
   SlotDemoFixture: () => require('./SlotDemoFixture').SlotDemoFixture,
   SpacerDemoFixture: () => require('./SpacerDemoFixture').SpacerDemoFixture,
   StacksDemoFixture: () => require('./StacksDemoFixture').StacksDemoFixture,
   StepsCase: () => require('../usecases/StepsCase').StepsCase,
   SurfaceDemoFixture: () => require('./SurfaceDemoFixture').SurfaceDemoFixture,
+  SwipeActionRowCase: () => require('../usecases/SwipeActionRowCase').SwipeActionRowCase,
   SwitchDemoFixture: () => require('./SwitchDemoFixture').SwitchDemoFixture,
   TabsDemoFixture: () => require('./TabsDemoFixture').TabsDemoFixture,
   TextDemoFixture: () => require('./TextDemoFixture').TextDemoFixture,

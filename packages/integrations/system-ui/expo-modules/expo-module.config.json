@@ -8,8 +8,10 @@
       "ui.thestral.presentation.ThestralBehavioursModule",
       "ui.thestral.presentation.ThestralChartModule",
       "ui.thestral.presentation.ThestralComponentsModule",
+      "ui.thestral.presentation.ThestralInkModule",
       "ui.thestral.presentation.ThestralMaterialControlsModule",
       "ui.thestral.presentation.ThestralMaterialModule",
+      "ui.thestral.presentation.ThestralRatingModule",
       "ui.thestral.presentation.ThestralRichTextModule",
       "ui.thestral.presentation.ThestralWebViewModule"
     ]
@@ -21,6 +23,7 @@
       "ThestralChartModule",
       "ThestralComponentsModule",
       "ThestralGlassModule",
+      "ThestralInkModule",
       "ThestralInteractionModule",
       "ThestralNavigationTypographyModule",
       "ThestralPlacesModule",

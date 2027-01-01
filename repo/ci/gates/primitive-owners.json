@@ -14,10 +14,34 @@
     ]
   },
   {
+    "file": "packages/platforms/native/src/system-ui/drawer.tsx",
+    "symbol": "AndroidDrawer",
+    "hosts": [
+      "View"
+    ]
+  },
+  {
+    "file": "packages/platforms/native/src/system-ui/drawer.tsx",
+    "symbol": "DrawerWindow",
+    "hosts": [
+      "Modal",
+      "Pressable",
+      "View"
+    ]
+  },
+  {
     "file": "packages/thestralui/src/setup/native/PressBoundary.native.tsx",
     "symbol": "PressBoundary",
     "hosts": [
       "View"
+    ]
+  },
+  {
+    "file": "packages/platforms/web/src/overlay/drawer.tsx",
+    "symbol": "DrawerWindow",
+    "hosts": [
+      "dialog",
+      "div"
     ]
   },
   {

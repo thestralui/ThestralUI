@@ -1,0 +1,489 @@
+'use client'
+
+import {
+  Fragment,
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react'
+import { formatControlMessage } from '@thestralui/core/messages'
+import { useStatus } from '../../../behaviors/accessibility/use-status'
+import { useListWindow } from '../../../behaviors/collection/window'
+import { useLook } from '../../../behaviors/control-mode/use-look'
+import { useDragSession } from '../../../behaviors/gestures/drag-session'
+import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
+import { useControllableState } from '../../../hooks/use-controllable-state'
+import { useDirection } from '../../../hooks/use-direction'
+import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import { useEvent } from '../../../runtime/event'
+import { numberFormat } from '../../../runtime/numberFormat.model'
+import { containsTarget } from '../../../runtime/overlay/roving'
+import { pointerBounds } from '../../../runtime/ports/drag'
+import { pageLanguage } from '../../../runtime/ports/input-controls'
+import { Text, View } from '../../../styling/types/native-view'
+import { useControlTypography } from '../../../styling/typography/useControlTypography'
+import { Button } from '../../actions/button/button.skin'
+import { FieldBoundary } from '../../forms/field/field-boundary'
+import { useValueField } from '../../forms/field/use-value-field'
+import { ScrollView } from '../../layout/scroll-view'
+import { CardInteraction } from '../../surfaces/card/card-interaction'
+import { performHaptic, requestReaderFocus } from '../../surfaces/glass/system-appearance'
+import { moveItem, reconcileOrder, sameOrder } from './reorderable-list.model'
+import type { ReorderableListProps } from './reorderable-list.types'
+
+type Move = { id: string; from: number; to: number }
+type Transfer = { id: string; token: string; touch: boolean }
+type Host = ComponentRef<'span'>
+type HandleProps = {
+  id: string
+  label: string
+  token: string
+  testID?: string
+  system: boolean
+  active: boolean
+  register(node: View | null): void
+  start(touch: boolean): boolean
+  over(y: number): void
+  finish(): void
+  drop(token: string): void
+  cancel(touch: boolean): void
+}
+
+function Handle({
+  id,
+  label,
+  token,
+  testID,
+  system,
+  active,
+  register,
+  start,
+  over,
+  finish,
+  drop,
+  cancel,
+}: HandleProps) {
+  const frame = useRef<View>(null)
+  const top = useRef(0)
+  const drag = useDragSession({
+    axis: 'y',
+    touchOnly: true,
+    disabled: !isWeb,
+    owner: token,
+    onStart() {
+      if (start(true)) top.current = pointerBounds(frame.current as Host).top
+    },
+    onMove({ y }) {
+      over(top.current + y)
+    },
+    onEnd({ y }) {
+      over(top.current + y)
+      finish()
+    },
+    onCancel() {
+      cancel(true)
+    },
+  })
+  return (
+    <View
+      ref={(node) => {
+        frame.current = node
+        register(node)
+      }}
+      tabIndex={-1}
+      aria-label={label}
+      {...drag.handlers}
+      minWidth={48}
+      minHeight={48}
+      justifyContent="center"
+    >
+      <CardInteraction
+        value={token}
+        onDragChange={(moving) => (moving ? start(false) : cancel(false))}
+        onDrop={drop}
+        testID={testID && testID + '-handle-' + id}
+      >
+        <View
+          minWidth={48}
+          minHeight={48}
+          alignItems="center"
+          justifyContent="center"
+          borderRadius={system ? 24 : 8}
+          backgroundColor={active ? 'color/15' : 'transparent'}
+          cursor="grab"
+        >
+          <Text aria-label={label} color="color" userSelect="none">
+            ☰
+          </Text>
+        </View>
+      </CardInteraction>
+    </View>
+  )
+}
+
+export function ReorderableList<T>(props: ReorderableListProps<T>) {
+  const { items, getKey, getLabel, renderItem, loading, error, label, testID } = props
+  const system = useLook(props.native)
+  const direction = useDirection(props.direction)
+  const typography = useControlTypography(props.typographyRole ?? 'body')
+  const listID = useId()
+  const byID = new Map<string, T>()
+  for (const item of items) {
+    const key = getKey(item)
+    if (!byID.has(key)) byID.set(key, item)
+  }
+  const [preferred, change] = useControllableState<readonly string[]>({
+    prop: props.value,
+    defaultProp: props.defaultValue ?? [...byID.keys()],
+    preventUpdate: props.disabled || props.readOnly,
+    notifyOnEdit: true,
+    onChange: (next) => props.onValueChange?.(next),
+  })
+  // A removed item loses its former position. When it returns, append it
+  // like any other new ID unless the owner specifies a position.
+  const previous = useRef({ preferred, order: preferred })
+  const basis =
+    props.value === undefined && previous.current.preferred === preferred
+      ? previous.current.order
+      : preferred
+  const canonical = reconcileOrder(byID.keys(), basis)
+  const order = sameOrder(previous.current.order, canonical)
+    ? previous.current.order
+    : canonical
+  useIsomorphicLayoutEffect(() => {
+    previous.current = { preferred, order }
+  }, [preferred, order])
+  const rows = useMemo(() => order.map((id) => ({ id })), [order])
+  const [message, say] = useState('')
+  const status = useStatus(message)
+  const format = numberFormat({}, props.locale ?? (isWeb ? pageLanguage() : undefined))
+  const moved = useLeafMessage('reorder.moved', '{label}, position {index} of {total}')
+  const up = useLeafMessage('reorder.up', 'Move {label} up')
+  const down = useLeafMessage('reorder.down', 'Move {label} down')
+  const empty = useLeafMessage('kit.empty', 'Nothing here', undefined, props.emptyText)
+  const busy = useLeafMessage('kit.loading', 'Loading')
+  const next = useLeafMessage('kit.next', 'Next')
+  const back = useLeafMessage('kit.previous', 'Previous')
+  const append = useLeafMessage('card.dropHere', 'Drop here')
+  const proposed = useRef<Move | undefined>(undefined)
+  const [focused, focus] = useState<string>()
+  const [restore, setRestore] = useState<string>()
+  const handles = useRef(new Map<string, View>())
+  const cells = useRef(new Map<string, View>())
+  const field = useValueField<readonly string[], View>(
+    { ...props, value: order, onValueChange: change },
+    [],
+    {
+      equals: sameOrder,
+      onAccept() {
+        const move = proposed.current
+        proposed.current = undefined
+        if (!move || !byID.has(move.id)) return
+        const { id, from, to } = move
+        focus(id)
+        setRestore(id)
+        say(
+          formatControlMessage(moved, {
+            label: getLabel(byID.get(id)!),
+            index: format.format(to + 1),
+            total: format.format(order.length),
+          })
+        )
+        if (!isWeb) performHaptic('selection')
+        props.onMove?.(id, from, to)
+      },
+    }
+  )
+  const { disabled, readOnly } = field
+  const {
+    name: _name,
+    required,
+    readOnly: _readOnly,
+    disabled: _disabled,
+    onBlur: _blur,
+    ...group
+  } = field.editorProps
+  const locked = disabled || readOnly || !!loading || !!error || order.length < 2
+  const revision = useRef(0)
+  const scope = useMemo(
+    () => listID + ':' + ++revision.current + ':',
+    [listID, order, locked]
+  )
+  const [source, setSource] = useState<string>()
+  const active = order.indexOf(source ?? focused ?? order[0])
+  const list = useListWindow(rows, active, 60, 320)
+  const [target, point] = useState<number>()
+  const current = useRef<Transfer | undefined>(undefined)
+  const dropIndex = useRef<number>(-1)
+  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
+  const scroller = useRef<ScrollView | null>(null)
+  const attach = list.scrollProps.ref
+  const registerScroll = useCallback(
+    (node: ScrollView | null) => {
+      scroller.current = node
+      attach(node)
+    },
+    [attach]
+  )
+  const scrollY = useRef(0)
+  const cursor = useRef(0)
+  const reset = useEvent(() => {
+    clearInterval(timer.current)
+    timer.current = undefined
+    current.current = undefined
+    setSource(undefined)
+    point(undefined)
+    dropIndex.current = -1
+  })
+  useIsomorphicLayoutEffect(() => {
+    reset()
+    return () => clearInterval(timer.current)
+  }, [scope, reset])
+  useIsomorphicLayoutEffect(() => {
+    if (restore === undefined) return
+    const cell = handles.current.get(restore) ?? cells.current.get(restore)
+    if (cell) {
+      cell.focus()
+      if (!isWeb) requestReaderFocus(cell)
+      setRestore(undefined)
+    }
+  }, [restore, list.rows])
+  function move(id: string, to: number) {
+    const from = order.indexOf(id)
+    const next = moveItem(order, from, to)
+    reset()
+    if (locked || next === order) return
+    proposed.current = { id, from, to }
+    field.setValue(next)
+  }
+  function accept(token: string, index: number, touch = false) {
+    const session = current.current
+    if (
+      !session ||
+      session.touch !== touch ||
+      session.token !== token ||
+      !token.startsWith(scope)
+    )
+      return
+    move(session.id, index)
+  }
+  const hit = useEvent((y: number, tick = false) => {
+    const scroll = scroller.current
+    if (!current.current?.touch || !scroll) return
+    cursor.current = y
+    const bounds = pointerBounds(scroll)
+    let best = Infinity
+    let index = -1
+    let height = 60
+    for (const row of list.rows) {
+      const node = cells.current.get(order[row.index])
+      if (!node) continue
+      const box = pointerBounds(node as Host)
+      const distance = Math.abs(box.top + box.height / 2 - y)
+      if (distance < best) {
+        index = row.index
+        height = box.height || height
+        best = distance
+      }
+    }
+    dropIndex.current = index
+    point(index)
+    if (tick) {
+      const sign = y < bounds.top + 32 ? -1 : y > bounds.bottom - 32 ? 1 : 0
+      if (sign)
+        scroll.scrollTo({
+          y: Math.max(0, scrollY.current + sign * height),
+          animated: false,
+        })
+    }
+  })
+  function jump(index: number) {
+    const id = order[Math.min(order.length - 1, Math.max(0, index))]
+    focus(id)
+    setRestore(id)
+  }
+  const state = error || (loading ? busy : order.length ? undefined : empty)
+  return (
+    <FieldBoundary>
+      <View
+        {...group}
+        tabIndex={-1}
+        ref={order.length ? undefined : field.controlRef}
+        style={props.style}
+        testID={testID}
+        direction={direction}
+        gap={4}
+        role="group"
+        aria-label={label}
+        aria-disabled={disabled}
+        aria-busy={!!loading && !error}
+        onBlur={(event) => {
+          if (!isWeb || !containsTarget(event.currentTarget, event.relatedTarget))
+            field.onBlur()
+        }}
+      >
+        {!field.inField && (
+          <Text color="color" {...typography.text}>
+            {label}
+          </Text>
+        )}
+        {state !== undefined && (
+          <Text role={error ? 'alert' : 'status'} color="color">
+            {state}
+          </Text>
+        )}
+        <ScrollView
+          {...list.scrollProps}
+          nestedScrollEnabled
+          role="list"
+          ref={registerScroll}
+          onScroll={(event) => {
+            scrollY.current = event.nativeEvent.contentOffset.y
+            list.scrollProps.onScroll(event)
+          }}
+        >
+          {list.rows.map(({ index, gap, onLayout }) => {
+            const id = order[index]
+            const item = byID.get(id)!
+            const name = getLabel(item)
+            const token = scope + id
+            return (
+              <Fragment key={id}>
+                {!!gap && <View height={gap} />}
+                <View
+                  role="listitem"
+                  tabIndex={-1}
+                  aria-label={name}
+                  aria-posinset={index + 1}
+                  aria-setsize={order.length}
+                  onLayout={onLayout}
+                  onFocus={() => focus(id)}
+                  ref={(node) => {
+                    if (node) cells.current.set(id, node)
+                    else cells.current.delete(id)
+                    if (!index && locked) field.controlRef.current = node
+                  }}
+                  testID={testID && testID + '-row-' + id}
+                  flexDirection="row"
+                  alignItems="center"
+                  gap={4}
+                  minHeight={60}
+                  flexWrap="wrap"
+                  borderTopWidth={target === index ? 3 : 1}
+                  borderColor={target === index ? 'color' : 'border-color'}
+                  {...(isWeb && {
+                    onDragOver: () => {
+                      if (current.current) point(index)
+                    },
+                  })}
+                >
+                  {!locked && (
+                    <Handle
+                      id={id}
+                      label={name}
+                      token={token}
+                      system={system}
+                      testID={testID}
+                      active={source === id}
+                      register={(node) => {
+                        if (node) handles.current.set(id, node)
+                        else handles.current.delete(id)
+                        if (!index) field.controlRef.current = node
+                      }}
+                      start={(touch) => {
+                        if (current.current) return false
+                        current.current = { id, token, touch }
+                        setSource(id)
+                        if (touch)
+                          timer.current = setInterval(
+                            () => hit(cursor.current, true),
+                            150
+                          )
+                        return true
+                      }}
+                      cancel={(touch) => {
+                        if (
+                          current.current?.token === token &&
+                          current.current.touch === touch
+                        )
+                          reset()
+                      }}
+                      over={hit}
+                      finish={() => accept(token, dropIndex.current, true)}
+                      drop={(value) => accept(value, index)}
+                    />
+                  )}
+                  <View flex={1} minWidth={0}>
+                    {renderItem(item, index)}
+                  </View>
+                  {order.length > 1 &&
+                    !readOnly &&
+                    ([-1, 1] as const).map((delta) => (
+                      <Button
+                        key={delta}
+                        native={system}
+                        type="button"
+                        minHeight={48}
+                        minWidth={48}
+                        testID={testID && testID + (delta < 0 ? '-up-' : '-down-') + id}
+                        aria-label={formatControlMessage(delta < 0 ? up : down, {
+                          label: name,
+                        })}
+                        disabled={
+                          locked || index + delta < 0 || index + delta >= order.length
+                        }
+                        onPress={() => move(id, index + delta)}
+                      >
+                        {delta < 0 ? '↑' : '↓'}
+                      </Button>
+                    ))}
+                </View>
+              </Fragment>
+            )
+          })}
+          {!!list.tail && <View height={list.tail} />}
+          {!locked && (
+            <CardInteraction
+              testID={testID && testID + '-end'}
+              onDrop={(value) => accept(value, order.length - 1)}
+            >
+              <View minHeight={source !== undefined ? 48 : 1} justifyContent="center">
+                {source !== undefined && (
+                  <Text {...typography.text} color="color">
+                    {append}
+                  </Text>
+                )}
+              </View>
+            </CardInteraction>
+          )}
+        </ScrollView>
+        {order.length > 50 && (
+          <View flexDirection="row" gap={8}>
+            <Button
+              testID={testID && testID + '-previous'}
+              type="button"
+              native={system}
+              disabled={disabled || active <= 0}
+              onPress={() => jump(active - 50)}
+            >
+              {back}
+            </Button>
+            <Button
+              testID={testID && testID + '-next'}
+              type="button"
+              native={system}
+              disabled={disabled || active >= order.length - 1}
+              onPress={() => jump(active + 50)}
+            >
+              {next}
+            </Button>
+          </View>
+        )}
+        {status}
+      </View>
+    </FieldBoundary>
+  )
+}

@@ -1,0 +1,107 @@
+---
+title: SwipeActionRow
+name: swipe-action-row
+description: Give a list row a primary action and one trailing action such as Archive.
+component: SwipeActionRow
+package: swipe-action-row
+---
+
+Use SwipeActionRow for a row that opens an item and offers one more action.
+Swipe toward the start of the row or choose the actions button to reveal
+that action in the shared look.
+
+<LiveExample name="swipe-action-row" />
+
+[View the example source and prop types](/components/swipe-action-row/).
+
+## Open or archive a message
+
+Import `SwipeActionRow`, `SwipeActionRowProps` and `RowAction` from
+`thestralui/swipe-action-row`. Give each item a stable key so a recycled
+row starts closed. Keep its children passive. The row handles taps through
+`onOpen` and the trailing action has its own callback.
+
+```tsx
+import { Text } from 'thestralui'
+import { SwipeActionRow } from 'thestralui/swipe-action-row'
+
+type Message = { id: string, subject: string }
+
+export function Inbox(props: {
+  messages: Message[]
+  open: (id: string) => void
+  archive: (id: string) => void
+}) {
+  return props.messages.map((mail) => (
+    <SwipeActionRow
+      key={mail.id}
+      label={mail.subject}
+      onOpen={() => props.open(mail.id)}
+      action={{
+        title: 'Archive',
+        systemImage: 'archivebox',
+        onPress: () => props.archive(mail.id),
+      }}
+    >
+      <Text padding={12}>{mail.subject}</Text>
+    </SwipeActionRow>
+  ))
+}
+```
+
+## Gestures and keyboard
+
+In the shared look, even a full swipe waits for a tap on the revealed action.
+Swipe left in a left-to-right list and right in a right-to-left list. Keyboard
+users can focus the actions button, press Enter or Space, then activate the
+named action. Escape, an outside tap or a vertical scroll closes the row.
+Translate `swipe.show` and `swipe.hide` with `MessageProvider`, keeping
+the `{label}` placeholder in both messages.
+
+The adaptive import follows the app's phone design. In the platform look,
+iPhone uses a swipeable list cell and Android uses a swipe gesture with a
+visible action. The web platform look shows buttons. To customize the entire
+platform row on Android and web, pass `fallback` and use its supplied open
+handler for the primary button. Include a separate visible action.
+
+To use the shared drawing everywhere, import `SwipeActionRow` from
+`thestralui/swipe-action-row/same-style`. This entry omits the `native` prop.
+
+## Destructive actions
+
+Phone platform gestures can run the action on a full swipe. Use `onPress`
+to ask for confirmation before deleting anything. The `destructive` flag
+provides styling only. Set `disabled` while saving. If the operation fails,
+restore the item and show the error in the surrounding list.
+
+## API reference
+
+### SwipeActionRow
+
+<PropsTable
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for this row and its actions button.' },
+    { name: 'children', type: 'ReactNode', required: true, description: 'Passive content, such as a subject and date.' },
+    { name: 'action', type: 'RowAction', required: true, description: 'One trailing action.' },
+    { name: 'onOpen', type: '() => void', description: 'Called when the user activates the main row.' },
+    { name: 'disabled', type: 'boolean', description: 'Block both opening and the trailing action.' },
+    { name: 'readOnly', type: 'boolean', description: 'Allow opening and prevent the trailing action.' },
+    { name: 'fallback', type: '(open?: () => void) => ReactNode', description: 'Render the whole platform row on web and Android, including the visible action.' },
+    { name: 'native', type: 'NativeValue', description: 'Select the platform look with true or the shared drawing with false. Web defaults to the shared drawing.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction and trailing edge of the row.' },
+    { name: 'locale', type: 'string', description: 'Language tag for the row.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Identifier for the row.' },
+  ]}
+/>
+
+### RowAction
+
+<PropsTable
+  data={[
+    { name: 'title', type: 'string', required: true, description: 'Localized action name, such as Archive.' },
+    { name: 'onPress', type: '() => void', required: true, description: 'Run the action or ask for confirmation.' },
+    { name: 'systemImage', type: 'string', description: 'Optional platform symbol name.' },
+    { name: 'destructive', type: 'boolean', description: 'Mark a destructive action for visual emphasis.' },
+  ]}
+/>

@@ -1,0 +1,105 @@
+---
+title: Drawer
+name: drawer
+description: Open a temporary panel from either edge while keeping the page mounted.
+component: Drawer
+package: drawer
+---
+
+Use Drawer for filters, settings or navigation that can move out of the way.
+The open button comes before the page content. The panel supplies its own
+heading, close button and scroll area.
+
+<LiveExample name="drawer" />
+
+[View the example source and prop types](/components/drawer/).
+
+## Apply a filter
+
+Import `Drawer` and its `DrawerProps` type from `thestralui/drawer`. Pass the
+page as children and use `renderPanel` to build the controls. Call the supplied
+`close` function when the user applies a choice. Keep any state that should
+survive closing the drawer in the surrounding component.
+
+```tsx
+import { useState } from 'react'
+import { Button, Text } from 'thestralui'
+import { Drawer } from 'thestralui/drawer'
+
+export function Routes() {
+  const [direct, setDirect] = useState(false)
+  return (
+    <Drawer
+      label="Filters"
+      side="end"
+      style={{ flex: 1 }}
+      renderPanel={(close) => (
+        <Button
+          onPress={() => {
+            setDirect(!direct)
+            close()
+          }}
+        >
+          {direct ? 'Show all routes' : 'Show direct routes'}
+        </Button>
+      )}
+    >
+      <Text>{direct ? 'Direct routes' : 'All routes'}</Text>
+    </Drawer>
+  )
+}
+```
+
+Give Drawer room to host the page. On Android, the native drawer fills its
+container. Use a full-height parent with `flex: 1` or an explicit height, and
+put any scrolling list inside the drawer's page content.
+
+## Opening and dismissal
+
+Use `defaultOpen` for an initially visible panel. To guard unsaved edits,
+pass `open` and handle `onOpenChange`. Keep `open` true until the user agrees
+to discard changes. The backdrop normally requests dismissal. Setting
+`dismissOnBackdrop={false}` keeps the close button available.
+
+Escape or Back dismisses the top layer first. The page remains mounted, so
+the user can resume at the same place after closing the panel. Keep the
+screen edge available for navigation and use the open button to show the
+drawer. In the shared look the user can also drag the panel toward its edge
+to close it.
+
+## Layout and accessibility
+
+The start edge is left in left-to-right layouts and right in right-to-left
+layouts. The end edge follows the opposite side. The panel usually leaves
+at least 48 units for the backdrop and can use the full width at large
+accessibility sizes.
+
+The phone look follows the app setting. The platform look uses an Android
+drawer, a modal panel on iPhone and a modal HTML dialog on the web. Set
+`native={false}` for the shared look. Give the panel a short, descriptive
+`label` such as “Filters”. Translate `drawer.open` and `drawer.close` with
+`MessageProvider`, keeping the `{label}` placeholder in both messages.
+
+## API reference
+
+### Drawer
+
+<PropsTable
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Panel heading and accessible name used in the open and close buttons.' },
+    { name: 'children', type: 'ReactNode', required: true, description: 'Page content that stays mounted behind the panel.' },
+    { name: 'renderPanel', type: '(close: () => void) => ReactNode', required: true, description: 'Render the panel body with a function that requests dismissal.' },
+    { name: 'side', type: "'start' | 'end'", default: 'start', description: 'Logical edge where the panel appears.' },
+    { name: 'width', type: 'number', default: '320', description: 'Preferred width in logical units, constrained by available space.' },
+    { name: 'open', type: 'boolean', description: 'Controlled visibility.' },
+    { name: 'defaultOpen', type: 'boolean', default: 'false', description: 'Initial visibility for an uncontrolled drawer.' },
+    { name: 'onOpenChange', type: '(next: boolean) => void', description: 'Receive a request to show or hide the panel.' },
+    { name: 'dismissOnBackdrop', type: 'boolean', default: 'true', description: 'Allow a tap on the backdrop to request dismissal.' },
+    { name: 'disabled', type: 'boolean', description: 'Close any visible panel and block opening.' },
+    { name: 'native', type: 'NativeValue', description: 'Select the platform look with true or the shared look with false. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction used to resolve the panel edge.' },
+    { name: 'locale', type: 'string', description: 'Language tag for the drawer.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Layout styles for the page container.' },
+    { name: 'testID', type: 'string', description: 'Identifier for the drawer root.' },
+  ]}
+/>
