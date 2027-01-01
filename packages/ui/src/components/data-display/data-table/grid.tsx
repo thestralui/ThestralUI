@@ -121,8 +121,8 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
     return {
       boxSizing: 'border-box',
       width,
-      minWidth: width,
-      maxWidth: width,
+      minWidth: narrow && column ? 'max(6em, ' + width + 'px)' : width,
+      maxWidth: narrow && column ? undefined : width,
       padding: column ? '12px 8px' : '4px',
       textAlign: column?.align ?? (column ? 'start' : 'center'),
       borderBottom: border,
@@ -143,6 +143,7 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
     <div
       style={{
         width: 'fit-content',
+        alignSelf: 'center',
         maxWidth: '100%',
         overflowX: 'auto',
         color: theme.color?.get(),
@@ -154,7 +155,7 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
       <table
         aria-busy={!!table.props.loading}
         style={{
-          tableLayout: 'fixed',
+          tableLayout: narrow ? 'auto' : 'fixed',
           width: tableWidth,
           borderSpacing: 0,
           fontSize: table.text.token.size,
@@ -186,7 +187,9 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
                     font: 'inherit',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 4,
+                    gap: 2,
+                    flexWrap: 'wrap',
+                    paddingInline: 0,
                     textAlign: 'inherit',
                     color: 'inherit',
                     textDecoration: sort.order ? undefined : 'underline dotted',
@@ -198,7 +201,7 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
                   }}
                 >
                   {c.header}
-                  {sort.symbol && <ControlSymbol name={sort.symbol} size={14} />}
+                  {sort.symbol && <ControlSymbol name={sort.symbol} size={12} />}
                 </button>
               ) : (
                 c.header
