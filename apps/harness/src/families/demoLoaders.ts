@@ -18,6 +18,7 @@ export const demoLoaders = {
   CommandPaletteCase: () => require('../usecases/CommandPaletteCase').CommandPaletteCase,
   ContextMenuDemoFixture: () =>
     require('./ContextMenuDemoFixture').ContextMenuDemoFixture,
+  DataTableCase: () => require('../usecases/DataTableCase').DataTableCase,
   DialogDemoFixture: () => require('./DialogDemoFixture').DialogDemoFixture,
   DismissableDemoFixture: () =>
     require('./DismissableDemoFixture').DismissableDemoFixture,

@@ -1603,6 +1603,22 @@
     "tests": []
   },
   {
+    "id": "data-table",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/data-table:DataTable"
+    ],
+    "doc": "docs/reference/components/data-table/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DataTableFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/DataTable.web.test.tsx",
+      "tests/e2e/native/DataTable.test.ts",
+      "tests/web/DataTable.test.tsx"
+    ]
+  },
+  {
     "id": "dialog",
     "owner": "thestral-ui",
     "exports": [

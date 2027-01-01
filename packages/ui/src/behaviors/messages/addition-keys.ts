@@ -16,6 +16,13 @@ export interface AdditionMessages {
   'page.go'?: string
   'page.next'?: string
   'page.previous'?: string
+  'table.ascending'?: string
+  'table.descending'?: string
+  'table.range'?: string
+  'table.selectPage'?: string
+  'table.selectRow'?: string
+  'table.sort'?: string
+  'table.unsorted'?: string
   'tree.collapse'?: string
   'tree.expand'?: string
   'tree.level'?: string

@@ -1,0 +1,260 @@
+import { useMemo, useState, type ReactNode } from 'react'
+import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
+import { Text, View } from '../../../styling/types/native-view'
+import { Button } from '../../actions/button/button.skin'
+import { Checkbox } from '../../forms/checkbox/checkbox.skin'
+import { RadioGroup } from '../../forms/radio-group/radio-group.skin'
+import { ScrollView } from '../../layout/scroll-view'
+import { canSort, selectorWidth, type TableRow } from './data-table.model'
+import type { Selector, Table } from './data-table.parts'
+import type { Column } from './data-table.types'
+
+function Choice({
+  choice,
+  system,
+  single,
+}: {
+  choice?: Selector
+  system: boolean
+  single: boolean
+}) {
+  if (!choice) return null
+  const { id, label, checked, target, testID, disabled, onPress } = choice
+  if (single && id)
+    return (
+      <RadioGroup native={system} value={checked ? id : ''} onValueChange={onPress}>
+        <RadioGroup.Item
+          value={id}
+          testID={testID}
+          accessibilityLabel={label}
+          disabled={disabled}
+          ref={target}
+        >
+          <RadioGroup.Indicator />
+        </RadioGroup.Item>
+      </RadioGroup>
+    )
+  return (
+    <Checkbox
+      native={system}
+      testID={testID}
+      accessibilityLabel={label}
+      ref={target}
+      checked={checked === 'mixed' ? 'indeterminate' : checked}
+      disabled={disabled}
+      onCheckedChange={onPress}
+    >
+      <Checkbox.Indicator />
+    </Checkbox>
+  )
+}
+
+function rowLabel<T>(table: Table<T>, row: TableRow<T>) {
+  return [
+    table.props.getRowLabel(row.data),
+    ...table.layout.columns.map((c) => c.header + ', ' + c.text(row.data)),
+  ].join('. ')
+}
+
+function heading<T>(table: Table<T>, column: Column<T>) {
+  if (!canSort(column))
+    return (
+      <Text {...table.text.text} color="color">
+        {column.header}
+      </Text>
+    )
+  const sort = table.heading(column)
+  return (
+    <Button
+      native={table.system}
+      disabled={table.disabled}
+      testID={table.testID && table.testID + '-sort-' + column.id}
+      accessibilityLabel={sort.label + ', ' + sort.state}
+      paddingHorizontal={6}
+      iconAfter={sort.symbol}
+      onPress={sort.onPress}
+    >
+      {column.header}
+    </Button>
+  )
+}
+
+function data<T>(table: Table<T>, column: Column<T>, row: TableRow<T>): ReactNode {
+  if (column.renderCell) {
+    const cell = column.renderCell(row.data)
+    if (typeof cell !== 'string' && typeof cell !== 'number') return cell
+    return (
+      <Text {...table.text.text} color="color">
+        {cell}
+      </Text>
+    )
+  }
+  const align = column.align ?? 'start'
+  return (
+    <Text
+      {...table.text.text}
+      color="color"
+      textAlign={
+        align === 'center'
+          ? 'center'
+          : (align === 'start') === (table.direction === 'ltr')
+            ? 'left'
+            : 'right'
+      }
+    >
+      {column.text(row.data)}
+    </Text>
+  )
+}
+
+function Records<T>({ table }: { table: Table<T> }) {
+  const { layout, system, visible, selection, selector, testID } = table
+  const columns = [...layout.start, ...layout.end, ...layout.center]
+  return (
+    <View testID={testID && testID + '-records'} gap={8}>
+      <View flexDirection="row" flexWrap="wrap" gap={8} alignItems="center">
+        <Choice choice={selector()} single={false} system={system} />
+        {columns.filter(canSort).map((c) => (
+          <View key={c.id} maxWidth="100%">
+            {heading(table, c)}
+          </View>
+        ))}
+      </View>
+      <ScrollView maxHeight={400} nestedScrollEnabled>
+        {visible.map((row) => (
+          <View
+            key={row.id}
+            paddingVertical={12}
+            gap={8}
+            borderBottomWidth={1}
+            borderColor="border-color"
+          >
+            <View accessible accessibilityLabel={rowLabel(table, row)} gap={8}>
+              {columns.map((c) => (
+                <View key={c.id} gap={2}>
+                  <Text color="color" fontWeight="600" {...table.text.text}>
+                    {c.header}
+                  </Text>
+                  {data(table, c, row)}
+                </View>
+              ))}
+            </View>
+            <Choice
+              choice={selector(row)}
+              single={selection === 'single'}
+              system={system}
+            />
+          </View>
+        ))}
+      </ScrollView>
+    </View>
+  )
+}
+
+function Bands<T>({ table }: { table: Table<T> }) {
+  const { layout, visible, selector, selection, selecting, system } = table
+  const [heights, setHeights] = useState<Map<string, number>>(new Map())
+  const measured = useMemo(
+    () => new Map<string, Map<string, number>>(),
+    [layout, table.text.token.lineHeight]
+  )
+  const first = layout.columns[0]
+  function band(name: 'start' | 'center' | 'end', columns: Column<T>[]) {
+    const selectors = selecting && name === 'start'
+    if (!selectors && !columns.length) return null
+    function rowView(row?: TableRow<T>) {
+      const key = row?.id ?? ''
+      // Measure the natural, wrapping contents separately from the synchronized
+      // outer height. A narrower font or shorter replacement row can shrink too.
+      return (
+        <View
+          key={key}
+          justifyContent="center"
+          minHeight={heights.get(key) ?? 48}
+          borderBottomWidth={1}
+          borderColor="border-color"
+        >
+          <View
+            flexDirection="row"
+            alignItems="center"
+            minHeight={48}
+            onLayout={(e) => {
+              const height = Math.ceil(e.nativeEvent.layout.height) + 1
+              const cells = measured.get(key) ?? new Map<string, number>()
+              cells.set(name, height)
+              measured.set(key, cells)
+              const max = Math.max(...cells.values())
+              setHeights((old) =>
+                old.get(key) === max ? old : new Map(old).set(key, max)
+              )
+            }}
+          >
+            {selectors && (
+              <View width={selectorWidth} alignItems="center">
+                <Choice
+                  choice={selector(row)}
+                  single={selection === 'single'}
+                  system={system}
+                />
+              </View>
+            )}
+            {columns.map((c) => (
+              <View
+                key={c.id}
+                width={layout.width(c)}
+                paddingHorizontal={8}
+                paddingVertical={8}
+                accessible={row ? c === first : undefined}
+                importantForAccessibility={
+                  row && c !== first ? 'no-hide-descendants' : 'auto'
+                }
+                accessibilityElementsHidden={!!row && c !== first}
+                accessibilityLabel={row && c === first ? rowLabel(table, row) : undefined}
+              >
+                {row ? data(table, c, row) : heading(table, c)}
+              </View>
+            ))}
+          </View>
+        </View>
+      )
+    }
+    return (
+      <View>
+        {rowView()}
+        {visible.map(rowView)}
+      </View>
+    )
+  }
+  return (
+    <ScrollView maxHeight={420} nestedScrollEnabled>
+      <View flexDirection="row" alignItems="flex-start">
+        {band('start', layout.start)}
+        {layout.center.length > 0 && (
+          <ScrollView horizontal nestedScrollEnabled flex={1}>
+            {band('center', layout.center)}
+          </ScrollView>
+        )}
+        {band('end', layout.end)}
+      </View>
+    </ScrollView>
+  )
+}
+
+export function Grid<T>({ table }: { table: Table<T> }) {
+  const [width, setWidth] = useState(0)
+  const large = useAccessibleLayout()
+  const { leading, trailing } = table.layout
+  const compact = large || (width > 0 && width - leading - trailing < 96)
+  return (
+    <View gap={8} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <Text {...table.text.text} accessibilityRole="header" color="color">
+        {table.label}
+      </Text>
+      {compact ? (
+        <Records table={table} />
+      ) : (
+        <Bands key={width + '-' + table.text.token.lineHeight} table={table} />
+      )}
+    </View>
+  )
+}
