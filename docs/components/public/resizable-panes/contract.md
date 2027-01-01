@@ -27,6 +27,7 @@ Divide available space between two independently scrollable views. See the
 
 | State | Scenario |
 | --- | --- |
+| discrete controls appear on hover or focus and stay available between buttons | [Divider actions](../../../../tests/web/ResizablePanes.test.tsx) |
 | keyboard resizing follows the separator orientation and measured limits | [Keyboard](../../../../tests/web/ResizablePanes.test.tsx) |
 | Escape and lost capture revert a drag while release commits once | [Pointer](../../../../tests/web/ResizablePanes.test.tsx) |
 | stacking preserves the preferred percentage and RTL puts the first pane on the right | [Responsive layout](../../../../tests/web/ResizablePanes.test.tsx) |

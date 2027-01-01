@@ -21,6 +21,29 @@ async function startDrag(page: Page, handle: Locator) {
   await page.mouse.move(x + 80, y, { steps: 8 })
 }
 
+test('discrete controls appear on hover or focus and stay available between buttons', async ({
+  page,
+}) => {
+  const handle = page.getByTestId('panes-drawn-handle')
+  const more = page.getByTestId('panes-drawn-more')
+  const less = page.getByTestId('panes-drawn-less')
+  await expect(more).toHaveCount(0)
+  await handle.hover()
+  await expect(less).toBeVisible()
+  await more.hover()
+  await expect(more).toBeVisible()
+  await page.mouse.move(0, 0)
+  await expect(more).toHaveCount(0)
+  await handle.focus()
+  await expect(less).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(more).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(handle).toHaveAttribute('aria-valuenow', '55')
+  await page.getByTestId('panes-system-handle').focus()
+  await expect(less).toHaveCount(0)
+})
+
 test('keyboard resizing follows the separator orientation and measured limits', async ({
   page,
 }) => {
@@ -95,6 +118,7 @@ test('stacking preserves the preferred percentage and RTL puts the first pane on
   const first = page.getByTestId('panes-drawn-first')
   const second = page.getByTestId('panes-drawn-second')
   const handle = page.getByTestId('panes-drawn-handle')
+  await handle.click()
   await page.getByTestId('panes-drawn-more').click()
   await expect(handle).toHaveAttribute('aria-valuenow', '55')
   await page.setViewportSize({ width: 320, height: 820 })

@@ -12,6 +12,7 @@ import { isAndroid, isWeb } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { useKeyboardTarget } from '../../../runtime/overlay/keyboard'
+import { containsTarget } from '../../../runtime/overlay/roving'
 import { ThestralUIProvider as frames } from '../../../runtime/ports/component-host'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { View } from '../../../styling/types/native-view'
@@ -47,6 +48,10 @@ export function ResizablePanes(props: ResizablePanesProps) {
   const value = clamp(preferred)
   const [target, setTarget] = useState<View | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [tapped, setTapped] = useState(false)
+  const showActions = !disabled && (hovered || focused || tapped)
   const start = useRef(value)
   const last = useRef(value)
   const pending = useRef<number | undefined>(undefined)
@@ -79,6 +84,9 @@ export function ResizablePanes(props: ResizablePanesProps) {
     axis: horizontal ? 'x' : 'y',
     disabled: disabled || stacked || !available,
     owner: sign * (size ?? 0),
+    onTap() {
+      setTapped((visible) => !visible)
+    },
     onStart() {
       start.current = last.current = value
       setDragging(true)
@@ -130,6 +138,7 @@ export function ResizablePanes(props: ResizablePanesProps) {
     const locked = disabled || (decrease ? value <= min : value >= max)
     return (
       <PresentationButton
+        backgroundColor="transparent hover:background-hover press:background-press"
         width={handleSize}
         height={handleSize}
         flexShrink={0}
@@ -152,6 +161,7 @@ export function ResizablePanes(props: ResizablePanesProps) {
         minHeight={0}
         minWidth={0}
         overflow="hidden"
+        onTouchStart={tapped ? () => setTapped(false) : undefined}
         {...(!isWeb && { flex: stacked ? 1 : first ? value : 100 - value })}
       >
         <ScrollView nestedScrollEnabled flex={1}>
@@ -187,9 +197,20 @@ export function ResizablePanes(props: ResizablePanesProps) {
         <View
           flexDirection={horizontal ? 'column' : 'row'}
           alignItems="stretch"
+          position="relative"
+          {...(isWeb && {
+            onMouseEnter: () => setHovered(true),
+            onMouseLeave: () => setHovered(false),
+            onFocus: () => setFocused(true),
+            onBlur: (event) => {
+              if (containsTarget(event.currentTarget, event.relatedTarget)) return
+              setFocused(false)
+              setTapped(false)
+            },
+          })}
           {...(horizontal ? { width: handleSize } : { height: handleSize })}
         >
-          {controls && button(-1)}
+          {showActions && controls && button(-1)}
           {drag.wrap(
             <View
               ref={setTarget}
@@ -262,16 +283,22 @@ export function ResizablePanes(props: ResizablePanesProps) {
               />
             </View>
           )}
-          {controls && button(1)}
+          {showActions && controls && button(1)}
+          {showActions && !controls && (
+            <View
+              position="absolute"
+              bottom={0}
+              insetInlineEnd={0}
+              flexDirection={horizontal ? 'row' : 'column'}
+              backgroundColor="background"
+            >
+              {button(-1)}
+              {button(1)}
+            </View>
+          )}
         </View>
       )}
       {pane(false)}
-      {!controls && !stacked && (
-        <View position="absolute" bottom={0} insetInlineEnd={0} flexDirection="row">
-          {button(-1)}
-          {button(1)}
-        </View>
-      )}
     </View>
   )
 }

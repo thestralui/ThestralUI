@@ -24,6 +24,9 @@ describe('ResizablePanes', () => {
       await waitFor(part('drawn-handle')).not.toExist().withTimeout(5000)
       expect(first.width).toBe(second.width)
     } else {
+      await waitFor(part('drawn-more')).not.toExist().withTimeout(5000)
+      await withSync(() => part('drawn-handle').tap())
+      await waitFor(part('drawn-more')).toBeVisible().withTimeout(5000)
       await withSync(() => part('drawn-more').tap())
       expect((await frame('drawn-first')).width).toBeGreaterThan(first.width)
       await withSync(() => part('drawn-less').tap())
@@ -43,6 +46,9 @@ describe('ResizablePanes', () => {
     }
     const right = await frame('system-first')
     expect(right.x).toBeGreaterThan((await frame('system-second')).x)
+    await waitFor(part('system-more')).not.toExist().withTimeout(5000)
+    await withSync(() => part('system-handle').tap())
+    await waitFor(part('system-more')).toBeVisible().withTimeout(5000)
     await withSync(() => part('system-more').tap())
     expect((await frame('system-first')).width).toBeGreaterThan(right.width)
     expect((await frame('system-second')).width).toBeGreaterThan(0)
