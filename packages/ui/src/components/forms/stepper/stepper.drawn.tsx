@@ -62,12 +62,12 @@ function Actions({
   }, [disabled, stop])
   const next = (sign: number) =>
     inputRange(value + sign * (step ?? 1), min, max, step).value
-  const repeat = useEvent((sign: number, expected: number) => {
+  const tick = useEvent((sign: number, expected: number) => {
     const proposal = next(sign)
-    if (disabled || value !== expected || value === proposal) return stop()
+    if (disabled || value !== expected || value === proposal) return
     repeated.current = true
     change(proposal)
-    timer.current = setTimeout(() => repeat(sign, proposal), 100)
+    return proposal
   })
   function button(sign: number) {
     const locked = disabled || next(sign) === value
@@ -75,7 +75,13 @@ function Actions({
     function start() {
       stop()
       repeated.current = false
-      if (!locked) timer.current = setTimeout(() => repeat(sign, value), 450)
+      if (locked) return
+      function repeat(expected: number) {
+        const proposal = tick(sign, expected)
+        if (proposal === undefined) return stop()
+        timer.current = setTimeout(() => repeat(proposal), 100)
+      }
+      timer.current = setTimeout(() => repeat(value), 450)
     }
     return (
       <PresentationButton
@@ -129,13 +135,21 @@ export function StepperBody({
   const first = snap(NaN)
   const last = snap(inputRange(first, min, max, step).max)
   const choice = useChoiceValue(props, first, snap)
-  const field = useValueField<number, ThestralUIElement>({ ...props, ...choice }, first, {
+  const {
+    value,
+    setValue,
+    disabled: fieldDisabled,
+    readOnly,
+    editorProps,
+    controlRef,
+    onFocus,
+    onBlur,
+  } = useValueField<number, ThestralUIElement>({ ...props, ...choice }, first, {
     onAccept: () => {
       if (!Host && !isWeb) performHaptic('selection')
     },
   })
-  const value = field.value
-  const disabled = field.disabled || field.readOnly || first === last
+  const disabled = fieldDisabled || readOnly || first === last
   const formatted = numberFormat(
     { maximumFractionDigits: 20 },
     props.locale ?? (isWeb ? pageLanguage() : undefined)
@@ -155,9 +169,9 @@ export function StepperBody({
   )
   function change(n: number) {
     if (disabled) return
-    if (!isWeb) field.onFocus()
-    field.setValue(snap(n))
-    if (!isWeb) field.onBlur()
+    if (!isWeb) onFocus()
+    setValue(snap(n))
+    if (!isWeb) onBlur()
   }
   const common = {
     label,
@@ -173,9 +187,9 @@ export function StepperBody({
   return (
     <FieldBoundary>
       <View
-        {...field.editorProps}
+        {...editorProps}
         testID={testID}
-        ref={field.controlRef}
+        ref={controlRef}
         style={props.style}
         direction={direction}
         alignItems="center"
@@ -187,7 +201,7 @@ export function StepperBody({
               tabIndex: -1,
               'aria-label': label + ', ' + formatted,
               onBlur: (e: React.FocusEvent<React.ComponentRef<'span'>>) => {
-                if (!containsTarget(e.currentTarget, e.relatedTarget)) field.onBlur()
+                if (!containsTarget(e.currentTarget, e.relatedTarget)) onBlur()
               },
               onKeyDown: (e: React.KeyboardEvent) => {
                 const next = {

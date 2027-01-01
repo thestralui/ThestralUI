@@ -51,7 +51,16 @@ export function Calendar(props: CalendarProps) {
     props.emptyText
   )
   const ready = useDidFinishSSR()
-  const field = useValueField<Date | null, ThestralUIElement>(
+  const {
+    value: accepted,
+    setValue,
+    disabled,
+    readOnly,
+    editorProps,
+    controlRef,
+    onFocus,
+    onBlur,
+  } = useValueField<Date | null, ThestralUIElement>(
     {
       ...props,
       value: useMemo(() => (value === undefined ? undefined : normalize(value)), [value]),
@@ -65,7 +74,7 @@ export function Calendar(props: CalendarProps) {
       },
     }
   )
-  const locked = field.disabled || !!loading || !!error
+  const locked = disabled || !!loading || !!error
   const common = {
     ...bounds(props, true),
     firstDayOfWeek,
@@ -74,40 +83,40 @@ export function Calendar(props: CalendarProps) {
     typographyRole,
     direction,
     testID,
-    value: field.value,
+    value: accepted,
     disabled: locked,
-    readOnly: field.readOnly,
+    readOnly,
     onValueChange(day: Date) {
-      if (locked || field.readOnly) return
-      if (!isWeb) field.onFocus()
-      field.setValue(atNoon(day))
-      if (!isWeb) field.onBlur()
+      if (locked || readOnly) return
+      if (!isWeb) onFocus()
+      setValue(atNoon(day))
+      if (!isWeb) onBlur()
     },
   }
   return (
     <FieldBoundary>
       <View
-        {...field.editorProps}
+        {...editorProps}
         role="group"
         tabIndex={-1}
-        ref={field.controlRef}
+        ref={controlRef}
         gap={8}
         style={props.style}
         direction={direction}
         aria-busy={!!loading && !error}
         onBlur={(e) => {
-          if (!isWeb || !containsTarget(e.currentTarget, e.relatedTarget)) field.onBlur()
+          if (!isWeb || !containsTarget(e.currentTarget, e.relatedTarget)) onBlur()
         }}
       >
         <Text {...type.text} color="color" testID={testID && testID + '-summary'}>
-          {field.value ? formatDate(field.value, locale) : empty}
+          {accepted ? formatDate(accepted, locale) : empty}
         </Text>
         {!!(error || loading) && (
           <Text color="color" role={error ? 'alert' : 'status'}>
             {error || loadingLabel}
           </Text>
         )}
-        {(ready || field.value) &&
+        {(ready || accepted) &&
           (system && !isWeb ? (
             <CalendarHost {...common} />
           ) : (

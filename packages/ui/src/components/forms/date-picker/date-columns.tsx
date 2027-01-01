@@ -136,6 +136,8 @@ export function DateColumns(
                 )
               }
             )
+          default:
+            return null
         }
       })}
     </View>

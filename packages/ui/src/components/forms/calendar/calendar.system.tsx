@@ -1,5 +1,5 @@
 import type { CalendarConfiguration } from '@thestralui/contracts/system-ui/calendar'
-import { useMemo, useReducer, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { isAndroid } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
@@ -80,11 +80,12 @@ export function CalendarHost(
 ) {
   const configuration = useCalendarConfiguration(props)
   const [height, setHeight] = useState(isAndroid && !props.value ? 416 : 360)
-  const [attempt, reconcile] = useReducer((i: number) => i + 1, 0)
+  const [Host] = useState(() => calendarHost.view())
+  const [lastEdit, setLastEdit] = useState(0)
   // A refused selection needs its own revision to restore the highlighted day.
   const current = useMemo(
-    () => ({ ...configuration, revision: nextRevision() }),
-    [configuration, attempt]
+    () => ({ ...configuration, revision: Math.max(configuration.revision, lastEdit) }),
+    [configuration, lastEdit]
   )
   const onDay = useEvent(
     ({ nativeEvent: event }: { nativeEvent: { revision: number; day: string } }) => {
@@ -96,11 +97,10 @@ export function CalendarHost(
         (current.max && event.day > current.max)
       )
         return
-      reconcile()
+      setLastEdit(nextRevision())
       props.onValueChange(day)
     }
   )
-  const Host = calendarHost.view()
   return Host ? (
     <Host
       configuration={current}

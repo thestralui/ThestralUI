@@ -3,6 +3,7 @@ import { useRef, useState, type ReactElement } from 'react'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
 import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import { useEvent } from '../../../runtime/event'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
@@ -87,6 +88,11 @@ export function MonthGrid(props: Props) {
     if (moving.current) focus.current?.focus()
     moving.current = false
   }, [cursor, panel])
+  const focusDay = useEvent((day: Date) => {
+    moving.current = true
+    setCursor(day)
+    setPanel(undefined)
+  })
   function header(
     title: string,
     text: string | ReactElement,
@@ -180,8 +186,7 @@ export function MonthGrid(props: Props) {
           const target = moveDay(day, event.key, first, rtl, event.shiftKey)
           if (!target) return
           event.preventDefault()
-          moving.current = true
-          setCursor(atNoon(limit(target, range)))
+          focusDay(atNoon(limit(target, range)))
         }}
         onPress={() => {
           if (!locked && !readOnly) {
@@ -257,16 +262,7 @@ export function MonthGrid(props: Props) {
               (panel === 'months' && target.getMonth() !== candidate.getMonth())
             return (
               <View key={i} width={large ? '100%' : '33.333%'}>
-                {header(
-                  text,
-                  text,
-                  () => {
-                    setCursor(candidate)
-                    setPanel(undefined)
-                    moving.current = true
-                  },
-                  locked
-                )}
+                {header(text, text, () => focusDay(candidate), locked)}
               </View>
             )
           })}

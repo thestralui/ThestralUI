@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useRef, useState, type ComponentType } from 'react'
+import { useMemo, useState, type ComponentType } from 'react'
 import { SameStyle, useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
 import { Adapt } from '../../../behaviors/layering/adapt/Adapt'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
@@ -197,47 +197,56 @@ export function PickerBody({
       ? key
       : ''
   )
-  const field = useValueField<string, ThestralUIElement>({ ...props, ...choice }, '', {
+  const {
+    value,
+    setValue,
+    disabled: fieldDisabled,
+    readOnly,
+    editorProps,
+    controlRef,
+    onFocus,
+    onBlur,
+  } = useValueField<string, ThestralUIElement>({ ...props, ...choice }, '', {
     onAccept: () => {
       if (!Host && !isWeb) performHaptic('selection')
     },
   })
-  const selected = options.find((item) => item.value === field.value && !item.disabled)
+  const selected = options.find((item) => item.value === value && !item.disabled)
   const type = useControlTypography(typographyRole ?? 'body')
   const empty = useLeafMessage('kit.empty', 'Nothing here', undefined, props.emptyText)
   const placeholder = useLeafMessage('select.placeholder', 'Select an option')
   const busy = useLeafMessage('kit.loading', 'Loading')
   const [open, setOpen] = useState(false)
   const status = error || (loading ? busy : undefined)
-  const history = useRef(selected)
-  useIsomorphicLayoutEffect(() => {
-    if (!status) history.current = selected
-  }, [selected, status])
+  const [previous, setPrevious] = useState(selected)
+  if (
+    !status &&
+    (previous?.value !== selected?.value || previous?.label !== selected?.label)
+  )
+    setPrevious(selected)
   const summary =
     selected?.label ??
-    (status && history.current?.value === field.value
-      ? history.current.label
-      : undefined) ??
+    (status && previous?.value === value ? previous.label : undefined) ??
     (first ? placeholder : empty)
-  const disabled = field.disabled || field.readOnly || !!status || !first
+  const disabled = fieldDisabled || readOnly || !!status || !first
   const listDialog =
     (!isWeb && !!Host && !selected) ||
     (!Host && presentation === 'menu' && options.length > 50)
   const changeOpen = useEvent((next: boolean) => {
     if (next && disabled) return
     setOpen(next)
-    if (next) field.onFocus()
-    else field.onBlur()
+    if (next) onFocus()
+    else onBlur()
   })
   useIsomorphicLayoutEffect(() => {
     if (open && disabled) changeOpen(false)
   }, [disabled, open, changeOpen])
-  const change = useEvent((value: string) => {
-    if (disabled || !options.some((row) => row.value === value && !row.disabled)) return
-    if (!isWeb) field.onFocus()
-    field.setValue(value)
+  const change = useEvent((next: string) => {
+    if (disabled || !options.some((row) => row.value === next && !row.disabled)) return
+    if (!isWeb) onFocus()
+    setValue(next)
     if (listDialog) changeOpen(false)
-    else if (!isWeb && !open) field.onBlur()
+    else if (!isWeb && !open) onBlur()
   })
   const common = {
     label,
@@ -258,8 +267,8 @@ export function PickerBody({
   return (
     <FieldBoundary>
       <View
-        {...field.editorProps}
-        ref={field.controlRef}
+        {...editorProps}
+        ref={controlRef}
         role="group"
         tabIndex={-1}
         gap={6}
@@ -270,10 +279,10 @@ export function PickerBody({
         aria-busy={!!loading && !error}
         onBlur={(e) => {
           if (!open && (!isWeb || !containsTarget(e.currentTarget, e.relatedTarget)))
-            field.onBlur()
+            onBlur()
         }}
       >
-        {status || !first || field.readOnly ? (
+        {status || !first || readOnly ? (
           <Text {...type.text} testID={testID} color="color" userSelect="text">
             {summary}
           </Text>

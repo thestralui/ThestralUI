@@ -53,7 +53,16 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const [invalid, setInvalid] = useState(
     () => !!defaultValue && !normalizeRange(defaultValue)
   )
-  const field = useValueField<DateRange | null, ThestralUIElement>(
+  const {
+    value: accepted,
+    setValue,
+    disabled,
+    readOnly,
+    editorProps,
+    controlRef,
+    onFocus,
+    onBlur,
+  } = useValueField<DateRange | null, ThestralUIElement>(
     { ...props, value: control, defaultValue: normalizeRange(defaultValue) },
     null,
     {
@@ -64,13 +73,11 @@ export function DateRangePicker(props: DateRangePickerProps) {
       },
     }
   )
-  const { readOnly, editorProps, onFocus, onBlur } = field
-  const locked = field.disabled || !!loading || !!error
-  const accepted = field.value
+  const locked = disabled || !!loading || !!error
   const editor = useChoiceDraft<RangeDraft>(
     accepted ?? empty,
     (draft) => {
-      if (available(draft, range)) field.setValue(draft)
+      if (available(draft, range)) setValue(draft)
     },
     {
       equals: sameRange,
@@ -140,7 +147,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       )
         return
       const next = { start: parseDay(result.start), end: parseDay(result.end) }
-      if (available(next, range)) field.setValue(next)
+      if (available(next, range)) setValue(next)
     } catch {
       if (request.current?.revision === revision) setInvalid(true)
     } finally {
@@ -154,7 +161,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     <PresentationButton
       {...editorProps}
       testID={testID}
-      ref={field.controlRef}
+      ref={controlRef}
       disabled={locked}
       opacity={locked ? 0.5 : 1}
       paddingHorizontal={14}
@@ -232,7 +239,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
               onPress={() => {
                 if (!locked) {
                   onFocus()
-                  field.setValue(null)
+                  setValue(null)
                   onBlur()
                 }
               }}
