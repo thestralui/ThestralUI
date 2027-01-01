@@ -115,6 +115,7 @@ export function MonthGrid(props: Props) {
         aria-label={title}
         accessibilityLabel={title}
         minWidth={minimumControlSize}
+        backgroundColor="transparent hover:background-hover press:background-press"
         paddingHorizontal={6}
         onPress={press}
       >
@@ -198,7 +199,7 @@ export function MonthGrid(props: Props) {
               ? crowded
                 ? 'color/15'
                 : 'transparent'
-              : 'background hover:background-hover press:background-press'
+              : 'transparent hover:background-hover press:background-press'
         }
         onFocus={() => {
           if (!active) setCursor(day)

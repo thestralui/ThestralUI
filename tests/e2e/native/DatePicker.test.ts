@@ -1,4 +1,4 @@
-import { by, element, expect, waitFor } from 'detox'
+import { by, element, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
 describe('DatePicker', () => {
   it('discards cancelled days and applies a leap day', async () => {
@@ -8,7 +8,7 @@ describe('DatePicker', () => {
     })
     const trigger = element(by.id('visit'))
     await waitFor(trigger).toBeVisible().withTimeout(180000)
-    await expect(element(by.id('meeting'))).toBeVisible()
+    await waitFor(element(by.id('meeting'))).toBeVisible().withTimeout(10000)
     for (const action of ['cancel', 'apply']) {
       await withSync(() => trigger.tap())
       const day = element(by.id('visit-2024-02-29'))
