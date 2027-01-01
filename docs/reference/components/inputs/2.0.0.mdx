@@ -51,6 +51,14 @@ Use `<Input native placeholder="Name" />` for a single-line UIKit `UITextField` 
 
 The system owns the border, font, focus treatment and keyboard. Multiline text, a controlled selection, length limits and editor events such as focus, key presses or submit use the React Native editor so those features keep working. Unsupported decoration requests warn in development.
 
+On iOS and Android, React Native’s `Keyboard.dismiss()` closes the focused system
+editor’s keyboard and preserves its value. A `ScrollView` follows
+`keyboardShouldPersistTaps`. By default it dismisses the keyboard on a tap in
+empty space. Use `"handled"` to let a button take the tap without dismissing
+the keyboard, or `"always"` to keep it open even on empty space. Outside a
+scroll view a button press leaves the keyboard open. The `SystemTextField`
+component from `thestralui/glass/native` also accepts a ref with a `blur()` method.
+
 On mobile, omitting `native` follows the app’s [`settings.design`](/docs/guides/design-per-platform/).
 Use `native={false}` to keep the styled version or `native={['android']}` to request
 the platform control only on Android. Web ignores the setting.

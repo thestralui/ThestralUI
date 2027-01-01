@@ -65,7 +65,7 @@ export function nativeExpressions(
   ): Record<string, unknown> | string => {
     const { branchSplit } = resolveBranch(entry, value)
     const branchStyle = branchSplit?.viewProps?.style ?? {}
-    if (!staticObject(branchStyle)) {
+    if (!branchSplit || !staticObject(branchStyle)) {
       return `${what} did not resolve to a static native style`
     }
     if (needsMeasuredCorners(branchStyle)) return measuredCornerReason
@@ -73,12 +73,12 @@ export function nativeExpressions(
     // style; the style array cannot express those, so any non-style
     // difference sends the element to the runtime path
     for (const viewPropsKey of new Set([
-      ...Object.keys(branchSplit?.viewProps ?? {}),
+      ...Object.keys(branchSplit.viewProps ?? {}),
       ...Object.keys(split.viewProps ?? {}),
     ])) {
       if (viewPropsKey === 'style') continue
       if (
-        JSON.stringify(branchSplit?.viewProps?.[viewPropsKey]) !==
+        JSON.stringify(branchSplit.viewProps?.[viewPropsKey]) !==
         JSON.stringify(split.viewProps?.[viewPropsKey])
       ) {
         return `${what} changes ${viewPropsKey}, which the compiled style array cannot express`

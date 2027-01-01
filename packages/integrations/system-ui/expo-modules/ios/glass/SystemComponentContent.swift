@@ -327,6 +327,13 @@ final class SystemListItemContent: SystemTextRowContent, UITableViewDataSource, 
     content.secondaryTextProperties.numberOfLines = 0
     content.textProperties.adjustsFontForContentSizeCategory = true
     content.secondaryTextProperties.adjustsFontForContentSizeCategory = true
+    let surface = inputColor(config["rowBackground"]) ?? .systemBackground
+    table.backgroundColor = surface
+    row.backgroundColor = surface
+    if let ink = inputColor(config["rowForeground"]) {
+      content.textProperties.color = ink
+      content.secondaryTextProperties.color = inputColor(config["rowSecondary"]) ?? ink
+    }
     if disabled {
       content.textProperties.color = .tertiaryLabel
       content.secondaryTextProperties.color = .tertiaryLabel

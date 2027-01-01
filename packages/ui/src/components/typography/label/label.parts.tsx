@@ -142,6 +142,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
         key={isWeb ? undefined : htmlFor}
         id={id}
         htmlFor={htmlFor}
+        {...(!isWeb && htmlFor && { accessibilityRole: 'text' as const })}
         {...labelProps}
         {...(!isWeb &&
           (htmlFor || externalId) &&

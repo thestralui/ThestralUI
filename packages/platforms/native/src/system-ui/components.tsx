@@ -155,11 +155,10 @@ export function createSystemComponents(
 
   function renderCard(
     dark: boolean,
-    { variant, style, ...props }: Frame & { variant: string; children?: ReactNode }
+    { variant, style, ...props }: Frame & { variant: string; children?: ReactNode },
+    themeFill?: string
   ) {
     if (!android()) {
-      // An inset-grouped section uses a semantic fill that follows system
-      // appearance and contrast changes, including elevated presentations.
       const corners = {
         borderRadius: groupedCard.corner,
         borderTopLeftRadius: groupedCard.corner,
@@ -168,7 +167,8 @@ export function createSystemComponents(
         borderBottomRightRadius: groupedCard.corner,
         borderCurve: 'continuous' as const,
       }
-      const backgroundColor = platformColor('secondarySystemGroupedBackgroundColor')
+      const backgroundColor =
+        themeFill ?? platformColor('secondarySystemGroupedBackgroundColor')
       const elevated = variant === 'elevated'
       return (
         <SystemControlFrame

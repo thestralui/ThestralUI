@@ -3,13 +3,25 @@ import { detectOverflow } from '../../packages/thestralui/src/setup/positioning/
 import { getSafeArea } from 'thestralui/native'
 import type { Middleware } from '../../packages/thestralui/src/setup/positioning/index'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import {
+  createThestralUI,
+  getNativeCapabilities,
+  ThestralUIProvider,
+  View,
+} from 'thestralui/styling'
 import { createBaseMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
 import {
   FloatingOverrideContext,
   type UseFloatingProps,
 } from '../../packages/thestralui/src/setup/positioning/index'
-import { Popper, PopperContent, setupPopper, type PopperProps } from 'thestralui/unstyled'
+import {
+  Portal,
+  PortalProvider,
+  Popper,
+  PopperContent,
+  setupPopper,
+  type PopperProps,
+} from 'thestralui/unstyled'
 import { useDirection } from 'thestralui/hooks'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -42,7 +54,7 @@ const refs = { floating: { current: null }, setFloating: vi.fn() }
 function Read() {
   return <View testID="reader" accessibilityLabel={useDirection()} />
 }
-async function mountPanel(panel: React.ReactNode) {
+async function mountPanel(panel: React.ReactNode, host?: object) {
   const scene = (
     <ThestralUIProvider config={config}>
       <FloatingOverrideContext.Provider
@@ -58,7 +70,7 @@ async function mountPanel(panel: React.ReactNode) {
   )
   await act(async () => {
     if (tree) tree.update(scene)
-    else tree = create(scene)
+    else tree = create(scene, { createNodeMock: () => host ?? null })
   })
 }
 function show(props: PopperProps = {}) {
@@ -256,6 +268,31 @@ test('an ordinary window constrains a resized panel through the full positioning
   await show({ resize: true })
   const result = await position()
   expect(result.middlewareData.viewportBounds).toEqual({ maxWidth: 310, maxHeight: 400 })
+})
+
+test('a portal positions a panel in the window even when Fabric reports its source parent', async () => {
+  const { modules, platform } = getNativeCapabilities()
+  const host = modules[platform === 'ios' ? 'ThestralPresentation' : 'ThestralMaterial']
+  const previous = host.portalRelay
+  host.portalRelay = true
+  try {
+    const panel = { ...elements.floating }
+    await mountPanel(
+      <PortalProvider>
+        <Popper open placement="bottom-start">
+          <Portal>
+            <PopperContent testID="bubble" />
+          </Portal>
+        </Popper>
+      </PortalProvider>,
+      panel
+    )
+    expect(refs.setFloating).toHaveBeenCalledWith(panel)
+    const { x, y } = await position(panel)
+    expect([x, y]).toEqual([96, 101])
+  } finally {
+    host.portalRelay = previous
+  }
 })
 
 test('inline content lands at the anchor after window collision handling', async () => {

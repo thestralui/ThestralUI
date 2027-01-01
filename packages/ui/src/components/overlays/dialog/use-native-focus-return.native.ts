@@ -5,7 +5,11 @@ import { useEvent } from '../../../runtime/event'
 import type { FocusScopeProps } from '../../../behaviors/focus/scope/types'
 import type { ThestralUIElement } from '../../../styling/types/types'
 import { useEffect, useLayoutEffect, useReducer, useRef } from 'react'
-import { AccessibilityInfo, type View } from '../../../styling/ports/native-host'
+import type { View } from '../../../styling/ports/native-host'
+import {
+  readerTarget,
+  requestReaderFocus,
+} from '../../../behaviors/accessibility/readerFocus.native'
 import * as ReactNative from '../../../styling/ports/native-host'
 
 // The portal can unmount Content before the last exiting part releases focus.
@@ -64,28 +68,22 @@ export function useNativeFocusReturn(
         editor && (!('isConnected' in editor) || editor.isConnected !== false)
       const target = connected ? editor : trigger.current
       if (connected) editor.focus?.()
-      if (target) {
-        const { platform, modules } = getNativeCapabilities()
-        const material = platform === 'android' ? modules.ThestralMaterial : undefined
-        const node = target as React.ComponentRef<typeof View>
-        const tag = material?.requestReaderFocus ? ReactNative.findNodeHandle(node) : null
-        if (tag != null && material?.requestReaderFocus) {
-          // The Material bridge moves TalkBack's cursor. Plain focus events
-          // only move the Android keyboard target.
-          void material.requestReaderFocus(tag).catch(() => {})
-        } else if (platform === 'ios' && !connected && 'isConnected' in node) {
-          // Fabric can restore focus before VoiceOver sees the trigger collapse.
-          // Wait for that commit to reach UIKit and recheck the opening's owner.
-          const frame = renderer.requestFrame(() => {
-            if (trigger.current === target && node.isConnected) {
-              AccessibilityInfo?.sendAccessibilityEvent?.(node, 'focus')
-            }
-          })
-          return () => renderer.cancelFrame(frame)
-        } else {
-          AccessibilityInfo?.sendAccessibilityEvent?.(node, 'focus')
-        }
+      const node = readerTarget(target)
+      if (!node) return
+      if (
+        getNativeCapabilities().platform === 'ios' &&
+        !connected &&
+        'isConnected' in node
+      ) {
+        // Fabric can restore focus before VoiceOver sees the trigger collapse.
+        // Recheck both the trigger wrapper and its host after that commit.
+        const frame = renderer.requestFrame(() => {
+          if (trigger.current === target && readerTarget(target) === node)
+            requestReaderFocus(target)
+        })
+        return () => renderer.cancelFrame(frame)
       }
+      requestReaderFocus(target)
     }
   }, [open, trigger, request])
   return requestTriggerFocus
@@ -107,11 +105,7 @@ export function useNativeFocusEnter(
     if (!target) return
     const event = createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
     beforeFocus?.(event)
-    if (!event.isCanceled)
-      AccessibilityInfo?.sendAccessibilityEvent?.(
-        target as React.ComponentRef<typeof View>,
-        'focus'
-      )
+    if (!event.isCanceled) requestReaderFocus(target)
     return () => blurPanelEditor(panel)
   }, [open, title, content, beforeFocus])
 }

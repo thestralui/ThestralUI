@@ -672,7 +672,6 @@ type DialogContentInput = DialogContentProps &
 // The operating system owns the outer frame and focus. Animate the content inside it.
 const systemOwnedContentProps = [
   'onOpenAutoFocus',
-  'onCloseAutoFocus',
   'trapFocus',
   'disableOutsidePointerEvents',
   'onEscapeKeyDown',
@@ -708,7 +707,7 @@ function useNativeWindowPresentation(
   useNativeCloseAutoFocus(
     context.open,
     context.triggerRef,
-    context.native || isAdapted ? undefined : props.onCloseAutoFocus
+    isAdapted ? undefined : props.onCloseAutoFocus
   )
   useIsomorphicLayoutEffect(() => {
     if (!context.open || !props.onEscapeKeyDown) return
@@ -771,6 +770,7 @@ const DialogContent = createStyledHOC(
       if (!presence.shouldRender) return null
       const { theme, ...frame } = props
       delete frame.onTransition
+      delete frame.onCloseAutoFocus
       delete frame.forceUnmount
       for (const key of systemOwnedContentProps) delete frame[key]
       const modal = context.modal && !context.disableRemoveScroll
@@ -783,6 +783,7 @@ const DialogContent = createStyledHOC(
             {...{
               modal: context.modal,
               disableRemoveScroll: context.disableRemoveScroll,
+              managesCloseFocus: !!props.onCloseAutoFocus,
               onTransition: onWindowTransition,
             }}
             snapPoints={snapPoints}

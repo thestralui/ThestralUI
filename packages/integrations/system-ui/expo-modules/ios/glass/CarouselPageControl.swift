@@ -31,5 +31,7 @@ func makeCarouselPageControl() -> UIPageControl {
 
 @MainActor
 func configureCarouselPageControl(_ control: UIPageControl, compact: Bool?) {
-  control.backgroundStyle = compact.map { $0 ? .minimal : .prominent } ?? .automatic
+  control.backgroundStyle = compact == true ? .minimal : .prominent
+  // A light platter still leaves UIKit's default white selection almost invisible.
+  control.currentPageIndicatorTintColor = compact == nil ? .label : nil
 }

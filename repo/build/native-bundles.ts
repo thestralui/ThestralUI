@@ -4,6 +4,8 @@ import { bundleNative, type BundleOptions } from '@thestralui/build-native'
 const cwd = fileURLToPath(new URL('../../packages/thestralui/', import.meta.url))
 const shared = [
   /^@thestralui\/nitro-style-engine(?:\/|$)/,
+  // System editors must use the renderer’s input registry from the app.
+  /^react-native\/react-private-interface$/,
   // The app supplies these device hosts. Neither CJS build owns React.
   /^(?:expo|expo-[^/]+|@expo\/ui|burnt|zeego|react-native-[^/]+)(?:\/|$)/,
 ]

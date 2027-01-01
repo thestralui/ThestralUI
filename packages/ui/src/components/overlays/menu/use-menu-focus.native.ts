@@ -1,14 +1,6 @@
 import { useEvent } from '../../../runtime/event'
 import { useEffect, type RefObject } from 'react'
-import { AccessibilityInfo, type View } from '../../../styling/ports/native-host'
-
-function focus(target: unknown) {
-  if (target)
-    AccessibilityInfo?.sendAccessibilityEvent?.(
-      target as React.ComponentRef<typeof View>,
-      'focus'
-    )
-}
+import { requestReaderFocus } from '../../../behaviors/accessibility/readerFocus.native'
 
 export function useMenuFocus(
   open: boolean,
@@ -23,11 +15,13 @@ export function useMenuFocus(
       reference && typeof reference === 'object' && 'nativeTrigger' in reference
         ? (reference.nativeTrigger as RefObject<unknown>).current
         : reference
-    focus(target)
+    requestReaderFocus(target)
   })
   useEffect(() => {
     if (!open) return
-    focus(items().find((item) => !item.disabled && item.ref.current)?.ref.current)
+    requestReaderFocus(
+      items().find((item) => !item.disabled && item.ref.current)?.ref.current
+    )
     return restoreFocus
   }, [open, items, restoreFocus])
 }

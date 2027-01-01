@@ -999,6 +999,9 @@ export function createThestralUICompilerHost(
         animationDriver,
         normalizedStyleConfigs.get(staticConfig)
       )
+      // Native insets belong to the mounted provider. A build-time zero
+      // cannot replace an inset, even inside a variant or a conditional arm.
+      if (platform === 'native' && split?.usesSafeArea) return null
       if (split?.nativeSystemFont) {
         split.viewProps.style = { ...split.viewProps.style, fontFamily: nativeSystemFont }
       }
@@ -2045,7 +2048,11 @@ export function createThestralUICompilerHost(
                 if (staticObject(itemStyle) && needsMeasuredCorners(itemStyle)) {
                   return bailout(input, 'local/unsupported-target', measuredCornerReason)
                 }
-                if (!isSerializableStyle(itemStyle) || core.containsThemeRef(itemStyle)) {
+                if (
+                  !itemSplit ||
+                  !isSerializableStyle(itemStyle) ||
+                  core.containsThemeRef(itemStyle)
+                ) {
                   return bailout(
                     input,
                     'local/unsupported-target',

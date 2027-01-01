@@ -30,6 +30,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `ref?` | `((((instance: unknown) => void \| (() => VoidOrUndefinedOnly)) \| RefObject<unknown>) & (((instance: ThestralUIElement \| null) => void \| (() => VoidOrUndefinedOnly)) \| RefObject<ThestralUIElement \| null>)) \| null \| undefined` |
 | `size?` | `string \| number \| boolean \| undefined` |
 | `step?` | `number \| undefined` |
+| `tint?` | `Color \| undefined` |
 | `value?` | `number[] \| undefined` |
 
 ## `thestralui/native:Slider.Track`, `thestralui/native:SliderTrack`, `thestralui/slider:Slider.Track`, `thestralui/slider:SliderTrack`, `thestralui/slider:SliderTrackFrame`, `thestralui/web:Slider.Track`, `thestralui/web:SliderTrack`, `thestralui:Slider.Track`, `thestralui:SliderTrack`
@@ -139,4 +140,5 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `ref?` | `Ref<unknown> \| undefined` |
 | `size?` | `string \| number \| boolean \| undefined` |
 | `step?` | `number \| undefined` |
+| `tint?` | `Color \| undefined` |
 | `value?` | `number[] \| undefined` |

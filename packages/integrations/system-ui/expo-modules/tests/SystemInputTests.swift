@@ -295,6 +295,17 @@ struct SystemInputTests {
     precondition(stack.arrangedSubviews.count == 2 && stack.arrangedSubviews.last === stepper)
     let count = stack.arrangedSubviews.first as? UILabel
     precondition(count?.text == "208" && count?.isAccessibilityElement == false)
+    for disabled in [true, false] {
+      host.apply(["kind":"stepper","label":"Guests","value":208.0,"min":200.0,"max":220.0,
+                  "showValue":true,"disabled":disabled])
+      precondition(stepper.isEnabled == !disabled && stepper.accessibilityLabel == "Guests")
+      precondition(stepper.accessibilityTraits.contains(.notEnabled) == disabled)
+      precondition(disabled ? stepper.alpha < 1 : stepper.alpha == 1,
+                   "Disabled stepper glyphs must dim along with the value")
+      precondition(count?.textColor == (disabled ? UIColor.secondaryLabel : UIColor.label))
+      precondition(count?.text == "208" && stack.arrangedSubviews.count == 2)
+    }
+    print("Passed disabled and re-enabled UIStepper, dimmed value and accessibility label checks.")
     host.apply(["kind":"stepper","min":200.0,"max":220.0,"value":208.0,"showValue":false])
     precondition(host.subviews.allSatisfy { !($0 is UILabel || $0 is UIStackView) } && stepper.superview === host)
     stepper.value = 210
@@ -363,8 +374,21 @@ struct SystemInputTests {
     host.apply(["kind":"text", "value":"Edited", "placeholder":"Title", "label":"Reminder", "inlineLabel":true])
     precondition(host.widget === field && field.borderStyle == .none)
     precondition(field.text == "Edited" && field.placeholder == "Title" && field.accessibilityLabel == "Reminder")
+    host.apply(["kind":"text", "type":"search", "value":"Edited", "label":"Find trips"])
+    precondition(host.widget === field && field.text == "Edited")
+    precondition(field.borderStyle == .none && field.leftViewMode == .always)
+    let magnifier = field.leftView as! UIImageView
+    precondition(magnifier.image != nil)
+    let searchBounds = CGRect(x: 0, y: 0, width: 300, height: 44)
+    let icon = field.leftViewRect(forBounds: searchBounds)
+    precondition(icon.width >= magnifier.intrinsicContentSize.width + 2 * PlatformLayout.titleHorizontalInset,
+                 "The magnifier needs space from both the curved edge and the text")
+    precondition(field.accessibilityTraits.contains(.searchField) && field.returnKeyType == .search)
+    precondition(field.backgroundColor != nil && field.clearButtonMode == .whileEditing)
     host.apply(["kind":"text", "value":"Read only", "readOnly":true, "keyboardType":"decimal-pad", "textContentType":"password"])
     precondition(host.widget === field && field.borderStyle == .roundedRect)
+    precondition(field.leftView == nil && field.clearButtonMode == .never)
+    precondition(!field.accessibilityTraits.contains(.searchField) && field.returnKeyType == .done)
     precondition(field.keyboardType == .decimalPad && field.textContentType == .password && field.isEnabled)
     precondition(field.delegate?.textField?(field, shouldChangeCharactersIn: NSRange(location: 0, length: 0), replacementString: "9") == false)
     host.apply(["kind":"progress", "value":0.75])
@@ -387,12 +411,13 @@ struct SystemInputTests {
       host.apply(["kind":"checkbox", "value":value, "label":"Mark"])
       let checkbox = host.widget as! UIButton
       host.layoutIfNeeded()
-      precondition(checkbox.buttonType == .system && checkbox.isSelected == (value == "true"))
+      precondition(checkbox.buttonType == .system && !checkbox.isSelected,
+                   "The SF Symbol alone represents the checkbox state, without UIKit's selection fill")
+      precondition(!checkbox.accessibilityTraits.contains(.selected))
       precondition(checkbox.image(for: .normal) == UIImage(systemName: symbol))
       precondition(checkbox.accessibilityLabel == "Mark" && checkbox.accessibilityValue == value)
       precondition(checkbox.bounds.size == checkbox.sizeThatFits(host.bounds.size))
       referenceCheck.setImage(UIImage(systemName: symbol), for: .normal)
-      referenceCheck.isSelected = value == "true"
       referenceHost.layoutIfNeeded()
       precondition(scale > 0 && checkbox.frame.size == referenceCheck.frame.size &&
                    pixelOrigin(checkbox.frame) == pixelOrigin(referenceCheck.frame),
@@ -422,9 +447,11 @@ struct SystemInputTests {
       }
     }
     let pager = makeCarouselPageControl()
-    precondition(pager.allowsContinuousInteraction && pager.hidesForSinglePage && pager.backgroundStyle == .automatic && pager.currentPageIndicatorTintColor == nil)
+    precondition(pager.allowsContinuousInteraction && pager.hidesForSinglePage && pager.backgroundStyle == .prominent && pager.currentPageIndicatorTintColor == .label)
     configureCarouselPageControl(pager, compact: true)
-    precondition(pager.backgroundStyle == .minimal && pager.allowsContinuousInteraction && pager.pageIndicatorTintColor == nil)
+    precondition(pager.backgroundStyle == .minimal && pager.allowsContinuousInteraction && pager.pageIndicatorTintColor == nil && pager.currentPageIndicatorTintColor == nil)
+    configureCarouselPageControl(pager, compact: nil)
+    precondition(pager.backgroundStyle == .prominent && pager.pageIndicatorTintColor == nil)
     configureCarouselPageControl(pager, compact: false)
     precondition(pager.backgroundStyle == .prominent && pager.pageIndicatorTintColor == nil)
     checkAccent()

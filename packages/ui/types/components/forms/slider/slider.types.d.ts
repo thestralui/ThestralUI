@@ -1,4 +1,4 @@
-import type { GestureReponderEvent, ThestralUIElement } from '../../../styling/types/types.js';
+import type { ColorTokens, GestureReponderEvent, ThestralUIElement } from '../../../styling/types/types.js';
 import type { YStackProps } from '../../layout/stack/index.js';
 export type ScopedProps<P> = P & {
     __scopeSlider?: string;
@@ -46,6 +46,8 @@ export interface SliderVerticalProps extends SliderOrientationProps {
 export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];

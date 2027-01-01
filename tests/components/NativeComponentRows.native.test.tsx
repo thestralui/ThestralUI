@@ -1,3 +1,4 @@
+import { SystemTextField } from 'thestralui/glass/native'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { getNativeCapabilities } from 'thestralui/styling'
 import { DirectionProvider } from 'thestralui/hooks'
@@ -588,4 +589,27 @@ test('hidden native progress suppresses its inner reader on both platforms', asy
       node.props.accessibilityElementsHidden
   )
   expect(hidden.findByType(progress as never)).toBeTruthy()
+})
+
+test('iOS search decoration reaches the system editor through both field APIs', async () => {
+  const root = await mount(
+    <>
+      <Input native type="search" placeholder="Find trips" />
+      <SystemTextField
+        type="search"
+        label="Search"
+        value="Paris"
+        onValueChange={vi.fn()}
+      />
+      <Input native placeholder="Name" />
+    </>
+  )
+  const fields = root
+    .findAllByType(field as never)
+    .map((node) => node.props.configuration)
+  expect(fields).toHaveLength(3)
+  expect(fields[0].placeholder).toBe('Find trips')
+  expect(fields[0].type).toBe(android ? undefined : 'search')
+  expect(fields[1]).toMatchObject({ type: 'search', label: 'Search', value: 'Paris' })
+  expect(fields[2].type).toBeUndefined()
 })

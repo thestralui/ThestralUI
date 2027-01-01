@@ -6,6 +6,8 @@ struct CarouselPageSelectionTests {
     for direction in [UIPageControl.Direction.leftToRight, .rightToLeft] {
       var selection = CarouselPageSelection()
       let control = makeCarouselPageControl()
+      precondition(control.backgroundStyle == .prominent && control.currentPageIndicatorTintColor == .label,
+                   "Page dots need a backing and a legible selection before the first interaction")
       control.direction = direction
       selection.apply(to: control, count: 8, page: 1, acknowledged: 0)
       precondition(control.currentPage == 1 && control.allowsContinuousInteraction)

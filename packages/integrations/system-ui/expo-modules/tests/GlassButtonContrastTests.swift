@@ -74,6 +74,27 @@ struct GlassButtonContrastTests {
   static func main() {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 260, height: 100))
     checkSelectedGlassPalette(in: window)
+    let solid = UIButton(type: .system)
+    window.addSubview(solid)
+    solid.frame = window.bounds
+    for style: UIUserInterfaceStyle in [.dark, .light] {
+      window.overrideUserInterfaceStyle = style
+      window.updateTraitsIfNeeded()
+      for tint in [UIColor(red: 0.72, green: 0.89, blue: 0.96, alpha: 1), .blue, .red] {
+        for explicitVariant in [true, false] {
+          var face = solid.glassConfiguration(prominent: false, filled: !explicitVariant,
+            variant: explicitVariant ? "filled" : nil, tint: tint, foreground: nil)
+          face.title = "Reserve"
+          solid.configuration = face
+          solid.updateConfiguration()
+          solid.layoutIfNeeded()
+          let fill = luminance(tint, in: solid.traitCollection) + 0.05
+          let ink = luminance(solid.titleLabel!.textColor, in: solid.traitCollection) + 0.05
+          precondition(max(fill, ink) / min(fill, ink) >= 4.5, "Unreadable title on a tinted filled button")
+        }
+      }
+    }
+    solid.removeFromSuperview()
     let actual = GlassControlButton(type: .system)
     let reference = UIButton(type: .system)
     let selected = GlassControlButton(type: .system)
@@ -164,6 +185,15 @@ struct GlassButtonContrastTests {
             }
             if let tint { system.baseBackgroundColor = tint }
             if let ink { system.baseForegroundColor = ink }
+            if let tint, variant == "filled" || (prominently && !liquidGlassActive) {
+              // Compare to the same UIKit face with the higher-contrast ink.
+              let backdrop = luminance(plate, in: actual.traitCollection)
+              let background = tint.cgColor.alpha < 1
+                ? UIColor(white: backdrop + (1 - backdrop) * tint.cgColor.alpha, alpha: 1)
+                : tint
+              let level = luminance(background, in: actual.traitCollection) + 0.05
+              system.baseForegroundColor = level / 0.05 >= 1.05 / level ? .black : .white
+            }
             var config = actual.glassConfiguration(prominent: prominently, filled: variant == "filled",
               filterChip: variant == "chip", tint: tint, foreground: ink)
             precondition(config.baseBackgroundColor == system.baseBackgroundColor)

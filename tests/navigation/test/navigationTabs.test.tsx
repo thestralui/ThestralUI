@@ -1,13 +1,22 @@
 import './configure'
-import { createTabRouter, materialSelection } from '@thestralui/private-ui/expo-tabs'
+import {
+  createTabRouter,
+  materialSelection,
+  type ExpoTabHosts,
+} from '@thestralui/private-ui/expo-tabs'
 import { screenHosts } from '@thestralui/react-native-screens/navigation'
 import { Module } from 'node:module'
+import {
+  TabRouter,
+  type TabNavigationState,
+} from 'expo-router/build/react-navigation/routers/TabRouter'
+import type { ParamListBase } from 'expo-router/build/react-navigation/routers/types'
 import type {
   ControlPlatform,
   NativeControl,
 } from '../../../packages/thestralui/src/setup/constants/controlCapabilities'
 import { TypographyProvider } from 'thestralui/styling'
-import { act, createElement, useContext, type PropsWithChildren } from 'react'
+import { act, createElement, useContext, useState, type PropsWithChildren } from 'react'
 import { normalizeColor } from 'thestralui/styling'
 import TestRenderer from 'react-test-renderer'
 import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
@@ -317,6 +326,61 @@ test('system tabs preserve native gestures and pass local direction, icons, badg
   expect(hostedHome.props.testID).toBe('tab-home')
   expect(hostedHome.findByType('sup').children).toEqual(['0'])
   expect(hostedSearch.props.accessibilityLabel).toBe('Search')
+  await act(async () => tree.unmount())
+})
+
+test('lazy system tabs defer unvisited scenes without removing their destinations', async () => {
+  const mounted: string[] = []
+  const options = { routeNames: ['home', 'search'], routeGetIdList: {} }
+  const model = TabRouter({})
+  let state: TabNavigationState<ParamListBase> = {
+    key: 'tabs',
+    routeKeySeq: 1,
+    stale: false,
+    index: 0,
+    routeNames: options.routeNames,
+    routes: [{ key: 'search-0', name: 'search' }],
+  }
+  function dispatch(type: 'PRELOAD' | 'JUMP_TO', name: string) {
+    const next = model.getStateForAction(state, { type, payload: { name } }, options)
+    if (!next || typeof next === 'string') throw new Error('Expected a tab action')
+    state = next.state
+  }
+  function Scene({ name }: { name: string }) {
+    useState(() => mounted.push(name))
+    return <div>{name}</div>
+  }
+  const NativeTabs = Object.assign(
+    ({ children, screenLayout }: React.ComponentProps<ExpoTabHosts['NativeTabs']>) => (
+      <>
+        {children}
+        {state.routes.map((route) => {
+          const scene = <Scene key={route.key} name={route.name} />
+          return screenLayout ? screenLayout({ route, children: scene }) : scene
+        })}
+      </>
+    ),
+    { Trigger: router.NativeTabs.Trigger }
+  )
+  const adapter = createTabRouter({ ...router, NativeTabs })
+  const screen = (lazy?: boolean) => (
+    <Native.NavigationTabs router={adapter} items={items} lazy={lazy} />
+  )
+  dispatch('PRELOAD', 'home')
+  const eager = await render(screen())
+  expect(mounted).toEqual(['search', 'home'])
+  await act(async () => eager.unmount())
+  mounted.length = 0
+  const tree = await render(screen(true))
+  expect(tree.root.findAllByType('article')).toHaveLength(2)
+  expect(mounted).toEqual(['search'])
+  dispatch('JUMP_TO', 'home')
+  await act(async () => tree.update(screen(true)))
+  expect(mounted).toEqual(['search', 'home'])
+  dispatch('JUMP_TO', 'search')
+  await act(async () => tree.update(screen(true)))
+  expect(tree.root.findAllByType(Scene)).toHaveLength(2)
+  expect(mounted).toEqual(['search', 'home'])
   await act(async () => tree.unmount())
 })
 

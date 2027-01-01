@@ -1,5 +1,5 @@
 import { pressEvent } from '@thestralui/test-native/pressEvent'
-import { Anchor, Label, Checkbox, Paragraph } from 'thestralui'
+import { Anchor, Label, Checkbox, Field, Input, Paragraph } from 'thestralui'
 import { Select } from '@thestralui/ui/components/forms/select/index'
 import { registerFocusable } from 'thestralui/unstyled'
 import { PortalProvider } from 'thestralui/unstyled'
@@ -82,6 +82,34 @@ test('passive captions do not intercept presses', async () => {
 test('passive captions do not advertise a button', async () => {
   await mount(<Label testID="target">Caption</Label>)
   expect(host().props.role ?? host().props.accessibilityRole).not.toBe('button')
+})
+test('field and linked labels remain text when pressing them forwards focus', async () => {
+  await mount(
+    <>
+      <Field>
+        <Field.Label testID="caption">New display name</Field.Label>
+        <Input testID="editor" />
+      </Field>
+      <Label htmlFor="city" testID="linked">
+        City
+      </Label>
+      <Input id="city" />
+      <Field>
+        <Field.Label testID="custom" accessibilityRole="link">
+          Details
+        </Field.Label>
+      </Field>
+    </>
+  )
+  for (const id of ['caption', 'linked']) {
+    const props = host(id).props
+    expect(props.role ?? props.accessibilityRole, id).toBe('text')
+    expect(props.onPress ?? props.onResponderRelease, id).toBeTypeOf('function')
+  }
+  const editor = host('editor').props
+  expect(editor.accessibilityLabel ?? editor['aria-label']).toBe('New display name')
+  const custom = host('custom').props
+  expect(custom.role ?? custom.accessibilityRole).toBe('link')
 })
 test('a closed select updates a styled label even when its text stays the same', async () => {
   const scene = (fontSize: number) => (

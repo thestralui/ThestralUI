@@ -1,7 +1,8 @@
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { nativeControlView } from '../../../styling/ports/native-controls'
 import { type NativeSyntheticEvent } from '../../../styling/ports/native-host'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { useEditorDismissal } from './editor-dismissal.native'
 import type { SystemTextFieldProps } from './input-control-types'
 import { isAndroid } from '../../../runtime/environment'
 
@@ -22,9 +23,11 @@ export function SystemTextField({
   )
 }
 
-function BoundTextField({ style, onValueChange, ...props }: SystemTextFieldProps) {
+function BoundTextField({ ref, style, onValueChange, ...props }: SystemTextFieldProps) {
   const scheme = useThemeScheme()
   const stepContext = useId()
+  const { field, blur, onFocus, onBlur } = useEditorDismissal(stepContext)
+  useImperativeHandle(ref, () => ({ blur }), [blur])
   const mounted = useRef(false)
   useLayoutEffect(() => {
     mounted.current = true
@@ -37,6 +40,7 @@ function BoundTextField({ style, onValueChange, ...props }: SystemTextFieldProps
   const [height, setHeight] = useState(isAndroid ? 56 : 44)
   return (
     <Field
+      ref={field}
       testID={isAndroid ? undefined : props.testID}
       accessible={false}
       configuration={{
@@ -47,6 +51,13 @@ function BoundTextField({ style, onValueChange, ...props }: SystemTextFieldProps
         textEventCount,
       }}
       style={[{ width: '100%', height }, style]}
+      onInputFocus={({ nativeEvent }: NativeSyntheticEvent<{ stepContext: string }>) => {
+        if (mounted.current && !props.disabled && nativeEvent.stepContext === stepContext)
+          onFocus()
+      }}
+      onInputBlur={({ nativeEvent }: NativeSyntheticEvent<{ stepContext: string }>) => {
+        if (nativeEvent.stepContext === stepContext) onBlur()
+      }}
       onInputSize={
         isAndroid
           ? undefined
