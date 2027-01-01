@@ -14,7 +14,8 @@ export function overlayMiddleware<Root>(
     element: unknown,
     x: number,
     y: number
-  ) => Partial<Pick<Rect, 'x' | 'y'>> | Promise<Partial<Pick<Rect, 'x' | 'y'>>>
+  ) => Partial<Pick<Rect, 'x' | 'y'>> | Promise<Partial<Pick<Rect, 'x' | 'y'>>>,
+  windowOffset: (element: object) => number
 ): Middleware[] {
   const measurement: Middleware = {
     name: 'measurement',
@@ -27,11 +28,23 @@ export function overlayMiddleware<Root>(
   }
   const measure: Middleware = {
     name: 'overlayFrame',
-    async fn({ middlewareData }) {
+    async fn({ middlewareData, elements, rects }) {
       const root = nativeOverlayRoot?.current
-      // Floating UI creates an empty data object even when there is no
-      // overlay. Only a measured rect changes the window coordinate space.
-      if (!root || middlewareData.overlayFrame?.rect) return {}
+      if (!root) {
+        // Floating UI adds the status bar to measured Android anchors. In
+        // an edge-to-edge window Fabric already includes it. Correct the
+        // reference once, even if an arrow or flip restarts positioning.
+        if (
+          !('measure' in elements.reference) ||
+          middlewareData.overlayFrame?.reference === rects.reference
+        )
+          return {}
+        const offset = windowOffset(elements.floating)
+        if (!offset) return {}
+        const reference = { ...rects.reference, y: rects.reference.y - offset }
+        return { data: { reference }, reset: { rects: { ...rects, reference } } }
+      }
+      if (middlewareData.overlayFrame?.rect) return {}
       const frame = await measureOverlay(root)
       return { data: { rect: frame } }
     },
