@@ -93,9 +93,11 @@ The Expo Go companion exercises shadow tokens, sheet opening and toast dismissal
 Core regression tests live in [core-test](./tests/core/).
 Compiler and CSS generation tests live in [static-tests](./tests/compiler/static/).
 
-Run the whole-repository checks from the root.
+Before you open a pull request, run `bun run verify` from the root. It runs the
+commands below, limited to the tests your change can affect.
 
 ```sh
+bun run build
 bun run lint
 bun run check
 bun run typecheck

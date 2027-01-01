@@ -80,12 +80,8 @@
         "^build"
       ],
       "inputs": [
-        "$TURBO_ROOT$/bun.lock",
-        "src/**",
-        "test/**",
-        "tests/**",
-        "__tests__/**",
-        "*.config.*"
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/bun.lock"
       ],
       "outputs": [],
       "env": [
@@ -101,6 +97,7 @@
       "passThroughEnv": [
         "PLAYWRIGHT_BROWSERS_PATH",
         "WEB_TEST_WORKERS",
+        "VITEST_MAX_WORKERS",
         "THESTRALUI_TARGET",
         "THESTRALUI_TEST_ANIMATION_DRIVER",
         "TEST_NATIVE_PLATFORM",
@@ -116,12 +113,8 @@
         "^build"
       ],
       "inputs": [
-        "$TURBO_ROOT$/bun.lock",
-        "src/**",
-        "test/**",
-        "tests/**",
-        "__tests__/**",
-        "*.config.*"
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/bun.lock"
       ],
       "outputs": [],
       "env": [
@@ -133,6 +126,7 @@
       "passThroughEnv": [
         "PLAYWRIGHT_BROWSERS_PATH",
         "WEB_TEST_WORKERS",
+        "VITEST_MAX_WORKERS",
         "THESTRALUI_TARGET",
         "THESTRALUI_TEST_ANIMATION_DRIVER",
         "NODE_ENV",

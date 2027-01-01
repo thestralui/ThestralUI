@@ -42,24 +42,26 @@ unpushed. Rules:
 - Managers prune without asking: any worktree with no live owner, a clean tree,
   and a HEAD reachable from `origin` is removed. `tm drift` is the audit.
 
-## Prove the change before calling it done
+## Verify the change before calling it done
 
-From the repository root, run the blocking checks locally against the commit
-you intend to ship.
+From the repository root, run one command against the change you intend to ship.
 
 ```sh
-cie run --tier block
-cie prove "$(git rev-parse HEAD)" --tier block
+bun run verify
 ```
 
-A change is done only when `cie prove <sha> --tier block` reports **proven**
-for that exact commit. Repeat after every change to the commit, including a
-rebase. The Studio runs checks for pull requests. GitHub hosts the signing
-job and the required check is `cie/verdict`.
+It builds, lints, checks and typechecks the repository, then runs the tests of
+every package the change can affect. Turborepo skips tests that already passed
+with the same inputs. Changes to phone-only source also build that phone's app
+and run its tests, which need a simulator or emulator. `bun run verify --plan`
+prints the commands without running them.
 
-Use `bun run lint`, `bun run check` and package tests to diagnose individual
-failures. Run them from a clean checkout so unrelated edits cannot affect the
-results. These commands alone do not prove a change.
+Run it again after every change to the commit, including a rebase. Use a clean
+checkout so unrelated edits cannot affect the results.
+
+The full suite on every browser and both phones runs nightly and before a
+release. It does not block a merge. Fix a nightly failure the next day. A
+release needs a full pass on its exact commit.
 
 ---
 

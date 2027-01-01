@@ -91,6 +91,7 @@
     "test:native": "turbo run test:native --concurrency=1",
     "typecheck:perf": "./repo/build/bun-run.sh @thestralui/monorepo-test test",
     "typecheck": "./repo/build/typecheck.sh",
+    "verify": "bun ./repo/ci/verify-change.ts",
     "watch:js": "SKIP_TYPES=1 bun run watch:packages",
     "watch:packages": "SKIP_INITIAL_BUILD=1 node ./repo/build/build-workspace.ts --watch --skip-types",
     "watch:ts": "bun ./repo/build/watch-ts.ts",
