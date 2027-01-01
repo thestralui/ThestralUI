@@ -1252,6 +1252,7 @@ const FieldLabel = createStyledHOC(
         <View
           id={id}
           accessible
+          accessibilityRole="text"
           accessibilityLabel={text}
           accessibilityState={{ disabled }}
           hitSlop={{ top: 12, bottom: 12 }}

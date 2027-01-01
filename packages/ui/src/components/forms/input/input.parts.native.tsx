@@ -642,7 +642,11 @@ export const Input = createStyledHOC(
           .join('. '),
       }),
       accessibilityLabel:
-        rest.accessibilityLabel ?? rest['aria-label'] ?? label ?? caption,
+        rest.accessibilityLabel ??
+        rest['aria-label'] ??
+        label ??
+        caption ??
+        field.ariaProps.accessibilityLabel,
       id,
       disabled,
       editable: !disabled && !readOnly,

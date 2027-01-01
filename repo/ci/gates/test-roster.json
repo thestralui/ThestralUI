@@ -11028,6 +11028,7 @@
         "a long caption can shrink next to a control",
         "a wrapped checkbox activates when the caption is pressed",
         "an unsuccessful native link reports the failure without exposing its destination",
+        "field and linked labels remain text when pressing them forwards focus",
         "iOS centers linked text in its touch target as lines wrap and scale",
         "passive captions do not advertise a button",
         "passive captions do not intercept presses",
