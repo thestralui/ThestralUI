@@ -213,13 +213,18 @@ class ThestralCalendarModule : Module() {
       Unit
     }
     OnActivityEntersForeground {
+      val request = active ?: return@OnActivityEntersForeground
       main.post {
-        val request = active ?: return@post
+        if (active !== request) return@post
         val activity = appContext.currentActivity as? FragmentActivity ?: return@post
         val restored = activity.supportFragmentManager.findFragmentByTag(request.tag)
         if (restored is MaterialDatePicker<*> && request.picker !== restored) {
           listen(request, restored)
-        } else if (restored == null && request.picker == null) {
+        } else if (restored == null && (request.picker?.activity !== activity ||
+            request.picker?.isAdded != true)) {
+          // A destroyed activity can leave an old picker without a dismiss event.
+          // There is no fragment to dismiss on the replacement activity.
+          request.picker = null
           cancel(request)
         }
       }
