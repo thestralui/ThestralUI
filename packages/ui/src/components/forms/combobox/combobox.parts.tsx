@@ -304,6 +304,7 @@ export function Combobox(props: ComboboxProps) {
     const visible = inside === inDialog
     return (
       <View
+        position="relative"
         flexDirection="row"
         alignItems="center"
         gap={4}
