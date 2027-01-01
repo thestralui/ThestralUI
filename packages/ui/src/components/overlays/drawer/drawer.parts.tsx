@@ -198,6 +198,7 @@ export function Drawer(props: DrawerProps) {
             <Dialog.Content
               aria-label={label}
               width={width}
+              maxWidth="100%"
               height={isWeb ? '100%' : viewport.height}
               maxHeight="100%"
               onEscapeKeyDown={(event) => {

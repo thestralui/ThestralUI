@@ -102,6 +102,18 @@ test('the system dialog follows both RTL edges and honors a refused dismissal', 
   await expect(open).toBeFocused()
 })
 
+test('a magnified drawer keeps its close button within the viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 780, height: 1000 })
+  await page.addStyleTag({ content: 'html { font-size: 200% } body { zoom: 2 }' })
+  await page.getByTestId('drawer-drawn-open').click()
+  const close = page.getByTestId('drawer-drawn-close')
+  await expect(close).toBeInViewport({ ratio: 1 })
+  await close.click()
+  await expect(page.getByTestId('drawer-drawn-panel')).toBeHidden()
+})
+
 test('the panel leaves a reachable backdrop at narrow widths', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 600 })
   for (const mode of ['drawn', 'system']) {
