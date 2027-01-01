@@ -14,6 +14,7 @@ import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import { ChoiceSurface } from '../../overlays/presentation/choice-surface'
 import { useCompactPresentation } from '../../overlays/presentation/use-compact-presentation'
 import { FieldBoundary } from '../field/field-boundary'
@@ -225,7 +226,7 @@ export function Combobox(props: ComboboxProps) {
       native={system}
       testID={testID && testID + '-clear'}
       aria-label={clear}
-      icon="close"
+      icon={<ControlSymbol name="close" />}
       onPress={() => {
         if (query) setQuery('')
         else field.setValue('')
@@ -315,7 +316,7 @@ export function Combobox(props: ComboboxProps) {
             key={id}
             native={system}
             maxWidth="100%"
-            iconAfter="close"
+            iconAfter={<ControlSymbol name="close" />}
             ref={(node) => {
               if (i === values.length - 1) lastToken.current = node
             }}

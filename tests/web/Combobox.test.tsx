@@ -8,6 +8,9 @@ test.beforeEach(async ({ page }) => {
 test('distinguishes duplicate labels, preserves composition and dismisses without selection', async ({
   page,
 }) => {
+  await expect(
+    page.getByTestId('reviewers-remove-d').getByTestId('symbol-close')
+  ).toBeVisible()
   const owner = page.getByTestId('owner')
   await owner.click()
   await expect(page.getByRole('option', { name: 'Alex' })).toHaveCount(2)
@@ -18,6 +21,7 @@ test('distinguishes duplicate labels, preserves composition and dismisses withou
   await owner.fill('research')
   await owner.press('Enter')
   await expect(owner).toHaveValue('Alex')
+  await expect(page.getByTestId('owner-clear').getByTestId('symbol-close')).toBeVisible()
   await expect(page.getByTestId('owner-value')).toHaveText('Owner ID b')
   await owner.press('ArrowDown')
   await owner.press('Escape')

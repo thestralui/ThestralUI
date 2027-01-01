@@ -22,7 +22,7 @@ describe('Pagination', () => {
       .withTimeout(5000)
     await withSync(() => element(by.id('pages-rtl-next')).tap())
     await waitFor(element(by.id('pages-rtl-current')))
-      .toHaveText('Page ٨ of ١٢')
+      .toHaveText('الصفحة ٨ من ١٢')
       .withTimeout(5000)
   })
 })

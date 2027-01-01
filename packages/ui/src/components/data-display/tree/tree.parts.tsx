@@ -172,7 +172,7 @@ export function Tree(props: TreeProps) {
     const toggle = branch ? (
       <Button
         variant="plain"
-        icon={symbol}
+        icon={<ControlSymbol name={symbol} />}
         native={system}
         tabIndex={-1}
         minWidth={48}
