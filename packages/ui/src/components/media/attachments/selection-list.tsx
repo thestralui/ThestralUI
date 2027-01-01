@@ -1,3 +1,4 @@
+import { CloseMark } from '../../media/icon/control-symbol'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useListWindow } from '../../../behaviors/collection/window'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
@@ -71,7 +72,7 @@ function Selection({
           onBlur={() => focus(-1)}
           onPress={() => remove(asset.id)}
         >
-          ×
+          <CloseMark />
         </Button>
       )}
     </View>
