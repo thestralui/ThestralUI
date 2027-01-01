@@ -117,7 +117,14 @@ export function Gauge(props: GaugeProps) {
           onGaugeSize: ({ nativeEvent }: NativeSyntheticEvent<{ height: number }>) =>
             setMeasuredHeight(nativeEvent.height),
         })}
-        style={{ alignSelf: 'stretch', height: measuredHeight ?? initialHeight }}
+        // SwiftUI supplies the measured height through the native shadow
+        // node. A fixed React height clips its Dynamic Type label.
+        style={{
+          alignSelf: 'stretch',
+          ...(android
+            ? { height: measuredHeight ?? initialHeight }
+            : { minHeight: initialHeight }),
+        }}
       />
     </View>
   )
