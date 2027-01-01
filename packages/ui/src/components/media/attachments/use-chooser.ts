@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useReducer, useRef, useState } from 'react'
 import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
 import { useValueField } from '../../forms/field/use-value-field'
@@ -44,6 +44,13 @@ export function useChooser<R extends { limit: number }>(
     }
   }, [locked, request.limit, policy, props.maxBytesPerFile, props.name, invalidate])
 
+  // Validate on exit after useValueField has published the owner's accepted value.
+  // A refused edit still closes the focus session with the previous array.
+  const [edits, endEdit] = useReducer((count) => count + 1, 0)
+  useIsomorphicLayoutEffect(() => {
+    if (edits) field.onBlur()
+  }, [edits, field.onBlur])
+
   const finish = useEvent((token: object, result: PickResult) => {
     if (active.current !== token || locked) return
     active.current = null
@@ -60,7 +67,7 @@ export function useChooser<R extends { limit: number }>(
         props.onError?.(error)
       } else if (result.status === 'picked') field.setValue(result.assets)
     }
-    field.onBlur()
+    endEdit()
   })
   const begin = useEvent((read: () => Promise<PickResult>) => {
     if (locked || active.current) return false
@@ -84,7 +91,7 @@ export function useChooser<R extends { limit: number }>(
     field.onFocus()
     setFailure(undefined)
     field.setValue(field.value.filter((item) => item.id !== id))
-    field.onBlur()
+    endEdit()
   })
   return { field, locked: locked || pending, pending, failure, announced, begin, remove }
 }

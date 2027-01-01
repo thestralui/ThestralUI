@@ -159,7 +159,7 @@ export function AttachmentControl<R extends { limit: number }>({
                   multiple={request.limit > 1}
                   accept={policy}
                   testID={nativeInput ? testID : undefined}
-                  disabled={locked}
+                  disabled={disabled || !!loading || !!error}
                   bind={(node) => {
                     input.current = node
                     if (nativeInput) controlRef.current = node

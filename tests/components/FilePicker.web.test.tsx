@@ -1,8 +1,7 @@
 import '@testing-library/jest-dom'
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import type { ReactNode } from 'react'
-import { act, waitFor } from '@testing-library/react'
+import { useState, type ReactNode } from 'react'
 import { Field, Form } from 'thestralui'
 import { FilePicker, type PickedAsset, type PickResult } from 'thestralui/file-picker'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
@@ -158,4 +157,56 @@ test('removing the last required attachment directs Form validation to the choos
   fireEvent.submit(view.container.querySelector('form')!)
   expect(submit).not.toHaveBeenCalled()
   expect(view.getByRole('button', { name: 'Files' })).toHaveFocus()
+})
+
+test('onBlur validates the accepted controlled array on removal', () => {
+  function Controlled() {
+    const [value, setValue] = useState<readonly PickedAsset[]>([file('last.pdf')])
+    return (
+      <Field name="docs" validationMode="onBlur">
+        <FilePicker required label="Files" value={value} onValueChange={setValue} />
+        <Field.Error />
+      </Field>
+    )
+  }
+  const view = render(wrap(<Controlled />))
+  fireEvent.click(view.getByRole('button', { name: /Remove .*last.pdf/ }))
+  expect(view.getByRole('button', { name: 'Files' })).toHaveAttribute(
+    'aria-invalid',
+    'true'
+  )
+})
+
+test('ignores second launches and discards disabled and unmounted completions', async () => {
+  const change = vi.fn(),
+    cancel = vi.fn()
+  const first = Promise.withResolvers<PickResult>(),
+    second = Promise.withResolvers<PickResult>()
+  const choose = vi
+    .fn()
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValueOnce(second.promise)
+  const scene = (disabled = false) =>
+    wrap(
+      <FilePicker
+        label="Files"
+        choose={choose}
+        disabled={disabled}
+        onValueChange={change}
+        onCancel={cancel}
+      />
+    )
+  const view = render(scene())
+  const trigger = view.getByRole('button', { name: 'Files' })
+  fireEvent.click(trigger)
+  fireEvent.click(trigger)
+  expect(choose).toHaveBeenCalledOnce()
+  view.rerender(scene(true))
+  view.rerender(scene())
+  fireEvent.click(trigger)
+  await act(async () => first.resolve(picked(file('late'))))
+  expect(change).not.toHaveBeenCalled()
+  view.unmount()
+  await act(async () => second.resolve({ status: 'cancelled' }))
+  expect(cancel).not.toHaveBeenCalled()
 })

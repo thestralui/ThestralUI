@@ -32,6 +32,12 @@ test('handles nested file drags and same-file keyboard selection', async ({ page
   const system = page.getByTestId('file-system')
   await expect(system).toHaveAttribute('type', 'file')
   await expect(system).toHaveAccessibleName('Attachments')
+  const dialog = page.waitForEvent('filechooser')
+  await system.click()
+  await (
+    await dialog
+  ).setFiles({ name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('note') })
+  await expect(page.getByText(/sample.txt/)).toBeVisible()
   const ignored = await target.evaluate((node) => {
     const text = new DataTransfer()
     text.setData('text/plain', 'ignore')
