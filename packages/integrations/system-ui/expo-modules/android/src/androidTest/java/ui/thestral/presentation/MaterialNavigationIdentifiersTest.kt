@@ -9,6 +9,7 @@ import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.allViews
 import androidx.core.view.children
@@ -29,6 +30,7 @@ import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.ModulesProvider
 import expo.modules.kotlin.modules.Module
 import java.lang.ref.WeakReference
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -186,6 +188,47 @@ class MaterialNavigationIdentifiersTest {
       val button = host.getChildAt(0)
       assertEquals("new", button.createAccessibilityNodeInfo().viewIdResourceName)
       assertEquals("Add", button.contentDescription)
+    }
+  }
+
+  @Test fun barsAndTabsResolvePlatformSymbolsAndTheAppsOwnDrawables() = withNavigation { host ->
+    val names = listOf("person", "chart.bar.fill", "square.grid.2x2", "thestral_star", "missing_symbol")
+    val routes = destinations(names.size).onEachIndexed { index, item -> item.systemImage = names[index] }
+    val size = (24 * host.resources.displayMetrics.density).roundToInt()
+    for (name in names.take(3)) {
+      val resource = materialIcon(name, host.context)
+      assertEquals("Bundled vector for $name", host.resources.getResourcePackageName(R.drawable.thestral_star),
+        host.resources.getResourcePackageName(resource))
+    }
+    for (type in listOf("bar", "tabs")) {
+      host.configure(MaterialNavigationConfig().apply { kind = type; items = routes })
+      val bar = host.getChildAt(0)
+      val menu = if (bar is Toolbar) bar.menu else (bar as NavigationBarView).menu
+      for ((index, name) in names.withIndex()) {
+        val item = menu.getItem(index)
+        assertEquals("$type icon for $name", name != "missing_symbol", item.icon != null)
+        item.icon?.let { icon ->
+          assertEquals("$type width for $name", size, icon.intrinsicWidth)
+          assertEquals("$type height for $name", size, icon.intrinsicHeight)
+        }
+        assertEquals(routes[index].label, item.title)
+      }
+    }
+
+    // Toolbar and ActionMenuItemView otherwise use the drawable's intrinsic
+    // dimensions, including the framework camera's larger 32dp artwork.
+    val photo = MaterialNavigationItem().apply { label = "Camera"; systemImage = "ic_menu_camera" }
+    for (type in listOf("bar", "large", "toolbar")) {
+      host.configure(MaterialNavigationConfig().apply { kind = type; back = photo; items = listOf(photo) })
+      val root = host.getChildAt(0)
+      root.layoutForTest()
+      val bar = root.allViews.filterIsInstance<Toolbar>().single()
+      val button = bar.children.filterIsInstance<ImageButton>().single()
+      val action = bar.findViewById<TextView>(bar.menu.getItem(0).itemId)
+      for (icon in listOf(requireNotNull(button.drawable), action.compoundDrawables.filterNotNull().single())) {
+        assertEquals("$type toolbar width", size, icon.bounds.width())
+        assertEquals("$type toolbar height", size, icon.bounds.height())
+      }
     }
   }
 

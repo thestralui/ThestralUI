@@ -2,6 +2,7 @@ package ui.thestral.presentation
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
@@ -9,6 +10,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -21,6 +23,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.navigationrail.NavigationRailView
@@ -183,7 +186,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
       for (child in item.actions) {
         menu.menu.add(child.label).apply {
           isEnabled = !child.disabled
-          val icon = materialIcon(child.systemImage)
+          val icon = materialIcon(child.systemImage, context)
           if (icon != 0) setIcon(icon)
           isCheckable = child.selected
           isChecked = child.selected
@@ -197,14 +200,25 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
     }
   }
 
+  private fun Toolbar.toolbarIcon(resource: Int): Drawable {
+    val icon = requireNotNull(AppCompatResources.getDrawable(context, resource)).mutate()
+    MaterialColors.getColorStateListOrNull(context, androidx.appcompat.R.attr.colorControlNormal)
+      ?.let(icon::setTintList)
+    // AppCompat resets the bounds from intrinsic size when binding the
+    // action. Give app and framework drawables the same 24dp box as our vectors.
+    val size = resources.getDimensionPixelSize(M.dimen.m3_comp_nav_bar_item_icon_size)
+    if (icon.intrinsicWidth == size && icon.intrinsicHeight == size) return icon
+    return LayerDrawable(arrayOf(icon)).apply { setLayerSize(0, size, size) }
+  }
+
   private fun Toolbar.bind(next: MaterialNavigationConfig) {
     if (next.kind != "toolbar") {
       title = next.title
       subtitle = next.subtitle
     }
     next.back?.let { back ->
-      val icon = materialIcon(back.systemImage)
-      setNavigationIcon(if (icon != 0) icon else R.drawable.thestral_arrow_back)
+      val icon = materialIcon(back.systemImage, context)
+      navigationIcon = toolbarIcon(if (icon != 0) icon else R.drawable.thestral_arrow_back)
       navigationContentDescription = back.label
       setNavigationOnClickListener { invoke(back, it) }
       children.filterIsInstance<ImageButton>().firstOrNull()?.inputIdentifier(back.id)
@@ -253,8 +267,8 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
     for (item in items) {
       val id = View.generateViewId()
       menu.add(Menu.NONE, id, Menu.NONE, item.label).apply {
-        val icon = materialIcon(item.systemImage)
-        if (icon != 0) setIcon(icon)
+        val icon = materialIcon(item.systemImage, context)
+        if (icon != 0) setIcon(toolbarIcon(icon))
         isEnabled = !item.disabled
         setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         setOnMenuItemClickListener {
@@ -268,7 +282,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
 
   private fun button(theme: Context, next: MaterialNavigationConfig): View {
     val item = next.items.first()
-    val icon = materialIcon(item.systemImage)
+    val icon = materialIcon(item.systemImage, context)
     val button = if (next.kind == "accessory" && icon != 0) {
       FloatingActionButton(theme).apply { setImageResource(icon) }
     } else {
@@ -292,7 +306,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
           menu.add(0, index + 1, index, item.label).apply {
             isEnabled = !item.disabled
             isCheckable = true
-            val icon = materialIcon(item.systemImage)
+            val icon = materialIcon(item.systemImage, context)
             if (icon != 0) setIcon(icon)
             androidx.core.view.MenuItemCompat.setContentDescription(this, item.accessibilityLabel ?: item.label)
           }
@@ -320,7 +334,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
         tabMode = TabLayout.MODE_SCROLLABLE
         next.items.forEach { item ->
           val tab = newTab().setContentDescription(item.accessibilityLabel ?: item.label)
-          val icon = materialIcon(item.systemImage)
+          val icon = materialIcon(item.systemImage, context)
           if (icon != 0) tab.setIcon(icon)
           if (icon == 0 || !next.iconOnly) tab.text = item.label
           addTab(tab, item.selected)
@@ -354,7 +368,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
         val itemId = index + 1
         menu.add(0, itemId, index, tab.label).apply {
           isEnabled = !tab.disabled
-          val icon = materialIcon(tab.systemImage)
+          val icon = materialIcon(tab.systemImage, context)
           if (icon != 0) setIcon(icon)
           androidx.core.view.MenuItemCompat.setContentDescription(this, tab.accessibilityLabel ?: tab.label)
         }

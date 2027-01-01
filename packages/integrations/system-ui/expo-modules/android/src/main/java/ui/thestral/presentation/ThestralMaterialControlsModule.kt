@@ -79,7 +79,38 @@ private val symbols = mapOf(
   "ellipsis" to R.drawable.thestral_more_horiz,
 )
 
-internal fun materialIcon(symbol: String?): Int = symbols[symbol?.removeSuffix(".fill")] ?: 0
+private val drawableName = Regex("[a-z][a-z0-9_]*")
+
+internal fun materialIcon(symbol: String?, context: Context? = null): Int {
+  val name = symbol?.removeSuffix(".fill") ?: return 0
+  symbols[name]?.let { return it }
+  // Only look up drawable entry names. getIdentifier also accepts numeric
+  // IDs and package-qualified resources, which are not symbol names.
+  val entry = name.replace('.', '_')
+  if (!drawableName.matches(entry)) return 0
+  if (context != null) {
+    val local = context.resources.getIdentifier(entry, "drawable", context.packageName)
+    if (local != 0) {
+      try {
+        context.resources.getValue(local, android.util.TypedValue(), true)
+        return local
+      } catch (_: android.content.res.Resources.NotFoundException) {
+        // The app may provide a drawable for only some configurations.
+      }
+    }
+  }
+  return when (name) {
+    "person", "person.circle", "person.crop.circle" -> R.drawable.thestral_person
+    "chart", "chart.bar", "chart.bar.xaxis", "bar_chart" -> R.drawable.thestral_bar_chart
+    "grid", "square.grid.2x2", "square.grid.3x3", "grid_view" -> R.drawable.thestral_grid
+    // Limit named system artwork to the public Android drawable constants.
+    else -> try {
+      android.R.drawable::class.java.getField(entry).getInt(null)
+    } catch (_: ReflectiveOperationException) {
+      0
+    }
+  }
+}
 
 abstract class MaterialControlHost(context: Context, appContext: AppContext) :
   ExpoView(context, appContext), ReactPointerEventsView {
@@ -166,12 +197,12 @@ class ThestralMaterialControlsModule : Module() {
       Prop("source") { view: MaterialPhotoView, value: Map<String, String>? -> view.source = value }
       OnViewDidUpdateProps { view: MaterialPhotoView -> view.update() }
     }
-    Function("hasSymbol") { symbol: String -> materialIcon(symbol) != 0 }
+    Function("hasSymbol") { symbol: String -> materialIcon(symbol, appContext.reactContext) != 0 }
     AsyncFunction("resolveMenuItems") { request: String, items: String ->
       MaterialMenuSession.resolve(request, items)
     }.runOnQueue(Queues.MAIN)
     View(MaterialSymbolView::class) {
-      Prop("symbolName") { view: MaterialSymbolView, symbol: String? -> view.image.setImageResource(materialIcon(symbol)) }
+      Prop("symbolName") { view: MaterialSymbolView, symbol: String? -> view.image.setImageResource(materialIcon(symbol, view.context)) }
       Prop("ink") { view: MaterialSymbolView, color: Int? -> view.tint(color) }
     }
     View(MaterialBackdropView::class) {

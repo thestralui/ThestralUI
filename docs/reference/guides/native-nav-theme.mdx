@@ -241,6 +241,14 @@ A route can render `NavigationBar` with a `title`, `largeTitle`, and
 opens a menu. `NavigationToolbar` takes an array of action groups in `groups`.
 Set its `hidden` prop while a sheet covers the route. This removes the system
 toolbar’s touch area and restores the toolbar when the sheet closes.
+
+On Android, `systemImage` and tab `symbol` accept built-in names such as
+`person`, `chart.bar` and `square.grid.2x2`, or a drawable name from your app
+or Android, such as `ic_orders` or `ic_menu_camera`. Omit the file extension.
+Android removes a trailing
+`.fill` and replaces dots with underscores when looking up a drawable.
+Keep dynamically named drawables in your resource shrinker configuration.
+
 For search, bind `NavigationSearchField` to `value` and `onChangeText` and
 supply a localized `label`. It presents the search field in the navigation bar
 on iOS 26. Web, Android, and earlier iOS use the same component props.
