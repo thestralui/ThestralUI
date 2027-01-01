@@ -1,4 +1,4 @@
-import { encodeQR } from '@thestralui/react-native-svg/qr'
+import { encodeQR } from '@thestralui/uqr'
 import { bindQR } from '@thestralui/ui/runtime/ports/qr'
 
 bindQR(encodeQR)

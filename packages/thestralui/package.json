@@ -331,6 +331,7 @@
     "@thestralui/teleport": "workspace:*",
     "@thestralui/themes": "workspace:*",
     "@thestralui/ui": "workspace:*",
+    "@thestralui/uqr": "workspace:*",
     "@thestralui/web": "workspace:*",
     "@thestralui/zeego": "workspace:*"
   },

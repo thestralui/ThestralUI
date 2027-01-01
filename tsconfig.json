@@ -133,6 +133,9 @@
       "path": "packages/integrations/rendering/react-native-svg"
     },
     {
+      "path": "packages/integrations/rendering/uqr"
+    },
+    {
       "path": "packages/integrations/styling/nitro-style-engine"
     },
     {

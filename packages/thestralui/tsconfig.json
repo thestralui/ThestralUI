@@ -67,6 +67,9 @@
       "path": "../integrations/rendering/react-native-svg"
     },
     {
+      "path": "../integrations/rendering/uqr"
+    },
+    {
       "path": "../integrations/motion/reanimated"
     },
     {
