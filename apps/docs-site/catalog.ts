@@ -48,6 +48,7 @@ function readExample(id: string) {
       if (
         !ts.isStringLiteral(specifier) ||
         (!/^(react|thestralui(?:\/[\w-]+)?)$/.test(specifier.text) &&
+          !(id === 'reorderable-list' && specifier.text === 'thestralui/glass/native') &&
           !(
             id === 'fast-list' &&
             specifier.text === '@legendapp/list/react' &&
