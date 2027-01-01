@@ -12,6 +12,7 @@ export const demoLoaders = {
   ButtonDemoFixture: () => require('./ButtonDemoFixture').ButtonDemoFixture,
   CardDemoFixture: () => require('./CardDemoFixture').CardDemoFixture,
   CheckboxDemoFixture: () => require('./CheckboxDemoFixture').CheckboxDemoFixture,
+  CodeInputCase: () => require('../usecases/CodeInputCase').CodeInputCase,
   CollapsibleDemoFixture: () =>
     require('./CollapsibleDemoFixture').CollapsibleDemoFixture,
   ContextMenuDemoFixture: () =>
