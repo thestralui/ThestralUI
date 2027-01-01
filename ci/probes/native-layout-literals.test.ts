@@ -71,6 +71,7 @@ test('the workflow rejects an unbridged native radius at its use site', () => {
       root,
       'packages/integrations/system-ui/expo-modules/ios/glass/GlassButtonLayout.swift'
     )
+    mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, 'view.layer.cornerRadius = PlatformLayout.roundedButtonRadius')
     const clean = runFixtureGate(root, [name])
     writeFileSync(file, 'view.layer.cornerRadius = 17')

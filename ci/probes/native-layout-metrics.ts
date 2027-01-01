@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs'
 
-// The two Apple packages are separate CocoaPods modules. Keep their shared point
-// values here and emit a typed, self-contained bridge for each installable package.
+// Glass and navigation share one Apple target. Define their common point values
+// once and keep all three groups disjoint in the generated enum.
 const apple = { minimumHitTarget: 44, minimumFittingDimension: 1 }
 const glass = {
   segmentSelectionClearance: 3,
@@ -83,11 +83,18 @@ const material = {
 }
 
 const notice = '// Generated from ci/probes/native-layout-metrics.ts.\n'
-function swift(metrics: Record<string, number>) {
+function swift() {
+  const metrics = new Map<string, number>()
+  for (const group of [apple, glass, navigation]) {
+    for (const [name, value] of Object.entries(group)) {
+      if (metrics.has(name)) throw Error('Duplicate Apple layout metric: ' + name)
+      metrics.set(name, value)
+    }
+  }
   return (
     notice +
     'import CoreGraphics\n\nenum PlatformLayout {\n' +
-    Object.entries({ ...apple, ...metrics })
+    [...metrics]
       .map(([name, value]) => '  static let ' + name + ': CGFloat = ' + value)
       .join('\n') +
     '\n}\n'
@@ -108,14 +115,7 @@ function kotlin(metrics: Record<string, number>) {
 }
 
 export const nativeMetricFiles = new Map([
-  [
-    'packages/integrations/system-ui/expo-modules/ios/glass/PlatformLayout.swift',
-    swift(glass),
-  ],
-  [
-    'packages/integrations/system-ui/expo-modules/ios/navigation/PlatformLayout.swift',
-    swift(navigation),
-  ],
+  ['packages/integrations/system-ui/expo-modules/ios/PlatformLayout.swift', swift()],
   [
     'packages/integrations/system-ui/expo-modules/android/src/main/java/ui/thestral/presentation/PlatformLayout.kt',
     kotlin(material),
