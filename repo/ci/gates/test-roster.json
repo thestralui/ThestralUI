@@ -15056,12 +15056,14 @@
         "the native value describes a fractional position and preserves authored units"
       ],
       "tests/components/SliderConfiguration.android.test.tsx": [
+        "a native range resolves root tint and lets an explicit active track win",
         "locked range indices reach Material and invalidate stale gesture bindings",
         "native single thumbs retain value text, hint and caption reference",
         "native tracks and thumbs receive authored dimensions and colors, then reset",
         "range speech follows thumb indices, including authored RN accessibility values"
       ],
       "tests/components/SliderConfiguration.native.test.tsx": [
+        "a native range resolves root tint and lets an explicit active track win",
         "native single thumbs retain value text, hint and caption reference",
         "native tracks and thumbs receive authored dimensions and colors, then reset",
         "range speech follows thumb indices, including authored RN accessibility values"

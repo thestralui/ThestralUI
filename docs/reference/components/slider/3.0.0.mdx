@@ -41,12 +41,17 @@ to use the platform slider only on iOS.
 <Slider
   native
   aria-label="Price range"
+  tint="accent-background"
   defaultValue={[20, 80]}
   min={0}
   max={100}
   step={5}
 />
 ```
+
+Use `tint` on a native slider or range to color the active track. It accepts
+a theme key, color token or literal color. A background on `Slider.TrackActive`
+takes precedence.
 
 Values are arrays in both modes. Use `defaultValue` for initial positions, or
 `value` and `onValueChange` to control them. Set `min`, `max`, `step`,

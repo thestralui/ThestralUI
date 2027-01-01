@@ -4073,6 +4073,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -13740,6 +13742,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -30537,6 +30541,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -36672,6 +36678,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];

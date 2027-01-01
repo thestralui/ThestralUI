@@ -746,6 +746,7 @@ const SliderComponent = createRefComponent(
     const {
       name,
       native,
+      tint,
       min = 0,
       max = 100,
       step = 1,
@@ -761,8 +762,9 @@ const SliderComponent = createRefComponent(
       onSlideStart,
       ...sliderProps
     } = props
-    // The platform hook reads the original props. Keep native off the DOM track.
+    // The platform hook reads the original props. Keep its options off the DOM track.
     void native
+    void tint
     const sliderRef = React.useRef<ThestralUIElement>(null)
     const thumbRefs = React.useRef<SliderContextValue['thumbs']>(new Map())
     // Reader adjustments and focus events must never retarget an active drag.
