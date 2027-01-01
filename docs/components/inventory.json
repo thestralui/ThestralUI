@@ -4040,6 +4040,24 @@
     ]
   },
   {
+    "id": "video-player",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/video-player:VideoPlayer",
+      "thestralui/video-player/expo:VideoEngine"
+    ],
+    "doc": "docs/reference/components/video-player/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/VideoPlayerFixture.tsx",
+      "apps/harness/src/usecases/VideoPlayerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/VideoPlayer.web.test.tsx",
+      "tests/e2e/native/VideoPlayer.test.ts",
+      "tests/web/VideoPlayer.test.tsx"
+    ]
+  },
+  {
     "id": "visually-hidden",
     "owner": "thestral-ui",
     "exports": [

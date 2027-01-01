@@ -44,6 +44,13 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": false,
+          "supportsPictureInPicture": false
+        }
+      ],
       "../../devtools/native-ci/plugins/context-menu-warnings",
       "../../tests/e2e/native/plugins/detox-metro-port",
       "../../tests/e2e/native/plugins/detox-skip-splash",

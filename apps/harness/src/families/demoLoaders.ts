@@ -69,6 +69,7 @@ export const demoLoaders = {
   ToggleGroupDemoFixture: () =>
     require('./ToggleGroupDemoFixture').ToggleGroupDemoFixture,
   TooltipDemoFixture: () => require('./TooltipDemoFixture').TooltipDemoFixture,
+  VideoPlayerCase: () => require('../usecases/VideoPlayerCase').VideoPlayerCase,
   VisuallyHiddenDemoFixture: () =>
     require('./VisuallyHiddenDemoFixture').VisuallyHiddenDemoFixture,
   ZIndexStackDemoFixture: () =>

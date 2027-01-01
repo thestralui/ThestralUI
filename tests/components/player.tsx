@@ -9,7 +9,7 @@ import { expect, vi } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig())
 export function playerFixture(
   Player: ComponentType<PlayerProps>,
-  initial: Partial<PlayerProps> = {}
+  initial: Partial<PlayerProps> & { poster?: string } = {}
 ) {
   const change = vi.fn(),
     mute = vi.fn(),
