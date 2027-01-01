@@ -3,7 +3,7 @@ import { useState, type ComponentType, type ReactElement } from 'react'
 import { SameStyle, useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
-import { isWeb } from '../../../runtime/environment'
+import { isAndroid, isWeb } from '../../../runtime/environment'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
@@ -44,6 +44,7 @@ export function ColorPickerBody({
   ...props
 }: ColorPickerProps & { Host?: ComponentType<SystemColorWellProps> }) {
   const { label, testID, typographyRole, androidFitContent = false } = props
+  const material = isAndroid && !isWeb
   const direction = useDirection(props.direction)
   const type = useControlTypography(typographyRole ?? 'body')
   const invalid = useLeafMessage(
@@ -112,9 +113,9 @@ export function ColorPickerBody({
             role="group"
             tabIndex={-1}
             gap={10}
-            flexDirection="row"
-            flexWrap="wrap"
-            alignItems="center"
+            flexDirection={material ? 'column' : 'row'}
+            flexWrap={material ? 'nowrap' : 'wrap'}
+            alignItems={material ? 'stretch' : 'center'}
           >
             <Host
               label={label}
@@ -126,8 +127,13 @@ export function ColorPickerBody({
               disabled={disabled}
               onValueChange={change}
             />
-            {!value && <Swatch color="" />}
-            {text}
+            {!value ? (
+              <View flexDirection="row" gap={10} alignItems="center">
+                {summary}
+              </View>
+            ) : (
+              !material && text
+            )}
           </View>
         ) : (
           <SameStyle>

@@ -1,14 +1,16 @@
 'use client'
 import { inputRange } from '@thestralui/core/controls/range'
-import { useEffect, useRef, type ComponentType } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { SameStyle, useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
 import { isWeb } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
 import { numberFormat } from '../../../runtime/numberFormat.model'
+import { useKeyboardTarget } from '../../../runtime/overlay/keyboard'
 import { containsTarget } from '../../../runtime/overlay/roving'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
+import { useComposedRefs } from '../../../runtime/refs'
 import { Text, View } from '../../../styling/types/native-view'
 import type { ThestralUIElement } from '../../../styling/types/types'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
@@ -173,6 +175,26 @@ export function StepperBody({
     setValue(snap(n))
     if (!isWeb) onBlur()
   }
+  function keyDown(key: string) {
+    const next = {
+      ArrowUp: value + step,
+      ArrowDown: value - step,
+      Home: first,
+      End: last,
+      ArrowRight: value + (direction === 'rtl' ? -step : step),
+      ArrowLeft: value + (direction === 'rtl' ? step : -step),
+    }[key]
+    if (next == null || disabled) return false
+    change(next)
+    return true
+  }
+  const [target, setTarget] = useState<ThestralUIElement | null>(null)
+  const ref = useComposedRefs(controlRef, !isWeb && !Host ? setTarget : undefined)
+  // Observe Home and End as well as the arrows on both axes.
+  useKeyboardTarget(!disabled && !Host ? target : null, 'both', true, (event) => {
+    if (!event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey)
+      keyDown(event.key)
+  })
   const common = {
     label,
     min: first,
@@ -192,7 +214,7 @@ export function StepperBody({
         onFocus={onFocus}
         onBlur={onBlur}
         testID={testID}
-        ref={controlRef}
+        ref={ref}
         style={props.style}
         direction={direction}
         alignItems="center"
@@ -207,24 +229,16 @@ export function StepperBody({
                 if (!containsTarget(e.currentTarget, e.relatedTarget)) onBlur()
               },
               onKeyDown: (e: React.KeyboardEvent) => {
-                const next = {
-                  ArrowUp: value + step,
-                  ArrowDown: value - step,
-                  Home: first,
-                  End: last,
-                  ArrowRight: value + (direction === 'rtl' ? -step : step),
-                  ArrowLeft: value + (direction === 'rtl' ? step : -step),
-                }[e.key]
-                if (next != null) {
-                  e.preventDefault()
-                  change(next)
-                }
+                if (keyDown(e.key)) e.preventDefault()
               },
             }
           : !Host
             ? {
                 accessible: true,
                 accessibilityRole: 'adjustable' as const,
+                outlineWidth: 'focus:2px' as const,
+                outlineStyle: 'focus:solid' as const,
+                outlineColor: 'focus:outline-color' as const,
                 accessibilityValue: {
                   min: first,
                   max: last,

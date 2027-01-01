@@ -51,6 +51,27 @@ export function editLocal(
   return limit(result, range)
 }
 
+// System pickers report a whole instant, even when the user edited just one
+// field. Preserve hidden fields and an unchanged overlap on the owner's date.
+export function editNativeDate(
+  current: Date,
+  picked: Date,
+  mode: DateMode,
+  range: CalendarBounds
+) {
+  if (!validDate(picked)) return null
+  const hour = picked.getHours()
+  const minute = picked.getMinutes()
+  const timeChanged =
+    mode !== 'date' && (hour !== current.getHours() || minute !== current.getMinutes())
+  return editLocal(
+    current,
+    range,
+    mode === 'time' ? current : picked,
+    timeChanged ? [hour, minute] : undefined
+  )
+}
+
 export function fieldText(date: Date, mode: DateMode) {
   const time = pad(date.getHours()) + ':' + pad(date.getMinutes())
   return mode === 'time'

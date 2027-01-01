@@ -15,6 +15,7 @@ import {
 import {
   editLocal,
   editField,
+  editNativeDate,
 } from '../../packages/ui/src/components/forms/date-picker/date-picker.model'
 import { wrap } from './controlFixture'
 
@@ -89,6 +90,10 @@ test('rejects Paris gaps and keeps an untouched overlap instant', () => {
       expect(editField('02:30', march, 'time', {})).toBeNull()
       const second = new Date('2024-10-27T02:30:00+01:00')
       expect(editLocal(second, {}, second)).toBe(second)
+      expect(editNativeDate(second, new Date(+second), 'time', {})).toBe(second)
+      expect(
+        editNativeDate(second, new Date('2024-10-27T02:15:00+01:00'), 'datetime', {})
+      ).toEqual(new Date('2024-10-27T02:15:00+02:00'))
       expect(editLocal(second, {}, second, [2, 15])).toEqual(
         new Date('2024-10-27T02:15:00+02:00')
       )
@@ -98,6 +103,23 @@ test('rejects Paris gaps and keeps an untouched overlap instant', () => {
     if (tz === undefined) delete process.env.TZ
     else process.env.TZ = tz
   }
+})
+
+test('native date edits preserve hidden fields and time edits use minute precision', () => {
+  const current = new Date(2024, 1, 28, 9, 10, 42, 123)
+  const picked = new Date(2024, 1, 29, 10, 15, 42, 123)
+  expect(editNativeDate(current, picked, 'time', {})).toEqual(
+    new Date(2024, 1, 28, 10, 15)
+  )
+  expect(editNativeDate(current, picked, 'date', {})).toEqual(
+    new Date(2024, 1, 29, 9, 10, 42, 123)
+  )
+  expect(editNativeDate(current, picked, 'datetime', {})).toEqual(
+    new Date(2024, 1, 29, 10, 15)
+  )
+  const maximumDate = new Date(2024, 1, 28, 10, 14, 22)
+  expect(editNativeDate(current, picked, 'time', { maximumDate })).toBe(maximumDate)
+  expect(current.getMilliseconds()).toBe(123)
 })
 
 test('a new bound changes the submitted instant without an edit', () => {
