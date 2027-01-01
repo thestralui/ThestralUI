@@ -11,6 +11,7 @@ import { useKeyboardTarget } from '../../../runtime/overlay/keyboard'
 import { containsTarget } from '../../../runtime/overlay/roving'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { useComposedRefs } from '../../../runtime/refs'
+import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
 import type { ThestralUIElement } from '../../../styling/types/types'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
@@ -129,6 +130,7 @@ export function StepperBody({
 }: StepperProps & { Host?: ComponentType<SystemStepperProps> }) {
   const { label, min, max, testID, showValue = true } = props
   const direction = useDirection(props.direction)
+  const largeText = useAccessibleLayout()
   const type = useControlTypography(props.typographyRole ?? 'body')
   const step =
     props.step && props.step > 0 && Number.isFinite(props.step) ? props.step : 1
@@ -155,12 +157,14 @@ export function StepperBody({
     { maximumFractionDigits: 20 },
     props.locale ?? (isWeb ? pageLanguage() : undefined)
   ).format(value)
-  const above = !!Host || formatted.length > 8
+  const beside = !!Host && !largeText
+  const outside = !!Host || formatted.length > 8
   const display = showValue && (
     <Text
       {...type.text}
       color="color"
       minWidth={32}
+      flexShrink={beside ? 1 : 0}
       textAlign="center"
       direction="ltr"
       testID={testID && testID + '-value'}
@@ -216,9 +220,11 @@ export function StepperBody({
         ref={ref}
         style={props.style}
         direction={direction}
+        flexDirection={beside ? 'row' : 'column'}
         alignItems="center"
         alignSelf="flex-start"
-        gap={4}
+        maxWidth="100%"
+        gap={beside ? 8 : 4}
         {...(isWeb
           ? {
               role: 'group' as const,
@@ -254,13 +260,13 @@ export function StepperBody({
               }
             : {})}
       >
-        {above && display}
+        {outside && display}
         {Host ? (
           <Host {...common} testID={testID && testID + '-host'} showValue={false} />
         ) : (
           <SameStyle>
             <Actions {...common} testID={testID} change={change}>
-              {!above && display}
+              {!outside && display}
             </Actions>
           </SameStyle>
         )}
