@@ -25,7 +25,7 @@ Compare values in one ordered series with a chart and a data table. See the [ref
 
 | State | Scenario |
 | --- | --- |
-| all marks share the localized accessible data and keep categories in reading order | [Component](../../../../tests/components/AdaptiveChart.web.test.tsx) |
+| draws all marks against one baseline and browses RTL values in visual order | [Component](../../../../tests/components/AdaptiveChart.web.test.tsx) |
 | inspects the drawn series and opens the data disclosure | [Phone](../../../../tests/e2e/native/Chart.test.ts) |
 | inspects RTL points by touch and keyboard and discloses the complete series | [Browser](../../../../tests/web/Chart.test.tsx) |
 
