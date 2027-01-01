@@ -100,5 +100,10 @@ export declare function editorConfiguration(props: EditorProps, { android, bindi
     autoComplete: string | undefined;
     scheme: string | null | undefined;
 };
+export declare function registerSystemEditor(host: object, dismiss: () => void): {
+    onFocus(): void;
+    onBlur: () => void;
+    unregister(): void;
+};
 export {};
 //# sourceMappingURL=text-input.d.ts.map

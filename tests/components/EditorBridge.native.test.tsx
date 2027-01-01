@@ -1,16 +1,25 @@
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { Field } from '@thestralui/ui/components/forms/field/index'
 import { focusFocusable } from 'thestralui/unstyled'
 import { Form, useFormContext } from '@thestralui/ui/components/forms/form/index'
 import { Input } from '@thestralui/ui/components/forms/input/index'
-import { useLayoutEffect } from 'react'
+import { createRef, useLayoutEffect } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterAll, afterEach, expect, test, vi } from 'vitest'
 import { SystemTextField } from '@thestralui/ui/components/forms/input/system-text-field.native'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
+})
+const { Keyboard, TextInputState, scrollResponder } = require('./editorResponders.cjs')
+const { Pressable } = require('react-native')
+const renderer = require('react-native/react-private-interface')
+const originalRegistry = renderer.TextInputState
+renderer.TextInputState = TextInputState
+afterAll(() => {
+  renderer.TextInputState = originalRegistry
 })
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const system =
@@ -491,3 +500,224 @@ if (process.env.TEST_NATIVE_PLATFORM === 'android') {
     expect(height()).toBe(72)
   })
 }
+
+function touch(target: Element, type: string, pageY = 40) {
+  const event = new Event(type, { bubbles: true })
+  target.dispatchEvent(
+    Object.assign(event, {
+      nativeEvent: { pageX: 10, pageY, touches: type === 'touchend' ? [] : [{}] },
+    })
+  )
+}
+
+function scrollTap(
+  target: Element,
+  policy?: 'never' | 'always' | 'handled',
+  gesture?: 'drag' | 'cancel'
+) {
+  const scroll = scrollResponder(policy)
+  const event = { target, nativeEvent: { touches: [] } }
+  touch(target, 'touchstart')
+  const claimed =
+    scroll._handleStartShouldSetResponderCapture(event) ||
+    scroll._handleStartShouldSetResponder(event)
+  if (claimed) scroll._handleResponderGrant(event)
+  if (gesture === 'cancel') {
+    touch(target, 'touchcancel')
+    scroll._handleTouchCancel(event)
+    return
+  }
+  if (gesture === 'drag') {
+    touch(target, 'touchmove', 100)
+    scroll._handleScroll(event)
+  }
+  touch(target, 'touchend', gesture === 'drag' ? 100 : 40)
+  if (claimed) scroll._handleResponderRelease(event)
+  scroll._handleTouchEnd(event)
+}
+
+test.each(['Input', 'SystemTextField'])(
+  '%s dismisses only a tap outside the current system editor',
+  async (kind) => {
+    const editor = document.createElement('div')
+    const outside = document.createElement('div')
+    document.body.append(editor, outside)
+    const host = vi
+      .spyOn(platform, 'getNativeRef')
+      .mockReturnValue(Object.assign(editor, bounds))
+    const value = 'New name'
+    const change = vi.fn()
+    const ref = createRef<{ blur(): void }>()
+    try {
+      await render(
+        kind === 'Input' ? (
+          <Input native value={value} onChangeText={change} />
+        ) : (
+          <SystemTextField ref={ref} label="Name" value={value} onValueChange={change} />
+        )
+      )
+      const { stepContext } = input().configuration
+      const focus = () => input().onInputFocus?.({ nativeEvent: { stepContext } })
+      const blur = () => input().onInputBlur?.({ nativeEvent: { stepContext } })
+      await act(async () => {
+        focus()
+        scrollTap(editor)
+        scrollTap(outside, undefined, 'drag')
+        scrollTap(outside, undefined, 'cancel')
+        scrollTap(outside, 'always')
+      })
+      expect(platform.blur).not.toHaveBeenCalled()
+      const tap = () => scrollTap(outside)
+      await act(async () => tap())
+      expect(platform.blur).toHaveBeenCalledExactlyOnceWith(stepContext)
+      expect(change).not.toHaveBeenCalled()
+      expect(input().configuration.value).toBe(value)
+      await act(async () => {
+        blur()
+        tap()
+      })
+      expect(platform.blur).toHaveBeenCalledOnce()
+      if (kind === 'SystemTextField') {
+        expect(input().configuration).not.toHaveProperty('ref')
+        ref.current!.blur()
+        expect(platform.blur).toHaveBeenLastCalledWith(stepContext)
+        expect(platform.blur).toHaveBeenCalledTimes(2)
+      }
+      await act(async () => focus())
+      const stale = ref.current
+      await render(null)
+      platform.blur.mockClear()
+      stale?.blur()
+      tap()
+      Keyboard.dismiss()
+      expect(platform.blur).not.toHaveBeenCalled()
+      expect(TextInputState.currentlyFocusedInput()).toBeNull()
+      expect(TextInputState.isTextInput(editor)).toBe(false)
+    } finally {
+      host.mockRestore()
+      editor.remove()
+      outside.remove()
+    }
+  }
+)
+
+test('switching editors during a tap keeps the new keyboard binding active', async () => {
+  const first = document.createElement('div')
+  const second = document.createElement('div')
+  document.body.append(first, second)
+  const a = { ...commands(), getNativeRef: () => first }
+  const b = { ...commands(), getNativeRef: () => second }
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <SystemTextField label="First" value="A" onValueChange={vi.fn()} />
+          <SystemTextField label="Second" value="B" onValueChange={vi.fn()} />
+        </ThestralUIProvider>,
+        {
+          createNodeMock: ({ type, props }) =>
+            type === system
+              ? (props as { configuration: { label: string } }).configuration.label ===
+                'First'
+                ? a
+                : b
+              : null,
+        }
+      )
+    })
+    const [one, two] = tree!.root.findAllByType(system as never)
+    const old = { nativeEvent: { stepContext: one.props.configuration.stepContext } }
+    const current = { nativeEvent: { stepContext: two.props.configuration.stepContext } }
+    await act(async () => {
+      one.props.onInputFocus(old)
+      scrollTap(second)
+      expect(a.blur).not.toHaveBeenCalled()
+      two.props.onInputFocus(current)
+      one.props.onInputBlur(old)
+      two.props.onInputBlur(old)
+    })
+    expect(a.blur).not.toHaveBeenCalled()
+    expect(b.blur).not.toHaveBeenCalled()
+    expect(TextInputState.currentlyFocusedInput()).toBe(second)
+    Keyboard.dismiss()
+    expect(a.blur).not.toHaveBeenCalled()
+    expect(b.blur).toHaveBeenCalledExactlyOnceWith(current.nativeEvent.stepContext)
+  } finally {
+    first.remove()
+    second.remove()
+  }
+})
+
+test('Send outside a scroll view and in a handled scroll view keeps the keyboard open', async () => {
+  const send = vi.fn()
+  const host = vi
+    .spyOn(platform, 'getNativeRef')
+    .mockReturnValue(Object.assign(document.createElement('div'), bounds))
+  try {
+    await render(
+      <>
+        <Input native />
+        <Pressable onPress={send}>Send</Pressable>
+      </>
+    )
+    const { stepContext } = input().configuration
+    await act(async () => input().onInputFocus({ nativeEvent: { stepContext } }))
+    const button = tree!.root.findByType('Pressable' as never).props
+    for (const scroll of [null, scrollResponder('handled')]) {
+      await act(async () => {
+        const event = pressEvent()
+        touch(document.body, 'touchstart')
+        expect(scroll?._handleStartShouldSetResponderCapture(event)).toBeFalsy()
+        expect(button.onStartShouldSetResponder(event)).toBe(true)
+        button.onResponderGrant(event)
+        touch(document.body, 'touchend')
+        button.onResponderRelease(event)
+        scroll?._handleTouchEnd(event)
+      })
+      expect(platform.blur).not.toHaveBeenCalled()
+    }
+    expect(send).toHaveBeenCalledTimes(2)
+    scrollTap(document.body, 'handled')
+    expect(platform.blur).toHaveBeenCalledExactlyOnceWith(stepContext)
+  } finally {
+    host.mockRestore()
+  }
+})
+
+test.each(['Input', 'SystemTextField'])(
+  'Keyboard.dismiss closes the focused %s and releases the renderer binding',
+  async (kind) => {
+    const original = TextInputState.blurTextInput
+    await render(
+      kind === 'Input' ? (
+        <Input native />
+      ) : (
+        <SystemTextField label="Name" value="" onValueChange={vi.fn()} />
+      )
+    )
+    const { stepContext } = input().configuration
+    const event = { nativeEvent: { stepContext } }
+    await act(async () => input().onInputFocus(event))
+    Keyboard.dismiss()
+    Keyboard.dismiss()
+    expect(platform.blur).toHaveBeenCalledExactlyOnceWith(stepContext)
+    expect(TextInputState.currentlyFocusedInput()).toBeNull()
+    expect(TextInputState.blurTextInput).toBe(original)
+    // React Native may focus its own TextInput before the native blur event
+    // from the old system editor arrives.
+    await act(async () => input().onInputFocus(event))
+    const ordinary = { blur: vi.fn() }
+    TextInputState.registerInput(ordinary)
+    TextInputState.focusInput(ordinary)
+    Keyboard.dismiss()
+    expect(ordinary.blur).toHaveBeenCalledOnce()
+    expect(platform.blur).toHaveBeenCalledOnce()
+    TextInputState.unregisterInput(ordinary)
+    await act(async () => input().onInputBlur(event))
+    expect(TextInputState.blurTextInput).toBe(original)
+    await act(async () => input().onInputFocus(event))
+    await render(null)
+    expect(TextInputState.blurTextInput).toBe(original)
+    expect(TextInputState.isTextInput(bounds)).toBe(false)
+  }
+)

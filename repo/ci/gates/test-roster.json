@@ -11479,7 +11479,12 @@
       ],
       "tests/components/EditorBridge.native.test.tsx": [
         "Input acknowledges native edits even when its owner rejects a value",
+        "Input dismisses only a tap outside the current system editor",
+        "Keyboard.dismiss closes the focused Input and releases the renderer binding",
+        "Keyboard.dismiss closes the focused SystemTextField and releases the renderer binding",
+        "Send outside a scroll view and in a handled scroll view keeps the keyboard open",
         "SystemTextField acknowledges native edits even when its owner rejects a value",
+        "SystemTextField dismisses only a tap outside the current system editor",
         "a Field label and first-invalid form submission focus the same decorated editor",
         "a bound ref clears the draft and focus selection uses the current UTF-16 range",
         "a controlled reset preserves the revision, binding and keyboard policy during composition",
@@ -11489,6 +11494,7 @@
         "iOS updates special keyboard traits and withdraws queued focus in place",
         "only a focused editor hands its draft and range to the replacement host",
         "proposed UTF-16 edits and marked text events belong to the active editor",
+        "switching editors during a tap keeps the new keyboard binding active",
         "the current listener refuses queued events from the previous record"
       ],
       "tests/components/EditorPrivacy.native.test.tsx": [

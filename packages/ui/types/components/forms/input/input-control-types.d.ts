@@ -16,6 +16,10 @@ export type NumericControlProps = ControlProps<number> & {
     step?: number;
 };
 export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
+    /** Dismiss the keyboard without changing the controlled value. */
+    ref?: React.Ref<{
+        blur(): void;
+    }>;
     placeholder?: string;
     secureTextEntry?: boolean;
     autoFocus?: boolean;

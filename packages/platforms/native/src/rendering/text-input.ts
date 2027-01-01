@@ -196,3 +196,56 @@ export function editorConfiguration(
     ...(android ? { dark: scheme === 'dark' } : { scheme }),
   }
 }
+
+type TextInputRegistry = {
+  registerInput(host: object): void
+  unregisterInput(host: object): void
+  focusInput(host: object): void
+  blurInput(host: object): void
+  currentlyFocusedInput(): object | null
+  blurTextInput(host: object | null): void
+}
+
+let releaseEditor: (() => void) | undefined
+
+// Use the same registry as ScrollView and Keyboard.dismiss. Register before
+// focus so a tap transferring to this editor can pass through ScrollView.
+export function registerSystemEditor(host: object, dismiss: () => void) {
+  const { TextInputState: state } = require('react-native/react-private-interface') as {
+    TextInputState: TextInputRegistry
+  }
+  state.registerInput(host)
+
+  // RN's standard blur command is for a native TextInput. Expo editors need
+  // the command on their wrapper, including its current binding. Route that
+  // one command only while this editor owns focus.
+  let previous: TextInputRegistry['blurTextInput']
+  function blurTextInput(target: object | null) {
+    if (target !== host) return previous(target)
+    if (state.currentlyFocusedInput() !== host) return
+    onBlur()
+    dismiss()
+  }
+
+  function onBlur() {
+    if (releaseEditor !== onBlur) return
+    releaseEditor = undefined
+    if (state.blurTextInput === blurTextInput) state.blurTextInput = previous
+    state.blurInput(host)
+  }
+
+  return {
+    onFocus() {
+      releaseEditor?.()
+      state.focusInput(host)
+      previous = state.blurTextInput
+      state.blurTextInput = blurTextInput
+      releaseEditor = onBlur
+    },
+    onBlur,
+    unregister() {
+      onBlur()
+      state.unregisterInput(host)
+    },
+  }
+}

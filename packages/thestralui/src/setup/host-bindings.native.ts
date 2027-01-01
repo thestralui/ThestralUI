@@ -156,6 +156,7 @@ export function installHostBindings() {
     contentTypes: textInputHost.contentTypes,
     editHandlers: textInputHost.editHandlers,
     editorConfiguration: textInputHost.editorConfiguration,
+    registerSystemEditor: textInputHost.registerSystemEditor,
   })
   bindTextLayout({ renderedText: textLayoutHost.renderedText })
   bindTextMetrics({

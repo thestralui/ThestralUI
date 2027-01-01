@@ -463,6 +463,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `caretHidden?` | `boolean \| undefined` |
 | `disabled?` | `boolean \| undefined` |
 | `placeholder?` | `string \| undefined` |
+| `ref?` | `Ref<{ blur(): void; }> \| undefined` |
 | `secureTextEntry?` | `boolean \| undefined` |
 | `style?` | `StyleProp<ViewStyle> \| undefined` |
 | `testID?` | `string \| undefined` |

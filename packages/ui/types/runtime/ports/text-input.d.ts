@@ -66,7 +66,13 @@ export declare let editorConfiguration: (props: EditorProps, context: {
 } | {
     scheme: string | null | undefined;
 });
+export declare let registerSystemEditor: (host: object, dismiss: () => void) => {
+    onFocus(): void;
+    onBlur(): void;
+    unregister(): void;
+};
 export declare function bindTextInput(host: {
+    registerSystemEditor: typeof registerSystemEditor;
     autofillField: typeof autofillField;
     contentTypes: typeof contentTypes;
     editHandlers: typeof editHandlers;

@@ -8028,8 +8028,12 @@ SystemSymbolProps = export type SystemSymbolProps = {
     children?: ReactNode;
 };
 SystemTabs = SystemTabs: (_props: SystemTabsProps) => ReactElement | null
-SystemTextField = export declare function SystemTextField({ label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
+SystemTextField = export declare function SystemTextField({ ref, label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
 SystemTextFieldProps = export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
+    /** Dismiss the keyboard without changing the controlled value. */
+    ref?: React.Ref<{
+        blur(): void;
+    }>;
     placeholder?: string;
     secureTextEntry?: boolean;
     autoFocus?: boolean;
