@@ -9,7 +9,7 @@ import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useControllableState } from '../../../hooks/use-controllable-state'
 import { useDirection } from '../../../hooks/use-direction'
-import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import { isIos, isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { useKeyboardTarget } from '../../../runtime/overlay/keyboard'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
@@ -36,6 +36,8 @@ export function Tree(props: TreeProps) {
   const numbers = useMemo(() => numberFormat({ useGrouping: false }, locale), [locale])
   const typography = useControlTypography(props.typographyRole ?? 'body')
   const iconSize = useAccessibleLayout() ? 28 : Math.max(18, typography.token.size)
+  const disclosureWidth = Math.max(48, iconSize + 28)
+  const trailingCheck = system && isIos && rtl
   const field = useSelectionField<Target>(props, system)
   const { disabled, readOnly, controlRef, groupProps, values } = field
   const [expanded, setExpanded] = useControllableState({
@@ -171,14 +173,14 @@ export function Tree(props: TreeProps) {
     })
     const depth = formatControlMessage(level, { depth: numbers.format(row.depth) })
     const symbol = row.expanded ? 'down' : rtl ? 'left' : 'right'
-    const toggle = branch ? (
+    const toggle = branch && (
       <Button
         variant="plain"
         icon={<ControlSymbol name={symbol} size={iconSize} />}
         iconSize={iconSize}
         native={system}
         tabIndex={-1}
-        minWidth={48}
+        width={disclosureWidth}
         minHeight={48}
         paddingHorizontal={8}
         disabled={locked}
@@ -191,8 +193,6 @@ export function Tree(props: TreeProps) {
           disclose(row)
         }}
       />
-    ) : (
-      <View width={48} />
     )
     const details = row.expanded && (row.error || row.loading) && (
       <View
@@ -229,7 +229,9 @@ export function Tree(props: TreeProps) {
         backgroundColor={selected && (!system || isWeb) ? 'color/10' : 'transparent'}
         minHeight={48}
       >
-        {toggle}
+        <View width={disclosureWidth} flexShrink={0} alignItems="center">
+          {toggle}
+        </View>
         {system && !isWeb ? (
           <ListItem
             native
@@ -239,6 +241,7 @@ export function Tree(props: TreeProps) {
             disabled={locked}
             accessibilityLabel={row.label + ', ' + depth}
             checked={selected}
+            accessory={trailingCheck ? 'none' : undefined}
             testID={rowId}
             ref={current ? setNativeTarget : undefined}
             onFocus={() => focus(index)}
@@ -279,6 +282,16 @@ export function Tree(props: TreeProps) {
               {row.label}
             </Text>
             {selected && <ControlSymbol name="check" size={iconSize} />}
+          </View>
+        )}
+        {trailingCheck && selected && (
+          <View
+            aria-hidden
+            accessible={false}
+            pointerEvents="none"
+            paddingHorizontal={12}
+          >
+            <ControlSymbol name="check" size={iconSize} />
           </View>
         )}
       </View>

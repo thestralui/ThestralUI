@@ -207,6 +207,7 @@ export function Pagination(props: PaginationProps) {
         minHeight={target}
         paddingHorizontal={8}
         variant={selected ? 'filled' : 'plain'}
+        {...(!system && { borderWidth: 0 })}
         testID={id}
         accessibilityLabel={name}
         accessibilityState={{ selected, disabled: !!locked }}

@@ -25,7 +25,7 @@ export function CommandPalette(props: CommandPaletteProps) {
   const direction = useDirection(props.direction)
   const large = useAccessibleLayout()
   const iconSize = large ? 28 : 18
-  const title = useControlTypography('label')
+  const title = useControlTypography(large ? 'label' : 'title')
   const close = useLeafMessage('dialog.close', 'Close')
   const [expanded, request] = useControllableState({
     prop: props.open,
@@ -134,7 +134,11 @@ export function CommandPalette(props: CommandPaletteProps) {
               }}
             >
               <View flexDirection="row" alignItems="center" gap={8}>
-                <Dialog.Title flex={1} {...(!isWeb && large && title.text)}>
+                <Dialog.Title
+                  flex={1}
+                  {...(!isWeb && (system || large) && title.text)}
+                  {...(!isWeb && system && { textAlign: 'left', paddingInlineStart: 16 })}
+                >
                   {label}
                 </Dialog.Title>
                 <Button

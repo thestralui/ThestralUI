@@ -1,8 +1,8 @@
-import { Fragment, useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { useActiveItem } from '../../../behaviors/collection/active-item'
 import { useListWindow } from '../../../behaviors/collection/window'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
-import { isWeb } from '../../../runtime/environment'
+import { isIos, isWeb } from '../../../runtime/environment'
 import { getStyleTags } from '../../../runtime/ports/wrapStyleTags'
 import { useHighContrast } from '../../../styling/theme/useHighContrast'
 import { Text, View } from '../../../styling/types/native-view'
@@ -79,6 +79,8 @@ export function Results({
   const typography = useControlTypography('body')
   const caption = useControlTypography('footnote')
   const highContrast = useHighContrast()
+  const hasHints = !isWeb && system && items.some((item) => item.shortcut)
+  const [hintWidth, setHintWidth] = useState(0)
   const previous = useLeafMessage('kit.previous', 'Previous')
   const next = useLeafMessage('kit.next', 'Next')
   const rows = (
@@ -93,6 +95,12 @@ export function Results({
           <Text
             {...caption.text}
             aria-hidden
+            {...(hasHints && {
+              onLayout: (e) => {
+                const width = Math.ceil(e.nativeEvent.layout.width)
+                setHintWidth((previous) => Math.max(previous, width))
+              },
+            })}
             color="color-10"
             flexShrink={1}
             paddingHorizontal={6}
@@ -112,7 +120,7 @@ export function Results({
                 <Text
                   {...caption.text}
                   color="color-10"
-                  paddingHorizontal={12}
+                  paddingHorizontal={hasHints ? 16 : 12}
                   paddingTop={12}
                   paddingBottom={6}
                   fontWeight="600"
@@ -122,17 +130,34 @@ export function Results({
                 </Text>
               )}
               {system && !isWeb ? (
-                <View flexDirection="row" alignItems="center" gap={8}>
+                <View
+                  flexDirection="row"
+                  alignItems="center"
+                  gap={8}
+                  borderColor="border-color"
+                  borderBottomWidth={
+                    hasHints &&
+                    item.section === items[index + 1]?.section &&
+                    index + 1 < items.length
+                      ? 1
+                      : 0
+                  }
+                >
                   <ListItem
                     native
                     flex={1}
                     title={item.label}
                     testID={item.testID}
                     disabled={!!item.disabled}
+                    separator={hasHints ? false : undefined}
                     accessory={selected ? 'checkmark' : 'none'}
                     onPress={onPress}
                   />
-                  {hint}
+                  {hasHints && (
+                    <View minWidth={hintWidth} maxWidth="35%" alignItems="flex-end">
+                      {hint}
+                    </View>
+                  )}
                 </View>
               ) : (
                 <View
@@ -183,7 +208,11 @@ export function Results({
   return (
     <>
       {isWeb && getStyleTags([['', '', 'combobox', undefined, [forcedColors]]])}
-      <ScrollView {...list.scrollProps} nestedScrollEnabled>
+      <ScrollView
+        {...list.scrollProps}
+        nestedScrollEnabled
+        {...(system && isIos && !hasHints && { borderRadius: 12, overflow: 'hidden' })}
+      >
         {isWeb ? (
           <div
             id={id}
