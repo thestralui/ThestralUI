@@ -38,3 +38,31 @@ test('a null source retains its poster and transcript but no playback controls',
   f.press('Transcript')
   expect(f.view.getByText('Read along')).toBeVisible()
 })
+
+test('never resumes from the background or source loss without a fresh play action', () => {
+  const f = playerFixture(VideoPlayer, { playing: true })
+  const visibility = (hidden: boolean) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: hidden })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+  }
+  try {
+    visibility(true)
+    expect(f.host.playing).toBe(false)
+    expect(f.change).toHaveBeenCalledExactlyOnceWith(false)
+    visibility(false)
+    expect(f.host.playing).toBe(false)
+    f.press('Play')
+    expect(f.host.playing).toBe(true)
+    f.props({ source: null })
+    expect(f.change.mock.calls).toEqual([[false], [false]])
+    f.props({ source: 'https://example.org/new' })
+    expect(f.host.playing).toBe(false)
+    f.props({ playing: false })
+    f.props({ playing: true })
+    expect(f.host.playing).toBe(true)
+  } finally {
+    Reflect.deleteProperty(document, 'hidden')
+  }
+})
