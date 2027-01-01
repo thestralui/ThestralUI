@@ -1,14 +1,14 @@
 import { Adapt } from '../../../behaviors/layering/adapt/Adapt'
 import { Sheet } from '../../overlays/sheet/sheet.skin'
+import { PickerHost } from '../select/picker.system.native'
 import { Select } from '../select/select.skin'
-import { SystemPicker } from '../select/system-picker'
 import type { SystemPickerProps } from '../select/system-picker.types'
 
 export function PhoneCountryPicker({
   system,
   ...props
 }: SystemPickerProps & { system: boolean }) {
-  if (system) return <SystemPicker {...props} />
+  if (system) return <PickerHost {...props} />
   const { label, testID, disabled, value, onValueChange, options } = props
   return (
     <Select

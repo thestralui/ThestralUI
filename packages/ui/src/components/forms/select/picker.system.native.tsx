@@ -7,7 +7,7 @@ export function PickerHost({
   placeholder: _placeholder,
   locale: _locale,
   ...host
-}: SystemPickerProps & { placeholder: string; locale?: string }) {
+}: SystemPickerProps & { placeholder?: string; locale?: string }) {
   const SystemPicker = isAndroid ? MaterialControl : AppleControl
   return <SystemPicker {...host} />
 }
