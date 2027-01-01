@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
@@ -6,6 +7,7 @@ import { Button } from '../../actions/button/button.skin'
 import { Checkbox } from '../../forms/checkbox/checkbox.skin'
 import { RadioGroup } from '../../forms/radio-group/radio-group.skin'
 import { ScrollView } from '../../layout/scroll-view'
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import { canSort, selectorWidth, type TableRow } from './data-table.model'
 import type { Selector, Table } from './data-table.parts'
 import type { Column } from './data-table.types'
@@ -44,7 +46,13 @@ function Choice({
       checked={checked === 'mixed' ? 'indeterminate' : checked}
       disabled={disabled}
       onCheckedChange={onPress}
-    />
+    >
+      {system ? null : (
+        <Checkbox.Indicator>
+          <ControlSymbol name={checked === 'mixed' ? 'minus' : 'check'} size={16} />
+        </Checkbox.Indicator>
+      )}
+    </Checkbox>
   )
 }
 
@@ -118,6 +126,7 @@ function Records<T>({ table }: { table: Table<T> }) {
   const columns = [...layout.start, ...layout.end, ...layout.center]
   const caption = useControlTypography('footnote')
   const large = useAccessibleLayout()
+  const { height } = useWindowDimensions()
   return (
     <View testID={testID && testID + '-records'} gap={8}>
       <View flexDirection="row" flexWrap="wrap" gap={8} alignItems="center">
@@ -128,7 +137,10 @@ function Records<T>({ table }: { table: Table<T> }) {
           </View>
         ))}
       </View>
-      <ScrollView maxHeight={320} nestedScrollEnabled>
+      <ScrollView
+        maxHeight={large ? Math.max(320, height * 0.6) : 320}
+        nestedScrollEnabled
+      >
         {visible.map((row) => (
           <View
             key={row.id}
