@@ -1,7 +1,7 @@
 import { useDirection } from '../../../hooks/use-direction'
 import { View } from '../../../styling/types/native-view'
 import { SwipeActionRow as PlatformRow } from '../../surfaces/card/card-interaction'
-import { RowBody, RowButton } from './row-content'
+import { RowBody, RowButton, rowSurface } from './row-content'
 import type { SwipeActionRowProps } from './swipe-action-row.types'
 
 export function SystemRow(props: SwipeActionRowProps) {
@@ -9,6 +9,7 @@ export function SystemRow(props: SwipeActionRowProps) {
     props
   return (
     <View
+      {...rowSurface}
       testID={testID}
       style={style}
       direction={useDirection(props.direction)}
@@ -21,7 +22,7 @@ export function SystemRow(props: SwipeActionRowProps) {
           key={JSON.stringify([testID, label, action.title])}
           testID={testID}
           label={label}
-          action={action}
+          action={action.tone === 'danger' ? { ...action, destructive: true } : action}
           onOpen={onOpen}
           fallback={
             fallback ??

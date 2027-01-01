@@ -19,6 +19,35 @@ async function drag(page: Page, row: 'drawn' | 'rtl', cancel = false) {
   await page.mouse.up()
 }
 
+test('rows inherit the page direction before the first paint', async ({ page }) => {
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.documentElement) return
+      document.documentElement.dir = 'rtl'
+      const rows = document.querySelectorAll(
+        '[data-testid^="swipe-"][data-testid$="-toggle"]'
+      )
+      if (rows.length !== 3) return
+      observer.disconnect()
+      for (const toggle of rows) {
+        const row = toggle.parentElement!
+        const body = row.firstElementChild!
+        const trailing = toggle.getBoundingClientRect().x < body.getBoundingClientRect().x
+        toggle.setAttribute('data-first-side', trailing ? 'left' : 'right')
+      }
+    })
+    observer.observe(document, { childList: true, subtree: true })
+    if (document.documentElement) document.documentElement.dir = 'rtl'
+  })
+  await page.reload()
+  for (const row of ['drawn', 'rtl', 'delete']) {
+    await expect(page.getByTestId(`swipe-${row}-toggle`)).toHaveAttribute(
+      'data-first-side',
+      'left'
+    )
+  }
+})
+
 test('keyboard reveal, Escape and outside clicks leave the row untouched', async ({
   page,
 }) => {

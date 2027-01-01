@@ -12,11 +12,11 @@ import { layerHost, observePointerOutside } from '../../../runtime/overlay/layer
 import { cardMoveHost } from '../../../runtime/ports/card-move'
 import { observeAnchorScroll } from '../../../runtime/ports/menu-events'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
-import { Text, View } from '../../../styling/types/native-view'
-import { useControlTypography } from '../../../styling/typography/useControlTypography'
+import { View } from '../../../styling/types/native-view'
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import { PresentationButton } from '../../actions/button/presentation-button'
 import { RowOutside } from './outside'
-import { RowBody, RowButton } from './row-content'
+import { ActionFace, RowBody, RowButton, rowSurface } from './row-content'
 import { revealOffset, settleRow } from './swipe-action-row.model'
 import type { SwipeActionRowProps } from './swipe-action-row.types'
 
@@ -30,6 +30,8 @@ export function SameStyleRow(props: Omit<SwipeActionRowProps, 'native'>) {
           props.testID,
           props.label,
           props.action.title,
+          props.action.tone,
+          props.action.destructive,
           props.direction,
           props.disabled,
           props.readOnly,
@@ -44,7 +46,6 @@ function DrawnRow(props: SwipeActionRowProps) {
   const { label, action, onOpen, readOnly, disabled, testID } = props
   const enabled = !disabled && !readOnly
   const valid = useDrawnControl('SwipeActionRow', 'SwipeActionRow')
-  const typography = useControlTypography('label')
   const direction = useDirection(props.direction)
   const sign = direction === 'rtl' ? 1 : -1
   const [width, setWidth] = useState(320)
@@ -137,7 +138,9 @@ function DrawnRow(props: SwipeActionRowProps) {
   return (
     <View
       ref={root}
+      {...rowSurface}
       direction={direction}
+      gap={4}
       style={props.style}
       testID={testID}
       opacity={disabled ? 0.55 : 1}
@@ -197,7 +200,6 @@ function DrawnRow(props: SwipeActionRowProps) {
                 <View
                   aria-hidden
                   pointerEvents="none"
-                  paddingInline={12}
                   minWidth={48}
                   maxWidth="100%"
                   opacity={shift > 0 ? 1 : 0}
@@ -205,9 +207,7 @@ function DrawnRow(props: SwipeActionRowProps) {
                     if (nativeEvent.layout.width) setActionWidth(nativeEvent.layout.width)
                   }}
                 >
-                  <Text {...typography.text} color="color">
-                    {action.title}
-                  </Text>
+                  <ActionFace action={action} />
                 </View>
               )}
             </View>
@@ -217,7 +217,7 @@ function DrawnRow(props: SwipeActionRowProps) {
               {...drag.handlers}
               testID={testID && testID + '-body'}
               flexDirection="row"
-              backgroundColor="background"
+              backgroundColor="background-hover"
               minHeight={48}
               alignItems="center"
               paddingInlineStart={revealed && !wrap ? distance : 0}
@@ -241,6 +241,8 @@ function DrawnRow(props: SwipeActionRowProps) {
         {enabled && (
           <PresentationButton
             ref={trigger}
+            backgroundColor="transparent hover:background-press press:background-press"
+            outlineOffset={-3}
             minWidth={48}
             minHeight={48}
             aria-expanded={open}
@@ -254,9 +256,7 @@ function DrawnRow(props: SwipeActionRowProps) {
               },
             })}
           >
-            <Text color="color" {...typography.text}>
-              •••
-            </Text>
+            <ControlSymbol name="more" size={20} />
           </PresentationButton>
         )}
       </View>

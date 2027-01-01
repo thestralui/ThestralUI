@@ -71,7 +71,7 @@ To use the shared drawing everywhere, import `SwipeActionRow` from
 
 Phone platform gestures can run the action on a full swipe. Use `onPress`
 to ask for confirmation before deleting anything. The `destructive` flag
-provides styling only. Set `disabled` while saving. If the operation fails,
+selects the danger tone and leaves confirmation to the app. Set `disabled` while saving. If the operation fails,
 restore the item and show the error in the surrounding list.
 
 ## API reference
@@ -102,6 +102,7 @@ restore the item and show the error in the surrounding list.
     { name: 'title', type: 'string', required: true, description: 'Localized action name, such as Archive.' },
     { name: 'onPress', type: '() => void', required: true, description: 'Run the action or ask for confirmation.' },
     { name: 'systemImage', type: 'string', description: 'Optional platform symbol name.' },
+    { name: 'tone', type: "'neutral' | 'accent' | 'danger'", description: 'Color of the shared action. The default is accent. Danger also marks native actions as destructive.' },
     { name: 'destructive', type: 'boolean', description: 'Mark a destructive action for visual emphasis.' },
   ]}
 />
