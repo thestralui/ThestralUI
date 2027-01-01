@@ -14,10 +14,11 @@ describe('SignaturePad', () => {
     await waitFor(part('drawn-surface')).toBeVisible().withTimeout(180000)
     for (const mode of ['drawn', 'system']) {
       if (mode === 'system') {
+        // Start in the scroll gutter. A drag on the paper draws another stroke.
         await waitFor(part('system-undo'))
           .toBeVisible()
           .whileElement(by.id('sign-scroll'))
-          .scroll(100, 'down', 0.95, 0.9)
+          .scroll(100, 'down', 0.98, 0.8)
       }
       await part(mode + '-surface').swipe('right', 'slow', 0.55, 0.2, 0.5)
       await waitFor(part(mode + '-count'))
@@ -28,7 +29,7 @@ describe('SignaturePad', () => {
         .toHaveText('Strokes: 0')
         .withTimeout(5000)
     }
-    await part('scroll').scrollTo('top')
+    await part('scroll').scrollTo('top', 0.98, 0.25)
     await withSync(() => part('drawn-type').tap())
     await withSync(() => part('drawn-name').tap())
     await part('drawn-name').replaceText('Alex Chen')
