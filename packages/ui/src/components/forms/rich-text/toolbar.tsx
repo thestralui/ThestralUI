@@ -4,6 +4,7 @@ import { Path, Svg } from '../../../runtime/ports/vector'
 import { useTheme } from '../../../styling/theme/useTheme'
 import { View } from '../../../styling/types/native-view'
 import { Button } from '../../actions/button/button.skin'
+import { useControlSymbolSize } from '../../media/icon/use-control-symbol-size'
 import { nativeControlTarget } from '../../native-control-target'
 import type { RichTextLabels } from './rich-text.types'
 
@@ -69,7 +70,7 @@ type Props = {
 export function Toolbar({ system, testID, labels, state, undo, redo, run }: Props) {
   const theme = useTheme()
   const size = Math.max(30, nativeControlTarget.minimum)
-  const iconSize = isWeb ? 18 : 21
+  const iconSize = Math.min(size - 10, useControlSymbolSize({ baseSize: isWeb ? 18 : 21 }))
   const deviceButton = system && !isWeb
   return (
     <View
