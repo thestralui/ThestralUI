@@ -15,3 +15,9 @@ export function contrastingColor(color: number, surface = 0) {
   const level = luminance(color, surface) + 0.05
   return level / 0.05 >= 1.05 / level ? '#000000' : '#ffffff'
 }
+
+export function readableText(text: number, background: number) {
+  const ink = luminance(text, background) + 0.05
+  const fill = luminance(background, 0) + 0.05
+  return Math.max(ink, fill) / Math.min(ink, fill) >= 4.5
+}

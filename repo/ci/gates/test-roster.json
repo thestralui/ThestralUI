@@ -15382,6 +15382,9 @@
         "portable media and services render the supplied accessible alternatives",
         "visible pins group at browse scale and can be opened individually after zooming"
       ],
+      "tests/components/SystemSurfaceColors.native.test.tsx": [
+        "iOS cells and cards use the current palette and reject unreadable color pairs"
+      ],
       "tests/components/TabAdornments.native.test.tsx": [
         "a native trigger can wrap explicit text and a fixed adornment without clipping the text"
       ],

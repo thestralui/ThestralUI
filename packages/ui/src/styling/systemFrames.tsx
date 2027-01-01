@@ -1,4 +1,8 @@
-import { useReducer, useState, type ComponentType } from 'react'
+import { useContext, useReducer, useState, type ComponentType } from 'react'
+import { getThemeStateContext } from './theme/useThemeState'
+import { useRawThemeState } from './theme/useTheme'
+import { contrastingColor, readableText } from './nativeContrast'
+import { processColor } from './ports/native-host'
 import { useThemeScheme } from './theme/useThemeName'
 import { hooks } from './hosts'
 import type {
@@ -11,6 +15,47 @@ import type {
 } from './systemComponents'
 
 type Renderer<T> = (dark: boolean, props: T) => React.ReactNode
+
+function secondaryInk(foreground: number, background: number, placeholder: unknown) {
+  if (typeof placeholder === 'number' && readableText(placeholder, background)) {
+    return placeholder
+  }
+  // The title already passes. Find the lowest 8-bit opacity that still
+  // gives the subtitle 4.5:1 contrast against the same cell background.
+  const rgb = foreground & 0xffffff
+  let low = 0
+  let high = foreground >>> 24
+  while (low < high) {
+    const alpha = (low + high) >>> 1
+    if (readableText((alpha << 24) | rgb, background)) high = alpha
+    else low = alpha + 1
+  }
+  return ((low << 24) | rgb) >>> 0
+}
+
+function surfaceColors(theme: import('./types/types').ThemeParsed) {
+  const foreground = processColor(theme.color?.val)
+  if (typeof foreground !== 'number') return
+  // React children on cards use the current theme foreground. Prefer the
+  // raised surface, then the page itself, and only then a contrasting fill.
+  for (const fill of [
+    theme['background-active']?.val,
+    theme.background?.val,
+    contrastingColor(foreground),
+  ]) {
+    if (typeof fill !== 'string') continue
+    const background = processColor(fill)
+    if (typeof background !== 'number' || background >>> 24 !== 255) continue
+    if (!readableText(foreground, background)) continue
+    return {
+      fill,
+      rowBackground: background,
+      rowForeground: foreground,
+      placeholder: theme['placeholder-color']?.val,
+    }
+  }
+}
+
 export function bindSystemComponents(
   {
     NativeAccordion,
@@ -30,8 +75,20 @@ export function bindSystemComponents(
   useRowSize: (height: number) => { style: unknown; onInputSize: unknown },
   renderProgress: Renderer<SystemProgressProps>,
   renderSeparator: Renderer<SystemSeparatorProps>,
-  renderCard: Renderer<SystemCardProps>
+  renderCard: (dark: boolean, props: SystemCardProps, fill?: string) => React.ReactNode
 ) {
+  function useSurface() {
+    // Standalone hosts without a provider retain UIKit defaults.
+    const standalone = !useContext(getThemeStateContext())
+    const { scheme, theme } = useRawThemeState(
+      standalone ? { passThrough: true } : { forceClassName: true },
+      standalone
+    )
+    const dark = scheme === 'dark'
+    const colors = dark && !android() && theme ? surfaceColors(theme) : undefined
+    return { dark, colors }
+  }
+
   function SystemProgress(props: SystemProgressProps) {
     return renderProgress(useThemeScheme() === 'dark', props)
   }
@@ -81,7 +138,7 @@ export function bindSystemComponents(
     onPress,
     ...props
   }: SystemListItemProps) {
-    const dark = useThemeScheme() === 'dark'
+    const { dark, colors } = useSurface()
     const row = useRowSize(
       android() ? (props.subtitle ? 72 : 56) : props.subtitle ? 60 : 44
     )
@@ -96,6 +153,17 @@ export function bindSystemComponents(
         configuration={{
           ...props,
           dark,
+          ...(colors && {
+            rowBackground: colors.rowBackground,
+            rowForeground: colors.rowForeground,
+            rowSecondary: props.subtitle
+              ? secondaryInk(
+                  colors.rowForeground,
+                  colors.rowBackground,
+                  processColor(colors.placeholder)
+                )
+              : undefined,
+          }),
           interactive: !!onPress,
           direction: props.direction ?? (hooks.getBaseViews?.().isRTL ? 'rtl' : 'ltr'),
         }}
@@ -109,7 +177,8 @@ export function bindSystemComponents(
   }
 
   function SystemCard(props: SystemCardProps) {
-    return renderCard(useThemeScheme() === 'dark', props)
+    const { dark, colors } = useSurface()
+    return renderCard(dark, props, colors?.fill)
   }
 
   // The Glass segmented control and in-page Tabs share one controlled selection
