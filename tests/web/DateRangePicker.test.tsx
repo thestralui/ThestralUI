@@ -31,3 +31,12 @@ test('each browser date input bounds the other', async ({ page }) => {
   await page.getByTestId('trip-apply').click()
   await expect(page.getByTestId('trip-clear')).toBeVisible()
 })
+
+test('the Arabic example localizes range endpoints and actions inside the dialog', async ({
+  page,
+}) => {
+  await page.getByTestId('rtl').click()
+  await expect(page.getByText(/^تاريخ البدء/)).toBeVisible()
+  await expect(page.getByText(/^تاريخ الانتهاء/)).toBeVisible()
+  await expect(page.getByTestId('rtl-apply')).toHaveText('تطبيق')
+})
