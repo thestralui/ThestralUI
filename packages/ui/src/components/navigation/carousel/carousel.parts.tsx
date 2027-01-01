@@ -18,7 +18,7 @@ import { useControlTypography } from '../../../styling/typography/useControlTypo
 import { Button } from '../../actions/button/button.skin'
 import { ScrollView } from '../../layout/scroll-view/scroll-view.parts'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
-import { DrawnIndicator } from './indicator'
+import { PageIndicator as DrawnIndicator } from '../page-indicator/drawn-indicator'
 import { pageRange } from '../page-indicator/page-indicator.model'
 import { PageIndicator } from '../page-indicator/page-indicator.parts'
 import { mountedPages, pages } from './carousel.model'
