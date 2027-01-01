@@ -137,7 +137,18 @@ test('headless DOM controls bind press, selection, and trigger lifetime', () => 
 test('label, field and input references describe how native forms differ', () => {
   const label = reference('label')
   expect(label).toContain("import { Input, Label } from 'thestralui'")
-  expect(label).toMatch(/^npm install thestralui$/m)
+  expect(label).toContain(
+    'The [UI kit](/docs/intro/installation/) includes `Input` and `Label`.'
+  )
+  expect(label).not.toMatch(/^npm install thestralui$/m)
+  expect(label).not.toMatch(/@thestralui\/[\w-]+/)
+  const installation = readFileSync(
+    join(import.meta.dir, '../../docs/reference/intro/installation.mdx'),
+    'utf8'
+  )
+  expect(installation).toMatch(
+    /^npm install --save-exact thestralui@npm:@thestralui\/thestralui$/m
+  )
   expect(label).toContain('import `Label` from `thestralui/label`')
   expect(label).toMatch(/name: 'htmlFor',\s*type: 'string',\s*required: false/)
   expect(label).not.toMatch(/<Label [^>]*aria-(required|invalid)/)

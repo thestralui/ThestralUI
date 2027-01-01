@@ -122,7 +122,8 @@ const drawnVariants = {
   },
   quiet: {
     backgroundColor: 'transparent',
-    borderColor: 'transparent',
+    borderColor: 'transparent disabled:transparent',
+    borderStyle: 'solid disabled:solid',
   },
 } as const
 

@@ -269,6 +269,20 @@ test.each(['plain', 'scroll', 'sheet', 'sheet-scroll'])(
   }
 )
 
+test('a quiet Button keeps its transparent edge when disabled', () => {
+  const page = render(
+    <Button variant="quiet" disabled>
+      Reset
+    </Button>,
+    { wrapper }
+  )
+  const host = page.getByRole('button', { name: 'Reset', disabled: true })
+  expect(sheet.flatten(host.props.style)).toMatchObject({
+    borderStyle: 'solid',
+    borderTopColor: 'transparent',
+  })
+})
+
 test('a disabled outlined Button fits its dashed contour when large text reflows', () => {
   const onLayout = vi.fn()
   const radius = { rounded: 'full' } as const satisfies Partial<

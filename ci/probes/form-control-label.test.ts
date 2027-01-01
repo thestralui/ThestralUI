@@ -10,6 +10,9 @@ test('S-06 checks the accessible name of each authored form control', () => {
   const config = join(root, 'oxlint.json')
   const head = `import React, { useId as newId } from 'react'
 import { Input as Entry } from 'thestralui/input'
+import { Field as Group } from 'thestralui/field'
+import { Input as Bare, TextArea as BareArea } from 'thestralui/unstyled'
+import { Field as LocalField, Input as LocalInput } from './controls'
 import { Label as Caption } from 'thestralui/label'
 import * as T from 'thestralui'
 import { Checkbox as ForeignCheckbox } from 'example-ui'
@@ -37,6 +40,9 @@ export function Demo({ title, props }) {
     '<><Entry id={id} /><Caption htmlFor={id}><span>Email</span></Caption></>',
     '<Slider><><label htmlFor={thumbId}>Volume</label><Slider.Thumb id={thumbId} /></></Slider>',
     '<FormField label="Name"><input /></FormField>',
+    '<T.Field><T.Field.Label>Email</T.Field.Label><T.Input type="email" /><T.Field.Description>Private</T.Field.Description><T.Field.Error /></T.Field>',
+    '<Group><Group.Label>{title}</Group.Label><Entry /></Group>',
+    '<Group><Group.Item><Group.Label>Home</Group.Label><T.Input /></Group.Item><Group.Item><Group.Label>Notes</Group.Label><T.TextArea /></Group.Item></Group>',
     '<input type="hidden" />',
     '<Checkbox aria-hidden={true} />',
     '<Switch {...props} />',
@@ -66,6 +72,27 @@ export function Demo({ title, props }) {
     '<><Label htmlFor="many">One</Label><Label htmlFor="many">Two</Label><Input id="many" /></>',
     '<><Label htmlFor="duplicate">Name</Label><span id="duplicate" /><Input id="duplicate" /></>',
     '<FormField label="Name"><div><input /></div></FormField>',
+    '<Group><Group.Label>Email</Group.Label><input /></Group>',
+    '<Group><Group.Label>Notes</Group.Label><textarea /></Group>',
+    '<Group><Group.Label>Country</Group.Label><select /></Group>',
+    '<Group><Group.Label>Notify</Group.Label><T.Switch /></Group>',
+    '<Group><Group.Label>Email</Group.Label><Bare /></Group>',
+    '<Group><Group.Label>Notes</Group.Label><BareArea /></Group>',
+    '<Group><Group.Label>Email</Group.Label><LocalInput /></Group>',
+    '<LocalField><LocalField.Label>Email</LocalField.Label><Entry /></LocalField>',
+    '<Group><LocalField.Label>Email</LocalField.Label><Entry /></Group>',
+    '<Group><Group.Label> </Group.Label><Entry /></Group>',
+    '<Group><Group.Label>{undefined}</Group.Label><Entry /></Group>',
+    '<Group><Group.Label aria-hidden>Hidden</Group.Label><Entry /></Group>',
+    '<Group><Group.Label htmlFor="other">Unrelated</Group.Label><Entry /></Group>',
+    '<Group><Group.Label>One</Group.Label><Group.Label>Two</Group.Label><Entry /></Group>',
+    '<Group><Group.Label>One</Group.Label><Entry /><T.TextArea aria-label="Two" /></Group>',
+    '<Group><Group.Label>One</Group.Label><input aria-label="Two" /><Entry /></Group>',
+    '<Group><Group.Label>Parent</Group.Label><Group.Item><Entry /></Group.Item></Group>',
+    '<Group.Item><Group.Label>Orphan</Group.Label><Entry /></Group.Item>',
+    '<Group><Group.Label>Email</Group.Label><div><Entry /></div></Group>',
+    '<Group><div><Group.Label>Email</Group.Label></div><Entry /></Group>',
+    '<Group><Group.Label>Email</Group.Label><Input /></Group>',
     '<Input accessibilityLabel="Name" />',
     '<Switch labelledBy="enabled" />',
     '<Checkbox labeledBy="consent" />',

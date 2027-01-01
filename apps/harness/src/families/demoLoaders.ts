@@ -12,6 +12,7 @@ export const demoLoaders = {
   ButtonDemoFixture: () => require('./ButtonDemoFixture').ButtonDemoFixture,
   CardDemoFixture: () => require('./CardDemoFixture').CardDemoFixture,
   CheckboxDemoFixture: () => require('./CheckboxDemoFixture').CheckboxDemoFixture,
+  CodeInputCase: () => require('../usecases/CodeInputCase').CodeInputCase,
   CollapsibleDemoFixture: () =>
     require('./CollapsibleDemoFixture').CollapsibleDemoFixture,
   ContextMenuDemoFixture: () =>
@@ -27,12 +28,16 @@ export const demoLoaders = {
   FocusScopeDemoFixture: () => require('./FocusScopeDemoFixture').FocusScopeDemoFixture,
   FormDemoFixture: () => require('./FormDemoFixture').FormDemoFixture,
   GroupDemoFixture: () => require('./GroupDemoFixture').GroupDemoFixture,
+  InputAdornmentsCase: () =>
+    require('../usecases/InputAdornmentsCase').InputAdornmentsCase,
   InputDemoFixture: () => require('./InputDemoFixture').InputDemoFixture,
   LabelDemoFixture: () => require('./LabelDemoFixture').LabelDemoFixture,
   LinearGradientDemoFixture: () =>
     require('./LinearGradientDemoFixture').LinearGradientDemoFixture,
   ListItemDemoFixture: () => require('./ListItemDemoFixture').ListItemDemoFixture,
   MenuDemoFixture: () => require('./MenuDemoFixture').MenuDemoFixture,
+  NumberFieldCase: () => require('../usecases/NumberFieldCase').NumberFieldCase,
+  PhoneFieldCase: () => require('../usecases/PhoneFieldCase').PhoneFieldCase,
   PopoverDemoFixture: () => require('./PopoverDemoFixture').PopoverDemoFixture,
   PopperDemoFixture: () => require('./PopperDemoFixture').PopperDemoFixture,
   PortalDemoFixture: () => require('./PortalDemoFixture').PortalDemoFixture,
