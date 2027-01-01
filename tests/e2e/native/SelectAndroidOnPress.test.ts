@@ -9,44 +9,30 @@
  * 1. The Select trigger can be tapped to open the sheet
  * 2. Tapping an item closes the sheet AND updates the selected value
  * 3. The change count increments (proving onValueChange was called)
- *
- * Note: This test is Android-specific - skip on iOS
  */
 
-import { by, device, element, expect, waitFor } from 'detox'
+import { by, element, expect, waitFor } from 'detox'
 import { safeLaunchApp, safeReloadApp } from './utils/detox'
 import { navigateToTestCase } from './utils/navigation'
 
 const testElement = (id: string) => element(by.id(id)).atIndex(0)
 
-// helper to skip tests on iOS
-const skipOnIOS = () => {
-  if (device.getPlatform() === 'ios') {
-    return true
-  }
-  return false
-}
-
 describe('SelectAndroidOnPress (#3436)', () => {
   beforeAll(async () => {
-    if (skipOnIOS()) return
     await safeLaunchApp({ newInstance: true })
   })
 
   beforeEach(async () => {
-    if (skipOnIOS()) return
     await safeReloadApp()
     await navigateToTestCase('SelectAndroidOnPress', 'select-android-trigger')
   })
 
   it('should render the test case screen', async () => {
-    if (skipOnIOS()) return
     await expect(testElement('select-android-title')).toBeVisible()
     await expect(testElement('select-android-trigger')).toBeVisible()
   })
 
   it('should open the Select sheet when trigger is tapped', async () => {
-    if (skipOnIOS()) return
     // tap the select trigger
     await testElement('select-android-trigger').tap()
 
@@ -60,7 +46,6 @@ describe('SelectAndroidOnPress (#3436)', () => {
   })
 
   it('should update value when item is tapped - THIS IS THE BUG TEST', async () => {
-    if (skipOnIOS()) return
     // verify initial state: no value selected, change count is 0
     await expect(testElement('select-android-selected-value')).toHaveText(
       'Selected value: (none)'
@@ -94,7 +79,6 @@ describe('SelectAndroidOnPress (#3436)', () => {
   })
 
   it('should allow multiple selections', async () => {
-    if (skipOnIOS()) return
     // first selection
     await testElement('select-android-trigger').tap()
     await waitFor(testElement('select-android-item-apple'))
