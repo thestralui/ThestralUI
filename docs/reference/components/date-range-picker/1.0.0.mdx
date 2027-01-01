@@ -1,0 +1,69 @@
+---
+title: DateRangePicker
+name: date-range-picker
+description: Choose two inclusive days and apply them together.
+component: DateRangePicker
+package: date-range-picker
+---
+
+Choose two inclusive days and apply them together.
+
+<LiveExample name="date-range-picker" />
+
+[View the example source and prop types](/components/date-range-picker/).
+
+## Book a stay
+
+```tsx
+import { useState } from 'react'
+import { DateRangePicker, type DateRange } from 'thestralui/date-range-picker'
+
+export function Stay() {
+  const [stay, setStay] = useState<DateRange | null>(null)
+  return <DateRangePicker label="Stay" value={stay} onValueChange={setStay} />
+}
+```
+
+A `DateRange` has two dates, `start` and `end`, both at local noon. To select one day, tap it twice. An earlier second day becomes the new start. A third tap begins another range. Cancel discards edits. Apply needs two available days, including when bounds change during editing. Clear returns `null`.
+
+The browser system look uses two date inputs. On iPhone, the native calendar marks the endpoints and days between them. Android shows the Material range dialog. Use [Calendar](/docs/components/calendar/) for a single day.
+
+## Form values
+
+Import `DateRangePicker` and `DateRangePickerProps` from `thestralui/date-range-picker`. Inside
+[Field](/docs/components/field/), Form submits a single `DateRange | null` value under
+the Field name. For a controlled field, update `value` when you accept a
+proposal. Only an accepted value reaches the form.
+
+## API reference
+
+### DateRangePicker
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the control.' },
+    { name: 'minimumDate', type: 'Date', description: 'First available day.' },
+    { name: 'maximumDate', type: 'Date', description: 'Last available day.' },
+    { name: 'firstDayOfWeek', type: 'WeekStart', description: 'Sunday is 0. Defaults to regional conventions.' },
+    { name: 'clearable', type: 'boolean', description: 'Show Clear when a range is selected. Defaults to true.' },
+    { name: 'loading', type: 'boolean', description: 'Suspend selection while loading.' },
+    { name: 'error', type: 'string', description: 'Display an error and prevent edits.' },
+    { name: 'emptyText', type: 'string', description: 'Prompt when no dates are selected.' },
+    { name: 'value', type: 'DateRange | null', description: 'Accepted value in controlled use.' },
+    { name: 'defaultValue', type: 'DateRange | null', description: 'Initial value in uncontrolled use.' },
+    { name: 'onValueChange', type: '(next: DateRange | null) => void', description: 'Receive the proposed value from a user edit.' },
+    { name: 'name', type: 'string', description: 'Field name when no parent supplies one.' },
+    { name: 'required', type: 'boolean', description: 'Require a value during Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Block edits and exclude the value from submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the value in the form and prevent changes.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when interaction begins.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when interaction ends.' },
+    { name: 'native', type: 'NativeValue', description: 'Use platform controls with true or the shared look with false. Phones follow app settings. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Layout direction.' },
+    { name: 'locale', type: 'string', description: 'Language tag for formatting and announcements.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the control.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Identifier for interaction tests.' },
+  ]}
+/>

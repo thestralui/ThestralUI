@@ -6,6 +6,7 @@
   "android": {
     "modules": [
       "ui.thestral.presentation.ThestralBehavioursModule",
+      "ui.thestral.presentation.ThestralCalendarModule",
       "ui.thestral.presentation.ThestralChartModule",
       "ui.thestral.presentation.ThestralComponentsModule",
       "ui.thestral.presentation.ThestralInkModule",
@@ -20,6 +21,7 @@
     "modules": [
       "ThestralAppearanceModule",
       "ThestralBehavioursModule",
+      "ThestralCalendarModule",
       "ThestralChartModule",
       "ThestralComponentsModule",
       "ThestralGlassModule",

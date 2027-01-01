@@ -1,17 +1,39 @@
 /** Optional translations. Each consuming component supplies its own defaults. */
 export interface AdditionMessages {
+  'calendar.choose'?: string
+  'calendar.end'?: string
+  'calendar.invalid'?: string
+  'calendar.selectDay'?: string
+  'calendar.start'?: string
+  'calendar.through'?: string
   'carousel.page'?: string
   'chart.hideData'?: string
   'chart.showData'?: string
   'code.invalid'?: string
   'code.progress'?: string
+  'color.blue'?: string
+  'color.green'?: string
+  'color.hex'?: string
+  'color.invalid'?: string
+  'color.red'?: string
+  'date.chooseMonth'?: string
+  'date.chooseYear'?: string
+  'date.day'?: string
+  'date.hour'?: string
+  'date.minute'?: string
+  'date.missingTime'?: string
+  'date.nextMonth'?: string
+  'date.period'?: string
+  'date.previousMonth'?: string
   'drawer.close'?: string
   'drawer.open'?: string
   'file.choose'?: string
   'file.drop'?: string
   'gauge.unavailable'?: string
+  'kit.apply'?: string
   'kit.cancel'?: string
   'kit.clear'?: string
+  'kit.close'?: string
   'kit.empty'?: string
   'kit.loading'?: string
   'kit.next'?: string
@@ -38,6 +60,7 @@ export interface AdditionMessages {
   'pick.type'?: string
   'pick.unavailable'?: string
   'pick.unnamed'?: string
+  'picker.position'?: string
   'player.buffering'?: string
   'player.interrupted'?: string
   'player.mute'?: string

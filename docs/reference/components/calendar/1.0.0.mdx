@@ -1,0 +1,66 @@
+---
+title: Calendar
+name: calendar
+description: Select one day in an inline calendar.
+component: Calendar
+package: calendar
+---
+
+Select one day in an inline calendar.
+
+<LiveExample name="calendar" />
+
+[View the example source and prop types](/components/calendar/).
+
+## Set a booking window
+
+```tsx
+import { Calendar } from 'thestralui/calendar'
+
+export function Arrival({ today }: { today: Date }) {
+  return <Calendar label="Arrival" minimumDate={today} />
+}
+```
+
+Leave the value empty to start on the current month. The selected day is returned at local noon, including on days when the clocks change. The time portion of each bound is ignored. On Android, the native cursor highlights a day even when the field is empty. Use Select to accept that day.
+
+Arrow keys move by day or week. Home and End follow the local week. Page Up and Page Down move by month, or year with Shift. The shared grid switches to a list when dates need more room. Use [DatePicker](/docs/components/date-picker/) for a time or [DateRangePicker](/docs/components/date-range-picker/) for both endpoints.
+
+## Form values
+
+Import `Calendar` and `CalendarProps` from `thestralui/calendar`. Inside
+[Field](/docs/components/field/), Form submits a single `Date | null` value under
+the Field name. For a controlled field, update `value` when you accept a
+proposal. Only an accepted value reaches the form.
+
+## API reference
+
+### Calendar
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the control.' },
+    { name: 'minimumDate', type: 'Date', description: 'First available local day.' },
+    { name: 'maximumDate', type: 'Date', description: 'Last available local day.' },
+    { name: 'firstDayOfWeek', type: 'WeekStart', description: 'Override the regional week start with Sunday as 0 through Saturday as 6.' },
+    { name: 'loading', type: 'boolean', description: 'Suspend editing while loading.' },
+    { name: 'error', type: 'string', description: 'Explain why editing is unavailable.' },
+    { name: 'emptyText', type: 'string', description: 'Prompt shown before selection.' },
+    { name: 'value', type: 'Date | null', description: 'Accepted value in controlled use.' },
+    { name: 'defaultValue', type: 'Date | null', description: 'Initial value in uncontrolled use.' },
+    { name: 'onValueChange', type: '(next: Date | null) => void', description: 'Receive the proposed value from a user edit.' },
+    { name: 'name', type: 'string', description: 'Field name when no parent supplies one.' },
+    { name: 'required', type: 'boolean', description: 'Require a value during Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Block edits and exclude the value from submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the value in the form and prevent changes.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when interaction begins.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when interaction ends.' },
+    { name: 'native', type: 'NativeValue', description: 'Use platform controls with true or the shared look with false. Phones follow app settings. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Layout direction.' },
+    { name: 'locale', type: 'string', description: 'Language tag for formatting and announcements.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the control.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Identifier for interaction tests.' },
+  ]}
+/>

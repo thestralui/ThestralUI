@@ -1,0 +1,61 @@
+---
+title: ColorPicker
+name: color-picker
+description: Choose an opaque sRGB color by swatch, hexadecimal code or RGB channels.
+component: ColorPicker
+package: color-picker
+---
+
+Choose an opaque sRGB color by swatch, hexadecimal code or RGB channels.
+
+<LiveExample name="color-picker" />
+
+[View the example source and prop types](/components/color-picker/).
+
+## Edit an accent color
+
+```tsx
+import { ColorPicker } from 'thestralui/color-picker'
+
+export function Accent() {
+  return <ColorPicker label="Accent" defaultValue="#175f82" />
+}
+```
+
+Enter a number sign and six hexadecimal digits. Each slider changes one channel from 0 to 255. While you edit, the preview keeps the last valid color. Apply requires all six digits and produces lowercase `#rrggbb`. Cancel discards the draft. Invalid incoming colors show an empty swatch and an error. Their repair draft starts at black, the default color.
+
+On phones the system look opens the platform color panel. Web uses a browser color input when `native` is true. These editors can send changes while open. For a consistent preview and confirmation step, import from `thestralui/color-picker/same-style`. Use `readOnly` to allow copying the accepted code.
+
+## Form values
+
+Import `ColorPicker` and `ColorPickerProps` from `thestralui/color-picker`. Inside
+[Field](/docs/components/field/), Form submits a single `string` value under
+the Field name. For a controlled field, update `value` when you accept a
+proposal. Only an accepted value reaches the form.
+
+## API reference
+
+### ColorPicker
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the control.' },
+    { name: 'androidFitContent', type: 'boolean', description: 'Keep the Android system button at its content width. Defaults to false.' },
+    { name: 'value', type: 'string', description: 'Accepted value in controlled use.' },
+    { name: 'defaultValue', type: 'string', description: 'Initial value in uncontrolled use.' },
+    { name: 'onValueChange', type: '(next: string) => void', description: 'Receive the proposed value from a user edit.' },
+    { name: 'name', type: 'string', description: 'Field name when no parent supplies one.' },
+    { name: 'required', type: 'boolean', description: 'Require a value during Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Block edits and exclude the value from submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the value in the form and prevent changes.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when interaction begins.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when interaction ends.' },
+    { name: 'native', type: 'NativeValue', description: 'Use platform controls with true or the shared look with false. Phones follow app settings. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Layout direction.' },
+    { name: 'locale', type: 'string', description: 'Language tag for formatting and announcements.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the control.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Identifier for interaction tests.' },
+  ]}
+/>

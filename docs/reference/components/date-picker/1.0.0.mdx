@@ -1,0 +1,67 @@
+---
+title: DatePicker
+name: date-picker
+description: Choose a local date, time, or both.
+component: DatePicker
+package: date-picker
+---
+
+Choose a local date, time, or both.
+
+<LiveExample name="date-picker" />
+
+[View the example source and prop types](/components/date-picker/).
+
+## Choose a presentation
+
+Use the compact trigger for a booking form. Apply commits the draft and Cancel discards it. The inline calendar and wheels commit each edit immediately. Platform pickers follow their own confirmation rules. Import from `thestralui/date-picker/same-style` to always draw the shared control.
+
+```tsx
+import { DatePicker } from 'thestralui/date-picker'
+
+export function Visit({ today }: { today: Date }) {
+  return <DatePicker label="Visit" mode="datetime" minimumDate={today} defaultValue={today} />
+}
+```
+
+Dates use the local Gregorian calendar. Date edits preserve the time and clamp to an inclusive boundary on a partially available day. Time edits reset seconds and milliseconds. The shared editor reports a skipped daylight-saving time and uses the earlier occurrence when a new time repeats. Supply a date when rendering on the server to show a stable initial value. Without one, the control waits for local time on the client.
+
+Use the arrow keys to move through days and weeks. Home and End follow the local week. Page Up and Page Down change month, or year with Shift. See also [Calendar](/docs/components/calendar/) and [DateRangePicker](/docs/components/date-range-picker/).
+
+## Form values
+
+Import `DatePicker` and `DatePickerProps` from `thestralui/date-picker`. Inside
+[Field](/docs/components/field/), Form submits a single `Date` value under
+the Field name. For a controlled field, update `value` when you accept a
+proposal. Only an accepted value reaches the form.
+
+## API reference
+
+### DatePicker
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the control.' },
+    { name: 'mode', type: "'date' | 'time' | 'datetime'", description: 'Choose date by default, time only, or both.' },
+    { name: 'presentation', type: "'compact' | 'inline' | 'wheels'", description: 'Compact by default.' },
+    { name: 'minimumDate', type: 'Date', description: 'First permitted instant.' },
+    { name: 'maximumDate', type: 'Date', description: 'Last permitted instant. A reversed interval collapses to the minimum.' },
+    { name: 'firstDayOfWeek', type: 'WeekStart', description: 'Sunday is 0. The shared grid defaults to the locale. Platform dialogs can use their own settings.' },
+    { name: 'value', type: 'Date', description: 'Accepted value in controlled use.' },
+    { name: 'defaultValue', type: 'Date', description: 'Initial value in uncontrolled use.' },
+    { name: 'onValueChange', type: '(next: Date) => void', description: 'Receive the proposed value from a user edit.' },
+    { name: 'name', type: 'string', description: 'Field name when no parent supplies one.' },
+    { name: 'required', type: 'boolean', description: 'Require a value during Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Block edits and exclude the value from submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the value in the form and prevent changes.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when interaction begins.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when interaction ends.' },
+    { name: 'native', type: 'NativeValue', description: 'Use platform controls with true or the shared look with false. Phones follow app settings. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Layout direction.' },
+    { name: 'locale', type: 'string', description: 'Language tag for formatting and announcements.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the control.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Identifier for interaction tests.' },
+  ]}
+/>

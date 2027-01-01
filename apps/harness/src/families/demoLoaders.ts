@@ -12,6 +12,7 @@ export const demoLoaders = {
   AvatarDemoFixture: () => require('./AvatarDemoFixture').AvatarDemoFixture,
   AvatarGroupCase: () => require('../usecases/AvatarGroupCase').AvatarGroupCase,
   ButtonDemoFixture: () => require('./ButtonDemoFixture').ButtonDemoFixture,
+  CalendarCase: () => require('../usecases/CalendarCase').CalendarCase,
   CardDemoFixture: () => require('./CardDemoFixture').CardDemoFixture,
   CarouselCase: () => require('../usecases/CarouselCase').CarouselCase,
   ChartCase: () => require('../usecases/ChartCase').ChartCase,
@@ -19,8 +20,11 @@ export const demoLoaders = {
   CodeInputCase: () => require('../usecases/CodeInputCase').CodeInputCase,
   CollapsibleDemoFixture: () =>
     require('./CollapsibleDemoFixture').CollapsibleDemoFixture,
+  ColorPickerCase: () => require('../usecases/ColorPickerCase').ColorPickerCase,
   ContextMenuDemoFixture: () =>
     require('./ContextMenuDemoFixture').ContextMenuDemoFixture,
+  DatePickerCase: () => require('../usecases/DatePickerCase').DatePickerCase,
+  DateRangePickerCase: () => require('../usecases/DateRangePickerCase').DateRangePickerCase,
   DialogDemoFixture: () => require('./DialogDemoFixture').DialogDemoFixture,
   DismissableDemoFixture: () =>
     require('./DismissableDemoFixture').DismissableDemoFixture,
@@ -46,6 +50,7 @@ export const demoLoaders = {
   MenuDemoFixture: () => require('./MenuDemoFixture').MenuDemoFixture,
   NumberFieldCase: () => require('../usecases/NumberFieldCase').NumberFieldCase,
   PhoneFieldCase: () => require('../usecases/PhoneFieldCase').PhoneFieldCase,
+  PickerCase: () => require('../usecases/PickerCase').PickerCase,
   PopoverDemoFixture: () => require('./PopoverDemoFixture').PopoverDemoFixture,
   PopperDemoFixture: () => require('./PopperDemoFixture').PopperDemoFixture,
   PortalDemoFixture: () => require('./PortalDemoFixture').PortalDemoFixture,
@@ -73,6 +78,7 @@ export const demoLoaders = {
   SlotDemoFixture: () => require('./SlotDemoFixture').SlotDemoFixture,
   SpacerDemoFixture: () => require('./SpacerDemoFixture').SpacerDemoFixture,
   StacksDemoFixture: () => require('./StacksDemoFixture').StacksDemoFixture,
+  StepperCase: () => require('../usecases/StepperCase').StepperCase,
   StepsCase: () => require('../usecases/StepsCase').StepsCase,
   SurfaceDemoFixture: () => require('./SurfaceDemoFixture').SurfaceDemoFixture,
   SwipeActionRowCase: () => require('../usecases/SwipeActionRowCase').SwipeActionRowCase,
