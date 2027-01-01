@@ -72,6 +72,12 @@
         "AdaptLiveSlotSpike > renders slot content as plain children inside a no-portal Sheet target with working touch coordinates",
         "AdaptLiveSlotSpike > state preservation characterization matches the measured v2 baseline"
       ],
+      "tests/e2e/native/Combobox.test.ts": [
+        "Combobox > searches a drawn sheet and removes a system token"
+      ],
+      "tests/e2e/native/CommandPalette.test.ts": [
+        "CommandPalette > runs commands in an inline search inside both dialogs"
+      ],
       "tests/e2e/native/CompilerExtraction.test.ts": [
         "CompilerExtraction > should benchmark optimized vs non-optimized with shuffled median samples",
         "CompilerExtraction > should render and respond to theme changes"
@@ -85,6 +91,9 @@
         "control bounds on native hosts > keeps the system checkbox disabled",
         "control bounds on native hosts > lays out system radio controls side by side",
         "control bounds on native hosts > presents a vertical system slider"
+      ],
+      "tests/e2e/native/DataTable.test.ts": [
+        "DataTable > keeps selections across pages and switches to compact system records"
       ],
       "tests/e2e/native/DialogSheetAdaptHandoff.test.ts": [
         "DialogSheetAdaptHandoff > keeps the adapted Dialog content instance alive when close is interrupted by reopen",
@@ -162,6 +171,9 @@
         "NestedPressExclusive > should fire only the child on child tap",
         "NestedPressExclusive > should fire the parent when tapping outside the child button",
         "NestedPressExclusive > should render the test case screen"
+      ],
+      "tests/e2e/native/Pagination.test.ts": [
+        "Pagination > accepts a drawn page and keeps the controlled system page after refusal"
       ],
       "tests/e2e/native/PointerEvents.test.ts": [
         "PointerEvents > should fire pointerDown and pointerUp on tap",
@@ -322,6 +334,9 @@
         "ThemeUpdate values > flip back to light keeps the base patch value",
         "ThemeUpdate values > patch under dark: dark bucket wins, literal pair stays dynamic, reference deopts",
         "ThemeUpdate values > un-patching restores config values and the config pair"
+      ],
+      "tests/e2e/native/Tree.test.ts": [
+        "Tree > retains a collapsed selection and retries a separate branch in the system look"
       ],
       "tests/e2e/native/check-rngh-status.test.ts": [
         "RNGH Status Check > should show RNGH status on home screen"
@@ -343,6 +358,12 @@
         "AdaptLiveSlotSpike > renders slot content as plain children inside a no-portal Sheet target with working touch coordinates",
         "AdaptLiveSlotSpike > state preservation characterization matches the measured v2 baseline"
       ],
+      "tests/e2e/native/Combobox.test.ts": [
+        "Combobox > searches a drawn sheet and removes a system token"
+      ],
+      "tests/e2e/native/CommandPalette.test.ts": [
+        "CommandPalette > runs commands in an inline search inside both dialogs"
+      ],
       "tests/e2e/native/CompilerExtraction.test.ts": [
         "CompilerExtraction > should benchmark optimized vs non-optimized with shuffled median samples",
         "CompilerExtraction > should render and respond to theme changes"
@@ -356,6 +377,9 @@
         "control bounds on native hosts > keeps the system checkbox disabled",
         "control bounds on native hosts > lays out system radio controls side by side",
         "control bounds on native hosts > presents a vertical system slider"
+      ],
+      "tests/e2e/native/DataTable.test.ts": [
+        "DataTable > keeps selections across pages and switches to compact system records"
       ],
       "tests/e2e/native/DialogSheetAdaptHandoff.test.ts": [
         "DialogSheetAdaptHandoff > keeps the adapted Dialog content instance alive when close is interrupted by reopen",
@@ -433,6 +457,9 @@
         "NestedPressExclusive > should fire only the child on child tap",
         "NestedPressExclusive > should fire the parent when tapping outside the child button",
         "NestedPressExclusive > should render the test case screen"
+      ],
+      "tests/e2e/native/Pagination.test.ts": [
+        "Pagination > accepts a drawn page and keeps the controlled system page after refusal"
       ],
       "tests/e2e/native/PointerEvents.test.ts": [
         "PointerEvents > should fire pointerDown and pointerUp on tap",
@@ -593,6 +620,9 @@
         "ThemeUpdate values > flip back to light keeps the base patch value",
         "ThemeUpdate values > patch under dark: dark bucket wins, literal pair stays dynamic, reference deopts",
         "ThemeUpdate values > un-patching restores config values and the config pair"
+      ],
+      "tests/e2e/native/Tree.test.ts": [
+        "Tree > retains a collapsed selection and retries a separate branch in the system look"
       ],
       "tests/e2e/native/check-rngh-status.test.ts": [
         "RNGH Status Check > should show RNGH status on home screen"
@@ -1928,6 +1958,15 @@
       "tests/web/CombinedFormScreen.test.tsx": [
         "reviews, revises and saves notification preferences"
       ],
+      "tests/web/Combobox.test.tsx": [
+        "distinguishes duplicate labels, preserves composition and dismisses without selection",
+        "keeps the active virtual result mounted while the editor has focus",
+        "the remote owner discards late results and keeps selected labels"
+      ],
+      "tests/web/CommandPalette.test.tsx": [
+        "opens by shortcut and repeats a keyboard command after returning focus",
+        "respects a higher modal and consumes one Escape per layer"
+      ],
       "tests/web/CompatBrowser.test.ts": [
         "Dimensions observes the visual viewport until the subscription is removed",
         "Space activates custom selection and menu roles",
@@ -2191,6 +2230,11 @@
         "parentElement exists on child ref",
         "parentNode exists on child ref",
         "textContent returns text from Text component"
+      ],
+      "tests/web/DataTable.test.tsx": [
+        "keeps pinned columns at logical edges in a zoomed RTL system table",
+        "keeps the newest response when jumping through a million remote invoices",
+        "uses real table semantics, stable ties and a keyboard-operated mixed page selector"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -2885,6 +2929,10 @@
         "an inherited RTL menubar contains its trigger and separates adjacent actions",
         "keeps the edge overlay and its actions on screen",
         "keeps the lazy overlay and its actions on screen"
+      ],
+      "tests/web/Pagination.test.tsx": [
+        "keeps focus and one copy of each endpoint through a keyboard change",
+        "retains real links for ordinary and modified clicks"
       ],
       "tests/web/PaletteEdits.test.ts": [
         "a rejected CSS rule leaves the identifier available for a valid rule",
@@ -3726,6 +3774,10 @@
         "Transform Media Query Merge > media query x OVERWRITES base value (not cumulative)",
         "Transform Media Query Merge > runtime prop media query x OVERWRITES base value",
         "Transform Media Query Merge > viewport resize updates transform correctly"
+      ],
+      "tests/web/Tree.test.tsx": [
+        "keeps one tab stop and restores selected descendants after a collapse",
+        "mirrors branch keys and retries one system branch at narrow widths"
       ],
       "tests/web/UseTheme.test.tsx": [
         "useTheme() returns right values"
@@ -4204,6 +4256,15 @@
       "tests/web/CombinedFormScreen.test.tsx": [
         "reviews, revises and saves notification preferences"
       ],
+      "tests/web/Combobox.test.tsx": [
+        "distinguishes duplicate labels, preserves composition and dismisses without selection",
+        "keeps the active virtual result mounted while the editor has focus",
+        "the remote owner discards late results and keeps selected labels"
+      ],
+      "tests/web/CommandPalette.test.tsx": [
+        "opens by shortcut and repeats a keyboard command after returning focus",
+        "respects a higher modal and consumes one Escape per layer"
+      ],
       "tests/web/CompatBrowser.test.ts": [
         "Dimensions observes the visual viewport until the subscription is removed",
         "Space activates custom selection and menu roles",
@@ -4467,6 +4528,11 @@
         "parentElement exists on child ref",
         "parentNode exists on child ref",
         "textContent returns text from Text component"
+      ],
+      "tests/web/DataTable.test.tsx": [
+        "keeps pinned columns at logical edges in a zoomed RTL system table",
+        "keeps the newest response when jumping through a million remote invoices",
+        "uses real table semantics, stable ties and a keyboard-operated mixed page selector"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -5161,6 +5227,10 @@
         "an inherited RTL menubar contains its trigger and separates adjacent actions",
         "keeps the edge overlay and its actions on screen",
         "keeps the lazy overlay and its actions on screen"
+      ],
+      "tests/web/Pagination.test.tsx": [
+        "keeps focus and one copy of each endpoint through a keyboard change",
+        "retains real links for ordinary and modified clicks"
       ],
       "tests/web/PaletteEdits.test.ts": [
         "a rejected CSS rule leaves the identifier available for a valid rule",
@@ -6002,6 +6072,10 @@
         "Transform Media Query Merge > media query x OVERWRITES base value (not cumulative)",
         "Transform Media Query Merge > runtime prop media query x OVERWRITES base value",
         "Transform Media Query Merge > viewport resize updates transform correctly"
+      ],
+      "tests/web/Tree.test.tsx": [
+        "keeps one tab stop and restores selected descendants after a collapse",
+        "mirrors branch keys and retries one system branch at narrow widths"
       ],
       "tests/web/UseTheme.test.tsx": [
         "useTheme() returns right values"
@@ -6341,6 +6415,15 @@
       "tests/web/CombinedFormScreen.test.tsx": [
         "reviews, revises and saves notification preferences"
       ],
+      "tests/web/Combobox.test.tsx": [
+        "distinguishes duplicate labels, preserves composition and dismisses without selection",
+        "keeps the active virtual result mounted while the editor has focus",
+        "the remote owner discards late results and keeps selected labels"
+      ],
+      "tests/web/CommandPalette.test.tsx": [
+        "opens by shortcut and repeats a keyboard command after returning focus",
+        "respects a higher modal and consumes one Escape per layer"
+      ],
       "tests/web/CompatBrowser.test.ts": [
         "Dimensions observes the visual viewport until the subscription is removed",
         "Space activates custom selection and menu roles",
@@ -6604,6 +6687,11 @@
         "parentElement exists on child ref",
         "parentNode exists on child ref",
         "textContent returns text from Text component"
+      ],
+      "tests/web/DataTable.test.tsx": [
+        "keeps pinned columns at logical edges in a zoomed RTL system table",
+        "keeps the newest response when jumping through a million remote invoices",
+        "uses real table semantics, stable ties and a keyboard-operated mixed page selector"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -7298,6 +7386,10 @@
         "an inherited RTL menubar contains its trigger and separates adjacent actions",
         "keeps the edge overlay and its actions on screen",
         "keeps the lazy overlay and its actions on screen"
+      ],
+      "tests/web/Pagination.test.tsx": [
+        "keeps focus and one copy of each endpoint through a keyboard change",
+        "retains real links for ordinary and modified clicks"
       ],
       "tests/web/PaletteEdits.test.ts": [
         "a rejected CSS rule leaves the identifier available for a valid rule",
@@ -8139,6 +8231,10 @@
         "Transform Media Query Merge > media query x OVERWRITES base value (not cumulative)",
         "Transform Media Query Merge > runtime prop media query x OVERWRITES base value",
         "Transform Media Query Merge > viewport resize updates transform correctly"
+      ],
+      "tests/web/Tree.test.tsx": [
+        "keeps one tab stop and restores selected descendants after a collapse",
+        "mirrors branch keys and retries one system branch at narrow widths"
       ],
       "tests/web/UseTheme.test.tsx": [
         "useTheme() returns right values"
@@ -11237,6 +11333,25 @@
         "rejects a settings screen with a disconnected confirmation button",
         "reviews edits, confirms submission and displays the saved preferences in a sheet"
       ],
+      "tests/components/Combobox.web.test.tsx": [
+        "bounds ten thousand results, pins the active option and requests the last page once",
+        "connects a portaled listbox to one focused editor and returns to the selected label",
+        "defers keyword filtering and Enter until composition ends in RTL",
+        "keeps one focus session when Backspace enters a token and leaves on final blur",
+        "keeps the chosen text available for copying in read-only mode",
+        "manual results respect loading, error and read-only while preserving unknown IDs",
+        "owner refusal keeps query, selection and visibility independent",
+        "rejects duplicate option IDs at authoring time",
+        "retains ordered IDs, a missing label and a refused edit in a typed form",
+        "retains the label when clearing a manual query drops that result in the same event",
+        "selects duplicate labels by ID, skips disabled rows and submits no query"
+      ],
+      "tests/components/CommandPalette.web.test.tsx": [
+        "disabled commands cannot open the palette by keyboard",
+        "does not run a refused command or replay it on a later owner close",
+        "runs an enabled command once after focus returns and allows a repeat",
+        "uses a scoped shortcut, rejects stale options and dismisses in two stages in RTL"
+      ],
       "tests/components/CompactControlFrame.native.test.tsx": [
         "compact marks retain their sizes and the larger hosts own interaction"
       ],
@@ -11315,6 +11430,16 @@
         "a standalone iOS radio identifies its actionable cell instead of the list wrapper",
         "core system controls preserve a nested checklist and forward native actions",
         "core system hosts forward label, shape, placeholder and empty state configuration"
+      ],
+      "tests/components/DataTable.web.test.tsx": [
+        "groups radios per table and submits the accepted uncontrolled ID during the change",
+        "keeps explicitly unsortable columns fixed and rejects duplicate identities",
+        "keeps refused sort, page and single selection out of the visible and submitted state",
+        "keeps the supplied remote page intact and retains off-page IDs with Arabic digits in RTL",
+        "permits read-only navigation, blocks disabled edits and preserves headers across status changes",
+        "prunes deleted local selections and clamps a shrinking total without emitting navigation",
+        "selects only enabled page rows, validates required and preserves the order across pages",
+        "sorts the complete data before paging, keeps ties stable and resets the page after sorting"
       ],
       "tests/components/DebugProfile.web.test.tsx": [
         "debug=\"profile\" renders in development when no profiling timer is installed"
@@ -14068,6 +14193,13 @@
         "a large RTL carousel has one keyboard stop, five visible pages and localized values",
         "horizontal scrubbing keeps its original page when the five visible dots move"
       ],
+      "tests/components/Pagination.web.test.tsx": [
+        "clamps a shrinking total without notifying the owner and hides trivial ranges",
+        "keeps bounded links, modified clicks and refused requests independent",
+        "mirrors arrows and localizes digits in RTL",
+        "renders endpoints once and fills one-page gaps with numbers",
+        "restores focus to the new current page only when a focused page disappears"
+      ],
       "tests/components/PaintedSurfaces.native.test.tsx": [
         "VoiceOver can reach the spinner name on its accessible wrapper",
         "a gradient clips only the rounded fill, leaving keyboard focus visible (brush false)",
@@ -15785,6 +15917,14 @@
         "explicit line counts override the compact label default at each scale",
         "mounted controls reflow at AX5 fontSize, retain their actions and restore the default layout",
         "mounted controls reflow at AX5 zoom, retain their actions and restore the default layout"
+      ],
+      "tests/components/Tree.web.test.tsx": [
+        "allows RTL traversal in a read-only tree and restores focus after an owner collapse",
+        "ignores a late child while its branch is closed and keeps siblings usable after failure",
+        "keeps the accepted single ID and expansion when both proposals are refused",
+        "prioritizes whole-tree errors and keeps accepted IDs through loading and empty results",
+        "reaches the last of twenty thousand nested nodes without recursing or following a cycle",
+        "validates one ordered value and submits selected children even when collapsed"
       ],
       "tests/components/TypeScale.native.test.tsx": [
         "a larger paragraph font removes stale default leading",
