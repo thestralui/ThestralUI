@@ -1,5 +1,14 @@
-import { AppState, BackHandler, type GestureResponderEvent } from 'react-native'
+import { AppState, BackHandler } from 'react-native'
 import type { DragOwner, DragPoint } from '@thestralui/contracts/input/drag'
+import type { Contact } from '@thestralui/contracts/input/gestures'
+
+type Sample = Pick<Contact, 'pageX' | 'pageY'> & {
+  locationX: number
+  locationY: number
+  timestamp: number
+  touches: readonly unknown[]
+}
+type Touch = { nativeEvent: Sample }
 
 type Translation = {
   translationX: number
@@ -10,7 +19,7 @@ type Translation = {
 }
 
 export function responderSession(owner: DragOwner, gesture: boolean) {
-  let first: GestureResponderEvent['nativeEvent'] | undefined
+  let first: Sample | undefined
   let last: typeof first
   let off: (() => void) | undefined
   let active = false
@@ -27,7 +36,7 @@ export function responderSession(owner: DragOwner, gesture: boolean) {
     release()
     owner.cancel()
   }
-  function start({ nativeEvent: event }: GestureResponderEvent) {
+  function start({ nativeEvent: event }: Touch) {
     if (event.touches.length !== 1) return cancel()
     release()
     first = last = event
@@ -44,7 +53,7 @@ export function responderSession(owner: DragOwner, gesture: boolean) {
       state.remove()
     }
   }
-  function point(event: GestureResponderEvent['nativeEvent']): DragPoint {
+  function point(event: Sample): DragPoint {
     const dt = Math.max(1, event.timestamp - last!.timestamp)
     const dx = event.pageX - first!.pageX
     const dy = event.pageY - first!.pageY
@@ -53,12 +62,12 @@ export function responderSession(owner: DragOwner, gesture: boolean) {
     last = event
     return { x: first!.locationX + dx, y: first!.locationY + dy, dx, dy, vx, vy }
   }
-  function move({ nativeEvent: event }: GestureResponderEvent) {
+  function move({ nativeEvent: event }: Touch) {
     if (event.touches.length > 1) cancel()
     if (!first) return false
     return owner.move(point(event))
   }
-  function finish({ nativeEvent: event }: GestureResponderEvent) {
+  function finish({ nativeEvent: event }: Touch) {
     if (!first || active || interrupted) return
     owner.end(point(event))
     release()
