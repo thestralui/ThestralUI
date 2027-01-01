@@ -13,6 +13,7 @@ import { Text, View } from '../../../styling/types/native-view'
 import type { ThestralUIElement } from '../../../styling/types/types'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { PresentationButton } from '../../actions/button/presentation-button'
+import { DrawnControlSymbol } from '../../media/icon/drawn-control-symbol'
 import { XStack } from '../../layout/stack'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
 import { FieldBoundary } from '../field/field-boundary'
@@ -101,9 +102,7 @@ function Actions({
           repeated.current = false
         }}
       >
-        <Text fontSize={22} color="color">
-          {sign > 0 ? '+' : '−'}
-        </Text>
+        <DrawnControlSymbol name={sign > 0 ? 'plus' : 'minus'} size={20} />
       </PresentationButton>
     )
   }

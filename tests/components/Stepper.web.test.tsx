@@ -5,14 +5,14 @@ import type { ReactNode } from 'react'
 import { Field, Form } from 'thestralui'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
+import { Stepper } from 'thestralui/stepper'
+import { Stepper as Drawn } from 'thestralui/stepper/same-style'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 const wrap = (children: ReactNode) => (
   <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
 )
 afterEach(cleanup)
-import { Stepper } from 'thestralui/stepper'
-import { Stepper as Drawn } from 'thestralui/stepper/same-style'
 
 test('snaps from the minimum and keeps logical arrows in RTL', () => {
   const change = vi.fn()
