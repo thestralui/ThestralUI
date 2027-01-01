@@ -56,7 +56,7 @@ export function safeLink(value: string) {
   // and backslashes so the OS and the browser agree about the protocol.
   if (
     !/^(?:https?:\/\/[^/?#]+|mailto:.+|tel:.+)/i.test(href) ||
-    /[\s\u0000-\u001f\u007f-\u009f<>"\\]/u.test(href)
+    /[\s\p{Cc}<>"\\]/u.test(href)
   )
     return
   return href

@@ -21,18 +21,13 @@ export function Chart(props: ChartProps) {
   return <ChartFrame {...props} system={false} />
 }
 
-export function ChartFrame({
-  system,
-  host: Host,
-  ...props
-}: ChartProps & { system: boolean; host?: ComponentType<HostProps> }) {
-  const { data, domain, mark, label, xAxisLabel, yAxisLabel, summary, testID } = props
+export function ChartFrame(
+  props: ChartProps & { system: boolean; host?: ComponentType<HostProps> }
+) {
+  const { system, host: Host, label, xAxisLabel, yAxisLabel, summary, testID } = props
   const direction = useDirection(props.direction)
   const locale = props.locale ?? pageLanguage?.()
-  const model = useMemo(
-    () => chartModel({ label, mark, xAxisLabel, yAxisLabel, data, domain, locale }),
-    [label, mark, xAxisLabel, yAxisLabel, data, domain, locale]
-  )
+  const model = useMemo(() => chartModel({ ...props, locale }), [props, locale])
   const total = model.points.length
   const [selected, setSelected] = useState(0)
   const current = selected < total ? selected : 0

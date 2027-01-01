@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
-import { cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, expect, test } from 'vitest'
 import { Gauge, GaugeGroup } from 'thestralui/gauge'
 import { Gauge as Fixed, GaugeGroup as FixedGroup } from 'thestralui/gauge/same-style'
 import { MessageProvider } from 'thestralui/styling'

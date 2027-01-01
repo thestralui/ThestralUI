@@ -34,19 +34,19 @@
       "require": "./dist/cjs/index.cjs",
       "default": "./dist/esm/index.mjs"
     },
-    "./*": {
-      "types": "./types/*.d.ts",
+    "./document": {
+      "types": "./types/document.d.ts",
       "thestralui-compiler": {
-        "import": "./dist/esm/*.mjs",
-        "require": "./dist/cjs/*.cjs",
-        "default": "./dist/esm/*.mjs"
+        "import": "./dist/esm/document.mjs",
+        "require": "./dist/cjs/document.cjs",
+        "default": "./dist/esm/document.mjs"
       },
-      "react-native": "./dist/esm/*.native.js",
-      "browser": "./dist/esm/*.mjs",
-      "module": "./dist/esm/*.mjs",
-      "import": "./dist/esm/*.mjs",
-      "require": "./dist/cjs/*.cjs",
-      "default": "./dist/esm/*.mjs"
+      "react-native": "./dist/esm/document.native.js",
+      "browser": "./dist/esm/document.mjs",
+      "module": "./dist/esm/document.mjs",
+      "import": "./dist/esm/document.mjs",
+      "require": "./dist/cjs/document.cjs",
+      "default": "./dist/esm/document.mjs"
     }
   },
   "publishConfig": {},

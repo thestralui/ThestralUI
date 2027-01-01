@@ -22,7 +22,7 @@ export function EditorFrame({
     )
     const component =
       !missing &&
-      optionalNativeView<Omit<ShortcutFrameProps, 'editor' | 'parse'>>(
+      optionalNativeView<Omit<ShortcutFrameProps, 'editor' | 'parse' | 'children'>>(
         modules[module],
         module
       )
@@ -32,5 +32,5 @@ export function EditorFrame({
       )
     return component
   }, [runtime])
-  return createElement(Frame, { editable, onShortcut, style, children })
+  return createElement(Frame, { editable, onShortcut, style }, children)
 }

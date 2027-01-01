@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
 import { Chart, type ChartProps } from 'thestralui/chart'
 import { Chart as FixedChart } from 'thestralui/chart/same-style'
 import { MessageProvider } from 'thestralui/styling'
