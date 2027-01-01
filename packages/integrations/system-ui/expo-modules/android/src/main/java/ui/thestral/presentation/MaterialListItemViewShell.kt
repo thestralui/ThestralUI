@@ -138,6 +138,8 @@ private class MaterialListRow(context: Context) : FrameLayout(context) {
     // font padding at the top and bottom of each individual label.
     includeFontPadding = false
     gravity = Gravity.CENTER_VERTICAL
+    // Follow the row's indentation even when its text starts in another script.
+    textAlignment = TEXT_ALIGNMENT_VIEW_START
     minHeight = lineHeight
     setSingleLine(false)
   }
