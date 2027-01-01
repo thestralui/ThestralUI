@@ -142,7 +142,7 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
   }, [direction])
   const mark = Math.max(12, Math.round(table.text.token.size * 0.75))
   function cell(column?: Column<T>): CSSProperties {
-    const pin = column ? (narrow ? undefined : column.pin) : 'start'
+    const pin = narrow ? undefined : column ? column.pin : 'start'
     const offset = column ? layout.offsets.get(column.id) : 0
     const width = column ? layout.width(column) : selectorWidth
     return {
