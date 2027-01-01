@@ -68,6 +68,8 @@ export interface AdditionMessages {
     'pick.unnamed'?: string;
     'picker.position'?: string;
     'player.buffering'?: string;
+    'player.captions'?: string;
+    'player.fullscreen'?: string;
     'player.interrupted'?: string;
     'player.mute'?: string;
     'player.network'?: string;

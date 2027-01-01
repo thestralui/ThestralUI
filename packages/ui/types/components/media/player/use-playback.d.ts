@@ -12,6 +12,10 @@ export declare function usePlayback(props: PlayerProps, kind: 'audio' | 'video',
     error: PlayerError | undefined;
     interrupted: boolean;
     ended: boolean;
+    videoControls: {
+        fullscreen?: () => void;
+        captions?: (visible: boolean) => void;
+    };
     snapshot: Playback;
 };
 //# sourceMappingURL=use-playback.d.ts.map

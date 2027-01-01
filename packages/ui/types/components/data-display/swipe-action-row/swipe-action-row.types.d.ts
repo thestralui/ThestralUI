@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
-import type { RowAction } from '../../../behaviors/gestures/behaviourTypes.js';
+import type { RowAction as PlatformAction } from '../../../behaviors/gestures/behaviourTypes.js';
 import type { Named } from '../../control.types.js';
-export type { RowAction };
+export type RowAction = PlatformAction & {
+    /** The shared action uses the accent by default. Destructive actions always use danger. */
+    tone?: 'neutral' | 'accent' | 'danger';
+};
 export type SwipeActionRowProps = Named & {
     children: ReactNode;
     action: RowAction;

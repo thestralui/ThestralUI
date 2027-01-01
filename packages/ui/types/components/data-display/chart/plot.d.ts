@@ -3,7 +3,7 @@ import { type Series } from './projection.model.js';
 type PlotProps = ChartProps & {
     model: Series;
     height: number;
-    index: number;
+    index?: number;
     inspect: (index: number) => void;
     total: number;
     start: number;

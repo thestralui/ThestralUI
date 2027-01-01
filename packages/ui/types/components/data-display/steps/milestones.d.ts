@@ -5,6 +5,8 @@ type Props = MilestoneListProps & {
     system: boolean;
     children?: ReactNode;
     current?: number;
+    orientation?: 'vertical' | 'horizontal';
+    marker?: (index: number) => ReactNode;
     describe?: (index: number) => string;
 };
 export declare function Milestones(props: Props): import("react").JSX.Element;
