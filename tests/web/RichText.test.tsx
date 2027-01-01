@@ -6,6 +6,33 @@ test.beforeEach(async ({ page }) => {
   await setupPage(page, { type: 'useCase', name: 'RichTextCase' })
 })
 
+test('wraps every format into the toolbar without horizontal scrolling', async ({
+  page,
+}) => {
+  const toolbars = page.getByRole('group', { name: 'Formatting' })
+  await expect(toolbars).toHaveCount(2)
+  for (const toolbar of await toolbars.all()) {
+    const buttons = toolbar.getByRole('button')
+    await expect(buttons).toHaveCount(17)
+    await expect(buttons.locator('svg')).toHaveCount(17)
+    for (const name of ['Heading 1', 'Heading 6', 'Bulleted list', 'Numbered list']) {
+      await expect(toolbar.getByRole('button', { name })).toBeVisible()
+    }
+    expect(
+      await toolbar.evaluate((bar) => {
+        const bounds = bar.getBoundingClientRect()
+        const rects = Array.from(bar.querySelectorAll('button'), (button) =>
+          button.getBoundingClientRect()
+        )
+        return (
+          rects.every((rect) => rect.left >= bounds.left && rect.right <= bounds.right) &&
+          rects[0]!.top < rects[rects.length - 1]!.top
+        )
+      })
+    ).toBe(true)
+  }
+})
+
 test('formats a selection and follows keyboard undo and redo on a narrow screen', async ({
   page,
 }) => {
