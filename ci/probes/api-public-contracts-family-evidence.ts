@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { basename } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { createProcessor } from '@mdx-js/mdx'
 import ts from 'typescript-api'
 
@@ -33,11 +33,31 @@ export function evidenceIndex(paths: string[], fixtures: string[]) {
   const checker = program.getTypeChecker()
   const references = new Map<string, Set<string>>()
   const launches = new Map<string, Set<string>>()
+  const renderedFixtures = new Map<string, string>()
   const byName = new Map(
     fixtures.map((path) => [basename(path).replace(/\.[^.]+$/, ''), path])
   )
+  // A FooCase can wrap the matching FooFixture in a demo frame. Follow only
+  // that local named export, and only when its imported binding is a JSX tag.
+  function pairedFixture(path: string) {
+    if (!path.endsWith('Case.tsx')) return
+    const name = basename(path, 'Case.tsx') + 'Fixture'
+    const specifier = '../families/' + name
+    const target = join(dirname(path), specifier + '.tsx')
+    if (byName.get(name) !== target) return
+    const source = program.getSourceFile(target)
+    const symbol = source && checker.getSymbolAtLocation(source)
+    if (
+      symbol &&
+      checker
+        .getExportsOfModule(symbol)
+        .some((s) => s.name === name && (s.flags & ts.SymbolFlags.Value) !== 0)
+    )
+      return { target, key: specifier + ':' + name }
+  }
   for (const path of all) {
     const file = program.getSourceFile(path)!
+    const paired = pairedFixture(path)
     const imports = new Map<ts.Symbol, string>(),
       used = new Set<string>(),
       cases = new Set<string>()
@@ -71,6 +91,14 @@ export function evidenceIndex(paths: string[], fixtures: string[]) {
         const symbol = checker.getSymbolAtLocation(node)
         const key = symbol && imports.get(symbol)
         if (key) used.add(key)
+        if (
+          paired &&
+          key === paired.key &&
+          (ts.isJsxOpeningElement(node.parent) ||
+            ts.isJsxSelfClosingElement(node.parent)) &&
+          node.parent.tagName === node
+        )
+          renderedFixtures.set(path, paired.target)
       }
       if (
         ts.isCallExpression(node) &&
@@ -116,6 +144,9 @@ export function evidenceIndex(paths: string[], fixtures: string[]) {
     references.set(path, used)
     launches.set(path, cases)
   }
+  // Populate cases first so tests that launch them see the same bindings.
+  for (const [path, fixture] of renderedFixtures)
+    for (const symbol of references.get(fixture) ?? []) references.get(path)!.add(symbol)
   for (const [path, cases] of launches) {
     for (const fixture of cases)
       for (const symbol of references.get(fixture) ?? [])

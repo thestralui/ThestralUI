@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { proveGateRejection, runFixtureGate } from './self-test'
 import ts from 'typescript-api'
 import { apiReports, readBindings } from './api-public-contracts-family-api'
+import { evidenceIndex } from './api-public-contracts-family-evidence'
 import { inheritedProps } from './api-public-contracts-prop-groups'
 import { checkWebsite } from './api-public-contracts-families.gate'
 
@@ -59,7 +60,29 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
     const suite = 'tests/components/Button.test.tsx'
     const usage =
       "import { Button as Binding } from 'thestralui'\nBinding({mode:'small'})\n"
-    await put(story, usage.replace("from 'thestralui'", "from 'thestralui/parts'"))
+    await put(
+      story,
+      'import { Button as Binding } from \'thestralui/parts\'\nexport function ButtonFixture() { return <Binding mode="small" /> }\n'
+    )
+    const wrapper = 'apps/harness/src/usecases/ButtonCase.tsx'
+    const imported = "import { ButtonFixture as Demo } from '../families/ButtonFixture'\n"
+    await put(wrapper, imported + 'export function ButtonCase() { return <Demo /> }')
+    await put(suite, "setupPage(page, { name: 'ButtonCase' })")
+    const linked = () =>
+      evidenceIndex([join(root, suite)], [join(root, wrapper), join(root, story)])
+    const evidence = linked()
+    for (const path of [wrapper, suite])
+      expect(evidence.get(join(root, path))?.has('thestralui/parts:Button')).toBe(true)
+    // The import exists, but a local binding supplies the tag. Merely using
+    // the fixture as a value must not establish a rendered scenario either.
+    await put(
+      wrapper,
+      imported +
+        'const saved = Demo\nexport function ButtonCase(Demo) { return <Demo /> }'
+    )
+    const shadowed = linked()
+    for (const path of [wrapper, suite])
+      expect(shadowed.get(join(root, path))?.has('thestralui/parts:Button')).toBe(false)
     await put(
       suite,
       "import { test } from 'bun:test'\nimport { Button as Binding } from 'thestralui'\ntest('Small', () => Binding({mode:'small'}))\n"
