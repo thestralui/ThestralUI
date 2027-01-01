@@ -3862,6 +3862,22 @@
     ]
   },
   {
+    "id": "timeline",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/timeline:Timeline"
+    ],
+    "doc": "docs/reference/components/timeline/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/TimelineFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Timeline.web.test.tsx",
+      "tests/e2e/native/Timeline.test.ts",
+      "tests/web/Timeline.test.tsx"
+    ]
+  },
+  {
     "id": "toast",
     "owner": "thestral-ui",
     "exports": [

@@ -67,6 +67,7 @@ export const demoLoaders = {
   ThemeDemoFixture: () => require('./ThemeDemoFixture').ThemeDemoFixture,
   ThestralUIProviderDemoFixture: () =>
     require('./ThestralUIProviderDemoFixture').ThestralUIProviderDemoFixture,
+  TimelineCase: () => require('../usecases/TimelineCase').TimelineCase,
   ToastDemoFixture: () => require('./ToastDemoFixture').ToastDemoFixture,
   ToggleGroupDemoFixture: () =>
     require('./ToggleGroupDemoFixture').ToggleGroupDemoFixture,

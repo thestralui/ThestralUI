@@ -1,0 +1,43 @@
+---
+title: Timeline
+name: timeline
+description: Present an ordered history with optional local dates and times.
+component: Timeline
+package: timeline
+---
+
+Present an ordered history with optional local dates and times.
+
+<LiveExample name="timeline" />
+
+[View the example source and prop types](/components/timeline/).
+
+Import `Timeline`, `TimelineProps` and `Milestone` from `thestralui/timeline`.
+Give each event a stable, unique ID. The list preserves your order in both
+directions. Pass `at` as a Date to format it in the reader’s time zone. Omit
+it to show the title and detail alone.
+
+Keep confirmed events in `entries` while fetching more. Use `error` with
+`onRetry` to offer another attempt above those events. For long histories,
+pass the current page of events. For a workflow with a current step and a
+progress bar, use [Steps](/docs/components/steps/).
+
+## API reference
+
+### Timeline
+
+<PropsTable
+  data={[
+    { name: 'label', type: "string", required: true, description: "Accessible list name." },
+    { name: 'entries', type: "readonly Milestone[]", required: true, description: "Ordered items with a stable id, title, detail and optional at date." },
+    { name: 'onRetry', type: "() => void", description: "Display a retry action when an error occurs." },
+    { name: 'loading', type: "boolean", description: "Announce loading while new data arrives." },
+    { name: 'error', type: "string", description: "Show this message in preference to loading or empty states." },
+    { name: 'emptyText', type: "string", description: "Override the empty message." },
+    { name: 'native', type: "NativeValue", description: "Use the platform look with true or the shared drawing with false. Phones follow the app design and browsers default to the shared look." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Override the inherited layout direction." },
+    { name: 'locale', type: "string", description: "Language tag for formatting numbers or dates." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+    { name: 'style', type: "StyleProp<ViewStyle>", description: "Style the outer container." },
+  ]}
+/>

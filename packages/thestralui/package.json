@@ -267,6 +267,7 @@
     "./tailwind": "./types/entries/tailwind.js",
     "./text": "./types/entries/text.js",
     "./theme-persistence": "./types/entries/theme-persistence.js",
+    "./timeline": "./types/entries/timeline.js",
     "./toast": "./types/entries/toast.js",
     "./toggle-group": "./types/entries/toggle-group.js",
     "./tooltip": "./types/entries/tooltip.js",
