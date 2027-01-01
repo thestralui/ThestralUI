@@ -2,6 +2,7 @@ import {
   v6RemovedThemeNames,
   v6ThemeNameReplacements,
 } from '@thestralui/core/style-grammar/v6-themes'
+import { getAuthoredThemeScheme, withThemeScheme } from '@thestralui/core/theme/scheme'
 
 type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
 
@@ -68,6 +69,8 @@ export function toV6Themes<Themes extends Record<string, object>>(
               value,
             ])
         )
+        const scheme = getAuthoredThemeScheme(theme)
+        if (scheme) convertedTheme = withThemeScheme(convertedTheme, scheme)
         convertedThemes.set(theme, convertedTheme)
       }
 

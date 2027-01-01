@@ -78,6 +78,7 @@ export { Surface, type SurfaceProps, } from '@thestralui/ui/components/surfaces/
 export { facets } from '@thestralui/ui/components/surfaces/surface/facets.skin';
 export * from '../setup/validate-config.js';
 export { ThemeUpdate, type ThemeUpdateProps } from './theme-update.js';
+export { withThemeScheme } from '@thestralui/core/theme/scheme';
 export * from './viewTypes.js';
 export * from '@thestralui/ui/components/provider';
 export * from '@thestralui/ui/components/navigation/anchor/anchor.parts';

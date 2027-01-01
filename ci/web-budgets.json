@@ -292,6 +292,11 @@
       "brotli": 51460,
       "probe": "function"
     },
+    "thestralui#withThemeScheme": {
+      "gzip": 113,
+      "brotli": 92,
+      "probe": "function"
+    },
     "thestralui/adapt": {
       "gzip": 39328,
       "brotli": 40337
@@ -1868,6 +1873,11 @@
       "brotli": 350031,
       "probe": "function"
     },
+    "thestralui/native#withThemeScheme": {
+      "gzip": 113,
+      "brotli": 92,
+      "probe": "function"
+    },
     "thestralui/package.json#publishConfig": {
       "gzip": 51,
       "brotli": 35,
@@ -2948,6 +2958,11 @@
     "thestralui/web#withAccordionTriggerSkin": {
       "gzip": 50486,
       "brotli": 51460,
+      "probe": "function"
+    },
+    "thestralui/web#withThemeScheme": {
+      "gzip": 113,
+      "brotli": 92,
       "probe": "function"
     }
   }

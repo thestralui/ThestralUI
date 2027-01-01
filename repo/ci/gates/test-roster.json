@@ -13290,6 +13290,10 @@
         "the native fallback carries local theme updates across a portal",
         "the native portal wrapper applies caller styles"
       ],
+      "tests/components/NamedThemeScheme.web.test.tsx": [
+        "a custom palette can declare its scheme and keep it through copies",
+        "a renamed copy of a preset retains its original scheme"
+      ],
       "tests/components/NativeActions.android.test.tsx": [
         "ContextMenu refuses to mount its trigger when the native interaction view is unregistered",
         "EditMenu refuses to mount its trigger when the native interaction view is unregistered",

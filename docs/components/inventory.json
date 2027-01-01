@@ -702,6 +702,7 @@
       "thestralui/native:webOnlyStylePropsText",
       "thestralui/native:webOnlyStylePropsView",
       "thestralui/native:withStaticProperties",
+      "thestralui/native:withThemeScheme",
       "thestralui/performance:logPerformance",
       "thestralui/performance:measureStyle",
       "thestralui/performance:onRenderTiming",
@@ -1306,6 +1307,7 @@
       "thestralui/web:webOnlyStylePropsText",
       "thestralui/web:webOnlyStylePropsView",
       "thestralui/web:withStaticProperties",
+      "thestralui/web:withThemeScheme",
       "thestralui:StyleObjectIdentifier",
       "thestralui:StyleObjectProperty",
       "thestralui:StyleObjectPseudo",
@@ -1439,7 +1441,8 @@
       "thestralui:variableToString",
       "thestralui:webOnlyStylePropsText",
       "thestralui:webOnlyStylePropsView",
-      "thestralui:withStaticProperties"
+      "thestralui:withStaticProperties",
+      "thestralui:withThemeScheme"
     ],
     "doc": "docs/reference/components/core/4.0.0.mdx",
     "stories": [

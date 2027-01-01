@@ -298,9 +298,10 @@ export function createThemes(
 
     const scheme = recipe.scheme
     if (scheme === 'light' || scheme === 'dark') {
-      // metadata stays out of theme tokens and survives the generated theme boundary.
+      // An enumerable symbol survives object spread but stays out of token keys.
       Object.defineProperty(resolved, Symbol.for('thestralui.theme.scheme'), {
         value: scheme,
+        enumerable: true,
       })
     }
 

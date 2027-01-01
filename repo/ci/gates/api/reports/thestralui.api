@@ -5825,6 +5825,7 @@ withNativeMenu = export declare function withNativeMenu<C extends React.Componen
     isRoot?: boolean;
 }): React.FC<CP & Partial<Omit<NP, keyof CP>>>;
 withStaticProperties = withStaticProperties: <A extends Function, B extends Record<string, any>>(component: A, staticProps: B) => Combined<A, B>
+withThemeScheme = export declare function withThemeScheme<T extends object>(theme: T, scheme: 'light' | 'dark'): T;
 wrapChildrenInText = export declare function wrapChildrenInText(TextComponent: any, propsIn: Props & {}, extraProps?: Record<string, any>): React.ReactNode[];
 [./accordion] types/entries/accordion.d.ts
 Accordion = Accordion: import("../../../styling/withStaticProperties.js").Combined<import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, ((import("./accordion.parts.js").AccordionMultipleProps | import("./accordion.parts.js").AccordionSingleProps) & {
@@ -17962,6 +17963,7 @@ withNativeMenu = export declare function withNativeMenu<C extends React.Componen
     isRoot?: boolean;
 }): React.FC<CP & Partial<Omit<NP, keyof CP>>>;
 withStaticProperties = withStaticProperties: <A extends Function, B extends Record<string, any>>(component: A, staticProps: B) => Combined<A, B>
+withThemeScheme = export declare function withThemeScheme<T extends object>(theme: T, scheme: 'light' | 'dark'): T;
 wrapChildrenInText = export declare function wrapChildrenInText(TextComponent: any, propsIn: Props & {}, extraProps?: Record<string, any>): React.ReactNode[];
 [./performance] types/entries/performance.d.ts
 FrameDrop = export type FrameDrop = {
@@ -38424,4 +38426,5 @@ withNativeMenu = export declare function withNativeMenu<C extends React.Componen
     isRoot?: boolean;
 }): React.FC<CP & Partial<Omit<NP, keyof CP>>>;
 withStaticProperties = withStaticProperties: <A extends Function, B extends Record<string, any>>(component: A, staticProps: B) => Combined<A, B>
+withThemeScheme = export declare function withThemeScheme<T extends object>(theme: T, scheme: 'light' | 'dark'): T;
 wrapChildrenInText = export declare function wrapChildrenInText(TextComponent: any, propsIn: Props & {}, extraProps?: Record<string, any>): React.ReactNode[];

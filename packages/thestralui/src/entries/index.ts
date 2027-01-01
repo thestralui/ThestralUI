@@ -225,6 +225,7 @@ export { facets } from '@thestralui/ui/components/surfaces/surface/facets.skin'
 
 export * from '../setup/validate-config'
 export { ThemeUpdate, type ThemeUpdateProps } from './theme-update'
+export { withThemeScheme } from '@thestralui/core/theme/scheme'
 
 export * from './viewTypes'
 export * from '@thestralui/ui/components/provider'
