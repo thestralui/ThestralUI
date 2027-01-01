@@ -212,6 +212,8 @@
     "./adapt": "./types/entries/adapt.js",
     "./alert-dialog": "./types/entries/alert-dialog.js",
     "./animations/motion": "./types/entries/animations/motion.js",
+    "./audio-player": "./types/entries/audio-player.js",
+    "./audio-player/expo": "./types/entries/audio-player/expo.js",
     "./avatar": "./types/entries/avatar.js",
     "./button": "./types/entries/button.js",
     "./card": "./types/entries/card.js",

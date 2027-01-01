@@ -74,7 +74,8 @@
     "expo-glass-effect": "*",
     "expo": "*",
     "expo-document-picker": "^58.0.0",
-    "expo-image-picker": "^58.0.0"
+    "expo-image-picker": "^58.0.0",
+    "expo-audio": "^58.0.0"
   },
   "peerDependenciesMeta": {
     "expo-modules-core": {
@@ -90,6 +91,9 @@
       "optional": true
     },
     "expo-image-picker": {
+      "optional": true
+    },
+    "expo-audio": {
       "optional": true
     }
   }

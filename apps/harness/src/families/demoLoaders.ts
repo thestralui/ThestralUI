@@ -8,6 +8,7 @@ export const demoLoaders = {
   AnimateDemoFixture: () => require('./AnimateDemoFixture').AnimateDemoFixture,
   AnimatePresenceDemoFixture: () =>
     require('./AnimatePresenceDemoFixture').AnimatePresenceDemoFixture,
+  AudioPlayerCase: () => require('../usecases/AudioPlayerCase').AudioPlayerCase,
   AvatarDemoFixture: () => require('./AvatarDemoFixture').AvatarDemoFixture,
   ButtonDemoFixture: () => require('./ButtonDemoFixture').ButtonDemoFixture,
   CardDemoFixture: () => require('./CardDemoFixture').CardDemoFixture,

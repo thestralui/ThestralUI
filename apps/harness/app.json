@@ -26,6 +26,15 @@
       "tsconfigPaths": false
     },
     "plugins": [
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
       "expo-font",
       [
         "expo-image-picker",

@@ -265,6 +265,24 @@
     ]
   },
   {
+    "id": "audio-player",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/audio-player:AudioPlayer",
+      "thestralui/audio-player/expo:AudioEngine"
+    ],
+    "doc": "docs/reference/components/audio-player/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/AudioPlayerFixture.tsx",
+      "apps/harness/src/usecases/AudioPlayerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/AudioPlayer.web.test.tsx",
+      "tests/e2e/native/AudioPlayer.test.ts",
+      "tests/web/AudioPlayer.test.tsx"
+    ]
+  },
+  {
     "id": "avatar",
     "owner": "thestral-ui",
     "exports": [

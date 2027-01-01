@@ -22,7 +22,6 @@ import type {
 const visibleOnServer = () => true
 function instance(startAt: number) {
   return {
-    startAt,
     handle: null as PlayerHandle | null,
     snapshot: { state: 'loading', seconds: startAt, duration: null } as Playback,
     pending: undefined as number | undefined,
@@ -122,15 +121,17 @@ export function usePlayback(
     refresh()
   })
   useImperativeHandle(props.ref, () => ({ seekTo: seek }), [seek])
+  useIsomorphicLayoutEffect(() => {
+    if (playing && media.ended) {
+      media.ended = false
+      seek(0)
+    }
+  }, [media, playing, seek])
   const play = useEvent((next: boolean) => {
     if (!enabled || next === playing) return
     if (next) {
       stopped.current = false
       latch(false)
-      if (media.ended) {
-        media.ended = false
-        seek(0)
-      }
     }
     if (next !== desired) setPlaying(next)
     reconcile()
