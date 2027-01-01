@@ -21,8 +21,11 @@ export const demoLoaders = {
   CollapsibleDemoFixture: () =>
     require('./CollapsibleDemoFixture').CollapsibleDemoFixture,
   ColorPickerCase: () => require('../usecases/ColorPickerCase').ColorPickerCase,
+  ComboboxCase: () => require('../usecases/ComboboxCase').ComboboxCase,
+  CommandPaletteCase: () => require('../usecases/CommandPaletteCase').CommandPaletteCase,
   ContextMenuDemoFixture: () =>
     require('./ContextMenuDemoFixture').ContextMenuDemoFixture,
+  DataTableCase: () => require('../usecases/DataTableCase').DataTableCase,
   DatePickerCase: () => require('../usecases/DatePickerCase').DatePickerCase,
   DateRangePickerCase: () => require('../usecases/DateRangePickerCase').DateRangePickerCase,
   DialogDemoFixture: () => require('./DialogDemoFixture').DialogDemoFixture,
@@ -49,6 +52,7 @@ export const demoLoaders = {
   MediaPickerCase: () => require('../usecases/MediaPickerCase').MediaPickerCase,
   MenuDemoFixture: () => require('./MenuDemoFixture').MenuDemoFixture,
   NumberFieldCase: () => require('../usecases/NumberFieldCase').NumberFieldCase,
+  PaginationCase: () => require('../usecases/PaginationCase').PaginationCase,
   PhoneFieldCase: () => require('../usecases/PhoneFieldCase').PhoneFieldCase,
   PickerCase: () => require('../usecases/PickerCase').PickerCase,
   PopoverDemoFixture: () => require('./PopoverDemoFixture').PopoverDemoFixture,
@@ -93,6 +97,7 @@ export const demoLoaders = {
   ToggleGroupDemoFixture: () =>
     require('./ToggleGroupDemoFixture').ToggleGroupDemoFixture,
   TooltipDemoFixture: () => require('./TooltipDemoFixture').TooltipDemoFixture,
+  TreeCase: () => require('../usecases/TreeCase').TreeCase,
   VideoPlayerCase: () => require('../usecases/VideoPlayerCase').VideoPlayerCase,
   VisuallyHiddenDemoFixture: () =>
     require('./VisuallyHiddenDemoFixture').VisuallyHiddenDemoFixture,

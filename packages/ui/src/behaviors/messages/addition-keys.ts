@@ -16,6 +16,8 @@ export interface AdditionMessages {
   'color.hex'?: string
   'color.invalid'?: string
   'color.red'?: string
+  'combo.noResults'?: string
+  'combo.results'?: string
   'date.chooseMonth'?: string
   'date.chooseYear'?: string
   'date.day'?: string
@@ -46,6 +48,10 @@ export interface AdditionMessages {
   'number.precision'?: string
   'number.range'?: string
   'number.sign'?: string
+  'page.current'?: string
+  'page.go'?: string
+  'page.next'?: string
+  'page.previous'?: string
   'panes.first'?: string
   'panes.less'?: string
   'panes.more'?: string
@@ -91,4 +97,15 @@ export interface AdditionMessages {
   'signature.undo'?: string
   'swipe.hide'?: string
   'swipe.show'?: string
+  'table.ascending'?: string
+  'table.descending'?: string
+  'table.range'?: string
+  'table.selectPage'?: string
+  'table.selectRow'?: string
+  'table.sort'?: string
+  'table.unsorted'?: string
+  'tree.collapse'?: string
+  'tree.expand'?: string
+  'tree.level'?: string
+  'tree.retry'?: string
 }

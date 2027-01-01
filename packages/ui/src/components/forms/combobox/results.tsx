@@ -1,0 +1,174 @@
+import { Fragment, useMemo } from 'react'
+import { useActiveItem } from '../../../behaviors/collection/active-item'
+import { useListWindow } from '../../../behaviors/collection/window'
+import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
+import { isWeb } from '../../../runtime/environment'
+import { Text, View } from '../../../styling/types/native-view'
+import { useControlTypography } from '../../../styling/typography/useControlTypography'
+import { ControlSymbol } from '../../media/icon/control-symbol'
+import { Button } from '../../actions/button/button.skin'
+import { ListItem } from '../../data-display/list-item/list-item.skin'
+import { ScrollView } from '../../layout/scroll-view'
+import {
+  createSelectItemRegistry,
+  getInitialActiveIndex,
+  getSelectListboxProps,
+  getSelectOptionProps,
+  type SelectMode,
+} from '../select/selection-controller'
+import type { Suggestion } from './combobox.model'
+
+type Result = Suggestion & { id: string }
+export function useResults(
+  items: Result[],
+  values: string[],
+  open: boolean,
+  fontSize: number
+) {
+  const registry = useMemo(() => {
+    const registry = createSelectItemRegistry()
+    for (const option of items)
+      registry.registerItem({
+        value: option.id,
+        textValue: option.label,
+        disabled: !!option.disabled,
+      })
+    return registry
+  }, [items])
+  const active = useActiveItem(items, items[getInitialActiveIndex(registry, values)]?.id)
+  const list = useListWindow(items, open ? active.index : -1, Math.max(48, fontSize + 24))
+  return { items, active, list }
+}
+
+export function Results({
+  results,
+  id,
+  label,
+  mode,
+  values,
+  pick,
+  system,
+  message,
+  loading,
+  readOnly,
+}: {
+  results: ReturnType<typeof useResults>
+  id: string
+  label: string
+  mode: SelectMode
+  values: string[]
+  pick: (id: string) => void
+  system: boolean
+  message?: string
+  loading?: boolean
+  readOnly: boolean
+}) {
+  const { items, active, list } = results
+  const typography = useControlTypography('body')
+  const previous = useLeafMessage('kit.previous', 'Previous')
+  const next = useLeafMessage('kit.next', 'Next')
+  const rows = (
+    <>
+      {list.rows.map(({ index, gap, onLayout }) => {
+        const item = items[index]
+        const selected = values.includes(item.id)
+        const highlighted = active.index === index
+        const onPress = () => pick(item.id)
+        return (
+          <Fragment key={item.id}>
+            {gap > 0 && <View height={gap} aria-hidden />}
+            {system && !isWeb ? (
+              <ListItem
+                native
+                onLayout={onLayout}
+                title={item.label}
+                testID={item.testID}
+                disabled={!!item.disabled}
+                accessory={selected ? 'checkmark' : 'none'}
+                onPress={onPress}
+              />
+            ) : (
+              <View
+                {...getSelectOptionProps(
+                  mode,
+                  selected,
+                  !!item.disabled,
+                  isWeb ? 'web' : 'native'
+                )}
+                id={id + '-' + index}
+                testID={item.testID}
+                onLayout={onLayout}
+                aria-setsize={items.length}
+                aria-posinset={index + 1}
+                onPress={onPress}
+                {...(isWeb && {
+                  onMouseDown: (e) => e.preventDefault(),
+                  onMouseEnter: () => active.activate(index),
+                })}
+                flexDirection="row"
+                alignItems="center"
+                gap={8}
+                paddingHorizontal={12}
+                paddingVertical={8}
+                minHeight={48}
+                opacity={item.disabled ? 0.5 : 1}
+                borderRadius={system ? 3 : 8}
+                borderWidth={2}
+                borderColor={highlighted ? 'outline-color' : 'transparent'}
+                backgroundColor={highlighted ? 'color/10' : 'background'}
+              >
+                <Text {...typography.text} flex={1} color="color">
+                  {item.label}
+                </Text>
+                {selected && <ControlSymbol name="check" />}
+              </View>
+            )}
+          </Fragment>
+        )
+      })}
+      {list.tail > 0 && <View height={list.tail} aria-hidden />}
+    </>
+  )
+  return (
+    <>
+      <ScrollView {...list.scrollProps} nestedScrollEnabled>
+        {isWeb ? (
+          <div
+            id={id}
+            {...getSelectListboxProps(mode)}
+            aria-label={label}
+            aria-busy={!!loading}
+            aria-readonly={readOnly}
+          >
+            {rows}
+          </div>
+        ) : (
+          rows
+        )}
+      </ScrollView>
+      {message && (
+        <Text color="color" {...typography.text}>
+          {message}
+        </Text>
+      )}
+      {items.length > 50 && (
+        <View flexDirection="row" gap={8} flexWrap="wrap">
+          <Button
+            native={system}
+            disabled={active.index <= 0}
+            onPress={() => active.chunk(-1)}
+          >
+            {previous}
+          </Button>
+          <Button
+            native={system}
+            disabled={active.index >= items.length - 1}
+            onPress={() => active.chunk(1)}
+          >
+            {next}
+          </Button>
+        </View>
+      )}
+    </>
+  )
+}

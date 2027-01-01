@@ -649,6 +649,38 @@
     ]
   },
   {
+    "id": "combobox",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/combobox:Combobox"
+    ],
+    "doc": "docs/reference/components/combobox/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ComboboxFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Combobox.web.test.tsx",
+      "tests/e2e/native/Combobox.test.ts",
+      "tests/web/Combobox.test.tsx"
+    ]
+  },
+  {
+    "id": "command-palette",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/command-palette:CommandPalette"
+    ],
+    "doc": "docs/reference/components/command-palette/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CommandPaletteFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/CommandPalette.web.test.tsx",
+      "tests/e2e/native/CommandPalette.test.ts",
+      "tests/web/CommandPalette.test.tsx"
+    ]
+  },
+  {
     "id": "context-menu",
     "owner": "thestral-ui",
     "exports": [
@@ -1672,6 +1704,22 @@
     "tests": []
   },
   {
+    "id": "data-table",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/data-table:DataTable"
+    ],
+    "doc": "docs/reference/components/data-table/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DataTableFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/DataTable.web.test.tsx",
+      "tests/e2e/native/DataTable.test.ts",
+      "tests/web/DataTable.test.tsx"
+    ]
+  },
+  {
     "id": "date-picker",
     "owner": "thestral-ui",
     "exports": [
@@ -2654,6 +2702,22 @@
     ],
     "tests": [
       "tests/components/MessageCatalog.web.test.tsx"
+    ]
+  },
+  {
+    "id": "pagination",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/pagination:Pagination"
+    ],
+    "doc": "docs/reference/components/pagination/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/PaginationFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Pagination.web.test.tsx",
+      "tests/e2e/native/Pagination.test.ts",
+      "tests/web/Pagination.test.tsx"
     ]
   },
   {
@@ -4336,6 +4400,22 @@
       "tests/web/TooltipEnterInterrupt.animated.test.tsx",
       "tests/web/TooltipFocus.test.tsx",
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "tree",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/tree:Tree"
+    ],
+    "doc": "docs/reference/components/tree/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/TreeFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Tree.web.test.tsx",
+      "tests/e2e/native/Tree.test.ts",
+      "tests/web/Tree.test.tsx"
     ]
   },
   {

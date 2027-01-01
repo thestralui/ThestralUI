@@ -1,0 +1,55 @@
+---
+title: Pagination
+name: pagination
+description: Move between pages of results with links or buttons.
+component: Pagination
+package: pagination
+---
+
+Move between pages of results with links or buttons.
+
+<LiveExample name="pagination" />
+
+[View the example source and prop types](/components/pagination/).
+
+## Connect a results page
+
+```tsx
+import { useState } from 'react'
+import { Pagination } from 'thestralui/pagination'
+
+export function ResultsPager() {
+  const [page, setPage] = useState(0)
+  return <Pagination label="Orders" pageCount={42} page={page} onPageChange={setPage} />
+}
+```
+
+The first page has index zero and displays as 1. Use `defaultPage` for a local initial index. The current page stays in range when the count shrinks, without calling `onPageChange`. The control disappears with fewer than two pages. At narrow widths or large text sizes the count replaces the numbered buttons.
+
+## Links and pending requests
+
+Supply `getHref={page => '/orders?page=' + (page + 1)}` to give each browser link a destination. Modified clicks keep the browser’s normal behavior. Phones use the callback. For remote data, keep the last successful page mounted, disable the pager while loading and set `page` only when the request succeeds.
+
+Import `PaginationProps` from `thestralui/pagination`. Translate `page.previous`, `page.next`, `page.go` and `page.current` with MessageProvider.
+
+## API reference
+
+### Pagination
+
+<PropsTable
+  data={[
+    { name: 'label', type: "string", required: true, description: "Accessible name for the control." },
+    { name: 'native', type: "NativeValue", description: "Choose the system look with true or the shared look with false. Phones follow app settings." },
+    { name: 'locale', type: "string", description: "Language tag for localized content." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Direction of the layout." },
+    { name: 'disabled', type: "boolean", description: "Block interaction." },
+    { name: 'style', type: "StyleProp<ViewStyle>", description: "Outer layout styles." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+    { name: 'page', type: "number", description: "Controlled zero-based page." },
+    { name: 'defaultPage', type: "number", description: "Initial page index. Defaults to zero." },
+    { name: 'onPageChange', type: "(page: number) => void", description: "Receive a proposed page index." },
+    { name: 'pageCount', type: "number", required: true, description: "Total pages, truncated to a nonnegative integer." },
+    { name: 'visiblePages', type: "3 | 5 | 7", description: "Numbered window size. Defaults to five plus endpoints." },
+    { name: 'getHref', type: "(page: number) => string", description: "Build a URL from a zero-based page index." },
+  ]}
+/>

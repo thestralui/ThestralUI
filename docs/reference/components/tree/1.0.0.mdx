@@ -1,0 +1,73 @@
+---
+title: Tree
+name: tree
+description: Browse nested folders and select items without selecting their descendants.
+component: Tree
+package: tree
+---
+
+Browse nested folders and select items without selecting their descendants.
+
+<LiveExample name="tree" />
+
+[View the example source and prop types](/components/tree/).
+
+## Choose folders
+
+```tsx
+import { Tree, type TreeNode } from 'thestralui/tree'
+
+const folders: TreeNode[] = [
+  { id: 'inbox', label: 'Inbox', children: [{ id: 'drafts', label: 'Drafts' }] },
+  { id: 'archive', label: 'Archive' },
+]
+
+export function Folders() {
+  return <Tree label="Folders" nodes={folders} multiple defaultExpanded={['inbox']} />
+}
+```
+
+Use one unique, stable `id` per node, a `label` and optional `children`. Set `disabled` on unavailable items. Expansion is independent of selection. Collapsing a branch preserves the selected IDs inside it. A Field submits the selected ID or an ordered array in multiple mode. Import `TreeProps`, `TreeNode` and `Selection` from `thestralui/tree`.
+
+## Loading branches
+
+Set `loading: true` on an unloaded branch before its first expansion so the disclosure button is available. Start the request in `onExpandedChange` and clear `loading` when it settles. Replace its children by ID only if that request is still current. A local `error` and `onRetry` let users retry one branch while its siblings remain available. A whole-tree error takes precedence over loading.
+
+## Keyboard and readers
+
+Up and Down move between enabled rows. Home and End reach the limits. Type the start of a label to find it. Right expands or enters a branch and Left collapses or visits the parent. These directions reverse in right-to-left layouts. Use Space to change selection or Enter to activate. On phones the branch button is separate from selection. Translate `tree.expand`, `tree.collapse`, `tree.level` and `tree.retry` with MessageProvider.
+
+## API reference
+
+### Tree
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: "string", required: true, description: "Accessible name for the control." },
+    { name: 'native', type: "NativeValue", description: "Choose the system look with true or the shared look with false. Phones follow app settings." },
+    { name: 'locale', type: "string", description: "Language tag for localized content." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Direction of the layout." },
+    { name: 'disabled', type: "boolean", description: "Block interaction." },
+    { name: 'style', type: "StyleProp<ViewStyle>", description: "Outer layout styles." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+    { name: 'required', type: "boolean", description: "Report an empty value during Field validation." },
+    { name: 'name', type: "string", description: "Field name when no parent supplies one." },
+    { name: 'readOnly', type: "boolean", description: "Keep the submitted value while preventing selection changes." },
+    { name: 'onFocus', type: "() => void", description: "Called when the control receives focus." },
+    { name: 'onBlur', type: "() => void", description: "Called on the final exit." },
+    { name: 'typographyRole', type: "TypographyRole", description: "Text style for the control." },
+    { name: 'multiple', type: "GetProps<typeof Tree>['multiple']", description: "Set to true to select an ordered list of IDs." },
+    { name: 'value', type: "string | string[]", description: "Controlled ID or ordered IDs for multiple selection." },
+    { name: 'defaultValue', type: "string | string[]", description: "Initial selection. Defaults to an empty string or array." },
+    { name: 'onValueChange', type: "((next: string) => void) | ((next: string[]) => void)", description: "Receive the proposed selection." },
+    { name: 'loading', type: "boolean", description: "Indicate loading and block stale choices." },
+    { name: 'error', type: "string", description: "Display a translated error in place of results." },
+    { name: 'emptyText', type: "string", description: "Text shown for no results." },
+    { name: 'nodes', type: "readonly TreeNode[]", required: true, description: "Top-level folders in navigation order." },
+    { name: 'expanded', type: "string[]", description: "Controlled expanded branch IDs." },
+    { name: 'defaultExpanded', type: "string[]", description: "Initially open branches. Defaults to none." },
+    { name: 'onExpandedChange', type: "(ids: string[]) => void", description: "Receive a proposed set of open branches." },
+    { name: 'onRetry', type: "(id: string) => void", description: "Reload a branch after a local failure." },
+  ]}
+/>
