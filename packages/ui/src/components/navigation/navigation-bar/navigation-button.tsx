@@ -51,6 +51,7 @@ type Props = Pick<
   style?: StyleProp<ViewStyle>
   prominent?: boolean
   selected?: boolean
+  current?: boolean
   revealInTabStrip?: boolean
   onReveal?: (node: unknown) => void
   circular?: boolean
@@ -74,6 +75,7 @@ export function NavigationButton({
   style,
   prominent,
   selected,
+  current,
   revealInTabStrip,
   onReveal,
   circular,
@@ -137,13 +139,18 @@ export function NavigationButton({
       {...props}
       {...(Platform.OS === 'web' && {
         accessibilityExpanded: props.accessibilityState?.expanded,
-        accessibilitySelected: props.accessibilityState?.selected,
-        accessibilityCurrent: link && selected ? 'page' : undefined,
+        accessibilitySelected:
+          props.accessibilityRole === 'tab'
+            ? props.accessibilityState?.selected
+            : undefined,
+        accessibilityPressed:
+          props.accessibilityRole === 'button'
+            ? props.accessibilityState?.selected
+            : undefined,
+        accessibilityCurrent: current ? 'page' : undefined,
+        'aria-current': current ? ('page' as const) : undefined,
       })}
-      {...(webAnchor && {
-        href,
-        'aria-current': link && selected ? ('page' as const) : undefined,
-      })}
+      {...(webAnchor && { href })}
       onPress={activate}
       onFocus={() => {
         reveal()

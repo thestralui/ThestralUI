@@ -76,11 +76,20 @@ export function NavigationSidebar({
           return (
             <NavigationButton
               key={item.name}
-              accessibilityRole={Platform.OS === 'web' && item.href ? 'link' : 'tab'}
-              href={item.href}
+              {...(Platform.OS === 'web'
+                ? {
+                    accessibilityRole: item.href
+                      ? ('link' as const)
+                      : ('button' as const),
+                    current: focused,
+                  }
+                : {
+                    accessibilityRole: 'tab' as const,
+                    accessibilityState: { selected: focused },
+                  })}
+              href={item.href || undefined}
               selected={focused}
               clipRadius={navRadius.row}
-              accessibilityState={{ selected: focused }}
               accessibilityLabel={item.accessibilityLabel ?? item.label}
               testID={item.testID}
               onPress={() => onSelect(item.name)}

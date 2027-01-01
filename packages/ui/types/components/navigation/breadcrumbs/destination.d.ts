@@ -1,5 +1,5 @@
 import type { BreadcrumbItem } from './breadcrumbs.types.js';
-export declare function destinationProps({ href, onPress }: BreadcrumbItem): {
+export declare function destinationProps({ href, onPress }: BreadcrumbItem, menu?: boolean): {
     render: 'button';
     type: 'button';
     onPress: (() => void) | undefined;
@@ -7,7 +7,7 @@ export declare function destinationProps({ href, onPress }: BreadcrumbItem): {
 } | {
     type?: undefined;
     render: 'a';
-    href: string;
+    href: string | undefined;
     onPress: (() => void) | undefined;
 };
 //# sourceMappingURL=destination.d.ts.map

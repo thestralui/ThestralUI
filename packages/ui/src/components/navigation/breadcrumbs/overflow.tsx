@@ -136,7 +136,7 @@ export function Overflow({ items, label, size, dir }: OverflowProps) {
               return (
                 <Choice
                   key={index}
-                  {...destinationProps(item)}
+                  {...destinationProps(item, true)}
                   role="menuitem"
                   tabIndex={-1}
                   aria-label={item.accessibilityLabel}

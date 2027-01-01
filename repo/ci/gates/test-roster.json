@@ -13892,6 +13892,10 @@
         "a toolbar portrait has bounded decorative media and recovers when the profile changes",
         "each wide route hosts its own toolbar actions beside its title and moves them back on resize"
       ],
+      "tests/components/NavigationLinks.web.test.tsx": [
+        "a sidebar announces current destinations without tab or selected semantics",
+        "callback breadcrumbs are keyboard links and the current page stays plain text"
+      ],
       "tests/components/NavigationPressable.web.test.tsx": [
         "a consumed mouse hold suppresses route selection on release"
       ],
