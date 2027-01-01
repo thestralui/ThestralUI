@@ -346,7 +346,12 @@ if [ "$HEADLESS" = "1" ]; then
   DETOX_ARGS+=(--headless)
 fi
 
-if [ -n "$TEST_FILTER" ]; then
+if [ "$TEST_FILTER" = --runTestsByPath ]; then
+  DETOX_ARGS+=(--runTestsByPath)
+  for file in "${@:3}"; do
+    DETOX_ARGS+=("$(shell_quote "$file")")
+  done
+elif [ -n "$TEST_FILTER" ]; then
   QUOTED_TEST_FILTER="$(shell_quote "$TEST_FILTER")"
   if [ -f "$TEST_FILTER" ] || [[ "$TEST_FILTER" == *".test."* ]] || [[ "$TEST_FILTER" == ../../tests/e2e/native/* ]]; then
     DETOX_ARGS+=("$QUOTED_TEST_FILTER")

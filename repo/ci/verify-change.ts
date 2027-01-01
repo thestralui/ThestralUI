@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 
 /**
  * Check one change: the repository checks, then the tests of every package the
@@ -24,18 +25,27 @@ const changed = git('diff', '--name-only', '--no-renames', base).concat(
 )
 const touches = (pattern: RegExp) => changed.some((file) => pattern.test(file))
 
-// Source that only runs on a phone, and the suites that run there. Package
-// tests cover shared code with both phone targets on every change.
-const phone =
+const shared = touches(
   /^(packages|apps\/harness)\/.*\.native\.|\/nitro-style-engine\/(cpp|nitrogen)\//
-const phoneTests = /^tests\/e2e\/(native|maestro\/harness)\//
-const ios = /^(packages|apps\/harness)\/.*(\.ios\.|\/ios\/|\.podspec$)/
-const android = /^(packages|apps\/harness)\/.*(\.android\.|\/android\/)/
-const bothPhones = touches(phone) || touches(phoneTests)
+)
+const ios = touches(/^(packages|apps\/harness)\/.*(\.ios\.|\/ios\/|\.podspec$)/)
+const android = touches(/^(packages|apps\/harness)\/.*(\.android\.|\/android\/)/)
+const native = changed.filter((file) => file.startsWith('tests/e2e/native/'))
+const isTest = (file: string) => file.endsWith('.test.ts')
+const fullIos =
+  shared ||
+  ios ||
+  native.some((file) => !isTest(file)) ||
+  touches(/^tests\/e2e\/maestro\/harness\//)
 
 const filters = [`--filter=...[${base}]`]
-// The browser suites live outside the app that runs them.
+// The browser harness never loads phone-only files. Keep affected package tests.
+const phoneOnly =
+  /^tests\/e2e\/native\/|\.(ios|android|native)\.|\.(kt|kts|java|swift|m|mm|cpp|cc|cxx|h|hh|hpp|hxx|podspec|gradle)$/
 if (touches(/^tests\/web\//)) filters.push('--filter=@thestralui/test-app')
+else if (changed.length && changed.every((file) => phoneOnly.test(file))) {
+  filters.push('--filter=!@thestralui/test-app')
+}
 
 const steps: [name: string, command: string[], env?: Record<string, string>][] = [
   ['build', ['bun', 'run', 'build']],
@@ -52,17 +62,18 @@ const steps: [name: string, command: string[], env?: Record<string, string>][] =
     { SKIP_NATIVE_TESTS: '1', VITEST_MAX_WORKERS: '4' },
   ],
 ]
-for (const [platform, pattern] of [
-  ['ios', ios],
-  ['android', android],
-] as const) {
-  if (!bothPhones && !touches(pattern)) continue
-  steps.push([
-    `${platform} tests`,
-    ['bun', 'run', '--cwd', 'apps/harness', `detox:run:${platform}`],
-    // The runner does not notice edited Swift or Kotlin.
-    { FORCE_BUILD: '1' },
-  ])
+const files = native.filter((file) => isTest(file) && existsSync(file))
+if (fullIos || files.length) {
+  const command = ['bun', 'run', '--cwd', 'apps/harness', 'detox:run:ios']
+  if (!fullIos) command.push('--runTestsByPath', ...files.map((file) => `../../${file}`))
+  // The runner cannot detect changes to compiled native code.
+  steps.push(['ios tests', command, shared || ios ? { FORCE_BUILD: '1' } : undefined])
+}
+if (shared || android) {
+  const command = ['bash', 'repo/ci/native-lanes/verify-android.sh']
+  // Catch missing devices before running the repository checks or the iPhone suite.
+  steps.unshift(['android emulator', [...command, '--check-device']])
+  steps.push(['android tests', command])
 }
 
 console.info(`${changed.length} files changed since ${ref} (${base.slice(0, 9)})`)
