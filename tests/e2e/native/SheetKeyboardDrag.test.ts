@@ -26,7 +26,9 @@ async function showKeyboard() {
     const current = await frameY('close')
     if (current < restingButton && current === previous) return restingY
     previous = current
-    await new Promise((resolve) => setTimeout(resolve, 16))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 16)
+    })
   }
   throw new Error(
     `Close button did not settle above y=${restingButton}, last y=${previous}`
