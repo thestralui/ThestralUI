@@ -1,5 +1,7 @@
 import { editNativeDate } from './date-picker.model'
-import { SystemDatePicker } from './system-date-picker'
+import { isAndroid } from '../../../runtime/environment'
+import { SystemDatePicker as AppleControl } from './system-date-picker.ios'
+import { SystemDatePicker as MaterialControl } from './system-date-picker.native'
 import type { SystemDatePickerProps } from './system-date-picker.types'
 
 export function DateHost({
@@ -8,6 +10,7 @@ export function DateHost({
   onValueChange,
   ...host
 }: SystemDatePickerProps & { missing: () => void; locale?: string }) {
+  const SystemDatePicker = isAndroid ? MaterialControl : AppleControl
   return (
     <SystemDatePicker
       {...host}
