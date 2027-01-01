@@ -30,4 +30,13 @@ test('keeps the ordered list and zero progress readable at narrow widths', async
   await expect(delivery).toHaveCSS('flex-direction', 'column')
   await page.setViewportSize({ width: 640, height: 700 })
   await expect(delivery).toHaveCSS('flex-direction', 'row')
+  await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+  await expect(delivery).toHaveCSS('flex-direction', 'column')
+  const marker = rows.nth(1).getByText('2', { exact: true })
+  const box = await marker.evaluate((text) => {
+    const { width, height } = text.parentElement!.getBoundingClientRect()
+    return { width, height }
+  })
+  expect(box.width).toBeGreaterThan(40)
+  expect(box.width).toBeCloseTo(box.height, 0)
 })

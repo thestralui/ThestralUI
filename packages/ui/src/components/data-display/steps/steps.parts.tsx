@@ -3,6 +3,7 @@
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useDirection } from '../../../hooks/use-direction'
 import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
+import { isWeb } from '../../../runtime/environment'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
@@ -25,7 +26,9 @@ export function Steps(props: StepsProps) {
   const direction = useDirection(props.direction)
   const type = useControlTypography('label')
   const { fontScale } = useWindowDimensions()
-  const markerSize = Math.max(28, Math.ceil(type.token.lineHeight * fontScale) + 6)
+  const markerSize = isWeb
+    ? '1.75rem'
+    : Math.max(28, Math.ceil(type.token.lineHeight * fontScale) + 6)
   const entries = uniqueMilestones(props.entries)
   const total = entries.length
   const count = Math.min(total, Math.max(0, Math.floor(completed) || 0))
