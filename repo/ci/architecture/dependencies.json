@@ -30,6 +30,7 @@
     "integrations/motion/reanimated": ["react-native-reanimated", "react-native-worklets"],
     "integrations/environment/safe-area-context": ["react-native-safe-area-context"],
     "integrations/input/gesture-handler": ["react-native-gesture-handler"],
+    "integrations/input/libphonenumber-js": ["libphonenumber-js"],
     "integrations/system-ui/expo-modules": ["expo-audio", "expo-document-picker", "expo-glass-effect", "expo-image-picker", "expo-modules-core", "expo-video", "expo/config-plugins"],
     "integrations/system-ui/expo-ui": ["@expo/ui"],
     "integrations/system-ui/zeego": ["zeego"],

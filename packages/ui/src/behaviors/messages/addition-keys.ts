@@ -13,6 +13,11 @@ export interface AdditionMessages {
   'media.choose'?: string
   'media.replace'?: string
   'media.video'?: string
+  'number.invalid'?: string
+  'number.range'?: string
+  'number.precision'?: string
+  'number.sign'?: string
+  'phone.country'?: string
   'pick.chosen'?: string
   'pick.count'?: string
   'pick.denied'?: string

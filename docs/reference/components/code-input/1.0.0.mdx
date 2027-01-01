@@ -1,0 +1,98 @@
+---
+title: CodeInput
+name: code-input
+description: Enter a one-time password or recovery code with a single keyboard and autofill target.
+component: CodeInput
+package: code-input
+---
+
+Use CodeInput for short codes where leading zeros matter. Paste a code like
+`012-345` or type each digit. Both produce the string `"012345"`.
+
+<LiveExample name="code-input" />
+
+[View the example source and prop types](/components/code-input/).
+
+## Verify a code
+
+Import the component and its `CodeInputProps` type from `thestralui/code-input`.
+The control registers one string with [Field](/docs/components/field/), including
+partial codes. Use `required` to check for an empty value and `validate` to catch a
+short code when someone leaves the field.
+
+```tsx
+import { Field } from 'thestralui'
+import { CodeInput } from 'thestralui/code-input'
+
+export function SignInCode({ verify }: { verify: (code: string) => void }) {
+  return (
+    <Field
+      name="otp"
+      validationMode="onBlur"
+      validate={(value) =>
+        String(value ?? '').length === 6 ? null : 'Enter all six digits.'
+      }
+    >
+      <Field.Label>Verification code</Field.Label>
+      <CodeInput label="Verification code" required onComplete={verify} />
+      <Field.Error />
+    </Field>
+  )
+}
+```
+
+Each accepted edit that produces a different complete code calls `onComplete`.
+Deleting a digit and retyping it calls the callback again. Setting `value` from
+outside the editor does not trigger verification. Your app handles verification,
+resending, server errors and submission. Set `readOnly` during a request to keep
+the current code in the form.
+
+## Input and accessibility
+
+CodeInput preserves leading zeros, converts local digits to ASCII, and removes
+spaces and hyphens. A code with an extra digit or unsupported character leaves
+the previous value intact. For a recovery code such as `AB12`, choose
+`alphabet="alphanumeric"` and `length={4}`. The editor converts ASCII letters
+to uppercase.
+
+A single editor handles paste, selection, deletion and one-time code suggestions.
+The operating system decides which suggestions to offer. CodeInput never reads
+SMS messages. The boxes stay in left-to-right order in a right-to-left form.
+When space is tight, during composition, or in forced colors, the same editor
+shows ordinary text instead of boxes.
+
+Use `masked` to hide a PIN on screen. The progress message gives only the
+character count. Your callbacks still receive the code, so keep it out of logs.
+Translate `code.progress` and `code.invalid` with `MessageProvider`. Keep the
+`{count}` and `{total}` placeholders in the progress message.
+
+## API reference
+
+### CodeInput
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the whole code.' },
+    { name: 'length', type: 'number', description: 'An integer from 1 to 12. The default is 6.' },
+    { name: 'alphabet', type: "'digits' | 'alphanumeric'", description: 'Accept digits by default. Alphanumeric also accepts ASCII letters.' },
+    { name: 'masked', type: 'boolean', description: 'Use secure entry and display bullets.' },
+    { name: 'autoFocus', type: 'boolean', description: 'Request focus when the editor mounts.' },
+    { name: 'value', type: 'string', description: 'Controlled code. Use an empty string to clear it.' },
+    { name: 'defaultValue', type: 'string', description: 'Initial uncontrolled code. Defaults to an empty string.' },
+    { name: 'onValueChange', type: '(next: string) => void', description: 'Receive the proposed code, including partial input.' },
+    { name: 'onComplete', type: '(value: string) => void', description: 'Receive a complete code after the edit is accepted.' },
+    { name: 'name', type: 'string', description: 'Editor name. An enclosing Field supplies its own name.' },
+    { name: 'required', type: 'boolean', description: 'Reject an empty code during Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Block editing and omit the value from Form submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the accepted code in the form while preventing edits.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when editing starts.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when the editor loses focus.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose platform outlines with true, or the shared look with false. Phones follow the app design by default. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Direction of the surrounding layout.' },
+    { name: 'locale', type: 'string', description: 'Language tag for digits and progress counts.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the code.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Test identifier on the editable input.' },
+  ]}
+/>

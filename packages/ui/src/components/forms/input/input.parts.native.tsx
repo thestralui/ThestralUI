@@ -142,6 +142,7 @@ function editorValidity(
 const Field = nativeControlView('Input')
 
 type EditorDraft = {
+  secure?: boolean
   key: string
   text?: string
   focused?: boolean
@@ -520,11 +521,24 @@ export const Input = createStyledHOC(
         listener.range = selection ? undefined : draft.selection
         draft.focused = false
       }
+      // UIKit can collapse a selection while moving between plain and secure
+      // entry. Keep the focused editor and restore its last native range.
+      if (
+        !isAndroid &&
+        draft.host === host &&
+        draft.focused &&
+        draft.secure !== secureTextEntry &&
+        draft.selection &&
+        !selection
+      ) {
+        ref.current?.setSelection(draft.selection.start, draft.selection.end)
+      }
+      draft.secure = secureTextEntry
       draft.host = host
       return () => {
         listener.mounted = false
       }
-    }, [listener, hidden, disabled, selection, rest.value])
+    }, [listener, hidden, disabled, selection, rest.value, secureTextEntry, ref])
 
     // Standalone labels use the supplied id. Field.Label and Form use the
     // association's control id, even when the editor has no explicit id.
