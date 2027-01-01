@@ -89,10 +89,14 @@ export function readBindings(checker: ts.TypeChecker, modules: DeclarationModule
       JSON.parse(readFileSync(entry.pkg.packed + '/package.json', 'utf8')).exports?.[
         entry.subpath
       ] ?? {}
-    const platforms = [
-      ...('browser' in conditions || 'import' in conditions ? ['web'] : []),
-      ...('react-native' in conditions ? ['native'] : []),
-    ]
+    // A single export target serves both platforms without condition keys.
+    const platforms =
+      typeof conditions === 'string'
+        ? ['web', 'native']
+        : [
+            ...('browser' in conditions || 'import' in conditions ? ['web'] : []),
+            ...('react-native' in conditions ? ['native'] : []),
+          ]
     for (const exported of [...entry.exports].sort((a, b) =>
       a.name < b.name ? -1 : 1
     )) {

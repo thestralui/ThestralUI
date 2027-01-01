@@ -31,6 +31,7 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
         version: '1.0.0',
         files: ['index.d.ts', 'styling.d.ts'],
         exports: {
+          './button': './index.js',
           './parts': { types: './index.d.ts', default: './index.js' },
           './styling': {
             types: './styling.d.ts',
@@ -75,6 +76,7 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
           'thestralui:Button',
           'thestralui/styling:Button',
           'thestralui/parts:Button',
+          'thestralui/button:Button',
           'thestralui/styling:token',
         ],
         doc,
@@ -114,7 +116,7 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
       [
         '# button public props',
         '',
-        '## `thestralui:Button`, `thestralui/styling:Button`, `thestralui/parts:Button`',
+        '## `thestralui:Button`, `thestralui/styling:Button`, `thestralui/parts:Button`, `thestralui/button:Button`',
         '',
         '| Property | Type |',
         '| --- | --- |',
