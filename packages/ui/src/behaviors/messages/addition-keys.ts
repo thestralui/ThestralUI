@@ -2,4 +2,7 @@
 export interface AdditionMessages {
   'code.progress'?: string
   'code.invalid'?: string
+  'kit.apply'?: string
+  'kit.cancel'?: string
+  'kit.close'?: string
 }
