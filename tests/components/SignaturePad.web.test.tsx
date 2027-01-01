@@ -14,6 +14,8 @@ import {
 } from '../../packages/ui/src/components/forms/signature-pad/signature-pad.model'
 
 function draw(surface: HTMLElement, cancelled = false) {
+  // jsdom has no layout. Give the pen a measured 2:1 signing area.
+  vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 360, 180))
   const start = { button: 0, pointerId: 7, isPrimary: true, clientX: 36, clientY: 90 }
   fireEvent.pointerDown(surface, start)
   fireEvent.pointerMove(surface, { ...start, clientX: 180, clientY: 18 })
