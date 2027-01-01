@@ -30,9 +30,15 @@ test('preserves the selected key across reordering and ignores duplicate keys', 
     )
   const view = render(scene(['A', 'B', 'B', 'C']))
   expect(view.getByRole('button', { name: 'B' })).toBeVisible()
-  expect(view.getByTestId('gallery-caption')).toHaveTextContent('٢ of ٣')
+  expect(view.getByRole('status')).toHaveTextContent('٢ of ٣')
   view.rerender(scene(['B', 'A', 'C']))
-  expect(view.getByTestId('gallery-caption')).toHaveTextContent('١ of ٣')
+  expect(view.getByRole('status')).toHaveTextContent('١ of ٣')
+  expect(view.getByRole('button', { name: 'Next' })).toContainElement(
+    view.getByTestId('symbol-left')
+  )
+  expect(view.getByRole('button', { name: 'Previous' })).toContainElement(
+    view.getByTestId('symbol-right')
+  )
   expect(change).not.toHaveBeenCalled()
   fireEvent.keyDown(view.getByTestId('gallery-viewport'), { key: 'ArrowLeft' })
   expect(change).toHaveBeenCalledExactlyOnceWith(1)

@@ -8,16 +8,14 @@ describe('Carousel', () => {
       launchArgs: { directUseCase: 'CarouselCase' },
     })
     for (const id of ['gallery-drawn', 'gallery-system']) {
-      const view = element(by.id(id + '-viewport'))
+      const viewport = by.id(id + '-viewport')
+      const view = element(viewport)
+      const page = (name: string) => element(by.text(name).withAncestor(viewport))
       await waitFor(view).toBeVisible().withTimeout(180000)
       await withSync(() => view.swipe('left', 'fast', 0.75))
-      await waitFor(element(by.id(id + '-caption')))
-        .toHaveText('\u2068Stone ford\u2069, 2 of 3')
-        .withTimeout(5000)
-      await withSync(() => element(by.id(id + '-previous')).tap())
-      await waitFor(element(by.id(id + '-caption')))
-        .toHaveText('\u2068Old mill\u2069, 1 of 3')
-        .withTimeout(5000)
+      await waitFor(page('Stone ford')).toBeVisible().withTimeout(5000)
+      await withSync(() => view.swipe('right', 'fast', 0.75))
+      await waitFor(page('Old mill')).toBeVisible().withTimeout(5000)
     }
   })
 })

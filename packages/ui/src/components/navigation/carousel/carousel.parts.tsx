@@ -17,6 +17,7 @@ import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
 import { ScrollView } from '../../layout/scroll-view/scroll-view.parts'
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
 import { PageIndicator as DrawnIndicator } from '../page-indicator/drawn-indicator'
 import { pageRange } from '../page-indicator/page-indicator.model'
@@ -135,6 +136,28 @@ export function Carousel<T>(props: CarouselProps<T>) {
     compact: true,
     testID: testID && testID + '-indicator',
   }
+  function arrow(step: -1 | 1) {
+    if (!isWeb || count < 2) return null
+    const back = step < 0
+    const blocked = disabled || (back ? index === 0 : index === count - 1)
+    return (
+      <Button
+        circular
+        variant="soft"
+        flexShrink={0}
+        disabled={blocked}
+        aria-label={back ? previous : next}
+        testID={testID && testID + (back ? '-previous' : '-next')}
+        onPress={() => change(index + step)}
+        icon={
+          <ControlSymbol
+            name={back !== (direction === 'rtl') ? 'left' : 'right'}
+            color={blocked ? 'placeholder-color' : 'color'}
+          />
+        }
+      />
+    )
+  }
   return (
     <View
       direction={direction}
@@ -143,131 +166,112 @@ export function Carousel<T>(props: CarouselProps<T>) {
       aria-label={label}
       aria-busy={!error && !!loading}
       testID={testID}
-      gap={8}
       minWidth={0}
     >
-      {!inactive && (
-        <ScrollView
-          ref={viewport}
-          horizontal
-          pagingEnabled
-          direction={direction}
-          contentContainerStyle={{ alignItems: 'flex-start', direction }}
-          scrollEnabled={!locked}
-          showsHorizontalScrollIndicator={false}
-          testID={testID && testID + '-viewport'}
-          scrollEventThrottle={16}
-          flexGrow={0}
-          flexShrink={0}
-          width="100%"
-          onLayout={(event) => measure(event.nativeEvent.layout.width)}
-          tabIndex={locked ? -1 : 0}
-          aria-label={label}
-          {...(isWeb
-            ? {
-                onKeyDown: (event) => {
-                  if (
-                    event.target !== event.currentTarget ||
-                    locked ||
-                    event.defaultPrevented
-                  )
-                    return
-                  const step = direction === 'rtl' ? -1 : 1
-                  const target = {
-                    ArrowLeft: index - step,
-                    ArrowRight: index + step,
-                    Home: 0,
-                    End: count - 1,
-                  }[event.key]
-                  if (target === undefined) return
-                  event.preventDefault()
-                  change(target)
-                },
-              }
-            : {
-                onScrollBeginDrag: () => session.current?.onScrollBeginDrag?.(),
-                onScroll: (event) => session.current?.onScroll?.(event),
-                onScrollEndDrag: (event) => session.current?.onScrollEndDrag?.(event),
-                onMomentumScrollEnd: (event) =>
-                  session.current?.onMomentumScrollEnd?.(event),
-              })}
+      {inactive ? (
+        <Text
+          {...typography.text}
+          textAlign="center"
+          testID={testID && testID + '-caption'}
         >
-          {indices.map((i, place) => {
-            const { item, key } = entries[i]
-            const gap = i - (indices[place - 1] ?? -1) - 1
-            const hidden = i !== index
-            return (
-              <Fragment key={key}>
-                {gap > 0 && <View width={gap * width} flexShrink={0} />}
-                <View
-                  display={hidden && !width ? 'none' : 'flex'}
-                  width={width || '100%'}
-                  flexShrink={0}
-                  height={hidden ? 0 : 'auto'}
-                  overflow="visible"
-                  role="group"
-                  aria-label={getLabel(item, i)}
-                  aria-hidden={hidden}
-                  accessibilityElementsHidden={hidden}
-                  importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
-                  pointerEvents={hidden ? 'none' : 'auto'}
-                  {...(isWeb && { inert: hidden })}
-                  onFocusCapture={() => setFocused(key)}
-                  onBlurCapture={() =>
-                    setFocused((old) => (old === key ? undefined : old))
-                  }
-                >
-                  {renderItem(item, i)}
-                </View>
-              </Fragment>
-            )
-          })}
-          <View
-            width={(count - 1 - indices[indices.length - 1]) * width}
-            flexShrink={0}
-          />
-        </ScrollView>
+          {message}
+        </Text>
+      ) : (
+        <View flexDirection="row" alignItems="center" gap={8} minWidth={0}>
+          {arrow(-1)}
+          <ScrollView
+            ref={viewport}
+            horizontal
+            pagingEnabled
+            direction={direction}
+            contentContainerStyle={{ alignItems: 'flex-start', direction }}
+            scrollEnabled={!locked}
+            showsHorizontalScrollIndicator={false}
+            testID={testID && testID + '-viewport'}
+            scrollEventThrottle={16}
+            flexGrow={0}
+            flexShrink={1}
+            minWidth={0}
+            width="100%"
+            onLayout={(event) => measure(event.nativeEvent.layout.width)}
+            tabIndex={locked ? -1 : 0}
+            aria-label={label}
+            {...(isWeb
+              ? {
+                  onKeyDown: (event) => {
+                    if (
+                      event.target !== event.currentTarget ||
+                      locked ||
+                      event.defaultPrevented
+                    )
+                      return
+                    const step = direction === 'rtl' ? -1 : 1
+                    const target = {
+                      ArrowLeft: index - step,
+                      ArrowRight: index + step,
+                      Home: 0,
+                      End: count - 1,
+                    }[event.key]
+                    if (target === undefined) return
+                    event.preventDefault()
+                    change(target)
+                  },
+                }
+              : {
+                  onScrollBeginDrag: () => session.current?.onScrollBeginDrag?.(),
+                  onScroll: (event) => session.current?.onScroll?.(event),
+                  onScrollEndDrag: (event) => session.current?.onScrollEndDrag?.(event),
+                  onMomentumScrollEnd: (event) =>
+                    session.current?.onMomentumScrollEnd?.(event),
+                })}
+          >
+            {indices.map((i, place) => {
+              const { item, key } = entries[i]
+              const gap = i - (indices[place - 1] ?? -1) - 1
+              const hidden = i !== index
+              return (
+                <Fragment key={key}>
+                  {gap > 0 && <View width={gap * width} flexShrink={0} />}
+                  <View
+                    display={hidden && !width ? 'none' : 'flex'}
+                    width={width || '100%'}
+                    flexShrink={0}
+                    height={hidden ? 0 : 'auto'}
+                    overflow="visible"
+                    role="group"
+                    aria-label={getLabel(item, i)}
+                    aria-hidden={hidden}
+                    accessibilityElementsHidden={hidden}
+                    importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+                    pointerEvents={hidden ? 'none' : 'auto'}
+                    {...(isWeb && { inert: hidden })}
+                    onFocusCapture={() => setFocused(key)}
+                    onBlurCapture={() =>
+                      setFocused((old) => (old === key ? undefined : old))
+                    }
+                  >
+                    {renderItem(item, i)}
+                  </View>
+                </Fragment>
+              )
+            })}
+            <View
+              width={(count - 1 - indices[indices.length - 1]) * width}
+              flexShrink={0}
+            />
+          </ScrollView>
+          {arrow(1)}
+        </View>
       )}
-      <Text
-        {...typography.text}
-        textAlign="center"
-        testID={testID && testID + '-caption'}
-      >
-        {message}
-      </Text>
-      {!inactive && count > 1 && (
-        <View
-          flexDirection="row"
-          alignItems="center"
-          justifyContent="center"
-          gap={8}
-          flexWrap="wrap"
-        >
-          <Button
-            native={system}
-            disabled={disabled || index === 0}
-            onPress={() => change(index - 1)}
-            testID={testID && testID + '-previous'}
-          >
-            {previous}
-          </Button>
-          {props.showIndicator !== false &&
-            !disabled &&
-            (system && !isWeb ? (
-              <PageIndicator {...indicator} />
-            ) : (
-              <SameStyle>
-                <DrawnIndicator {...indicator} />
-              </SameStyle>
-            ))}
-          <Button
-            native={system}
-            disabled={disabled || index === count - 1}
-            onPress={() => change(index + 1)}
-            testID={testID && testID + '-next'}
-          >
-            {next}
-          </Button>
+      {!locked && props.showIndicator !== false && (
+        <View alignItems="center">
+          {system && !isWeb ? (
+            <PageIndicator {...indicator} />
+          ) : (
+            <SameStyle>
+              <DrawnIndicator {...indicator} />
+            </SameStyle>
+          )}
         </View>
       )}
       {status}
