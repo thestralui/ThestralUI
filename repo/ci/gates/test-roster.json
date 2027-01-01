@@ -134,7 +134,7 @@
         "FieldForm > validates required fields and focuses the first invalid native control"
       ],
       "tests/e2e/native/FilePicker.test.ts": [
-        "FilePicker > opens the document chooser and keeps the selection on cancel"
+        "FilePicker > opens Files without clearing the existing document"
       ],
       "tests/e2e/native/FirstThemeChange.test.ts": [
         "the first theme change keeps the native input, focus and draft"
@@ -160,7 +160,7 @@
         "Input adornments > shows and hides a password without losing the keyboard or submitting"
       ],
       "tests/e2e/native/MediaPicker.test.ts": [
-        "MediaPicker > cancels the system photo picker without losing the previous video"
+        "MediaPicker > opens the system photo picker without clearing the previous video"
       ],
       "tests/e2e/native/MediaQueryGtMd.test.ts": [
         "MediaQueryGtMd > should have correct media query state - tests both TRUE and FALSE cases",
@@ -504,7 +504,7 @@
         "FieldForm > validates required fields and focuses the first invalid native control"
       ],
       "tests/e2e/native/FilePicker.test.ts": [
-        "FilePicker > opens the document chooser and keeps the selection on cancel"
+        "FilePicker > opens Files without clearing the existing document"
       ],
       "tests/e2e/native/FirstThemeChange.test.ts": [
         "the first theme change keeps the native input, focus and draft"
@@ -530,7 +530,7 @@
         "Input adornments > shows and hides a password without losing the keyboard or submitting"
       ],
       "tests/e2e/native/MediaPicker.test.ts": [
-        "MediaPicker > cancels the system photo picker without losing the previous video"
+        "MediaPicker > opens the system photo picker without clearing the previous video"
       ],
       "tests/e2e/native/MediaQueryGtMd.test.ts": [
         "MediaQueryGtMd > should have correct media query state - tests both TRUE and FALSE cases",
@@ -2475,7 +2475,8 @@
       ],
       "tests/web/DateRangePicker.test.tsx": [
         "crosses New Year with the keyboard and commits both endpoints",
-        "each browser date input bounds the other"
+        "each browser date input bounds the other",
+        "the Arabic example localizes range endpoints and actions inside the dialog"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -4973,7 +4974,8 @@
       ],
       "tests/web/DateRangePicker.test.tsx": [
         "crosses New Year with the keyboard and commits both endpoints",
-        "each browser date input bounds the other"
+        "each browser date input bounds the other",
+        "the Arabic example localizes range endpoints and actions inside the dialog"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -7300,7 +7302,8 @@
       ],
       "tests/web/DateRangePicker.test.tsx": [
         "crosses New Year with the keyboard and commits both endpoints",
-        "each browser date input bounds the other"
+        "each browser date input bounds the other",
+        "the Arabic example localizes range endpoints and actions inside the dialog"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -12179,6 +12182,10 @@
         "scales automatic symbols at font scale 3.571 while keeping fixed frames",
         "up decoration delegates the requested size and theme ink to chevron.up"
       ],
+      "tests/components/ControlSymbol.web.test.tsx": [
+        "a button preset follows root text size while explicit icon sizes still win",
+        "scales the symbol frame and ink in root text units, except for fixed slots"
+      ],
       "tests/components/CoreSystemControls.native.test.tsx": [
         "a standalone iOS radio identifies its actionable cell instead of the list wrapper",
         "core system controls preserve a nested checklist and forward native actions",
@@ -12348,6 +12355,10 @@
         "a nested dialog list cannot disable scrolling to the parent action",
         "an empty fitted dialog commits an explicit zero instead of waiting for missing content",
         "each presentation owner accepts one physical removal per window lifetime"
+      ],
+      "tests/components/Direction.web.test.tsx": [
+        "preserves server direction overrides and adopts the document when hydrating",
+        "reads the page on first render and follows changes without an owner render"
       ],
       "tests/components/DisabledActions.web.test.tsx": [
         "a controlled-closed tooltip never displaces the active member of a delay group",
@@ -15789,6 +15800,7 @@
       "tests/components/RichText.web.test.tsx": [
         "announces active formats and applies list and quote shortcuts to the current paragraph",
         "handles owner refusal and accepted undo and redo in the real editor",
+        "keeps the RTL placeholder outside the document in both looks",
         "links only to explicit http, https, mailto and tel addresses",
         "pastes cleaned HTML through the editing engine and preserves only permitted protocols",
         "renders only supported text and links from hostile markup in either viewer",
