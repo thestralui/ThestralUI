@@ -93,7 +93,8 @@ export function typographyMetrics(name: TypographyRole, options: TypographyOptio
   const entry = override ? { ...roles[name], ...override } : roles[name]
   const target = options.platform ?? (isAndroid ? 'android' : isIos ? 'ios' : 'web')
   const scale = Number.isFinite(options.scale) && options.scale! > 0 ? options.scale! : 1
-  const authoredSize = (target === 'web' && options.wide ? entry.wideSize : entry.size) * scale
+  const authoredSize =
+    (target === 'web' && options.wide ? entry.wideSize : entry.size) * scale
   return { override, entry, target, scale, authoredSize }
 }
 
@@ -103,7 +104,10 @@ export function getTypography(
   options: TypographyOptions = {},
   layout?: 'compactTab' | 'choice' | 'insetChoice' | 'preview'
 ) {
-  const { override, entry, target, scale, authoredSize } = typographyMetrics(name, options)
+  const { override, entry, target, scale, authoredSize } = typographyMetrics(
+    name,
+    options
+  )
   const android = target === 'android'
   const web = target === 'web'
   const heading = entry.family === 'heading'
