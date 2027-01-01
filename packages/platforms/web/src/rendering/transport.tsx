@@ -27,22 +27,28 @@ function Media({
   ...props
 }: BrowserProps & { kind: 'audio' | 'video' }) {
   const node = useRef<HTMLMediaElement | null>(null)
-  const track = useRef<HTMLTrackElement>(null)
+  const track = useRef<TextTrack | null>(null)
   const [hasFrame, setHasFrame] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   // A plain-text transcript is a single, optional whole-clip description. Keep
   // timed captions from the stream intact and never send the text to a URL.
   useLayoutEffect(() => {
     const media = node.current!
-    const captions = track.current?.track
-    if (!description || !captions || typeof VTTCue === 'undefined') return
+    if (!description || typeof VTTCue === 'undefined' || !media.addTextTrack) return
+    // An empty <track> can discard manually added cues when Chromium tries to
+    // load it on first use. A script-created track belongs to the media node.
+    const captions = (track.current ??= media.addTextTrack(
+      'captions',
+      descriptionLabel,
+      language
+    ))
     const plain = description
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;')
     let cue: VTTCue | undefined
     const sync = () => {
-      if (cue) captions.removeCue(cue)
+      if (cue?.track === captions) captions.removeCue(cue)
       cue = undefined
       if (!Number.isFinite(media.duration) || media.duration <= 0) return
       cue = new VTTCue(0, media.duration, plain)
@@ -52,9 +58,9 @@ function Media({
     media.addEventListener('durationchange', sync)
     return () => {
       media.removeEventListener('durationchange', sync)
-      if (cue) captions.removeCue(cue)
+      if (cue?.track === captions) captions.removeCue(cue)
     }
-  }, [description])
+  }, [description, descriptionLabel, language])
   const latest = useRef(props)
   const commands = useRef<((next: EngineProps) => void) | null>(null)
   useLayoutEffect(() => {
@@ -78,7 +84,7 @@ function Media({
       const tracks = Array.from(video.textTracks).filter(
         (item) => item.kind === 'subtitles' || item.kind === 'captions'
       )
-      const captions = tracks.find((item) => item !== track.current?.track) ?? tracks[0]
+      const captions = tracks.find((item) => item !== track.current) ?? tracks[0]
       const apple = video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }
       latest.current.onVideoControls?.({
         fullscreen:
@@ -89,7 +95,7 @@ function Media({
             : apple.webkitEnterFullscreen?.bind(apple),
         captions: captions
           ? (visible) => {
-              captions.mode = visible ? 'showing' : 'disabled'
+              captions.mode = visible ? 'showing' : 'hidden'
             }
           : undefined,
       })
@@ -251,11 +257,7 @@ function Media({
             hidden: !props.systemControls,
             style: { width: '100%' },
           })}
-    >
-      {description && (
-        <track ref={track} kind="captions" label={descriptionLabel} srcLang={language} />
-      )}
-    </Surface>
+    />
   )
 }
 
