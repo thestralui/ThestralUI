@@ -5,12 +5,6 @@ import type { ReactNode } from 'react'
 import { Field, Form } from 'thestralui'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
-
-const config = createThestralUI(getDefaultThestralUIConfig())
-const wrap = (children: ReactNode) => (
-  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
-)
-afterEach(cleanup)
 import { renderToString } from 'react-dom/server'
 import { DatePicker } from 'thestralui/date-picker'
 import { DatePicker as Drawn } from 'thestralui/date-picker/same-style'
@@ -25,6 +19,12 @@ import {
   editLocal,
   editField,
 } from '../../packages/ui/src/components/forms/date-picker/date-picker.model'
+
+const config = createThestralUI(getDefaultThestralUIConfig())
+const wrap = (children: ReactNode) => (
+  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
+)
+afterEach(cleanup)
 
 test('a leap day preserves hidden time and clamps the last legal minute', () => {
   const original = new Date(2024, 1, 28, 18, 20, 3, 123)
@@ -130,4 +130,58 @@ test('a new bound changes the submitted instant without an edit', () => {
   fireEvent.submit(view.container.querySelector('form')!)
   expect(submit).toHaveBeenCalledExactlyOnceWith({ visit: last }, expect.anything())
   expect(change).not.toHaveBeenCalled()
+})
+
+test('date and time columns preserve leap-day intent and zero seconds only on a time edit', () => {
+  const change = vi.fn()
+  const view = render(
+    wrap(
+      <Drawn
+        label="Appointment"
+        presentation="wheels"
+        mode="datetime"
+        testID="visit"
+        locale="en-US"
+        defaultValue={new Date(2024, 1, 29, 14, 38, 12, 345)}
+        onValueChange={change}
+      />
+    )
+  )
+  const column = (key: string) => view.getByTestId('visit-' + key)
+  expect(column('dayPeriod')).toHaveAttribute(
+    'aria-valuetext',
+    expect.stringContaining('PM')
+  )
+  fireEvent.keyDown(column('year'), { key: 'ArrowDown' })
+  expect(change).toHaveBeenLastCalledWith(new Date(2025, 1, 28, 14, 38, 12, 345))
+  fireEvent.keyDown(column('dayPeriod'), { key: 'Home' })
+  expect(change).toHaveBeenLastCalledWith(new Date(2025, 1, 28, 2, 38))
+  fireEvent.keyDown(column('minute'), { key: 'ArrowUp' })
+  expect(change).toHaveBeenLastCalledWith(new Date(2025, 1, 28, 2, 37))
+})
+
+test('changing the inline platform day cannot silently skip a missing hour', () => {
+  const original = new Date(2024, 2, 30, 2, 30)
+  const change = vi.fn()
+  const scene = (value: Date) =>
+    wrap(
+      <DatePicker
+        native
+        label="Appointment"
+        presentation="inline"
+        mode="datetime"
+        value={value}
+        onValueChange={change}
+      />
+    )
+  const view = render(scene(original))
+  fireEvent.click(view.container.querySelector('[data-day="2024-03-31"]')!)
+  if (new Date(2024, 2, 31, 2, 30).getHours() !== 2) {
+    expect(change).not.toHaveBeenCalled()
+    expect(view.getByRole('alert')).toHaveTextContent('This local time does not exist')
+  } else {
+    expect(change).toHaveBeenCalledExactlyOnceWith(new Date(2024, 2, 31, 2, 30))
+  }
+  view.rerender(scene(new Date(2024, 3, 1, 10, 0)))
+  expect(view.queryByRole('alert')).toBeNull()
 })
