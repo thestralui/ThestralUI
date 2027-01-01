@@ -14,7 +14,10 @@ test('renders a crisp plate in both looks and directions', async ({ page }) => {
   )
   await page.emulateMedia({ colorScheme: 'dark', forcedColors: 'active' })
   for (const plate of [drawn, system]) {
-    await expect(plate).toHaveCSS('forced-color-adjust', 'none')
+    if (await page.evaluate(() => CSS.supports('forced-color-adjust', 'none'))) {
+      await expect(plate).toHaveCSS('forced-color-adjust', 'none')
+    }
+    await expect(plate.locator('path')).toHaveCSS('fill', 'rgb(0, 0, 0)')
     await expect(plate.locator('rect')).toHaveCSS('fill', 'rgb(255, 255, 255)')
     const pitch = await plate
       .locator('svg')

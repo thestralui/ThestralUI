@@ -15,7 +15,8 @@ test('settles a scroll and keeps arrow keys inside editors', async ({ page }) =>
     await viewport.press('Home')
     await expect(caption).toContainText('1 of 3')
     await viewport.hover()
-    await page.mouse.wheel(await viewport.evaluate((el) => el.clientWidth), 0)
+    // Cross the snap midpoint without adding a second page of momentum in WebKit.
+    await page.mouse.wheel(await viewport.evaluate((el) => el.clientWidth * 0.6), 0)
     await expect(caption).toContainText('2 of 3')
     await expect(editor.locator('xpath=ancestor::*[@inert][1]')).toHaveCount(1)
     await page.setViewportSize({ width: 320, height: 700 })

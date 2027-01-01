@@ -16,6 +16,7 @@ export function MediaPickerFixture() {
           multiple
           choose={choosePhoto}
           onCancel={() => setCancelled(true)}
+          onValueChange={() => setCancelled(false)}
           defaultValue={[
             {
               source: 'device',

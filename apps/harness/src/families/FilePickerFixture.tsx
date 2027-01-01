@@ -19,7 +19,10 @@ export function FilePickerFixture() {
           accept={['application/pdf']}
           choose={chooseFile}
           required
-          onValueChange={() => setCount((n) => n + 1)}
+          onValueChange={() => {
+            setCancelled(false)
+            setCount((n) => n + 1)
+          }}
           onCancel={() => setCancelled(true)}
           defaultValue={[
             {

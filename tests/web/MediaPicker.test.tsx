@@ -11,6 +11,7 @@ test('filters images and releases previews on replacement and removal', async ({
     'accept',
     'image/*,video/*'
   )
+  await expect(page.locator('input[hidden][type=file]')).toBeHidden()
   const photo = {
     name: 'portrait.png',
     mimeType: 'image/png',

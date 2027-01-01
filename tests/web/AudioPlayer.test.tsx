@@ -10,6 +10,15 @@ test('switches between HTML and drawn controls and rejects autoplay', async ({
   await expect(audio).toBeAttached()
   await expect(audio).not.toHaveAttribute('controls', '')
   await expect(page.getByTestId('audio-system').locator('audio[controls]')).toBeVisible()
+  const thumb = drawn.getByRole('slider').first()
+  await expect(thumb).toBeVisible()
+  await expect
+    .poll(() => thumb.evaluate((node) => node.getBoundingClientRect().height))
+    .toBeGreaterThan(10)
+  await thumb.press('ArrowRight')
+  await expect
+    .poll(() => audio.evaluate((node: HTMLAudioElement) => node.currentTime))
+    .toBeGreaterThan(0)
   await audio.evaluate((node: HTMLAudioElement) => {
     node.play = () => {
       delete (node as Partial<HTMLAudioElement>).play

@@ -45,7 +45,12 @@ const Input: FileHost['Input'] = ({ bind, begin, testID, ...props }) => {
       {...props}
       type="file"
       data-testid={testID}
-      style={{ maxWidth: '100%', font: 'inherit', color: 'inherit' }}
+      style={{
+        display: props.hidden ? 'none' : undefined,
+        maxWidth: '100%',
+        font: 'inherit',
+        color: 'inherit',
+      }}
       ref={(node) => {
         input.current = node
         bind(node)

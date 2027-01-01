@@ -107,11 +107,16 @@ export function Carousel<T>(props: CarouselProps<T>) {
   const next = useLeafMessage('kit.next', 'Next')
   const empty = useLeafMessage('kit.empty', 'Nothing here', undefined, props.emptyText)
   const busy = useLeafMessage('kit.loading', 'Loading')
-  const caption = useLeafMessage('carousel.page', '{label}, {index} of {total}', {
-    label: current ? '\u2068' + getLabel(current.item, index) + '\u2069' : '',
-    index: format.format(index + 1),
-    total: format.format(count),
-  })
+  const words = '{label}, {index} of {total}'
+  const caption = useLeafMessage(
+    'carousel.page',
+    direction === 'rtl' ? '\u2066' + words + '\u2069' : words,
+    {
+      label: current ? '\u2068' + getLabel(current.item, index) + '\u2069' : '',
+      index: format.format(index + 1),
+      total: format.format(count),
+    }
+  )
   const message = error || (loading ? busy : !count ? empty : caption)
   const status = useStatus(message)
   const typography = useControlTypography('body')
