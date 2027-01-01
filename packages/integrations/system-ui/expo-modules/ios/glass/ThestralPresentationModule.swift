@@ -11,6 +11,7 @@ public final class ThestralPresentationModule: Module {
     View(PresentationContentView.self) {
       Events("onViewport", "onSelectedPosition", "onRemoved", "onAppear", "onTransition")
       Prop("kind") { (view, kind: String?) in view.isPopover = kind == "popover" }
+      Prop("popoverBackground") { (view, color: UIColor?) in view.popoverBackground = color }
       Prop("prefersFormSheet") { (view, prefer: Bool?) in view.prefersFormSheet = prefer ?? false }
       Prop("managesCloseFocus") { (view, managed: Bool?) in view.managesCloseFocus = managed ?? false }
       Prop("open") { (view, open: Bool) in view.wantsOpen = open }
@@ -328,6 +329,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     }
   }
   var isPopover = false
+  var popoverBackground: UIColor?
   var prefersFormSheet = false { didSet { observeDialogRequest() } }
   var managesCloseFocus = false
   private(set) var restoresVoiceOverFocus = true
@@ -450,7 +452,6 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       // moves the popover to a different control.
       origin = popover.sourceView
     }
-    content.prepareBackground(dialog: prefersFormSheet, popover: isPopover)
     configure()
     phase = .presenting
     startTransition("enter")
@@ -499,6 +500,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     }
     let popover = content.popoverPresentationController
     let sheet = isPopover ? popover?.adaptiveSheetPresentationController : content.sheetPresentationController
+    content.prepareBackground(dialog: prefersFormSheet, popover: isPopover, popoverBackground: popoverBackground)
     SystemPresentations.styleContent(content, sheet: sheet, anchored: content.isAnchoredPopover)
     guard let sheet else { return }
     let detents = points
@@ -671,9 +673,12 @@ final class PresentationContentController: UIViewController {
 
   // Cover the controller, including the area below Fabric's safe-area body.
   // Ordinary sheets and anchored popovers keep UIKit's own glass material.
-  func prepareBackground(dialog: Bool, popover: Bool) {
-    let filled = !liquidGlassActive || dialog || (popover && !isAnchoredPopover)
-    view.backgroundColor = filled ? .systemBackground : nil
+  func prepareBackground(dialog: Bool, popover: Bool, popoverBackground: UIColor? = nil) {
+    if popover && !isAnchoredPopover {
+      view.backgroundColor = popoverBackground ?? .systemBackground
+    } else {
+      view.backgroundColor = !liquidGlassActive || dialog ? .systemBackground : nil
+    }
   }
 
   var isAnchoredPopover: Bool {

@@ -11,6 +11,7 @@ import {
   type TransitionEvent,
 } from '../../../styling/types/types'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
+import { useMaterialColor } from '../../../hooks/native-appearance'
 import { View } from '../../../styling/types/native-view'
 import { PortalProvider } from '../../../behaviors/layering/portal/PortalRegistry'
 import { ScrollView } from '../../layout/scroll-view'
@@ -58,7 +59,29 @@ export function SystemPresentation(props: SystemPresentationProps) {
   // Report a missing registration before looking up the theme or mounting
   // any children in the presenting window.
   if (!controlHost(presentations()[props.kind].name)) return null
+  if (props.kind === 'popover' && Platform.OS === 'ios') return <IOSPopover {...props} />
   return <MountedPresentation {...props} />
+}
+
+// Popover.Content owns the frame. Its background also covers the part of
+// the compact sheet that lies outside the safe-area viewport.
+function IOSPopover(props: SystemPresentationProps) {
+  const frame = isValidElement<{
+    bg?: string
+    background?: string
+    backgroundColor?: string
+    style?: ReactNative.ViewProps['style']
+  }>(props.children)
+    ? props.children.props
+    : undefined
+  const fill =
+    frame?.backgroundColor ??
+    frame?.background ??
+    frame?.bg ??
+    ReactNative.StyleSheet.flatten(frame?.style)?.backgroundColor
+  const color = useMaterialColor(typeof fill === 'string' ? fill : undefined)
+  const background = ReactNative.processColor(typeof fill === 'string' ? color : fill)
+  return <MountedPresentation {...props} popoverBackground={background} />
 }
 
 // A vertical list needs the bounded native viewport. A surrounding
@@ -108,6 +131,7 @@ function ownsVerticalScroll(children: ReactNode): boolean {
 
 function MountedPresentation({
   kind,
+  popoverBackground,
   showsGrabber,
   appearance,
   dismissOnOverlayPress: overlayPress,
@@ -133,6 +157,7 @@ function MountedPresentation({
   children,
   ref,
 }: SystemPresentationProps & {
+  popoverBackground?: ReturnType<typeof ReactNative.processColor>
   onTransition?: OnTransition
   placement?: string
   modal?: boolean
@@ -329,6 +354,7 @@ function MountedPresentation({
           style={{ position: 'absolute', width, height }}
           pointerEvents="box-none"
           kind={kind === 'dialog' ? 'sheet' : kind}
+          popoverBackground={popoverBackground}
           prefersFormSheet={kind === 'dialog'}
           managesCloseFocus={managesCloseFocus}
           skipNextAnimation={kind === 'sheet' && open && !!entry?.skipNextAnimation}
@@ -339,7 +365,9 @@ function MountedPresentation({
           dismissOnOverlayPress={dismissOnOverlayPress}
           open={open && !waitingForBody && (!needsAnchor || anchorTag !== undefined)}
           revision={revision}
-          snapPoints={snapPoints ?? (kind === 'dialog' ? [{ type: 'fit' }] : undefined)}
+          // UIKit uses preferredContentSize only at regular widths. Its
+          // compact popover sheet needs the same fit detent as a dialog.
+          snapPoints={snapPoints ?? (kind !== 'sheet' ? [{ type: 'fit' }] : undefined)}
           position={Math.max(0, position)}
           fitHeight={
             fitHeight ??
