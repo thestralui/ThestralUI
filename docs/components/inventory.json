@@ -2932,6 +2932,22 @@
     ]
   },
   {
+    "id": "resizable-panes",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/resizable-panes:ResizablePanes"
+    ],
+    "doc": "docs/reference/components/resizable-panes/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ResizablePanesFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/ResizablePanes.web.test.tsx",
+      "tests/e2e/native/ResizablePanes.test.ts",
+      "tests/web/ResizablePanes.test.tsx"
+    ]
+  },
+  {
     "id": "roving-focus",
     "owner": "thestral-ui",
     "exports": [

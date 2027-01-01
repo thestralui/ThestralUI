@@ -47,6 +47,7 @@ export const demoLoaders = {
     require('./RemoveScrollDemoFixture').RemoveScrollDemoFixture,
   ReorderableListCase: () =>
     require('../usecases/ReorderableListCase').ReorderableListCase,
+  ResizablePanesCase: () => require('../usecases/ResizablePanesCase').ResizablePanesCase,
   RovingFocusDemoFixture: () =>
     require('./RovingFocusDemoFixture').RovingFocusDemoFixture,
   SelectDemoFixture: () => require('./SelectDemoFixture').SelectDemoFixture,

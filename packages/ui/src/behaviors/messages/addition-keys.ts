@@ -8,6 +8,10 @@ export interface AdditionMessages {
   'kit.loading'?: string
   'kit.next'?: string
   'kit.previous'?: string
+  'panes.first'?: string
+  'panes.less'?: string
+  'panes.more'?: string
+  'panes.resize'?: string
   'rating.clear'?: string
   'rating.empty'?: string
   'rating.score'?: string

@@ -1,0 +1,100 @@
+---
+title: ResizablePanes
+name: resizable-panes
+description: Adjust the space shared by two independently scrollable panes.
+component: ResizablePanes
+package: resizable-panes
+---
+
+Use ResizablePanes to put a folder beside a preview or an editor above its
+output. Drag the divider or use its buttons to change the split.
+
+<LiveExample name="resizable-panes" />
+
+[View the example source and prop types](/components/resizable-panes/).
+
+## Set an initial split
+
+Import `ResizablePanes` and its `ResizablePanesProps` type from
+`thestralui/resizable-panes`. Supply both panes and a label that identifies
+the space being divided. Each pane has its own scroll area.
+
+```tsx
+import { Text } from 'thestralui'
+import { ResizablePanes } from 'thestralui/resizable-panes'
+
+export function Preview() {
+  return (
+    <ResizablePanes
+      label="Files"
+      style={{ height: 320 }}
+      first={<Text padding={12}>Travel documents</Text>}
+      second={<Text padding={12}>Train tickets</Text>}
+      defaultValue={35}
+      minFirst={180}
+      minSecond={240}
+    />
+  )
+}
+```
+
+The first pane gets a percentage of the space left after reserving 48 units
+for the divider. For example, in a 648-unit container, a value of 35 gives
+the first pane 210 units and the second one 390.
+
+The minimum sizes use logical units. The divider stops at the limit for
+either pane. If the two minimum sizes and the divider cannot fit, the panes
+stack in document order and the divider disappears. When space returns, the
+preferred percentage applies again.
+
+## Choose an orientation
+
+The default horizontal layout places the panes side by side with a vertical
+divider. The first pane appears on the right in a right-to-left layout. Set
+`orientation="vertical"` for a horizontal divider with the first pane on
+top in either reading direction.
+
+## Control and save the split
+
+Use `value` and `onValueChange` to control the preferred percentage. During
+a drag the handler receives updates as the divider moves. Use `onResizeEnd`
+to save a completed change. Escape or lost pointer capture cancels the drag,
+restores its starting percentage and skips the end callback. A controlled
+owner decides which values to accept.
+
+## Keyboard and accessibility
+
+Focus the separator and use the arrow keys along the split axis. Home and
+End move to the size limits. Enter requests an even split, subject to both
+minimum sizes. The decrease and increase buttons and screen reader adjustment
+actions change the first pane by `step` percentage points.
+
+Translate `panes.resize`, `panes.first`, `panes.less` and `panes.more` with
+`MessageProvider`. Keep `{label}` in the resize message and `{percent}` in
+the first pane message. Use `locale` to format that percentage.
+
+## API reference
+
+### ResizablePanes
+
+<PropsTable
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Name used in the resize action.' },
+    { name: 'first', type: 'ReactNode', required: true, description: 'Content at the start edge or on top.' },
+    { name: 'second', type: 'ReactNode', required: true, description: 'Content at the end edge or on the bottom.' },
+    { name: 'orientation', type: "'horizontal' | 'vertical'", default: 'horizontal', description: 'Place the panes side by side or one above the other.' },
+    { name: 'value', type: 'number', description: 'Controlled percentage of available space for the first pane.' },
+    { name: 'defaultValue', type: 'number', default: '50', description: 'Initial percentage for an uncontrolled split.' },
+    { name: 'onValueChange', type: '(next: number) => void', description: 'Receive each proposed percentage.' },
+    { name: 'onResizeEnd', type: '(percent: number) => void', description: 'Receive the final proposed percentage on release or after a discrete adjustment.' },
+    { name: 'minFirst', type: 'number', default: '96', description: 'Minimum first pane size in logical units.' },
+    { name: 'minSecond', type: 'number', default: '96', description: 'Minimum second pane size in logical units.' },
+    { name: 'step', type: 'number', default: '5', description: 'Percentage points per key, button or accessibility adjustment.' },
+    { name: 'disabled', type: 'boolean', description: 'Prevent resizing while keeping both panes interactive.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose the platform divider with true or the shared drawing with false. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction and placement of side-by-side panes.' },
+    { name: 'locale', type: 'string', description: 'Language tag for the percentage.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles, including the height of the split.' },
+    { name: 'testID', type: 'string', description: 'Identifier for the split container.' },
+  ]}
+/>
