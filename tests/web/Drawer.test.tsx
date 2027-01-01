@@ -71,6 +71,25 @@ test('cancelling an edge drag restores the panel before a second drag closes it'
   await expect(panel).toBeHidden()
 })
 
+test('a drawer without an explicit direction follows the RTL page', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 700 })
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.documentElement) return
+      document.documentElement.dir = 'rtl'
+      observer.disconnect()
+    })
+    observer.observe(document, { childList: true })
+  })
+  await page.reload()
+  await page.getByTestId('drawer-drawn-open').click()
+  const panel = page.getByTestId('drawer-drawn-panel')
+  await expect(panel).toHaveCSS('direction', 'rtl')
+  await expect
+    .poll(() => panel.evaluate((node) => node.getBoundingClientRect().right))
+    .toBeGreaterThan(598)
+})
+
 test('the system dialog follows both RTL edges and honors a refused dismissal', async ({
   page,
 }) => {

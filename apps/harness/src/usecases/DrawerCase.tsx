@@ -54,7 +54,7 @@ export function DrawerCase() {
         <MessageProvider
           messages={{ 'drawer.open': 'Open {label}', 'drawer.close': 'Close {label}' }}
         >
-          <YStack direction="ltr" width="100%" maxWidth={440} padding={16} gap={8}>
+          <YStack width="100%" maxWidth={440} padding={16} gap={8}>
             <DrawerFixture />
             <Button
               testID="drawer-switch"

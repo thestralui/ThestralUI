@@ -26,7 +26,6 @@ export function DrawerFixture() {
       label="Filters"
       testID="drawer-drawn"
       native={false}
-      direction="ltr"
       renderPanel={(close) => (
         <YStack gap={12}>
           <Text>Stop name</Text>
