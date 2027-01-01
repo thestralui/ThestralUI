@@ -1,2 +1,4 @@
 // Device choosers are injected through the individual Expo entries.
-export {}
+export function withFiles<T>(component: T): T {
+  return component
+}
