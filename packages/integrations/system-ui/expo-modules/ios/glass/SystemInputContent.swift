@@ -549,6 +549,8 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       }
       if stepper.value != value { stepper.value = value }
       stepper.isEnabled = enabled
+      // UIStepper disables interaction but keeps both glyphs at full contrast.
+      stepper.alpha = enabled ? 1 : 0.5
       stepper.isAccessibilityElement = !enabled
       if enabled { stepper.accessibilityTraits.remove(.notEnabled) }
       else { stepper.accessibilityTraits.insert(.notEnabled) }

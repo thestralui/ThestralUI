@@ -295,6 +295,17 @@ struct SystemInputTests {
     precondition(stack.arrangedSubviews.count == 2 && stack.arrangedSubviews.last === stepper)
     let count = stack.arrangedSubviews.first as? UILabel
     precondition(count?.text == "208" && count?.isAccessibilityElement == false)
+    for disabled in [true, false] {
+      host.apply(["kind":"stepper","label":"Guests","value":208.0,"min":200.0,"max":220.0,
+                  "showValue":true,"disabled":disabled])
+      precondition(stepper.isEnabled == !disabled && stepper.accessibilityLabel == "Guests")
+      precondition(stepper.accessibilityTraits.contains(.notEnabled) == disabled)
+      precondition(disabled ? stepper.alpha < 1 : stepper.alpha == 1,
+                   "Disabled stepper glyphs must dim along with the value")
+      precondition(count?.textColor == (disabled ? UIColor.secondaryLabel : UIColor.label))
+      precondition(count?.text == "208" && stack.arrangedSubviews.count == 2)
+    }
+    print("Passed disabled and re-enabled UIStepper, dimmed value and accessibility label checks.")
     host.apply(["kind":"stepper","min":200.0,"max":220.0,"value":208.0,"showValue":false])
     precondition(host.subviews.allSatisfy { !($0 is UILabel || $0 is UIStackView) } && stepper.superview === host)
     stepper.value = 210
