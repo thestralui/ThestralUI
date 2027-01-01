@@ -10464,6 +10464,10 @@
       ],
       "tests/compiler/static/tests/nativeShorthands.native.test.tsx": [
         "equal sides hoist as one shorthand per family",
+        "native inset=\"safe\" keeps the live provider inset",
+        "native marginTop=\"safe-area-top\" keeps the live provider inset",
+        "native paddingBottom={active ? \"safe\" : 4} keeps the live provider inset",
+        "native pb=\"safe\" keeps the live provider inset",
         "unequal sides and other family keys keep the longhands"
       ],
       "tests/compiler/static/tests/planCache.web.test.ts": [
