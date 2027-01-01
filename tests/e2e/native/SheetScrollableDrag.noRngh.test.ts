@@ -3,11 +3,9 @@
  * sheet locked, so a later drag of the handle still moves it between snaps.
  */
 
-import { by, device, element, expect, waitFor } from 'detox'
+import { by, element, expect, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
 import { remountDirectUseCase } from './utils/navigation'
-
-const isAndroid = () => device.getPlatform() === 'android'
 
 // waitFor re-reads the hierarchy back to back on the main thread, which drops
 // the ui to a few frames a second and stretches the open spring past the wait;
@@ -27,7 +25,6 @@ const awaitText = async (id: string, expected: string) => {
 
 describe('SheetScrollableDrag - no RNGH', () => {
   beforeAll(async () => {
-    if (isAndroid()) return
     await safeLaunchApp({
       newInstance: true,
       launchArgs: {
@@ -41,7 +38,6 @@ describe('SheetScrollableDrag - no RNGH', () => {
   })
 
   it('drags the sheet down after scrolling its content', async () => {
-    if (isAndroid()) return
     // sync stays off except around gestures, which reach the responder system only with sync on
     await remountDirectUseCase('sheet-scrollable-drag-trigger', { skipEnableSync: true })
 
@@ -72,7 +68,6 @@ describe('SheetScrollableDrag - no RNGH', () => {
   })
 
   it('drags the sheet down by its handle', async () => {
-    if (isAndroid()) return
     // sync stays off except around gestures, which reach the responder system only with sync on
     await remountDirectUseCase('sheet-scrollable-drag-trigger', { skipEnableSync: true })
 

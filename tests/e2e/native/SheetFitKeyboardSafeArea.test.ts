@@ -13,29 +13,46 @@
  * it auto-opens and focuses an input, which raises the keyboard.
  */
 import { by, device, element, waitFor } from 'detox'
-import { safeLaunchApp } from './utils/detox'
+import { androidDisplayScale } from './utils/touchTarget'
+import { runAdb, safeLaunchApp } from './utils/detox'
+import {
+  androidKeyboardVisible,
+  checkAndroidKeyboard,
+  useSoftwareKeyboard,
+} from './utils/keyboard'
 
-const isAndroid = () => device.getPlatform() === 'android'
 const sleep = (ms: number) =>
   new Promise((r) => {
     setTimeout(r, ms)
   })
 
 describe('SheetFitKeyboardSafeArea', () => {
+  useSoftwareKeyboard()
+
   beforeAll(async () => {
-    if (isAndroid()) return
     await safeLaunchApp({
       newInstance: true,
-      launchArgs: { directUseCase: 'SheetFit3pcNativeRepro' },
+      launchArgs: {
+        ...(device.getPlatform() === 'android' && { disableKeyboardController: false }),
+        directUseCase: 'SheetFit3pcNativeRepro',
+      },
     })
+    const deadline = Date.now() + 180000
+    if (device.getPlatform() === 'android') {
+      // Searching while the dialog opens can bind the matcher to the activity
+      // that just lost focus. Wait for the dialog's input connection first.
+      const focusDeadline = Date.now() + 10000
+      while (!androidKeyboardVisible()) {
+        if (Date.now() >= focusDeadline) throw new Error('The keyboard did not open')
+        await sleep(100)
+      }
+    }
     await waitFor(element(by.id('repro-3pc-native-safearea-marker')))
       .toExist()
-      .withTimeout(180000)
+      .withTimeout(deadline - Date.now())
   })
 
   it('keeps the fit sheet at/below the top safe area when the keyboard opens', async () => {
-    if (isAndroid()) return
-
     // the sheet auto-opens (~400ms) and focuses the input on open, raising the
     // keyboard; the sheet then shifts up to its keyboard-adjusted position. wait
     // on the input, because the keyboard covers over a quarter of the sheet and
@@ -47,6 +64,7 @@ describe('SheetFitKeyboardSafeArea', () => {
     await device.disableSynchronization()
     await sleep(2000)
 
+    checkAndroidKeyboard(true)
     const safeAreaTop = await readFrameTop('repro-3pc-native-safearea-marker')
     const sheetTop = await readFrameTop('repro-3pc-native-frame')
 
@@ -60,7 +78,11 @@ describe('SheetFitKeyboardSafeArea', () => {
     // sanity: the safe-area inset is non-trivial on a notched device, so this
     // guards against the marker itself being at 0 (which would make the test pass
     // vacuously).
-    if (safeAreaTop < 20) {
+    const scale =
+      device.getPlatform() === 'android'
+        ? androidDisplayScale(runAdb('shell', 'wm', 'density'))
+        : 1
+    if (safeAreaTop < 20 * scale) {
       throw new Error(
         `expected a non-trivial top safe-area inset, got ${safeAreaTop} — ` +
           `is this running on a notched simulator?`
@@ -71,8 +93,6 @@ describe('SheetFitKeyboardSafeArea', () => {
   })
 
   it('returns the fit sheet to a bottom-anchored fit position after the keyboard dismisses', async () => {
-    if (isAndroid()) return
-
     await device.disableSynchronization()
 
     // dismiss the keyboard through the focused input so the interaction remains
@@ -80,6 +100,7 @@ describe('SheetFitKeyboardSafeArea', () => {
     await element(by.id('repro-3pc-native-input')).tapReturnKey()
     await sleep(2000)
 
+    checkAndroidKeyboard(false)
     const safeAreaTop = await readFrameTop('repro-3pc-native-safearea-marker')
     const sheetFrame = await readFrame('repro-3pc-native-frame')
     console.info(

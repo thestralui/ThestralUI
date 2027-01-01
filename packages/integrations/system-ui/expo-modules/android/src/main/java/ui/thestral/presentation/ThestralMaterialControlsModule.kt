@@ -201,6 +201,8 @@ class ThestralMaterialControlsModule : Module() {
     Constant("plainLabels") { true }
     View(MaterialLabelView::class) {
       Events("onIntrinsicSize")
+      // Handle the existing React Native testID on the text child instead of the layout.
+      Prop("testID") { view: MaterialLabelView, value: String? -> view.identifier = value }
       Prop("configuration") { view: MaterialLabelView, config: MaterialLabelConfiguration -> view.configure(config) }
     }
     View(MaterialSelectableTextView::class) {

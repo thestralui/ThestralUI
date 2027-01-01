@@ -7,8 +7,6 @@
  * 3. Scrolled down + drag down → scroll to top THEN hand off to sheet drag
  * 4. Dragging up + hit sheet top → continue into scrolling
  *
- * These tests run on iOS only where RNGH integration matters most.
- *
  * Sync is kept disabled throughout (KeyboardProvider keeps the main thread busy).
  * Taps and swipes both work with sync disabled in this test.
  */
@@ -17,8 +15,14 @@ import { by, device, element, expect, waitFor } from 'detox'
 import { remountDirectUseCase } from './utils/navigation'
 import { safeLaunchApp } from './utils/detox'
 
-// only run on iOS - Android behavior is different
-const isAndroid = () => device.getPlatform() === 'android'
+// At the lower snap the Android scroll view ends behind the navigation bar.
+// Start inside the list so the system cannot consume the upward gesture.
+function swipeUpFromLowerSnap(speed: 'fast' | 'slow', distance: number) {
+  const list = element(by.id('sheet-scrollable-drag-scrollview'))
+  return device.getPlatform() === 'android'
+    ? list.swipe('up', speed, distance, 0.5, 0.75)
+    : list.swipe('up', speed, distance)
+}
 
 // Launch model: launch the native app ONCE with directUseCase, then remount the
 // case in-app per test (deep link, no relaunch). Each "Case" test assumes a
@@ -27,7 +31,6 @@ const isAndroid = () => device.getPlatform() === 'android'
 // with sync disabled here.
 describe('SheetScrollableDrag - RNGH Integration', () => {
   beforeAll(async () => {
-    if (isAndroid()) return
     await safeLaunchApp({
       newInstance: true,
       launchArgs: { directUseCase: 'SheetScrollableDrag' },
@@ -38,21 +41,18 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
   })
 
   beforeEach(async () => {
-    if (isAndroid()) return
     await remountDirectUseCase('sheet-scrollable-drag-trigger', {
       skipEnableSync: true,
     })
   })
 
   it('should show RNGH enabled', async () => {
-    if (isAndroid()) return
     await expect(element(by.id('sheet-scrollable-drag-rngh-status'))).toHaveText(
       'RNGH: ✓ enabled'
     )
   })
 
   it('should open sheet at position 0', async () => {
-    if (isAndroid()) return
     await element(by.id('sheet-scrollable-drag-trigger')).tap()
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
@@ -73,8 +73,6 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
   })
 
   it('Case 1: swipe DOWN at scrollY=0 should drag sheet, NOT scroll', async () => {
-    if (isAndroid()) return
-
     // open sheet
     await element(by.id('sheet-scrollable-drag-trigger')).tap()
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
@@ -121,8 +119,6 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
   })
 
   it('Case 2: at top snap, swipe UP should scroll content', async () => {
-    if (isAndroid()) return
-
     // open sheet
     await element(by.id('sheet-scrollable-drag-trigger')).tap()
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
@@ -164,14 +160,12 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     // scroll should have increased (not checking item visibility due to header content above items)
     const scrollText = (scrollAttr as any).text as string
     const scrollValue = parseInt(scrollText.replace('ScrollView Y: ', ''), 10)
-    if (scrollValue < 50) {
+    if (!Number.isFinite(scrollValue) || scrollValue < 50) {
       throw new Error(`Expected scroll > 50, got ${scrollValue}`)
     }
   })
 
   it('Case 3: drag sheet up from position 1 should NOT scroll simultaneously', async () => {
-    if (isAndroid()) return
-
     // open sheet
     await element(by.id('sheet-scrollable-drag-trigger')).tap()
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
@@ -197,7 +191,7 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     console.log('Case 3 - scroll after drag down:', (scrollAfterDragDown as any).text)
 
     // now drag UP back to position 0
-    await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'fast', 0.6)
+    await swipeUpFromLowerSnap('fast', 0.6)
     await new Promise((r) => {
       setTimeout(r, 500)
     }) // extra wait for scroll reset
@@ -222,8 +216,6 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
   })
 
   it('Case 4: scroll down, then swipe down should scroll back to 0 first', async () => {
-    if (isAndroid()) return
-
     // open sheet
     await element(by.id('sheet-scrollable-drag-trigger')).tap()
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
@@ -269,8 +261,6 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
   })
 
   it('Case 5: HANDOFF - scroll to 0 then drag sheet in one gesture', async () => {
-    if (isAndroid()) return
-
     // open sheet
     await element(by.id('sheet-scrollable-drag-trigger')).tap()
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
@@ -318,8 +308,6 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
   })
 
   it('Case 6: multiple direction changes without getting stuck', async () => {
-    if (isAndroid()) return
-
     // open sheet
     await element(by.id('sheet-scrollable-drag-trigger')).tap()
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
@@ -345,7 +333,7 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     console.log('Direction change test: moved to position 1')
 
     // 2. swipe up back to position 0
-    await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'slow', 0.5)
+    await swipeUpFromLowerSnap('slow', 0.5)
     await new Promise((r) => {
       setTimeout(r, 500)
     })
@@ -367,7 +355,7 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
       10
     )
     console.log('Direction change test: scroll Y after swipe up:', scrollVal)
-    if (scrollVal < 30) {
+    if (!Number.isFinite(scrollVal) || scrollVal < 30) {
       throw new Error(
         `Expected scroll > 30 after swipe up at position 0, got ${scrollVal}`
       )
@@ -399,8 +387,6 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
   })
 
   it('Case 7: drag UP from position 1 - scroll locked during drag, final position 0', async () => {
-    if (isAndroid()) return
-
     // NOTE: This test documents a known trade-off in the RNGH implementation.
     // During drag from position 1, the scroll gesture still fires (enabling handoff in Case 9),
     // but scroll is LOCKED to position 0 via scrollTo. The final scroll position is 0.
@@ -439,7 +425,7 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // drag UP - sheet moves to position 0
     // scroll events may fire but are locked to 0
-    await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'fast', 0.5)
+    await swipeUpFromLowerSnap('fast', 0.5)
     await new Promise((r) => {
       setTimeout(r, 500)
     })
@@ -480,7 +466,7 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await expect(element(by.id('sheet-scrollable-drag-scroll-y'))).toHaveText(
       'ScrollView Y: 0'
     )
-    if (lockedScrollEvents > 3) {
+    if (!Number.isFinite(lockedScrollEvents) || lockedScrollEvents > 3) {
       throw new Error(
         `Expected locked drag to emit <= 3 scroll events, got ${lockedScrollEvents}`
       )
@@ -488,8 +474,6 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
   })
 
   it('Case 9: HANDOFF - drag UP from position 1, continue into scroll in one gesture', async () => {
-    if (isAndroid()) return
-
     // This tests the critical handoff: sheet at position 1, single long drag UP
     // should move sheet to top THEN scroll content
 
@@ -518,7 +502,7 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     // 1. Move sheet from position 1 to position 0
     // 2. Continue into scrolling without lifting finger
     // Using 'slow' speed to give more time for handoff detection
-    await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'slow', 0.9)
+    await swipeUpFromLowerSnap('slow', 0.9)
     // shorter wait - maybe scroll resets over time?
     await new Promise((r) => {
       setTimeout(r, 100)
@@ -549,7 +533,7 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     // can cause the scroll to bounce back after gesture ends
     const maxScrollText = (maxScrollAttr as any).text as string
     const maxScrollValue = parseInt(maxScrollText.replace('Max scroll Y: ', ''), 10)
-    if (maxScrollValue < 50) {
+    if (!Number.isFinite(maxScrollValue) || maxScrollValue < 50) {
       throw new Error(
         `Expected max scroll > 50 after handoff, got ${maxScrollValue}. Handoff from sheet to scroll failed!`
       )
@@ -557,8 +541,6 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
   })
 
   it('Case 8: rubber band at top - dragging up keeps sheet at top without scrolling', async () => {
-    if (isAndroid()) return
-
     // NOTE: This test verifies the OUTCOME of rubber band behavior
     // (sheet stays at position 0, no scroll happens)
     // The actual visual rubber band effect (sheet moves past top then springs back)

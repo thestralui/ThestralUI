@@ -4,6 +4,7 @@ import { Text, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
 import { SheetIntegrationStatus } from '../components/SheetIntegrationStatus'
+import { sheetReadings } from '../components/sheetReadings'
 
 const initialScroll = { offset: 0, min: 0, max: 0, events: 0 }
 export function SheetScrollableDrag() {
@@ -35,6 +36,32 @@ export function SheetScrollableDrag() {
     setItems(10)
     setHistory([])
   }
+  const status = sheetReadings(
+    visible,
+    <YStack gap="1">
+      <Text testID="sheet-scrollable-drag-position">Sheet position: {snap.current}</Text>
+      <Text testID="sheet-scrollable-drag-scroll-y">
+        ScrollView Y: {scroll.offset.toFixed(0)}
+      </Text>
+      <Text testID="sheet-scrollable-drag-scroll-count">
+        Scroll events: {scroll.events}
+      </Text>
+      <Text testID="sheet-scrollable-drag-min-scroll-y">
+        Min scroll Y: {scroll.min.toFixed(0)}
+      </Text>
+      <Text testID="sheet-scrollable-drag-max-scroll-y">
+        Max scroll Y: {scroll.max.toFixed(0)}
+      </Text>
+      <Text testID="sheet-scrollable-drag-max-position">Max position: {snap.max}</Text>
+      <Text testID="sheet-scrollable-drag-unexpected-close">
+        Unexpected close: {closed ? 'yes' : 'no'}
+      </Text>
+      <Text testID="sheet-scrollable-drag-transition-end">Transition end: {ended}</Text>
+      <Text testID="sheet-scrollable-drag-events">
+        Events: {history.join(', ') || '(none)'}
+      </Text>
+    </YStack>
+  )
   return (
     <YStack testID="sheet-scrollable-drag-screen" padding="4" gap="3">
       <Text testID="sheet-scrollable-drag-title" fontSize="5">
@@ -57,31 +84,7 @@ export function SheetScrollableDrag() {
           Reset measurements
         </Button>
       </YStack>
-      <YStack gap="1">
-        <Text testID="sheet-scrollable-drag-position">
-          Sheet position: {snap.current}
-        </Text>
-        <Text testID="sheet-scrollable-drag-scroll-y">
-          ScrollView Y: {scroll.offset.toFixed(0)}
-        </Text>
-        <Text testID="sheet-scrollable-drag-scroll-count">
-          Scroll events: {scroll.events}
-        </Text>
-        <Text testID="sheet-scrollable-drag-min-scroll-y">
-          Min scroll Y: {scroll.min.toFixed(0)}
-        </Text>
-        <Text testID="sheet-scrollable-drag-max-scroll-y">
-          Max scroll Y: {scroll.max.toFixed(0)}
-        </Text>
-        <Text testID="sheet-scrollable-drag-max-position">Max position: {snap.max}</Text>
-        <Text testID="sheet-scrollable-drag-unexpected-close">
-          Unexpected close: {closed ? 'yes' : 'no'}
-        </Text>
-        <Text testID="sheet-scrollable-drag-transition-end">Transition end: {ended}</Text>
-        <Text testID="sheet-scrollable-drag-events">
-          Events: {history.join(', ') || '(none)'}
-        </Text>
-      </YStack>
+      {status.screen}
       <Sheet
         modal
         open={visible}
@@ -109,7 +112,9 @@ export function SheetScrollableDrag() {
           bg="color"
           transition="lazy"
           opacity="0.5 enter:0 exit:0"
-        />
+        >
+          {status.overlay}
+        </Sheet.Overlay>
         <Sheet.Handle testID="sheet-scrollable-drag-handle" />
         <Sheet.Container testID="sheet-scrollable-drag-frame">
           <Sheet.Background />

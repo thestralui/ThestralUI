@@ -13,6 +13,7 @@ const options = {
 
 export function SelectAndroidOnPress() {
   const [choice, setChoice] = useState({ value: '', changes: 0 })
+  const [settled, setSettled] = useState(false)
   return (
     <YStack flex={1} padding="4" gap="3">
       <Text testID="select-android-title" fontWeight="bold">
@@ -39,10 +40,17 @@ export function SelectAndroidOnPress() {
           <Select.Icon />
         </Select.Trigger>
         <Adapt platform="touch" when="max-md">
-          <Sheet modal transition="medium" dismissOnSnapToBottom>
+          <Sheet
+            modal
+            transition="medium"
+            dismissOnSnapToBottom
+            onTransition={({ phase, cause, finished }) => {
+              setSettled(phase === 'end' && finished === true && cause !== 'close')
+            }}
+          >
             <Sheet.Overlay bg="shadow-color" transition="lazy" opacity="enter:0 exit:0" />
             <Sheet.Container>
-              <Sheet.Background />
+              <Sheet.Background testID={settled ? 'select-android-settled' : undefined} />
               <Sheet.ScrollView>
                 <Adapt.Contents />
               </Sheet.ScrollView>

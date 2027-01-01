@@ -15,7 +15,7 @@ import {
 import { AnimatePresence } from '../../../behaviors/presence/AnimatePresence'
 // leaf subpath: the grammar itself belongs to the drivers, not to every sheet
 import { getTransitionResolver } from '../../../runtime/transitionResolver'
-import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import { isAndroid, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { FocusScope } from '../../../behaviors/focus/scope/FocusScope'
 import { useComposedRefs } from '../../../runtime/refs'
 import { createChangeEventDetails } from '../../../styling/eventDetails'
@@ -845,9 +845,9 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
 
       const release = ({ vy }: { dragAt: number; vy: number }) => {
         scrollBridge.setParentDragging(false)
-        if (scrollBridge.scrollLock) {
-          return
-        }
+        // When Android takes over a list scroll, the responder ends without
+        // ever dragging the sheet. No snap or position change is due.
+        if (scrollBridge.scrollLock || (isAndroid && !isDraggingRef.current)) return
 
         isExternalDrag = false
         setIsDragging(false)
@@ -978,9 +978,9 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
 
           setAnimatedPositionDirect(to)
         },
-        // Web sends End for every contact, followed by Release or Terminate
+        // Android and web send End for each contact, then Release or Terminate
         // when the gesture finishes. Only the latter should settle the sheet.
-        onPanResponderEnd: isWeb ? undefined : finish,
+        onPanResponderEnd: isWeb || isAndroid ? undefined : finish,
         onPanResponderTerminate: finish,
         onPanResponderRelease: finish,
       }

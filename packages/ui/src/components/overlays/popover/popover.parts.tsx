@@ -18,6 +18,7 @@ import { Animate } from '../../../behaviors/presence/Animate'
 import { ResetPresence } from '../../../behaviors/presence/PresenceContext'
 import { useComposedRefs } from '../../../runtime/refs'
 import {
+  isAndroid,
   isWeb as runtimeIsWeb,
   useIsomorphicLayoutEffect,
 } from '../../../runtime/environment'
@@ -727,6 +728,9 @@ export const PopoverContent = createStyledHOC(
       }
     }
 
+    // Android clips an absolutely positioned panel inside a zero-height
+    // wrapper. Fill the portal and let presses outside reach the dismiss layer.
+    const fillPortal = isAndroid && !context.breakpointActive
     return (
       <PopoverPortal
         modal={modal}
@@ -739,7 +743,14 @@ export const PopoverContent = createStyledHOC(
       >
         <View
           passThrough={context.breakpointActive}
-          pointerEvents={open ? (contentImplProps.pointerEvents ?? 'auto') : 'none'}
+          {...(fillPortal && { position: 'absolute', inset: 0 })}
+          pointerEvents={
+            !open
+              ? 'none'
+              : fillPortal
+                ? 'box-none'
+                : (contentImplProps.pointerEvents ?? 'auto')
+          }
         >
           <PopoverContentImpl
             {...contentImplProps}

@@ -1,4 +1,5 @@
 import { useState, type ComponentType, type ReactNode, type ReactElement } from 'react'
+import { getWindowSize } from '../environment/viewport'
 
 type ModalProps = {
   transparent: true
@@ -61,11 +62,14 @@ export function createPortalWindow(
       ) => ReactElement
     ) => {
       if (retained) {
+        // The dialog fills a window, even when its trigger lives in a short row.
+        // Measuring that row first makes a sheet finish opening at the wrong snap.
+        const { width, height } = viewport ?? getWindowSize()
         return (
           <RetainedWindow
             open={open}
             readerHidden={!open || readerHidden}
-            style={{ position: 'absolute', ...(viewport ?? { inset: 0 }) }}
+            style={{ position: 'absolute', width, height }}
             pointerEvents="box-none"
             onViewport={({ nativeEvent }: { nativeEvent: Viewport }) => {
               setViewport({ width: nativeEvent.width, height: nativeEvent.height })

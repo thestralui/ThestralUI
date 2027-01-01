@@ -1,9 +1,9 @@
 import { by, device, element, expect, waitFor } from 'detox'
-import { runAdb, safeLaunchApp } from './utils/detox'
+import { safeLaunchApp } from './utils/detox'
+import { useSoftwareKeyboard } from './utils/keyboard'
 import { remountDirectUseCase } from './utils/navigation'
 
 const part = (name: string) => element(by.id(`sheet-keyboard-drag-${name}`))
-const imeSetting = 'show_ime_with_hard_keyboard'
 
 async function openSheet() {
   await part('trigger').tap()
@@ -13,11 +13,26 @@ async function openSheet() {
 
 async function showKeyboard() {
   const restingY = await readText('settled-y')
+  const restingButton = await frameY('close')
   await part('input').tap()
   await waitFor(part('input')).toBeFocused().withTimeout(3000)
   await waitFor(part('kb-visible')).toHaveText('Keyboard: visible').withTimeout(3000)
+  // The transition can finish before the native controls move. Confirm the
+  // button has risen and stopped within the same three-second settling budget.
+  const deadline = Date.now() + 3000
   await waitFor(part('settled-y')).not.toHaveText(restingY).withTimeout(3000)
-  return restingY
+  let previous = restingButton
+  while (Date.now() < deadline) {
+    const current = await frameY('close')
+    if (current < restingButton && current === previous) return restingY
+    previous = current
+    await new Promise((resolve) => {
+      setTimeout(resolve, 16)
+    })
+  }
+  throw new Error(
+    `Close button did not settle above y=${restingButton}, last y=${previous}`
+  )
 }
 
 async function dismissKeyboard() {
@@ -33,22 +48,18 @@ async function readText(name: string) {
   return attributes.text
 }
 
-async function handleY() {
-  const attributes = await part('handle').getAttributes()
+async function frameY(name: string) {
+  const attributes = await part(name).getAttributes()
   if (!('frame' in attributes)) {
-    throw new Error(`Missing sheet handle frame: ${JSON.stringify(attributes)}`)
+    throw new Error(`Missing sheet ${name} frame: ${JSON.stringify(attributes)}`)
   }
   return attributes.frame.y
 }
 
 describe('SheetKeyboardDrag - Keyboard + Sheet Integration', () => {
-  let originalImeSetting: string | undefined
+  useSoftwareKeyboard()
 
   beforeAll(async () => {
-    if (device.getPlatform() === 'android') {
-      originalImeSetting = runAdb('shell', 'settings', 'get', 'secure', imeSetting).trim()
-      runAdb('shell', 'settings', 'put', 'secure', imeSetting, '1')
-    }
     await safeLaunchApp({
       newInstance: true,
       launchArgs: {
@@ -57,14 +68,6 @@ describe('SheetKeyboardDrag - Keyboard + Sheet Integration', () => {
       },
     })
     await waitFor(part('trigger')).toExist().withTimeout(180000)
-  })
-
-  afterAll(() => {
-    if (originalImeSetting === 'null') {
-      runAdb('shell', 'settings', 'delete', 'secure', imeSetting)
-    } else if (originalImeSetting !== undefined) {
-      runAdb('shell', 'settings', 'put', 'secure', imeSetting, originalImeSetting)
-    }
   })
 
   beforeEach(async () => {
@@ -86,9 +89,9 @@ describe('SheetKeyboardDrag - Keyboard + Sheet Integration', () => {
 
   it('Case 2: tap input shows keyboard, sheet moves up', async () => {
     await openSheet()
-    const initialY = await handleY()
+    const initialY = await frameY('handle')
     await showKeyboard()
-    const raisedY = await handleY()
+    const raisedY = await frameY('handle')
     if (!(raisedY < initialY)) {
       throw new Error(`Expected sheet to rise from ${initialY}, got ${raisedY}`)
     }
@@ -102,13 +105,13 @@ describe('SheetKeyboardDrag - Keyboard + Sheet Integration', () => {
 
   it('Case 3: dismiss keyboard returns sheet to original position', async () => {
     await openSheet()
-    const initialY = await handleY()
+    const initialY = await frameY('handle')
     const restingY = await showKeyboard()
 
     await dismissKeyboard()
     await waitFor(part('settled-y')).toHaveText(restingY).withTimeout(3000)
     await expect(part('position')).toHaveText('Sheet position: 0')
-    const restoredY = await handleY()
+    const restoredY = await frameY('handle')
     if (restoredY !== initialY) {
       throw new Error(`Expected sheet to return to ${initialY}, got ${restoredY}`)
     }

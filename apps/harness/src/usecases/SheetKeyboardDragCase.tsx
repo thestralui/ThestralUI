@@ -139,7 +139,6 @@ export function SheetKeyboardDragCase() {
                   <Text testID="sheet-keyboard-drag-settled-y">{settledY}</Text>
                 )}
               </XStack>
-              {visible && status}
               <Input
                 testID="sheet-keyboard-drag-input"
                 aria-label="Name"
@@ -160,6 +159,8 @@ export function SheetKeyboardDragCase() {
               <Button testID="sheet-keyboard-drag-close" onPress={() => show(false)}>
                 Close Sheet
               </Button>
+              {/* The live height can wrap as the keyboard opens. Keep the tap targets still. */}
+              {visible && status}
               <YStack height={300} justify="center">
                 <Text>Drag surface</Text>
               </YStack>
