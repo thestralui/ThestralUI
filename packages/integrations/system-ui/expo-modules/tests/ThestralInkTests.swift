@@ -53,6 +53,23 @@ final class ThestralInkTests: XCTestCase {
     }
   }
 
+  @MainActor func testRestoredInkKeepsTheFingerPreviewWidth() throws {
+    let line = [CGPoint(x: 0.25, y: 0.5), CGPoint(x: 0.75, y: 0.5)]
+    for size in [CGSize(width: 320, height: 160), CGSize(width: 480, height: 240)] {
+      let drawing = InkPaths.drawing([line], size: size)
+      let image = try XCTUnwrap(drawing.image(from: CGRect(origin: .zero, size: size), scale: 3).cgImage)
+      // Integrate the opacity through the middle of the line, including its antialiased edges.
+      let column = try XCTUnwrap(CGContext(data: nil, width: 1, height: image.height, bitsPerComponent: 8,
+        bytesPerRow: 1, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+      column.setFillColor(gray: 1, alpha: 1)
+      column.fill(CGRect(x: 0, y: 0, width: 1, height: image.height))
+      column.draw(image, in: CGRect(x: -image.width / 2, y: 0, width: image.width, height: image.height))
+      let bytes = try XCTUnwrap(column.data).assumingMemoryBound(to: UInt8.self)
+      let coverage = (0..<image.height).reduce(0.0) { $0 + 1 - Double(bytes[$1]) / 255 }
+      XCTAssertEqual(coverage / 3, InkPaths.penWidth(for: size), accuracy: 0.5)
+    }
+  }
+
   @MainActor func testOnlyAnEndedStrokeCanCompleteAndRejectionRestoresTheOwner() {
     let surface = InkSurface(frame: CGRect(x: 0, y: 0, width: 320, height: 160))
     var received: [[CGPoint]] = []

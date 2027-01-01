@@ -112,11 +112,13 @@ enum InkPaths {
 
   static func drawing(_ paths: [[CGPoint]], size: CGSize) -> PKDrawing {
     guard size.width > 0, size.height > 0 else { return PKDrawing() }
-    let width = penWidth(for: size)
+    // PencilKit's pen tip includes a two-point inset on each radius.
+    // Convert the visible diameter back into a control point's tip size.
+    let tip = 2 + penWidth(for: size) / 2
     return PKDrawing(strokes: paths.filter { !$0.isEmpty }.map { points in
       let samples = points.enumerated().map { index, point in
         PKStrokePoint(location: CGPoint(x: point.x * size.width, y: point.y * size.height),
-          timeOffset: Double(index) / 120, size: CGSize(width: width, height: width),
+          timeOffset: Double(index) / 120, size: CGSize(width: tip, height: tip),
           opacity: 1, force: 1, azimuth: 0, altitude: .pi / 2)
       }
       let path = PKStrokePath(controlPoints: samples, creationDate: Date(timeIntervalSince1970: 0))
