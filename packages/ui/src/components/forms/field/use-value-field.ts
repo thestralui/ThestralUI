@@ -40,7 +40,10 @@ export function useValueField<T, Target = ComponentRef<typeof Input>>(
     onChange: props.onValueChange,
   })
   const accepted = useRef(value)
+  // Only deduplicate within one event. A controlled owner may commit the same
+  // proposal in a later render, after this event's microtasks have drained.
   const pending = useRef<{ value: T } | undefined>(undefined)
+  const lastProposal = useRef<{ value: T } | undefined>(undefined)
   const controlRef = useRef<Target>(null)
   const focusRef = useControlFocus(controlRef, id, disabled)
   const getProps = useGet(props)
@@ -89,7 +92,8 @@ export function useValueField<T, Target = ComponentRef<typeof Input>>(
   })
   useIsomorphicLayoutEffect(() => {
     if (equals(accepted.current, value)) return
-    const proposal = pending.current
+    const proposal = lastProposal.current
+    lastProposal.current = undefined
     pending.current = undefined
     if (proposal && equals(proposal.value, value)) publish(value)
     else accepted.current = value
@@ -103,9 +107,9 @@ export function useValueField<T, Target = ComponentRef<typeof Input>>(
     )
       return
     if (controlled) {
-      // Deduplicate requests in this event, including when the owner never renders.
       const proposal = { value: next }
       pending.current = proposal
+      lastProposal.current = proposal
       request(next)
       queueMicrotask(() => {
         if (pending.current === proposal) pending.current = undefined
