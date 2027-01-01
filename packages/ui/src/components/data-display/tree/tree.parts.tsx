@@ -1,7 +1,7 @@
 'use client'
 
 import { formatControlMessage } from '@thestralui/core/messages'
-import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import { useStatus } from '../../../behaviors/accessibility/use-status'
 import { useActiveItem } from '../../../behaviors/collection/active-item'
 import { useListWindow } from '../../../behaviors/collection/window'
@@ -340,29 +340,33 @@ export function Tree(props: TreeProps) {
   useIsomorphicLayoutEffect(() => {
     if (!isWeb) controlRef.current = nativeTarget
   }, [nativeTarget, controlRef])
-  function tree(children: ReactNode) {
-    return isWeb ? (
-      <div
-        {...groupProps}
-        role="tree"
-        aria-multiselectable={!!multiple}
-        aria-required={props.required}
-        aria-disabled={disabled || undefined}
-        aria-busy={!!loading}
-        data-testid={testID}
-      >
-        {children}
-      </div>
-    ) : (
-      <View
-        testID={testID}
-        accessibilityLabel={label}
-        accessibilityHint={groupProps.accessibilityHint}
-      >
-        {children}
-      </View>
-    )
-  }
+  const children = (
+    <>
+      {content}
+      {list.tail > 0 && <View height={list.tail} aria-hidden />}
+    </>
+  )
+  const tree = isWeb ? (
+    <div
+      {...groupProps}
+      role="tree"
+      aria-multiselectable={!!multiple}
+      aria-required={props.required}
+      aria-disabled={disabled || undefined}
+      aria-busy={!!loading}
+      data-testid={testID}
+    >
+      {children}
+    </div>
+  ) : (
+    <View
+      testID={testID}
+      accessibilityLabel={label}
+      accessibilityHint={groupProps.accessibilityHint}
+    >
+      {children}
+    </View>
+  )
   return (
     <FieldBoundary>
       <View
@@ -371,12 +375,7 @@ export function Tree(props: TreeProps) {
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       >
         <ScrollView {...list.scrollProps} nestedScrollEnabled>
-          {tree(
-            <>
-              {content}
-              {list.tail > 0 && <View height={list.tail} aria-hidden />}
-            </>
-          )}
+          {tree}
         </ScrollView>
         {message && (
           <Text color="color" {...typography.text}>

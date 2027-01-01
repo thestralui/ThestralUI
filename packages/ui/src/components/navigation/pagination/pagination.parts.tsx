@@ -1,7 +1,7 @@
 'use client'
 
 import { formatControlMessage } from '@thestralui/core/messages'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type HTMLAttributes } from 'react'
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useControllableState } from '../../../hooks/use-controllable-state'
@@ -19,6 +19,50 @@ import { nativeControlTarget } from '../../native-control-target'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
 import { pageWindow } from './pagination.model'
 import type { PaginationProps } from './pagination.types'
+
+function PageAction({
+  children,
+  href,
+  activate,
+  ...attrs
+}: HTMLAttributes<HTMLElement> & {
+  href?: string
+  activate: () => void
+  ref?: (node: HTMLElement | null) => void
+}) {
+  const selected = attrs['aria-current'] === 'page'
+  if (href !== undefined)
+    return (
+      <a
+        {...attrs}
+        href={href}
+        onClick={(event) => {
+          if (
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+          )
+            return
+          if (selected) event.preventDefault()
+          else activate()
+        }}
+      >
+        {children}
+      </a>
+    )
+  return (
+    <button
+      {...attrs}
+      type="button"
+      disabled={!!attrs['aria-disabled'] && !selected}
+      onClick={activate}
+    >
+      {children}
+    </button>
+  )
+}
 
 export function Pagination(props: PaginationProps) {
   const { pageCount, visiblePages, disabled, getHref, testID, label } = props
@@ -140,38 +184,15 @@ export function Pagination(props: PaginationProps) {
           outlineOffset: 2,
         },
       }
-      if (getHref && !disabled && to >= 0 && to < total)
-        return (
-          <a
-            key={key}
-            {...attrs}
-            href={getHref(to)}
-            onClick={(event) => {
-              if (
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey ||
-                event.button !== 0
-              )
-                return
-              if (selected) event.preventDefault()
-              else activate()
-            }}
-          >
-            {content}
-          </a>
-        )
       return (
-        <button
+        <PageAction
           key={key}
           {...attrs}
-          type="button"
-          disabled={!!locked && !selected}
-          onClick={activate}
+          href={getHref && !disabled && to >= 0 && to < total ? getHref(to) : undefined}
+          activate={activate}
         >
           {content}
-        </button>
+        </PageAction>
       )
     }
     return (
