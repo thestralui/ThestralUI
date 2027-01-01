@@ -12,6 +12,13 @@ test('typing formats the local number while Form receives international values',
   const country = page.getByRole('combobox', { name: 'Mobile country or region' })
   await expect(country).toHaveValue('IN')
   await expect(country.locator('option:checked')).toContainText('+91')
+  // Both looks keep the native menu with Select's inset disclosure arrow.
+  for (const picker of [country, page.getByTestId('phone-backup-country')]) {
+    await expect(picker).toHaveCSS('appearance', 'none')
+    await expect(picker).toHaveCSS('background-image', /linear-gradient/)
+    await expect(picker).toHaveCSS('padding-inline-start', '16px')
+    await expect(picker).toHaveCSS('padding-inline-end', '36px')
+  }
   await expect(mobile).toHaveAttribute('type', 'tel')
   await expect(mobile).toHaveAttribute('inputmode', 'tel')
   await expect(mobile).toHaveAttribute('autocomplete', 'tel')
