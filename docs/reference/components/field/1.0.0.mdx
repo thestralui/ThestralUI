@@ -37,13 +37,14 @@ Field is included in `thestralui`.
 
 ```tsx
 import { Field, Form } from 'thestralui'
+import { BoundInput } from 'thestralui/bound-input'
 
 export function ProfileForm() {
   return (
     <Form onSubmit={(values) => console.log(values)}>
       <Field name="email" validationMode="onBlur">
         <Field.Label>Email</Field.Label>
-        <EmailInput required />
+        <BoundInput type="email" autoComplete="email" required />
         <Field.Description>Used for account recovery.</Field.Description>
         <Field.Error />
       </Field>
@@ -53,6 +54,13 @@ export function ProfileForm() {
   )
 }
 ```
+
+Use `BoundInput` to submit one text value from a custom field. Its `value` and
+`defaultValue` are strings and the initial value defaults to an empty string.
+Use `onValueChange` to receive edits. A controlled editor submits only the
+value its owner accepts. Other Input props, including `multiline`, `onFocus`
+and `onBlur`, work as usual. The Field name takes precedence. Read-only
+editors still submit, and disabled editors are omitted.
 
 On web, `SystemDatePicker`, `SystemStepper`, `SystemColorWell` and `SystemPicker`
 from `thestralui/glass/native` register with Field automatically. Keep their
