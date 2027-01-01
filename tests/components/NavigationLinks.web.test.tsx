@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
 import { fireEvent, render, within } from '@testing-library/react'
-import { Breadcrumbs } from '@thestralui/private-ui/breadcrumbs'
+import { Breadcrumbs } from 'thestralui'
 import { NavigationSidebar } from '@thestralui/private-ui/navigation-tabs'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'

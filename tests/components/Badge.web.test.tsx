@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
 
-import { Badge } from '@thestralui/private-ui/badge'
+import { Badge } from 'thestralui'
 import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { render } from '@testing-library/react'

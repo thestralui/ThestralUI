@@ -21,10 +21,8 @@ demoName: Alert
 
 ## Usage
 
-Import Alert directly from the private workspace package.
-
 ```tsx
-import { Alert } from '@thestralui/private-ui/alert'
+import { Alert } from 'thestralui'
 
 export function SavedDraft() {
   return (
@@ -66,16 +64,61 @@ button sits at the end in either reading direction.
 
 ## Props
 
-| Prop | Type | Behavior |
-| --- | --- | --- |
-| `variant` | `'info' \| 'success' \| 'warning' \| 'danger'` | Chooses the visual treatment and default announcement priority. Defaults to `info`. |
-| `size` | `'sm' \| 'md' \| 'lg'` | Sets the banner size. Defaults to `md`. |
-| `title` | `string` | Short summary of the update. |
-| `description` | `string` | Details or recovery instructions. |
-| `icon` | `ReactElement` | Decorative leading icon. Put its meaning in the message text. |
-| `action` | `ReactElement` | A control with its own press handler and accessible name, such as a “Retry sync” button. |
-| `onDismiss` | `() => void` | Adds a dismiss button. Pressing it hides the banner and calls the handler. |
-| `dismissLabel` | `string` | Accessible name for the dismiss button. Defaults to `Dismiss`. Supply a translation for your locale. |
-| `role` | `'alert' \| 'status'` | Overrides the variant’s announcement priority. |
-
-<PropsTable inherits="style view accessibility events" data={[]} />
+<PropsTable
+  component="Alert"
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'variant',
+      type: 'AlertVariant',
+      default: 'info',
+      description: "Use info for a routine update, success for a completed task, warning for a risk or danger for a failure.",
+    },
+    {
+      name: 'size',
+      type: 'AlertSize',
+      default: 'md',
+      description: "Choose sm, md or lg for the spacing, text and corners.",
+    },
+    {
+      name: 'title',
+      type: 'string',
+      description: "Summarize the update.",
+    },
+    {
+      name: 'description',
+      type: 'string',
+      description: "Add details or recovery instructions.",
+    },
+    {
+      name: 'icon',
+      type: 'ReactElement',
+      description: "Place decorative artwork before the message. Include its meaning in the text.",
+    },
+    {
+      name: 'action',
+      type: 'ReactElement',
+      description: "Provide a separate control with its own accessible name and handler.",
+    },
+    {
+      name: 'onDismiss',
+      type: '() => void',
+      description: "Add a button that hides the banner and calls this handler.",
+    },
+    {
+      name: 'dismissLabel',
+      type: 'string',
+      description: "Name the dismiss button. Overrides the local messages and catalog.",
+    },
+    {
+      name: 'messages',
+      type: "GetProps<typeof Alert>['messages']",
+      description: "Customize the dismiss label and visible mark for this banner.",
+    },
+    {
+      name: 'role',
+      type: "'alert' | 'status'",
+      description: "Override the announcement priority for this update.",
+    },
+  ]}
+/>

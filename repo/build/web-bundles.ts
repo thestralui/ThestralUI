@@ -372,7 +372,7 @@ export function installRequested() {
 `)
 generated.set(request, hostSource.join('\n'))
 for (const entry of entryFiles) {
-  const classes = new Map<string, string[]>()
+  const classes = new Map<string, { actions: string; names: string[] }>()
   const raw = read(entry)
   for (const record of records) {
     if (
@@ -381,9 +381,14 @@ for (const entry of entryFiles) {
       [...record.slots].some((id) => slots[id].key === record.name)
     )
       continue
-    const key = record.actions.join(',')
-    if (!classes.has(key)) classes.set(key, [])
-    classes.get(key)!.push(record.name)
+    // Keep related bindings (Button, ButtonFrame, ...) together. Sharing an
+    // activation module across unrelated families lets an unused export change
+    // both evaluation order and the minifier's choice of identifiers.
+    const actions = record.actions.join(',')
+    const [family] = record.name.split(/(?=[A-Z])/, 1)
+    const key = family + ':' + actions
+    if (!classes.has(key)) classes.set(key, { actions, names: [] })
+    classes.get(key)!.names.push(record.name)
   }
   if (!classes.size) continue
   const name =
@@ -397,7 +402,7 @@ for (const entry of entryFiles) {
   const directive = raw.match(/^['"]use client['"];?/)?.[0] ?? ''
   const source = quote(relativeImport(browser, origin))
   const barrel = [directive, 'export * from ' + source]
-  for (const [actions, names] of classes) {
+  for (const { actions, names } of classes.values()) {
     const file = browser.replace(/\.origin\.mjs$/, '.' + sequence++ + '.mjs')
     const code = [
       directive,

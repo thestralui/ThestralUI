@@ -14,8 +14,7 @@ import {
 } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { FastList } from '@thestralui/private-ui/fast-list'
-import type { FastListProps } from '@thestralui/private-ui/fast-list'
+import { FastList, type FastListProps } from 'thestralui'
 
 const { reader, viewport } = vi.hoisted(() => {
   vi.stubGlobal('nativeFabricUIManager', {})

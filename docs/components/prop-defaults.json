@@ -15,12 +15,30 @@
   "Accordion.Content": {
     "asChild": "false"
   },
+  "Alert": {
+    "variant": "info",
+    "size": "md"
+  },
+  "AspectRatio": {
+    "ratio": "1"
+  },
+  "Badge": {
+    "variant": "solid",
+    "size": "medium",
+    "dot": "false"
+  },
+  "Breadcrumbs": {
+    "maxItems": "5"
+  },
   "Card": {
     "native": "settings.design or false",
     "variant": "filled"
   },
   "Checkbox": {
     "native": "settings.design or false"
+  },
+  "Chip": {
+    "defaultSelected": "false"
   },
   "ContextMenu": {
     "modal": "true",
@@ -64,6 +82,9 @@
   },
   "Form": {
     "validationMode": "onSubmit"
+  },
+  "Kbd": {
+    "size": "medium"
   },
   "LinearGradient": {
     "start": "{ x: 0.5, y: 0.0 }",
@@ -130,6 +151,11 @@
     "preferAdaptParentOpenState": "false",
     "disableHideWhenClosed": "false",
     "unmountChildrenWhenHidden": "false"
+  },
+  "Skeleton": {
+    "shape": "rect",
+    "size": "4",
+    "lines": "1"
   },
   "Slider": {
     "native": "settings.design or false",

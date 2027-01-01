@@ -1,4 +1,3 @@
-import { Badge } from '@thestralui/private-ui/badge'
 import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
@@ -7,7 +6,7 @@ import {
   Theme,
   ThestralUIProvider,
 } from 'thestralui/styling'
-import { ListItem } from 'thestralui'
+import { Badge, ListItem } from 'thestralui'
 import Module from 'node:module'
 import { createElement, type ReactNode } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'

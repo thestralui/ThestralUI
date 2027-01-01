@@ -1,5 +1,4 @@
-import { Badge } from '@thestralui/private-ui/badge'
-import { Avatar, Paragraph, Theme, XStack, YStack } from 'thestralui'
+import { Avatar, Badge, Paragraph, Theme, XStack, YStack } from 'thestralui'
 
 export function BadgeFixture() {
   return (

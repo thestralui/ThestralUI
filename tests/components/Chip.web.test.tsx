@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
 
-import { Chip, TagGroup } from '@thestralui/private-ui/chip'
+import { Chip, TagGroup } from 'thestralui'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react'

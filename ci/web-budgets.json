@@ -267,10 +267,60 @@
     }
   },
   "entries": {
+    "thestralui#Alert": {
+      "gzip": 35522,
+      "brotli": 36519,
+      "probe": "function"
+    },
+    "thestralui#AspectRatio": {
+      "gzip": 33839,
+      "brotli": 34859,
+      "probe": "function"
+    },
+    "thestralui#Badge": {
+      "gzip": 35298,
+      "brotli": 36310,
+      "probe": "function"
+    },
+    "thestralui#Breadcrumbs": {
+      "gzip": 37071,
+      "brotli": 38037,
+      "probe": "function"
+    },
+    "thestralui#Chip": {
+      "gzip": 39445,
+      "brotli": 40544,
+      "probe": "function"
+    },
+    "thestralui#Empty": {
+      "gzip": 34651,
+      "brotli": 35618,
+      "probe": "object"
+    },
+    "thestralui#FastList": {
+      "gzip": 34982,
+      "brotli": 35985,
+      "probe": "function"
+    },
+    "thestralui#Kbd": {
+      "gzip": 34890,
+      "brotli": 35842,
+      "probe": "function"
+    },
     "thestralui#ListItemAccessoryContext": {
       "gzip": 38892,
       "brotli": 39794,
       "probe": "object"
+    },
+    "thestralui#Skeleton": {
+      "gzip": 35036,
+      "brotli": 36039,
+      "probe": "function"
+    },
+    "thestralui#TagGroup": {
+      "gzip": 36296,
+      "brotli": 37389,
+      "probe": "function"
     },
     "thestralui#getBodyTextColor": {
       "gzip": 69,
@@ -1708,6 +1758,46 @@
       "brotli": 59956,
       "probe": "function"
     },
+    "thestralui/native#Alert": {
+      "gzip": 35543,
+      "brotli": 36559,
+      "probe": "function"
+    },
+    "thestralui/native#AspectRatio": {
+      "gzip": 33861,
+      "brotli": 34945,
+      "probe": "function"
+    },
+    "thestralui/native#Badge": {
+      "gzip": 35331,
+      "brotli": 36404,
+      "probe": "function"
+    },
+    "thestralui/native#Breadcrumbs": {
+      "gzip": 37107,
+      "brotli": 38081,
+      "probe": "function"
+    },
+    "thestralui/native#Chip": {
+      "gzip": 39454,
+      "brotli": 40670,
+      "probe": "function"
+    },
+    "thestralui/native#Empty": {
+      "gzip": 34653,
+      "brotli": 35668,
+      "probe": "object"
+    },
+    "thestralui/native#FastList": {
+      "gzip": 35000,
+      "brotli": 36034,
+      "probe": "function"
+    },
+    "thestralui/native#Kbd": {
+      "gzip": 34902,
+      "brotli": 35855,
+      "probe": "function"
+    },
     "thestralui/native#ListItemAccessoryContext": {
       "gzip": 358528,
       "brotli": 350034,
@@ -1736,6 +1826,16 @@
     "thestralui/native#PressBoundary": {
       "gzip": 122,
       "brotli": 94,
+      "probe": "function"
+    },
+    "thestralui/native#Skeleton": {
+      "gzip": 35059,
+      "brotli": 36051,
+      "probe": "function"
+    },
+    "thestralui/native#TagGroup": {
+      "gzip": 36309,
+      "brotli": 37348,
       "probe": "function"
     },
     "thestralui/native#controlHost": {
@@ -2935,10 +3035,60 @@
       "brotli": 38089,
       "probe": "function"
     },
+    "thestralui/web#Alert": {
+      "gzip": 35522,
+      "brotli": 36519,
+      "probe": "function"
+    },
+    "thestralui/web#AspectRatio": {
+      "gzip": 33839,
+      "brotli": 34859,
+      "probe": "function"
+    },
+    "thestralui/web#Badge": {
+      "gzip": 35298,
+      "brotli": 36310,
+      "probe": "function"
+    },
+    "thestralui/web#Breadcrumbs": {
+      "gzip": 37071,
+      "brotli": 38037,
+      "probe": "function"
+    },
+    "thestralui/web#Chip": {
+      "gzip": 39445,
+      "brotli": 40544,
+      "probe": "function"
+    },
+    "thestralui/web#Empty": {
+      "gzip": 34651,
+      "brotli": 35618,
+      "probe": "object"
+    },
+    "thestralui/web#FastList": {
+      "gzip": 34982,
+      "brotli": 35985,
+      "probe": "function"
+    },
+    "thestralui/web#Kbd": {
+      "gzip": 34890,
+      "brotli": 35842,
+      "probe": "function"
+    },
     "thestralui/web#ListItemAccessoryContext": {
       "gzip": 38892,
       "brotli": 39794,
       "probe": "object"
+    },
+    "thestralui/web#Skeleton": {
+      "gzip": 35036,
+      "brotli": 36039,
+      "probe": "function"
+    },
+    "thestralui/web#TagGroup": {
+      "gzip": 36296,
+      "brotli": 37389,
+      "probe": "function"
     },
     "thestralui/web#getBodyTextColor": {
       "gzip": 69,

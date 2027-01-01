@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react-native'
-import { Chip } from '@thestralui/private-ui/chip'
+import { Chip } from 'thestralui'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'

@@ -1,5 +1,4 @@
-import { Kbd } from '@thestralui/private-ui/kbd'
-import { Text, Theme, XStack, YStack } from 'thestralui'
+import { Kbd, Text, Theme, XStack, YStack } from 'thestralui'
 
 export function KbdFixture() {
   return (

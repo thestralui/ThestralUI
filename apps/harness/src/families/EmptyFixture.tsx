@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { Empty } from '@thestralui/private-ui/empty'
 import { Backpack } from 'thestralui/icons'
-import { Button, Card, Paragraph, YStack } from 'thestralui'
+import { Button, Card, Empty, Paragraph, YStack } from 'thestralui'
 
 export function EmptyFixture() {
   const [saved, setSaved] = useState(false)

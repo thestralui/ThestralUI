@@ -1341,6 +1341,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "Alert": {
+      "prop": "variant",
+      "accept": "\"danger\"",
+      "reject": "\"unknown\""
+    },
     "AlertDialog": {
       "prop": "open",
       "accept": "Boolean(1)",
@@ -1406,6 +1411,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "AspectRatio": {
+      "prop": "ratio",
+      "accept": "16 / 9",
+      "reject": "\"16:9\""
+    },
     "Avatar": {
       "prop": "position",
       "accept": "\"unset\"",
@@ -1430,6 +1440,16 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "Badge": {
+      "prop": "count",
+      "accept": "12",
+      "reject": "\"many\""
+    },
+    "Breadcrumbs": {
+      "prop": "maxItems",
+      "accept": "5",
+      "reject": "\"all\""
     },
     "Button": {
       "prop": "variant",
@@ -1510,6 +1530,11 @@
       "prop": "children",
       "accept": "Boolean(1)",
       "reject": "Symbol()"
+    },
+    "Chip": {
+      "prop": "selected",
+      "accept": "true",
+      "reject": "\"yes\""
     },
     "Circle": {
       "prop": "position",
@@ -1641,10 +1666,20 @@
       "accept": "\"unset\"",
       "reject": "Symbol()"
     },
+    "Empty": {
+      "prop": "size",
+      "accept": "true",
+      "reject": "Symbol()"
+    },
     "EnsureFlexed": {
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "FastList": {
+      "prop": "dir",
+      "accept": "\"rtl\"",
+      "reject": "\"down\""
     },
     "Field": {
       "prop": "position",
@@ -1810,6 +1845,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "Kbd": {
+      "prop": "platform",
+      "accept": "\"apple\"",
+      "reject": "\"tablet\""
     },
     "KeyboardAvoidingView": {
       "prop": "paddingBottom",
@@ -2346,6 +2386,11 @@
       "accept": "\"unset\"",
       "reject": "Symbol()"
     },
+    "Skeleton": {
+      "prop": "shape",
+      "accept": "\"circle\"",
+      "reject": "\"hexagon\""
+    },
     "Slider": {
       "prop": "orientation",
       "accept": "\"horizontal\" as \"horizontal\" | \"vertical\"",
@@ -2490,6 +2535,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "TagGroup": {
+      "prop": "type",
+      "accept": "\"single\"",
+      "reject": "\"range\""
     },
     "Text": {
       "prop": "position",
@@ -4640,6 +4690,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "Alert": {
+      "prop": "variant",
+      "accept": "\"danger\"",
+      "reject": "\"unknown\""
+    },
     "AlertDialog": {
       "prop": "open",
       "accept": "Boolean(1)",
@@ -4705,6 +4760,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "AspectRatio": {
+      "prop": "ratio",
+      "accept": "16 / 9",
+      "reject": "\"16:9\""
+    },
     "Avatar": {
       "prop": "position",
       "accept": "\"unset\"",
@@ -4729,6 +4789,16 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "Badge": {
+      "prop": "count",
+      "accept": "12",
+      "reject": "\"many\""
+    },
+    "Breadcrumbs": {
+      "prop": "maxItems",
+      "accept": "5",
+      "reject": "\"all\""
     },
     "Button": {
       "prop": "variant",
@@ -4809,6 +4879,11 @@
       "prop": "children",
       "accept": "Boolean(1)",
       "reject": "Symbol()"
+    },
+    "Chip": {
+      "prop": "selected",
+      "accept": "true",
+      "reject": "\"yes\""
     },
     "Circle": {
       "prop": "position",
@@ -4940,10 +5015,20 @@
       "accept": "\"unset\"",
       "reject": "Symbol()"
     },
+    "Empty": {
+      "prop": "size",
+      "accept": "true",
+      "reject": "Symbol()"
+    },
     "EnsureFlexed": {
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "FastList": {
+      "prop": "dir",
+      "accept": "\"rtl\"",
+      "reject": "\"down\""
     },
     "Field": {
       "prop": "position",
@@ -5109,6 +5194,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "Kbd": {
+      "prop": "platform",
+      "accept": "\"apple\"",
+      "reject": "\"tablet\""
     },
     "KeyboardAvoidingView": {
       "prop": "paddingBottom",
@@ -5620,6 +5710,11 @@
       "accept": "\"unset\"",
       "reject": "Symbol()"
     },
+    "Skeleton": {
+      "prop": "shape",
+      "accept": "\"circle\"",
+      "reject": "\"hexagon\""
+    },
     "Slider": {
       "prop": "orientation",
       "accept": "\"horizontal\" as \"horizontal\" | \"vertical\"",
@@ -5764,6 +5859,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "TagGroup": {
+      "prop": "type",
+      "accept": "\"single\"",
+      "reject": "\"range\""
     },
     "Text": {
       "prop": "position",
@@ -5922,6 +6022,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "Alert": {
+      "prop": "variant",
+      "accept": "\"danger\"",
+      "reject": "\"unknown\""
+    },
     "AlertDialog": {
       "prop": "open",
       "accept": "Boolean(1)",
@@ -5987,6 +6092,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "AspectRatio": {
+      "prop": "ratio",
+      "accept": "16 / 9",
+      "reject": "\"16:9\""
+    },
     "Avatar": {
       "prop": "position",
       "accept": "\"unset\"",
@@ -6011,6 +6121,16 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "Badge": {
+      "prop": "count",
+      "accept": "12",
+      "reject": "\"many\""
+    },
+    "Breadcrumbs": {
+      "prop": "maxItems",
+      "accept": "5",
+      "reject": "\"all\""
     },
     "Button": {
       "prop": "variant",
@@ -6091,6 +6211,11 @@
       "prop": "children",
       "accept": "Boolean(1)",
       "reject": "Symbol()"
+    },
+    "Chip": {
+      "prop": "selected",
+      "accept": "true",
+      "reject": "\"yes\""
     },
     "Circle": {
       "prop": "position",
@@ -6222,10 +6347,20 @@
       "accept": "\"unset\"",
       "reject": "Symbol()"
     },
+    "Empty": {
+      "prop": "size",
+      "accept": "true",
+      "reject": "Symbol()"
+    },
     "EnsureFlexed": {
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "FastList": {
+      "prop": "dir",
+      "accept": "\"rtl\"",
+      "reject": "\"down\""
     },
     "Field": {
       "prop": "position",
@@ -6391,6 +6526,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "Kbd": {
+      "prop": "platform",
+      "accept": "\"apple\"",
+      "reject": "\"tablet\""
     },
     "KeyboardAvoidingView": {
       "prop": "paddingBottom",
@@ -6902,6 +7042,11 @@
       "accept": "\"unset\"",
       "reject": "Symbol()"
     },
+    "Skeleton": {
+      "prop": "shape",
+      "accept": "\"circle\"",
+      "reject": "\"hexagon\""
+    },
     "Slider": {
       "prop": "orientation",
       "accept": "\"horizontal\" as \"horizontal\" | \"vertical\"",
@@ -7046,6 +7191,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "TagGroup": {
+      "prop": "type",
+      "accept": "\"single\"",
+      "reject": "\"range\""
     },
     "Text": {
       "prop": "position",

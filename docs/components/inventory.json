@@ -103,6 +103,24 @@
     ]
   },
   {
+    "id": "alert",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/native:Alert",
+      "thestralui/web:Alert",
+      "thestralui:Alert"
+    ],
+    "doc": "docs/reference/components/alert/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/AlertFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Alert.web.test.tsx",
+      "tests/components/Alert.native.test.tsx",
+      "tests/components/Alert.android.test.tsx"
+    ]
+  },
+  {
     "id": "alert-dialog",
     "owner": "thestral-ui",
     "exports": [
@@ -229,6 +247,24 @@
     ]
   },
   {
+    "id": "aspect-ratio",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/native:AspectRatio",
+      "thestralui/web:AspectRatio",
+      "thestralui:AspectRatio"
+    ],
+    "doc": "docs/reference/components/aspect-ratio/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/AspectRatioFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AspectRatio.web.test.tsx",
+      "tests/components/AspectRatio.native.test.tsx",
+      "tests/web/AspectRatio.test.tsx"
+    ]
+  },
+  {
     "id": "avatar",
     "owner": "thestral-ui",
     "exports": [
@@ -271,6 +307,40 @@
     "tests": [
       "tests/components/Avatar.web.test.tsx",
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "badge",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/native:Badge",
+      "thestralui/web:Badge",
+      "thestralui:Badge"
+    ],
+    "doc": "docs/reference/components/badge/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/BadgeFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Badge.web.test.tsx",
+      "tests/components/Badge.native.test.tsx"
+    ]
+  },
+  {
+    "id": "breadcrumbs",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/native:Breadcrumbs",
+      "thestralui/web:Breadcrumbs",
+      "thestralui:Breadcrumbs"
+    ],
+    "doc": "docs/reference/components/breadcrumbs/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/BreadcrumbsFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Breadcrumbs.web.test.tsx",
+      "tests/components/Breadcrumbs.native.test.tsx"
     ]
   },
   {
@@ -407,6 +477,26 @@
     "doc": null,
     "stories": [],
     "tests": []
+  },
+  {
+    "id": "chip",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/native:Chip",
+      "thestralui/native:TagGroup",
+      "thestralui/web:Chip",
+      "thestralui/web:TagGroup",
+      "thestralui:Chip",
+      "thestralui:TagGroup"
+    ],
+    "doc": "docs/reference/components/chip/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ChipFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Chip.web.test.tsx",
+      "tests/components/Chip.native.test.tsx"
+    ]
   },
   {
     "id": "collapsible",
@@ -1583,6 +1673,23 @@
     ]
   },
   {
+    "id": "empty",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/native:Empty",
+      "thestralui/web:Empty",
+      "thestralui:Empty"
+    ],
+    "doc": "docs/reference/components/empty/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/EmptyFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Empty.web.test.tsx",
+      "tests/components/Empty.native.test.tsx"
+    ]
+  },
+  {
     "id": "ensure-flexed",
     "owner": "thestral-ui",
     "exports": [
@@ -1615,6 +1722,23 @@
     "doc": null,
     "stories": [],
     "tests": []
+  },
+  {
+    "id": "fast-list",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/native:FastList",
+      "thestralui/web:FastList",
+      "thestralui:FastList"
+    ],
+    "doc": "docs/reference/components/fast-list/4.0.0.mdx",
+    "stories": [
+      "apps/harness/src/usecases/FastListBench.tsx"
+    ],
+    "tests": [
+      "tests/components/FastList.web.test.tsx",
+      "tests/components/FastList.native.test.tsx"
+    ]
   },
   {
     "id": "field",
@@ -2145,6 +2269,24 @@
       "tests/e2e/native/AdaptLiveSlotSpike.test.ts",
       "tests/components/PublicContracts.web.test.tsx",
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "kbd",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/native:Kbd",
+      "thestralui/web:Kbd",
+      "thestralui:Kbd"
+    ],
+    "doc": "docs/reference/components/kbd/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/KbdFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Kbd.web.test.tsx",
+      "tests/components/Kbd.native.test.tsx",
+      "tests/components/Kbd.android.test.tsx"
     ]
   },
   {
@@ -3122,6 +3264,24 @@
       "tests/components/SheetSectionRail.native.test.tsx",
       "tests/web/ComponentDemos.test.tsx",
       "tests/web/PublicSubpaths.test.tsx"
+    ]
+  },
+  {
+    "id": "skeleton",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/native:Skeleton",
+      "thestralui/web:Skeleton",
+      "thestralui:Skeleton"
+    ],
+    "doc": "docs/reference/components/skeleton/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/SkeletonFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Skeleton.web.test.tsx",
+      "tests/components/Skeleton.native.test.tsx",
+      "tests/web/Skeleton.animated.test.tsx"
     ]
   },
   {

@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
 
-import { AspectRatio } from '@thestralui/private-ui/aspect-ratio'
+import { AspectRatio } from 'thestralui'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { render } from '@testing-library/react'

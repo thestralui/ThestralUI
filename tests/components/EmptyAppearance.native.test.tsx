@@ -1,7 +1,7 @@
 import { cleanup, render } from '@testing-library/react-native'
 import { defaultConfig } from 'thestralui/presets/v6'
 import { Text, ThestralUIProvider, createThestralUI } from 'thestralui/styling'
-import { Empty } from '@thestralui/private-ui/empty'
+import { Empty } from 'thestralui'
 import { SystemSymbol } from 'thestralui/glass/native'
 import { afterEach, expect, test } from 'vitest'
 

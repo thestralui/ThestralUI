@@ -1,8 +1,7 @@
 import * as renderList from '@thestralui/private-ui/legend-list'
-import { FastList } from '@thestralui/private-ui/fast-list'
 import { startFrameObserver } from 'thestralui/performance'
 import { useEffect, useRef, useState } from 'react'
-import { Text, View } from 'thestralui'
+import { FastList, Text, View } from 'thestralui'
 import { FlatList, Pressable, RowView } from './fastListBenchControl'
 
 const rows = Array.from({ length: 1000 }, (_, i) => `Row ${i + 1}`)

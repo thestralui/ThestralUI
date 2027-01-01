@@ -1,5 +1,5 @@
 import { cleanup, render } from '@testing-library/react-native'
-import { AspectRatio } from '@thestralui/private-ui/aspect-ratio'
+import { AspectRatio } from 'thestralui'
 import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { Image } from '@thestralui/ui/components/media/image/index'

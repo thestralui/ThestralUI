@@ -9,17 +9,17 @@ rendered internal links, including fragments and local assets. Serve that
 directory from the root of a static host with directory indexes enabled.
 
 Guide and API pages come from `docs/reference`. Each component family has a
-`contract.md` and a `props.generated.md` under `docs/components/public/<id>` or
-`docs/components/private/<id>`. Shared tables live under `docs/components/shared`.
+`contract.md` and a `props.generated.md` under `docs/components/public/<id>`.
+Shared tables live under `docs/components/shared`.
 The packed declaration generator produces the public tables. Run
 `bun run gates api-public-contracts-families` to check them.
 
 Provide an original `examples/<id>.tsx` for each catalog contract. Export a
 default example function and the strings `summary`, `variants`, and
 `accessibility`. The site displays the same source it runs under the v6
-provider. A private example can import its own `@thestralui/<id>` package
-when the site declares that workspace dependency. Some private examples
-mount directly on their reference pages.
+provider. Import controls from `thestralui`. The FastList example also imports its
+web renderer from `@legendapp/list/react`. To mount the same demo on a reference
+page, add `<LiveExample name="id" />` to the MDX.
 
 Run the focused build checks with `bun test apps/docs-site/site.test.ts`. For a
 headless browser pass, install the workspace Chromium build with

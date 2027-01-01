@@ -60,7 +60,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |
 | `shape?` | `"circle" \| "capsule" \| "roundedRectangle" \| undefined` |
-| `size?` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined` |
+| `size?` | `"sm" \| "md" \| "lg" \| "xs" \| "xl" \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `symbolEffect?` | `SymbolEffect \| undefined` |
 | `systemImage?` | `string \| undefined` |
@@ -98,7 +98,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |
 | `shape?` | `"circle" \| "capsule" \| "roundedRectangle" \| undefined` |
-| `size?` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined` |
+| `size?` | `"sm" \| "md" \| "lg" \| "xs" \| "xl" \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `symbolEffect?` | `SymbolEffect \| undefined` |
 | `systemImage?` | `string \| undefined` |
@@ -139,7 +139,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |
 | `shape?` | `"circle" \| "capsule" \| "roundedRectangle" \| undefined` |
-| `size?` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined` |
+| `size?` | `"sm" \| "md" \| "lg" \| "xs" \| "xl" \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `symbolEffect?` | `SymbolEffect \| undefined` |
 | `systemImage?` | `string \| undefined` |
@@ -190,7 +190,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |
 | `shape?` | `"circle" \| "capsule" \| "roundedRectangle" \| undefined` |
-| `size?` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined` |
+| `size?` | `"sm" \| "md" \| "lg" \| "xs" \| "xl" \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `symbolEffect?` | `SymbolEffect \| undefined` |
 | `systemImage?` | `string \| undefined` |
