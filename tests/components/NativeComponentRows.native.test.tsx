@@ -2,6 +2,8 @@ import { SystemTextField } from 'thestralui/glass/native'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { getNativeCapabilities } from 'thestralui/styling'
 import { DirectionProvider } from 'thestralui/hooks'
+import { Form, useFormContext } from 'thestralui/form'
+import { useLayoutEffect } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import {
   Card,
@@ -302,13 +304,30 @@ test('Surface delegates a complete rounded panel to the requested platform card'
 })
 
 test('a plain field label floats once in the Material editor and stays separate on iOS', async () => {
+  const submit = vi.fn()
+  const change = vi.fn()
+  let requestSubmit!: ReturnType<typeof useFormContext>['onSubmit']
+  let state!: ReturnType<typeof Field.useFieldState>
+  function ReadField() {
+    const current = Field.useFieldState()
+    const { onSubmit } = useFormContext()
+    useLayoutEffect(() => {
+      state = current
+      requestSubmit = onSubmit
+    }, [current, onSubmit])
+    return null
+  }
   const root = await mount(
-    <Field>
-      <Field.Label>Destination</Field.Label>
-      <Input native placeholder="City" />
-    </Field>
+    <Form onSubmit={submit}>
+      <Field name="destination">
+        <Field.Label>Destination</Field.Label>
+        <Input native placeholder="City" onChangeText={change} />
+        <ReadField />
+      </Field>
+    </Form>
   )
   const editor = root.findByType(field as never)
+  expect(editor.props.configuration.label).toBe('Destination')
   expect(editor.props.configuration.floatingLabel).toBe(
     android ? 'Destination' : undefined
   )
@@ -316,6 +335,19 @@ test('a plain field label floats once in the Material editor and stays separate 
   expect(
     root.findAll((n) => typeof n.type === 'string' && n.props.children === 'Destination')
   ).toHaveLength(android ? 0 : 1)
+  const { stepContext } = editor.props.configuration
+  await act(async () => editor.props.onInputFocus({ nativeEvent: { stepContext } }))
+  expect(state.focused).toBe(true)
+  await act(async () =>
+    editor.props.onInputChange({ nativeEvent: { stepContext, value: 'Oslo' } })
+  )
+  await act(async () => editor.props.onInputBlur({ nativeEvent: { stepContext } }))
+  expect(state).toMatchObject({ focused: false, touched: true, value: 'Oslo' })
+  expect(change).toHaveBeenCalledExactlyOnceWith('Oslo')
+  await act(async () => {
+    await requestSubmit!()
+  })
+  expect(submit.mock.calls[0]?.[0]).toEqual({ destination: 'Oslo' })
 })
 
 test('a horizontal iOS field uses a plain editor with its visible caption', async () => {
@@ -335,6 +367,8 @@ test('a horizontal iOS field uses a plain editor with its visible caption', asyn
 })
 
 test('an explicit input label or multiple editors preserve a separate caption', async () => {
+  const focus = vi.fn()
+  const blur = vi.fn()
   const root = await mount(
     <>
       <Field>
@@ -346,12 +380,22 @@ test('an explicit input label or multiple editors preserve a separate caption', 
         <Field.Label>Address</Field.Label>
         <Input native label="City" />
       </Field>
+      <Field>
+        <Input native onFocus={focus} onBlur={blur} />
+      </Field>
     </>
   )
   const [first, second, explicit] = root.findAllByType(field as never)
   expect(first.props.configuration.floatingLabel).toBeUndefined()
   expect(second.props.configuration.floatingLabel).toBeUndefined()
   expect(explicit.props.configuration.floatingLabel).toBe(android ? 'City' : undefined)
+  expect(explicit.props.configuration.label).toBe('City')
+  const fallback = root.findByType('TextInput' as never)
+  const event = { nativeEvent: { target: 42 } }
+  await act(async () => fallback.props.onFocus(event))
+  await act(async () => fallback.props.onBlur(event))
+  expect(focus).toHaveBeenCalledExactlyOnceWith(event)
+  expect(blur).toHaveBeenCalledExactlyOnceWith(event)
   for (const caption of ['Range', 'Address']) {
     expect(
       root.find((n) => typeof n.type === 'string' && n.props.children === caption)

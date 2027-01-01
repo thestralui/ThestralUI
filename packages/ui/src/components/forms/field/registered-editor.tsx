@@ -1,8 +1,9 @@
 'use client'
 
 import { cloneElement } from 'react'
+import { isWeb } from '../../../runtime/environment'
 import { useComposedRefs } from '../../../runtime/refs'
-import type { FieldEditor } from '../input/field-editor'
+import { FieldEditorFocus, type FieldEditor } from '../input/field-editor'
 import { FieldBoundary } from './field-boundary'
 import { useValueField } from './use-value-field'
 
@@ -22,7 +23,10 @@ function RegisteredEditor({ editor }: { editor: FieldEditor }) {
       disabled: !!props.disabled || !!props.inert,
       readOnly: props.readOnly,
       id: props.id,
-      label: props['aria-label'] ?? props.accessibilityLabel,
+      label:
+        props['aria-label'] ??
+        props.accessibilityLabel ??
+        (isWeb ? undefined : props.label),
       'aria-invalid': props['aria-invalid'],
       'aria-describedby': props['aria-describedby'],
       'aria-labelledby': props['aria-labelledby'],
@@ -31,22 +35,34 @@ function RegisteredEditor({ editor }: { editor: FieldEditor }) {
     { input: true }
   )
   const ref = useComposedRefs(field.controlRef, props.ref)
-  return (
-    <FieldBoundary>
-      {cloneElement(editor, {
-        ...field.editorProps,
-        accessibilityHint: props.accessibilityHint ?? field.editorProps.accessibilityHint,
-        ref,
-        onChangeText: field.setValue,
-        onFocus(event) {
+  const binding = cloneElement(editor, {
+    ...field.editorProps,
+    accessibilityHint: props.accessibilityHint ?? field.editorProps.accessibilityHint,
+    ref,
+    onChangeText: field.setValue,
+    // The system editor already exposes its disabled state. Only caller
+    // options that need a full React Native event should select that host.
+    ...(!isWeb && { accessibilityState: props.accessibilityState }),
+    onFocus: isWeb
+      ? (event) => {
           field.onFocus()
           props.onFocus?.(event)
-        },
-        onBlur(event) {
+        }
+      : props.onFocus,
+    onBlur: isWeb
+      ? (event) => {
           field.onBlur()
           props.onBlur?.(event)
-        },
-      })}
+        }
+      : props.onBlur,
+  })
+  return (
+    <FieldBoundary>
+      {isWeb ? (
+        binding
+      ) : (
+        <FieldEditorFocus.Provider value={field}>{binding}</FieldEditorFocus.Provider>
+      )}
     </FieldBoundary>
   )
 }

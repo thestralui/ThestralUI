@@ -37,6 +37,7 @@ import { useFieldControl, useFieldInputLabel } from '../field'
 import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { useNativeInputRef } from '../../../hooks/element/useNativeRef'
 import { useEditorDismissal } from './editor-dismissal.native'
+import { FieldEditorFocus } from './field-editor'
 import { resolveMultilineInputSize, styledBody } from './input.shared'
 import type { InputExtraProps as SharedInputExtraProps } from './input.types'
 
@@ -391,6 +392,7 @@ export const Input = createStyledHOC(
 
     const platform = !hidden && shouldRenderNativePlatform(native)
     const field = useFieldControl()
+    const fieldFocus = React.useContext(FieldEditorFocus)
     const fieldId = field.ariaProps.id
     const hasConstraints =
       required || min != null || max != null || minLength != null || pattern != null
@@ -664,6 +666,10 @@ export const Input = createStyledHOC(
         field.ariaProps.accessibilityLabel,
       id,
       disabled,
+      ...(fieldFocus &&
+        disabled && {
+          accessibilityState: { ...rest.accessibilityState, disabled: true },
+        }),
       editable: !disabled && !readOnly,
       readOnly: !!readOnly || !!disabled,
       secureTextEntry,
@@ -697,6 +703,7 @@ export const Input = createStyledHOC(
         const range = listener.range
         listener.range = undefined
         if (range && !selection) ref.current?.setSelection(range.start, range.end)
+        fieldFocus?.onFocus()
         rest.onFocus?.(e)
       },
       onBlur: (e: any) => {
@@ -704,6 +711,7 @@ export const Input = createStyledHOC(
         listener.pendingFocus = false
         listener.range = undefined
         draft.focused = false
+        fieldFocus?.onBlur()
         rest.onBlur?.(e)
       },
       onSelectionChange: (e: any) => {
