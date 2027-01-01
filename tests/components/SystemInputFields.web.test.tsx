@@ -22,24 +22,50 @@ const control = { label: 'Fallback', onValueChange: () => {} }
 afterEach(cleanup)
 
 test.each([
-  ['date', 'input[type=date]', <SystemDatePicker {...control} value={date} />],
-  ['color', 'input[type=color]', <SystemColorWell {...control} value="#115599" />],
-  ['amount', '[role=group]', <SystemStepper {...control} value={2} />],
-  ['menu', 'select', <SystemPicker {...control} value="1" options={options} />],
+  ['date', 'input[type=date]', <SystemDatePicker key="date" {...control} value={date} />],
+  [
+    'color',
+    'input[type=color]',
+    <SystemColorWell key="color" {...control} value="#115599" />,
+  ],
+  ['amount', '[role=group]', <SystemStepper key="amount" {...control} value={2} />],
+  [
+    'menu',
+    'select',
+    <SystemPicker key="menu" {...control} value="1" options={options} />,
+  ],
   [
     'wheel',
     'select',
-    <SystemPicker {...control} presentation="wheel" value="1" options={options} />,
+    <SystemPicker
+      key="wheel"
+      {...control}
+      presentation="wheel"
+      value="1"
+      options={options}
+    />,
   ],
   [
     'options',
     '[role=radiogroup]',
-    <SystemPicker {...control} presentation="inline" value="1" options={options} />,
+    <SystemPicker
+      key="options"
+      {...control}
+      presentation="inline"
+      value="1"
+      options={options}
+    />,
   ],
   [
     'calendar',
     '[role=group]',
-    <SystemDatePicker {...control} presentation="inline" mode="datetime" value={date} />,
+    <SystemDatePicker
+      key="calendar"
+      {...control}
+      presentation="inline"
+      mode="datetime"
+      value={date}
+    />,
   ],
 ] as const)(
   '%s associates the Field label and visible messages with the widget',
