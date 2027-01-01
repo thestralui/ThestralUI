@@ -111,7 +111,6 @@ export function SignaturePad(props: SignaturePadProps) {
         direction={direction}
         style={props.style}
         aria-disabled={disabled}
-        aria-required={props.required}
         gap={10}
         opacity={disabled ? 0.55 : 1}
         onBlur={(event) => {
@@ -200,6 +199,7 @@ export function SignaturePad(props: SignaturePadProps) {
             testID={testID && testID + '-name'}
             native={system}
             aria-label={name}
+            aria-required={props.required}
             aria-invalid={groupProps['aria-invalid']}
             aria-describedby={groupProps['aria-describedby']}
             placeholder={name}
