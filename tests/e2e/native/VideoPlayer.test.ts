@@ -1,5 +1,12 @@
-import { by, element, waitFor } from 'detox'
+import { by, device, element, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
+
+function tapPlayer(id: string) {
+  // AVKit animates its own controls while loading. Leave Detox's animation
+  // tracking off on iOS and wait for the playback state after each gesture.
+  const tap = () => element(by.id(id)).tap()
+  return device.getPlatform() === 'ios' ? tap() : withSync(tap)
+}
 
 describe('VideoPlayer', () => {
   it('plays, pauses and opens the transcript in both looks', async () => {
@@ -9,13 +16,12 @@ describe('VideoPlayer', () => {
     })
     const control = element(by.id('video-drawn-play'))
     await waitFor(control).toBeVisible().withTimeout(180000)
-    await withSync(() => control.tap())
-    await waitFor(element(by.label('Pause')))
-      .toBeVisible()
-      .withTimeout(5000)
-    await withSync(() => control.tap())
+    await tapPlayer('video-drawn-play')
+    await waitFor(control).toHaveLabel('Pause').withTimeout(5000)
+    await tapPlayer('video-drawn-play')
+    await waitFor(control).toHaveLabel('Play').withTimeout(5000)
     for (const id of ['video-system', 'video-drawn']) {
-      await withSync(() => element(by.id(id + '-transcript')).tap())
+      await tapPlayer(id + '-transcript')
       await waitFor(
         element(
           by.text(
