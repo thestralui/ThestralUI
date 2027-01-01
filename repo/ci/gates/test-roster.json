@@ -14093,6 +14093,7 @@
         "RTL placement responds to the setup opt-out in an ordinary window",
         "a drawn menu constrains its panel to the viewport by default",
         "a floating panel can shift above a visible keyboard without double-resizing",
+        "a portal positions a panel in the window even when Fabric reports its source parent",
         "an ordinary window constrains a resized panel through the full positioning chain",
         "an unmeasured floating subtree cannot receive reader focus",
         "app RTL applies to grouped controls, logical floating placement and the physical position frame",
