@@ -7,6 +7,16 @@ export interface AdditionMessages {
   'kit.loading'?: string
   'kit.next'?: string
   'kit.previous'?: string
+  'kit.retry'?: string
+  'pick.chosen'?: string
+  'pick.count'?: string
+  'pick.denied'?: string
+  'pick.read'?: string
+  'pick.remove'?: string
+  'pick.size'?: string
+  'pick.type'?: string
+  'pick.unavailable'?: string
+  'pick.unnamed'?: string
   'qr.tooLong'?: string
   'qr.tooSmall'?: string
 }
