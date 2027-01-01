@@ -267,6 +267,7 @@ function DrawnColorPicker({
           unicodeBidi={isWeb ? 'isolate' : undefined}
           autoCorrect={false}
           autoCapitalize="none"
+          enterKeyHint="done"
           spellCheck={false}
           value={draft.text}
           onChangeText={edit}
