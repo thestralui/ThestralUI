@@ -41,6 +41,8 @@ type Props = Pick<
     system?: boolean
   }
 
+const defaultRowHeight = minimumControlSize + 4
+
 export function MonthGrid(props: Props) {
   const { value, end, locale, label, disabled, readOnly, testID } = props
   const direction = useDirection(props.direction)
@@ -52,6 +54,7 @@ export function MonthGrid(props: Props) {
   const [cursor, setCursor] = useState(() => atNoon(value ?? today))
   const [panel, setPanel] = useState<'months' | 'years'>()
   const [width, setWidth] = useState<number>()
+  const [rowHeight, setRowHeight] = useState(defaultRowHeight)
   const focus = useRef<ThestralUIElement>(null)
   const list = useRef<ScrollView>(null)
   const moving = useRef(false)
@@ -69,6 +72,8 @@ export function MonthGrid(props: Props) {
     (width != null &&
       width > 0 &&
       width < 7 * (isWeb ? Math.max(32, type.token.size * 2) : minimumControlSize))
+  // Dynamic Type can make a day taller than the minimum touch target.
+  const visibleRows = Math.max(2, Math.round((defaultRowHeight * 5) / rowHeight))
   const dayGap = props.system && width && width >= minimumControlSize * 7 + 24 ? 4 : 0
   const diameter = Math.min(
     minimumControlSize - 4,
@@ -259,7 +264,12 @@ export function MonthGrid(props: Props) {
         key={key}
         paddingBottom={4}
         onLayout={
-          active ? ({ nativeEvent: { layout } }) => revealChoice(list, layout) : undefined
+          active
+            ? ({ nativeEvent: { layout } }) => {
+                if (layout.height > 0) setRowHeight(layout.height)
+                revealChoice(list, layout)
+              }
+            : undefined
         }
       >
         {button}
@@ -322,7 +332,7 @@ export function MonthGrid(props: Props) {
       ) : crowded ? (
         <ScrollView
           ref={list}
-          height={(minimumControlSize + 4) * 5}
+          height={rowHeight * visibleRows}
           flexShrink={0}
           nestedScrollEnabled
         >
