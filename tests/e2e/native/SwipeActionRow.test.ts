@@ -26,7 +26,7 @@ describe('SwipeActionRow', () => {
     await withSync(() => part('rtl-action').tap())
     await waitFor(part('boarding')).toHaveText('تم الحفظ').withTimeout(5000)
     if (device.getPlatform() === 'ios') {
-      const cell = element(by.type('UICollectionViewCell').and(by.label('Train passes')))
+      const cell = element(by.id('swipe-system').and(by.type('UICollectionViewCell')))
       await cell.swipe('left', 'fast', 0.88, 0.94, 0.5)
     } else {
       await withSync(() => part('fallback-save').tap())
