@@ -57,9 +57,14 @@ final class ThestralInkView: ExpoView {
 enum InkPaths {
   static let color = UIColor(red: 22 / 255, green: 24 / 255, blue: 28 / 255, alpha: 1)
 
+  // Live ink and restored strokes use the same normalized canvas coordinates.
+  static func penWidth(for size: CGSize) -> CGFloat {
+    max(0.1, size.width * 0.006)
+  }
+
   static func drawing(_ paths: [[CGPoint]], size: CGSize) -> PKDrawing {
     guard size.width > 0, size.height > 0 else { return PKDrawing() }
-    let width = size.width * 0.006
+    let width = penWidth(for: size)
     return PKDrawing(strokes: paths.filter { !$0.isEmpty }.map { points in
       let samples = points.enumerated().map { index, point in
         PKStrokePoint(location: CGPoint(x: point.x * size.width, y: point.y * size.height),
@@ -131,7 +136,7 @@ final class InkSurface: UIView, PKCanvasViewDelegate {
       addSubview(canvas)
     }
     canvas.frame = bounds
-    canvas.tool = PKInkingTool(.pen, color: InkPaths.color, width: max(0.1, bounds.width * 0.006))
+    canvas.tool = PKInkingTool(.pen, color: InkPaths.color, width: InkPaths.penWidth(for: bounds.size))
     canvas.contentSize = bounds.size
     canvas.contentOffset = .zero
     canvas.isUserInteractionEnabled = enabled && phase == .idle
