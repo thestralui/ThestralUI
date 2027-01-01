@@ -24,16 +24,24 @@ class MaterialFieldAndChoiceTest {
           override val applicationContext = activity.applicationContext
           override val runtime = null
         }
-        for ((context, id) in listOf("one" to "first", "one" to "second", "one" to null, "two" to "name")) {
+        var previous: View? = null
+        for ((context, id) in listOf("one" to "first", "one" to "second", "one" to null, "two" to "name", "three" to "last")) {
           val record = mutableMapOf("stepContext" to context)
           id?.let { record["testID"] = it }
           host.applyConfig(recordFromMap<TextFieldConfiguration>(record, converter), activity)
           val field = requireNotNull((container.getChildAt(0) as TextInputLayout).editText)
+          assertEquals(id, field.tag)
           assertEquals(id, field.getTag(com.facebook.react.R.id.react_test_id))
+          if (previous !== field) {
+            assertEquals(null, previous?.tag)
+            assertEquals(null, previous?.getTag(com.facebook.react.R.id.react_test_id))
+          }
+          previous = field
           val node = field.createAccessibilityNodeInfo()
           assertEquals(id, node.viewIdResourceName)
           assertTrue(node.isEditable)
           assertTrue(node.actionList.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_TEXT))
+          assertEquals(null, container.tag)
           assertEquals(null, container.getTag(com.facebook.react.R.id.react_test_id))
         }
       }
