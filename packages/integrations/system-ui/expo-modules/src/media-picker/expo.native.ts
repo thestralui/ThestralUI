@@ -49,7 +49,10 @@ function selection(result: ImagePickerResult | ImagePickerErrorResult): PickResu
   return { status: 'picked', assets }
 }
 
+let recovered = false
 export const choosePhoto: Choose<MediaRequest> = async ({ kind, limit }) => {
+  // Android may recreate the Activity without restarting this JS runtime.
+  recovered = false
   try {
     return selection(
       await launchImageLibraryAsync({
@@ -71,7 +74,6 @@ export const choosePhoto: Choose<MediaRequest> = async ({ kind, limit }) => {
   }
 }
 
-let recovered = false
 /** Call once on startup with the app's saved outstanding request, before launching another picker. */
 export async function recoverPhoto(
   requestId: string | null
