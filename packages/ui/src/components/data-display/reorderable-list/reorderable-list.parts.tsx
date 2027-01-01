@@ -113,7 +113,17 @@ function Handle({
           backgroundColor={active ? 'color/15' : 'transparent'}
           cursor="grab"
         >
-          <ControlSymbol name="more" baseSize={20} />
+          <View aria-hidden gap={3} opacity={active ? 1 : 0.7}>
+            {[0, 1, 2].map((line) => (
+              <View
+                key={line}
+                width={20}
+                height={2}
+                borderRadius={1}
+                backgroundColor="color"
+              />
+            ))}
+          </View>
         </View>
       </CardInteraction>
     </View>
