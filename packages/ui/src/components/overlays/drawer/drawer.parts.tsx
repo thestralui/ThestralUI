@@ -1,5 +1,6 @@
 'use client'
 
+import { CloseMark } from '../../media/icon/control-symbol'
 import { useEffect, useRef, useState } from 'react'
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useDragSession } from '../../../behaviors/gestures/drag-session'
@@ -144,7 +145,7 @@ export function Drawer(props: DrawerProps) {
             aria-label={hide}
             onPress={close}
           >
-            ×
+            <CloseMark />
           </Button>
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" flex={1}>

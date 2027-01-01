@@ -1,5 +1,6 @@
 'use client'
 
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import { useId, useRef, useState } from 'react'
 import type { DragPoint } from '@thestralui/contracts/input/drag'
 import { useLook } from '../../../behaviors/control-mode/use-look'
@@ -13,7 +14,7 @@ import { numberFormat } from '../../../runtime/numberFormat.model'
 import { useKeyboardTarget } from '../../../runtime/overlay/keyboard'
 import { ThestralUIProvider as frames } from '../../../runtime/ports/component-host'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
-import { Text, View } from '../../../styling/types/native-view'
+import { View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { PresentationButton } from '../../actions/button/presentation-button'
 import { ScrollView } from '../scroll-view'
@@ -141,9 +142,7 @@ export function ResizablePanes(props: ResizablePanesProps) {
         opacity={locked ? 0.45 : 1}
         onPress={() => adjust(value + delta * step)}
       >
-        <Text {...typography.text} color="color">
-          {decrease ? '−' : '+'}
-        </Text>
+        <ControlSymbol name={decrease ? 'minus' : 'plus'} size={typography.token.size} />
       </PresentationButton>
     )
   }

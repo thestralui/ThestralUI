@@ -1,5 +1,6 @@
 'use client'
 
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import {
   useCallback,
   useId,
@@ -346,7 +347,7 @@ export function Rating(props: RatingProps) {
                 disabled={locked || (delta === 1 ? score === max : (score ?? 0) <= step)}
                 onPress={() => key(delta === 1 ? 'ArrowUp' : 'ArrowDown')}
               >
-                {delta === 1 ? '+' : '−'}
+                <ControlSymbol name={delta === 1 ? 'plus' : 'minus'} />
               </Button>
             ))}
           {clearable && !readOnly && (

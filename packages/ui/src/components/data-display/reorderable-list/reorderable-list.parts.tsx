@@ -1,5 +1,6 @@
 'use client'
 
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import { Fragment, useCallback, useId, useRef, useState, type ComponentRef } from 'react'
 import { formatControlMessage } from '@thestralui/core/messages'
 import { useStatus } from '../../../behaviors/accessibility/use-status'
@@ -107,9 +108,7 @@ function Handle({
           backgroundColor={active ? 'color/15' : 'transparent'}
           cursor="grab"
         >
-          <Text aria-label={label} color="color" userSelect="none">
-            ☰
-          </Text>
+          <ControlSymbol name="more" size={20} />
         </View>
       </CardInteraction>
     </View>
@@ -419,7 +418,7 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
                         }
                         onPress={() => move(id, index + delta)}
                       >
-                        {delta < 0 ? '↑' : '↓'}
+                        <ControlSymbol name={delta < 0 ? 'up' : 'down'} />
                       </Button>
                     ))}
                 </View>
