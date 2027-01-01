@@ -8,6 +8,25 @@ import XCTest
 final class ThestralInkTests: XCTestCase {
   private let path = [CGPoint(x: 0.125, y: 0.25), CGPoint(x: 0.5, y: 0.75)]
 
+  @MainActor func testDirectTouchPublishesOnceAndCancelsOnReplacement() {
+    let surface = InkSurface(frame: CGRect(x: 0, y: 0, width: 320, height: 160))
+    var received: [[CGPoint]] = []
+    surface.complete = { _, points in received.append(points) }
+    surface.configure(revision: 1, enabled: true, previewOnly: true, paths: [])
+    XCTAssertTrue(surface.beginFinger(at: CGPoint(x: 40, y: 40)))
+    surface.extendFinger(to: CGPoint(x: 160, y: 120))
+    surface.canvasViewDidBeginUsingTool(surface.canvas)
+    surface.endFinger()
+    surface.endFinger()
+    XCTAssertEqual(received, [path])
+    surface.configure(revision: 2, enabled: true, previewOnly: false, paths: [path])
+    XCTAssertTrue(surface.beginFinger(at: .zero))
+    surface.configure(revision: 3, enabled: false, previewOnly: false, paths: [path])
+    surface.endFinger()
+    XCTAssertFalse(surface.beginFinger(at: .zero))
+    XCTAssertEqual(received, [path])
+  }
+
   @MainActor func testTransformedPathRoundTripsAtTwoSizesAndClipsToPaper() throws {
     for size in [CGSize(width: 320, height: 160), CGSize(width: 480, height: 240)] {
       var stroke = try XCTUnwrap(InkPaths.drawing([path], size: size).strokes.first)

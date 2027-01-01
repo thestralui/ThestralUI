@@ -45,11 +45,53 @@ final class ThestralInkView: ExpoView {
       self?.onCancel(["revision": revision, "reason": reason])
     }
     addSubview(surface)
+    let finger = FingerInput(target: nil, action: nil)
+    finger.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
+    finger.surface = surface
+    addGestureRecognizer(finger)
   }
 
   override func layoutSubviews() {
     super.layoutSubviews()
     surface.frame = bounds
+  }
+}
+
+// A direct touch in a scrolling form can reach the host without starting
+// a PencilKit tool session. Own that stream locally and leave Pencil to the canvas.
+private final class FingerInput: UIGestureRecognizer {
+  weak var surface: InkSurface?
+
+  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+    guard state == .possible, touches.count == 1, let touch = touches.first,
+          surface?.beginFinger(at: touch.location(in: surface)) == true else {
+      state = state == .possible ? .failed : .cancelled
+      return
+    }
+    state = .began
+  }
+
+  override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+    guard let touch = touches.first else { return }
+    for sample in event.coalescedTouches(for: touch) ?? [touch] {
+      surface?.extendFinger(to: sample.location(in: surface))
+    }
+    state = .changed
+  }
+
+  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+    if let touch = touches.first { surface?.extendFinger(to: touch.location(in: surface)) }
+    surface?.endFinger()
+    state = .ended
+  }
+
+  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+    state = .cancelled
+  }
+
+  override func reset() {
+    surface?.endFinger(cancelled: true)
+    super.reset()
   }
 }
 #endif
@@ -89,18 +131,22 @@ enum InkPaths {
 }
 
 final class InkSurface: UIView, PKCanvasViewDelegate {
-  private enum Phase { case idle, drawing, finishing, waiting }
+  private enum Phase { case idle, finger, drawing, finishing, waiting }
   private var phase = Phase.idle
   private var revision: Int?
   private var enabled = false
   private var accepted: [[CGPoint]] = []
   private var timeout: Task<Void, Never>?
+  private let preview = CAShapeLayer()
+  private var path = CGMutablePath()
+  private var samples: [CGPoint] = []
   private(set) var canvas = PKCanvasView()
   var complete: ((Int, [CGPoint]) -> Void)?
   var cancel: ((Int, String) -> Void)?
 
   func configure(revision next: Int, enabled: Bool, previewOnly: Bool, paths: [[CGPoint]]) {
     guard next != revision else { return }
+    clearPreview()
     if phase == .drawing || phase == .finishing { retireCanvas() }
     timeout?.cancel()
     phase = .idle
@@ -111,6 +157,7 @@ final class InkSurface: UIView, PKCanvasViewDelegate {
   }
 
   private func retireCanvas() {
+    clearPreview()
     timeout?.cancel()
     phase = .idle
     canvas.delegate = nil
@@ -152,8 +199,49 @@ final class InkSurface: UIView, PKCanvasViewDelegate {
   override func layoutSubviews() {
     super.layoutSubviews()
     guard canvas.frame != bounds else { return }
-    if phase == .drawing || phase == .finishing { reject("cancel") }
+    if phase == .finger || phase == .drawing || phase == .finishing { reject("cancel") }
     else { restore() }
+  }
+
+  private func clearPreview() {
+    samples.removeAll(keepingCapacity: true)
+    path = CGMutablePath()
+    preview.removeFromSuperlayer()
+    preview.path = nil
+  }
+
+  func beginFinger(at point: CGPoint) -> Bool {
+    guard enabled, phase == .idle, bounds.width > 0, bounds.height > 0 else { return false }
+    phase = .finger
+    preview.actions = ["path": NSNull()]
+    preview.strokeColor = InkPaths.color.cgColor
+    preview.fillColor = nil
+    preview.lineCap = .round
+    preview.lineJoin = .round
+    preview.lineWidth = InkPaths.penWidth(for: bounds.size)
+    layer.addSublayer(preview)
+    path.move(to: point)
+    extendFinger(to: point)
+    return true
+  }
+
+  func extendFinger(to point: CGPoint) {
+    guard phase == .finger else { return }
+    let value = CGPoint(x: min(1, max(0, point.x / bounds.width)),
+                        y: min(1, max(0, point.y / bounds.height)))
+    guard samples.last != value else { return }
+    guard samples.count < 16384 else { reject("limit"); return }
+    samples.append(value)
+    path.addLine(to: point)
+    preview.path = path
+  }
+
+  func endFinger(cancelled: Bool = false) {
+    guard phase == .finger, let revision else { return }
+    if cancelled { reject("cancel"); return }
+    phase = .waiting
+    canvas.isUserInteractionEnabled = false
+    complete?(revision, samples)
   }
 
   func canvasViewDidBeginUsingTool(_ sender: PKCanvasView) {
