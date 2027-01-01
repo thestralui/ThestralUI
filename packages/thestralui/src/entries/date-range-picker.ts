@@ -1,5 +1,4 @@
-import '../setup/integrations/calendar'
-export { DateRangePicker } from '@thestralui/ui/components/forms/calendar/date-range-picker.parts'
+export { DateRangePicker } from '../setup/components/date-range-picker'
 export type {
   DateRangePickerProps,
   CalendarBounds,

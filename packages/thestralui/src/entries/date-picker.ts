@@ -1,5 +1,4 @@
-import '../setup/integrations/snap'
-export { DatePicker } from '@thestralui/ui/components/forms/date-picker/date-picker.parts'
+export { DatePicker } from '../setup/components/date-picker'
 export type {
   DatePickerProps,
   WeekStart,

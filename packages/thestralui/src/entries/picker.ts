@@ -1,5 +1,4 @@
-import '../setup/integrations/snap'
-export { Picker } from '@thestralui/ui/components/forms/select/picker.parts'
+export { Picker } from '../setup/components/picker'
 export type {
   PickerProps,
   PickerOption,

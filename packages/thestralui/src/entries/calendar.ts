@@ -1,5 +1,4 @@
-import '../setup/integrations/calendar'
-export { Calendar } from '@thestralui/ui/components/forms/calendar/calendar.parts'
+export { Calendar } from '../setup/components/calendar'
 export type {
   CalendarProps,
   CalendarBounds,
