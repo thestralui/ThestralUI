@@ -88,3 +88,23 @@ test('stops a hold after the first refused tick', () => {
     vi.useRealTimers()
   }
 })
+
+test('submits the visible step when live bounds change without proposing an edit', () => {
+  const submit = vi.fn()
+  const change = vi.fn()
+  const scene = (max: number) =>
+    wrap(
+      <Form onSubmit={submit}>
+        <Field name="guests">
+          <Drawn label="Guests" defaultValue={8} max={max} onValueChange={change} />
+        </Field>
+      </Form>
+    )
+  const view = render(scene(NaN))
+  expect(view.getByRole('button', { name: 'Guests +' })).toBeEnabled()
+  view.rerender(scene(4))
+  expect(view.getByText('4')).toBeVisible()
+  fireEvent.submit(view.container.querySelector('form')!)
+  expect(submit).toHaveBeenCalledExactlyOnceWith({ guests: 4 }, expect.anything())
+  expect(change).not.toHaveBeenCalled()
+})

@@ -16,6 +16,7 @@ import { PresentationButton } from '../../actions/button/presentation-button'
 import { XStack } from '../../layout/stack'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
 import { FieldBoundary } from '../field/field-boundary'
+import { useChoiceValue } from '../select/use-choice-value'
 import { useValueField } from '../field/use-value-field'
 import type { StepperProps } from './stepper.types'
 import type { SystemStepperProps } from './system-stepper.types'
@@ -127,21 +128,14 @@ export function StepperBody({
     props.step && props.step > 0 && Number.isFinite(props.step) ? props.step : 1
   const snap = (n: number) => inputRange(n, min, max, step).value
   const first = snap(NaN)
-  const last = snap(max ?? 100)
-  const field = useValueField<number, ThestralUIElement>(
-    {
-      ...props,
-      value: props.value === undefined ? undefined : snap(props.value),
-      defaultValue: snap(props.defaultValue ?? first),
+  const last = snap(inputRange(first, min, max, step).max)
+  const choice = useChoiceValue(props, first, snap)
+  const field = useValueField<number, ThestralUIElement>({ ...props, ...choice }, first, {
+    onAccept: () => {
+      if (!Host && !isWeb) performHaptic('selection')
     },
-    first,
-    {
-      onAccept: () => {
-        if (!Host && !isWeb) performHaptic('selection')
-      },
-    }
-  )
-  const value = snap(field.value)
+  })
+  const value = field.value
   const disabled = field.disabled || field.readOnly || first === last
   const formatted = numberFormat(
     { maximumFractionDigits: 20 },
