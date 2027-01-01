@@ -30,9 +30,9 @@ function fileSize(bytes: number, locale?: string) {
   const amount = Math.round((bytes / 1000 ** scale) * 10) / 10
   return numberFormat({ style: 'unit', unit: units[scale], unitDisplay: 'short' }, locale)
     .format(amount)
-    .replace(/kB$/, 'KB')
+    .replace(/KB$/, 'kB')
     .replace(/\bbytes?\b/, 'B')
-    .replace(/(\d)([KMGT]?B)$/, '$1 $2')
+    .replace(/(\d)([kMGT]?B)$/, '$1 $2')
 }
 
 function Selection({
