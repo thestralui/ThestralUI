@@ -252,7 +252,7 @@ export function ChoiceSurface({
         aria-label={label}
         disableFocusScope={editable}
         trapFocus={!editable}
-        width={408}
+        width={editable && isWeb ? 'var(--thestralui-popper-anchor-width, 408px)' : 408}
         maxWidth="94vw"
         maxHeight="85vh"
         alignItems="stretch"
