@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, Text, XStack, YStack } from 'thestralui'
-import { MessageProvider } from 'thestralui/styling'
+import { isWeb, MessageProvider } from 'thestralui/styling'
 import { SwipeActionRow } from 'thestralui/swipe-action-row'
 import { SwipeActionRowFixture } from '../families/SwipeActionRowFixture'
 import { DemoFrame } from '../families/DemoFrame'
@@ -9,7 +9,7 @@ export function SwipeActionRowCase() {
   const [saved, setSaved] = useState(false)
   const [draft, setDraft] = useState<'ready' | 'confirm' | 'deleted'>('ready')
   return (
-    <DemoFrame gap={16}>
+    <DemoFrame gap={16} scrollTestID={isWeb ? undefined : 'swipe-scroll'}>
       <SwipeActionRowFixture />
       <MessageProvider
         messages={{
