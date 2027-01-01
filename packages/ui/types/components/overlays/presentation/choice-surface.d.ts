@@ -10,7 +10,8 @@ export declare function useChoiceDraft<T>(value: T, commit: (value: T) => void, 
 }): {
     open: boolean;
     draft: T;
-    setDraft(draft: T): void;
+    updateDraft: (update: (draft: T) => T) => void;
+    setDraft: (draft: T) => void;
     onOpenChange(next: boolean): void;
     onApply: () => void;
     applyDisabled: boolean | undefined;
