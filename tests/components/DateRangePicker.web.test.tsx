@@ -5,17 +5,18 @@ import type { ReactNode } from 'react'
 import { Field, Form } from 'thestralui'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
+import { DateRangePicker } from 'thestralui/date-range-picker'
+import {
+  selectDay,
+  available,
+} from '../../packages/ui/src/components/forms/calendar/date-range-picker.model'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 const wrap = (children: ReactNode) => (
   <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
 )
 afterEach(cleanup)
-import { DateRangePicker } from 'thestralui/date-range-picker'
-import {
-  selectDay,
-  available,
-} from '../../packages/ui/src/components/forms/calendar/date-range-picker.model'
+
 const start = new Date(2024, 1, 28, 12)
 const end = new Date(2024, 1, 29, 12)
 test('restarts an interval and accepts two taps on the same day', () => {
@@ -87,4 +88,35 @@ test('Escape discards an incomplete selection', async () => {
   expect(view.getByTestId('trip-apply')).toBeDisabled()
   fireEvent.keyDown(day, { key: 'Escape' })
   expect(change).not.toHaveBeenCalled()
+})
+
+test('live limits block an invalid draft and replacing the owner discards it', async () => {
+  const change = vi.fn()
+  const scene = (day: Date, maximumDate?: Date) =>
+    wrap(
+      <DateRangePicker
+        native={false}
+        label="Trip"
+        testID="trip"
+        value={{ start, end: day }}
+        maximumDate={maximumDate}
+        onValueChange={change}
+      />
+    )
+  const view = render(scene(end))
+  fireEvent.click(view.getByTestId('trip'))
+  const leap = await view.findByTestId('trip-2024-02-29')
+  fireEvent.click(leap)
+  fireEvent.click(leap)
+  expect(view.getByTestId('trip-apply')).toBeEnabled()
+  view.rerender(scene(end, start))
+  expect(view.getByTestId('trip-apply')).toBeDisabled()
+  view.rerender(scene(start))
+  expect(view.queryByTestId('trip-apply')).toBeNull()
+  expect(change).not.toHaveBeenCalled()
+  fireEvent.click(view.getByTestId('trip'))
+  fireEvent.click(await view.findByTestId('trip-2024-02-29'))
+  fireEvent.click(view.getByTestId('trip-2024-02-29'))
+  fireEvent.click(view.getByTestId('trip-apply'))
+  expect(change).toHaveBeenCalledExactlyOnceWith({ start: end, end })
 })
