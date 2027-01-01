@@ -2,4 +2,7 @@
 export interface AdditionMessages {
   'code.progress'?: string
   'code.invalid'?: string
+  'rating.clear'?: string
+  'rating.empty'?: string
+  'rating.score'?: string
 }

@@ -2844,6 +2844,22 @@
     "tests": []
   },
   {
+    "id": "rating",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/rating:Rating"
+    ],
+    "doc": "docs/reference/components/rating/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/RatingFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Rating.web.test.tsx",
+      "tests/e2e/native/Rating.test.ts",
+      "tests/web/Rating.test.tsx"
+    ]
+  },
+  {
     "id": "react-native-web",
     "owner": "thestral-ui",
     "exports": [

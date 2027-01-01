@@ -39,6 +39,7 @@ export const demoLoaders = {
   ProgressDemoFixture: () => require('./ProgressDemoFixture').ProgressDemoFixture,
   ProviderDemoFixture: () => require('./ProviderDemoFixture').ProviderDemoFixture,
   RadioGroupDemoFixture: () => require('./RadioGroupDemoFixture').RadioGroupDemoFixture,
+  RatingCase: () => require('../usecases/RatingCase').RatingCase,
   ReactNativeWebDemoFixture: () =>
     require('./ReactNativeWebDemoFixture').ReactNativeWebDemoFixture,
   RemoveScrollDemoFixture: () =>

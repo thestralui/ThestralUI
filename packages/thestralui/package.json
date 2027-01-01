@@ -247,6 +247,7 @@
     "./progress": "./types/entries/progress.js",
     "./provider": "./types/entries/provider.js",
     "./radio-group": "./types/entries/radio-group.js",
+    "./rating": "./types/entries/rating.js",
     "./reset.css": "./reset.css",
     "./scroll-view": "./types/entries/scroll-view.js",
     "./select": "./types/entries/select.js",
