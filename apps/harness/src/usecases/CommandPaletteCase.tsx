@@ -25,7 +25,7 @@ export function CommandPaletteCase() {
   ]
   return (
     <DemoFrame maxWidth={480} gap={16}>
-      <MessageProvider messages={rtl ? { 'dialog.close': 'إغلاق' } : {}}>
+      <MessageProvider messages={{ 'dialog.close': rtl ? 'إغلاق' : 'Close' }}>
         <CommandPalette
           direction={rtl ? 'rtl' : 'ltr'}
           label={rtl ? 'إجراءات المشروع' : system ? 'Quick actions' : 'Project actions'}
