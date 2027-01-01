@@ -37,10 +37,12 @@ describe('SheetFitKeyboardSafeArea', () => {
     if (isAndroid()) return
 
     // the sheet auto-opens (~400ms) and focuses the input on open, raising the
-    // keyboard; the sheet then shifts up to its keyboard-adjusted position.
-    await waitFor(element(by.id('repro-3pc-native-frame')))
-      .toBeVisible()
-      .withTimeout(10000)
+    // keyboard; the sheet then shifts up to its keyboard-adjusted position. wait
+    // on the input, because the keyboard covers over a quarter of the sheet and
+    // that fails toBeVisible on the whole frame.
+    const input = element(by.id('repro-3pc-native-input'))
+    await waitFor(input).toBeFocused().withTimeout(10000)
+    await waitFor(input).toBeVisible().withTimeout(10000)
     // let the open + keyboard + shift animations settle
     await device.disableSynchronization()
     await sleep(2000)
