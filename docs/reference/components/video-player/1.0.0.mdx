@@ -70,16 +70,17 @@ requests it. This configuration keeps playback in the foreground.
 ## Controls and accessibility
 
 The browser plays HTML video inline. Set `native` to use its own controls.
-On phones, the native look supports fullscreen playback and subtitle selection
-when the stream and device provide it. The shared look keeps the video inline
-with the same control strip across platforms.
+On phones, the native look uses the platform's playback and subtitle controls.
+The shared control strip offers Full screen when the playback engine supports
+it. Choose Captions to show the selected subtitle track or the first available
+track. When the clip has no subtitles, a plain-text transcript can serve as a
+whole-clip caption.
 
 The video fits inside a 16:9 frame without cropping. For a vertical clip,
 use `aspectRatio={9 / 16}`. Set `poster` to the URI of a representative frame.
 
 Include essential visual details, on-screen text and dialogue in the transcript.
-Keep it available even when the stream provides captions because the shared
-controls do not include a subtitle selector.
+People can open the transcript separately, including while playback is paused.
 Use `MessageProvider` for the `player.*` control and status messages.
 
 ## Control playback and seeking

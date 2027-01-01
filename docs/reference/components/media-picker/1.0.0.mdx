@@ -90,7 +90,9 @@ Each selection replaces the entire list. The default is one item. Use
 `multiple` to allow up to ten, or set `maxFiles` to an integer from 1 to 100.
 The picker checks the count, media kind and per-file size in that order.
 One invalid item rejects the whole selection. A byte limit rejects an unknown
-size. A zero-byte file has a known size. Verify the contents at the destination.
+size. A zero-byte file has a known size. On Android the system picker or Expo
+may limit the returned list before validation. Verify the contents at the
+destination.
 
 Check `asset.source` before using the file. Web assets expose a browser `file`,
 and device assets expose a temporary `uri`. Copy temporary files into durable
