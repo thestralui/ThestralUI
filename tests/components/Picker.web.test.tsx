@@ -252,3 +252,56 @@ test('an unavailable key is unselected in Form and returns after a reload', () =
   expect(submit).toHaveBeenLastCalledWith({ seat: 'w' }, expect.anything())
   expect(change).not.toHaveBeenCalled()
 })
+
+test('a windowed inline list pins the active option before keyboard selection', () => {
+  const options = Array.from({ length: 5000 }, (_, i) => ({
+    label: 'Route ' + i,
+    value: String(i),
+    testID: 'route-' + i,
+    disabled: i === 4999,
+  }))
+  const change = vi.fn()
+  const view = render(
+    wrap(
+      <Drawn
+        label="Trip"
+        presentation="inline"
+        options={options}
+        onValueChange={change}
+      />
+    )
+  )
+  const list = view.getByRole('listbox')
+  fireEvent.keyDown(list, { key: 'End' })
+  const last = view.getByTestId('route-4998')
+  expect(list).toHaveAttribute('aria-activedescendant', last.id)
+  expect(last).toHaveAttribute('aria-setsize', '5000')
+  expect(last).toHaveAttribute('aria-posinset', '4999')
+  expect(view.getAllByRole('option').length).toBeLessThan(25)
+  expect(change).not.toHaveBeenCalled()
+  fireEvent.keyDown(list, { key: 'Enter' })
+  expect(change).toHaveBeenCalledExactlyOnceWith('4998')
+})
+
+test('drawn inline choices skip disabled rows and keep a declined selection', () => {
+  const change = vi.fn()
+  const view = render(
+    wrap(
+      <Drawn
+        label="Seat"
+        presentation="inline"
+        options={seats}
+        value="a"
+        onValueChange={change}
+      />
+    )
+  )
+  const aisle = view.getByRole('radio', { name: 'Aisle' })
+  const windowSeat = view.getByRole('radio', { name: 'Window' })
+  fireEvent.click(view.getByRole('radio', { name: 'Middle' }))
+  expect(change).not.toHaveBeenCalled()
+  fireEvent.click(windowSeat)
+  expect(change).toHaveBeenCalledExactlyOnceWith('w')
+  expect(aisle).toHaveAttribute('aria-checked', 'true')
+  expect(windowSeat).toHaveAttribute('aria-checked', 'false')
+})

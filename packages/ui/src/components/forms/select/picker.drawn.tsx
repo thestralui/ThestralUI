@@ -11,6 +11,7 @@ import { Text, View } from '../../../styling/types/native-view'
 import type { ThestralUIElement } from '../../../styling/types/types'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { PresentationButton } from '../../actions/button/presentation-button'
+import { DrawnControlSymbol } from '../../media/icon/drawn-control-symbol'
 import { ChoiceSurface } from '../../overlays/presentation/choice-surface'
 import { Sheet } from '../../overlays/sheet/sheet.skin'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
@@ -102,9 +103,7 @@ function DrawnChoices(props: Choices) {
                 (props.inlineIndicator === 'radio' ? (
                   <View width={10} height={10} borderRadius={5} backgroundColor="color" />
                 ) : (
-                  <Text aria-hidden color="color">
-                    ✓
-                  </Text>
+                  <DrawnControlSymbol name="check" size={18} />
                 ))}
             </View>
             <Text {...type.text} flexShrink={1} color="color">
