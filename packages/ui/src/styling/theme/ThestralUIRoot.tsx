@@ -3,9 +3,12 @@
 import React from 'react'
 import { useDidFinishSSR } from '../../runtime/hydration'
 import { useThemeConfig } from '../ThemeConfigContext'
+import { htmlTemplates } from '../html/htmlHosts'
 import { ThemeName } from '../types/types'
 import { LanguageClasses, languageScopeProps } from '../typography/FontLanguage'
 import { Theme } from './Theme'
+
+const HostSpan = htmlTemplates.span.type
 
 function fontClass(token?: string) {
   return `_dsp_contents ${token ? `font_${token}` : ''}`
@@ -15,14 +18,7 @@ function fontClass(token?: string) {
  * Applies default font class and CSS variable inheritance via display:contents.
  * Used by ThestralUIProvider at the root and by portals to re-establish font scope.
  */
-export function ThestralUIRoot({
-  children,
-  theme,
-  isRootRoot,
-  passThrough,
-  ref,
-  style,
-}: {
+export function ThestralUIRoot(props: {
   children: React.ReactNode
   theme: ThemeName
   isRootRoot?: boolean
@@ -32,14 +28,8 @@ export function ThestralUIRoot({
 }) {
   const config = useThemeConfig()
   const hydrated = useDidFinishSSR()
-  if (!isRootRoot) {
-    return (
-      <PortalThemeRoot theme={theme} passThrough={passThrough} ref={ref} style={style}>
-        {children}
-      </PortalThemeRoot>
-    )
-  }
-  const documentTheme = config.settings.addThemeClassName
+  if (!props.isRootRoot) return <PortalThemeRoot {...props} />
+  const { theme, ref, style, children } = props
   // A local class wins over the document's media rules, even when the
   // server guessed the wrong scheme. Keep it only for palettes without a pair.
   const followsPreference =
@@ -48,9 +38,7 @@ export function ThestralUIRoot({
     config.themes.light &&
     config.themes.dark
   const paintTheme =
-    !hydrated &&
-    !followsPreference &&
-    (documentTheme === 'body' || documentTheme === 'html')
+    !hydrated && !followsPreference && config.settings.addThemeClassName
       ? ` t_${theme}`
       : ''
   return (
@@ -76,15 +64,15 @@ export function PortalThemeRoot({
   const { defaultFontToken } = useThemeConfig()
   const languages = React.useContext(LanguageClasses)
   const contents = (
-    <span ref={ref} style={style} className={fontClass(defaultFontToken)}>
+    <HostSpan ref={ref} style={style} className={fontClass(defaultFontToken)}>
       {children}
-    </span>
+    </HostSpan>
   )
 
   return (
     <Theme passThrough={passThrough} forceClassName name={theme}>
       {Object.keys(languages).length ? (
-        <span {...languageScopeProps(languages)}>{contents}</span>
+        <HostSpan {...languageScopeProps(languages)}>{contents}</HostSpan>
       ) : (
         contents
       )}
