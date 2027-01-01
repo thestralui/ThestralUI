@@ -20,14 +20,10 @@ export const dragSession: DragPort = (axis, owner, touchOnly) => {
     const doc = node.ownerDocument
     const window = doc.defaultView!
     const rect = pointerBounds(node)
-    // Pointer coordinates are visual pixels. Ink points use the layout size
-    // of the signing surface even inside a zoomed or transformed container.
-    const scaleX =
-      axis === 'ink' && rect.width && node.offsetWidth ? node.offsetWidth / rect.width : 1
-    const scaleY =
-      axis === 'ink' && rect.height && node.offsetHeight
-        ? node.offsetHeight / rect.height
-        : 1
+    // Ink is stored as fractions of the paper. Use one coordinate space for
+    // both the samples and their bounds under CSS zoom or a transform.
+    const scaleX = axis === 'ink' && rect.width ? 1 / rect.width : 1
+    const scaleY = axis === 'ink' && rect.height ? 1 / rect.height : 1
     const id = down.pointerId
     let captured = false
     let last = down

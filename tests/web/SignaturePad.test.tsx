@@ -88,20 +88,28 @@ test('the method and action labels grow with the text size', async ({ page }) =>
     expect(large[index]).toBeGreaterThan(size * 1.8)
 })
 
-test('a zoomed signing surface keeps the ink under the pointer', async ({ page }) => {
-  const pad = page.getByTestId('sign-drawn-surface')
-  await pad.evaluate((node) => {
-    node.style.transformOrigin = 'top left'
-    node.style.transform = 'scale(1.5)'
+for (const effect of ['CSS zoom', 'a transform']) {
+  test(effect + ' keeps the ink under the pointer', async ({ page }) => {
+    await page.setViewportSize({ width: 780, height: 1200 })
+    const pad = page.getByTestId('sign-drawn-surface')
+    if (effect === 'CSS zoom') {
+      await page.addStyleTag({ content: 'html { font-size: 200% } body { zoom: 2 }' })
+    } else {
+      await pad.evaluate((node) => {
+        node.style.transformOrigin = 'top left'
+        node.style.transform = 'scale(1.5)'
+      })
+    }
+    await pad.scrollIntoViewIfNeeded()
+    const box = await pad.boundingBox()
+    if (!box) throw Error('No signing area')
+    await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.5)
+    const dot = pad.locator('circle')
+    await expect(dot).toHaveCount(1)
+    expect(Number(await dot.getAttribute('cx'))).toBeCloseTo(750, -1)
+    expect(Number(await dot.getAttribute('cy'))).toBeCloseTo(250, -1)
   })
-  const box = await pad.boundingBox()
-  if (!box) throw Error('No signing area')
-  await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.5)
-  const dot = pad.locator('circle')
-  await expect(dot).toHaveCount(1)
-  expect(Number(await dot.getAttribute('cx'))).toBeCloseTo(750, -1)
-  expect(Number(await dot.getAttribute('cy'))).toBeCloseTo(250, -1)
-})
+}
 
 test('lost capture discards the preview and leaves the page scrollable', async ({
   page,

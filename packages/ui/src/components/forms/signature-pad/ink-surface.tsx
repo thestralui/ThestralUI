@@ -86,7 +86,7 @@ export function InkSurface({
     }
   )
   function add({ x, y }: InkPoint) {
-    const next = sample(x / width, (y * 2) / width)
+    const next = sample(x, y)
     const last = points.current.at(-1)
     if ((last?.x !== next.x || last.y !== next.y) && points.current.length <= maxPoints)
       points.current.push(next)
