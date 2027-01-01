@@ -172,6 +172,7 @@ export function Drawer(props: DrawerProps) {
       {system ? (
         <DrawerHost
           open={open}
+          direction={direction}
           left={left}
           label={label}
           width={width}

@@ -5,6 +5,7 @@ export type DrawerHostProps = {
   panel: ReactNode
   label: string
   open: boolean
+  direction: 'ltr' | 'rtl'
   left: boolean
   width: number
   dismissOnBackdrop: boolean

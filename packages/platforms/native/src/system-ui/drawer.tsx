@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
   BackHandler,
   DrawerLayoutAndroid,
-  I18nManager,
   Modal,
   Platform,
   Pressable,
@@ -14,6 +13,7 @@ function AndroidDrawer({
   children,
   panel,
   open,
+  direction,
   left,
   width,
   dismissOnBackdrop,
@@ -61,9 +61,9 @@ function AndroidDrawer({
   return (
     <DrawerLayoutAndroid
       ref={host}
-      style={{ flex: 1 }}
-      // The Android bridge interprets its two position names as START and END.
-      drawerPosition={left !== I18nManager.isRTL ? 'left' : 'right'}
+      style={{ flex: 1, direction }}
+      // Android resolves START and END against this view's local direction.
+      drawerPosition={left === (direction === 'ltr') ? 'left' : 'right'}
       drawerWidth={width}
       drawerBackgroundColor="transparent"
       drawerLockMode={
