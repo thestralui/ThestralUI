@@ -7,6 +7,7 @@ import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Progress } from '../../feedback/progress/progress.skin'
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import { Milestones, uniqueMilestones } from './milestones'
 import type { StepsProps } from './steps.types'
 
@@ -34,32 +35,53 @@ export function Steps(props: StepsProps) {
       entries={entries}
       system={system}
       current={count}
+      marker={(index) => (
+        <View
+          minWidth={28}
+          minHeight={28}
+          paddingInline={4}
+          borderRadius={100}
+          alignItems="center"
+          justifyContent="center"
+          borderWidth={index === count ? 2 : 1}
+          borderColor={index <= count ? 'color' : 'color/25'}
+          backgroundColor={index < count ? 'color' : 'transparent'}
+        >
+          {index < count ? (
+            <ControlSymbol name="check" color="background" size={18} />
+          ) : (
+            <Text {...type.text} color={index === count ? 'color' : 'color/70'}>
+              {format.format(index + 1)}
+            </Text>
+          )}
+        </View>
+      )}
       describe={(index) =>
         index < count ? completedLabel : index === count ? currentLabel : pendingLabel
       }
     >
       {(total > 0 || loading) && (
-        <View gap={8}>
+        <View flexDirection="row" gap={12} alignItems="center">
+          <View flex={1}>
+            <Progress
+              native={system}
+              direction={direction}
+              aria-label={label}
+              testID={testID && testID + '-progress'}
+              size="sm"
+              value={loading ? null : count}
+              max={total || 1}
+              getValueLabel={() => summary}
+              backgroundColor="color/15"
+            >
+              <Progress.Indicator />
+            </Progress>
+          </View>
           {!loading && (
-            <Text {...type.text} color="color" aria-hidden>
-              {count < total
-                ? `${currentLabel} · ${entries[count]!.title}  (${summary})`
-                : `${completedLabel} · ${summary}`}
+            <Text {...type.text} color="color/70" aria-hidden>
+              {summary}
             </Text>
           )}
-          <Progress
-            native={system}
-            direction={direction}
-            aria-label={label}
-            testID={testID && testID + '-progress'}
-            size="sm"
-            value={loading ? null : count}
-            max={total || 1}
-            getValueLabel={() => summary}
-            backgroundColor="color/15"
-          >
-            <Progress.Indicator />
-          </Progress>
         </View>
       )}
     </Milestones>

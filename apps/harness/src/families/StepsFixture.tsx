@@ -13,6 +13,7 @@ export function StepsFixture() {
       <Steps
         testID="delivery"
         native
+        orientation="horizontal"
         label="Delivery"
         entries={stages.slice(1)}
         completed={0}

@@ -18,6 +18,10 @@ as current. The count stops at the number of entries. Describe skipped,
 failed or optional stages in each entry’s detail. Your app decides when to
 advance, retry or roll back.
 
+Finished steps show a check. The line fills up to the current step, and
+screen readers announce each step’s status. Set `orientation="horizontal"`
+for a row that stacks vertically on narrow screens or with large text.
+
 The progress bar becomes indeterminate during loading. A failure shows your
 message above the last confirmed progress and offers a button when `onRetry`
 is supplied. An empty list has no progress bar. Both looks keep the same
@@ -32,6 +36,7 @@ reading order, including in right-to-left layouts.
     { name: 'completed', type: "number", required: true, description: "Number of finished steps." },
     { name: 'completedLabel', type: "string", description: "Translate “Completed”." },
     { name: 'currentLabel', type: "string", description: "Translate “Current”." },
+    { name: 'orientation', type: "'vertical' | 'horizontal'", description: "Default to a vertical list or request a row when space permits." },
     { name: 'pendingLabel', type: "string", description: "Translate “Upcoming”." },
     { name: 'label', type: "string", required: true, description: "Accessible list name." },
     { name: 'entries', type: "readonly Milestone[]", required: true, description: "Ordered items with a stable id, title, detail and optional at date." },

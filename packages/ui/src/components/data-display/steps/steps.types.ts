@@ -13,6 +13,8 @@ export type MilestoneListProps = Named & {
 export type StepsProps = MilestoneListProps & {
   /** Number finished, starting at zero. The next item is current. */
   completed: number
+  /** Horizontal steps stack when space is tight or text is enlarged. */
+  orientation?: 'vertical' | 'horizontal'
   currentLabel?: string
   completedLabel?: string
   pendingLabel?: string

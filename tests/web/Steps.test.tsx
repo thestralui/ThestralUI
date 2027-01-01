@@ -10,6 +10,12 @@ test('keeps the ordered list and zero progress readable at narrow widths', async
   const rows = page.getByRole('list', { name: 'Order' }).getByRole('listitem')
   await expect(rows).toHaveCount(3)
   await expect(rows.nth(1)).toHaveAttribute('aria-current', 'step')
+  await expect(rows.nth(1)).toHaveAccessibleName(
+    'Dispatched, Current · Collected by the courier'
+  )
+  await expect(rows.nth(1)).not.toContainText('Current')
+  await expect(rows.first().getByTestId('symbol-check')).toBeVisible()
+  await expect(rows.nth(1).getByText('2', { exact: true })).toBeVisible()
   await expect(rows.nth(1)).toContainText('Collected by the courier')
   await expect(page.getByTestId('delivery-progress')).toHaveAttribute(
     'aria-valuenow',
@@ -20,4 +26,8 @@ test('keeps the ordered list and zero progress readable at narrow widths', async
     'aria-valuetext',
     '٠ / ١'
   )
+  const delivery = page.getByRole('list', { name: 'Delivery' })
+  await expect(delivery).toHaveCSS('flex-direction', 'column')
+  await page.setViewportSize({ width: 640, height: 700 })
+  await expect(delivery).toHaveCSS('flex-direction', 'row')
 })
