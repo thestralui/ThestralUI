@@ -1,5 +1,9 @@
-import '../drag'
-import '../ink'
+import { setupDragSession } from '../drag'
+import { setupInk } from '../ink'
+
+setupDragSession()
+setupInk()
+
 export {
   SignaturePad,
   type SignaturePadProps,

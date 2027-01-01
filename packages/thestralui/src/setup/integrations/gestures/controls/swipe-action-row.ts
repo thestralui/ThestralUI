@@ -1,4 +1,7 @@
-import '../drag'
+import { setupDragSession } from '../drag'
+
+setupDragSession()
+
 export {
   SwipeActionRow,
   type SwipeActionRowProps,

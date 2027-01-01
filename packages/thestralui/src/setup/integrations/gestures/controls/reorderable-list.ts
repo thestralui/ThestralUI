@@ -1,4 +1,7 @@
-import '../drag'
+import { setupDragSession } from '../drag'
+
+setupDragSession()
+
 export {
   ReorderableList,
   type ReorderableListProps,
