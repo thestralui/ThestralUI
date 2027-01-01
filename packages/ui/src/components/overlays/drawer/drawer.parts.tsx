@@ -117,7 +117,7 @@ export function Drawer(props: DrawerProps) {
         {...insets}
         height="100%"
         width="100%"
-        backgroundColor={system ? 'background-hover' : 'background'}
+        backgroundColor="background"
         transform={[{ translateX: offset }]}
         {...(!isWeb && { accessibilityViewIsModal: true })}
       >
@@ -142,6 +142,8 @@ export function Drawer(props: DrawerProps) {
           <Button
             ref={closer}
             native={system}
+            circular={system}
+            variant={system ? 'quiet' : undefined}
             type="button"
             minWidth={48}
             minHeight={48}
