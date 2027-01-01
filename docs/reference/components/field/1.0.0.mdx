@@ -71,10 +71,11 @@ For a standalone web control, use `id`, `aria-labelledby`, `aria-describedby`
 and `aria-invalid` to associate your own label and error. A composite
 control puts the ID on the group so every part shares one association.
 
-Custom inputs can integrate through `useFieldControl()`.
+For a custom web control built from a raw HTML element, register the editor
+through `useFieldControl()`. Input and TextArea already handle this step.
 
 ```tsx
-import { Field, Input } from 'thestralui'
+import { Field } from 'thestralui'
 import { useEffect, useRef } from 'react'
 
 function EmailInput(props) {
@@ -93,7 +94,7 @@ function EmailInput(props) {
   }, [field.ariaProps.id, field.registerControl, props.required])
 
   return (
-    <Input
+    <input
       {...props}
       {...field.ariaProps}
       {...field.dataProps}
