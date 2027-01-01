@@ -225,3 +225,30 @@ test('a scroll that finishes before release settles once, ignoring corrections',
   fireEvent(scroll, new Event('scrollend'))
   expect(change).toHaveBeenCalledExactlyOnceWith('w')
 })
+
+test('an unavailable key is unselected in Form and returns after a reload', () => {
+  const submit = vi.fn()
+  const change = vi.fn()
+  const scene = (options: readonly PickerOption[]) =>
+    wrap(
+      <Form onSubmit={submit}>
+        <Field name="seat">
+          <Picker
+            native
+            label="Seat"
+            defaultValue="w"
+            options={options}
+            onValueChange={change}
+          />
+        </Field>
+      </Form>
+    )
+  const view = render(scene(seats))
+  view.rerender(scene(seats.slice(0, 2)))
+  fireEvent.submit(view.container.querySelector('form')!)
+  expect(submit).toHaveBeenLastCalledWith({ seat: '' }, expect.anything())
+  view.rerender(scene(seats))
+  fireEvent.submit(view.container.querySelector('form')!)
+  expect(submit).toHaveBeenLastCalledWith({ seat: 'w' }, expect.anything())
+  expect(change).not.toHaveBeenCalled()
+})

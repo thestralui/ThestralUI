@@ -15,6 +15,7 @@ import { ChoiceSurface } from '../../overlays/presentation/choice-surface'
 import { Sheet } from '../../overlays/sheet/sheet.skin'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
 import { FieldBoundary } from '../field/field-boundary'
+import { useChoiceValue } from './use-choice-value'
 import { useValueField } from '../field/use-value-field'
 import { RadioGroup } from '../radio-group/radio-group.skin'
 import { ChoiceWheel } from './choice-wheel'
@@ -189,7 +190,12 @@ export function PickerBody({
   const options = useMemo(() => pickerOptions(source), [source])
   const direction = useDirection(props.direction)
   const first = options.find((item) => !item.disabled)
-  const field = useValueField<string, ThestralUIElement>(props, first?.value ?? '', {
+  const choice = useChoiceValue(props, first?.value ?? '', (key) =>
+    loading || error || options.some((item) => item.value === key && !item.disabled)
+      ? key
+      : ''
+  )
+  const field = useValueField<string, ThestralUIElement>({ ...props, ...choice }, '', {
     onAccept: () => {
       if (!Host && !isWeb) performHaptic('selection')
     },
@@ -246,8 +252,6 @@ export function PickerBody({
     value: selected?.value ?? '',
     onValueChange: change,
     placeholder,
-    summary,
-    onOpenChange: changeOpen,
   }
   return (
     <FieldBoundary>
@@ -300,7 +304,7 @@ export function PickerBody({
           <Host {...common} />
         ) : (
           <SameStyle>
-            <DrawnChoices {...common} />
+            <DrawnChoices {...common} summary={summary} onOpenChange={changeOpen} />
           </SameStyle>
         )}
         {!!status && (
