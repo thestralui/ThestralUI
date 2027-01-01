@@ -12,6 +12,14 @@ test('inspects RTL points by touch and keyboard and discloses the complete serie
   await expect(page.getByText('−$10', { exact: true })).toHaveCount(3)
   await expect(page.getByText('$10', { exact: true })).toHaveCount(3)
   await expect(page.getByText('0', { exact: true })).toHaveCount(3)
+  const rightAxis = page.getByText('−$10', { exact: true }).last()
+  await expect
+    .poll(async () => {
+      const bounds = await plot.boundingBox()
+      const tick = await rightAxis.boundingBox()
+      return !!bounds && !!tick && tick.x >= bounds.x + bounds.width
+    })
+    .toBe(true)
   await plot.press('ArrowLeft')
   await expect(plot.getByRole('tooltip')).toBeVisible()
   await expect(value).toHaveText('Tue · $4')

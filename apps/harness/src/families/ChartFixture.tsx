@@ -25,14 +25,7 @@ export function ChartFixture() {
         summary="Wednesday had the largest gain."
       />
       <Chart {...week} testID="weekly" label="Weekly balance" native mark="area" />
-      <FixedChart
-        {...week}
-        label="الرصيد"
-        mark="line"
-        testID="balance"
-        direction="rtl"
-        yAxisPosition="trailing"
-      />
+      <FixedChart {...week} label="الرصيد" mark="line" testID="balance" direction="rtl" />
     </YStack>
   )
 }
