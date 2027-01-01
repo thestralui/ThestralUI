@@ -319,7 +319,11 @@ internal fun AlertDialog.applyInputTitle(role: MaterialTypography?) {
   }
 }
 
-private fun inputAlert(context: Context) = MaterialAlertDialogBuilder(context)
+private fun inputAlert(context: Context) = MaterialAlertDialogBuilder(context).also { builder ->
+  // AppCompat can inflate framework buttons without the Material text-button
+  // overlay. Provide its color roles on the dialog's own themed context.
+  builder.context.theme.applyStyle(com.google.android.material.R.style.ThemeOverlay_Material3_Button_TextButton, true)
+}
 
 private fun AlertDialog.prepareInputActions() {
   guardActionButtons()
