@@ -3,6 +3,7 @@ import { getGestureHandler } from 'thestralui/native'
 import { getGestureHandlerConfig } from 'thestralui/gesture-handler'
 import { Input, Sheet, Text, View, XStack, YStack } from 'thestralui'
 import { Button } from '../components/Button'
+import { sheetReadings } from '../components/sheetReadings'
 
 const initialPresses = {
   post: 0,
@@ -17,6 +18,18 @@ export function SheetPressRegressionCase() {
   const [presses, setPresses] = useState(initialPresses)
   const count = (key: keyof typeof initialPresses) =>
     setPresses((previous) => ({ ...previous, [key]: previous[key] + 1 }))
+  const status = sheetReadings(
+    visible,
+    <YStack padding="2">
+      <Text testID="sheet-press-post-count">post: {presses.post}</Text>
+      <Text testID="sheet-press-cancel-count">cancel: {presses.cancel}</Text>
+      <Text testID="sheet-press-scroll-button-count">
+        scrollButton: {presses.scrollButton}
+      </Text>
+      <Text testID="sheet-press-nested-view-count">nestedView: {presses.nestedView}</Text>
+      <Text testID="sheet-press-media-card-count">mediaCard: {presses.mediaCard}</Text>
+    </YStack>
+  )
   return (
     <YStack testID="sheet-press-screen" padding="4" gap="3">
       <Text fontWeight="bold">Press targets in a moving sheet</Text>
@@ -37,17 +50,7 @@ export function SheetPressRegressionCase() {
       >
         Open Sheet
       </Button>
-      <YStack padding="2">
-        <Text testID="sheet-press-post-count">post: {presses.post}</Text>
-        <Text testID="sheet-press-cancel-count">cancel: {presses.cancel}</Text>
-        <Text testID="sheet-press-scroll-button-count">
-          scrollButton: {presses.scrollButton}
-        </Text>
-        <Text testID="sheet-press-nested-view-count">
-          nestedView: {presses.nestedView}
-        </Text>
-        <Text testID="sheet-press-media-card-count">mediaCard: {presses.mediaCard}</Text>
-      </YStack>
+      {status.screen}
       <Sheet
         modal
         open={visible}
@@ -63,7 +66,9 @@ export function SheetPressRegressionCase() {
           transition="lazy"
           bg="color"
           opacity="0.5 enter:0 exit:0"
-        />
+        >
+          {status.overlay}
+        </Sheet.Overlay>
         <Sheet.Container testID="sheet-press-frame">
           <Sheet.Background bg="background" />
           <Sheet.ScrollView

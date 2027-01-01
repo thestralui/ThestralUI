@@ -61,6 +61,10 @@ export async function navigateToTestCase(
   }
 }
 
+// Android only searches the focused window. An open dialog can hide the
+// activity counter, but the previous reset already proved its exact value.
+let confirmedGeneration = 0
+
 /**
  * Remount the active directUseCase component without a native app relaunch.
  *
@@ -89,6 +93,7 @@ export async function remountDirectUseCase(
   await waitFor(element(by.id('e2e-remount-count')))
     .toHaveText(String(before + 1))
     .withTimeout(15000)
+  confirmedGeneration = before + 1
 
   // small settle for the fresh mount's first layout/animation frame
   await new Promise((r) => {
@@ -107,12 +112,12 @@ export async function remountDirectUseCase(
 }
 
 async function readRemountCount(): Promise<number> {
+  const fallback = device.getPlatform() === 'android' ? confirmedGeneration : 0
   try {
     const attributes = (await element(by.id('e2e-remount-count')).getAttributes()) as any
     const value = Number.parseInt(attributes.text, 10)
-    return Number.isNaN(value) ? 0 : value
+    return Number.isNaN(value) ? fallback : value
   } catch {
-    // counter not present yet (first reset right after launch) - treat as 0
-    return 0
+    return fallback
   }
 }

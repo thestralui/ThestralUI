@@ -38,12 +38,10 @@ describe('SheetDragResist', () => {
   })
 
   afterEach(async () => {
-    if (isAndroid()) return
     await device.enableSynchronization()
   })
 
   it('should navigate to SheetDragResistCase test case', async () => {
-    if (isAndroid()) return
     // the screen may not be fully visible due to scroll position, use toExist instead
     await expect(element(by.id('sheet-drag-resist-screen'))).toExist()
     await expect(element(by.id('no-scroll-trigger'))).toBeVisible()
@@ -61,8 +59,6 @@ describe('SheetDragResist', () => {
      * BUG: Currently dragging up doesn't show much/any movement at all
      */
     it('should show resistance when dragging up on handle at top position', async () => {
-      if (isAndroid()) return
-
       await element(by.id('no-scroll-trigger')).tap()
 
       await waitFor(element(by.id('no-scroll-frame')))
@@ -98,8 +94,6 @@ describe('SheetDragResist', () => {
     })
 
     it('should show resistance when dragging up on frame content', async () => {
-      if (isAndroid()) return
-
       await element(by.id('no-scroll-trigger')).tap()
 
       await waitFor(element(by.id('no-scroll-frame')))
@@ -207,8 +201,6 @@ describe('SheetDragResist', () => {
      * BUG: Dragging up at this position doesn't move much at all
      */
     it('should show resistance when dragging up at scroll top and sheet top', async () => {
-      if (isAndroid()) return
-
       await element(by.id('scrollable-trigger')).tap()
 
       await waitFor(element(by.id('scrollable-frame')))
@@ -248,8 +240,6 @@ describe('SheetDragResist', () => {
     })
 
     it('should scroll content when swiping up inside scrollable sheet', async () => {
-      if (isAndroid()) return
-
       await element(by.id('scrollable-trigger')).tap()
 
       await waitFor(element(by.id('scrollable-frame')))
@@ -275,8 +265,6 @@ describe('SheetDragResist', () => {
     })
 
     it('should drag sheet DOWN via handle when at scroll top', async () => {
-      if (isAndroid()) return
-
       await element(by.id('scrollable-trigger')).tap()
 
       await waitFor(element(by.id('scrollable-frame')))

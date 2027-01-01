@@ -10,6 +10,7 @@ import {
   View,
   YStack,
 } from 'thestralui'
+import { isAndroid } from 'thestralui/styling'
 
 export function SheetFit3pcNativeRepro() {
   const { top } = useSafeAreaInsets()
@@ -25,21 +26,22 @@ export function SheetFit3pcNativeRepro() {
     }
   }, [])
 
+  const marker = (
+    <View
+      testID="repro-3pc-native-safearea-marker"
+      pointerEvents="none"
+      position="absolute"
+      top={top}
+      left={0}
+      right={0}
+      height={2}
+      bg="red"
+    />
+  )
   return (
     <YStack flex={1} justify="center" padding="4">
       {/* Measure the OS inset from the same screen origin as the modal sheet. */}
-      <Portal zIndex={1000000}>
-        <View
-          testID="repro-3pc-native-safearea-marker"
-          pointerEvents="none"
-          position="absolute"
-          top={top}
-          left={0}
-          right={0}
-          height={2}
-          bg="red"
-        />
-      </Portal>
+      {!isAndroid && <Portal zIndex={1000000}>{marker}</Portal>}
       <Paragraph>Top safe area: {top}</Paragraph>
       <Button testID="repro-3pc-native-trigger" onPress={() => setVisible(true)}>
         Open searchable list
@@ -64,7 +66,9 @@ export function SheetFit3pcNativeRepro() {
           testID="repro-3pc-native-overlay"
           bg="color-5"
           opacity="0.5 enter:0 exit:0"
-        />
+        >
+          {isAndroid && marker}
+        </Sheet.Overlay>
         <Sheet.Container testID="repro-3pc-native-frame" overflow="hidden">
           <Sheet.Background />
           <Sheet.ScrollView

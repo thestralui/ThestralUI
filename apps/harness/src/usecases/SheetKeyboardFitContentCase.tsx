@@ -3,6 +3,7 @@ import { Keyboard } from 'react-native'
 import { Image, Input, Sheet, Text, XStack, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 import { TEST_IMAGE_WIDE } from './testImage'
+import { sheetReadings } from '../components/sheetReadings'
 
 function createProbe() {
   const initial = { offset: 0, peak: 0, events: [] as string[] }
@@ -55,6 +56,7 @@ export function SheetKeyboardFitContentCase() {
     setSize(next)
     probe.event(next ? `load-${next}` : 'reset')
   }
+  const status = sheetReadings(visible, <ScrollProbe probe={probe} />)
   return (
     <YStack testID="sheet-kb-fit-screen" padding="4" gap="4">
       <Text fontSize="5">Fit height while editing an image caption</Text>
@@ -68,7 +70,7 @@ export function SheetKeyboardFitContentCase() {
       >
         Open Sheet
       </Button>
-      <ScrollProbe probe={probe} />
+      {status.screen}
       <Sheet
         modal
         open={visible}
@@ -79,7 +81,9 @@ export function SheetKeyboardFitContentCase() {
         zIndex={100000}
         transition="medium"
       >
-        <Sheet.Overlay bg="color" transition="lazy" opacity="0.5 enter:0 exit:0" />
+        <Sheet.Overlay bg="color" transition="lazy" opacity="0.5 enter:0 exit:0">
+          {status.overlay}
+        </Sheet.Overlay>
         <Sheet.Container testID="sheet-kb-fit-frame">
           <Sheet.Background />
           <Sheet.ScrollView

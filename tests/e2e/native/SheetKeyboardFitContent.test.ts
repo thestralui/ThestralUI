@@ -1,19 +1,23 @@
 import { by, device, element, expect, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
+import { checkAndroidKeyboard, useSoftwareKeyboard } from './utils/keyboard'
 import { remountDirectUseCase } from './utils/navigation'
 
-const isAndroid = () => device.getPlatform() === 'android'
 const sleep = (ms: number) =>
   new Promise((r) => {
     setTimeout(r, ms)
   })
 
 describe('SheetKeyboardFitContent', () => {
+  useSoftwareKeyboard()
+
   beforeAll(async () => {
-    if (isAndroid()) return
     await safeLaunchApp({
       newInstance: true,
-      launchArgs: { directUseCase: 'SheetKeyboardFitContentCase' },
+      launchArgs: {
+        ...(device.getPlatform() === 'android' && { disableKeyboardController: false }),
+        directUseCase: 'SheetKeyboardFitContentCase',
+      },
     })
     await waitForSheetKeyboardFitContent()
   })
@@ -22,14 +26,11 @@ describe('SheetKeyboardFitContent', () => {
   // leaves the sheet open can't occlude the trigger on the jest retry - without
   // this, any real failure cascades into a misleading "trigger not hittable".
   beforeEach(async () => {
-    if (isAndroid()) return
     await remountDirectUseCase('sheet-kb-fit-screen')
     await device.disableSynchronization()
   })
 
   it('keeps fit Sheet.ScrollView stable through keyboard open, close, and scroll', async () => {
-    if (isAndroid()) return
-
     await withSync(() => element(by.id('sheet-kb-fit-trigger')).tap())
     await waitFor(element(by.id('sheet-kb-fit-frame')))
       .toBeVisible()
@@ -51,6 +52,7 @@ describe('SheetKeyboardFitContent', () => {
 
     await withSync(() => element(by.id('sheet-kb-fit-input')).tap())
     await sleep(700)
+    checkAndroidKeyboard(true)
     assertAtMost(await readScrollY(), 2, 'keyboard open current scroll')
     assertAtMost(await readMaxScrollY(), 2, 'keyboard open max scroll')
     assertNear(
@@ -62,6 +64,7 @@ describe('SheetKeyboardFitContent', () => {
 
     await withSync(() => element(by.id('sheet-kb-fit-input')).tapReturnKey())
     await sleep(700)
+    checkAndroidKeyboard(false)
     assertAtMost(await readScrollY(), 2, 'keyboard close current scroll')
     assertAtMost(await readMaxScrollY(), 2, 'keyboard close max scroll')
     assertNear(
@@ -73,6 +76,7 @@ describe('SheetKeyboardFitContent', () => {
 
     await withSync(() => element(by.id('sheet-kb-fit-input')).tap())
     await sleep(700)
+    checkAndroidKeyboard(true)
     assertAtMost(await readScrollY(), 2, 'keyboard reopen current scroll')
     assertAtMost(await readMaxScrollY(), 2, 'keyboard reopen max scroll')
     assertNear(
