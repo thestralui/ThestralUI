@@ -7,7 +7,7 @@ package: rating
 ---
 
 Use Rating to collect a single score. Choose a star or adjust the score in half
-steps. Clear the rating to leave the question unanswered.
+steps. Add `clearable` to let the user leave the question unanswered.
 
 <LiveExample name="rating" />
 
@@ -33,6 +33,7 @@ export function ServiceReview() {
       <Rating
         label="Service"
         step={0.5}
+        clearable
         value={score}
         onValueChange={setScore}
         required
@@ -52,9 +53,9 @@ available score for display without firing a change callback.
 
 On the web, Tab focuses one radio in the group. Use the arrow keys to change
 the score, Home for the minimum and End for the maximum. In right-to-left
-layouts the first star is on the right. On phones, touch the track or use
-the screen reader's adjustment actions. Separate decrease and increase
-buttons make small targets easier to select.
+layouts the first star is on the right. With half steps, tap the leading half
+of a star for half a point and the trailing half for a full point. On phones,
+you can also use the screen reader's adjustment actions.
 
 The phone look follows the app setting. The native look uses system stars on
 iPhone and Android's RatingBar on Android. Set `native={false}` to use the
@@ -74,7 +75,7 @@ placeholders in the score message.
     { name: 'label', type: 'string', required: true, description: 'Accessible name for the rating.' },
     { name: 'max', type: 'number', default: '5', description: 'Number of stars, an integer from 1 through 10.' },
     { name: 'step', type: '1 | 0.5', default: '1', description: 'Choose whole stars or half stars.' },
-    { name: 'clearable', type: 'boolean', default: 'true', description: 'Let the user return to an unrated value.' },
+    { name: 'clearable', type: 'boolean', default: 'false', description: 'Show a Clear rating button that returns the score to null.' },
     { name: 'value', type: 'number | null', description: 'Controlled score. Use null for an empty rating.' },
     { name: 'defaultValue', type: 'number | null', default: 'null', description: 'Starting score for an uncontrolled rating.' },
     { name: 'onValueChange', type: '(next: number | null) => void', description: 'Receive the proposed score or null when cleared.' },
@@ -87,7 +88,7 @@ placeholders in the score message.
     { name: 'native', type: 'NativeValue', description: 'Choose the platform look with true or the shared drawing with false. Web defaults to the shared drawing.' },
     { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction and order of the stars.' },
     { name: 'locale', type: 'string', description: 'Language tag for the score and maximum.' },
-    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the score.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the score and clear label.' },
     { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
     { name: 'testID', type: 'string', description: 'Identifier for the star track.' },
   ]}

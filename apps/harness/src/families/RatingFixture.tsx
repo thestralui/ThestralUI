@@ -12,6 +12,7 @@ export function RatingFixture() {
           native={false}
           step={0.5}
           defaultValue={3.5}
+          clearable
           required
         />
         <Field.Error />

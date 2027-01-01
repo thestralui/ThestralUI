@@ -13,7 +13,7 @@
 
 ## Purpose
 
-Choose a whole or half star score. Clearing the score leaves the field empty.
+Choose a whole or half star score. Set `clearable` to let the user erase the score.
 See the [reference and live example](../../../reference/components/rating/1.0.0.mdx).
 
 ## Slots
@@ -29,12 +29,14 @@ See the [reference and live example](../../../reference/components/rating/1.0.0.
 | arrow keys and endpoints select half stars in both looks | [Keyboard](../../../../tests/web/Rating.test.tsx) |
 | clearing a required rating shows the field error until the next selection | [Validation](../../../../tests/web/Rating.test.tsx) |
 | Arabic digits and logical arrows fit a narrow row | [Direction](../../../../tests/web/Rating.test.tsx) |
+| both tracks start on the right at first paint on an RTL page | [Page direction](../../../../tests/web/Rating.test.tsx) |
+| the clear label grows with the text size | [Large text](../../../../tests/web/Rating.test.tsx) |
 | adjusts both looks, clears a score and selects half a star from the RTL edge | [Phone gestures](../../../../tests/e2e/native/Rating.test.ts) |
 
 ## Tokens
 
-The active theme supplies the star color, text and focus outline. The typography
-role sets the score text. Android uses the system rating widget in the native look.
+Stars use the theme accent. The typography role sets the score and clear label.
+Android uses the system rating widget in the native look.
 
 ## API
 

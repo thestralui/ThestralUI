@@ -9,6 +9,20 @@ const score = (id: string, text: RegExp) =>
     .toBeVisible()
     .withTimeout(5000)
 
+async function tapTrack(id: string, fraction: number) {
+  const track = part(id)
+  const attributes = await track.getAttributes()
+  if (!('frame' in attributes)) throw Error('Missing rating frame for ' + id)
+  const scale =
+    device.getPlatform() === 'android'
+      ? androidDisplayScale(runAdb('shell', 'wm', 'density'))
+      : 1
+  const { width, height } = attributes.frame
+  await withSync(() =>
+    track.tap({ x: (width * fraction) / scale, y: height / (2 * scale) })
+  )
+}
+
 describe('Rating', () => {
   it('adjusts both looks, clears a score and selects half a star from the RTL edge', async () => {
     await safeLaunchApp({
@@ -16,26 +30,16 @@ describe('Rating', () => {
       launchArgs: { directUseCase: 'RatingCase' },
     })
     await waitFor(part('drawn')).toBeVisible().withTimeout(180000)
-    await withSync(() => part('drawn-more').tap())
+    await tapTrack('drawn', 0.75)
     await score('drawn', /.*4.*out of.*5.*/)
-    await withSync(() => part('system-less').tap())
+    await tapTrack('system', 0.65)
     await score('system', /.*3\.5.*out of.*5.*/)
     if (device.getPlatform() === 'android') {
       await expect(
         element(by.type('ui.thestral.presentation.ControlledRatingBar'))
       ).toBeVisible()
     }
-    const track = part('rtl')
-    const attributes = await track.getAttributes()
-    if (!('frame' in attributes)) throw Error('Missing RTL rating frame')
-    const scale =
-      device.getPlatform() === 'android'
-        ? androidDisplayScale(runAdb('shell', 'wm', 'density'))
-        : 1
-    const { width, height } = attributes.frame
-    await withSync(() =>
-      track.tap({ x: (width * 0.95) / scale, y: height / (2 * scale) })
-    )
+    await tapTrack('rtl', 0.95)
     await score('rtl', /.*٠٫٥.*من.*٥.*/)
     await withSync(() => part('drawn-clear').tap())
     await score('drawn', /Unrated/)

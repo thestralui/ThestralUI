@@ -29,6 +29,7 @@ test('reconciles partial values silently and moves in logical order in RTL', () 
   )
   const selected = () => view.getByRole('radio', { checked: true })
   expect(selected()).toHaveAccessibleName('٢٫٥ من ٥')
+  expect(view.queryByRole('button')).not.toBeInTheDocument()
   expect(request).not.toHaveBeenCalled()
   fireEvent.keyDown(selected(), { key: 'ArrowLeft' })
   expect(selected()).toHaveAccessibleName('٣ من ٥')
@@ -48,7 +49,13 @@ test('declined scores and clears leave the single submitted score unchanged', ()
         <Field name="service">
           <Field.Item>
             <Field.Label>Service</Field.Label>
-            <Rating label="Service" name="inner" value={4} onValueChange={change} />
+            <Rating
+              label="Service"
+              name="inner"
+              value={4}
+              onValueChange={change}
+              clearable
+            />
           </Field.Item>
         </Field>
         <Field name="ignored" disabled>
@@ -61,7 +68,7 @@ test('declined scores and clears leave the single submitted score unchanged', ()
     )
   )
   fireEvent.click(view.getAllByRole('radio', { name: '2 out of 5' })[0]!)
-  fireEvent.click(view.getAllByRole('button', { name: 'Clear rating' })[0]!)
+  fireEvent.click(view.getByRole('button', { name: 'Clear rating' }))
   expect(change.mock.calls).toEqual([[2], [null]])
   expect(view.getByRole('radio', { checked: true })).toHaveAccessibleName('4 out of 5')
   fireEvent.submit(view.container.querySelector('form')!)
@@ -85,6 +92,7 @@ test('required focuses the first choice and an accepted half star submits as a n
             value={value}
             onValueChange={setValue}
             step={0.5}
+            clearable
             required
           />
           <Field.Error />

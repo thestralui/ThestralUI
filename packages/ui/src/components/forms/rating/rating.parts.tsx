@@ -1,6 +1,5 @@
 'use client'
 
-import { ControlSymbol } from '../../media/icon/control-symbol'
 import {
   useCallback,
   useId,
@@ -52,7 +51,7 @@ function Star({
   size: number
 }) {
   const theme = useTheme()
-  const color = theme.color?.val
+  const color = theme.accent?.val ?? theme['accent-background']?.val ?? '#b46a00'
   if (apple)
     return (
       <SystemSymbol
@@ -82,7 +81,7 @@ function Star({
 }
 
 export function Rating(props: RatingProps) {
-  const { testID, label, max = 5, step = 1, clearable = true } = props
+  const { testID, label, max = 5, step = 1, clearable = false } = props
   if (!Number.isInteger(max) || max < 1 || max > 10 || (step !== 1 && step !== 0.5))
     throw new RangeError('Rating requires 1 to 10 stars and a step of 1 or 0.5')
   const system = useLook(props.native)
@@ -91,6 +90,7 @@ export function Rating(props: RatingProps) {
   const direction = useDirection(props.direction)
   const rtl = direction === 'rtl'
   const typography = useControlTypography(props.typographyRole ?? 'body')
+  const action = useControlTypography(props.typographyRole ?? 'label')
   const field = useValueField<number | null, { focus(): void }>(props, null, {
     onAccept() {
       if (!material && !isWeb) performHaptic('selection')
@@ -117,8 +117,6 @@ export function Rating(props: RatingProps) {
   const pattern = useLeafMessage('rating.score', '{value} out of {max}')
   const empty = useLeafMessage('rating.empty', 'Unrated')
   const clear = useLeafMessage('rating.clear', 'Clear rating')
-  const less = useLeafMessage('stepper.decrease', '{label} −', { label })
-  const more = useLeafMessage('stepper.increase', '{label} +', { label })
   function describe(n: number) {
     return formatControlMessage(pattern, {
       value: format.format(n),
@@ -169,7 +167,6 @@ export function Rating(props: RatingProps) {
   })
   const Host = material ? ratingView() : undefined
   const active = score ?? step
-  const controls = !readOnly && (width * step) / max < minimum
   const size = Math.max(1, Math.min(system ? 32 : 30, width / max - 4))
   return (
     <FieldBoundary>
@@ -215,11 +212,7 @@ export function Rating(props: RatingProps) {
                   }}
                   onRatingChange={({ nativeEvent }) => {
                     if (nativeEvent.revision === token)
-                      edit(
-                        nativeEvent.score === 0
-                          ? null
-                          : ratingScore(nativeEvent.score, max, step)
-                      )
+                      edit(ratingScore(nativeEvent.score, max, step))
                   }}
                 />
               </View>
@@ -334,27 +327,15 @@ export function Rating(props: RatingProps) {
           >
             {preview ? describe(preview) : text}
           </Text>
-          {controls &&
-            ([-1, 1] as const).map((delta) => (
-              <Button
-                key={delta}
-                type="button"
-                native={system}
-                minWidth={minimum}
-                minHeight={minimum}
-                testID={testID && testID + (delta === 1 ? '-more' : '-less')}
-                aria-label={delta === 1 ? more : less}
-                disabled={locked || (delta === 1 ? score === max : (score ?? 0) <= step)}
-                onPress={() => key(delta === 1 ? 'ArrowUp' : 'ArrowDown')}
-              >
-                <ControlSymbol name={delta === 1 ? 'plus' : 'minus'} />
-              </Button>
-            ))}
           {clearable && !readOnly && (
             <Button
               native={system}
               type="button"
+              variant="quiet"
+              size="sm"
+              textProps={isWeb || !system ? action.text : undefined}
               minHeight={minimum}
+              maxWidth="100%"
               testID={testID && testID + '-clear'}
               disabled={locked || score == null}
               onPress={() => edit(null)}

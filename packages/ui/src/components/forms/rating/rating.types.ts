@@ -6,6 +6,6 @@ export type RatingProps = Edit &
     max?: number
     /** The smallest selectable rating. Defaults to one whole star. */
     step?: 1 | 0.5
-    /** Offer a separate action to return to null. Defaults to true. */
+    /** Offer a separate action to return to null. Defaults to false. */
     clearable?: boolean
   }
