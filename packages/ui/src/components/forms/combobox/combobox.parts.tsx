@@ -7,6 +7,7 @@ import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useControllableState } from '../../../hooks/use-controllable-state'
 import { useDirection } from '../../../hooks/use-direction'
+import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
 import {
   isAndroid,
   isIos,
@@ -31,7 +32,7 @@ import type { ComboboxProps } from './combobox.types'
 import { Results, useResults } from './results'
 import { useSelectionField } from './selection'
 
-function Magnifier({ size }: { size: number }) {
+function Magnifier({ size, rtl }: { size: number; rtl: boolean }) {
   const stroke = Math.max(1.5, size / 10)
   return (
     <View
@@ -39,7 +40,9 @@ function Magnifier({ size }: { size: number }) {
       accessible={false}
       pointerEvents="none"
       position="absolute"
-      insetInlineStart={12}
+      testID="search-magnifier"
+      left={rtl ? undefined : 12}
+      right={rtl ? 12 : undefined}
       width={size}
       height={size}
       direction="ltr"
@@ -76,7 +79,9 @@ export function Combobox(props: ComboboxProps) {
   const material = isAndroid && system && !inline
   const modal = !inline && !material && (!isWeb || compact)
   const typography = useControlTypography(props.typographyRole ?? 'body')
-  const iconSize = useAccessibleLayout() ? 28 : Math.max(18, typography.token.size)
+  const large = useAccessibleLayout()
+  const { height } = useWindowDimensions()
+  const iconSize = large ? 28 : Math.max(18, typography.token.size)
   const searchIcon = inline && !(isIos && system)
   const field = useSelectionField<{ focus(): void }>(props, system)
   const { values, disabled, readOnly, editorProps, controlRef } = field
@@ -120,7 +125,8 @@ export function Combobox(props: ComboboxProps) {
     items,
     values,
     open && !material,
-    typography.token.lineHeight
+    typography.token.lineHeight,
+    isWeb && inline && large ? Math.min(520, Math.max(144, height * 0.5)) : 288
   )
   const { active, list } = results
   const lastToken = useRef<{ focus(): void } | null>(null)
@@ -344,7 +350,7 @@ export function Combobox(props: ComboboxProps) {
           minHeight={48}
           fontSize={typography.token.size}
         />
-        {searchIcon && <Magnifier size={iconSize} />}
+        {searchIcon && <Magnifier size={iconSize} rtl={direction === 'rtl'} />}
         {visible && clearButton}
       </View>
     )

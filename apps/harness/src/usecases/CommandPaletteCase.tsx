@@ -42,7 +42,7 @@ export function CommandPaletteCase() {
         <CommandPalette
           direction={rtl ? 'rtl' : 'ltr'}
           label={rtl ? 'إجراءات المشروع' : system ? 'Quick actions' : 'Project actions'}
-          placeholder={rtl ? 'ابحث عن إجراء' : 'Search actions'}
+          placeholder={rtl ? 'ابحث عن إجراء' : 'Search'}
           testID={system ? 'quick' : 'actions'}
           native={system}
           commands={commands}

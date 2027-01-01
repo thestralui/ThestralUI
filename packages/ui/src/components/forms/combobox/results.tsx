@@ -29,7 +29,8 @@ export function useResults(
   items: Result[],
   values: string[],
   open: boolean,
-  fontSize: number
+  fontSize: number,
+  maxHeight: number
 ) {
   const registry = useMemo(() => {
     const registry = createSelectItemRegistry()
@@ -42,7 +43,12 @@ export function useResults(
     return registry
   }, [items])
   const active = useActiveItem(items, items[getInitialActiveIndex(registry, values)]?.id)
-  const list = useListWindow(items, open ? active.index : -1, Math.max(48, fontSize + 24))
+  const list = useListWindow(
+    items,
+    open ? active.index : -1,
+    Math.max(48, fontSize + 24),
+    maxHeight
+  )
   return { items, active, list }
 }
 
