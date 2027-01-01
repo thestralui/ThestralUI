@@ -1,5 +1,8 @@
 import type { ComponentProps, ComponentType } from 'react'
 
+// Resolve the consumer's File type without requiring DOM globals on a phone.
+type BrowserFile = typeof globalThis extends { File: { prototype: infer F } } ? F : never
+
 export type PickedAsset = {
   id: string
   name: string
@@ -9,7 +12,7 @@ export type PickedAsset = {
   width?: number
   height?: number
   durationMs?: number
-} & ({ source: 'web'; file: File } | { source: 'device'; uri: string })
+} & ({ source: 'web'; file: BrowserFile } | { source: 'device'; uri: string })
 
 export type PickError = {
   code: 'unavailable' | 'denied' | 'type' | 'size' | 'count' | 'read'
@@ -48,5 +51,5 @@ export type FileHost = {
     drop: (result: PickResult) => void
   ) => () => void
   containsFocus: (event: unknown) => boolean
-  preview: (file: File, update: (uri: string) => void) => () => void
+  preview: (file: BrowserFile, update: (uri: string) => void) => () => void
 }
