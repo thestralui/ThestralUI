@@ -35,6 +35,7 @@ function initial(media: Session) {
     ended: false,
     interrupted: false,
     error: undefined as PlayerError | undefined,
+    videoControls: {} as Parameters<NonNullable<EngineProps['onVideoControls']>>[0],
   }
 }
 
@@ -222,6 +223,9 @@ export function usePlayback(
       onPlayback: (snapshot: Playback) => {
         if (current(media)) accept(snapshot)
       },
+      onVideoControls: (videoControls: typeof view.videoControls) => {
+        if (current(media)) update({ videoControls })
+      },
       onIntent: (event: Parameters<EngineProps['onIntent']>[0]) => {
         if (current(media)) intent(event)
       },
@@ -232,7 +236,7 @@ export function usePlayback(
         if (current(media)) fail(error)
       },
     }),
-    [media, current, accept, fail, intent, volume, seek]
+    [media, current, accept, fail, intent, volume, seek, update]
   )
   const host: EngineProps = {
     ...events,
@@ -257,6 +261,7 @@ export function usePlayback(
     error: view.error,
     interrupted: view.interrupted && !playing,
     ended: view.ended,
+    videoControls: view.videoControls,
     snapshot: view.snapshot,
   }
 }

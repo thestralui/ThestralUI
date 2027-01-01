@@ -16,6 +16,11 @@ export type EngineProps = {
   startAt: number
   muted: boolean
   systemControls: boolean
+  /** Optional capabilities of this video surface, refreshed when its tracks change. */
+  onVideoControls?: (controls: {
+    fullscreen?: () => void
+    captions?: (visible: boolean) => void
+  }) => void
   bind: (handle: PlayerHandle | null) => void
   onPlayback: (snapshot: Playback) => void
   onIntent: (event: PlaybackIntent) => void

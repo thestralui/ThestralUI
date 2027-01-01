@@ -12,13 +12,19 @@ import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
 import { Slider } from '../../forms/slider/slider.skin'
+import { PlayerButton } from './player-button'
 import { clock } from './transport.model'
 import type { PlayerProps } from './transport.types'
 import { usePlayback } from './use-playback'
 
 type FrameProps = {
   settings: PlayerProps
-  video?: (engine: ReactNode, poster: boolean) => ReactNode
+  video?: (
+    engine: ReactNode,
+    poster: boolean,
+    waiting: boolean,
+    caption?: string
+  ) => ReactNode
 }
 
 export function Transport({ settings, video }: FrameProps) {
@@ -40,10 +46,14 @@ export function Transport({ settings, video }: FrameProps) {
     interrupted,
     ended,
     snapshot,
+    videoControls,
   } = usePlayback(settings, video ? 'video' : 'audio', systemControls)
   const { seconds, duration, state } = snapshot
   const [expanded, show] = useState(false)
   const text = useControlTypography('body')
+  const timer = useControlTypography('footnote')
+  const [captionsFor, setCaptions] = useState<typeof host.bind>()
+  const captions = host.bind === captionsFor
   const labelStyle = useControlTypography('label')
   const digits = numberFormat(
     { minimumIntegerDigits: 2, useGrouping: false },
@@ -68,7 +78,12 @@ export function Transport({ settings, video }: FrameProps) {
   const empty = useLeafMessage('kit.empty', 'Nothing here')
   const loading = useLeafMessage('kit.loading', 'Loading')
   const buffer = useLeafMessage('player.buffering', 'Buffering')
-  const busy = state === 'buffering' || state === 'loading'
+  const fullscreen = useLeafMessage('player.fullscreen', 'Full screen')
+  const subtitle = useLeafMessage('player.captions', 'Captions')
+  const busy =
+    (state === 'buffering' || state === 'loading') && !ended && (!video || playing)
+  const plain =
+    typeof transcript === 'string' && transcript.trim() ? transcript : undefined
   const message = !source
     ? empty
     : error
@@ -82,9 +97,9 @@ export function Transport({ settings, video }: FrameProps) {
           : ''
   const status = useStatus(message)
   const description =
-    isWeb && !settings.engine && typeof transcript === 'string' && transcript.trim()
+    isWeb && !settings.engine && plain
       ? {
-          description: transcript,
+          description: plain,
           descriptionLabel: script,
           language: settings.locale ?? pageLanguage?.(),
         }
@@ -101,11 +116,18 @@ export function Transport({ settings, video }: FrameProps) {
       style={settings.style}
       testID={testID}
       minWidth={0}
-      gap={10}
+      gap={6}
     >
       <Text {...labelStyle.text}>{label}</Text>
-      {video ? video(engine, !engine || (!seconds && !playing)) : engine}
-      {!!message && (
+      {video
+        ? video(
+            engine,
+            !engine || (!seconds && !playing),
+            !!engine && busy,
+            captions && !videoControls.captions ? plain : undefined
+          )
+        : engine}
+      {!!message && !(video && busy && engine) && (
         <Text {...text.text} aria-busy={!!source && !error && !interrupted && busy}>
           {message}
         </Text>
@@ -116,8 +138,15 @@ export function Transport({ settings, video }: FrameProps) {
         </Button>
       )}
       {engine && !disabled && !systemControls && (
-        <>
-          <View paddingHorizontal={12} paddingVertical={6}>
+        <View flexDirection="row" alignItems="center" gap={2} flexWrap="wrap">
+          <PlayerButton
+            system={system}
+            name={playing ? 'pause' : ended ? 'replay' : 'play'}
+            label={playing ? pause : ended ? replay : start}
+            testID={testID && testID + '-play'}
+            onPress={() => play(!playing)}
+          />
+          <View flexGrow={1} flexBasis={76} paddingHorizontal={11} paddingVertical={8}>
             <Slider
               aria-label={position}
               native={system}
@@ -132,35 +161,55 @@ export function Transport({ settings, video }: FrameProps) {
               <Slider.Track>
                 <Slider.TrackActive />
               </Slider.Track>
-              <Slider.Thumb index={0} aria-label={position} aria-valuetext={time} />
+              <Slider.Thumb
+                borderRadius={100}
+                index={0}
+                aria-label={position}
+                aria-valuetext={time}
+              />
             </Slider>
           </View>
-          <View flexDirection="row" alignItems="center" gap={8} flexWrap="wrap">
-            <Button
-              testID={testID && testID + '-play'}
-              native={system}
-              onPress={() => play(!playing)}
-            >
-              {playing ? pause : ended ? replay : start}
-            </Button>
-            <Button
+          <Text {...timer.text} direction="ltr" paddingHorizontal={4}>
+            {time + ' / ' + (duration === null ? '–:–' : clock(duration, format))}
+          </Text>
+          <View flexDirection="row" alignItems="center" flexShrink={0}>
+            <PlayerButton
+              system={system}
+              name={muted ? 'silent' : 'loud'}
+              label={muted ? sound : silence}
               testID={testID && testID + '-mute'}
-              native={system}
               onPress={() => mute(!muted)}
-            >
-              {muted ? sound : silence}
-            </Button>
-            <Text {...text.text} direction="ltr">
-              {time + ' / ' + (duration === null ? '–:–' : clock(duration, format))}
-            </Text>
+            />
+            {video && !!(videoControls.captions || plain) && (
+              <PlayerButton
+                system={system}
+                name="captions"
+                active={captions}
+                label={subtitle}
+                onPress={() => {
+                  videoControls.captions?.(!captions)
+                  setCaptions(() => (captions ? undefined : host.bind))
+                }}
+              />
+            )}
+            {video && videoControls.fullscreen && (
+              <PlayerButton
+                system={system}
+                name="fullscreen"
+                label={fullscreen}
+                onPress={videoControls.fullscreen}
+              />
+            )}
           </View>
-        </>
+        </View>
       )}
       {transcript != null && (
         <>
           <Button
             testID={testID && testID + '-transcript'}
             native={system}
+            alignSelf="flex-start"
+            variant="quiet"
             aria-expanded={expanded}
             onPress={() => show((value) => !value)}
           >

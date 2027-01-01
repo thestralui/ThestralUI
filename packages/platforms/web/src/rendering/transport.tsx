@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { EngineProps, PlayState } from '@thestralui/contracts/rendering/transport'
 
 function allowed(uri: string, document: Document) {
@@ -28,6 +28,8 @@ function Media({
 }: BrowserProps & { kind: 'audio' | 'video' }) {
   const node = useRef<HTMLMediaElement | null>(null)
   const track = useRef<HTMLTrackElement>(null)
+  const [hasFrame, setHasFrame] = useState(false)
+  const [fullscreen, setFullscreen] = useState(false)
   // A plain-text transcript is a single, optional whole-clip description. Keep
   // timed captions from the stream intact and never send the text to a URL.
   useLayoutEffect(() => {
@@ -66,6 +68,35 @@ function Media({
       return
     }
     let active = true
+    const video = media instanceof HTMLVideoElement ? media : null
+    const document = media.ownerDocument
+    function fullscreenChange() {
+      setFullscreen(document.fullscreenElement === media)
+    }
+    function controls() {
+      if (!video) return
+      const tracks = Array.from(video.textTracks).filter(
+        (item) => item.kind === 'subtitles' || item.kind === 'captions'
+      )
+      const captions = tracks.find((item) => item !== track.current?.track) ?? tracks[0]
+      const apple = video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }
+      latest.current.onVideoControls?.({
+        fullscreen:
+          document.fullscreenEnabled && video.requestFullscreen
+            ? () => {
+                void video.requestFullscreen().catch(() => {})
+              }
+            : apple.webkitEnterFullscreen?.bind(apple),
+        captions: captions
+          ? (visible) => {
+              captions.mode = visible ? 'showing' : 'disabled'
+            }
+          : undefined,
+      })
+    }
+    video?.textTracks.addEventListener('addtrack', controls)
+    video?.textTracks.addEventListener('removetrack', controls)
+    document.addEventListener('fullscreenchange', fullscreenChange)
     let started = false
     let pending: { revision: number; playing: boolean } | undefined
     let mute: { revision: number; value: boolean } | undefined
@@ -97,7 +128,11 @@ function Media({
       owner.onIntent({
         revision: command?.revision ?? owner.revision,
         playing,
-        cause: command ? 'command' : owner.systemControls ? 'user' : 'interruption',
+        cause: command
+          ? 'command'
+          : owner.systemControls || media.controls
+            ? 'user'
+            : 'interruption',
       })
       snapshot(playing ? 'playing' : 'paused')
     }
@@ -108,7 +143,11 @@ function Media({
       latest.current.onMutedChange(media.muted, revision)
     }
     const events: Partial<Record<keyof HTMLMediaElementEventMap, () => void>> = {
-      loadedmetadata: ready,
+      loadedmetadata: () => {
+        ready()
+        controls()
+      },
+      loadeddata: () => setHasFrame(true),
       durationchange: ready,
       canplay: ready,
       play: () => state(true),
@@ -135,6 +174,8 @@ function Media({
       media.addEventListener(name, listener)
     bind({ seekTo: seek })
     media.src = props.uri
+    // Data saver may withhold the first frame until the user presses play.
+    const fallback = video && setTimeout(() => setHasFrame(true), 1500)
     commands.current = (next) => {
       if (media.muted !== next.muted) {
         mute = { revision: next.revision, value: next.muted }
@@ -171,6 +212,10 @@ function Media({
     }
     return () => {
       active = false
+      if (fallback) clearTimeout(fallback)
+      video?.textTracks.removeEventListener('addtrack', controls)
+      video?.textTracks.removeEventListener('removetrack', controls)
+      document.removeEventListener('fullscreenchange', fullscreenChange)
       commands.current = null
       bind(null)
       for (const [name, listener] of Object.entries(events))
@@ -189,7 +234,9 @@ function Media({
     },
     'aria-label': props.label,
     preload: 'metadata',
-    controls: props.systemControls,
+    controls:
+      fullscreen ||
+      (props.systemControls && (Surface === 'audio' || hasFrame || props.playing)),
   } as const
   return (
     <Surface

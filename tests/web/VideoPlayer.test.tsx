@@ -11,6 +11,24 @@ test('switches between HTML and drawn controls and rejects autoplay', async ({
   await expect(video).toHaveAttribute('playsinline', '')
   const system = page.getByTestId('video-system').locator('video[controls]')
   await expect(system).toBeVisible()
+  await expect(drawn.getByText('Buffering')).toHaveCount(0)
+  const captions = drawn.getByRole('button', { name: 'Captions' })
+  await captions.click()
+  await expect(captions).toHaveAttribute('aria-pressed', 'true')
+  await expect
+    .poll(() => video.evaluate((node: HTMLVideoElement) => node.textTracks[0]?.mode))
+    .toBe('showing')
+  await captions.click()
+  await expect(captions).toHaveAttribute('aria-pressed', 'false')
+  if (await page.evaluate(() => document.fullscreenEnabled)) {
+    await drawn.getByRole('button', { name: 'Full screen' }).click()
+    await expect
+      .poll(() => video.evaluate((node) => document.fullscreenElement === node))
+      .toBe(true)
+    await expect(video).toHaveAttribute('controls', '')
+    await page.evaluate(() => document.exitFullscreen())
+    await expect(video).not.toHaveAttribute('controls', '')
+  }
   await video.evaluate((node: HTMLVideoElement) => {
     node.play = () => {
       delete (node as Partial<HTMLVideoElement>).play

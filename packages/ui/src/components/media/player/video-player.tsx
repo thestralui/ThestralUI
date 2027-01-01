@@ -1,6 +1,7 @@
 'use client'
 
-import { View } from '../../../styling/types/native-view'
+import { Text, View } from '../../../styling/types/native-view'
+import { Spinner } from '../../feedback/spinner/spinner.parts'
 import { AspectRatio } from '../../layout/aspect-ratio/aspect-ratio.parts'
 import { Image } from '../image/image.parts'
 import { Transport } from './transport'
@@ -11,7 +12,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
   return (
     <Transport
       settings={props}
-      video={(engine, showPoster) => (
+      video={(engine, showPoster, waiting, caption) => (
         <AspectRatio
           ratio={props.aspectRatio ?? 16 / 9}
           backgroundColor="#000"
@@ -28,6 +29,33 @@ export function VideoPlayer(props: VideoPlayerProps) {
                 width="100%"
                 height="100%"
               />
+            </View>
+          )}
+          {caption && (
+            <View
+              position="absolute"
+              bottom={8}
+              left={8}
+              right={8}
+              alignItems="center"
+              pointerEvents="none"
+            >
+              <Text backgroundColor="#000c" color="#fff" padding={4} textAlign="center">
+                {caption}
+              </Text>
+            </View>
+          )}
+          {waiting && (
+            <View
+              position="absolute"
+              inset={0}
+              backgroundColor="#0006"
+              pointerEvents="none"
+              aria-busy
+              alignItems="center"
+              justifyContent="center"
+            >
+              <Spinner color="#fff" size="large" />
             </View>
           )}
         </AspectRatio>

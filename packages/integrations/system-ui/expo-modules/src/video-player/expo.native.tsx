@@ -1,8 +1,12 @@
 import type { EngineProps, PlayState } from '@thestralui/contracts/rendering/transport'
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video'
-import { useEffect, useRef, useLayoutEffect, type RefObject } from 'react'
+import { useEffect, useRef, useState, useLayoutEffect, type RefObject } from 'react'
 
-function connect(player: VideoPlayer, latest: RefObject<EngineProps>) {
+function connect(
+  player: VideoPlayer,
+  latest: RefObject<EngineProps>,
+  surface: RefObject<VideoView | null>
+) {
   const { bind } = latest.current
   let expected: Pick<EngineProps, 'playing' | 'revision'> | undefined
   let mute: Pick<EngineProps, 'muted' | 'revision'> | undefined
@@ -18,6 +22,8 @@ function connect(player: VideoPlayer, latest: RefObject<EngineProps>) {
   }
   function status() {
     if (player.status === 'error') return latest.current.onError('unsupported')
+    // Android emits idle immediately after playToEnd.
+    if (ended) return
     if (player.status !== 'readyToPlay') return snapshot(ready ? 'buffering' : 'loading')
     if (seed && player.duration > 0) {
       player.currentTime = Math.min(seed, player.duration)
@@ -26,7 +32,23 @@ function connect(player: VideoPlayer, latest: RefObject<EngineProps>) {
     ready = true
     snapshot(player.playing ? 'playing' : 'ready')
   }
+  function controls() {
+    const track = player.subtitleTrack ?? player.availableSubtitleTracks[0]
+    latest.current.onVideoControls?.({
+      fullscreen: () => {
+        void surface.current
+          ?.enterFullscreen()
+          .catch(() => latest.current.onError('interrupted'))
+      },
+      captions: track
+        ? (visible) => {
+            player.subtitleTrack = visible ? track : null
+          }
+        : undefined,
+    })
+  }
   const subscriptions = [
+    player.addListener('availableSubtitleTracksChange', controls),
     player.addListener('statusChange', ({ error }) => {
       if (error && /network|connect|timeout/i.test(error.message))
         latest.current.onError('network')
@@ -71,9 +93,11 @@ function connect(player: VideoPlayer, latest: RefObject<EngineProps>) {
   ]
   player.timeUpdateEventInterval = 0.25
   player.staysActiveInBackground = false
+  controls()
   bind({
     seekTo(seconds) {
       seed = 0
+      ended = false
       player.currentTime = seconds
     },
   })
@@ -100,14 +124,17 @@ function connect(player: VideoPlayer, latest: RefObject<EngineProps>) {
 export function VideoEngine(props: EngineProps) {
   const allowed = /^(https|file|content|asset):/i.test(props.uri)
   const player = useVideoPlayer(allowed ? props.uri : null)
+  const surface = useRef<VideoView>(null)
+  const [fullscreen, setFullscreen] = useState(false)
+  const systemControls = props.systemControls || fullscreen
   const latest = useRef(props)
   const session = useRef<ReturnType<typeof connect> | null>(null)
   useLayoutEffect(() => {
-    latest.current = props
+    latest.current = { ...props, systemControls }
   })
   useEffect(() => {
     if (!allowed) return latest.current.onError('unsupported')
-    const live = connect(player, latest)
+    const live = connect(player, latest, surface)
     session.current = live
     return () => {
       session.current = null
@@ -119,13 +146,16 @@ export function VideoEngine(props: EngineProps) {
   }, [player, allowed, props.revision])
   return (
     <VideoView
+      ref={surface}
       player={player}
       style={{ width: '100%', height: '100%' }}
       accessibilityLabel={props.label}
-      nativeControls={props.systemControls}
+      nativeControls={systemControls}
+      onFullscreenEnter={() => setFullscreen(true)}
+      onFullscreenExit={() => setFullscreen(false)}
       contentFit="contain"
       allowsPictureInPicture={false}
-      fullscreenOptions={{ enable: props.systemControls }}
+      fullscreenOptions={{ enable: systemControls }}
     />
   )
 }
