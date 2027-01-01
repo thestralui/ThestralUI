@@ -1,8 +1,6 @@
-import type { ComponentProps, ComponentType } from 'react';
-type BrowserFile = typeof globalThis extends {
-    File: {
-        prototype: infer F;
-    };
+import type { ComponentProps, ComponentRef, ComponentType } from 'react';
+export type BrowserFile = ComponentRef<'input'> extends {
+    files: ArrayLike<infer F> | null;
 } ? F : never;
 export type PickedAsset = {
     id: string;
@@ -55,5 +53,4 @@ export type FileHost = {
     containsFocus: (event: unknown) => boolean;
     preview: (file: BrowserFile, update: (uri: string) => void) => () => void;
 };
-export {};
 //# sourceMappingURL=files.d.ts.map

@@ -1,4 +1,4 @@
-type Points = readonly {
+export type InkPoints = readonly {
     x: number;
     y: number;
 }[];
@@ -7,7 +7,7 @@ export type InkViewProps = {
         revision: number;
         enabled: boolean;
         previewOnly: boolean;
-        strokes: readonly Points[];
+        strokes: readonly InkPoints[];
     };
     style: {
         width: number;
@@ -17,7 +17,7 @@ export type InkViewProps = {
     onComplete(event: {
         nativeEvent: {
             revision: number;
-            points: Points;
+            points: InkPoints;
         };
     }): void;
     onCancel(event: {
@@ -27,5 +27,4 @@ export type InkViewProps = {
         };
     }): void;
 };
-export {};
 //# sourceMappingURL=ink.d.ts.map

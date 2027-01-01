@@ -1,7 +1,12 @@
-import type { ComponentProps, ComponentType } from 'react'
+import type { ComponentProps, ComponentRef, ComponentType } from 'react'
 
 // Resolve the consumer's File type without requiring DOM globals on a phone.
-type BrowserFile = typeof globalThis extends { File: { prototype: infer F } } ? F : never
+export type BrowserFile =
+  ComponentRef<'input'> extends {
+    files: ArrayLike<infer F> | null
+  }
+    ? F
+    : never
 
 export type PickedAsset = {
   id: string
