@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Text } from 'thestralui'
 import { ReorderableList } from 'thestralui/reorderable-list'
-import { MessageProvider } from 'thestralui/styling'
+import { isWeb, MessageProvider } from 'thestralui/styling'
 import { ReorderableListFixture } from '../families/ReorderableListFixture'
 import { DemoFrame } from '../families/DemoFrame'
 
@@ -17,7 +17,12 @@ export function ReorderableListCase() {
   const [queue] = useState(makeQueue)
   const [change, setChange] = useState('')
   return (
-    <DemoFrame maxWidth={500} gap={12} padding={12}>
+    <DemoFrame
+      maxWidth={500}
+      gap={12}
+      padding={12}
+      scrollTestID={isWeb ? undefined : 'lists-scroll'}
+    >
       <ReorderableListFixture />
       <MessageProvider
         messages={{
