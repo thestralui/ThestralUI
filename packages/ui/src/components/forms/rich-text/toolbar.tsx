@@ -70,7 +70,10 @@ type Props = {
 export function Toolbar({ system, testID, labels, state, undo, redo, run }: Props) {
   const theme = useTheme()
   const size = Math.max(30, nativeControlTarget.minimum)
-  const iconSize = Math.min(size - 10, useControlSymbolSize({ baseSize: isWeb ? 18 : 21 }))
+  const iconSize = Math.min(
+    size - 10,
+    useControlSymbolSize({ baseSize: isWeb ? 18 : 21 })
+  )
   const deviceButton = system && !isWeb
   return (
     <View
