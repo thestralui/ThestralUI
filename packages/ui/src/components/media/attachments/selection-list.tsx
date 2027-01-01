@@ -92,7 +92,7 @@ function Selection({
       aria-setsize={assets.length}
     >
       {preview ? (
-        <View>
+        <View position="relative">
           {preview(asset)}
           {dismiss && (
             <View position="absolute" top={3} insetInlineEnd={3}>
@@ -165,7 +165,7 @@ export function SelectionList(options: ListProps) {
       onLayout={
         preview
           ? ({ nativeEvent }) =>
-              setColumns(Math.max(1, Math.floor((nativeEvent.layout.width + 6) / 150)))
+              setColumns(Math.max(1, Math.floor((nativeEvent.layout.width + 6) / 166)))
           : undefined
       }
     >

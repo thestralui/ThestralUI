@@ -12,6 +12,16 @@ test('filters images and releases previews on replacement and removal', async ({
     'image/*,video/*'
   )
   await expect(page.locator('input[hidden][type=file]')).toBeHidden()
+  const tile = page.getByRole('listitem').filter({ hasText: 'Beach.mp4' })
+  const bounds = await tile.boundingBox()
+  for (const badge of [tile.getByText('01:33'), tile.getByRole('button')]) {
+    await expect(badge).toBeVisible()
+    const box = (await badge.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(bounds!.x)
+    expect(box.y).toBeGreaterThanOrEqual(bounds!.y)
+    expect(box.x + box.width).toBeLessThanOrEqual(bounds!.x + bounds!.width)
+    expect(box.y + box.height).toBeLessThanOrEqual(bounds!.y + bounds!.height)
+  }
   const photo = {
     name: 'portrait.png',
     mimeType: 'image/png',

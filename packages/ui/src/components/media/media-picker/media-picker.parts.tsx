@@ -30,6 +30,7 @@ function Thumbnail({ asset, locale }: { asset: PickedAsset; locale?: string }) {
   const caption = useControlTypography('footnote')
   return (
     <View
+      position="relative"
       backgroundColor="color/10"
       alignItems="center"
       justifyContent="center"
