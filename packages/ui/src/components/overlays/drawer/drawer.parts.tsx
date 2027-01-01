@@ -114,7 +114,7 @@ export function Drawer(props: DrawerProps) {
         testID={testID && testID + '-panel'}
         direction={direction}
         {...drag.handlers}
-        {...(system && insets)}
+        {...insets}
         height="100%"
         width="100%"
         backgroundColor={system ? 'background-hover' : 'background'}
@@ -185,7 +185,14 @@ export function Drawer(props: DrawerProps) {
         <Dialog native={false} open={open} onOpenChange={change} modal>
           <Dialog.Trigger asChild>{opener}</Dialog.Trigger>
           {props.children}
-          <Dialog.Portal alignItems={left ? 'flex-start' : 'flex-end'} direction="ltr">
+          <Dialog.Portal
+            alignItems={left ? 'flex-start' : 'flex-end'}
+            direction="ltr"
+            paddingTop={0}
+            paddingBottom={0}
+            paddingLeft={0}
+            paddingRight={0}
+          >
             {dismissOnBackdrop ? (
               <Dialog.Overlay
                 backgroundColor="black"
