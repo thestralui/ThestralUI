@@ -1,5 +1,15 @@
 import { ControlSymbol } from '../../media/icon/control-symbol'
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import {
+  useId,
+  useRef,
+  useState,
+  type ComponentRef,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
+import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
+import { observeScrollPages } from '../../../styling/ports/scroll-host'
 import { useTheme } from '../../../styling/theme/useTheme'
 import { canSort, selectorWidth } from './data-table.model'
 import type { Selector, Table } from './data-table.parts'
@@ -113,7 +123,24 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
   const group = selection === 'single' ? groupId : undefined
   // Retain the native table and allow horizontal scrolling when the two
   // sticky bands would mask the center cells, including their focus rings.
-  const narrow = available > 0 && available - layout.leading - layout.trailing < 96
+  const large = useAccessibleLayout()
+  const narrow =
+    large || (available > 0 && available - layout.leading - layout.trailing < 96)
+  const viewport = useRef<ComponentRef<'div'>>(null)
+  const content = useRef<ComponentRef<'table'>>(null)
+  const [overflow, setOverflow] = useState(false)
+  useIsomorphicLayoutEffect(() => {
+    if (!viewport.current || !content.current) return
+    return observeScrollPages(
+      viewport.current,
+      content.current,
+      true,
+      true,
+      true,
+      (pages) => setOverflow(pages > 1)
+    )
+  }, [direction])
+  const mark = Math.max(12, Math.round(table.text.token.size * 0.75))
   function cell(column?: Column<T>): CSSProperties {
     const pin = column ? (narrow ? undefined : column.pin) : 'start'
     const offset = column ? layout.offsets.get(column.id) : 0
@@ -121,12 +148,14 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
     return {
       boxSizing: 'border-box',
       width,
-      minWidth: narrow && column ? 'max(6em, ' + width + 'px)' : width,
-      maxWidth: narrow && column ? undefined : width,
+      minWidth: width,
+      maxWidth: column ? undefined : width,
       padding: column ? '12px 8px' : '4px',
       textAlign: column?.align ?? (column ? 'start' : 'center'),
       borderBottom: border,
-      overflowWrap: 'anywhere',
+      fontVariantNumeric: column?.align === 'end' ? 'tabular-nums' : undefined,
+      overflowWrap: 'normal',
+      wordBreak: 'normal',
       verticalAlign: 'middle',
       backgroundColor: background,
       position: pin ? 'sticky' : undefined,
@@ -141,7 +170,9 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
   )
   return (
     <div
+      ref={viewport}
       style={{
+        position: 'relative',
         width: 'fit-content',
         alignSelf: 'center',
         maxWidth: '100%',
@@ -153,9 +184,11 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
       dir={direction}
     >
       <table
+        ref={content}
         aria-busy={!!table.props.loading}
         style={{
-          tableLayout: narrow ? 'auto' : 'fixed',
+          // Auto layout respects each cell’s longest word even at large text sizes.
+          tableLayout: 'auto',
           width: tableWidth,
           borderSpacing: 0,
           fontSize: table.text.token.size,
@@ -163,8 +196,33 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
           color: 'inherit',
         }}
       >
-        <caption style={{ textAlign: 'start', padding: 12, fontWeight: 600 }}>
-          {label}
+        <caption style={{ textAlign: 'start', fontWeight: 600 }}>
+          <span
+            style={{
+              position: 'sticky',
+              insetInlineStart: 0,
+              display: 'flex',
+              width: overflow && available ? available - 2 : 'auto',
+              boxSizing: 'border-box',
+              padding: 12,
+              gap: 8,
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            {label}
+            {overflow && (
+              <span
+                aria-hidden
+                data-testid={testID && testID + '-scroll-hint'}
+                style={{ display: 'inline-flex', direction: 'ltr', opacity: 0.7 }}
+              >
+                <ControlSymbol name="left" size={mark} />
+                <ControlSymbol name="minus" size={mark} />
+                <ControlSymbol name="right" size={mark} />
+              </span>
+            )}
+          </span>
         </caption>
         <thead>
           <tr>
@@ -187,21 +245,28 @@ export function Grid<T>({ table, width: available }: { table: Table<T>; width: n
                     font: 'inherit',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 2,
-                    flexWrap: 'wrap',
+                    flexDirection: c.align === 'end' ? 'row-reverse' : 'row',
+                    gap: '0.2em',
                     paddingInline: 0,
+                    borderInlineWidth: 0,
                     textAlign: 'inherit',
                     color: 'inherit',
                     textDecoration: sort.order ? undefined : 'underline dotted',
                     textUnderlineOffset: 4,
-                    maxWidth: '100%',
-                    overflowWrap: 'anywhere',
+                    minWidth: 'min-content',
+                    overflowWrap: 'normal',
+                    wordBreak: 'normal',
                     cursor: disabled ? 'default' : 'pointer',
                     ...(!system && { border: 0, background: 'transparent', padding: 0 }),
                   }}
                 >
-                  {c.header}
-                  {sort.symbol && <ControlSymbol name={sort.symbol} size={12} />}
+                  <span>{c.header}</span>
+                  <span
+                    aria-hidden
+                    style={{ display: 'inline-flex', flexShrink: 0, width: mark }}
+                  >
+                    {sort.symbol && <ControlSymbol name={sort.symbol} size={mark} />}
+                  </span>
                 </button>
               ) : (
                 c.header

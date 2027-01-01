@@ -56,10 +56,19 @@ function rowLabel<T>(table: Table<T>, row: TableRow<T>) {
   ].join('. ')
 }
 
+function textAlign<T>(table: Table<T>, column: Column<T>) {
+  const align = column.align ?? 'start'
+  return align === 'center'
+    ? 'center'
+    : (align === 'start') === (table.direction === 'ltr')
+      ? 'left'
+      : 'right'
+}
+
 function heading<T>(table: Table<T>, column: Column<T>) {
   if (!canSort(column))
     return (
-      <Text {...table.text.text} color="color">
+      <Text {...table.text.text} color="color" textAlign={textAlign(table, column)}>
         {column.header}
       </Text>
     )
@@ -70,8 +79,17 @@ function heading<T>(table: Table<T>, column: Column<T>) {
       disabled={table.disabled}
       testID={table.testID && table.testID + '-sort-' + column.id}
       accessibilityLabel={sort.label + ', ' + sort.state}
-      paddingHorizontal={6}
-      iconAfter={sort.symbol}
+      variant="plain"
+      alignSelf={
+        column.align === 'end'
+          ? 'flex-end'
+          : column.align === 'center'
+            ? 'center'
+            : 'flex-start'
+      }
+      paddingHorizontal={0}
+      icon={column.align === 'end' ? sort.symbol : undefined}
+      iconAfter={column.align === 'end' ? undefined : sort.symbol}
       onPress={sort.onPress}
     >
       {column.header}
@@ -84,24 +102,13 @@ function data<T>(table: Table<T>, column: Column<T>, row: TableRow<T>): ReactNod
     const cell = column.renderCell(row.data)
     if (typeof cell !== 'string' && typeof cell !== 'number') return cell
     return (
-      <Text {...table.text.text} color="color">
+      <Text {...table.text.text} color="color" textAlign={textAlign(table, column)}>
         {cell}
       </Text>
     )
   }
-  const align = column.align ?? 'start'
   return (
-    <Text
-      {...table.text.text}
-      color="color"
-      textAlign={
-        align === 'center'
-          ? 'center'
-          : (align === 'start') === (table.direction === 'ltr')
-            ? 'left'
-            : 'right'
-      }
-    >
+    <Text {...table.text.text} color="color" textAlign={textAlign(table, column)}>
       {column.text(row.data)}
     </Text>
   )
@@ -132,7 +139,12 @@ function Records<T>({ table }: { table: Table<T> }) {
             <View accessible accessibilityLabel={rowLabel(table, row)} gap={8}>
               {columns.map((c) => (
                 <View key={c.id} gap={2}>
-                  <Text color="color" fontWeight="600" {...table.text.text}>
+                  <Text
+                    color="color"
+                    fontWeight="600"
+                    {...table.text.text}
+                    textAlign={textAlign(table, c)}
+                  >
                     {c.header}
                   </Text>
                   {data(table, c, row)}
@@ -227,7 +239,12 @@ function Bands<T>({ table }: { table: Table<T> }) {
       <View flexDirection="row" alignItems="flex-start">
         {band('start', layout.start)}
         {layout.center.length > 0 && (
-          <ScrollView horizontal nestedScrollEnabled flex={1}>
+          <ScrollView
+            horizontal
+            nestedScrollEnabled
+            showsHorizontalScrollIndicator
+            flex={1}
+          >
             {band('center', layout.center)}
           </ScrollView>
         )}

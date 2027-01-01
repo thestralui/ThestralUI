@@ -19,7 +19,15 @@ test('uses real table semantics, stable ties and a keyboard-operated mixed page 
   await selectPage.press('Space')
   await expect(page.getByTestId('invoice-selection')).toHaveText('Selected A-12, A-02')
   await page.getByTestId('invoices-pages-next').click()
-  await table.getByRole('button', { name: 'Sort by Amount' }).press('Enter')
+  const sort = table.getByRole('button', { name: 'Sort by Amount' })
+  const word = sort.getByText('Amount', { exact: true })
+  const before = await word.boundingBox()
+  await sort.press('Enter')
+  await expect(sort.getByTestId('symbol-up')).toBeVisible()
+  const after = await word.boundingBox()
+  expect(after!.x).toBeCloseTo(before!.x, 0)
+  await expect(table.locator('thead th').last()).toHaveCSS('text-align', 'end')
+  await expect(table.locator('tbody td').last()).toHaveCSS('text-align', 'end')
   await expect(table.locator('thead th[aria-sort]')).toHaveAttribute(
     'aria-sort',
     'ascending'
@@ -65,11 +73,15 @@ test('allows every column to scroll into view when the sticky bands would overla
   const customer = first.getByText('North Pier')
   const amount = first.getByText('$90')
   await expect(amount).toHaveCSS('position', 'static')
+  const hint = page.getByTestId('invoices-scroll-hint')
+  await expect(hint).toBeInViewport()
   await customer.scrollIntoViewIfNeeded()
   await expect(customer).toBeInViewport()
   await amount.scrollIntoViewIfNeeded()
   await expect(amount).toBeInViewport()
+  await expect(hint).toBeInViewport()
   await page.getByTestId('table-width').click()
+  await expect(hint).toHaveCount(0)
   await expect(amount).toHaveCSS('position', 'sticky')
 })
 
