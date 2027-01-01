@@ -100,6 +100,7 @@
       ],
       "passThroughEnv": [
         "PLAYWRIGHT_BROWSERS_PATH",
+        "WEB_TEST_WORKERS",
         "THESTRALUI_TARGET",
         "THESTRALUI_TEST_ANIMATION_DRIVER",
         "TEST_NATIVE_PLATFORM",
@@ -131,6 +132,7 @@
       ],
       "passThroughEnv": [
         "PLAYWRIGHT_BROWSERS_PATH",
+        "WEB_TEST_WORKERS",
         "THESTRALUI_TARGET",
         "THESTRALUI_TEST_ANIMATION_DRIVER",
         "NODE_ENV",

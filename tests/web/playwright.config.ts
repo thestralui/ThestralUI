@@ -105,7 +105,8 @@ export default defineConfig({
       },
 
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 4,
+  // WEB_TEST_WORKERS lets a large machine run more pages at once than a hosted CI runner.
+  workers: Number(process.env.WEB_TEST_WORKERS) || (process.env.CI ? 2 : 4),
   retries: 0,
   failOnFlakyTests: true,
   forbidOnly: !!process.env.CI,
