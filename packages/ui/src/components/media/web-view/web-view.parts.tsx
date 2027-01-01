@@ -11,6 +11,9 @@ type Entry = { document: string; url: string }
 type Status = WebViewNavigationState['status']
 
 type Page = NonNullable<React.ComponentRef<'span'>['ownerDocument']['defaultView']>
+type FrameLocation = { src: string } | { srcDoc: string }
+type FrameSource = FrameLocation & { release?: () => void }
+
 type DocumentHost = {
   isWebAddress: (value: string) => boolean
 
@@ -22,15 +25,15 @@ type DocumentHost = {
 
   documentFrameSource: (
     url: string,
-    response: Awaited<ReturnType<Page['fetch']>>
-  ) => Promise<
-    | {
-        src: string
-      }
-    | {
-        srcDoc: string
-      }
-  >
+    response: Awaited<ReturnType<Page['fetch']>>,
+    signal: AbortSignal
+  ) => Promise<FrameSource>
+
+  documentHTMLSource: (
+    html: string,
+    signal: AbortSignal
+  ) => FrameSource | Promise<FrameSource>
+
   needsDocumentRequest: (
     container: Pick<React.ComponentRef<'div'>, 'ownerDocument'>,
     url: string
@@ -75,6 +78,7 @@ function Reader({
     documentRequest,
     isDocumentHost,
     documentFrameSource,
+    documentHTMLSource,
     needsDocumentRequest,
     hasDocumentError,
     followDocumentLinks,
@@ -99,7 +103,8 @@ function Reader({
   const [attempt, setAttempt] = useState(0)
   const [content, setContent] = useState<{
     key: string
-    location: Awaited<ReturnType<typeof documentFrameSource>>
+    location: FrameLocation
+    release?: () => void
   }>()
   const mount = useRef<ThestralUIElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
@@ -108,7 +113,10 @@ function Reader({
       frame.current = element
       if (!element) return
       // Iframe errors do not bubble to React's delegated event listener.
-      element.onerror = () => setStatus('error')
+      element.onerror = () => {
+        content?.release?.()
+        setStatus('error')
+      }
       const stopObserving = observeFrameFocus(element)
       return () => {
         stopObserving()
@@ -116,7 +124,7 @@ function Reader({
         frame.current = null
       }
     },
-    [observeFrameFocus]
+    [observeFrameFocus, content?.release]
   )
   const removeListener = useRef<() => void>(() => {})
   const entry = history.entries[history.index]
@@ -159,6 +167,7 @@ function Reader({
 
   function loaded(element: HTMLIFrameElement) {
     if (frame.current !== element) return
+    content?.release?.()
     removeListener.current()
     const doc = element.contentDocument
     if (hasDocumentError(doc)) {
@@ -198,23 +207,24 @@ function Reader({
     if (!isDocumentHost(container) || !valid) return
     const request = documentRequest()
     const requestDocument = transport.current
-    if (requestDocument && !inline && needsDocumentRequest(container, entry.document)) {
-      Promise.resolve()
-        .then(() => requestDocument(entry.document, request.signal))
-        .then((response) => documentFrameSource(entry.document, response))
-        .then(
-          (location) => {
-            if (!request.signal.aborted) setContent({ key: frameKey, location })
-          },
-          () => {
-            if (!request.signal.aborted) setStatus('error')
-          }
-        )
-    } else {
-      setContent({
-        key: frameKey,
-        location: inline ? { srcDoc: source.html! } : { src: entry.document },
+    const location = inline
+      ? documentHTMLSource(source.html!, request.signal)
+      : requestDocument && needsDocumentRequest(container, entry.document)
+        ? Promise.resolve()
+            .then(() => requestDocument(entry.document, request.signal))
+            .then((response) =>
+              documentFrameSource(entry.document, response, request.signal)
+            )
+        : { src: entry.document }
+    function show({ release, ...location }: FrameSource) {
+      if (!request.signal.aborted) setContent({ key: frameKey, location, release })
+    }
+    if ('then' in location) {
+      location.then(show, () => {
+        if (!request.signal.aborted) setStatus('error')
       })
+    } else {
+      show(location)
     }
     return () => {
       request.abort()
@@ -230,6 +240,7 @@ function Reader({
     isDocumentHost,
     documentRequest,
     documentFrameSource,
+    documentHTMLSource,
   ])
 
   return (

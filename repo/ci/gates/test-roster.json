@@ -2257,6 +2257,9 @@
       "tests/web/DismissableLayerToggle.test.tsx": [
         "dismissable body pointer-events survive prop toggles"
       ],
+      "tests/web/DocumentReaderBrowser.test.ts": [
+        "WebView displays inline HTML and follows fragments with Trusted Types enforced"
+      ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
       ],
@@ -4519,6 +4522,9 @@
       "tests/web/DismissableLayerToggle.test.tsx": [
         "dismissable body pointer-events survive prop toggles"
       ],
+      "tests/web/DocumentReaderBrowser.test.ts": [
+        "WebView displays inline HTML and follows fragments with Trusted Types enforced"
+      ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
       ],
@@ -6650,6 +6656,9 @@
       ],
       "tests/web/DismissableLayerToggle.test.tsx": [
         "dismissable body pointer-events survive prop toggles"
+      ],
+      "tests/web/DocumentReaderBrowser.test.ts": [
+        "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
@@ -15743,6 +15752,7 @@
       ],
       "tests/components/WebView.web.test.tsx": [
         "URI-only navigation embeds a same-origin page directly when no document transport is supplied",
+        "a Trusted Types page never needs to grant WebView a policy for inline or fetched HTML",
         "a custom document placeholder keeps its loading announcement and yields to errors",
         "a reader without navigation status uses the actual response and retains its document base",
         "an embedded document reports loading and errors, and retry loads a fresh frame",

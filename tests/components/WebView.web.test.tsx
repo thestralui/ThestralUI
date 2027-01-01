@@ -215,3 +215,58 @@ test('URI-only navigation embeds a same-origin page directly when no document tr
     vi.unstubAllGlobals()
   }
 })
+
+function readDocument(blob: Blob) {
+  if (typeof blob.text === 'function') return blob.text()
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsText(blob)
+  })
+}
+
+test('a Trusted Types page never needs to grant WebView a policy for inline or fetched HTML', async () => {
+  const urls = [URL.createObjectURL, URL.revokeObjectURL] as const
+  let counter = 0
+  const create = vi.fn((_body: Blob) => 'blob:https://example.test/' + ++counter)
+  const revoke = vi.fn()
+  vi.stubGlobal('trustedTypes', Object.freeze({}))
+  vi.stubGlobal('PerformanceResourceTiming', class {})
+  URL.createObjectURL = create
+  URL.revokeObjectURL = revoke
+  const url = new URL('/menus/today', window.location.href).href
+  try {
+    const tree = render(scene({ html: '<h1>First</h1>' }))
+    const first = await tree.findByTitle('Venue menu')
+    expect(first).not.toHaveAttribute('srcdoc')
+    expect(first).toHaveAttribute('sandbox', 'allow-same-origin')
+    expect(first).toHaveAttribute('src', 'blob:https://example.test/1')
+    expect(first).toHaveAttribute('referrerpolicy', 'no-referrer')
+    expect(await readDocument(create.mock.calls[0][0])).toContain(
+      '<base href="' + document.baseURI + '">'
+    )
+    fireEvent.load(first)
+    expect(revoke).toHaveBeenCalledWith('blob:https://example.test/1')
+    const request = vi.fn().mockResolvedValue(
+      new Response('<base href="./assets/"><a href="dinner">Evening</a>', {
+        headers: { 'content-type': 'text/html' },
+      })
+    )
+    tree.rerender(scene({ uri: url }, undefined, request))
+    const second = await tree.findByTitle('Venue menu')
+    expect(revoke).toHaveBeenCalledWith('blob:https://example.test/1')
+    expect(second).not.toHaveAttribute('srcdoc')
+    expect(second).toHaveAttribute('src', 'blob:https://example.test/2')
+    expect(create.mock.calls[1][0].type).toBe('text/html;charset=utf-8')
+    expect(await readDocument(create.mock.calls[1][0])).toContain(
+      '<base href="' + new URL('./assets/', url).href + '">'
+    )
+    tree.unmount()
+    expect(revoke).toHaveBeenCalledWith('blob:https://example.test/2')
+    expect(revoke).toHaveBeenCalledTimes(2)
+  } finally {
+    ;[URL.createObjectURL, URL.revokeObjectURL] = urls
+    vi.unstubAllGlobals()
+  }
+})
