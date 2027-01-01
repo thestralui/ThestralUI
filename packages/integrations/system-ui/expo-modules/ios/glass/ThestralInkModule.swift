@@ -61,18 +61,21 @@ final class ThestralInkView: ExpoView {
 // a PencilKit tool session. Own that stream locally and leave Pencil to the canvas.
 private final class FingerInput: UIGestureRecognizer {
   weak var surface: InkSurface?
+  private var active: UITouch?
 
   override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-    guard state == .possible, touches.count == 1, let touch = touches.first,
-          surface?.beginFinger(at: touch.location(in: surface)) == true else {
-      state = state == .possible ? .failed : .cancelled
+    if active == nil { active = touches.min { $0.timestamp < $1.timestamp } }
+    for extra in touches where extra !== active { ignore(extra, for: event) }
+    guard state == .possible, let active else { return }
+    guard surface?.beginFinger(at: active.location(in: surface)) == true else {
+      state = .failed
       return
     }
     state = .began
   }
 
   override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
-    guard let touch = touches.first else { return }
+    guard let touch = active, touches.contains(touch) else { return }
     for sample in event.coalescedTouches(for: touch) ?? [touch] {
       surface?.extendFinger(to: sample.location(in: surface))
     }
@@ -80,16 +83,19 @@ private final class FingerInput: UIGestureRecognizer {
   }
 
   override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
-    if let touch = touches.first { surface?.extendFinger(to: touch.location(in: surface)) }
+    guard let active, touches.contains(active) else { return }
+    surface?.extendFinger(to: active.location(in: surface))
     surface?.endFinger()
     state = .ended
   }
 
   override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+    guard let active, touches.contains(active) else { return }
     state = .cancelled
   }
 
   override func reset() {
+    active = nil
     surface?.endFinger(cancelled: true)
     super.reset()
   }
@@ -187,6 +193,7 @@ final class InkSurface: UIView, PKCanvasViewDelegate {
     canvas.contentSize = bounds.size
     canvas.contentOffset = .zero
     canvas.isUserInteractionEnabled = enabled && phase == .idle
+    canvas.drawingGestureRecognizer.isEnabled = canvas.isUserInteractionEnabled
     canvas.drawing = InkPaths.drawing(accepted, size: bounds.size)
   }
 
@@ -213,6 +220,7 @@ final class InkSurface: UIView, PKCanvasViewDelegate {
   func beginFinger(at point: CGPoint) -> Bool {
     guard enabled, phase == .idle, bounds.width > 0, bounds.height > 0 else { return false }
     phase = .finger
+    canvas.drawingGestureRecognizer.isEnabled = false
     preview.actions = ["path": NSNull()]
     preview.strokeColor = InkPaths.color.cgColor
     preview.fillColor = nil
@@ -220,7 +228,6 @@ final class InkSurface: UIView, PKCanvasViewDelegate {
     preview.lineJoin = .round
     preview.lineWidth = InkPaths.penWidth(for: bounds.size)
     layer.addSublayer(preview)
-    path.move(to: point)
     extendFinger(to: point)
     return true
   }
@@ -231,8 +238,10 @@ final class InkSurface: UIView, PKCanvasViewDelegate {
                         y: min(1, max(0, point.y / bounds.height)))
     guard samples.last != value else { return }
     guard samples.count < 16384 else { reject("limit"); return }
+    let clamped = CGPoint(x: value.x * bounds.width, y: value.y * bounds.height)
+    if samples.isEmpty { path.move(to: clamped) }
     samples.append(value)
-    path.addLine(to: point)
+    path.addLine(to: clamped)
     preview.path = path
   }
 
