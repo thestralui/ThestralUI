@@ -10,10 +10,10 @@ export declare const fieldLabel: {
 };
 export declare const floatsLabel: boolean;
 export declare const inlineLabelStyle: {
-    minHeight?: undefined;
+    readonly fontFamily?: undefined;
+    readonly minHeight?: undefined;
     hitSlop?: undefined;
     fontSize?: undefined;
-    fontFamily?: undefined;
     readonly color?: undefined;
 } | {
     minHeight: number;

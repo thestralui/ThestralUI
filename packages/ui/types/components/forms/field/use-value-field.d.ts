@@ -5,11 +5,13 @@ type Binding<T> = Value<T> & Partial<Edit>;
 type Options<T> = {
     /** Only for a real editor whose native validity describes this exact value. */
     input?: boolean;
+    /** Project the stored value onto the current options or bounds without reporting an edit. */
+    resolve?: (value: T) => T;
     onAccept?: (value: T) => void;
     equals?: (a: T, b: T) => boolean;
 };
 /** One submitted value, independent of any drafts or nested host editors. */
-export declare function useValueField<T, Target = ComponentRef<typeof Input>>(props: Binding<T>, empty: T, { input, onAccept, equals }?: Options<T>): {
+export declare function useValueField<T, Target = ComponentRef<typeof Input>>(props: Binding<T>, empty: T, { input, resolve, onAccept, equals }?: Options<T>): {
     value: T;
     setValue: (next: T) => void;
     controlRef: import("react").RefObject<Target | null>;

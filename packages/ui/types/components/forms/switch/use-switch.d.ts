@@ -46,13 +46,13 @@ export declare function useSwitch<View extends ViewInstance | HTMLButtonElement,
     bubbleInput: null;
 } | {
     switchProps: {
-        accessibilityState?: undefined;
+        readonly accessibilityLabel?: undefined;
+        readonly accessibilityState?: undefined;
         accessibilityHint?: undefined;
         accessibilityActions?: undefined;
         onAccessibilityAction?: undefined;
         accessibilityValue?: undefined;
         accessibilityLabelledBy?: undefined;
-        accessibilityLabel?: undefined;
         'aria-disabled'?: undefined;
         role: import("../../../styling/types/native/index.js").Role;
         'aria-checked': boolean;
