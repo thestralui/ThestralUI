@@ -292,7 +292,13 @@ test('announces active formats and applies list and quote shortcuts to the curre
   )
   const editor = await view.findByRole('textbox', { name: 'Minutes' })
   await waitFor(() => expect(editor).toHaveTextContent('Notes'))
-  act(() => editor.focus())
+  // jsdom focuses the editable root without placing a caret in the paragraph.
+  // Let the editor accept the selection before applying inline formats.
+  act(() => {
+    editor.focus()
+    window.getSelection()?.collapse(editor.querySelector('p')!.firstChild, 0)
+    document.dispatchEvent(new Event('selectionchange'))
+  })
   for (const [name, key, shiftKey] of [
     ['Bold', 'b', false],
     ['Italic', 'i', false],
