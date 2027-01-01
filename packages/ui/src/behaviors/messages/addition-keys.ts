@@ -19,6 +19,7 @@ export interface AdditionMessages {
   'date.previousMonth'?: string
   'kit.apply'?: string
   'kit.cancel'?: string
+  'kit.clear'?: string
   'kit.close'?: string
   'kit.loading'?: string
   'kit.next'?: string

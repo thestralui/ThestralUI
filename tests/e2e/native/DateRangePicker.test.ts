@@ -1,0 +1,25 @@
+import { by, device, element, expect, waitFor } from 'detox'
+import { safeLaunchApp, withSync } from './utils/detox'
+describe('DateRangePicker', () => {
+  it('selects a one-day stay and cancels the system chooser', async () => {
+    await safeLaunchApp({
+      newInstance: true,
+      launchArgs: { directUseCase: 'DateRangePickerCase' },
+    })
+    const stay = element(by.id('stay'))
+    await waitFor(stay).toBeVisible().withTimeout(180000)
+    await withSync(() => stay.tap())
+    const day = element(by.id('stay-2024-12-20'))
+    await waitFor(day).toBeVisible().withTimeout(10000)
+    await withSync(() => day.tap())
+    await withSync(() => day.tap())
+    await withSync(() => element(by.id('stay-apply')).tap())
+    await waitFor(element(by.id('stay-days')))
+      .toHaveText('20 – 20')
+      .withTimeout(10000)
+    await withSync(() => element(by.id('trip')).tap())
+    if (device.getPlatform() === 'android') await device.pressBack()
+    else await withSync(() => element(by.id('trip-cancel')).tap())
+    await expect(element(by.id('trip-clear'))).not.toExist()
+  })
+})
