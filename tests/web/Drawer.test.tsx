@@ -74,6 +74,10 @@ test('cancelling an edge drag restores the panel before a second drag closes it'
 test('a drawer without an explicit direction follows the RTL page', async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 700 })
   await page.addInitScript(() => {
+    if (document.documentElement) {
+      document.documentElement.dir = 'rtl'
+      return
+    }
     const observer = new MutationObserver(() => {
       if (!document.documentElement) return
       document.documentElement.dir = 'rtl'
@@ -82,6 +86,7 @@ test('a drawer without an explicit direction follows the RTL page', async ({ pag
     observer.observe(document, { childList: true })
   })
   await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await page.getByTestId('drawer-drawn-open').click()
   const panel = page.getByTestId('drawer-drawn-panel')
   await expect(panel).toHaveCSS('direction', 'rtl')
