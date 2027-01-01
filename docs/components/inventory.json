@@ -583,6 +583,23 @@
     ]
   },
   {
+    "id": "code-input",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/code-input:CodeInput"
+    ],
+    "doc": "docs/reference/components/code-input/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CodeInputFixture.tsx",
+      "apps/harness/src/usecases/CodeInputCase.tsx"
+    ],
+    "tests": [
+      "tests/components/CodeInput.web.test.tsx",
+      "tests/e2e/native/CodeInput.test.ts",
+      "tests/web/CodeInput.test.tsx"
+    ]
+  },
+  {
     "id": "collapsible",
     "owner": "thestral-ui",
     "exports": [
@@ -2495,15 +2512,20 @@
     ],
     "doc": "docs/reference/components/inputs/2.0.0.mdx",
     "stories": [
+      "apps/harness/src/families/InputAdornmentsFixture.tsx",
+      "apps/harness/src/families/InputDemoFixture.tsx",
       "apps/harness/src/families/InputsFixture.tsx",
-      "apps/harness/src/families/InputDemoFixture.tsx"
+      "apps/harness/src/usecases/InputAdornmentsCase.tsx"
     ],
     "tests": [
-      "tests/web/InputRef.test.tsx",
-      "tests/web/StyledInputFocusStyle.test.tsx",
-      "tests/e2e/native/AdaptLiveSlotSpike.test.ts",
+      "tests/components/InputAdornments.web.test.tsx",
       "tests/components/PublicContracts.web.test.tsx",
-      "tests/web/ComponentDemos.test.tsx"
+      "tests/e2e/native/AdaptLiveSlotSpike.test.ts",
+      "tests/e2e/native/InputAdornments.test.ts",
+      "tests/web/ComponentDemos.test.tsx",
+      "tests/web/InputAdornments.test.tsx",
+      "tests/web/InputRef.test.tsx",
+      "tests/web/StyledInputFocusStyle.test.tsx"
     ]
   },
   {
@@ -2705,6 +2727,24 @@
     ]
   },
   {
+    "id": "number-field",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/number-field:CurrencyField",
+      "thestralui/number-field:NumberField"
+    ],
+    "doc": "docs/reference/components/number-field/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/NumberFieldFixture.tsx",
+      "apps/harness/src/usecases/NumberFieldCase.tsx"
+    ],
+    "tests": [
+      "tests/components/NumberField.web.test.tsx",
+      "tests/e2e/native/NumberField.test.ts",
+      "tests/web/NumberField.test.tsx"
+    ]
+  },
+  {
     "id": "pagination",
     "owner": "thestral-ui",
     "exports": [
@@ -2718,6 +2758,23 @@
       "tests/components/Pagination.web.test.tsx",
       "tests/e2e/native/Pagination.test.ts",
       "tests/web/Pagination.test.tsx"
+    ]
+  },
+  {
+    "id": "phone-field",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/phone-field:PhoneField"
+    ],
+    "doc": "docs/reference/components/phone-field/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/PhoneFieldFixture.tsx",
+      "apps/harness/src/usecases/PhoneFieldCase.tsx"
+    ],
+    "tests": [
+      "tests/components/PhoneField.web.test.tsx",
+      "tests/e2e/native/PhoneField.test.ts",
+      "tests/web/PhoneField.test.tsx"
     ]
   },
   {

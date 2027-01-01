@@ -49,6 +49,9 @@ Omitting `native` on mobile follows the app’s [`settings.design`](../../../ref
 | candidate slot exposes target context, accessibility label, and native input/press focus path | [AdaptLiveSlotSpike.test.ts](../../../../tests/e2e/native/AdaptLiveSlotSpike.test.ts) |
 | TextArea preserves multi-line editing even with one visible row | [PublicContracts.web.test.tsx](../../../../tests/components/PublicContracts.web.test.tsx) |
 | Input tracks the subject and remaining message length | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
+| decorations stay out of typed Form values, including a refused edit | [Adornments](../../../../tests/components/InputAdornments.web.test.tsx) |
+| large text keeps units beside the value and moves the action below | [Large text](../../../../tests/web/InputAdornments.test.tsx) |
+| shows and hides a password without losing the keyboard or submitting | [Keyboard focus](../../../../tests/e2e/native/InputAdornments.test.ts) |
 
 ## Tokens
 
@@ -67,3 +70,8 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [PublicContracts.web.test.tsx](../../../../tests/components/PublicContracts.web.test.tsx)
 - Fixture — [InputDemoFixture.tsx](../../../../apps/harness/src/families/InputDemoFixture.tsx)
 - Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)
+- [Input with units and actions](../../../../apps/harness/src/families/InputAdornmentsFixture.tsx)
+- [Input adornments case](../../../../apps/harness/src/usecases/InputAdornmentsCase.tsx)
+- [Controlled values and disabled actions](../../../../tests/components/InputAdornments.web.test.tsx)
+- [Phone keyboard and focus](../../../../tests/e2e/native/InputAdornments.test.ts)
+- [Keyboard navigation and layout](../../../../tests/web/InputAdornments.test.tsx)
