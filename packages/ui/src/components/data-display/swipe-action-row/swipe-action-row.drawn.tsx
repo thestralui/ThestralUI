@@ -260,7 +260,7 @@ function DrawnRow(props: SwipeActionRowProps) {
           </PresentationButton>
         )}
       </View>
-      {revealed && wrap && button}
+      {revealed && wrap && <View padding={8}>{button}</View>}
       {!isWeb && revealed && <RowOutside row={root} dismiss={dismiss} />}
     </View>
   )
