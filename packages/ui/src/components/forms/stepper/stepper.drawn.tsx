@@ -140,7 +140,7 @@ export function StepperBody({
     setValue,
     disabled: fieldDisabled,
     readOnly,
-    editorProps,
+    groupProps,
     controlRef,
     onFocus,
     onBlur,
@@ -187,7 +187,10 @@ export function StepperBody({
   return (
     <FieldBoundary>
       <View
-        {...editorProps}
+        {...groupProps}
+        aria-disabled={disabled || undefined}
+        onFocus={onFocus}
+        onBlur={onBlur}
         testID={testID}
         ref={controlRef}
         style={props.style}

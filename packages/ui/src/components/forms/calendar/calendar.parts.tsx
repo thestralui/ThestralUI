@@ -56,7 +56,7 @@ export function Calendar(props: CalendarProps) {
     setValue,
     disabled,
     readOnly,
-    editorProps,
+    groupProps,
     controlRef,
     onFocus,
     onBlur,
@@ -96,7 +96,9 @@ export function Calendar(props: CalendarProps) {
   return (
     <FieldBoundary>
       <View
-        {...editorProps}
+        {...groupProps}
+        aria-disabled={locked || undefined}
+        onFocus={onFocus}
         role="group"
         tabIndex={-1}
         ref={controlRef}

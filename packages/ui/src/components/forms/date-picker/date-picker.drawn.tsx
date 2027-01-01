@@ -61,7 +61,8 @@ function DateField({ Host, ...props }: BodyProps) {
       if (!Host && !isWeb) performHaptic('selection')
     },
   })
-  const { disabled, readOnly, editorProps, controlRef, onFocus, onBlur } = field
+  const { disabled, readOnly, editorProps, groupProps, controlRef, onFocus, onBlur } =
+    field
   const value = field.value
   const instant = value.getTime()
   useIsomorphicLayoutEffect(() => setGap(false), [instant, mode, presentation, Host])
@@ -121,7 +122,16 @@ function DateField({ Host, ...props }: BodyProps) {
     <FieldBoundary>
       <View style={props.style} direction={direction} gap={8}>
         {readOnly ? (
-          <View {...editorProps} ref={controlRef} testID={testID} accessible tabIndex={0}>
+          <View
+            {...groupProps}
+            aria-disabled={disabled || undefined}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            ref={controlRef}
+            testID={testID}
+            accessible
+            tabIndex={0}
+          >
             {caption}
           </View>
         ) : compact ? (
@@ -156,7 +166,9 @@ function DateField({ Host, ...props }: BodyProps) {
           </SameStyle>
         ) : (
           <View
-            {...editorProps}
+            {...groupProps}
+            aria-disabled={disabled || undefined}
+            onFocus={onFocus}
             role="group"
             tabIndex={-1}
             ref={controlRef}

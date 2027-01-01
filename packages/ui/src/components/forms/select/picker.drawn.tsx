@@ -202,7 +202,7 @@ export function PickerBody({
     setValue,
     disabled: fieldDisabled,
     readOnly,
-    editorProps,
+    groupProps,
     controlRef,
     onFocus,
     onBlur,
@@ -267,7 +267,9 @@ export function PickerBody({
   return (
     <FieldBoundary>
       <View
-        {...editorProps}
+        {...groupProps}
+        aria-disabled={disabled || undefined}
+        onFocus={onFocus}
         ref={controlRef}
         role="group"
         tabIndex={-1}

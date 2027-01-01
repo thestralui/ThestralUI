@@ -35,7 +35,7 @@ export function Tree(props: TreeProps) {
   const numbers = useMemo(() => numberFormat({ useGrouping: false }, locale), [locale])
   const typography = useControlTypography(props.typographyRole ?? 'body')
   const field = useSelectionField<Target>(props, system)
-  const { disabled, readOnly, controlRef, editorProps, values } = field
+  const { disabled, readOnly, controlRef, groupProps, values } = field
   const [expanded, setExpanded] = useControllableState({
     prop: props.expanded,
     defaultProp: props.defaultExpanded ?? [],
@@ -341,14 +341,9 @@ export function Tree(props: TreeProps) {
     if (!isWeb) controlRef.current = nativeTarget
   }, [nativeTarget, controlRef])
   function tree(children: ReactNode) {
-    const aria = Object.fromEntries(
-      Object.entries(editorProps).filter(
-        ([name]) => name === 'id' || name.startsWith('aria-') || name.startsWith('data-')
-      )
-    )
     return isWeb ? (
       <div
-        {...aria}
+        {...groupProps}
         role="tree"
         aria-multiselectable={!!multiple}
         aria-required={props.required}
@@ -363,7 +358,7 @@ export function Tree(props: TreeProps) {
       <View
         testID={testID}
         accessibilityLabel={label}
-        accessibilityHint={editorProps.accessibilityHint}
+        accessibilityHint={groupProps.accessibilityHint}
       >
         {children}
       </View>

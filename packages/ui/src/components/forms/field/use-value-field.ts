@@ -137,15 +137,9 @@ export function useValueField<T, Target = ComponentRef<typeof Input>>(
     if (disabled) onBlur()
   }, [disabled, onBlur])
 
-  const editorProps = {
+  const groupProps = {
     ...field.dataProps,
     id,
-    name: field.name ?? name,
-    disabled,
-    readOnly,
-    required: props.required,
-    onFocus,
-    onBlur,
     'aria-invalid': ariaProps['aria-invalid'] ?? props['aria-invalid'],
     'aria-labelledby': joinIds(props['aria-labelledby'], ariaProps['aria-labelledby']),
     'aria-describedby': joinIds(props['aria-describedby'], ariaProps['aria-describedby']),
@@ -157,10 +151,20 @@ export function useValueField<T, Target = ComponentRef<typeof Input>>(
           accessibilityState: disabled ? { disabled } : undefined,
         }),
   }
+  const editorProps = {
+    ...groupProps,
+    name: field.name ?? name,
+    disabled,
+    readOnly,
+    required: props.required,
+    onFocus,
+    onBlur,
+  }
   return {
     value,
     setValue,
     controlRef,
+    groupProps,
     editorProps,
     onFocus,
     onBlur,
