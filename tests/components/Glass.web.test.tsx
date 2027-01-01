@@ -408,3 +408,19 @@ test('server glass starts opaque until the transparency preference is known', ()
     'var(--background)'
   )
 })
+
+test('glass action variants stay off the DOM and leave space around titles', () => {
+  const tree = render(
+    <ThestralUIProvider config={conf} defaultTheme="light">
+      <GlassButton title="Save changes" buttonVariant="glass" leadingSystemImage="plus" />
+      <GlassButton title="Submit" buttonVariant="filled" filled paddingInline={19} />
+    </ThestralUIProvider>
+  )
+  const save = tree.getByRole('button', { name: 'Save changes' })
+  expect.soft(save).not.toHaveAttribute('buttonvariant')
+  expect.soft(save).not.toHaveAttribute('leadingsystemimage')
+  expect.soft(declared(save, 'padding-inline')).toContain('var(--t-space-3)')
+  const submit = tree.getByRole('button', { name: 'Submit' })
+  expect.soft(submit).not.toHaveAttribute('buttonvariant')
+  expect(declared(submit, 'padding-inline')).toContain('19px')
+})

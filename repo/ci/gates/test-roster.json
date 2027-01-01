@@ -12096,6 +12096,7 @@
         "clear preserves dark theme foreground contrast over an unamplified backdrop",
         "clear saturates its blurred backdrop beneath the highlight",
         "compact filled buttons draw only the authored outline around their optical surface",
+        "glass action variants stay off the DOM and leave space around titles",
         "interactive Glass keeps feedback, edges and label on one target with 'omitted' opacity",
         "interactive Glass keeps feedback, edges and label on one target with 'undefined' opacity",
         "prefers-reduced-transparency renders the solid surface and follows changes",
