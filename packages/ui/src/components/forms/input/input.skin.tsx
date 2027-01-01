@@ -18,6 +18,7 @@ import { isWeb as runtimeIsWeb } from '../../../runtime/environment'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { styled } from '../../../styling/styled'
 import { Theme } from '../../../styling/theme/Theme'
+import { useFieldEditor } from './field-editor'
 import { nativeControlTarget } from '../../native-control-target'
 import {
   Input as UiInput,
@@ -148,13 +149,11 @@ const TextAreaFrame = styled(UiTextArea, {
 export const Input: SizedField<typeof UiInput.__tama> = createStyledHOC(
   InputFrame,
   function Input(props, ref) {
-    if (!isWeb && shouldRenderNativePlatform(props.native))
-      return <UiInput {...props} ref={ref} />
-    return (
-      <Theme name={'Input' as ThemeName}>
-        <InputFrame ref={ref} {...props} />
-      </Theme>
+    const system = !isWeb && shouldRenderNativePlatform(props.native)
+    const editor = useFieldEditor(
+      system ? <UiInput {...props} ref={ref} /> : <InputFrame ref={ref} {...props} />
     )
+    return system ? editor : <Theme name={'Input' as ThemeName}>{editor}</Theme>
   }
 )
 
@@ -168,13 +167,11 @@ type TextAreaCall = typeof UiTextArea extends {
   ? React.FunctionComponent<Primary & { size?: InputSize }>
   : unknown
 export const TextArea = createStyledHOC(TextAreaFrame, function TextArea(props, ref) {
-  if (!isWeb && shouldRenderNativePlatform(props.native))
-    return <UiTextArea {...props} ref={ref} />
-  return (
-    <Theme name={'TextArea' as ThemeName}>
-      <TextAreaFrame ref={ref} {...props} />
-    </Theme>
+  const system = !isWeb && shouldRenderNativePlatform(props.native)
+  const editor = useFieldEditor(
+    system ? <UiTextArea {...props} ref={ref} /> : <TextAreaFrame ref={ref} {...props} />
   )
+  return system ? editor : <Theme name={'TextArea' as ThemeName}>{editor}</Theme>
 }) as TextAreaCall & SizedField<typeof UiTextArea.__tama>
 
 export type InputProps = GetProps<typeof Input>

@@ -1,8 +1,9 @@
 'use client'
 
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { useContext, useMemo, type ReactNode } from 'react'
 import english from './en'
 import type { AdditionMessages } from './addition-keys'
+import { MessageContext, type Messages } from './message-context'
 
 type CoreMessageKey =
   | 'dialog.close'
@@ -17,8 +18,6 @@ type CoreMessageKey =
 export type MessageCatalog = Pick<typeof english, CoreMessageKey> &
   Partial<typeof english> &
   AdditionMessages
-type Messages = typeof english & AdditionMessages
-const MessageContext = createContext<Messages | null>(null)
 
 // A provider always supplies a complete catalog. Without one a component
 // can ship just its own English labels.
