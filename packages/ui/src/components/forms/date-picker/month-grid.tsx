@@ -65,6 +65,7 @@ export function MonthGrid(props: Props) {
     (width != null &&
       width > 0 &&
       width < 7 * (isWeb ? Math.max(32, type.token.size * 2) : minimumControlSize))
+  const dayGap = props.system && width && width >= minimumControlSize * 7 + 24 ? 4 : 0
   const previous = useLeafMessage('date.previousMonth', 'Previous month')
   const next = useLeafMessage('date.nextMonth', 'Next month')
   const chooseMonth = useLeafMessage('date.chooseMonth', 'Choose month')
@@ -167,7 +168,9 @@ export function MonthGrid(props: Props) {
         disabled={locked}
         opacity={locked ? 0.38 : 1}
         minWidth={0}
-        flex={crowded ? undefined : 1}
+        alignSelf={marked && !crowded ? 'center' : 'stretch'}
+        width={marked && !crowded ? '100%' : undefined}
+        maxWidth={marked && !crowded ? minimumControlSize : undefined}
         minHeight={minimumControlSize}
         borderRadius={middle ? 0 : marked ? 24 : 8}
         borderWidth={props.system || marked ? 1 : 0}
@@ -200,10 +203,28 @@ export function MonthGrid(props: Props) {
         </Text>
       </PresentationButton>
     )
-    if (isWeb || !crowded) return button
+    if (!crowded) {
+      return (
+        <View key={key} flex={1} minWidth={0}>
+          {marked && value && end && !sameDay(value, end) && (
+            <View
+              pointerEvents="none"
+              position="absolute"
+              alignSelf={start ? 'flex-end' : 'flex-start'}
+              width="50%"
+              top={0}
+              bottom={0}
+              backgroundColor="color/15"
+            />
+          )}
+          {button}
+        </View>
+      )
+    }
     return (
       <View
         key={key}
+        paddingBottom={4}
         onLayout={(event) => {
           if (!active) return
           const { y, height } = event.nativeEvent.layout
@@ -273,7 +294,7 @@ export function MonthGrid(props: Props) {
         </ScrollView>
       ) : (
         <>
-          <View flexDirection="row">
+          <View flexDirection="row" gap={dayGap}>
             {Array.from({ length: 7 }, (_, i) => {
               const day = atNoon(monthStart, i - offset)
               return (
@@ -292,7 +313,7 @@ export function MonthGrid(props: Props) {
             })}
           </View>
           {Array.from({ length: 6 }, (_, row) => (
-            <View key={row} flexDirection="row">
+            <View key={row} flexDirection="row" gap={dayGap}>
               {dayCells.slice(row * 7, row * 7 + 7)}
             </View>
           ))}
