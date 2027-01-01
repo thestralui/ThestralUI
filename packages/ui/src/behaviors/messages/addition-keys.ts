@@ -12,10 +12,15 @@ export interface AdditionMessages {
   'kit.loading'?: string
   'kit.next'?: string
   'kit.previous'?: string
+  'number.invalid'?: string
+  'number.range'?: string
+  'number.precision'?: string
+  'number.sign'?: string
   'page.current'?: string
   'page.go'?: string
   'page.next'?: string
   'page.previous'?: string
+  'phone.country'?: string
   'table.ascending'?: string
   'table.descending'?: string
   'table.range'?: string

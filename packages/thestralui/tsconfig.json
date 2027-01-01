@@ -43,6 +43,9 @@
       "path": "../integrations/input/gesture-handler"
     },
     {
+      "path": "../integrations/input/libphonenumber-js"
+    },
+    {
       "path": "../content/icons"
     },
     {

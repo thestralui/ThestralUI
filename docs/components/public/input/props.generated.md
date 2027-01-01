@@ -9,6 +9,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `about?` | `string \| undefined` |
 | `accept?` | `string \| undefined` |
 | `accessKey?` | `string \| undefined` |
+| `action?` | `{ label: string; onPress: () => void; disabled?: boolean \| undefined; } \| undefined` |
 | `allowFontScaling?` | `boolean \| undefined` |
 | `alt?` | `string \| undefined` |
 | `aria-activedescendant?` | `string \| undefined` |
@@ -341,6 +342,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `src?` | `string \| undefined` |
 | `step?` | `string \| number \| undefined` |
 | `submitBehavior?` | `"submit" \| "blurAndSubmit" \| "newline" \| undefined` |
+| `suffix?` | `string \| undefined` |
 | `suppressContentEditableWarning?` | `boolean \| undefined` |
 | `suppressHydrationWarning?` | `boolean \| undefined` |
 | `tabIndex?` | `number \| undefined` |
