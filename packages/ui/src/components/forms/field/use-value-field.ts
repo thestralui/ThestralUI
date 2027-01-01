@@ -11,6 +11,8 @@ type Binding<T> = Value<T> & Partial<Edit>
 type Options<T> = {
   /** Only for a real editor whose native validity describes this exact value. */
   input?: boolean
+  /** Project the stored value onto the current options or bounds without reporting an edit. */
+  resolve?: (value: T) => T
   onAccept?: (value: T) => void
   equals?: (a: T, b: T) => boolean
 }
@@ -24,7 +26,7 @@ function joinIds(first?: string, second?: string) {
 export function useValueField<T, Target = ComponentRef<typeof Input>>(
   props: Binding<T>,
   empty: T,
-  { input, onAccept, equals = Object.is }: Options<T> = {}
+  { input, resolve, onAccept, equals = Object.is }: Options<T> = {}
 ) {
   const field = useFieldControl()
   const { ariaProps, registerControl } = field
@@ -32,13 +34,14 @@ export function useValueField<T, Target = ComponentRef<typeof Input>>(
   const disabled = !!props.disabled || field.disabled
   const readOnly = !!props.readOnly
   const controlled = props.value !== undefined
-  const [value, request] = useControllableState<T>({
+  const [stored, request] = useControllableState<T>({
     prop: props.value,
     defaultProp: props.defaultValue === undefined ? empty : props.defaultValue,
     preventUpdate: disabled || readOnly,
     notifyOnEdit: true,
     onChange: props.onValueChange,
   })
+  const value = resolve ? resolve(stored) : stored
   const accepted = useRef(value)
   // Only deduplicate within one event. A controlled owner may commit the same
   // proposal in a later render, after this event's microtasks have drained.
