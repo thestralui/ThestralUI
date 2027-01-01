@@ -12,12 +12,18 @@ final class InlineWebDocument: NSObject, WKURLSchemeHandler {
   }
 
   static func adaptiveHTML(_ html: String) -> String {
-    // Keep authored color-scheme metadata and the document's doctype intact.
-    if html.range(of: "color-scheme", options: .caseInsensitive) != nil { return html }
-    let directive = #"<meta name="color-scheme" content="light dark">"#
+    let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
+    var directive = ""
+    if html.range(of: #"<meta\s[^>]*?\bname\s*=\s*(?:['"]viewport['"]|viewport(?=[\s/>]))"#, options: options) == nil {
+      directive += #"<meta name="viewport" content="width=device-width, initial-scale=1">"#
+    }
+    if html.range(of: "color-scheme", options: .caseInsensitive) == nil {
+      directive += #"<meta name="color-scheme" content="light dark">"#
+    }
+    guard !directive.isEmpty else { return html }
     var document = html
-    let head = html.range(of: #"<head(?:\s[^>]*)?>"#, options: [.regularExpression, .caseInsensitive])
-    let doctype = html.range(of: #"<!doctype[^>]*>"#, options: [.regularExpression, .caseInsensitive])
+    let head = html.range(of: #"<head(?:\s[^>]*)?>"#, options: options)
+    let doctype = html.range(of: #"<!doctype[^>]*>"#, options: options)
     document.insert(contentsOf: directive, at: head?.upperBound ?? doctype?.upperBound ?? html.startIndex)
     return document
   }
