@@ -21,6 +21,7 @@ export interface AdditionMessages {
   'kit.cancel'?: string
   'kit.clear'?: string
   'kit.close'?: string
+  'kit.empty'?: string
   'kit.loading'?: string
   'kit.next'?: string
   'kit.previous'?: string

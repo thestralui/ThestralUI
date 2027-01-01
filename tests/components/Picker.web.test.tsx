@@ -1,0 +1,202 @@
+import '@testing-library/jest-dom'
+import { cleanup, fireEvent, render } from '@testing-library/react'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import type { ReactNode } from 'react'
+import { Field, Form } from 'thestralui'
+import { Picker, type PickerOption } from 'thestralui/picker'
+import { Picker as Drawn } from 'thestralui/picker/same-style'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { afterEach, expect, test, vi } from 'vitest'
+import { pickerOptions } from '../../packages/ui/src/components/forms/select/picker.model'
+
+const config = createThestralUI(getDefaultThestralUIConfig())
+const wrap = (children: ReactNode) => (
+  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
+)
+const seats: readonly PickerOption[] = [
+  { label: 'Aisle', value: 'a' },
+  { label: 'Middle', value: 'm', disabled: true },
+  { label: 'Window', value: 'w' },
+  { label: 'No preference', value: 'any' },
+]
+
+afterEach(cleanup)
+
+test('duplicate and empty option keys are authoring errors', () => {
+  expect(() => pickerOptions([...seats, { value: 'w', label: 'Other' }])).toThrow()
+  expect(() => pickerOptions([{ value: '', label: 'Choose' }])).toThrow()
+})
+
+test('a refused choice leaves the accepted key in Form', () => {
+  const change = vi.fn()
+  const submit = vi.fn()
+  const view = render(
+    wrap(
+      <Form onSubmit={submit}>
+        <Field name="seat">
+          <Field.Item>
+            <Field.Label>Seat</Field.Label>
+            <Picker
+              native="web"
+              testID="seat"
+              label="Seat"
+              options={seats}
+              name="inner"
+              required
+              value="a"
+              onValueChange={change}
+            />
+          </Field.Item>
+        </Field>
+        <Field name="saved">
+          <Picker native label="Saved" readOnly options={seats} defaultValue="w" />
+        </Field>
+        <Field name="excluded" disabled>
+          <Picker native label="Excluded" options={seats} />
+        </Field>
+      </Form>
+    )
+  )
+  const select = view.getByTestId('seat')
+  expect(select).toHaveDisplayValue('Aisle')
+  fireEvent.change(select, { target: { value: 'm' } })
+  expect(change).not.toHaveBeenCalled()
+  fireEvent.change(select, { target: { value: 'w' } })
+  expect(change).toHaveBeenCalledExactlyOnceWith('w')
+  expect(select).toHaveValue('a')
+  fireEvent.submit(view.container.querySelector('form')!)
+  expect(submit).toHaveBeenCalledExactlyOnceWith(
+    { seat: 'a', saved: 'w' },
+    expect.anything()
+  )
+})
+
+test('a removed selection returns by key without an edit', () => {
+  const change = vi.fn()
+  const scene = (options: readonly PickerOption[]) =>
+    wrap(
+      <Picker
+        native={['web']}
+        label="Seat"
+        options={options}
+        value="w"
+        onValueChange={change}
+      />
+    )
+  const view = render(scene(seats))
+  expect(view.getByRole('combobox')).toHaveDisplayValue('Window')
+  view.rerender(scene(seats.filter((option) => option.value !== 'w')))
+  expect(view.getByRole('combobox')).toHaveDisplayValue('Select an option')
+  view.rerender(scene([]))
+  expect(view.container).toHaveTextContent('Nothing here')
+  view.rerender(scene([{ value: 'w', label: 'Fenêtre' }, ...seats.slice(0, 2)]))
+  expect(view.getByRole('combobox')).toHaveDisplayValue('Fenêtre')
+  expect(change).not.toHaveBeenCalled()
+})
+
+test('the wheel mirrors arrows and announces localized positions', () => {
+  const change = vi.fn()
+  const view = render(
+    wrap(
+      <Drawn
+        label="المقعد"
+        presentation="wheel"
+        direction="rtl"
+        locale="ar-EG-u-nu-arab"
+        options={seats}
+        onValueChange={change}
+      />
+    )
+  )
+  const wheel = view.getByRole('spinbutton')
+  expect(wheel).toHaveAttribute('aria-valuetext', expect.stringContaining('١'))
+  for (const key of ['ArrowLeft', 'ArrowRight', 'End', 'Home', 'w']) {
+    fireEvent.keyDown(wheel, { key })
+  }
+  expect(change.mock.calls).toEqual([['w'], ['a'], ['any'], ['a'], ['w']])
+  expect(wheel).toHaveAttribute('aria-valuetext', expect.stringContaining('٣'))
+  expect(wheel).toHaveAttribute('aria-valuenow', '3')
+})
+
+test('loading and error keep the accepted summary and suspend choices', () => {
+  const change = vi.fn()
+  const scene = (loading: boolean, error?: string) =>
+    wrap(
+      <Picker
+        native
+        label="Seat"
+        testID="summary"
+        options={loading ? [] : seats}
+        value="w"
+        onValueChange={change}
+        loading={loading}
+        error={error}
+      />
+    )
+  const view = render(scene(false))
+  view.rerender(scene(true))
+  expect(view.getByTestId('summary')).toHaveTextContent('Window')
+  expect(view.getByText('Loading')).toBeVisible()
+  expect(view.queryByRole('combobox')).toBeNull()
+  view.rerender(scene(true, 'Seats unavailable'))
+  expect(view.getByRole('alert')).toHaveTextContent('Seats unavailable')
+  expect(view.queryByText('Loading')).toBeNull()
+  expect(view.getByTestId('summary')).toHaveTextContent('Window')
+  view.rerender(scene(false))
+  expect(view.getByRole('combobox')).toHaveValue('w')
+  expect(change).not.toHaveBeenCalled()
+})
+
+test('large wheel jumps to the last enabled choice with a bounded row count', () => {
+  const options = Array.from({ length: 5000 }, (_, i) => ({
+    value: 'route-' + i,
+    label: 'Line ' + i,
+    testID: 'route-' + i,
+    disabled: i === 0 || i === 4999,
+  }))
+  const change = vi.fn()
+  const view = render(
+    wrap(
+      <Picker
+        native={false}
+        label="Route"
+        presentation="wheel"
+        options={options}
+        onValueChange={change}
+      />
+    )
+  )
+  const wheel = view.getByRole('spinbutton')
+  expect(wheel).toHaveAttribute('aria-valuenow', '2')
+  expect(change).not.toHaveBeenCalled()
+  fireEvent.keyDown(wheel, { key: 'End' })
+  expect(change).toHaveBeenCalledExactlyOnceWith('route-4998')
+  expect(view.getByTestId('route-4998')).toHaveTextContent('Line 4998')
+  expect(view.getAllByTestId(/^route-/).length).toBeLessThanOrEqual(15)
+  fireEvent.keyDown(wheel, { key: 'ArrowDown' })
+  expect(change).toHaveBeenCalledTimes(1)
+})
+
+test('platform wheel and inline choices keep unavailable rows disabled', () => {
+  const change = vi.fn()
+  const view = render(
+    wrap(
+      <>
+        <Picker native label="Seat" options={seats} presentation="wheel" />
+        <Picker
+          native
+          label="Return seat"
+          options={seats}
+          presentation="inline"
+          onValueChange={change}
+        />
+      </>
+    )
+  )
+  expect(view.getByRole('listbox')).toHaveValue('a')
+  expect(view.getByRole('option', { name: 'Middle' })).toBeDisabled()
+  expect(view.getByRole('radio', { name: 'Middle' })).toBeDisabled()
+  fireEvent.click(view.getByRole('radio', { name: 'Window' }))
+  expect(change).toHaveBeenCalledExactlyOnceWith('w')
+  expect(view.getByRole('radio', { name: 'Window' })).toBeChecked()
+})
