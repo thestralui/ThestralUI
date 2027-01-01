@@ -2,6 +2,7 @@
 
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useDirection } from '../../../hooks/use-direction'
+import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
 import { isWeb } from '../../../runtime/environment'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { numberFormat } from '../../../runtime/numberFormat.model'
@@ -17,6 +18,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
   const system = useLook(props.native)
   const direction = useDirection(props.direction)
   const large = useAccessibleLayout()
+  const { fontScale } = useWindowDimensions()
   const type = useControlTypography('label')
   if (!people.length) return null
 
@@ -32,9 +34,9 @@ export function AvatarGroup(props: AvatarGroupProps) {
       : numberFormat({ notation: 'compact', maximumFractionDigits: 0 }, locale).format(
           remaining
         )
-  const diameter = Math.max(
-    large ? 64 : 48,
-    (compact.length + 1) * (large ? 22 : 11) + 10
+  const scale = isWeb ? (large ? 2 : 1) : fontScale || 1
+  const diameter = Math.ceil(
+    Math.max(48, 32 * scale, (compact.length + 1) * 11 * scale + 10)
   )
 
   return (
@@ -92,10 +94,12 @@ export function AvatarGroup(props: AvatarGroupProps) {
             native={system}
             circular
             size="xl"
-            {...(isWeb && {
+            {...((isWeb || !system) && {
               style: {
                 width: diameter,
                 height: diameter,
+                minWidth: diameter,
+                minHeight: diameter,
                 maxWidth: diameter,
                 maxHeight: diameter,
               },
