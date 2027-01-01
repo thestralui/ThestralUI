@@ -18,12 +18,15 @@ export function RowOutside({
   function measure() {
     const node = row.current
     if (!node) return
-    host.current?.measureInWindow((x, y) => {
+    const measureRow = (x: number, y: number) => {
       node.measureInWindow((left, top, width, height) => {
         if (row.current !== node || !host.current) return
         setBounds({ top: top - y, left: left - x, width, height })
       })
-    })
+    }
+    // A linked portal draws in the window but measures at its source in the row.
+    if (PortalItem.getPlacement?.() === 'linked') measureRow(0, 0)
+    else host.current?.measureInWindow(measureRow)
   }
   return (
     <PortalItem>
