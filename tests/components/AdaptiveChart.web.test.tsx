@@ -27,14 +27,16 @@ test('draws all marks against one baseline and browses RTL values in visual orde
     wrap(<Chart {...series} direction="rtl" yAxisPosition="trailing" domain={[0, 2]} />)
   )
   const figure = view.getByRole('figure', { name: 'Sales' })
-  const bars = figure.querySelectorAll('rect')
+  expect(view.queryByRole('tooltip')).toBeNull()
+  expect(figure.querySelector('circle')).toBeNull()
+  const bars = Array.from(figure.querySelectorAll('path'), (bar) => {
+    const path = bar.getAttribute('d')!
+    expect(path).toMatch(/^M[^V]+V[^Q]+Q[^H]+H[^Q]+Q[^V]+V[^Z]+Z$/)
+    return path.slice(1).split('V')[0]!.split(' ').map(Number)
+  })
   expect(bars).toHaveLength(3)
-  expect(Number(bars[0]!.getAttribute('x'))).toBeGreaterThan(
-    Number(bars[1]!.getAttribute('x'))
-  )
-  expect(Number(bars[0]!.getAttribute('y'))).toBeCloseTo(
-    Number(bars[1]!.getAttribute('y')) + Number(bars[1]!.getAttribute('height'))
-  )
+  expect(bars[0]![0]).toBeGreaterThan(bars[1]![0]!)
+  expect(bars[0]![1]).toBe(bars[1]![1])
   fireEvent.keyDown(figure, { key: 'ArrowLeft' })
   expect(view.getByRole('status')).toHaveTextContent('Mon · 4 items')
   fireEvent.keyDown(figure, { key: 'End' })
@@ -69,6 +71,8 @@ test('keeps summary through empty and failed states and renders a single finite 
   view.rerender(
     wrap(<Chart {...series} locale="hi-IN-u-nu-deva" data={[{ label: 'x', value: 0 }]} />)
   )
+  expect(view.queryByRole('status')).toBeNull()
+  fireEvent.keyDown(view.getByRole('figure'), { key: 'Home' })
   expect(view.getByRole('status')).toHaveTextContent('x · ०')
   expect(view.container.querySelector('circle')).toBeTruthy()
   expect(view.container.innerHTML).not.toContain('NaN')

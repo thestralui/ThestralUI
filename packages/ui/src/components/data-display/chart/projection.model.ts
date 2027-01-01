@@ -1,6 +1,62 @@
-import type { chartModel } from './chart.model'
+import { numberFormat } from '../../../runtime/numberFormat.model'
+import { chartModel, type ChartProps } from './chart.model'
 
 export type Series = ReturnType<typeof chartModel>
+
+// Keep a shared unit or currency when the supplied descriptions agree.
+// Arbitrary per-point explanations belong only in the tooltip and data table.
+function axisUnit(points: Series['points']) {
+  let pair: [string, string] | undefined
+  for (const { value, valueLabel } of points) {
+    if (!value) continue
+    const match =
+      /^([^\p{Nd}]*?)[\p{Nd}](?:[.,\u066C\u066B\u202F\u00A0 ]?[\p{Nd}])*([^\p{Nd}]*)$/u.exec(
+        valueLabel.replace(/^[\u061C\u200E\u200F]?[−-]/, '')
+      )
+    if (!match) return
+    const before = match[1]!
+    const after = match[2]!
+    if (pair && (pair[0] !== before || pair[1] !== after)) return
+    pair = [before, after]
+  }
+  return pair
+}
+
+export function chartSeries(props: ChartProps): Series {
+  const model = chartModel(props)
+  const target = model.high / 3 - model.low / 3
+  const magnitude = 10 ** Math.floor(Math.log10(target))
+  const unit = [1, 2, 5, 10].find((n) => n * magnitude >= target)
+  const step = (unit ?? 10) * magnitude
+  const first = Math.floor(model.low / step)
+  const last = Math.ceil(model.high / step)
+  if (
+    !Number.isFinite(first * step) ||
+    !Number.isFinite(last * step) ||
+    !Number.isSafeInteger(first) ||
+    !Number.isSafeInteger(last) ||
+    first >= last
+  )
+    return model
+  const [prefix, suffix] = axisUnit(model.points) ?? ['', '']
+  const formatter = numberFormat({ maximumSignificantDigits: 6 }, props.locale)
+  const ticks = Array.from({ length: last - first + 1 }, (_, i) => {
+    const value = (first + i) * step
+    const number = formatter.format(Math.abs(value))
+    const label = value === 0 ? number : (value < 0 ? '−' : '') + prefix + number + suffix
+    return { value, label }
+  })
+  return { ...model, low: first * step, high: last * step, ticks }
+}
+
+// The two corners touching the zero line stay square, even for negative bars.
+export function barPath(x: number, y: number, width: number, baseline: number) {
+  const radius = Math.min(5, width / 2, Math.abs(y - baseline))
+  const edge = y + Math.sign(baseline - y) * radius
+  const left = x - width / 2
+  const right = x + width / 2
+  return `M${left} ${baseline}V${edge}Q${left} ${y} ${left + radius} ${y}H${right - radius}Q${right} ${y} ${right} ${edge}V${baseline}Z`
+}
 
 export function project(
   { points, low, high }: Series,

@@ -10,10 +10,18 @@ import { formatControlMessage } from '@thestralui/core/messages'
 const NativeChart = nativeControlView('Chart')
 
 export function Chart(props: ChartProps) {
+  return <SystemPlot {...props} model={chartModel(props)} />
+}
+
+export function SystemPlot({
+  model,
+  ...props
+}: ChartProps & {
+  model: ReturnType<typeof chartModel>
+}) {
   const messages = useMessages()
   const scheme = useThemeScheme()
   const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
-  const model = chartModel(props)
   return (
     <NativeChart
       style={{

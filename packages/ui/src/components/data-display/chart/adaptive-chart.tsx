@@ -2,7 +2,7 @@
 
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { ChartFrame } from './drawn-chart'
-import { SystemPlot } from './system-plot'
+import { SystemPlot } from './chart.parts'
 import type { ChartProps } from './adaptive-chart.types'
 
 export type { ChartProps, ChartMark, ChartDatum } from './adaptive-chart.types'

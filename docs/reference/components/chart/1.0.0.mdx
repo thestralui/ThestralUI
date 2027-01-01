@@ -15,9 +15,12 @@ Compare values in one ordered series with a chart and a data table.
 Import `Chart`, `ChartProps`, `ChartMark` and `ChartDatum` from
 `thestralui/chart`. Give each observation a label, value and optional
 `valueLabel` for units. Nonfinite measurements are skipped. Provide a
-summary that explains the trend in words.
+summary that explains the trend in words. When descriptions use a common
+currency or unit, the scale carries it through to its rounded tick labels.
+The theme accent and series palette supply the default colors.
 
-Touch or drag to inspect a value. Arrow keys follow the visual direction.
+The plot opens without a selected point. Touch or drag to inspect a value.
+On the web, hover to see a tooltip by the point. Arrow keys follow the visual direction.
 Home and End visit the first and last observations. The shared drawing
 exposes an adjustable reading to phone screen readers. Use **Show data**
 for the full labels and values. The plot shows up to 500 points at a time

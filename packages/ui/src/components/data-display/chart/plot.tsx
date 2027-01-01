@@ -9,7 +9,7 @@ import { useTheme } from '../../../styling/theme/useTheme'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import type { ChartProps } from './chart.model'
-import { project, type Series } from './projection.model'
+import { barPath, project, type Series } from './projection.model'
 
 const focus = `[data-chart-plot]:focus-visible { outline: 2px solid Highlight; outline-offset: 3px }
 @media (forced-colors: active) {
@@ -20,7 +20,7 @@ const focus = `[data-chart-plot]:focus-visible { outline: 2px solid Highlight; o
 type PlotProps = ChartProps & {
   model: Series
   height: number
-  index: number
+  index?: number
   inspect: (index: number) => void
   total: number
   start: number
@@ -36,7 +36,7 @@ function Drawing({
   index,
   inspect,
   direction,
-  height,
+  height: requestedHeight,
   mark,
   color,
   label,
@@ -47,11 +47,14 @@ function Drawing({
 }: PlotProps) {
   const { points, ticks } = model
   const [width, setWidth] = useState(300)
+  const [tip, setTip] = useState({ width: 0, height: 0 })
+  const [hover, setHover] = useState<number>()
   const origin = useRef(0)
   const type = useControlTypography('caption')
   const [lineHeight, setLineHeight] = useState(type.token.lineHeight)
   const theme = useTheme()
-  const ink = color ?? theme.accent?.val ?? theme.color?.val ?? '#777777'
+  const ink = color
+  const height = Math.max(requestedHeight, Math.ceil(lineHeight * ticks.length * 1.2))
   const foreground = theme.color?.val ?? '#777777'
   const rtl = direction === 'rtl'
   const { x, y, bar, labels, vertices, baseline, nearest } = project(
@@ -61,14 +64,18 @@ function Drawing({
     rtl,
     lineHeight
   )
-  const point = points[index]!
+  const active = hover != null && hover < points.length ? hover : index
+  const point = points[active ?? 0]!
+  const tipY = y(point.value)
+  const tipLeft = Math.max(0, Math.min(width - tip.width, x(active ?? 0) - tip.width / 2))
+  const tipTop = tipY > tip.height + 12 ? tipY - tip.height - 12 : tipY + 12
   const spoken = useLeafMessage('chart.dataPoint', '{label} · {value}', {
     label: point.label,
     value: point.valueLabel,
   })
   const inspectAt = (offset: number) => inspect(start + nearest(offset))
   const step = rtl ? -1 : 1
-  const current = start + index
+  const current = start + (index ?? 0)
   return (
     <View gap={8}>
       {isWeb && getStyleTags([['', '', 'chart-focus', undefined, [focus]]])}
@@ -92,6 +99,8 @@ function Drawing({
               color="color"
               key={i}
               {...type.text}
+              direction="ltr"
+              numberOfLines={1}
               onLayout={
                 i === 0
                   ? ({ nativeEvent }) => {
@@ -130,31 +139,41 @@ function Drawing({
                   }[event.key]
                   if (typeof next !== 'number') return
                   event.preventDefault()
+                  setHover(undefined)
                   inspect(next)
                 },
                 onPointerDown(event) {
                   if (event.button !== 0 || event.isPrimary === false) return
+                  setHover(undefined)
                   captureDrag(event.currentTarget, event.pointerId, true)
                   inspectAt(event.clientX - pointerBounds(event.currentTarget).left)
                 },
                 onPointerMove(event) {
-                  if (event.buttons & 1)
-                    inspectAt(event.clientX - pointerBounds(event.currentTarget).left)
+                  const offset = event.clientX - pointerBounds(event.currentTarget).left
+                  if (event.buttons & 1) inspectAt(offset)
+                  else if (event.pointerType === 'mouse') setHover(nearest(offset))
+                },
+                onPointerLeave() {
+                  setHover(undefined)
                 },
               }
             : {
                 ...(isAndroid
                   ? { role: 'slider' as const }
                   : { accessibilityRole: 'adjustable' as const }),
-                accessibilityValue: {
-                  min: 1,
-                  max: total,
-                  now: current + 1,
-                  text: spoken,
-                },
+                accessibilityValue:
+                  index == null
+                    ? undefined
+                    : {
+                        min: 1,
+                        max: total,
+                        now: current + 1,
+                        text: spoken,
+                      },
                 accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }],
                 onAccessibilityAction({ nativeEvent }) {
-                  if (nativeEvent.actionName === 'increment') inspect(current + 1)
+                  if (nativeEvent.actionName === 'increment')
+                    inspect(index == null ? start : current + 1)
                   if (nativeEvent.actionName === 'decrement') inspect(current - 1)
                 },
                 onStartShouldSetResponder: () => true,
@@ -202,14 +221,10 @@ function Drawing({
               {mark === 'bar' &&
                 points.length > 1 &&
                 points.map((p, i) => (
-                  <Vector.Rect
+                  <Vector.Path
                     key={i}
-                    x={x(i) - bar / 2}
-                    y={Math.min(y(p.value), baseline)}
-                    width={bar}
-                    height={Math.abs(y(p.value) - baseline)}
+                    d={barPath(x(i), y(p.value), bar, baseline)}
                     fill={ink}
-                    rx={2}
                   />
                 ))}
               {mark === 'area' && points.length > 1 && (
@@ -233,22 +248,27 @@ function Drawing({
                 points.map((p, i) => (
                   <Vector.Circle key={i} cx={x(i)} cy={y(p.value)} r={3.5} fill={ink} />
                 ))}
-              <Vector.Line
-                x1={x(index)}
-                x2={x(index)}
-                y1={0}
-                y2={height}
-                stroke={foreground}
-                strokeDasharray="3 4"
-              />
-              <Vector.Circle
-                cx={x(index)}
-                cy={y(point.value)}
-                r={4}
-                stroke={foreground}
-                strokeWidth={1.5}
-                fill={ink}
-              />
+              {active != null && (
+                <Vector.G>
+                  <Vector.Line
+                    x1={x(active)}
+                    x2={x(active)}
+                    y1={0}
+                    y2={height}
+                    stroke={foreground}
+                    strokeDasharray="3 4"
+                    opacity={0.5}
+                  />
+                  <Vector.Circle
+                    cx={x(active)}
+                    cy={tipY}
+                    r={4.5}
+                    stroke={theme.background?.val}
+                    strokeWidth={2}
+                    fill={ink}
+                  />
+                </Vector.G>
+              )}
             </Vector.Svg>
             <View position="relative">
               {labels.map((tick, i) => (
@@ -268,17 +288,47 @@ function Drawing({
               ))}
             </View>
           </View>
+          {isWeb && active != null && (
+            <View
+              role="tooltip"
+              pointerEvents="none"
+              position="absolute"
+              direction={direction}
+              maxWidth="100%"
+              left={tipLeft}
+              top={tipTop}
+              backgroundColor="color"
+              borderRadius={8}
+              paddingHorizontal={10}
+              paddingVertical={6}
+              onLayout={({ nativeEvent: { layout } }) => {
+                if (layout.width !== tip.width || layout.height !== tip.height)
+                  setTip({ width: layout.width, height: layout.height })
+              }}
+            >
+              <Text
+                {...type.text}
+                color="background"
+                role="status"
+                unicodeBidi="plaintext"
+                testID={testID && testID + '-value'}
+              >
+                {spoken}
+              </Text>
+            </View>
+          )}
         </View>
       </View>
-      <Text
-        {...type.text}
-        color="color"
-        role={isWeb ? 'status' : undefined}
-        aria-hidden={!isWeb}
-        testID={testID && testID + '-value'}
-      >
-        {spoken}
-      </Text>
+      {!isWeb && index != null && (
+        <Text
+          {...type.text}
+          color="color"
+          aria-hidden
+          testID={testID && testID + '-value'}
+        >
+          {spoken}
+        </Text>
+      )}
     </View>
   )
 }
