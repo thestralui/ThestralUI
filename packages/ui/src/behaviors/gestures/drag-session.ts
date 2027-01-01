@@ -1,5 +1,5 @@
 import type { DragAxis, DragOwner, DragPoint } from '@thestralui/contracts/input/drag'
-import { useMemo, type ReactElement } from 'react'
+import { useMemo, useState, type ReactElement } from 'react'
 import { useGet } from '../../runtime/event'
 import { useIsomorphicLayoutEffect } from '../../runtime/environment'
 import { dragPort } from '../../runtime/ports/drag-session'
@@ -19,7 +19,20 @@ type Options = {
 
 const idle = { handlers: {}, wrap: (child: ReactElement) => child, release() {} }
 
-function session(axis: DragAxis, read: () => Options): DragOwner {
+/** Reject delayed events from an earlier configuration, including after A → B → A. */
+export function useDragRevision(...inputs: unknown[]) {
+  const [previous, save] = useState({ inputs, revision: 1 })
+  if (
+    inputs.length === previous.inputs.length &&
+    inputs.every((input, i) => Object.is(input, previous.inputs[i]))
+  )
+    return previous.revision
+  const revision = previous.revision + 1
+  save({ inputs, revision })
+  return revision
+}
+
+function session(axis: DragAxis, read: () => Options, owner: unknown): DragOwner {
   let start: DragPoint | undefined
   let claimed = false
   function cancel() {
@@ -43,6 +56,7 @@ function session(axis: DragAxis, read: () => Options): DragOwner {
   }
   return {
     begin(point) {
+      if (!Object.is(owner, read().owner)) return
       cancel()
       start = point
       if (axis === 'ink') {
@@ -70,7 +84,7 @@ export function useDragSession(options: Options) {
   const read = useGet(options)
   const binding = useMemo(() => {
     if (disabled) return idle
-    const drag = session(axis, read)
+    const drag = session(axis, read, owner)
     const host = dragPort(axis, drag, !!touchOnly)
     return {
       ...host,

@@ -47,15 +47,7 @@ export function SignaturePad(props: SignaturePadProps) {
       confirm(undefined)
     },
   })
-  const { value, controlRef, disabled, readOnly } = field
-  const {
-    name: _name,
-    disabled: _disabled,
-    readOnly: _readOnly,
-    required,
-    onBlur: _blur,
-    ...group
-  } = field.editorProps
+  const { value, controlRef, disabled, readOnly, groupProps } = field
   const method = value?.kind ?? choice
   const strokes = value?.kind === 'ink' ? value.strokes : empty
   const height =
@@ -110,7 +102,8 @@ export function SignaturePad(props: SignaturePadProps) {
   return (
     <FieldBoundary>
       <View
-        {...group}
+        {...groupProps}
+        onFocus={field.onFocus}
         ref={readOnly ? controlRef : undefined}
         role="group"
         tabIndex={readOnly ? -1 : undefined}
@@ -118,7 +111,7 @@ export function SignaturePad(props: SignaturePadProps) {
         direction={direction}
         style={props.style}
         aria-disabled={disabled}
-        aria-required={required}
+        aria-required={props.required}
         gap={10}
         opacity={disabled ? 0.55 : 1}
         onBlur={(event) => {
@@ -207,8 +200,8 @@ export function SignaturePad(props: SignaturePadProps) {
             testID={testID && testID + '-name'}
             native={system}
             aria-label={name}
-            aria-invalid={group['aria-invalid']}
-            aria-describedby={group['aria-describedby']}
+            aria-invalid={groupProps['aria-invalid']}
+            aria-describedby={groupProps['aria-describedby']}
             placeholder={name}
             value={value?.kind === 'typed' ? value.name : ''}
             onFocus={field.onFocus}

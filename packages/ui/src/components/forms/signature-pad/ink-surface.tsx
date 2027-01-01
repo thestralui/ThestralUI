@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
-import { useDragSession } from '../../../behaviors/gestures/drag-session'
+import { createElement, useMemo, useRef, useState } from 'react'
+import { useDragRevision, useDragSession } from '../../../behaviors/gestures/drag-session'
 import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
 import { ThestralUIProvider as frames } from '../../../runtime/ports/component-host'
@@ -23,7 +23,6 @@ type Props = {
   complete(stroke: Stroke): void
   error(reason: 'limit' | 'capture'): void
 }
-let sequence = 0
 const ink = '#16181c'
 
 function Drawing({ strokes, preview }: { strokes: readonly Stroke[]; preview?: Stroke }) {
@@ -66,7 +65,7 @@ export function InkSurface({
   const [available, measure] = useState(2 * height)
   const width = Math.min(2 * height, available)
   const [epoch, reset] = useState(0)
-  const revision = useMemo(() => ++sequence, [width, enabled, system, strokes, epoch])
+  const revision = useDragRevision(width, enabled, system, strokes, epoch)
   const [preview, paint] = useState<Stroke>()
   const points = useRef<InkPoint[]>([])
   const frame = useRef<number | undefined>(undefined)
@@ -123,7 +122,7 @@ export function InkSurface({
     },
     onCancel: clear,
   })
-  const Host = !isWeb && enabled ? inkView() : undefined
+  const Host = useMemo(() => (!isWeb && enabled ? inkView() : undefined), [enabled])
   return (
     <View
       height={height}
@@ -151,24 +150,21 @@ export function InkSurface({
             <Drawing strokes={strokes} preview={preview} />
           </View>
         )}
-        {Host && (
-          <Host
-            configuration={{
+        {Host &&
+          createElement(Host, {
+            configuration: {
               revision,
               enabled,
               previewOnly: !system,
               strokes: system ? strokes : [],
-            }}
-            testID={testID}
-            style={{ width, height: width / 2 }}
-            onComplete={({ nativeEvent }) =>
-              receive(nativeEvent.revision, nativeEvent.points)
-            }
-            onCancel={({ nativeEvent }) =>
-              receive(nativeEvent.revision, nativeEvent.reason)
-            }
-          />
-        )}
+            },
+            testID,
+            style: { width, height: width / 2 },
+            onComplete: ({ nativeEvent }) =>
+              receive(nativeEvent.revision, nativeEvent.points),
+            onCancel: ({ nativeEvent }) =>
+              receive(nativeEvent.revision, nativeEvent.reason),
+          })}
         <View
           position="absolute"
           pointerEvents="none"

@@ -1,6 +1,5 @@
 import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { Text } from 'thestralui'
 import { Rating } from 'thestralui/rating'
 import { Drawer, type DrawerProps } from 'thestralui/drawer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -13,7 +12,11 @@ const scene = (props: Partial<DrawerProps>) => (
     <Drawer
       label="Inbox"
       testID="inbox"
-      renderPanel={(close) => <button onClick={close}>Done</button>}
+      renderPanel={(close) => (
+        <button type="button" onClick={close}>
+          Done
+        </button>
+      )}
       {...props}
     >
       <input aria-label="Draft" />

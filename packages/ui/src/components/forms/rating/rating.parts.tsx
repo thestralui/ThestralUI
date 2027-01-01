@@ -3,7 +3,6 @@
 import {
   useCallback,
   useId,
-  useMemo,
   useRef,
   useState,
   type ComponentRef,
@@ -12,7 +11,7 @@ import {
 } from 'react'
 import { formatControlMessage } from '@thestralui/core/messages'
 import { useLook } from '../../../behaviors/control-mode/use-look'
-import { useDragSession } from '../../../behaviors/gestures/drag-session'
+import { useDragRevision, useDragSession } from '../../../behaviors/gestures/drag-session'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
 import { isAndroid, isIos, isWeb } from '../../../runtime/environment'
@@ -39,7 +38,6 @@ import type { RatingProps } from './rating.types'
 const Radio = html.input as unknown as ComponentType<JSX.IntrinsicElements['input']>
 const star = 'M12 2 15 8.3 22 9.3 17 14.2 18.2 21 12 17.8 5.8 21 7 14.2 2 9.3 9 8.3Z'
 const half = 'M12 2V17.8L5.8 21 7 14.2 2 9.3 9 8.3Z'
-let revision = 0
 
 function Star({
   fill,
@@ -98,15 +96,6 @@ export function Rating(props: RatingProps) {
     },
   })
   const { disabled, readOnly, setValue, onFocus, onBlur, controlRef } = field
-  const {
-    name: _name,
-    required,
-    disabled: _,
-    readOnly: __,
-    onFocus: _focus,
-    onBlur: _blur,
-    ...group
-  } = field.editorProps
   const locked = disabled || readOnly
   const score = ratingScore(field.value, max, step)
   const [preview, setPreview] = useState<number>()
@@ -136,10 +125,7 @@ export function Rating(props: RatingProps) {
     })
   }
   const text = score == null ? empty : describe(score)
-  const token = useMemo(
-    () => ++revision,
-    [score, max, step, locked, label, direction, testID]
-  )
+  const token = useDragRevision(score, max, step, locked, label, direction, testID)
   const at = (x: number) =>
     ratingScore(
       Math.ceil(((rtl ? width - x : x) * max) / width / step) * step,
@@ -239,7 +225,7 @@ export function Rating(props: RatingProps) {
             )
           : drag.wrap(
               <View
-                {...group}
+                {...field.groupProps}
                 {...drag.handlers}
                 testID={testID}
                 ref={isWeb && !readOnly ? undefined : setHost}
@@ -248,7 +234,7 @@ export function Rating(props: RatingProps) {
                 }}
                 role={isWeb ? (readOnly ? 'img' : 'radiogroup') : undefined}
                 aria-label={readOnly ? label + ', ' + text : label}
-                aria-required={required}
+                aria-required={props.required}
                 aria-disabled={disabled}
                 tabIndex={readOnly ? -1 : undefined}
                 {...(!isWeb && {

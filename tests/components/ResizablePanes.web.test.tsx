@@ -9,8 +9,8 @@ afterEach(cleanup)
 const scene = (props: Partial<ResizablePanesProps>) => (
   <ControlProvider>
     <ResizablePanes
-      first={<button>Files</button>}
-      second={<button>Details</button>}
+      first={<button type="button">Files</button>}
+      second={<button type="button">Details</button>}
       label="Workspace"
       testID="panes"
       {...props}

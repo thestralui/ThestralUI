@@ -1,19 +1,11 @@
 'use client'
 
-import {
-  Fragment,
-  useCallback,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentRef,
-} from 'react'
+import { Fragment, useCallback, useId, useRef, useState, type ComponentRef } from 'react'
 import { formatControlMessage } from '@thestralui/core/messages'
 import { useStatus } from '../../../behaviors/accessibility/use-status'
 import { useListWindow } from '../../../behaviors/collection/window'
 import { useLook } from '../../../behaviors/control-mode/use-look'
-import { useDragSession } from '../../../behaviors/gestures/drag-session'
+import { useDragRevision, useDragSession } from '../../../behaviors/gestures/drag-session'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useControllableState } from '../../../hooks/use-controllable-state'
 import { useDirection } from '../../../hooks/use-direction'
@@ -144,19 +136,20 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
   })
   // A removed item loses its former position. When it returns, append it
   // like any other new ID unless the owner specifies a position.
-  const previous = useRef({ preferred, order: preferred })
+  const [previous, save] = useState(() => ({
+    preferred,
+    order: preferred,
+    rows: preferred.map((id) => ({ id })),
+  }))
   const basis =
-    props.value === undefined && previous.current.preferred === preferred
-      ? previous.current.order
+    props.value === undefined && previous.preferred === preferred
+      ? previous.order
       : preferred
   const canonical = reconcileOrder(byID.keys(), basis)
-  const order = sameOrder(previous.current.order, canonical)
-    ? previous.current.order
-    : canonical
-  useIsomorphicLayoutEffect(() => {
-    previous.current = { preferred, order }
-  }, [preferred, order])
-  const rows = useMemo(() => order.map((id) => ({ id })), [order])
+  const order = sameOrder(previous.order, canonical) ? previous.order : canonical
+  const rows = previous.order === order ? previous.rows : order.map((id) => ({ id }))
+  if (previous.preferred !== preferred || previous.order !== order)
+    save({ preferred, order, rows })
   const [message, say] = useState('')
   const status = useStatus(message)
   const format = numberFormat({}, props.locale ?? (isWeb ? pageLanguage() : undefined))
@@ -197,21 +190,9 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
       },
     }
   )
-  const { disabled, readOnly } = field
-  const {
-    name: _name,
-    required,
-    readOnly: _readOnly,
-    disabled: _disabled,
-    onBlur: _blur,
-    ...group
-  } = field.editorProps
+  const { disabled, readOnly, groupProps } = field
   const locked = disabled || readOnly || !!loading || !!error || order.length < 2
-  const revision = useRef(0)
-  const scope = useMemo(
-    () => listID + ':' + ++revision.current + ':',
-    [listID, order, locked]
-  )
+  const scope = listID + ':' + useDragRevision(order, locked) + ':'
   const [source, setSource] = useState<string>()
   const active = order.indexOf(source ?? focused ?? order[0])
   const list = useListWindow(rows, active, 60, 320)
@@ -309,7 +290,8 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
   return (
     <FieldBoundary>
       <View
-        {...group}
+        {...groupProps}
+        onFocus={field.onFocus}
         tabIndex={-1}
         ref={order.length ? undefined : field.controlRef}
         style={props.style}
