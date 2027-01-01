@@ -64,9 +64,15 @@ class MaterialChoicesTest {
         fixture = Fixture(it)
         fixture.configure(1)
       }
-      for (step in steps) {
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        scenario.onActivity { fixture.step() }
+      val runner = InstrumentationRegistry.getInstrumentation()
+      val touch = fixture.editor.isInTouchMode
+      try {
+        for (step in steps) {
+          runner.waitForIdleSync()
+          scenario.onActivity { fixture.step() }
+        }
+      } finally {
+        if (touch && !fixture.editor.isInTouchMode) runner.setInTouchMode(true)
       }
     }
   }
@@ -88,9 +94,13 @@ class MaterialChoicesTest {
       assertFalse(rows.getView(1, null, root).createAccessibilityNodeInfo().isEnabled)
       click(1)
       assertTrue(events("pick").isEmpty())
+      // Direct dispatch bypasses the window's switch from touch to keyboard
+      // navigation. A popup in touch mode hides and clears its list selector.
+      editor.requestFocusFromTouch()
       editor.listSelection = 0
     },
     {
+      assertEquals(0, editor.listSelection)
       editor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN))
       editor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN))
     },
