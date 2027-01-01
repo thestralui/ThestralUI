@@ -54,8 +54,18 @@ export function ProfileForm() {
 }
 ```
 
-Controls integrate through `useFieldControl()`. The hook is also the extension
-point for custom inputs:
+On web, `SystemDatePicker`, `SystemStepper`, `SystemColorWell` and `SystemPicker`
+from `thestralui/glass/native` register with Field automatically. Keep their
+localized `label` for the control and its actions. `Field.Label` supplies the
+accessible name, and `Field.Description` and visible errors describe the
+control. Form receives the controlled value, including a `Date` for a date
+picker and a number for a stepper.
+
+For a standalone web control, use `id`, `aria-labelledby`, `aria-describedby`
+and `aria-invalid` to associate your own label and error. A composite
+control puts the ID on the group so every part shares one association.
+
+Custom inputs can integrate through `useFieldControl()`.
 
 ```tsx
 import { Field, Input } from 'thestralui'

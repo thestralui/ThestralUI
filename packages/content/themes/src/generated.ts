@@ -44,7 +44,10 @@ function t(a: number[], scheme?: 'light' | 'dark') {
     res[ks[ki] as string] = colors[vi] as string
   }
   if (scheme)
-    Object.defineProperty(res, Symbol.for('thestralui.theme.scheme'), { value: scheme })
+    Object.defineProperty(res, Symbol.for('thestralui.theme.scheme'), {
+      value: scheme,
+      enumerable: true,
+    })
   return res as Theme
 }
 export const colors = [

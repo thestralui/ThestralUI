@@ -67,7 +67,7 @@ test('the RTL UIKit host matches its viewport, mounts one native scroll view and
   const closed = vi.fn()
   const removed = vi.fn()
   const position = vi.fn()
-  const element = (open: boolean) => (
+  const element = (open: boolean, background = 'background') => (
     <ThestralUIProvider config={config} defaultTheme="dark">
       <View direction="rtl">
         <SystemPresentation
@@ -78,7 +78,7 @@ test('the RTL UIKit host matches its viewport, mounts one native scroll view and
           onPositionChange={position}
           onDismiss={removed}
         >
-          <View testID="inside-scroll" />
+          <View testID="inside-scroll" backgroundColor={background} />
         </SystemPresentation>
       </View>
     </ThestralUIProvider>
@@ -96,6 +96,12 @@ test('the RTL UIKit host matches its viewport, mounts one native scroll view and
         (node) => typeof node.type === 'string' && /scrollview/i.test(node.type)
       )[0]
     expect(host().props.appearance).toBeUndefined()
+    // UIKit paints the area below the React safe-area body.
+    expect(host().props.popoverBackground).toBe(config.themes.dark.background.val)
+    await act(async () => {
+      tree.update(element(true, '#163952'))
+    })
+    expect(host().props.popoverBackground).toBe('#163952')
     expect(host().props.style.width).toBe(393)
     expect(host().props.style.height).toBe(852)
     expect(
@@ -114,8 +120,15 @@ test('the RTL UIKit host matches its viewport, mounts one native scroll view and
     await act(async () => {
       scroll().props.onContentSizeChange(320, 280)
     })
+    // preferredContentSize only sizes the anchored iPad presentation.
+    // A compact UIKit sheet also needs a detent bound to this measurement.
+    expect(host().props.snapPoints).toEqual([{ type: 'fit' }])
     expect(host().props.fitHeight).toBe(280)
     expect(host().props.fitWidth).toBe(320)
+    await act(async () => {
+      scroll().props.onContentSizeChange(320, 96)
+    })
+    expect(host().props.fitHeight).toBe(96)
     expect(host().props.style).toMatchObject({ width: 320, height: 255 })
     await act(async () => {
       host().props.onSelectedPosition({ nativeEvent: { position: 1 } })

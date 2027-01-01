@@ -1,3 +1,4 @@
+import { numberFormat } from '../../../runtime/numberFormat.model'
 export type ChartMark = 'bar' | 'line' | 'area' | 'point'
 
 export type ChartDatum = {
@@ -36,7 +37,7 @@ export function chartModel({ data, domain, locale }: ChartProps) {
   const middle = low / 2 + high / 2
   const integers = points.every(({ value }) => Number.isInteger(value))
   const values = integers && !Number.isInteger(middle) ? [low, high] : [low, middle, high]
-  const format = new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 })
+  const format = numberFormat({ maximumSignificantDigits: 6 }, locale)
   return {
     low,
     high,

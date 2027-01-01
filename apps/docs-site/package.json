@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@legendapp/list": "3.9.2",
-    "@thestralui/private-ui": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "thestralui": "workspace:*"

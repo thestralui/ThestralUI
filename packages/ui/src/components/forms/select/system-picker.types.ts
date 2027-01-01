@@ -1,4 +1,4 @@
-import type { ControlProps } from '../input/input-control-types'
+import type { ControlProps, SystemFieldProps } from '../input/input-control-types'
 export type SystemPickerOption = {
   disabled?: boolean
   label: string
@@ -10,10 +10,11 @@ export type ChoiceProps = ControlProps<string> & {
   fullWidth?: boolean
   options: readonly SystemPickerOption[]
 }
-export type SystemPickerProps = ChoiceProps & {
-  presentation?: 'menu' | 'wheel' | 'inline'
-  /** Maximum columns for Android inline choices. Long labels keep one column. */
-  androidInlineColumns?: 1 | 2
-  /** Use a persistent radio indicator for each inline list choice. */
-  inlineIndicator?: 'checkmark' | 'radio'
-}
+export type SystemPickerProps = ChoiceProps &
+  SystemFieldProps & {
+    presentation?: 'menu' | 'wheel' | 'inline'
+    /** Maximum columns for Android inline choices. Long labels keep one column. */
+    androidInlineColumns?: 1 | 2
+    /** Use a persistent radio indicator for each inline list choice. */
+    inlineIndicator?: 'checkmark' | 'radio'
+  }

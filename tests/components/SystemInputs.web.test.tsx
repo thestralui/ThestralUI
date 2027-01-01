@@ -243,6 +243,10 @@ test('the selected calendar day uses the app accent and retains system colours i
   const normal = rules.find(matching)
   expect(normal?.style.getPropertyValue('background-color')).toContain('var(--accent,')
   expect(normal?.style.getPropertyValue('color')).toContain('var(--onAccent,')
+  expect(normal?.style.getPropertyValue('background-color')).toContain(
+    'var(--accent-background,'
+  )
+  expect(normal?.style.getPropertyValue('color')).toContain('var(--accent-color,')
   const forced = rules.find(
     (r): r is CSSMediaRule =>
       'media' in r &&

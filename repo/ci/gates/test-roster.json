@@ -1908,6 +1908,9 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/CalendarReflow.test.ts": [
+        "at 150% text a 360px page fits all seven day columns without scrolling"
+      ],
       "tests/web/CardBrowser.test.ts": [
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
@@ -2138,6 +2141,10 @@
         "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
+      "tests/web/ControlPaletteBrowser.test.ts": [
+        "the calendar, wheel and page dots use the dark app colors",
+        "the calendar, wheel and page dots use the light app colors"
+      ],
       "tests/web/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
         "checkbox, radio and switch read as one control weight",
@@ -2255,6 +2262,9 @@
       ],
       "tests/web/DismissableLayerToggle.test.tsx": [
         "dismissable body pointer-events survive prop toggles"
+      ],
+      "tests/web/DocumentReaderBrowser.test.ts": [
+        "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
@@ -3543,6 +3553,8 @@
         "high contrast and reduced motion apply to consumers and extracted CSS",
         "hover follows the nearest named group including across a portal",
         "pointer policies protect the box with or without generated classes",
+        "server media rules paint the dark document before hydration",
+        "server media rules paint the light document before hydration",
         "switching to subtree ownership keeps an uncontrolled input mounted",
         "the active scheme reaches browser form controls",
         "the nearest scheme and palette take priority over outer scopes and system preferences",
@@ -3759,16 +3771,21 @@
         "accordion renders its live example",
         "adapt renders its live example",
         "alert reference lets the reader retry and dismiss a sync warning",
+        "alert renders its live example",
         "alert-dialog renders its live example",
         "anchor renders its live example",
         "animate renders its live example",
         "animate-presence renders its live example",
+        "aspect-ratio renders its live example",
         "avatar renders its live example",
+        "badge renders its live example",
         "breadcrumbs reference opens its overflow and links to the catalog example",
+        "breadcrumbs renders its live example",
         "button counts presses and copies its displayed source",
         "button renders its live example",
         "card renders its live example",
         "checkbox renders its live example",
+        "chip renders its live example",
         "collapsible renders its live example",
         "context-menu renders its live example",
         "core renders its live example",
@@ -3776,8 +3793,10 @@
         "dialog opens with a name and returns to its trigger",
         "dialog renders its live example",
         "dismissable renders its live example",
+        "empty renders its live example",
         "empty wraps large text in RTL and its action works from the keyboard",
         "ensure-flexed renders its live example",
+        "fast-list renders its live example",
         "field renders its live example",
         "fieldset renders its live example",
         "focus-guard renders its live example",
@@ -3790,6 +3809,7 @@
         "image renders its live example",
         "input renders its live example",
         "kbd reference renders a shortcut and a literal key",
+        "kbd renders its live example",
         "keyboard-avoiding-view renders its live example",
         "label renders its live example",
         "linear-gradient renders its live example",
@@ -3811,6 +3831,7 @@
         "separator renders its live example",
         "shapes renders its live example",
         "sheet renders its live example",
+        "skeleton renders its live example",
         "slider renders its live example",
         "slot renders its live example",
         "spacer renders its live example",
@@ -4163,6 +4184,9 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/CalendarReflow.test.ts": [
+        "at 150% text a 360px page fits all seven day columns without scrolling"
+      ],
       "tests/web/CardBrowser.test.ts": [
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
@@ -4393,6 +4417,10 @@
         "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
+      "tests/web/ControlPaletteBrowser.test.ts": [
+        "the calendar, wheel and page dots use the dark app colors",
+        "the calendar, wheel and page dots use the light app colors"
+      ],
       "tests/web/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
         "checkbox, radio and switch read as one control weight",
@@ -4510,6 +4538,9 @@
       ],
       "tests/web/DismissableLayerToggle.test.tsx": [
         "dismissable body pointer-events survive prop toggles"
+      ],
+      "tests/web/DocumentReaderBrowser.test.ts": [
+        "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
@@ -5798,6 +5829,8 @@
         "high contrast and reduced motion apply to consumers and extracted CSS",
         "hover follows the nearest named group including across a portal",
         "pointer policies protect the box with or without generated classes",
+        "server media rules paint the dark document before hydration",
+        "server media rules paint the light document before hydration",
         "switching to subtree ownership keeps an uncontrolled input mounted",
         "the active scheme reaches browser form controls",
         "the nearest scheme and palette take priority over outer scopes and system preferences",
@@ -6288,6 +6321,9 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/CalendarReflow.test.ts": [
+        "at 150% text a 360px page fits all seven day columns without scrolling"
+      ],
       "tests/web/CardBrowser.test.ts": [
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
@@ -6518,6 +6554,10 @@
         "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
+      "tests/web/ControlPaletteBrowser.test.ts": [
+        "the calendar, wheel and page dots use the dark app colors",
+        "the calendar, wheel and page dots use the light app colors"
+      ],
       "tests/web/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
         "checkbox, radio and switch read as one control weight",
@@ -6635,6 +6675,9 @@
       ],
       "tests/web/DismissableLayerToggle.test.tsx": [
         "dismissable body pointer-events survive prop toggles"
+      ],
+      "tests/web/DocumentReaderBrowser.test.ts": [
+        "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
@@ -7923,6 +7966,8 @@
         "high contrast and reduced motion apply to consumers and extracted CSS",
         "hover follows the nearest named group including across a portal",
         "pointer policies protect the box with or without generated classes",
+        "server media rules paint the dark document before hydration",
+        "server media rules paint the light document before hydration",
         "switching to subtree ownership keeps an uncontrolled input mounted",
         "the active scheme reaches browser form controls",
         "the nearest scheme and palette take priority over outer scopes and system preferences",
@@ -10470,6 +10515,10 @@
       ],
       "tests/compiler/static/tests/nativeShorthands.native.test.tsx": [
         "equal sides hoist as one shorthand per family",
+        "native inset=\"safe\" keeps the live provider inset",
+        "native marginTop=\"safe-area-top\" keeps the live provider inset",
+        "native paddingBottom={active ? \"safe\" : 4} keeps the live provider inset",
+        "native pb=\"safe\" keeps the live provider inset",
         "unequal sides and other family keys keep the longhands"
       ],
       "tests/compiler/static/tests/planCache.web.test.ts": [
@@ -10845,6 +10894,8 @@
         "scales the banner padding and lays out a row in the requested reading direction"
       ],
       "tests/components/Alert.web.test.tsx": [
+        "alerts use dark variant themes with preset color fallbacks",
+        "alerts use light variant themes with preset color fallbacks",
         "keeps the action independent and dismisses without submitting the surrounding form",
         "updates the live message and lets the caller choose its urgency"
       ],
@@ -11034,6 +11085,7 @@
         "a long caption can shrink next to a control",
         "a wrapped checkbox activates when the caption is pressed",
         "an unsuccessful native link reports the failure without exposing its destination",
+        "field and linked labels remain text when pressing them forwards focus",
         "iOS centers linked text in its touch target as lines wrap and scale",
         "passive captions do not advertise a button",
         "passive captions do not intercept presses",
@@ -11102,6 +11154,7 @@
         "exposes independent selection and removal actions for a standalone chip",
         "keeps focus on a remaining chip after Delete and Backspace",
         "places decorative leading and trailing symbols on either side of the accessible name",
+        "removes the browser button border on both targets without a page reset",
         "roves in reading order across enabled chips in RTL",
         "tracks multiple choices and respects a controlled single value"
       ],
@@ -11222,6 +11275,12 @@
       "tests/components/ControlEvents.android.test.tsx": [
         "a label respects press cancellation before activating the associated control",
         "switch owns the rendered value while native listeners observe accepted events"
+      ],
+      "tests/components/ControlFormatting.web.test.tsx": [
+        "bounded readings and chart ticks remain meaningful without Intl",
+        "inline dates stay named and selectable with limited Intl (date formatting only)",
+        "inline dates stay named and selectable with limited Intl (empty)",
+        "inline dates stay named and selectable with limited Intl (missing)"
       ],
       "tests/components/ControlGroup.native.test.tsx": [
         "a ControlGroup activates ordinary actions without retaining a selection"
@@ -11480,7 +11539,12 @@
       ],
       "tests/components/EditorBridge.native.test.tsx": [
         "Input acknowledges native edits even when its owner rejects a value",
+        "Input dismisses only a tap outside the current system editor",
+        "Keyboard.dismiss closes the focused Input and releases the renderer binding",
+        "Keyboard.dismiss closes the focused SystemTextField and releases the renderer binding",
+        "Send outside a scroll view and in a handled scroll view keeps the keyboard open",
         "SystemTextField acknowledges native edits even when its owner rejects a value",
+        "SystemTextField dismisses only a tap outside the current system editor",
         "a Field label and first-invalid form submission focus the same decorated editor",
         "a bound ref clears the draft and focus selection uses the current UTF-16 range",
         "a controlled reset preserves the revision, binding and keyboard policy during composition",
@@ -11490,6 +11554,7 @@
         "iOS updates special keyboard traits and withdraws queued focus in place",
         "only a focused editor hands its draft and range to the replacement host",
         "proposed UTF-16 edits and marked text events belong to the active editor",
+        "switching editors during a tap keeps the new keyboard binding active",
         "the current listener refuses queued events from the previous record"
       ],
       "tests/components/EditorPrivacy.native.test.tsx": [
@@ -12102,6 +12167,7 @@
         "clear preserves dark theme foreground contrast over an unamplified backdrop",
         "clear saturates its blurred backdrop beneath the highlight",
         "compact filled buttons draw only the authored outline around their optical surface",
+        "glass action variants stay off the DOM and leave space around titles",
         "interactive Glass keeps feedback, edges and label on one target with 'omitted' opacity",
         "interactive Glass keeps feedback, edges and label on one target with 'undefined' opacity",
         "prefers-reduced-transparency renders the solid surface and follows changes",
@@ -12112,6 +12178,7 @@
         "regular preserves dark theme foreground contrast over an unamplified backdrop",
         "regular saturates its blurred backdrop beneath the highlight",
         "server glass starts opaque until the transparency preference is known",
+        "the solid page indicator uses opposite theme tokens for the track and dots",
         "web Glass blurs the backdrop and tints it with the surface token",
         "web Glass blurs the backdrop behind its children",
         "web Glass clips its content and filter on one directional shape",
@@ -12369,6 +12436,7 @@
         "'Accordion.HeightAnimator' forwards to 'div' and detaches on unmount",
         "'Accordion.Item' forwards to 'div' and detaches on unmount",
         "'Accordion.Trigger' forwards to 'button' and detaches on unmount",
+        "'Alert' forwards to 'div[role=\"status\"]' and detaches on unmount",
         "'AlertDialog.Action' forwards to 'button' and detaches on unmount",
         "'AlertDialog.Cancel' forwards to 'button' and detaches on unmount",
         "'AlertDialog.Content' forwards to 'div[role=\"alertdialog\"]' and detaches on unmount",
@@ -12379,11 +12447,14 @@
         "'AlertDialog.Title' forwards to 'h2' and detaches on unmount",
         "'AlertDialog.Trigger' forwards to 'button' and detaches on unmount",
         "'Anchor' forwards to 'a' and detaches on unmount",
+        "'AspectRatio' forwards to 'div' and detaches on unmount",
         "'Avatar' forwards to 'div' and detaches on unmount",
         "'Avatar.Fallback' forwards to 'div' and detaches on unmount",
         "'Avatar.Image' forwards to 'img' and detaches on unmount",
         "'AvatarFallbackFrame' forwards to 'div' and detaches on unmount",
         "'AvatarFrame' forwards to 'div' and detaches on unmount",
+        "'Badge' forwards to 'span[role=\"status\"]' and detaches on unmount",
+        "'Breadcrumbs' forwards to 'nav' and detaches on unmount",
         "'Button' forwards to 'button' and detaches on unmount",
         "'Button.Frame' forwards to 'button' and detaches on unmount",
         "'Button.Text' forwards to 'span' and detaches on unmount",
@@ -12397,6 +12468,7 @@
         "'Checkbox' forwards to 'input[type=\"checkbox\"]' and detaches on unmount",
         "'Checkbox.Indicator' forwards to 'div' and detaches on unmount",
         "'CheckboxIndicatorFrame' forwards to 'div' and detaches on unmount",
+        "'Chip' forwards to 'button[aria-pressed=\"false\"]' and detaches on unmount",
         "'Circle' forwards to 'div' and detaches on unmount",
         "'Collapsible' forwards to 'div' and detaches on unmount",
         "'Collapsible.Content' forwards to 'div' and detaches on unmount",
@@ -12432,6 +12504,11 @@
         "'DialogOverlayFrame' forwards to 'div' and detaches on unmount",
         "'DialogPortalFrame' forwards to 'div' and detaches on unmount",
         "'Em' forwards to 'em' and detaches on unmount",
+        "'Empty' forwards to 'div[role=\"group\"]' and detaches on unmount",
+        "'Empty.Actions' forwards to 'div' and detaches on unmount",
+        "'Empty.Description' forwards to 'p' and detaches on unmount",
+        "'Empty.Icon' forwards to 'div[aria-hidden=\"true\"]' and detaches on unmount",
+        "'Empty.Title' forwards to 'h2' and detaches on unmount",
         "'EnsureFlexed' forwards to 'span' and detaches on unmount",
         "'Field' forwards to 'div' and detaches on unmount",
         "'Field.Description' forwards to 'p' and detaches on unmount",
@@ -12462,6 +12539,7 @@
         "'Heading' forwards to 'span[role=\"heading\"]' and detaches on unmount",
         "'Image' forwards to 'img' and detaches on unmount",
         "'Input' forwards to 'input' and detaches on unmount",
+        "'Kbd' forwards to 'kbd' and detaches on unmount",
         "'KeyboardAvoidingView' forwards to 'div' and detaches on unmount",
         "'Label' forwards to 'label' and detaches on unmount",
         "'LabelFrame' forwards to 'label' and detaches on unmount",
@@ -12550,6 +12628,7 @@
         "'Sheet.ScrollView' forwards to 'div' and detaches on unmount",
         "'Sheet.SectionRail' forwards to 'div' and detaches on unmount",
         "'SizableText' forwards to 'span' and detaches on unmount",
+        "'Skeleton' forwards to 'div[role=\"progressbar\"]' and detaches on unmount",
         "'Slider' forwards to 'div' and detaches on unmount",
         "'Slider.Thumb' forwards to 'div[role=\"slider\"]' and detaches on unmount",
         "'Slider.Track' forwards to 'div' and detaches on unmount",
@@ -12576,6 +12655,7 @@
         "'TabsContentFrame' forwards to 'div' and detaches on unmount",
         "'TabsListFrame' forwards to 'div' and detaches on unmount",
         "'TabsTabFrame' forwards to 'div' and detaches on unmount",
+        "'TagGroup' forwards to 'div[role=\"group\"]' and detaches on unmount",
         "'Text' forwards to 'span' and detaches on unmount",
         "'TextArea' forwards to 'textarea' and detaches on unmount",
         "'Thumb' forwards to 'div[role=\"slider\"]' and detaches on unmount",
@@ -12598,6 +12678,7 @@
         "'XStack' forwards to 'div' and detaches on unmount",
         "'YStack' forwards to 'div' and detaches on unmount",
         "'ZStack' forwards to 'div' and detaches on unmount",
+        "FastList separates its imperative ref from the labelled scroll host and detaches both",
         "every public web component and compound slot is classified",
         "self-test rejects a component that sends the ref to a wrapper",
         "the HTML checkbox exposes mixed state and submits its owner’s accepted value",
@@ -12817,12 +12898,16 @@
         "a drawn alert focuses the title once on open without grouping its actions",
         "a drawn dialog focuses the title once on open without grouping its actions",
         "a submenu returns focus to its own parent item",
+        "dialog returns reader focus to the host inside an Expo launcher and skips a detached host",
         "drawn context focuses the first enabled item, then its launcher",
         "drawn menu focuses the first enabled item, then its launcher",
         "drawn popover respects cancel return focus behavior",
         "drawn popover respects disabled focus behavior",
         "drawn popover respects lazy focus behavior",
         "drawn popover respects no return focus behavior",
+        "menu returns reader focus to the host inside an Expo launcher and skips a detached host",
+        "popover returns reader focus to the host inside an Expo launcher and skips a detached host",
+        "select returns reader focus to the host inside an Expo launcher and skips a detached host",
         "the drawn popover moves reader focus inside its modal portal and back on close"
       ],
       "tests/components/LayerMenuModel.native.test.tsx": [
@@ -13256,6 +13341,10 @@
         "the native fallback carries local theme updates across a portal",
         "the native portal wrapper applies caller styles"
       ],
+      "tests/components/NamedThemeScheme.web.test.tsx": [
+        "a custom palette can declare its scheme and keep it through copies",
+        "a renamed copy of a preset retains its original scheme"
+      ],
       "tests/components/NativeActions.android.test.tsx": [
         "ContextMenu refuses to mount its trigger when the native interaction view is unregistered",
         "EditMenu refuses to mount its trigger when the native interaction view is unregistered",
@@ -13332,6 +13421,7 @@
         "custom row content stays interactive in the documented fallback",
         "drawn Tabs follow the device direction and honor local and provider overrides",
         "hidden native progress suppresses its inner reader on both platforms",
+        "iOS search decoration reaches the system editor through both field APIs",
         "native Tabs inherit the app direction unless the row has an override",
         "native card, separator and input use the platform layout and preserve React children",
         "native controls lay out the inset content inside the caller’s frame",
@@ -13744,6 +13834,7 @@
         "native content keeps the accessible title and its trigger relationship",
         "native dialogs use platform titles and resolve iOS percentage heights against the sheet",
         "native popovers inset their content inside rounded corners and allow full-bleed artwork",
+        "system Dialog runs the latest close focus handler once after dismissal and honors cancellation",
         "teleport uses distinct root names for the presenter and each modal window",
         "the dialog surface follows local themes and preserves authored frame styles",
         "the requested bottom placement reaches the native anchor host",
@@ -13776,6 +13867,7 @@
         "native content keeps the accessible title and its trigger relationship",
         "native dialogs use platform titles and resolve iOS percentage heights against the sheet",
         "native popovers inset their content inside rounded corners and allow full-bleed artwork",
+        "system Dialog runs the latest close focus handler once after dismissal and honors cancellation",
         "teleport uses distinct root names for the presenter and each modal window",
         "the dialog surface follows local themes and preserves authored frame styles",
         "the requested bottom placement reaches the native anchor host",
@@ -13898,6 +13990,12 @@
       "tests/components/NavigationHeader.web.test.tsx": [
         "a toolbar portrait has bounded decorative media and recovers when the profile changes",
         "each wide route hosts its own toolbar actions beside its title and moves them back on resize"
+      ],
+      "tests/components/NavigationLinks.web.test.tsx": [
+        "a router link is the breadcrumb host, including inside the overflow menu",
+        "a sidebar announces current destinations without tab or selected semantics",
+        "callback breadcrumbs are keyboard links and the current page stays plain text",
+        "sidebar router links own navigation and retain the row content and current page"
       ],
       "tests/components/NavigationPressable.web.test.tsx": [
         "a consumed mouse hold suppresses route selection on release"
@@ -14023,6 +14121,7 @@
         "an app navigation chord reaches the command scope from an editor that stops bubbling",
         "keyboard commands preserve text editing and modal focus",
         "keyboard move actions follow the surrounding message catalog",
+        "the default message catalog includes all three card actions",
         "undo restores the preceding list and a new edit clears redo"
       ],
       "tests/components/PointerMedia.native.test.tsx": [
@@ -14093,6 +14192,7 @@
         "RTL placement responds to the setup opt-out in an ordinary window",
         "a drawn menu constrains its panel to the viewport by default",
         "a floating panel can shift above a visible keyboard without double-resizing",
+        "a portal positions a panel in the window even when Fabric reports its source parent",
         "an ordinary window constrains a resized panel through the full positioning chain",
         "an unmeasured floating subtree cannot receive reader focus",
         "app RTL applies to grouped controls, logical floating placement and the physical position frame",
@@ -14461,6 +14561,18 @@
         "the focus guard package resolves its declared source entry",
         "the headless radio example maps a DOM button click to selection through Slot",
         "the published shape variant accepts size tokens and pixels"
+      ],
+      "tests/components/PublicControls.web.test.tsx": [
+        "the package and alert inventory expose Alert",
+        "the package and aspect-ratio inventory expose AspectRatio",
+        "the package and badge inventory expose Badge",
+        "the package and breadcrumbs inventory expose Breadcrumbs",
+        "the package and chip inventory expose Chip",
+        "the package and chip inventory expose TagGroup",
+        "the package and empty inventory expose Empty",
+        "the package and fast-list inventory expose FastList",
+        "the package and kbd inventory expose Kbd",
+        "the package and skeleton inventory expose Skeleton"
       ],
       "tests/components/PullToRefresh.native.test.tsx": [
         "a failed refresh reports only to the app, clears the busy state and allows retry"
@@ -15056,12 +15168,14 @@
         "the native value describes a fractional position and preserves authored units"
       ],
       "tests/components/SliderConfiguration.android.test.tsx": [
+        "a native range resolves root tint and lets an explicit active track win",
         "locked range indices reach Material and invalidate stale gesture bindings",
         "native single thumbs retain value text, hint and caption reference",
         "native tracks and thumbs receive authored dimensions and colors, then reset",
         "range speech follows thumb indices, including authored RN accessibility values"
       ],
       "tests/components/SliderConfiguration.native.test.tsx": [
+        "a native range resolves root tint and lets an explicit active track win",
         "native single thumbs retain value text, hint and caption reference",
         "native tracks and thumbs receive authored dimensions and colors, then reset",
         "range speech follows thumb indices, including authored RN accessibility values"
@@ -15190,11 +15304,13 @@
       ],
       "tests/components/SwitchNativeHost.native.test.tsx": [
         "a focus-only request targets the OS control without editing the value",
+        "a glass switch receives its thumb tint after UIKit has laid out the track",
         "explicit track and thumb colors reach the native switch",
         "layout, visibility and authored styles reach the native host",
         "name, hint, accessibility actions and hiding reach the OS control",
         "native navigation, focus and responder props survive the adapter",
-        "the OS control retains its external label reference"
+        "the OS control retains its external label reference",
+        "the iOS thumb contrasts with the current track and resets with system colors"
       ],
       "tests/components/SwitchRef.android.test.tsx": [
         "the public switch ref points at the native control and clears on detach"
@@ -15242,6 +15358,18 @@
       "tests/components/SystemControlEvents.native.test.tsx": [
         "independent native radio cells share an ordered group and retain external label fallbacks",
         "the system slider reports contact separately from edits and ignores stale bindings"
+      ],
+      "tests/components/SystemInputFields.web.test.tsx": [
+        "Field validates controlled changes, submits typed values and excludes disabled controls",
+        "amount associates the Field label and visible messages with the widget",
+        "calendar associates the Field label and visible messages with the widget",
+        "color associates the Field label and visible messages with the widget",
+        "date associates the Field label and visible messages with the widget",
+        "menu associates the Field label and visible messages with the widget",
+        "moving between the calendar and time input stays inside one Field",
+        "options associates the Field label and visible messages with the widget",
+        "standalone system fields accept an external ID, name and error",
+        "wheel associates the Field label and visible messages with the widget"
       ],
       "tests/components/SystemInputs.android.test.tsx": [
         "Android Arabic role metrics update when the system font scale changes",
@@ -15342,6 +15470,7 @@
         "Web Share receives the local image bytes and the mixed URL and text payload",
         "a confirmation initially focuses its enabled cancel action",
         "a payment confirmation opens above the sheet that requested it",
+        "a prompt uses the styled Input frame inside the dialog",
         "action sheet preserves destructive, disabled and cancel actions",
         "actionSheet fits a phone bottom edge and a bounded desktop dialog",
         "alert returns edited fields and the activated action; a pending request is protected",
@@ -15367,7 +15496,11 @@
         "map credits can wrap inside a narrow viewport and retain each provider link",
         "map tiles wrap the date line, clamp to the poles and reject invalid places",
         "portable media and services render the supplied accessible alternatives",
+        "the map establishes its own containing block without a page reset",
         "visible pins group at browse scale and can be opened individually after zooming"
+      ],
+      "tests/components/SystemSurfaceColors.native.test.tsx": [
+        "iOS cells and cards use the current palette and reject unreadable color pairs"
       ],
       "tests/components/TabAdornments.native.test.tsx": [
         "a native trigger can wrap explicit text and a fixed adornment without clipping the text"
@@ -15442,6 +15575,9 @@
         "false on a single tab cannot unlock a disabled list"
       ],
       "tests/components/ThemeSSRClasses.web.test.tsx": [
+        "server paint before hydration > leaves the body scheme to the generated media rules",
+        "server paint before hydration > leaves the html scheme to the generated media rules",
+        "server paint before hydration > still paints a custom palette or a scheme with no media fallback",
         "theme classes under a server-guessed scheme > a bare name inherits the scheme and stays scheme-relative",
         "theme classes under a server-guessed scheme > a bare scheme name pins the scheme it names",
         "theme classes under a server-guessed scheme > a scheme-named theme that does not exist pins nothing",
@@ -15697,6 +15833,7 @@
       ],
       "tests/components/WebView.web.test.tsx": [
         "URI-only navigation embeds a same-origin page directly when no document transport is supplied",
+        "a Trusted Types page never needs to grant WebView a policy for inline or fetched HTML",
         "a custom document placeholder keeps its loading announcement and yields to errors",
         "a reader without navigation status uses the actual response and retains its document base",
         "an embedded document reports loading and errors, and retry loads a fresh frame",
@@ -17895,6 +18032,7 @@
         "finds a theme following a reordered marker",
         "incremental CSS includes a later rule sorting before an emitted identifier",
         "later declarations on one sheet replace a property without losing its siblings",
+        "media rules paint the document without pinning a scheme during hydration",
         "rebuilds authored first palette, hashed key names and numeric values from generated CSS",
         "restores the authored numeric value for level",
         "restores the authored numeric value for theme key with spaces and a very long name that must be hashed",
@@ -17918,6 +18056,8 @@
       ],
       "tests/core/themeReaders.native.test.tsx": [
         "a deoptimized palette boundary reaches descendants and can be toggled",
+        "a native reader wraps only the theme values it uses (first render false)",
+        "a native reader wraps only the theme values it uses (first render true)",
         "an asymmetric palette returns its plain color without a missing dynamic channel",
         "inline value edits rerender only readers of changed variables in updates mode",
         "numeric theme getters return numbers with and without the fast iOS path"
@@ -18395,6 +18535,7 @@
         "enabled tab destinations keep distinct ink through the Android state layer in dark appearance false",
         "enabled tab destinations keep distinct ink through the Android state layer in dark appearance true",
         "iPad delegates its columns to the system and restores tabs at compact widths",
+        "lazy system tabs defer unvisited scenes without removing their destinations",
         "native Android destinations use Material tabs, a navigation rail and a floating action",
         "native Material tabs honor route keys, badges and cancelled tab presses",
         "native scroll clearance preserves author insets and counts the automatic tab inset once",

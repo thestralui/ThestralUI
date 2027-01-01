@@ -130,9 +130,11 @@ Escape and Android Back. `Dialog.Close` can still close the window. A
 controlled owner receives a dismissal request through `onOpenChange(false)`
 and can keep the dialog open. Nested dialogs return focus to their own triggers.
 
-The OS manages focus and outside interactions. Native `Dialog.Content`
-ignores `onOpenAutoFocus`,
-`onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onFocusOutside`
+After the native window closes, `Dialog.Content` calls `onCloseAutoFocus` before
+restoring focus. Call `details.cancel()` to choose your own focus target.
+
+The OS manages initial focus and outside interactions. Native `Dialog.Content`
+ignores `onOpenAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onFocusOutside`
 and `onInteractOutside`. These props and the unsupported outer frame options
 `bordered`, `elevate`, `transition`, `enterStyle`, `exitStyle` and `onTransition`
 warn in development. Use `native={false}` to customize the window or use web handlers.

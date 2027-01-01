@@ -1,4 +1,4 @@
-import { Alert, type AlertProps } from '@thestralui/private-ui/alert'
+import { Alert, type AlertProps } from 'thestralui'
 import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import { pressEvent } from '@thestralui/test-native/pressEvent'

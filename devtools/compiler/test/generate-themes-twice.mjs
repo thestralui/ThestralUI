@@ -72,6 +72,7 @@ const { themes: generated } = await import(
 )
 const schemeKey = Symbol.for('thestralui.theme.scheme')
 assert.equal(Reflect.get(generated.light_inverse, schemeKey), 'dark')
+assert.equal(Reflect.get({ ...generated.light_inverse }, schemeKey), 'dark')
 assert.equal(Reflect.get(generated.dark_inverse, schemeKey), 'light')
 assert.deepEqual(Object.keys(generated.light_inverse), ['background'])
 assert.equal(generated.light_inverse, generated.dark)

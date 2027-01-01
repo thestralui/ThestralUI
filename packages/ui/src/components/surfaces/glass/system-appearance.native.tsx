@@ -12,7 +12,7 @@ import { observeMaterialTransparency } from '../../../hooks/material-transparenc
 import { makePreferenceStore, type HapticFeedback } from './appearance'
 import { createSelectionReveal } from '../../../runtime/ports/selection-reveal'
 import type { RefObject } from 'react'
-import { requestReaderFocus as focusReader } from '../../../runtime/ports/reader-focus'
+export { requestReaderFocus } from '../../../behaviors/accessibility/readerFocus.native'
 import { performHaptic as feedback } from '../../../runtime/ports/haptics'
 import { observePreferences } from '../../../runtime/ports/device-preferences'
 
@@ -51,17 +51,6 @@ export const useMaterialSelectionReveal: (
 ) => RefObject<ViewInstance | null> | undefined = (value, related) => {
   reveal ??= selectionReveal()
   return reveal(value, related)
-}
-
-export function requestReaderFocus(
-  node: Parameters<typeof AccessibilityInfo.sendAccessibilityEvent>[0]
-) {
-  focusReader(
-    node,
-    materialHost(),
-    (node) => findNodeHandle(node),
-    (target, event) => AccessibilityInfo.sendAccessibilityEvent(target, event)
-  )
 }
 
 export const useSystemPreferences = makePreferenceStore((receive) =>

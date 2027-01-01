@@ -1,7 +1,6 @@
 // the aligned v6 base: Tailwind-aligned shorthands, scales, fonts, media and settings.
 // colors and themes are deliberately separate so createV6Config can accept any pack.
 import { defaultSizing } from '@thestralui/core/style/expand/sizing'
-import { copyAuthoredThemeScheme } from '@thestralui/core/theme/scheme'
 import type { GenericFont, StyleConfig } from '@thestralui/core/style/config/schema'
 import {
   shorthands,
@@ -123,8 +122,8 @@ function themesWithColorScales<
   }
   return {
     ...themes,
-    light: copyAuthoredThemeScheme({ ...themes.light, ...light }, themes.light),
-    dark: copyAuthoredThemeScheme({ ...themes.dark, ...dark }, themes.dark),
+    light: { ...themes.light, ...light },
+    dark: { ...themes.dark, ...dark },
   } as WithColorScales<Themes, Scales>
 }
 

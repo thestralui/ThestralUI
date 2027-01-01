@@ -18,6 +18,8 @@ import { startTransition } from '../../runtime/start-transition'
 import * as React from 'react'
 import * as Native from '../../styling/ports/native-host'
 import { createAnchorObserver } from '../../runtime/overlay/popup-anchor'
+import { NativePortalFrame } from '../layering/portal/portalRoot'
+import { panelFrames } from './usePosition'
 import { overlayMiddleware } from './middleware'
 
 export { arrow, flip, hide, offset, shift, size }
@@ -61,6 +63,7 @@ export const useRepositionOnNative = (
 export function useFloating(props: UseFloatingProps): UseFloatingReturn {
   const { keyboardTop, measureOverlay, relativePosition, observeAnchor } =
     anchorObserver()
+  const frame = React.useContext(NativePortalFrame)
   const { nativeOverlayRoot } = useConfiguration()
   const safe = getSafeArea()
   const insets = React.useSyncExternalStore(
@@ -83,7 +86,14 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
         insets,
         keyboardTop,
         measureOverlay,
-        relativePosition
+        (element, x, y) => {
+          // An inline panel shares the Popper's frame. Crossing a portal
+          // already puts the panel in window coordinates.
+          const destination = panelFrames.get(element as object)
+          return destination && destination !== frame
+            ? {}
+            : relativePosition(element, x, y)
+        }
       ),
     [
       props.middleware,
@@ -93,6 +103,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
       keyboardTop,
       measureOverlay,
       relativePosition,
+      frame,
     ]
   )
   const result = useBaseFloating({ ...props, middleware })

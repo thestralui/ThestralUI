@@ -9,14 +9,10 @@ import { readReferences } from './references'
 const site = import.meta.dir
 export async function buildSite(output = join(site, 'dist')) {
   const examples = readCatalog()
-  const entryPoints = [
-    ...examples.map(({ id }) => ({ in: 'example:' + id, out: 'examples/' + id })),
-    ...Array.from(new Bun.Glob('*-example.tsx').scanSync(site), (file) => ({
-      in: './' + file,
-      out: 'examples/' + file.replace(/-example\.tsx$/, ''),
-    })),
-    { in: 'skeleton-demo.tsx', out: 'reference/skeleton' },
-  ]
+  const entryPoints = examples.map(({ id }) => ({
+    in: 'example:' + id,
+    out: 'examples/' + id,
+  }))
   const cache = join(site, '.thestralui')
   await mkdir(cache, { recursive: true })
   const stage = await mkdtemp(join(cache, 'site-'))

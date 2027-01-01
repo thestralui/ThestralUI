@@ -10,6 +10,7 @@ export declare function PortraitImage({ uri, onError, }: {
 export declare const hideSearchKeyboard: ((row: ComponentRef<Primitives['View']>, restoring?: boolean) => boolean) | undefined;
 type LinkProps = ComponentPropsWithoutRef<Primitives['Pressable']> & {
     href?: string;
+    render?: ReactElement;
 };
 type LinkComponent = ForwardRefExoticComponent<LinkProps & RefAttributes<ComponentRef<Primitives['Pressable']>>>;
 export declare const Pressable: LinkComponent;

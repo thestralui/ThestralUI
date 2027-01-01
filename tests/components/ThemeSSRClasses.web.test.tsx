@@ -3,6 +3,7 @@ import '@testing-library/jest-dom'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { ThestralUIProvider, Theme, createThestralUI } from 'thestralui/styling'
 import { render } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 const base = getDefaultThestralUIConfig()
@@ -155,5 +156,51 @@ describe('theme classes under a server-guessed scheme', () => {
     )
     expect(classes).toContain('t_dark')
     expect(classes).toContain('t_dark_blue')
+  })
+})
+
+describe('server paint before hydration', () => {
+  for (const placement of ['html', 'body'] as const) {
+    it(`leaves the ${placement} scheme to the generated media rules`, () => {
+      const config = createThestralUI({
+        ...base,
+        themes: { ...base.themes, light_blue: { color: 'navy' } },
+        settings: { ...base.settings, addThemeClassName: placement },
+      })
+      const css = config.getCSS()
+      for (const scheme of ['light', 'dark'] as const) {
+        expect(css).toContain(`@media(prefers-color-scheme:${scheme})`)
+        const markup = renderToString(
+          <ThestralUIProvider config={config} defaultTheme={scheme} disableInjectCSS>
+            <Theme name="blue">Inbox</Theme>
+          </ThestralUIProvider>
+        )
+        expect(markup).toContain('t_blue')
+        expect(markup).not.toMatch(/\bt_(light|dark)\b/)
+      }
+    })
+  }
+
+  it('still paints a custom palette or a scheme with no media fallback', () => {
+    for (const [name, useMedia] of [
+      ['blue', true],
+      ['dark', false],
+    ] as const) {
+      const config = createThestralUI({
+        ...base,
+        themes: { ...base.themes, blue: { color: 'blue' } },
+        settings: {
+          ...base.settings,
+          addThemeClassName: 'html',
+          shouldAddPrefersColorThemes: useMedia,
+        },
+      })
+      const markup = renderToString(
+        <ThestralUIProvider config={config} defaultTheme={name} disableInjectCSS>
+          Inbox
+        </ThestralUIProvider>
+      )
+      expect(markup).toContain(`t_${name}`)
+    }
   })
 })

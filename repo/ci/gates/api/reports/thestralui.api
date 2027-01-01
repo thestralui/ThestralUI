@@ -143,6 +143,7 @@ AddUpdatePortalAction = export interface AddUpdatePortalAction {
     node: ReactNode;
     owner?: symbol;
 }
+Alert = Alert: ({ variant, size, role, title, description, icon, action, onDismiss, messages, dismissLabel: dismissLabelProp, theme, accessibilityLabel, 'aria-label': label, ...frameProps }: import("./alert.parts.js").AlertProps) => import("react").JSX.Element | null
 AlertDialog = AlertDialog: typeof AlertDialogRoot & AlertDialogParts
 AlertDialogAction = AlertDialogAction: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "displayWhenAdapted" | "scope" | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<DialogCloseProps, "scope"> & {
     scope?: AlertDialogScopes;
@@ -189,6 +190,27 @@ AlertDialogTrigger = AlertDialogTrigger: import("../../../styling/types/types.js
     scope?: AlertDialogScopes;
 }, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, "scope" | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase>, StaticConfigPublic>
 AlertDialogTriggerProps = type AlertDialogTriggerProps = ScopedProps<DialogTriggerProps>;
+AlertProps = export type AlertProps = Omit<GetProps<typeof View>, 'children' | 'role' | 'size' | 'title'> & {
+    variant?: AlertVariant;
+    size?: AlertSize;
+    title?: string;
+    description?: string;
+    /** Decorative artwork. Include meaningful information in the message. */
+    icon?: ReactElement;
+    /** A separately accessible control, such as a button or link. */
+    action?: ReactElement;
+    role?: 'alert' | 'status';
+    /** Show the dismiss button and receive its activation. */
+    onDismiss?: () => void;
+    /** Localized name and visible mark for the dismiss action. */
+    messages?: {
+        dismissLabel?: string;
+        dismissMark?: string;
+    };
+    dismissLabel?: string;
+};
+AlertSize = export type AlertSize = 'sm' | 'md' | 'lg';
+AlertVariant = export type AlertVariant = 'info' | 'success' | 'warning' | 'danger';
 Anchor = Anchor: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, Omit<import("../../../styling/types/types.js").TextNonStyleProps, "KhtmlBoxAlign" | "KhtmlBoxDirection" | "KhtmlBoxFlex" | "KhtmlBoxFlexGroup" | "KhtmlBoxLines" | "KhtmlBoxOrdinalGroup" | "KhtmlBoxOrient" | "KhtmlBoxPack" | "KhtmlLineBreak" | "KhtmlOpacity" | "KhtmlUserSelect" | "OAnimation" | "OAnimationDelay" | "OAnimationDirection" | "OAnimationDuration" | "OAnimationFillMode" | "OAnimationIterationCount" | "OAnimationName" | "OAnimationPlayState" | "OAnimationTimingFunction" | "OBackgroundSize" | "OBorderImage" | "OObjectFit" | "OObjectPosition" | "OTabSize" | "OTextOverflow" | "OTransform" | "OTransformOrigin" | "OTransition" | "OTransitionDelay" | "OTransitionDuration" | "OTransitionProperty" | "OTransitionTimingFunction" | "accentColor" | "accessibilityActions" | "accessibilityElementsHidden" | "accessibilityHint" | "accessibilityIgnoresInvertColors" | "accessibilityLabel" | "accessibilityLabelledBy" | "accessibilityLanguage" | "accessibilityLargeContentTitle" | "accessibilityLiveRegion" | "accessibilityRespondsToUserInteraction" | "accessibilityRole" | "accessibilityShowsLargeContentViewer" | "accessibilityState" | "accessibilityValue" | "accessibilityViewIsModal" | "accessible" | "adjustsFontSizeToFit" | "alignContent" | "alignItems" | "alignSelf" | "alignTracks" | "alignmentBaseline" | "all" | "allowFontScaling" | "anchorName" | "anchorScope" | "android_hyphenationFrequency" | "animatePresence" | "animatedBy" | "animation" | "animationComposition" | "animationDelay" | "animationDirection" | "animationDuration" | "animationFillMode" | "animationIterationCount" | "animationName" | "animationPlayState" | "animationRange" | "animationRangeEnd" | "animationRangeStart" | "animationTimeline" | "animationTimingFunction" | "appearance" | "aria-busy" | "aria-checked" | "aria-disabled" | "aria-expanded" | "aria-hidden" | "aria-label" | "aria-labelledby" | "aria-live" | "aria-modal" | "aria-selected" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "asChild" | "aspectRatio" | "backdropFilter" | "backfaceVisibility" | "background" | "backgroundAttachment" | "backgroundBlendMode" | "backgroundClip" | "backgroundColor" | "backgroundImage" | "backgroundOrigin" | "backgroundPosition" | "backgroundPositionX" | "backgroundPositionY" | "backgroundRepeat" | "backgroundSize" | "baselineShift" | "blockSize" | "border" | "borderBlock" | "borderBlockColor" | "borderBlockEnd" | "borderBlockEndColor" | "borderBlockEndStyle" | "borderBlockEndWidth" | "borderBlockStart" | "borderBlockStartColor" | "borderBlockStartStyle" | "borderBlockStartWidth" | "borderBlockStyle" | "borderBlockWidth" | "borderBottom" | "borderBottomColor" | "borderBottomEndRadius" | "borderBottomLeftRadius" | "borderBottomRightRadius" | "borderBottomStartRadius" | "borderBottomStyle" | "borderBottomWidth" | "borderCollapse" | "borderColor" | "borderCurve" | "borderEndColor" | "borderEndEndRadius" | "borderEndStartRadius" | "borderEndWidth" | "borderImage" | "borderImageOutset" | "borderImageRepeat" | "borderImageSlice" | "borderImageSource" | "borderImageWidth" | "borderInline" | "borderInlineColor" | "borderInlineEnd" | "borderInlineEndColor" | "borderInlineEndStyle" | "borderInlineEndWidth" | "borderInlineStart" | "borderInlineStartColor" | "borderInlineStartStyle" | "borderInlineStartWidth" | "borderInlineStyle" | "borderInlineWidth" | "borderLeft" | "borderLeftColor" | "borderLeftStyle" | "borderLeftWidth" | "borderRadius" | "borderRight" | "borderRightColor" | "borderRightStyle" | "borderRightWidth" | "borderSpacing" | "borderStartColor" | "borderStartEndRadius" | "borderStartStartRadius" | "borderStartWidth" | "borderStyle" | "borderTop" | "borderTopColor" | "borderTopEndRadius" | "borderTopLeftRadius" | "borderTopRightRadius" | "borderTopStartRadius" | "borderTopStyle" | "borderTopWidth" | "borderWidth" | "bottom" | "boxAlign" | "boxDecorationBreak" | "boxDirection" | "boxFlex" | "boxFlexGroup" | "boxLines" | "boxOrdinalGroup" | "boxOrient" | "boxPack" | "boxShadow" | "boxSizing" | "breakAfter" | "breakBefore" | "breakInside" | "captionSide" | "caret" | "caretColor" | "caretShape" | "children" | "className" | "clear" | "clip" | "clipPath" | "clipRule" | "color" | "colorAdjust" | "colorInterpolation" | "colorInterpolationFilters" | "colorRendering" | "colorScheme" | "columnCount" | "columnFill" | "columnGap" | "columnRule" | "columnRuleColor" | "columnRuleStyle" | "columnRuleWidth" | "columnSpan" | "columnWidth" | "columns" | "contain" | "containIntrinsicBlockSize" | "containIntrinsicHeight" | "containIntrinsicInlineSize" | "containIntrinsicSize" | "containIntrinsicWidth" | "container" | "containerName" | "containerType" | "content" | "contentVisibility" | "counterIncrement" | "counterReset" | "counterSet" | "cursor" | "cx" | "cy" | "d" | "dangerouslySetInnerHTML" | "dataDetectorType" | "debug" | "delayLongPress" | "delayPressIn" | "delayPressOut" | "direction" | "disableClassName" | "disableNativeStyle" | "disableOptimization" | "disabled" | "display" | "dominantBaseline" | "download" | "dynamicTypeRamp" | "elevation" | "ellipsis" | "ellipsizeMode" | "emptyCells" | "end" | "experimental_backgroundImage" | "experimental_backgroundPosition" | "experimental_backgroundRepeat" | "experimental_backgroundSize" | "fieldSizing" | "fill" | "fillOpacity" | "fillRule" | "filter" | "flex" | "flexBasis" | "flexDirection" | "flexFlow" | "flexGrow" | "flexShrink" | "flexWrap" | "float" | "floodColor" | "floodOpacity" | "font" | "fontFamily" | "fontFeatureSettings" | "fontKerning" | "fontLanguageOverride" | "fontOpticalSizing" | "fontPalette" | "fontSize" | "fontSizeAdjust" | "fontSmooth" | "fontStretch" | "fontStyle" | "fontSynthesis" | "fontSynthesisPosition" | "fontSynthesisSmallCaps" | "fontSynthesisStyle" | "fontSynthesisWeight" | "fontVariant" | "fontVariantAlternates" | "fontVariantCaps" | "fontVariantEastAsian" | "fontVariantEmoji" | "fontVariantLigatures" | "fontVariantNumeric" | "fontVariantPosition" | "fontVariationSettings" | "fontWeight" | "fontWidth" | "forceStyle" | "forcedColorAdjust" | "gap" | "glyphOrientationVertical" | "grid" | "gridArea" | "gridAutoColumns" | "gridAutoFlow" | "gridAutoRows" | "gridColumn" | "gridColumnEnd" | "gridColumnGap" | "gridColumnStart" | "gridGap" | "gridRow" | "gridRowEnd" | "gridRowGap" | "gridRowStart" | "gridTemplate" | "gridTemplateAreas" | "gridTemplateColumns" | "gridTemplateRows" | "group" | "hangingPunctuation" | "height" | "hitSlop" | "href" | "hrefLang" | "htmlFor" | "hyphenateCharacter" | "hyphenateLimitChars" | "hyphens" | "id" | "imageOrientation" | "imageRendering" | "imageResolution" | "imeMode" | "importantForAccessibility" | "initialLetter" | "initialLetterAlign" | "inlineSize" | "inset" | "insetArea" | "insetBlock" | "insetBlockEnd" | "insetBlockStart" | "insetInline" | "insetInlineEnd" | "insetInlineStart" | "interpolateSize" | "isolation" | "justifyContent" | "justifyItems" | "justifySelf" | "justifyTracks" | "left" | "letterSpacing" | "lightingColor" | "lineBreak" | "lineBreakStrategyIOS" | "lineClamp" | "lineHeight" | "lineHeightStep" | "listStyle" | "listStyleImage" | "listStylePosition" | "listStyleType" | "margin" | "marginBlock" | "marginBlockEnd" | "marginBlockStart" | "marginBottom" | "marginEnd" | "marginHorizontal" | "marginInline" | "marginInlineEnd" | "marginInlineStart" | "marginLeft" | "marginRight" | "marginStart" | "marginTop" | "marginTrim" | "marginVertical" | "marker" | "markerEnd" | "markerMid" | "markerStart" | "mask" | "maskBorder" | "maskBorderMode" | "maskBorderOutset" | "maskBorderRepeat" | "maskBorderSlice" | "maskBorderSource" | "maskBorderWidth" | "maskClip" | "maskComposite" | "maskImage" | "maskMode" | "maskOrigin" | "maskPosition" | "maskRepeat" | "maskSize" | "maskType" | "masonryAutoFlow" | "mathDepth" | "mathShift" | "mathStyle" | "matrix" | "maxBlockSize" | "maxFontSizeMultiplier" | "maxHeight" | "maxInlineSize" | "maxLines" | "maxWidth" | "minBlockSize" | "minHeight" | "minInlineSize" | "minWidth" | "minimumFontScale" | "mixBlendMode" | "motion" | "motionDistance" | "motionPath" | "motionRotation" | "name" | "nativeID" | "numberOfLines" | "objectFit" | "objectPosition" | "objectViewBox" | "offset" | "offsetAnchor" | "offsetBlock" | "offsetBlockEnd" | "offsetBlockStart" | "offsetDistance" | "offsetInline" | "offsetInlineEnd" | "offsetInlineStart" | "offsetPath" | "offsetPosition" | "offsetRotate" | "offsetRotation" | "onAccessibilityAction" | "onBeforeInput" | "onBlur" | "onChange" | "onClick" | "onContextMenu" | "onCopy" | "onCut" | "onDoubleClick" | "onDrag" | "onDragEnd" | "onDragEnter" | "onDragLeave" | "onDragOver" | "onDragStart" | "onDrop" | "onFocus" | "onHoverIn" | "onHoverOut" | "onInput" | "onKeyDown" | "onKeyUp" | "onLayout" | "onLongPress" | "onMouseDown" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseOut" | "onMouseOver" | "onMouseUp" | "onPaste" | "onPointerCancel" | "onPointerDown" | "onPointerEnter" | "onPointerLeave" | "onPointerMove" | "onPointerUp" | "onPress" | "onPressIn" | "onPressOut" | "onScroll" | "onTextLayout" | "onTransition" | "onWheel" | "opacity" | "order" | "orphans" | "outline" | "outlineColor" | "outlineOffset" | "outlineStyle" | "outlineWidth" | "overflow" | "overflowAnchor" | "overflowBlock" | "overflowClipBox" | "overflowClipMargin" | "overflowInline" | "overflowWrap" | "overflowX" | "overflowY" | "overlay" | "overscrollBehavior" | "overscrollBehaviorBlock" | "overscrollBehaviorInline" | "overscrollBehaviorX" | "overscrollBehaviorY" | "padding" | "paddingBlock" | "paddingBlockEnd" | "paddingBlockStart" | "paddingBottom" | "paddingEnd" | "paddingHorizontal" | "paddingInline" | "paddingInlineEnd" | "paddingInlineStart" | "paddingLeft" | "paddingRight" | "paddingStart" | "paddingTop" | "paddingVertical" | "page" | "pageBreakAfter" | "pageBreakBefore" | "pageBreakInside" | "paintOrder" | "passThrough" | "perspective" | "perspectiveOrigin" | "placeContent" | "placeItems" | "placeSelf" | "pointerEvents" | "position" | "positionAnchor" | "positionArea" | "positionTry" | "positionTryFallbacks" | "positionTryOptions" | "positionTryOrder" | "positionVisibility" | "pressRetentionOffset" | "printColorAdjust" | "quotes" | "r" | "referrerPolicy" | "rel" | "render" | "resize" | "right" | "role" | "rotate" | "rotateX" | "rotateY" | "rotateZ" | "rowGap" | "rubyAlign" | "rubyMerge" | "rubyOverhang" | "rubyPosition" | "rx" | "ry" | "scale" | "scaleX" | "scaleY" | "screenReaderFocusable" | "scrollBehavior" | "scrollInitialTarget" | "scrollMargin" | "scrollMarginBlock" | "scrollMarginBlockEnd" | "scrollMarginBlockStart" | "scrollMarginBottom" | "scrollMarginInline" | "scrollMarginInlineEnd" | "scrollMarginInlineStart" | "scrollMarginLeft" | "scrollMarginRight" | "scrollMarginTop" | "scrollPadding" | "scrollPaddingBlock" | "scrollPaddingBlockEnd" | "scrollPaddingBlockStart" | "scrollPaddingBottom" | "scrollPaddingInline" | "scrollPaddingInlineEnd" | "scrollPaddingInlineStart" | "scrollPaddingLeft" | "scrollPaddingRight" | "scrollPaddingTop" | "scrollSnapAlign" | "scrollSnapCoordinate" | "scrollSnapDestination" | "scrollSnapMargin" | "scrollSnapMarginBottom" | "scrollSnapMarginLeft" | "scrollSnapMarginRight" | "scrollSnapMarginTop" | "scrollSnapPointsX" | "scrollSnapPointsY" | "scrollSnapStop" | "scrollSnapType" | "scrollSnapTypeX" | "scrollSnapTypeY" | "scrollTimeline" | "scrollTimelineAxis" | "scrollTimelineName" | "scrollbarColor" | "scrollbarGutter" | "scrollbarWidth" | "selectionColor" | "shadowColor" | "shadowOffset" | "shadowOpacity" | "shadowRadius" | "shapeImageThreshold" | "shapeMargin" | "shapeOutside" | "shapeRendering" | "size" | "skewX" | "skewY" | "speakAs" | "start" | "stopColor" | "stopOpacity" | "stroke" | "strokeColor" | "strokeDasharray" | "strokeDashoffset" | "strokeLinecap" | "strokeLinejoin" | "strokeMiterlimit" | "strokeOpacity" | "strokeWidth" | "style" | "suppressHighlighting" | "tabIndex" | "tabSize" | "tableLayout" | "target" | "testID" | "textAlign" | "textAlignLast" | "textAlignVertical" | "textAnchor" | "textAutospace" | "textBox" | "textBoxEdge" | "textBoxTrim" | "textBreakStrategy" | "textCombineUpright" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationSkip" | "textDecorationSkipInk" | "textDecorationStyle" | "textDecorationThickness" | "textEmphasis" | "textEmphasisColor" | "textEmphasisPosition" | "textEmphasisStyle" | "textIndent" | "textJustify" | "textOrientation" | "textOverflow" | "textRendering" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textSizeAdjust" | "textSpacingTrim" | "textTransform" | "textUnderlineOffset" | "textUnderlinePosition" | "textWrap" | "textWrapMode" | "textWrapStyle" | "theme" | "themeShallow" | "timelineScope" | "top" | "touchAction" | "transform" | "transformBox" | "transformOrigin" | "transformStyle" | "transition" | "transitionBehavior" | "transitionDelay" | "transitionDuration" | "transitionProperty" | "transitionTimingFunction" | "translate" | "type" | "unicodeBidi" | "untilMeasured" | "userSelect" | "vectorEffect" | "verticalAlign" | "viewTimeline" | "viewTimelineAxis" | "viewTimelineInset" | "viewTimelineName" | "viewTransitionClass" | "viewTransitionName" | "visibility" | "whiteSpace" | "whiteSpaceCollapse" | "widows" | "width" | "willChange" | "wordBreak" | "wordSpacing" | "wordWrap" | "writingDirection" | "writingMode" | "x" | "y" | "zIndex" | "zoom"> & Omit<import("../../../styling/types/types.js").TextNonStyleProps, "size"> & Omit<import("../../../styling/types/types.js").WithThemeValues<Omit<import("../../../styling/types/types.js").TextStylePropsBase, "size">> & import("../../../styling/types/types.js").WithFlatVariantValues<{
     size?: import("../../../styling/typography/get-font-sized.js").GetFontSizedInput | undefined;
 }> & import("../../../styling/types/types.js").WithShorthands<import("../../../styling/types/types.js").WithThemeValues<import("../../../styling/types/types.js").TextStylePropsBase>>, keyof import("../../../styling/types/types.js").TextNonStyleProps> & AnchorExtraProps, import("../../../styling/types/types.js").TextStylePropsBase, Omit<{
@@ -257,6 +279,10 @@ AnimatedNumberStrategy = export type AnimatedNumberStrategy = {
 } | {
     type: 'direct';
 };
+AspectRatio = AspectRatio: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "ratio"> & RatioProp, import("../../../styling/types/types.js").StackStyleBase, Omit<{
+    size?: number | import("../../../styling/types/types.js").Size | undefined;
+}, "ratio">, import("../../../styling/types/types.js").StaticConfigPublic>
+AspectRatioProps = export type AspectRatioProps = GetProps<typeof AspectRatio>;
 Avatar = Avatar: import("../../../styling/withStaticProperties.js").Combined<import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, import("../../../styling/types/types.js").GetFinalProps<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
     circular?: boolean | undefined;
     size?: number | import("../../../styling/types/types.js").Size | undefined;
@@ -284,6 +310,32 @@ AvatarImageProps = type AvatarImageProps = Partial<ImageProps> & {
     onLoadingStatusChange?: (status: ImageLoadingStatus) => void;
 };
 AvatarProps = type AvatarProps = GetProps<typeof AvatarFrame>;
+Badge = Badge: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "placement" | "variant" | keyof BadgeContentProps | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "placement" | "variant"> & Omit<import("../../../styling/types/types.js").WithThemeValues<Omit<import("../../../styling/types/types.js").StackStyleBase, "placement" | "variant">> & import("../../../styling/types/types.js").WithFlatVariantValues<{
+    placement?: "top-end" | "top-start" | undefined;
+    variant?: "outline" | "soft" | "solid" | undefined;
+}> & import("../../../styling/types/types.js").WithShorthands<import("../../../styling/types/types.js").WithThemeValues<import("../../../styling/types/types.js").StackStyleBase>>, keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps> & BadgeContentProps, import("../../../styling/types/types.js").StackStyleBase, Omit<{
+    placement?: "top-end" | "top-start" | undefined;
+    variant?: "outline" | "soft" | "solid" | undefined;
+}, "placement" | "variant" | keyof BadgeContentProps | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase>, import("../../../styling/types/types.js").StaticConfigPublic>
+BadgeProps = export type BadgeProps = GetProps<typeof BadgeFrame> & BadgeContentProps;
+BreadcrumbItem = export interface BreadcrumbItem {
+    label: string;
+    href?: string;
+    /** On web, render this router link as the destination, including in the overflow. */
+    render?: React.ReactElement;
+    onPress?: () => void;
+    accessibilityLabel?: string;
+}
+Breadcrumbs = Breadcrumbs: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, keyof import("./breadcrumbs.types.js").BreadcrumbsProps> & import("./breadcrumbs.types.js").BreadcrumbsProps, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, keyof import("./breadcrumbs.types.js").BreadcrumbsProps>, import("../../../styling/types/types.js").StaticConfigPublic>
+BreadcrumbsProps = export interface BreadcrumbsProps extends Omit<ViewProps, 'children' | 'size' | 'dir'> {
+    /** Ancestors in reading order, ending with the current page. */
+    items: readonly BreadcrumbItem[];
+    /** Visible slots including the overflow trigger. Defaults to five, minimum three. */
+    maxItems?: number;
+    size?: SizableTextProps['size'];
+    dir?: 'ltr' | 'rtl';
+    overflowLabel?: string;
+}
 BurntToastOptions = export type BurntToastOptions = {
     title: string;
     message?: string;
@@ -559,6 +611,31 @@ CheckboxStyledContext = CheckboxStyledContext: import("../../../styling/types/ty
     }>;
 }, keyof CheckboxStyle>
 CheckedState = export type CheckedState = boolean | 'indeterminate';
+Chip = Chip: import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, ChipProps>
+ChipProps = export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
+    /** A unique, nonempty value identifies this chip in a TagGroup. */
+    value?: string;
+    selected?: boolean;
+    defaultSelected?: boolean;
+    onSelectedChange?: (selected: boolean) => void;
+    onRemove?: () => void;
+    /** Localized name formatter and visible mark for the remove action. */
+    messages?: {
+        removeLabel?: (name?: string | number) => string;
+        removeMark?: React.ReactNode;
+    };
+    removeLabel?: string;
+    /** Use the system filter for a text chip without a separate remove action. */
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Native symbol before the label. Use icon for custom content. */
+    systemImage?: string;
+    /** Show a system disclosure after the label. */
+    disclosure?: boolean;
+    icon?: React.ReactNode;
+    trailingIcon?: React.ReactNode;
+    size?: ComponentSize;
+    dir?: 'ltr' | 'rtl';
+};
 Circle = Circle: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
     circular?: boolean | undefined;
     size?: number | import("../../../styling/types/types.js").Size | undefined;
@@ -1139,11 +1216,90 @@ DialogWarningProvider = DialogWarningProvider: (props: {
 }) => React.JSX.Element
 Em = Em: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps, import("../../../styling/types/types.js").TextStylePropsBase, {}, import("../../../styling/types/types.js").StaticConfigPublic>
 EmitterSubscriber = export type EmitterSubscriber<Val> = (cb: (val: Val) => void) => DisposeFn;
+Empty = Empty: import("../../../styling/withStaticProperties.js").Combined<import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
+    size?: EmptySize | undefined;
+}, import("../../../styling/types/types.js").StaticConfigPublic>, {
+    Icon: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+    Title: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+    Description: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+    Actions: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+}>
+EmptyActionsProps = export type EmptyActionsProps = GetProps<typeof EmptyActions>;
+EmptyDescriptionProps = export type EmptyDescriptionProps = GetProps<typeof EmptyDescription>;
+EmptyIconProps = export type EmptyIconProps = GetProps<typeof EmptyIcon>;
+EmptyProps = export type EmptyProps = GetProps<typeof EmptyFrame>;
+EmptySize = export type EmptySize = ComponentSize | boolean;
+EmptyTitleProps = export type EmptyTitleProps = GetProps<typeof EmptyTitle>;
 EnsureFlexed = EnsureFlexed: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {}, import("../../../styling/types/types.js").StaticConfigPublic>
 EventHandler = export type EventHandler<E extends Events> = (event: E) => void;
 ExplicitNativePlatform = export type ExplicitNativePlatform = Exclude<NativePlatform, 'mobile'>;
 ExternalToast = export type ExternalToast = Omit<ToastT, 'id' | 'title' | 'type' | 'delete' | 'promise'> & {
     id?: string | number;
+};
+FastList = export declare function FastList<Item>(props: FastListProps<Item>): import("react").JSX.Element;
+FastListProps = export type FastListProps<Item> = Omit<RowProps<Item>, 'ItemSeparatorComponent'> & ScrollOptions & {
+    renderList: WebRenderer | NativeRenderer;
+    refScrollView?: Ref<ScrollHost> | Ref<ScrollViewInstance>;
+    ItemSeparatorComponent?: RowProps<Item>['ItemSeparatorComponent'] | null;
+    style?: CSSProperties & ViewStyle;
+    dir?: 'ltr' | 'rtl';
+    /** For native horizontal lists with a separate adjustable pager covering every item.
+     * The reader traverses the selected cell’s controls, then the pager, with a bounded render window.
+     */
+    accessibilityPageIndex?: number;
+    /** Size an Android horizontal pager to this full-width item. Omit while
+     * dragging to accommodate every mounted page. Fixed heights take precedence.
+     */
+    autoHeightPageIndex?: number;
+    /** On Android, use the native horizontal scroll actions to traverse a fixed-width
+     * rail one window at a time. For a bounded rail or tab strip, supply its page
+     * size to keep the current page in reading order during touch passthrough.
+     * A longer dataset falls back to the normal reader policy.
+     */
+    accessibilityScrollMode?: 'all' | 'window' | {
+        pageSize: number;
+    };
+    /** Reveal the selected Android tab on selection changes, preserving manual scrolling. */
+    selectedTabIndex?: number;
+    /** Logical scroll offset for a measured group containing the selected Android tab.
+     * Applied on selection or geometry changes. Manual scrolling remains free.
+     */
+    selectedTabOffset?: number;
+    /** Non-interactive content shown until an Android horizontal list has laid out its initial page. */
+    loadingPlaceholder?: ReactElement;
+    /** Keep the Android preview until the initial cell reports a display or error.
+     * Omit for synchronous content. Release on a page change or a manual drag.
+     */
+    initialContentReady?: boolean;
+    /** Paging controls and edge fades for a horizontal rail on wide pointer-driven web layouts. */
+    scrollControls?: {
+        previousLabel: string;
+        nextLabel: string;
+        /** Reserve a separate row when controls must leave item labels and actions uncovered. */
+        placement?: 'overlay' | 'below';
+    };
+    accessibilityLabel?: string;
+    indicatorStyle?: 'black' | 'white' | 'default';
+    onRefresh?: () => void;
+    refreshing?: boolean;
+    ref?: Ref<FastListRef>;
+};
+FastListRef = export type FastListRef = {
+    scrollToOffset(options: {
+        offset: number;
+        animated?: boolean;
+    }): Promise<void>;
+    scrollToIndex(options: IndexTarget & {
+        animated?: boolean;
+    }): Promise<void>;
 };
 Field = Field: import("../../../styling/withStaticProperties.js").Combined<import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "accessibilityActions" | "accessibilityElementsHidden" | "accessibilityHint" | "accessibilityIgnoresInvertColors" | "accessibilityLabel" | "accessibilityLabelledBy" | "accessibilityLanguage" | "accessibilityLargeContentTitle" | "accessibilityLiveRegion" | "accessibilityRespondsToUserInteraction" | "accessibilityRole" | "accessibilityShowsLargeContentViewer" | "accessibilityState" | "accessibilityValue" | "accessibilityViewIsModal" | "accessible" | "animatedBy" | "aria-busy" | "aria-checked" | "aria-disabled" | "aria-expanded" | "aria-hidden" | "aria-label" | "aria-labelledby" | "aria-live" | "aria-modal" | "aria-selected" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "asChild" | "children" | "className" | "collapsable" | "collapsableChildren" | "container" | "dangerouslySetInnerHTML" | "debug" | "delayLongPress" | "delayPressIn" | "delayPressOut" | "dirty" | "disableClassName" | "disableNativeStyle" | "disableOptimization" | "experimental_accessibilityOrder" | "filled" | "focused" | "forceStyle" | "group" | "hasTVPreferredFocus" | "hitSlop" | "htmlFor" | "id" | "importantForAccessibility" | "nativeBackgroundAndroid" | "nativeForegroundAndroid" | "nativeID" | "needsOffscreenAlphaCompositing" | "nextFocusDown" | "nextFocusForward" | "nextFocusLeft" | "nextFocusRight" | "nextFocusUp" | "onAccessibilityAction" | "onAccessibilityEscape" | "onAccessibilityTap" | "onBeforeInput" | "onBlur" | "onBlurCapture" | "onChange" | "onClick" | "onClickCapture" | "onContextMenu" | "onCopy" | "onCut" | "onDoubleClick" | "onDrag" | "onDragEnd" | "onDragEnter" | "onDragLeave" | "onDragOver" | "onDragStart" | "onDrop" | "onFocus" | "onFocusCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onHoverIn" | "onHoverOut" | "onInput" | "onKeyDown" | "onKeyDownCapture" | "onKeyUp" | "onKeyUpCapture" | "onLongPress" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onMagicTap" | "onMouseDown" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseOut" | "onMouseOver" | "onMouseUp" | "onPaste" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerEnter" | "onPointerEnterCapture" | "onPointerLeave" | "onPointerLeaveCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerOut" | "onPointerOutCapture" | "onPointerOver" | "onPointerOverCapture" | "onPointerUp" | "onPointerUpCapture" | "onPress" | "onPressIn" | "onPressOut" | "onScroll" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onWheel" | "pressRetentionOffset" | "removeClippedSubviews" | "render" | "renderToHardwareTextureAndroid" | "role" | "screenReaderFocusable" | "shouldRasterizeIOS" | "style" | "tabIndex" | "target" | "testID" | "theme" | "themeShallow" | "touched" | "untilMeasured" | "valid" | keyof FieldExtraProps | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<import("../../../styling/types/types.js").GetFinalProps<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
     dirty?: boolean | undefined;
@@ -2070,6 +2226,10 @@ InputReturnKeyType = export type InputReturnKeyType = 'done' | 'go' | 'next' | '
 InputSize = export type InputSize = ComponentSize | boolean;
 InputTextContentType = export type InputTextContentType = 'none' | 'URL' | 'addressCity' | 'addressCityAndState' | 'addressState' | 'countryName' | 'creditCardNumber' | 'creditCardExpiration' | 'creditCardExpirationMonth' | 'creditCardExpirationYear' | 'creditCardSecurityCode' | 'creditCardType' | 'creditCardName' | 'creditCardGivenName' | 'creditCardMiddleName' | 'creditCardFamilyName' | 'emailAddress' | 'familyName' | 'fullStreetAddress' | 'givenName' | 'jobTitle' | 'location' | 'middleName' | 'name' | 'namePrefix' | 'nameSuffix' | 'nickname' | 'organizationName' | 'postalCode' | 'streetAddressLine1' | 'streetAddressLine2' | 'sublocality' | 'telephoneNumber' | 'username' | 'password' | 'newPassword' | 'oneTimeCode' | 'birthdate' | 'birthdateDay' | 'birthdateMonth' | 'birthdateYear' | 'cellularEID' | 'cellularIMEI' | 'dateTime' | 'flightNumber' | 'shipmentTrackingNumber';
 InteractionType = export type InteractionType = 'select' | 'focus' | 'hover';
+Kbd = Kbd: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, Omit<import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, keyof KeyOptions> & KeyOptions, import("../../../styling/types/types.js").TextStylePropsBase, Omit<{
+    size?: "large" | "medium" | "small" | undefined;
+}, keyof KeyOptions>, import("../../../styling/types/types.js").StaticConfigPublic>
+KbdProps = export type KbdProps = GetProps<typeof KbdFrame> & KeyOptions;
 KeyboardAvoidingView = KeyboardAvoidingView: ThestralUIComponent<TamaDefer, ThestralUIElement, ContainerProps, StackStyleBase, {
     includeBottomSafeArea?: boolean;
 }, StaticConfigPublic>
@@ -4015,6 +4175,8 @@ SizableText = SizableText: import("../../../styling/types/types.js").ThestralUIC
 }, import("../../../styling/types/types.js").StaticConfigPublic>
 SizableTextProps = export type SizableTextProps = GetProps<typeof SizableText>;
 SizeTokens = export type SizeTokens = Size;
+Skeleton = Skeleton: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "accessibilityLabel" | "accessibilityState" | "aria-label" | keyof SkeletonOptions> & SkeletonOptions & Pick<import("../../../styling/types/types.js").GetFinalProps<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {}>, "accessibilityLabel" | "accessibilityState" | "aria-label">, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, "accessibilityLabel" | "accessibilityState" | "aria-label" | keyof SkeletonOptions>, import("../../../styling/types/types.js").StaticConfigPublic>
+SkeletonProps = export type SkeletonProps = ViewProps & SkeletonOptions;
 Slider = Slider: import("../../../styling/withStaticProperties.js").Combined<import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, import("./slider.types.js").SliderProps & {
     __scopeSlider?: string;
 } & import("../../../runtime/refs/index.js").RefProp<unknown>>, {
@@ -4073,6 +4235,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -4397,6 +4561,18 @@ TabsTabFrame = TabsTabFrame: import("../../../styling/types/types.js").ThestralU
 }, import("../../../styling/types/types.js").StaticConfigPublic>
 TabsTabProps = export type TabsTabProps = React.ComponentPropsWithoutRef<typeof TabsTabFrame> & TabsTabExtraProps;
 TabsTriggerLayout = export type TabsTriggerLayout = LayoutRectangle;
+TagGroup = TagGroup: import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, TagGroupProps>
+TagGroupProps = export type TagGroupProps = GroupProps & ({
+    type: 'single';
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+} | {
+    type?: 'multiple';
+    value?: string[];
+    defaultValue?: string[];
+    onValueChange?: (value: string[]) => void;
+});
 Text = SkinText: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {}, import("../../../styling/types/types.js").StaticConfigPublic>
 TextArea = TextArea: TextAreaCall & SizedField<typeof UiTextArea.__tama>
 TextAreaProps = export type TextAreaProps = GetProps<typeof TextArea>;
@@ -5825,6 +6001,7 @@ withNativeMenu = export declare function withNativeMenu<C extends React.Componen
     isRoot?: boolean;
 }): React.FC<CP & Partial<Omit<NP, keyof CP>>>;
 withStaticProperties = withStaticProperties: <A extends Function, B extends Record<string, any>>(component: A, staticProps: B) => Combined<A, B>
+withThemeScheme = export declare function withThemeScheme<T extends object>(theme: T, scheme: 'light' | 'dark'): T;
 wrapChildrenInText = export declare function wrapChildrenInText(TextComponent: any, propsIn: Props & {}, extraProps?: Record<string, any>): React.ReactNode[];
 [./accordion] types/entries/accordion.d.ts
 Accordion = Accordion: import("../../../styling/withStaticProperties.js").Combined<import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, ((import("./accordion.parts.js").AccordionMultipleProps | import("./accordion.parts.js").AccordionSingleProps) & {
@@ -7959,12 +8136,12 @@ SwipeActionRow = export declare function SwipeActionRow({ fallback, onOpen }: Sw
 SymbolEffect = export type SymbolEffect = 'bounce' | 'pulse' | 'replace';
 SystemCard = SystemCard: (_props: SystemCardProps) => ReactElement | null
 SystemColorWell = export declare function SystemColorWell(props: SystemColorWellProps): import("react").JSX.Element;
-SystemColorWellProps = export type SystemColorWellProps = ControlProps<string> & {
+SystemColorWellProps = export type SystemColorWellProps = ControlProps<string> & SystemFieldProps & {
     /** Size the Material button to its swatch and value in a wrapping row. */
     androidFitContent?: boolean;
 };
 SystemDatePicker = export declare function SystemDatePicker(props: SystemDatePickerProps): import("react").JSX.Element;
-SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> & {
+SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> & SystemFieldProps & {
     mode?: 'date' | 'time' | 'datetime';
     presentation?: 'compact' | 'inline' | 'wheels';
     minimumDate?: Date;
@@ -7979,7 +8156,7 @@ SystemPickerOption = export type SystemPickerOption = {
     value: string;
     testID?: string;
 };
-SystemPickerProps = export type SystemPickerProps = ChoiceProps & {
+SystemPickerProps = export type SystemPickerProps = ChoiceProps & SystemFieldProps & {
     presentation?: 'menu' | 'wheel' | 'inline';
     /** Maximum columns for Android inline choices. Long labels keep one column. */
     androidInlineColumns?: 1 | 2;
@@ -8009,7 +8186,7 @@ SystemSliderProps = export type SystemSliderProps = NumericControlProps & {
     androidValueText?: string;
 };
 SystemStepper = export declare function SystemStepper(props: SystemStepperProps): import("react").JSX.Element;
-SystemStepperProps = export type SystemStepperProps = NumericControlProps & {
+SystemStepperProps = export type SystemStepperProps = NumericControlProps & SystemFieldProps & {
     showValue?: boolean;
 };
 SystemSymbol = export declare function SystemSymbol({ children }: SystemSymbolProps & {
@@ -8026,8 +8203,14 @@ SystemSymbolProps = export type SystemSymbolProps = {
     children?: ReactNode;
 };
 SystemTabs = SystemTabs: (_props: SystemTabsProps) => ReactElement | null
-SystemTextField = export declare function SystemTextField({ label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
+SystemTextField = export declare function SystemTextField({ ref, label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
 SystemTextFieldProps = export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
+    /** Dismiss the keyboard without changing the controlled value. */
+    ref?: React.Ref<{
+        blur(): void;
+    }>;
+    /** Use the system search appearance on iOS. */
+    type?: 'search';
     placeholder?: string;
     secureTextEntry?: boolean;
     autoFocus?: boolean;
@@ -9709,6 +9892,7 @@ AddUpdatePortalAction = export interface AddUpdatePortalAction {
     node: ReactNode;
     owner?: symbol;
 }
+Alert = Alert: ({ variant, size, role, title, description, icon, action, onDismiss, messages, dismissLabel: dismissLabelProp, theme, accessibilityLabel, 'aria-label': label, ...frameProps }: import("./alert.parts.js").AlertProps) => import("react").JSX.Element | null
 AlertDialog = AlertDialog: typeof AlertDialogRoot & AlertDialogParts
 AlertDialogAction = AlertDialogAction: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "displayWhenAdapted" | "scope" | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<DialogCloseProps, "scope"> & {
     scope?: AlertDialogScopes;
@@ -9755,6 +9939,27 @@ AlertDialogTrigger = AlertDialogTrigger: import("../../../styling/types/types.js
     scope?: AlertDialogScopes;
 }, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, "scope" | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase>, StaticConfigPublic>
 AlertDialogTriggerProps = type AlertDialogTriggerProps = ScopedProps<DialogTriggerProps>;
+AlertProps = export type AlertProps = Omit<GetProps<typeof View>, 'children' | 'role' | 'size' | 'title'> & {
+    variant?: AlertVariant;
+    size?: AlertSize;
+    title?: string;
+    description?: string;
+    /** Decorative artwork. Include meaningful information in the message. */
+    icon?: ReactElement;
+    /** A separately accessible control, such as a button or link. */
+    action?: ReactElement;
+    role?: 'alert' | 'status';
+    /** Show the dismiss button and receive its activation. */
+    onDismiss?: () => void;
+    /** Localized name and visible mark for the dismiss action. */
+    messages?: {
+        dismissLabel?: string;
+        dismissMark?: string;
+    };
+    dismissLabel?: string;
+};
+AlertSize = export type AlertSize = 'sm' | 'md' | 'lg';
+AlertVariant = export type AlertVariant = 'info' | 'success' | 'warning' | 'danger';
 Anchor = Anchor: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, Omit<import("../../../styling/types/types.js").TextNonStyleProps, "KhtmlBoxAlign" | "KhtmlBoxDirection" | "KhtmlBoxFlex" | "KhtmlBoxFlexGroup" | "KhtmlBoxLines" | "KhtmlBoxOrdinalGroup" | "KhtmlBoxOrient" | "KhtmlBoxPack" | "KhtmlLineBreak" | "KhtmlOpacity" | "KhtmlUserSelect" | "OAnimation" | "OAnimationDelay" | "OAnimationDirection" | "OAnimationDuration" | "OAnimationFillMode" | "OAnimationIterationCount" | "OAnimationName" | "OAnimationPlayState" | "OAnimationTimingFunction" | "OBackgroundSize" | "OBorderImage" | "OObjectFit" | "OObjectPosition" | "OTabSize" | "OTextOverflow" | "OTransform" | "OTransformOrigin" | "OTransition" | "OTransitionDelay" | "OTransitionDuration" | "OTransitionProperty" | "OTransitionTimingFunction" | "accentColor" | "accessibilityActions" | "accessibilityElementsHidden" | "accessibilityHint" | "accessibilityIgnoresInvertColors" | "accessibilityLabel" | "accessibilityLabelledBy" | "accessibilityLanguage" | "accessibilityLargeContentTitle" | "accessibilityLiveRegion" | "accessibilityRespondsToUserInteraction" | "accessibilityRole" | "accessibilityShowsLargeContentViewer" | "accessibilityState" | "accessibilityValue" | "accessibilityViewIsModal" | "accessible" | "adjustsFontSizeToFit" | "alignContent" | "alignItems" | "alignSelf" | "alignTracks" | "alignmentBaseline" | "all" | "allowFontScaling" | "anchorName" | "anchorScope" | "android_hyphenationFrequency" | "animatePresence" | "animatedBy" | "animation" | "animationComposition" | "animationDelay" | "animationDirection" | "animationDuration" | "animationFillMode" | "animationIterationCount" | "animationName" | "animationPlayState" | "animationRange" | "animationRangeEnd" | "animationRangeStart" | "animationTimeline" | "animationTimingFunction" | "appearance" | "aria-busy" | "aria-checked" | "aria-disabled" | "aria-expanded" | "aria-hidden" | "aria-label" | "aria-labelledby" | "aria-live" | "aria-modal" | "aria-selected" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "asChild" | "aspectRatio" | "backdropFilter" | "backfaceVisibility" | "background" | "backgroundAttachment" | "backgroundBlendMode" | "backgroundClip" | "backgroundColor" | "backgroundImage" | "backgroundOrigin" | "backgroundPosition" | "backgroundPositionX" | "backgroundPositionY" | "backgroundRepeat" | "backgroundSize" | "baselineShift" | "blockSize" | "border" | "borderBlock" | "borderBlockColor" | "borderBlockEnd" | "borderBlockEndColor" | "borderBlockEndStyle" | "borderBlockEndWidth" | "borderBlockStart" | "borderBlockStartColor" | "borderBlockStartStyle" | "borderBlockStartWidth" | "borderBlockStyle" | "borderBlockWidth" | "borderBottom" | "borderBottomColor" | "borderBottomEndRadius" | "borderBottomLeftRadius" | "borderBottomRightRadius" | "borderBottomStartRadius" | "borderBottomStyle" | "borderBottomWidth" | "borderCollapse" | "borderColor" | "borderCurve" | "borderEndColor" | "borderEndEndRadius" | "borderEndStartRadius" | "borderEndWidth" | "borderImage" | "borderImageOutset" | "borderImageRepeat" | "borderImageSlice" | "borderImageSource" | "borderImageWidth" | "borderInline" | "borderInlineColor" | "borderInlineEnd" | "borderInlineEndColor" | "borderInlineEndStyle" | "borderInlineEndWidth" | "borderInlineStart" | "borderInlineStartColor" | "borderInlineStartStyle" | "borderInlineStartWidth" | "borderInlineStyle" | "borderInlineWidth" | "borderLeft" | "borderLeftColor" | "borderLeftStyle" | "borderLeftWidth" | "borderRadius" | "borderRight" | "borderRightColor" | "borderRightStyle" | "borderRightWidth" | "borderSpacing" | "borderStartColor" | "borderStartEndRadius" | "borderStartStartRadius" | "borderStartWidth" | "borderStyle" | "borderTop" | "borderTopColor" | "borderTopEndRadius" | "borderTopLeftRadius" | "borderTopRightRadius" | "borderTopStartRadius" | "borderTopStyle" | "borderTopWidth" | "borderWidth" | "bottom" | "boxAlign" | "boxDecorationBreak" | "boxDirection" | "boxFlex" | "boxFlexGroup" | "boxLines" | "boxOrdinalGroup" | "boxOrient" | "boxPack" | "boxShadow" | "boxSizing" | "breakAfter" | "breakBefore" | "breakInside" | "captionSide" | "caret" | "caretColor" | "caretShape" | "children" | "className" | "clear" | "clip" | "clipPath" | "clipRule" | "color" | "colorAdjust" | "colorInterpolation" | "colorInterpolationFilters" | "colorRendering" | "colorScheme" | "columnCount" | "columnFill" | "columnGap" | "columnRule" | "columnRuleColor" | "columnRuleStyle" | "columnRuleWidth" | "columnSpan" | "columnWidth" | "columns" | "contain" | "containIntrinsicBlockSize" | "containIntrinsicHeight" | "containIntrinsicInlineSize" | "containIntrinsicSize" | "containIntrinsicWidth" | "container" | "containerName" | "containerType" | "content" | "contentVisibility" | "counterIncrement" | "counterReset" | "counterSet" | "cursor" | "cx" | "cy" | "d" | "dangerouslySetInnerHTML" | "dataDetectorType" | "debug" | "delayLongPress" | "delayPressIn" | "delayPressOut" | "direction" | "disableClassName" | "disableNativeStyle" | "disableOptimization" | "disabled" | "display" | "dominantBaseline" | "download" | "dynamicTypeRamp" | "elevation" | "ellipsis" | "ellipsizeMode" | "emptyCells" | "end" | "experimental_backgroundImage" | "experimental_backgroundPosition" | "experimental_backgroundRepeat" | "experimental_backgroundSize" | "fieldSizing" | "fill" | "fillOpacity" | "fillRule" | "filter" | "flex" | "flexBasis" | "flexDirection" | "flexFlow" | "flexGrow" | "flexShrink" | "flexWrap" | "float" | "floodColor" | "floodOpacity" | "font" | "fontFamily" | "fontFeatureSettings" | "fontKerning" | "fontLanguageOverride" | "fontOpticalSizing" | "fontPalette" | "fontSize" | "fontSizeAdjust" | "fontSmooth" | "fontStretch" | "fontStyle" | "fontSynthesis" | "fontSynthesisPosition" | "fontSynthesisSmallCaps" | "fontSynthesisStyle" | "fontSynthesisWeight" | "fontVariant" | "fontVariantAlternates" | "fontVariantCaps" | "fontVariantEastAsian" | "fontVariantEmoji" | "fontVariantLigatures" | "fontVariantNumeric" | "fontVariantPosition" | "fontVariationSettings" | "fontWeight" | "fontWidth" | "forceStyle" | "forcedColorAdjust" | "gap" | "glyphOrientationVertical" | "grid" | "gridArea" | "gridAutoColumns" | "gridAutoFlow" | "gridAutoRows" | "gridColumn" | "gridColumnEnd" | "gridColumnGap" | "gridColumnStart" | "gridGap" | "gridRow" | "gridRowEnd" | "gridRowGap" | "gridRowStart" | "gridTemplate" | "gridTemplateAreas" | "gridTemplateColumns" | "gridTemplateRows" | "group" | "hangingPunctuation" | "height" | "hitSlop" | "href" | "hrefLang" | "htmlFor" | "hyphenateCharacter" | "hyphenateLimitChars" | "hyphens" | "id" | "imageOrientation" | "imageRendering" | "imageResolution" | "imeMode" | "importantForAccessibility" | "initialLetter" | "initialLetterAlign" | "inlineSize" | "inset" | "insetArea" | "insetBlock" | "insetBlockEnd" | "insetBlockStart" | "insetInline" | "insetInlineEnd" | "insetInlineStart" | "interpolateSize" | "isolation" | "justifyContent" | "justifyItems" | "justifySelf" | "justifyTracks" | "left" | "letterSpacing" | "lightingColor" | "lineBreak" | "lineBreakStrategyIOS" | "lineClamp" | "lineHeight" | "lineHeightStep" | "listStyle" | "listStyleImage" | "listStylePosition" | "listStyleType" | "margin" | "marginBlock" | "marginBlockEnd" | "marginBlockStart" | "marginBottom" | "marginEnd" | "marginHorizontal" | "marginInline" | "marginInlineEnd" | "marginInlineStart" | "marginLeft" | "marginRight" | "marginStart" | "marginTop" | "marginTrim" | "marginVertical" | "marker" | "markerEnd" | "markerMid" | "markerStart" | "mask" | "maskBorder" | "maskBorderMode" | "maskBorderOutset" | "maskBorderRepeat" | "maskBorderSlice" | "maskBorderSource" | "maskBorderWidth" | "maskClip" | "maskComposite" | "maskImage" | "maskMode" | "maskOrigin" | "maskPosition" | "maskRepeat" | "maskSize" | "maskType" | "masonryAutoFlow" | "mathDepth" | "mathShift" | "mathStyle" | "matrix" | "maxBlockSize" | "maxFontSizeMultiplier" | "maxHeight" | "maxInlineSize" | "maxLines" | "maxWidth" | "minBlockSize" | "minHeight" | "minInlineSize" | "minWidth" | "minimumFontScale" | "mixBlendMode" | "motion" | "motionDistance" | "motionPath" | "motionRotation" | "name" | "nativeID" | "numberOfLines" | "objectFit" | "objectPosition" | "objectViewBox" | "offset" | "offsetAnchor" | "offsetBlock" | "offsetBlockEnd" | "offsetBlockStart" | "offsetDistance" | "offsetInline" | "offsetInlineEnd" | "offsetInlineStart" | "offsetPath" | "offsetPosition" | "offsetRotate" | "offsetRotation" | "onAccessibilityAction" | "onBeforeInput" | "onBlur" | "onChange" | "onClick" | "onContextMenu" | "onCopy" | "onCut" | "onDoubleClick" | "onDrag" | "onDragEnd" | "onDragEnter" | "onDragLeave" | "onDragOver" | "onDragStart" | "onDrop" | "onFocus" | "onHoverIn" | "onHoverOut" | "onInput" | "onKeyDown" | "onKeyUp" | "onLayout" | "onLongPress" | "onMouseDown" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseOut" | "onMouseOver" | "onMouseUp" | "onPaste" | "onPointerCancel" | "onPointerDown" | "onPointerEnter" | "onPointerLeave" | "onPointerMove" | "onPointerUp" | "onPress" | "onPressIn" | "onPressOut" | "onScroll" | "onTextLayout" | "onTransition" | "onWheel" | "opacity" | "order" | "orphans" | "outline" | "outlineColor" | "outlineOffset" | "outlineStyle" | "outlineWidth" | "overflow" | "overflowAnchor" | "overflowBlock" | "overflowClipBox" | "overflowClipMargin" | "overflowInline" | "overflowWrap" | "overflowX" | "overflowY" | "overlay" | "overscrollBehavior" | "overscrollBehaviorBlock" | "overscrollBehaviorInline" | "overscrollBehaviorX" | "overscrollBehaviorY" | "padding" | "paddingBlock" | "paddingBlockEnd" | "paddingBlockStart" | "paddingBottom" | "paddingEnd" | "paddingHorizontal" | "paddingInline" | "paddingInlineEnd" | "paddingInlineStart" | "paddingLeft" | "paddingRight" | "paddingStart" | "paddingTop" | "paddingVertical" | "page" | "pageBreakAfter" | "pageBreakBefore" | "pageBreakInside" | "paintOrder" | "passThrough" | "perspective" | "perspectiveOrigin" | "placeContent" | "placeItems" | "placeSelf" | "pointerEvents" | "position" | "positionAnchor" | "positionArea" | "positionTry" | "positionTryFallbacks" | "positionTryOptions" | "positionTryOrder" | "positionVisibility" | "pressRetentionOffset" | "printColorAdjust" | "quotes" | "r" | "referrerPolicy" | "rel" | "render" | "resize" | "right" | "role" | "rotate" | "rotateX" | "rotateY" | "rotateZ" | "rowGap" | "rubyAlign" | "rubyMerge" | "rubyOverhang" | "rubyPosition" | "rx" | "ry" | "scale" | "scaleX" | "scaleY" | "screenReaderFocusable" | "scrollBehavior" | "scrollInitialTarget" | "scrollMargin" | "scrollMarginBlock" | "scrollMarginBlockEnd" | "scrollMarginBlockStart" | "scrollMarginBottom" | "scrollMarginInline" | "scrollMarginInlineEnd" | "scrollMarginInlineStart" | "scrollMarginLeft" | "scrollMarginRight" | "scrollMarginTop" | "scrollPadding" | "scrollPaddingBlock" | "scrollPaddingBlockEnd" | "scrollPaddingBlockStart" | "scrollPaddingBottom" | "scrollPaddingInline" | "scrollPaddingInlineEnd" | "scrollPaddingInlineStart" | "scrollPaddingLeft" | "scrollPaddingRight" | "scrollPaddingTop" | "scrollSnapAlign" | "scrollSnapCoordinate" | "scrollSnapDestination" | "scrollSnapMargin" | "scrollSnapMarginBottom" | "scrollSnapMarginLeft" | "scrollSnapMarginRight" | "scrollSnapMarginTop" | "scrollSnapPointsX" | "scrollSnapPointsY" | "scrollSnapStop" | "scrollSnapType" | "scrollSnapTypeX" | "scrollSnapTypeY" | "scrollTimeline" | "scrollTimelineAxis" | "scrollTimelineName" | "scrollbarColor" | "scrollbarGutter" | "scrollbarWidth" | "selectionColor" | "shadowColor" | "shadowOffset" | "shadowOpacity" | "shadowRadius" | "shapeImageThreshold" | "shapeMargin" | "shapeOutside" | "shapeRendering" | "size" | "skewX" | "skewY" | "speakAs" | "start" | "stopColor" | "stopOpacity" | "stroke" | "strokeColor" | "strokeDasharray" | "strokeDashoffset" | "strokeLinecap" | "strokeLinejoin" | "strokeMiterlimit" | "strokeOpacity" | "strokeWidth" | "style" | "suppressHighlighting" | "tabIndex" | "tabSize" | "tableLayout" | "target" | "testID" | "textAlign" | "textAlignLast" | "textAlignVertical" | "textAnchor" | "textAutospace" | "textBox" | "textBoxEdge" | "textBoxTrim" | "textBreakStrategy" | "textCombineUpright" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationSkip" | "textDecorationSkipInk" | "textDecorationStyle" | "textDecorationThickness" | "textEmphasis" | "textEmphasisColor" | "textEmphasisPosition" | "textEmphasisStyle" | "textIndent" | "textJustify" | "textOrientation" | "textOverflow" | "textRendering" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textSizeAdjust" | "textSpacingTrim" | "textTransform" | "textUnderlineOffset" | "textUnderlinePosition" | "textWrap" | "textWrapMode" | "textWrapStyle" | "theme" | "themeShallow" | "timelineScope" | "top" | "touchAction" | "transform" | "transformBox" | "transformOrigin" | "transformStyle" | "transition" | "transitionBehavior" | "transitionDelay" | "transitionDuration" | "transitionProperty" | "transitionTimingFunction" | "translate" | "type" | "unicodeBidi" | "untilMeasured" | "userSelect" | "vectorEffect" | "verticalAlign" | "viewTimeline" | "viewTimelineAxis" | "viewTimelineInset" | "viewTimelineName" | "viewTransitionClass" | "viewTransitionName" | "visibility" | "whiteSpace" | "whiteSpaceCollapse" | "widows" | "width" | "willChange" | "wordBreak" | "wordSpacing" | "wordWrap" | "writingDirection" | "writingMode" | "x" | "y" | "zIndex" | "zoom"> & Omit<import("../../../styling/types/types.js").TextNonStyleProps, "size"> & Omit<import("../../../styling/types/types.js").WithThemeValues<Omit<import("../../../styling/types/types.js").TextStylePropsBase, "size">> & import("../../../styling/types/types.js").WithFlatVariantValues<{
     size?: import("../../../styling/typography/get-font-sized.js").GetFontSizedInput | undefined;
 }> & import("../../../styling/types/types.js").WithShorthands<import("../../../styling/types/types.js").WithThemeValues<import("../../../styling/types/types.js").TextStylePropsBase>>, keyof import("../../../styling/types/types.js").TextNonStyleProps> & AnchorExtraProps, import("../../../styling/types/types.js").TextStylePropsBase, Omit<{
@@ -9823,6 +10028,10 @@ AnimatedNumberStrategy = export type AnimatedNumberStrategy = {
 } | {
     type: 'direct';
 };
+AspectRatio = AspectRatio: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "ratio"> & RatioProp, import("../../../styling/types/types.js").StackStyleBase, Omit<{
+    size?: number | import("../../../styling/types/types.js").Size | undefined;
+}, "ratio">, import("../../../styling/types/types.js").StaticConfigPublic>
+AspectRatioProps = export type AspectRatioProps = GetProps<typeof AspectRatio>;
 Avatar = Avatar: import("../../../styling/withStaticProperties.js").Combined<import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, import("../../../styling/types/types.js").GetFinalProps<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
     circular?: boolean | undefined;
     size?: number | import("../../../styling/types/types.js").Size | undefined;
@@ -9850,6 +10059,32 @@ AvatarImageProps = type AvatarImageProps = Partial<ImageProps> & {
     onLoadingStatusChange?: (status: ImageLoadingStatus) => void;
 };
 AvatarProps = type AvatarProps = GetProps<typeof AvatarFrame>;
+Badge = Badge: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "placement" | "variant" | keyof BadgeContentProps | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "placement" | "variant"> & Omit<import("../../../styling/types/types.js").WithThemeValues<Omit<import("../../../styling/types/types.js").StackStyleBase, "placement" | "variant">> & import("../../../styling/types/types.js").WithFlatVariantValues<{
+    placement?: "top-end" | "top-start" | undefined;
+    variant?: "outline" | "soft" | "solid" | undefined;
+}> & import("../../../styling/types/types.js").WithShorthands<import("../../../styling/types/types.js").WithThemeValues<import("../../../styling/types/types.js").StackStyleBase>>, keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps> & BadgeContentProps, import("../../../styling/types/types.js").StackStyleBase, Omit<{
+    placement?: "top-end" | "top-start" | undefined;
+    variant?: "outline" | "soft" | "solid" | undefined;
+}, "placement" | "variant" | keyof BadgeContentProps | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase>, import("../../../styling/types/types.js").StaticConfigPublic>
+BadgeProps = export type BadgeProps = GetProps<typeof BadgeFrame> & BadgeContentProps;
+BreadcrumbItem = export interface BreadcrumbItem {
+    label: string;
+    href?: string;
+    /** On web, render this router link as the destination, including in the overflow. */
+    render?: React.ReactElement;
+    onPress?: () => void;
+    accessibilityLabel?: string;
+}
+Breadcrumbs = Breadcrumbs: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, keyof import("./breadcrumbs.types.js").BreadcrumbsProps> & import("./breadcrumbs.types.js").BreadcrumbsProps, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, keyof import("./breadcrumbs.types.js").BreadcrumbsProps>, import("../../../styling/types/types.js").StaticConfigPublic>
+BreadcrumbsProps = export interface BreadcrumbsProps extends Omit<ViewProps, 'children' | 'size' | 'dir'> {
+    /** Ancestors in reading order, ending with the current page. */
+    items: readonly BreadcrumbItem[];
+    /** Visible slots including the overflow trigger. Defaults to five, minimum three. */
+    maxItems?: number;
+    size?: SizableTextProps['size'];
+    dir?: 'ltr' | 'rtl';
+    overflowLabel?: string;
+}
 BurntAccessor = export interface BurntAccessor {
     readonly isEnabled: boolean;
     readonly state: BurntState;
@@ -10135,6 +10370,31 @@ CheckboxStyledContext = CheckboxStyledContext: import("../../../styling/types/ty
     }>;
 }, keyof CheckboxStyle>
 CheckedState = export type CheckedState = boolean | 'indeterminate';
+Chip = Chip: import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, ChipProps>
+ChipProps = export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
+    /** A unique, nonempty value identifies this chip in a TagGroup. */
+    value?: string;
+    selected?: boolean;
+    defaultSelected?: boolean;
+    onSelectedChange?: (selected: boolean) => void;
+    onRemove?: () => void;
+    /** Localized name formatter and visible mark for the remove action. */
+    messages?: {
+        removeLabel?: (name?: string | number) => string;
+        removeMark?: React.ReactNode;
+    };
+    removeLabel?: string;
+    /** Use the system filter for a text chip without a separate remove action. */
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Native symbol before the label. Use icon for custom content. */
+    systemImage?: string;
+    /** Show a system disclosure after the label. */
+    disclosure?: boolean;
+    icon?: React.ReactNode;
+    trailingIcon?: React.ReactNode;
+    size?: ComponentSize;
+    dir?: 'ltr' | 'rtl';
+};
 Circle = Circle: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
     circular?: boolean | undefined;
     size?: number | import("../../../styling/types/types.js").Size | undefined;
@@ -10715,6 +10975,28 @@ DialogWarningProvider = DialogWarningProvider: (props: {
 }) => React.JSX.Element
 Em = Em: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps, import("../../../styling/types/types.js").TextStylePropsBase, {}, import("../../../styling/types/types.js").StaticConfigPublic>
 EmitterSubscriber = export type EmitterSubscriber<Val> = (cb: (val: Val) => void) => DisposeFn;
+Empty = Empty: import("../../../styling/withStaticProperties.js").Combined<import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
+    size?: EmptySize | undefined;
+}, import("../../../styling/types/types.js").StaticConfigPublic>, {
+    Icon: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+    Title: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+    Description: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+    Actions: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+}>
+EmptyActionsProps = export type EmptyActionsProps = GetProps<typeof EmptyActions>;
+EmptyDescriptionProps = export type EmptyDescriptionProps = GetProps<typeof EmptyDescription>;
+EmptyIconProps = export type EmptyIconProps = GetProps<typeof EmptyIcon>;
+EmptyProps = export type EmptyProps = GetProps<typeof EmptyFrame>;
+EmptySize = export type EmptySize = ComponentSize | boolean;
+EmptyTitleProps = export type EmptyTitleProps = GetProps<typeof EmptyTitle>;
 EnsureFlexed = EnsureFlexed: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {}, import("../../../styling/types/types.js").StaticConfigPublic>
 EventHandler = export type EventHandler<E extends Events> = (event: E) => void;
 ExplicitNativePlatform = export type ExplicitNativePlatform = Exclude<NativePlatform, 'mobile'>;
@@ -10724,6 +11006,63 @@ ExpoUIMenuAdapterOptions = export type ExpoUIMenuAdapterOptions = {
 ExternalPressOwnershipToken = export type ExternalPressOwnershipToken = object;
 ExternalToast = export type ExternalToast = Omit<ToastT, 'id' | 'title' | 'type' | 'delete' | 'promise'> & {
     id?: string | number;
+};
+FastList = export declare function FastList<Item>(props: FastListProps<Item>): import("react").JSX.Element;
+FastListProps = export type FastListProps<Item> = Omit<RowProps<Item>, 'ItemSeparatorComponent'> & ScrollOptions & {
+    renderList: WebRenderer | NativeRenderer;
+    refScrollView?: Ref<ScrollHost> | Ref<ScrollViewInstance>;
+    ItemSeparatorComponent?: RowProps<Item>['ItemSeparatorComponent'] | null;
+    style?: CSSProperties & ViewStyle;
+    dir?: 'ltr' | 'rtl';
+    /** For native horizontal lists with a separate adjustable pager covering every item.
+     * The reader traverses the selected cell’s controls, then the pager, with a bounded render window.
+     */
+    accessibilityPageIndex?: number;
+    /** Size an Android horizontal pager to this full-width item. Omit while
+     * dragging to accommodate every mounted page. Fixed heights take precedence.
+     */
+    autoHeightPageIndex?: number;
+    /** On Android, use the native horizontal scroll actions to traverse a fixed-width
+     * rail one window at a time. For a bounded rail or tab strip, supply its page
+     * size to keep the current page in reading order during touch passthrough.
+     * A longer dataset falls back to the normal reader policy.
+     */
+    accessibilityScrollMode?: 'all' | 'window' | {
+        pageSize: number;
+    };
+    /** Reveal the selected Android tab on selection changes, preserving manual scrolling. */
+    selectedTabIndex?: number;
+    /** Logical scroll offset for a measured group containing the selected Android tab.
+     * Applied on selection or geometry changes. Manual scrolling remains free.
+     */
+    selectedTabOffset?: number;
+    /** Non-interactive content shown until an Android horizontal list has laid out its initial page. */
+    loadingPlaceholder?: ReactElement;
+    /** Keep the Android preview until the initial cell reports a display or error.
+     * Omit for synchronous content. Release on a page change or a manual drag.
+     */
+    initialContentReady?: boolean;
+    /** Paging controls and edge fades for a horizontal rail on wide pointer-driven web layouts. */
+    scrollControls?: {
+        previousLabel: string;
+        nextLabel: string;
+        /** Reserve a separate row when controls must leave item labels and actions uncovered. */
+        placement?: 'overlay' | 'below';
+    };
+    accessibilityLabel?: string;
+    indicatorStyle?: 'black' | 'white' | 'default';
+    onRefresh?: () => void;
+    refreshing?: boolean;
+    ref?: Ref<FastListRef>;
+};
+FastListRef = export type FastListRef = {
+    scrollToOffset(options: {
+        offset: number;
+        animated?: boolean;
+    }): Promise<void>;
+    scrollToIndex(options: IndexTarget & {
+        animated?: boolean;
+    }): Promise<void>;
 };
 Field = Field: import("../../../styling/withStaticProperties.js").Combined<import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "accessibilityActions" | "accessibilityElementsHidden" | "accessibilityHint" | "accessibilityIgnoresInvertColors" | "accessibilityLabel" | "accessibilityLabelledBy" | "accessibilityLanguage" | "accessibilityLargeContentTitle" | "accessibilityLiveRegion" | "accessibilityRespondsToUserInteraction" | "accessibilityRole" | "accessibilityShowsLargeContentViewer" | "accessibilityState" | "accessibilityValue" | "accessibilityViewIsModal" | "accessible" | "animatedBy" | "aria-busy" | "aria-checked" | "aria-disabled" | "aria-expanded" | "aria-hidden" | "aria-label" | "aria-labelledby" | "aria-live" | "aria-modal" | "aria-selected" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "asChild" | "children" | "className" | "collapsable" | "collapsableChildren" | "container" | "dangerouslySetInnerHTML" | "debug" | "delayLongPress" | "delayPressIn" | "delayPressOut" | "dirty" | "disableClassName" | "disableNativeStyle" | "disableOptimization" | "experimental_accessibilityOrder" | "filled" | "focused" | "forceStyle" | "group" | "hasTVPreferredFocus" | "hitSlop" | "htmlFor" | "id" | "importantForAccessibility" | "nativeBackgroundAndroid" | "nativeForegroundAndroid" | "nativeID" | "needsOffscreenAlphaCompositing" | "nextFocusDown" | "nextFocusForward" | "nextFocusLeft" | "nextFocusRight" | "nextFocusUp" | "onAccessibilityAction" | "onAccessibilityEscape" | "onAccessibilityTap" | "onBeforeInput" | "onBlur" | "onBlurCapture" | "onChange" | "onClick" | "onClickCapture" | "onContextMenu" | "onCopy" | "onCut" | "onDoubleClick" | "onDrag" | "onDragEnd" | "onDragEnter" | "onDragLeave" | "onDragOver" | "onDragStart" | "onDrop" | "onFocus" | "onFocusCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onHoverIn" | "onHoverOut" | "onInput" | "onKeyDown" | "onKeyDownCapture" | "onKeyUp" | "onKeyUpCapture" | "onLongPress" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onMagicTap" | "onMouseDown" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseOut" | "onMouseOver" | "onMouseUp" | "onPaste" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerEnter" | "onPointerEnterCapture" | "onPointerLeave" | "onPointerLeaveCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerOut" | "onPointerOutCapture" | "onPointerOver" | "onPointerOverCapture" | "onPointerUp" | "onPointerUpCapture" | "onPress" | "onPressIn" | "onPressOut" | "onScroll" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onWheel" | "pressRetentionOffset" | "removeClippedSubviews" | "render" | "renderToHardwareTextureAndroid" | "role" | "screenReaderFocusable" | "shouldRasterizeIOS" | "style" | "tabIndex" | "target" | "testID" | "theme" | "themeShallow" | "touched" | "untilMeasured" | "valid" | keyof FieldExtraProps | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<import("../../../styling/types/types.js").GetFinalProps<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
     dirty?: boolean | undefined;
@@ -11670,6 +12009,10 @@ InputReturnKeyType = export type InputReturnKeyType = 'done' | 'go' | 'next' | '
 InputSize = export type InputSize = ComponentSize | boolean;
 InputTextContentType = export type InputTextContentType = 'none' | 'URL' | 'addressCity' | 'addressCityAndState' | 'addressState' | 'countryName' | 'creditCardNumber' | 'creditCardExpiration' | 'creditCardExpirationMonth' | 'creditCardExpirationYear' | 'creditCardSecurityCode' | 'creditCardType' | 'creditCardName' | 'creditCardGivenName' | 'creditCardMiddleName' | 'creditCardFamilyName' | 'emailAddress' | 'familyName' | 'fullStreetAddress' | 'givenName' | 'jobTitle' | 'location' | 'middleName' | 'name' | 'namePrefix' | 'nameSuffix' | 'nickname' | 'organizationName' | 'postalCode' | 'streetAddressLine1' | 'streetAddressLine2' | 'sublocality' | 'telephoneNumber' | 'username' | 'password' | 'newPassword' | 'oneTimeCode' | 'birthdate' | 'birthdateDay' | 'birthdateMonth' | 'birthdateYear' | 'cellularEID' | 'cellularIMEI' | 'dateTime' | 'flightNumber' | 'shipmentTrackingNumber';
 InteractionType = export type InteractionType = 'select' | 'focus' | 'hover';
+Kbd = Kbd: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, Omit<import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, keyof KeyOptions> & KeyOptions, import("../../../styling/types/types.js").TextStylePropsBase, Omit<{
+    size?: "large" | "medium" | "small" | undefined;
+}, keyof KeyOptions>, import("../../../styling/types/types.js").StaticConfigPublic>
+KbdProps = export type KbdProps = GetProps<typeof KbdFrame> & KeyOptions;
 KeyboardAvoidingView = KeyboardAvoidingView: ThestralUIComponent<TamaDefer, ThestralUIElement, ContainerProps, StackStyleBase, {
     includeBottomSafeArea?: boolean;
 }, StaticConfigPublic>
@@ -13682,6 +14025,8 @@ SizableText = SizableText: import("../../../styling/types/types.js").ThestralUIC
 }, import("../../../styling/types/types.js").StaticConfigPublic>
 SizableTextProps = export type SizableTextProps = GetProps<typeof SizableText>;
 SizeTokens = export type SizeTokens = Size;
+Skeleton = Skeleton: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "accessibilityLabel" | "accessibilityState" | "aria-label" | keyof SkeletonOptions> & SkeletonOptions & Pick<import("../../../styling/types/types.js").GetFinalProps<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {}>, "accessibilityLabel" | "accessibilityState" | "aria-label">, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, "accessibilityLabel" | "accessibilityState" | "aria-label" | keyof SkeletonOptions>, import("../../../styling/types/types.js").StaticConfigPublic>
+SkeletonProps = export type SkeletonProps = ViewProps & SkeletonOptions;
 Slider = Slider: import("../../../styling/withStaticProperties.js").Combined<import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, import("./slider.types.js").SliderProps & {
     __scopeSlider?: string;
 } & import("../../../runtime/refs/index.js").RefProp<unknown>>, {
@@ -13740,6 +14085,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -14064,6 +14411,18 @@ TabsTabFrame = TabsTabFrame: import("../../../styling/types/types.js").ThestralU
 }, import("../../../styling/types/types.js").StaticConfigPublic>
 TabsTabProps = export type TabsTabProps = React.ComponentPropsWithoutRef<typeof TabsTabFrame> & TabsTabExtraProps;
 TabsTriggerLayout = export type TabsTriggerLayout = LayoutRectangle;
+TagGroup = TagGroup: import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, TagGroupProps>
+TagGroupProps = export type TagGroupProps = GroupProps & ({
+    type: 'single';
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+} | {
+    type?: 'multiple';
+    value?: string[];
+    defaultValue?: string[];
+    onValueChange?: (value: string[]) => void;
+});
 Text = Text: import("react").FunctionComponent<Omit<import("./styling.js").RNThestralUITextNonStyleProps, never> & Omit<import("@thestralui/ui/styling/types/types").WithThemeValues<Omit<import("@thestralui/ui/styling/types/types").TextStylePropsBase, never>> & import("@thestralui/ui/styling/types/types").WithFlatVariantValues<{}> & import("@thestralui/ui/styling/types/types").WithShorthands<import("@thestralui/ui/styling/types/types").WithThemeValues<import("@thestralui/ui/styling/types/types").TextStylePropsBase>>, keyof import("./styling.js").RNThestralUITextNonStyleProps> & {
     ref?: import("react").Ref<import("@thestralui/ui/styling/types/types").ThestralUITextElement> | undefined;
 }> & import("@thestralui/ui/styling/types/types").StaticComponentObject<import("@thestralui/ui/styling/types/types").TamaDefer, import("@thestralui/ui/styling/types/types").ThestralUITextElement, import("./styling.js").RNThestralUITextNonStyleProps, import("@thestralui/ui/styling/types/types").TextStylePropsBase, {}, {}> & Omit<{}, "staticConfig"> & {
@@ -17962,6 +18321,7 @@ withNativeMenu = export declare function withNativeMenu<C extends React.Componen
     isRoot?: boolean;
 }): React.FC<CP & Partial<Omit<NP, keyof CP>>>;
 withStaticProperties = withStaticProperties: <A extends Function, B extends Record<string, any>>(component: A, staticProps: B) => Combined<A, B>
+withThemeScheme = export declare function withThemeScheme<T extends object>(theme: T, scheme: 'light' | 'dark'): T;
 wrapChildrenInText = export declare function wrapChildrenInText(TextComponent: any, propsIn: Props & {}, extraProps?: Record<string, any>): React.ReactNode[];
 [./performance] types/entries/performance.d.ts
 FrameDrop = export type FrameDrop = {
@@ -30537,6 +30897,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -32742,6 +33104,7 @@ AddUpdatePortalAction = export interface AddUpdatePortalAction {
     node: ReactNode;
     owner?: symbol;
 }
+Alert = Alert: ({ variant, size, role, title, description, icon, action, onDismiss, messages, dismissLabel: dismissLabelProp, theme, accessibilityLabel, 'aria-label': label, ...frameProps }: import("./alert.parts.js").AlertProps) => import("react").JSX.Element | null
 AlertDialog = AlertDialog: typeof AlertDialogRoot & AlertDialogParts
 AlertDialogAction = AlertDialogAction: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "displayWhenAdapted" | "scope" | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<DialogCloseProps, "scope"> & {
     scope?: AlertDialogScopes;
@@ -32788,6 +33151,27 @@ AlertDialogTrigger = AlertDialogTrigger: import("../../../styling/types/types.js
     scope?: AlertDialogScopes;
 }, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, "scope" | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase>, StaticConfigPublic>
 AlertDialogTriggerProps = type AlertDialogTriggerProps = ScopedProps<DialogTriggerProps>;
+AlertProps = export type AlertProps = Omit<GetProps<typeof View>, 'children' | 'role' | 'size' | 'title'> & {
+    variant?: AlertVariant;
+    size?: AlertSize;
+    title?: string;
+    description?: string;
+    /** Decorative artwork. Include meaningful information in the message. */
+    icon?: ReactElement;
+    /** A separately accessible control, such as a button or link. */
+    action?: ReactElement;
+    role?: 'alert' | 'status';
+    /** Show the dismiss button and receive its activation. */
+    onDismiss?: () => void;
+    /** Localized name and visible mark for the dismiss action. */
+    messages?: {
+        dismissLabel?: string;
+        dismissMark?: string;
+    };
+    dismissLabel?: string;
+};
+AlertSize = export type AlertSize = 'sm' | 'md' | 'lg';
+AlertVariant = export type AlertVariant = 'info' | 'success' | 'warning' | 'danger';
 Anchor = Anchor: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, Omit<import("../../../styling/types/types.js").TextNonStyleProps, "KhtmlBoxAlign" | "KhtmlBoxDirection" | "KhtmlBoxFlex" | "KhtmlBoxFlexGroup" | "KhtmlBoxLines" | "KhtmlBoxOrdinalGroup" | "KhtmlBoxOrient" | "KhtmlBoxPack" | "KhtmlLineBreak" | "KhtmlOpacity" | "KhtmlUserSelect" | "OAnimation" | "OAnimationDelay" | "OAnimationDirection" | "OAnimationDuration" | "OAnimationFillMode" | "OAnimationIterationCount" | "OAnimationName" | "OAnimationPlayState" | "OAnimationTimingFunction" | "OBackgroundSize" | "OBorderImage" | "OObjectFit" | "OObjectPosition" | "OTabSize" | "OTextOverflow" | "OTransform" | "OTransformOrigin" | "OTransition" | "OTransitionDelay" | "OTransitionDuration" | "OTransitionProperty" | "OTransitionTimingFunction" | "accentColor" | "accessibilityActions" | "accessibilityElementsHidden" | "accessibilityHint" | "accessibilityIgnoresInvertColors" | "accessibilityLabel" | "accessibilityLabelledBy" | "accessibilityLanguage" | "accessibilityLargeContentTitle" | "accessibilityLiveRegion" | "accessibilityRespondsToUserInteraction" | "accessibilityRole" | "accessibilityShowsLargeContentViewer" | "accessibilityState" | "accessibilityValue" | "accessibilityViewIsModal" | "accessible" | "adjustsFontSizeToFit" | "alignContent" | "alignItems" | "alignSelf" | "alignTracks" | "alignmentBaseline" | "all" | "allowFontScaling" | "anchorName" | "anchorScope" | "android_hyphenationFrequency" | "animatePresence" | "animatedBy" | "animation" | "animationComposition" | "animationDelay" | "animationDirection" | "animationDuration" | "animationFillMode" | "animationIterationCount" | "animationName" | "animationPlayState" | "animationRange" | "animationRangeEnd" | "animationRangeStart" | "animationTimeline" | "animationTimingFunction" | "appearance" | "aria-busy" | "aria-checked" | "aria-disabled" | "aria-expanded" | "aria-hidden" | "aria-label" | "aria-labelledby" | "aria-live" | "aria-modal" | "aria-selected" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "asChild" | "aspectRatio" | "backdropFilter" | "backfaceVisibility" | "background" | "backgroundAttachment" | "backgroundBlendMode" | "backgroundClip" | "backgroundColor" | "backgroundImage" | "backgroundOrigin" | "backgroundPosition" | "backgroundPositionX" | "backgroundPositionY" | "backgroundRepeat" | "backgroundSize" | "baselineShift" | "blockSize" | "border" | "borderBlock" | "borderBlockColor" | "borderBlockEnd" | "borderBlockEndColor" | "borderBlockEndStyle" | "borderBlockEndWidth" | "borderBlockStart" | "borderBlockStartColor" | "borderBlockStartStyle" | "borderBlockStartWidth" | "borderBlockStyle" | "borderBlockWidth" | "borderBottom" | "borderBottomColor" | "borderBottomEndRadius" | "borderBottomLeftRadius" | "borderBottomRightRadius" | "borderBottomStartRadius" | "borderBottomStyle" | "borderBottomWidth" | "borderCollapse" | "borderColor" | "borderCurve" | "borderEndColor" | "borderEndEndRadius" | "borderEndStartRadius" | "borderEndWidth" | "borderImage" | "borderImageOutset" | "borderImageRepeat" | "borderImageSlice" | "borderImageSource" | "borderImageWidth" | "borderInline" | "borderInlineColor" | "borderInlineEnd" | "borderInlineEndColor" | "borderInlineEndStyle" | "borderInlineEndWidth" | "borderInlineStart" | "borderInlineStartColor" | "borderInlineStartStyle" | "borderInlineStartWidth" | "borderInlineStyle" | "borderInlineWidth" | "borderLeft" | "borderLeftColor" | "borderLeftStyle" | "borderLeftWidth" | "borderRadius" | "borderRight" | "borderRightColor" | "borderRightStyle" | "borderRightWidth" | "borderSpacing" | "borderStartColor" | "borderStartEndRadius" | "borderStartStartRadius" | "borderStartWidth" | "borderStyle" | "borderTop" | "borderTopColor" | "borderTopEndRadius" | "borderTopLeftRadius" | "borderTopRightRadius" | "borderTopStartRadius" | "borderTopStyle" | "borderTopWidth" | "borderWidth" | "bottom" | "boxAlign" | "boxDecorationBreak" | "boxDirection" | "boxFlex" | "boxFlexGroup" | "boxLines" | "boxOrdinalGroup" | "boxOrient" | "boxPack" | "boxShadow" | "boxSizing" | "breakAfter" | "breakBefore" | "breakInside" | "captionSide" | "caret" | "caretColor" | "caretShape" | "children" | "className" | "clear" | "clip" | "clipPath" | "clipRule" | "color" | "colorAdjust" | "colorInterpolation" | "colorInterpolationFilters" | "colorRendering" | "colorScheme" | "columnCount" | "columnFill" | "columnGap" | "columnRule" | "columnRuleColor" | "columnRuleStyle" | "columnRuleWidth" | "columnSpan" | "columnWidth" | "columns" | "contain" | "containIntrinsicBlockSize" | "containIntrinsicHeight" | "containIntrinsicInlineSize" | "containIntrinsicSize" | "containIntrinsicWidth" | "container" | "containerName" | "containerType" | "content" | "contentVisibility" | "counterIncrement" | "counterReset" | "counterSet" | "cursor" | "cx" | "cy" | "d" | "dangerouslySetInnerHTML" | "dataDetectorType" | "debug" | "delayLongPress" | "delayPressIn" | "delayPressOut" | "direction" | "disableClassName" | "disableNativeStyle" | "disableOptimization" | "disabled" | "display" | "dominantBaseline" | "download" | "dynamicTypeRamp" | "elevation" | "ellipsis" | "ellipsizeMode" | "emptyCells" | "end" | "experimental_backgroundImage" | "experimental_backgroundPosition" | "experimental_backgroundRepeat" | "experimental_backgroundSize" | "fieldSizing" | "fill" | "fillOpacity" | "fillRule" | "filter" | "flex" | "flexBasis" | "flexDirection" | "flexFlow" | "flexGrow" | "flexShrink" | "flexWrap" | "float" | "floodColor" | "floodOpacity" | "font" | "fontFamily" | "fontFeatureSettings" | "fontKerning" | "fontLanguageOverride" | "fontOpticalSizing" | "fontPalette" | "fontSize" | "fontSizeAdjust" | "fontSmooth" | "fontStretch" | "fontStyle" | "fontSynthesis" | "fontSynthesisPosition" | "fontSynthesisSmallCaps" | "fontSynthesisStyle" | "fontSynthesisWeight" | "fontVariant" | "fontVariantAlternates" | "fontVariantCaps" | "fontVariantEastAsian" | "fontVariantEmoji" | "fontVariantLigatures" | "fontVariantNumeric" | "fontVariantPosition" | "fontVariationSettings" | "fontWeight" | "fontWidth" | "forceStyle" | "forcedColorAdjust" | "gap" | "glyphOrientationVertical" | "grid" | "gridArea" | "gridAutoColumns" | "gridAutoFlow" | "gridAutoRows" | "gridColumn" | "gridColumnEnd" | "gridColumnGap" | "gridColumnStart" | "gridGap" | "gridRow" | "gridRowEnd" | "gridRowGap" | "gridRowStart" | "gridTemplate" | "gridTemplateAreas" | "gridTemplateColumns" | "gridTemplateRows" | "group" | "hangingPunctuation" | "height" | "hitSlop" | "href" | "hrefLang" | "htmlFor" | "hyphenateCharacter" | "hyphenateLimitChars" | "hyphens" | "id" | "imageOrientation" | "imageRendering" | "imageResolution" | "imeMode" | "importantForAccessibility" | "initialLetter" | "initialLetterAlign" | "inlineSize" | "inset" | "insetArea" | "insetBlock" | "insetBlockEnd" | "insetBlockStart" | "insetInline" | "insetInlineEnd" | "insetInlineStart" | "interpolateSize" | "isolation" | "justifyContent" | "justifyItems" | "justifySelf" | "justifyTracks" | "left" | "letterSpacing" | "lightingColor" | "lineBreak" | "lineBreakStrategyIOS" | "lineClamp" | "lineHeight" | "lineHeightStep" | "listStyle" | "listStyleImage" | "listStylePosition" | "listStyleType" | "margin" | "marginBlock" | "marginBlockEnd" | "marginBlockStart" | "marginBottom" | "marginEnd" | "marginHorizontal" | "marginInline" | "marginInlineEnd" | "marginInlineStart" | "marginLeft" | "marginRight" | "marginStart" | "marginTop" | "marginTrim" | "marginVertical" | "marker" | "markerEnd" | "markerMid" | "markerStart" | "mask" | "maskBorder" | "maskBorderMode" | "maskBorderOutset" | "maskBorderRepeat" | "maskBorderSlice" | "maskBorderSource" | "maskBorderWidth" | "maskClip" | "maskComposite" | "maskImage" | "maskMode" | "maskOrigin" | "maskPosition" | "maskRepeat" | "maskSize" | "maskType" | "masonryAutoFlow" | "mathDepth" | "mathShift" | "mathStyle" | "matrix" | "maxBlockSize" | "maxFontSizeMultiplier" | "maxHeight" | "maxInlineSize" | "maxLines" | "maxWidth" | "minBlockSize" | "minHeight" | "minInlineSize" | "minWidth" | "minimumFontScale" | "mixBlendMode" | "motion" | "motionDistance" | "motionPath" | "motionRotation" | "name" | "nativeID" | "numberOfLines" | "objectFit" | "objectPosition" | "objectViewBox" | "offset" | "offsetAnchor" | "offsetBlock" | "offsetBlockEnd" | "offsetBlockStart" | "offsetDistance" | "offsetInline" | "offsetInlineEnd" | "offsetInlineStart" | "offsetPath" | "offsetPosition" | "offsetRotate" | "offsetRotation" | "onAccessibilityAction" | "onBeforeInput" | "onBlur" | "onChange" | "onClick" | "onContextMenu" | "onCopy" | "onCut" | "onDoubleClick" | "onDrag" | "onDragEnd" | "onDragEnter" | "onDragLeave" | "onDragOver" | "onDragStart" | "onDrop" | "onFocus" | "onHoverIn" | "onHoverOut" | "onInput" | "onKeyDown" | "onKeyUp" | "onLayout" | "onLongPress" | "onMouseDown" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseOut" | "onMouseOver" | "onMouseUp" | "onPaste" | "onPointerCancel" | "onPointerDown" | "onPointerEnter" | "onPointerLeave" | "onPointerMove" | "onPointerUp" | "onPress" | "onPressIn" | "onPressOut" | "onScroll" | "onTextLayout" | "onTransition" | "onWheel" | "opacity" | "order" | "orphans" | "outline" | "outlineColor" | "outlineOffset" | "outlineStyle" | "outlineWidth" | "overflow" | "overflowAnchor" | "overflowBlock" | "overflowClipBox" | "overflowClipMargin" | "overflowInline" | "overflowWrap" | "overflowX" | "overflowY" | "overlay" | "overscrollBehavior" | "overscrollBehaviorBlock" | "overscrollBehaviorInline" | "overscrollBehaviorX" | "overscrollBehaviorY" | "padding" | "paddingBlock" | "paddingBlockEnd" | "paddingBlockStart" | "paddingBottom" | "paddingEnd" | "paddingHorizontal" | "paddingInline" | "paddingInlineEnd" | "paddingInlineStart" | "paddingLeft" | "paddingRight" | "paddingStart" | "paddingTop" | "paddingVertical" | "page" | "pageBreakAfter" | "pageBreakBefore" | "pageBreakInside" | "paintOrder" | "passThrough" | "perspective" | "perspectiveOrigin" | "placeContent" | "placeItems" | "placeSelf" | "pointerEvents" | "position" | "positionAnchor" | "positionArea" | "positionTry" | "positionTryFallbacks" | "positionTryOptions" | "positionTryOrder" | "positionVisibility" | "pressRetentionOffset" | "printColorAdjust" | "quotes" | "r" | "referrerPolicy" | "rel" | "render" | "resize" | "right" | "role" | "rotate" | "rotateX" | "rotateY" | "rotateZ" | "rowGap" | "rubyAlign" | "rubyMerge" | "rubyOverhang" | "rubyPosition" | "rx" | "ry" | "scale" | "scaleX" | "scaleY" | "screenReaderFocusable" | "scrollBehavior" | "scrollInitialTarget" | "scrollMargin" | "scrollMarginBlock" | "scrollMarginBlockEnd" | "scrollMarginBlockStart" | "scrollMarginBottom" | "scrollMarginInline" | "scrollMarginInlineEnd" | "scrollMarginInlineStart" | "scrollMarginLeft" | "scrollMarginRight" | "scrollMarginTop" | "scrollPadding" | "scrollPaddingBlock" | "scrollPaddingBlockEnd" | "scrollPaddingBlockStart" | "scrollPaddingBottom" | "scrollPaddingInline" | "scrollPaddingInlineEnd" | "scrollPaddingInlineStart" | "scrollPaddingLeft" | "scrollPaddingRight" | "scrollPaddingTop" | "scrollSnapAlign" | "scrollSnapCoordinate" | "scrollSnapDestination" | "scrollSnapMargin" | "scrollSnapMarginBottom" | "scrollSnapMarginLeft" | "scrollSnapMarginRight" | "scrollSnapMarginTop" | "scrollSnapPointsX" | "scrollSnapPointsY" | "scrollSnapStop" | "scrollSnapType" | "scrollSnapTypeX" | "scrollSnapTypeY" | "scrollTimeline" | "scrollTimelineAxis" | "scrollTimelineName" | "scrollbarColor" | "scrollbarGutter" | "scrollbarWidth" | "selectionColor" | "shadowColor" | "shadowOffset" | "shadowOpacity" | "shadowRadius" | "shapeImageThreshold" | "shapeMargin" | "shapeOutside" | "shapeRendering" | "size" | "skewX" | "skewY" | "speakAs" | "start" | "stopColor" | "stopOpacity" | "stroke" | "strokeColor" | "strokeDasharray" | "strokeDashoffset" | "strokeLinecap" | "strokeLinejoin" | "strokeMiterlimit" | "strokeOpacity" | "strokeWidth" | "style" | "suppressHighlighting" | "tabIndex" | "tabSize" | "tableLayout" | "target" | "testID" | "textAlign" | "textAlignLast" | "textAlignVertical" | "textAnchor" | "textAutospace" | "textBox" | "textBoxEdge" | "textBoxTrim" | "textBreakStrategy" | "textCombineUpright" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationSkip" | "textDecorationSkipInk" | "textDecorationStyle" | "textDecorationThickness" | "textEmphasis" | "textEmphasisColor" | "textEmphasisPosition" | "textEmphasisStyle" | "textIndent" | "textJustify" | "textOrientation" | "textOverflow" | "textRendering" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textSizeAdjust" | "textSpacingTrim" | "textTransform" | "textUnderlineOffset" | "textUnderlinePosition" | "textWrap" | "textWrapMode" | "textWrapStyle" | "theme" | "themeShallow" | "timelineScope" | "top" | "touchAction" | "transform" | "transformBox" | "transformOrigin" | "transformStyle" | "transition" | "transitionBehavior" | "transitionDelay" | "transitionDuration" | "transitionProperty" | "transitionTimingFunction" | "translate" | "type" | "unicodeBidi" | "untilMeasured" | "userSelect" | "vectorEffect" | "verticalAlign" | "viewTimeline" | "viewTimelineAxis" | "viewTimelineInset" | "viewTimelineName" | "viewTransitionClass" | "viewTransitionName" | "visibility" | "whiteSpace" | "whiteSpaceCollapse" | "widows" | "width" | "willChange" | "wordBreak" | "wordSpacing" | "wordWrap" | "writingDirection" | "writingMode" | "x" | "y" | "zIndex" | "zoom"> & Omit<import("../../../styling/types/types.js").TextNonStyleProps, "size"> & Omit<import("../../../styling/types/types.js").WithThemeValues<Omit<import("../../../styling/types/types.js").TextStylePropsBase, "size">> & import("../../../styling/types/types.js").WithFlatVariantValues<{
     size?: import("../../../styling/typography/get-font-sized.js").GetFontSizedInput | undefined;
 }> & import("../../../styling/types/types.js").WithShorthands<import("../../../styling/types/types.js").WithThemeValues<import("../../../styling/types/types.js").TextStylePropsBase>>, keyof import("../../../styling/types/types.js").TextNonStyleProps> & AnchorExtraProps, import("../../../styling/types/types.js").TextStylePropsBase, Omit<{
@@ -32856,6 +33240,10 @@ AnimatedNumberStrategy = export type AnimatedNumberStrategy = {
 } | {
     type: 'direct';
 };
+AspectRatio = AspectRatio: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "ratio"> & RatioProp, import("../../../styling/types/types.js").StackStyleBase, Omit<{
+    size?: number | import("../../../styling/types/types.js").Size | undefined;
+}, "ratio">, import("../../../styling/types/types.js").StaticConfigPublic>
+AspectRatioProps = export type AspectRatioProps = GetProps<typeof AspectRatio>;
 Avatar = Avatar: import("../../../styling/withStaticProperties.js").Combined<import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, import("../../../styling/types/types.js").GetFinalProps<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
     circular?: boolean | undefined;
     size?: number | import("../../../styling/types/types.js").Size | undefined;
@@ -32883,6 +33271,32 @@ AvatarImageProps = type AvatarImageProps = Partial<ImageProps> & {
     onLoadingStatusChange?: (status: ImageLoadingStatus) => void;
 };
 AvatarProps = type AvatarProps = GetProps<typeof AvatarFrame>;
+Badge = Badge: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "placement" | "variant" | keyof BadgeContentProps | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "placement" | "variant"> & Omit<import("../../../styling/types/types.js").WithThemeValues<Omit<import("../../../styling/types/types.js").StackStyleBase, "placement" | "variant">> & import("../../../styling/types/types.js").WithFlatVariantValues<{
+    placement?: "top-end" | "top-start" | undefined;
+    variant?: "outline" | "soft" | "solid" | undefined;
+}> & import("../../../styling/types/types.js").WithShorthands<import("../../../styling/types/types.js").WithThemeValues<import("../../../styling/types/types.js").StackStyleBase>>, keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps> & BadgeContentProps, import("../../../styling/types/types.js").StackStyleBase, Omit<{
+    placement?: "top-end" | "top-start" | undefined;
+    variant?: "outline" | "soft" | "solid" | undefined;
+}, "placement" | "variant" | keyof BadgeContentProps | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackNonStyleProps | keyof import("../../../styling/types/types.js").StackStyleBase>, import("../../../styling/types/types.js").StaticConfigPublic>
+BadgeProps = export type BadgeProps = GetProps<typeof BadgeFrame> & BadgeContentProps;
+BreadcrumbItem = export interface BreadcrumbItem {
+    label: string;
+    href?: string;
+    /** On web, render this router link as the destination, including in the overflow. */
+    render?: React.ReactElement;
+    onPress?: () => void;
+    accessibilityLabel?: string;
+}
+Breadcrumbs = Breadcrumbs: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, keyof import("./breadcrumbs.types.js").BreadcrumbsProps> & import("./breadcrumbs.types.js").BreadcrumbsProps, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, keyof import("./breadcrumbs.types.js").BreadcrumbsProps>, import("../../../styling/types/types.js").StaticConfigPublic>
+BreadcrumbsProps = export interface BreadcrumbsProps extends Omit<ViewProps, 'children' | 'size' | 'dir'> {
+    /** Ancestors in reading order, ending with the current page. */
+    items: readonly BreadcrumbItem[];
+    /** Visible slots including the overflow trigger. Defaults to five, minimum three. */
+    maxItems?: number;
+    size?: SizableTextProps['size'];
+    dir?: 'ltr' | 'rtl';
+    overflowLabel?: string;
+}
 BurntToastOptions = export type BurntToastOptions = {
     title: string;
     message?: string;
@@ -33158,6 +33572,31 @@ CheckboxStyledContext = CheckboxStyledContext: import("../../../styling/types/ty
     }>;
 }, keyof CheckboxStyle>
 CheckedState = export type CheckedState = boolean | 'indeterminate';
+Chip = Chip: import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, ChipProps>
+ChipProps = export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
+    /** A unique, nonempty value identifies this chip in a TagGroup. */
+    value?: string;
+    selected?: boolean;
+    defaultSelected?: boolean;
+    onSelectedChange?: (selected: boolean) => void;
+    onRemove?: () => void;
+    /** Localized name formatter and visible mark for the remove action. */
+    messages?: {
+        removeLabel?: (name?: string | number) => string;
+        removeMark?: React.ReactNode;
+    };
+    removeLabel?: string;
+    /** Use the system filter for a text chip without a separate remove action. */
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Native symbol before the label. Use icon for custom content. */
+    systemImage?: string;
+    /** Show a system disclosure after the label. */
+    disclosure?: boolean;
+    icon?: React.ReactNode;
+    trailingIcon?: React.ReactNode;
+    size?: ComponentSize;
+    dir?: 'ltr' | 'rtl';
+};
 Circle = Circle: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
     circular?: boolean | undefined;
     size?: number | import("../../../styling/types/types.js").Size | undefined;
@@ -33738,11 +34177,90 @@ DialogWarningProvider = DialogWarningProvider: (props: {
 }) => React.JSX.Element
 Em = Em: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps, import("../../../styling/types/types.js").TextStylePropsBase, {}, import("../../../styling/types/types.js").StaticConfigPublic>
 EmitterSubscriber = export type EmitterSubscriber<Val> = (cb: (val: Val) => void) => DisposeFn;
+Empty = Empty: import("../../../styling/withStaticProperties.js").Combined<import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
+    size?: EmptySize | undefined;
+}, import("../../../styling/types/types.js").StaticConfigPublic>, {
+    Icon: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+    Title: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+    Description: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+    Actions: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
+        size?: EmptySize | undefined;
+    }, import("../../../styling/types/types.js").StaticConfigPublic>;
+}>
+EmptyActionsProps = export type EmptyActionsProps = GetProps<typeof EmptyActions>;
+EmptyDescriptionProps = export type EmptyDescriptionProps = GetProps<typeof EmptyDescription>;
+EmptyIconProps = export type EmptyIconProps = GetProps<typeof EmptyIcon>;
+EmptyProps = export type EmptyProps = GetProps<typeof EmptyFrame>;
+EmptySize = export type EmptySize = ComponentSize | boolean;
+EmptyTitleProps = export type EmptyTitleProps = GetProps<typeof EmptyTitle>;
 EnsureFlexed = EnsureFlexed: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {}, import("../../../styling/types/types.js").StaticConfigPublic>
 EventHandler = export type EventHandler<E extends Events> = (event: E) => void;
 ExplicitNativePlatform = export type ExplicitNativePlatform = Exclude<NativePlatform, 'mobile'>;
 ExternalToast = export type ExternalToast = Omit<ToastT, 'id' | 'title' | 'type' | 'delete' | 'promise'> & {
     id?: string | number;
+};
+FastList = export declare function FastList<Item>(props: FastListProps<Item>): import("react").JSX.Element;
+FastListProps = export type FastListProps<Item> = Omit<RowProps<Item>, 'ItemSeparatorComponent'> & ScrollOptions & {
+    renderList: WebRenderer | NativeRenderer;
+    refScrollView?: Ref<ScrollHost> | Ref<ScrollViewInstance>;
+    ItemSeparatorComponent?: RowProps<Item>['ItemSeparatorComponent'] | null;
+    style?: CSSProperties & ViewStyle;
+    dir?: 'ltr' | 'rtl';
+    /** For native horizontal lists with a separate adjustable pager covering every item.
+     * The reader traverses the selected cell’s controls, then the pager, with a bounded render window.
+     */
+    accessibilityPageIndex?: number;
+    /** Size an Android horizontal pager to this full-width item. Omit while
+     * dragging to accommodate every mounted page. Fixed heights take precedence.
+     */
+    autoHeightPageIndex?: number;
+    /** On Android, use the native horizontal scroll actions to traverse a fixed-width
+     * rail one window at a time. For a bounded rail or tab strip, supply its page
+     * size to keep the current page in reading order during touch passthrough.
+     * A longer dataset falls back to the normal reader policy.
+     */
+    accessibilityScrollMode?: 'all' | 'window' | {
+        pageSize: number;
+    };
+    /** Reveal the selected Android tab on selection changes, preserving manual scrolling. */
+    selectedTabIndex?: number;
+    /** Logical scroll offset for a measured group containing the selected Android tab.
+     * Applied on selection or geometry changes. Manual scrolling remains free.
+     */
+    selectedTabOffset?: number;
+    /** Non-interactive content shown until an Android horizontal list has laid out its initial page. */
+    loadingPlaceholder?: ReactElement;
+    /** Keep the Android preview until the initial cell reports a display or error.
+     * Omit for synchronous content. Release on a page change or a manual drag.
+     */
+    initialContentReady?: boolean;
+    /** Paging controls and edge fades for a horizontal rail on wide pointer-driven web layouts. */
+    scrollControls?: {
+        previousLabel: string;
+        nextLabel: string;
+        /** Reserve a separate row when controls must leave item labels and actions uncovered. */
+        placement?: 'overlay' | 'below';
+    };
+    accessibilityLabel?: string;
+    indicatorStyle?: 'black' | 'white' | 'default';
+    onRefresh?: () => void;
+    refreshing?: boolean;
+    ref?: Ref<FastListRef>;
+};
+FastListRef = export type FastListRef = {
+    scrollToOffset(options: {
+        offset: number;
+        animated?: boolean;
+    }): Promise<void>;
+    scrollToIndex(options: IndexTarget & {
+        animated?: boolean;
+    }): Promise<void>;
 };
 Field = Field: import("../../../styling/withStaticProperties.js").Combined<import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "accessibilityActions" | "accessibilityElementsHidden" | "accessibilityHint" | "accessibilityIgnoresInvertColors" | "accessibilityLabel" | "accessibilityLabelledBy" | "accessibilityLanguage" | "accessibilityLargeContentTitle" | "accessibilityLiveRegion" | "accessibilityRespondsToUserInteraction" | "accessibilityRole" | "accessibilityShowsLargeContentViewer" | "accessibilityState" | "accessibilityValue" | "accessibilityViewIsModal" | "accessible" | "animatedBy" | "aria-busy" | "aria-checked" | "aria-disabled" | "aria-expanded" | "aria-hidden" | "aria-label" | "aria-labelledby" | "aria-live" | "aria-modal" | "aria-selected" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "asChild" | "children" | "className" | "collapsable" | "collapsableChildren" | "container" | "dangerouslySetInnerHTML" | "debug" | "delayLongPress" | "delayPressIn" | "delayPressOut" | "dirty" | "disableClassName" | "disableNativeStyle" | "disableOptimization" | "experimental_accessibilityOrder" | "filled" | "focused" | "forceStyle" | "group" | "hasTVPreferredFocus" | "hitSlop" | "htmlFor" | "id" | "importantForAccessibility" | "nativeBackgroundAndroid" | "nativeForegroundAndroid" | "nativeID" | "needsOffscreenAlphaCompositing" | "nextFocusDown" | "nextFocusForward" | "nextFocusLeft" | "nextFocusRight" | "nextFocusUp" | "onAccessibilityAction" | "onAccessibilityEscape" | "onAccessibilityTap" | "onBeforeInput" | "onBlur" | "onBlurCapture" | "onChange" | "onClick" | "onClickCapture" | "onContextMenu" | "onCopy" | "onCut" | "onDoubleClick" | "onDrag" | "onDragEnd" | "onDragEnter" | "onDragLeave" | "onDragOver" | "onDragStart" | "onDrop" | "onFocus" | "onFocusCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onHoverIn" | "onHoverOut" | "onInput" | "onKeyDown" | "onKeyDownCapture" | "onKeyUp" | "onKeyUpCapture" | "onLongPress" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onMagicTap" | "onMouseDown" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseOut" | "onMouseOver" | "onMouseUp" | "onPaste" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerEnter" | "onPointerEnterCapture" | "onPointerLeave" | "onPointerLeaveCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerOut" | "onPointerOutCapture" | "onPointerOver" | "onPointerOverCapture" | "onPointerUp" | "onPointerUpCapture" | "onPress" | "onPressIn" | "onPressOut" | "onScroll" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onWheel" | "pressRetentionOffset" | "removeClippedSubviews" | "render" | "renderToHardwareTextureAndroid" | "role" | "screenReaderFocusable" | "shouldRasterizeIOS" | "style" | "tabIndex" | "target" | "testID" | "theme" | "themeShallow" | "touched" | "untilMeasured" | "valid" | keyof FieldExtraProps | keyof import("../../../styling/types/RNExclusiveTypes.js").RNViewProps | keyof import("../../../styling/types/types.js").StackStyleBase> & Omit<import("../../../styling/types/types.js").GetFinalProps<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {
     dirty?: boolean | undefined;
@@ -34669,6 +35187,10 @@ InputReturnKeyType = export type InputReturnKeyType = 'done' | 'go' | 'next' | '
 InputSize = export type InputSize = ComponentSize | boolean;
 InputTextContentType = export type InputTextContentType = 'none' | 'URL' | 'addressCity' | 'addressCityAndState' | 'addressState' | 'countryName' | 'creditCardNumber' | 'creditCardExpiration' | 'creditCardExpirationMonth' | 'creditCardExpirationYear' | 'creditCardSecurityCode' | 'creditCardType' | 'creditCardName' | 'creditCardGivenName' | 'creditCardMiddleName' | 'creditCardFamilyName' | 'emailAddress' | 'familyName' | 'fullStreetAddress' | 'givenName' | 'jobTitle' | 'location' | 'middleName' | 'name' | 'namePrefix' | 'nameSuffix' | 'nickname' | 'organizationName' | 'postalCode' | 'streetAddressLine1' | 'streetAddressLine2' | 'sublocality' | 'telephoneNumber' | 'username' | 'password' | 'newPassword' | 'oneTimeCode' | 'birthdate' | 'birthdateDay' | 'birthdateMonth' | 'birthdateYear' | 'cellularEID' | 'cellularIMEI' | 'dateTime' | 'flightNumber' | 'shipmentTrackingNumber';
 InteractionType = export type InteractionType = 'select' | 'focus' | 'hover';
+Kbd = Kbd: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, Omit<import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, keyof KeyOptions> & KeyOptions, import("../../../styling/types/types.js").TextStylePropsBase, Omit<{
+    size?: "large" | "medium" | "small" | undefined;
+}, keyof KeyOptions>, import("../../../styling/types/types.js").StaticConfigPublic>
+KbdProps = export type KbdProps = GetProps<typeof KbdFrame> & KeyOptions;
 KeyboardAvoidingView = KeyboardAvoidingView: ThestralUIComponent<TamaDefer, ThestralUIElement, ContainerProps, StackStyleBase, {
     includeBottomSafeArea?: boolean;
 }, StaticConfigPublic>
@@ -36614,6 +37136,8 @@ SizableText = SizableText: import("../../../styling/types/types.js").ThestralUIC
 }, import("../../../styling/types/types.js").StaticConfigPublic>
 SizableTextProps = export type SizableTextProps = GetProps<typeof SizableText>;
 SizeTokens = export type SizeTokens = Size;
+Skeleton = Skeleton: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUIElement, Omit<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, "accessibilityLabel" | "accessibilityState" | "aria-label" | keyof SkeletonOptions> & SkeletonOptions & Pick<import("../../../styling/types/types.js").GetFinalProps<import("../../../styling/types/native-view.js").RNThestralUIViewNonStyleProps, import("../../../styling/types/types.js").StackStyleBase, {}>, "accessibilityLabel" | "accessibilityState" | "aria-label">, import("../../../styling/types/types.js").StackStyleBase, Omit<{}, "accessibilityLabel" | "accessibilityState" | "aria-label" | keyof SkeletonOptions>, import("../../../styling/types/types.js").StaticConfigPublic>
+SkeletonProps = export type SkeletonProps = ViewProps & SkeletonOptions;
 Slider = Slider: import("../../../styling/withStaticProperties.js").Combined<import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, import("./slider.types.js").SliderProps & {
     __scopeSlider?: string;
 } & import("../../../runtime/refs/index.js").RefProp<unknown>>, {
@@ -36672,6 +37196,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -36996,6 +37522,18 @@ TabsTabFrame = TabsTabFrame: import("../../../styling/types/types.js").ThestralU
 }, import("../../../styling/types/types.js").StaticConfigPublic>
 TabsTabProps = export type TabsTabProps = React.ComponentPropsWithoutRef<typeof TabsTabFrame> & TabsTabExtraProps;
 TabsTriggerLayout = export type TabsTriggerLayout = LayoutRectangle;
+TagGroup = TagGroup: import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, TagGroupProps>
+TagGroupProps = export type TagGroupProps = GroupProps & ({
+    type: 'single';
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+} | {
+    type?: 'multiple';
+    value?: string[];
+    defaultValue?: string[];
+    onValueChange?: (value: string[]) => void;
+});
 Text = SkinText: import("../../../styling/types/types.js").ThestralUIComponent<import("../../../styling/types/types.js").TamaDefer, import("../../../styling/types/types.js").ThestralUITextElement, import("../../../styling/types/types.js").TextNonStyleProps & Omit<import("../../../styling/types/RNExclusiveTypes.js").RNTextProps, keyof import("../../../styling/types/types.js").TextNonStyleProps | keyof import("../../../styling/types/types.js").TextStylePropsBase>, import("../../../styling/types/types.js").TextStylePropsBase, {}, import("../../../styling/types/types.js").StaticConfigPublic>
 TextArea = TextArea: TextAreaCall & SizedField<typeof UiTextArea.__tama>
 TextAreaProps = export type TextAreaProps = GetProps<typeof TextArea>;
@@ -38424,4 +38962,5 @@ withNativeMenu = export declare function withNativeMenu<C extends React.Componen
     isRoot?: boolean;
 }): React.FC<CP & Partial<Omit<NP, keyof CP>>>;
 withStaticProperties = withStaticProperties: <A extends Function, B extends Record<string, any>>(component: A, staticProps: B) => Combined<A, B>
+withThemeScheme = export declare function withThemeScheme<T extends object>(theme: T, scheme: 'light' | 'dark'): T;
 wrapChildrenInText = export declare function wrapChildrenInText(TextComponent: any, propsIn: Props & {}, extraProps?: Record<string, any>): React.ReactNode[];

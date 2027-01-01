@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { Alert } from '@thestralui/private-ui/alert'
 import { Check } from 'thestralui/icons'
-import { Button, YStack } from 'thestralui'
+import { Alert, Button, YStack } from 'thestralui'
 
 export function AlertFixture() {
   const [showWarning, setShowWarning] = useState(true)

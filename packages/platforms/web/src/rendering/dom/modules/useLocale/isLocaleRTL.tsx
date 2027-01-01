@@ -58,7 +58,7 @@ export function isLocaleRTL(locale: string): boolean {
   }
 
   let isRTL: boolean
-  if (Intl.Locale) {
+  if (typeof Intl !== 'undefined' && Intl.Locale) {
     const script = new Intl.Locale(locale).maximize().script
     isRTL = script != null && rtlScripts.has(script)
   } else {

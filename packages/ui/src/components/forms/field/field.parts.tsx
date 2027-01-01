@@ -1252,6 +1252,7 @@ const FieldLabel = createStyledHOC(
         <View
           id={id}
           accessible
+          accessibilityRole="text"
           accessibilityLabel={text}
           accessibilityState={{ disabled }}
           hitSlop={{ top: 12, bottom: 12 }}
@@ -1284,7 +1285,16 @@ const FieldLabel = createStyledHOC(
         }}
         onPress={(event: any) => {
           onPress?.(event)
-          if (!isWeb && !disabled && !event?.defaultPrevented) {
+          if (disabled || event?.defaultPrevented) return
+          // A browser can activate a labelable input directly. A composite
+          // group needs focus from its registration, without clicking a child.
+          if (
+            !isWeb ||
+            (event.currentTarget?.control === null &&
+              !event.target?.closest?.(
+                'a[href], button, input, textarea, select, [contenteditable], [role="button"], [role="link"]'
+              ))
+          ) {
             root.focusControl(association.controlId)
           }
         }}

@@ -1,5 +1,7 @@
 import type { TypographyRole } from '../../../styling/typography/typographyTokens.js';
 import type { StyleProp, ViewStyle } from '../../../styling/ports/native-host.js';
+/** Web associations for a standalone editor or a control inside Field. */
+export type SystemFieldProps = Pick<React.ComponentProps<'input'>, 'id' | 'aria-invalid' | 'aria-labelledby' | 'aria-describedby'>;
 export type ControlProps<Value> = {
     typographyRole?: TypographyRole;
     label: string;
@@ -16,6 +18,12 @@ export type NumericControlProps = ControlProps<number> & {
     step?: number;
 };
 export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
+    /** Dismiss the keyboard without changing the controlled value. */
+    ref?: React.Ref<{
+        blur(): void;
+    }>;
+    /** Use the system search appearance on iOS. */
+    type?: 'search';
     placeholder?: string;
     secureTextEntry?: boolean;
     autoFocus?: boolean;

@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { defaultConfig } from 'thestralui/presets/v6'
 import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
-import { Empty } from '@thestralui/private-ui/empty'
+import { Empty } from 'thestralui'
 import { render, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 

@@ -1,4 +1,5 @@
 'use client'
+import { useSystemField } from '../input/use-system-field'
 import { inputRange } from '@thestralui/core/controls/range'
 import {
   controlElements as html,
@@ -9,6 +10,7 @@ import {
 import type { SystemStepperProps } from './system-stepper.types'
 
 export function SystemStepper(props: SystemStepperProps) {
+  const field = useSystemField(props)
   const labels = useStepperLabels(props.label)
   const range = inputRange(props.value, props.min, props.max, props.step ?? 1)
   function button(sign: number) {
@@ -21,9 +23,9 @@ export function SystemStepper(props: SystemStepperProps) {
     return (
       <html.button
         type="button"
-        disabled={props.disabled || range.value === next}
+        disabled={field.disabled || range.value === next}
         aria-label={sign > 0 ? labels.increase : labels.decrease}
-        onClick={() => props.onValueChange(next)}
+        onClick={() => field.onValueChange(next)}
       >
         {controlSymbol(sign > 0 ? 'plus' : 'minus')}
       </html.button>
@@ -31,12 +33,7 @@ export function SystemStepper(props: SystemStepperProps) {
   }
   return (
     <Frame {...props}>
-      <html.div
-        className="stepper"
-        role="group"
-        aria-label={props.label}
-        data-testid={props.testID}
-      >
+      <html.div className="stepper" role="group" {...field.group}>
         {button(-1)}
         {props.showValue !== false && <html.span role="status">{range.value}</html.span>}
         {button(1)}

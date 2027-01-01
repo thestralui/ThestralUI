@@ -32,6 +32,12 @@ public final class ThestralGlassModule: Module {
     }
 
     View(GlassButtonView.self) {
+      AsyncFunction("focusButtonForVoiceOver") { (view: GlassButtonView) in
+        MainActor.assumeIsolated {
+          guard UIAccessibility.isVoiceOverRunning, let target = view.voiceOverTarget else { return }
+          UIAccessibility.post(notification: .layoutChanged, argument: target)
+        }
+      }
       Events("onActivate", "onControlAction", "onIntrinsicSize", "onMenuAction", "onMenuDeferred", "onMenuDisplay", "onMenuDismiss")
       Prop("measureInitialSize") { (view: GlassButtonView, pending: Bool) in
         view.measureInitialSize = pending
@@ -274,6 +280,9 @@ final class SystemWindowTintView: ExpoView {
 
 final class GlassButtonView: ExpoView {
   let button = GlassControlButton(type: .system)
+  var voiceOverTarget: UIButton? {
+    button.window != nil && button.isAccessibilityElement && !button.isHidden ? button : nil
+  }
   let onActivate = EventDispatcher()
   let onControlAction = EventDispatcher()
   let onIntrinsicSize = EventDispatcher()

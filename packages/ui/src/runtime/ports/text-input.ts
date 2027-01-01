@@ -48,6 +48,7 @@ type EditorProps = {
   selectTextOnFocus?: boolean
   secureTextEntry?: boolean
   caretHidden?: boolean
+  inputMode?: string
   keyboardType?: string
   textContentType?: string
   autoComplete?: string
@@ -78,11 +79,27 @@ export let editorConfiguration: (
   autoFocus: boolean
 } & ({ dark: boolean } | { scheme: string | null | undefined })
 
+export let registerSystemEditor: (
+  host: object,
+  dismiss: () => void
+) => {
+  onFocus(): void
+  onBlur(): void
+  unregister(): void
+}
+
 export function bindTextInput(host: {
+  registerSystemEditor: typeof registerSystemEditor
   autofillField: typeof autofillField
   contentTypes: typeof contentTypes
   editHandlers: typeof editHandlers
   editorConfiguration: typeof editorConfiguration
 }) {
-  ;({ autofillField, contentTypes, editHandlers, editorConfiguration } = host)
+  ;({
+    autofillField,
+    contentTypes,
+    editHandlers,
+    editorConfiguration,
+    registerSystemEditor,
+  } = host)
 }

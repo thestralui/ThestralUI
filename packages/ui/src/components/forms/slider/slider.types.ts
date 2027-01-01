@@ -1,4 +1,5 @@
 import type {
+  ColorTokens,
   GestureReponderEvent,
   ThestralUIElement,
 } from '../../../styling/types/types'
@@ -69,6 +70,8 @@ export interface SliderProps
     SliderEventProps {
   size?: string | number | boolean
   native?: import('@thestralui/core/controls/platform').NativeValue
+  /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+  tint?: ColorTokens | string
   name?: string
   disabled?: boolean
   orientation?: React.AriaAttributes['aria-orientation']

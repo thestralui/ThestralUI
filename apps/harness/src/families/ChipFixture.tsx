@@ -1,7 +1,6 @@
-import { Chip, TagGroup } from '@thestralui/private-ui/chip'
 import { Check } from 'thestralui/icons'
 import { useState } from 'react'
-import { Theme, YStack } from 'thestralui'
+import { Chip, TagGroup, Theme, YStack } from 'thestralui'
 
 export function ChipFixture() {
   const [topics, setTopics] = useState(['Design', 'Research', 'Writing', 'Archived'])

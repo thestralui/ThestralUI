@@ -4,6 +4,7 @@ import { createRef, type ComponentType, type ReactElement } from 'react'
 import * as ui from 'thestralui'
 import { LinearGradient } from 'thestralui/linear-gradient'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
+import * as renderList from '../../packages/integrations/rendering/legend-list/src/list'
 
 const config = ui.createThestralUI(getDefaultThestralUIConfig())
 const {
@@ -61,6 +62,21 @@ hosts(
   'View XStack YStack ZStack ContentContainer ResponsiveGrid Square Circle Surface Separator ScrollView'
 )
 hosts('KeyboardAvoidingView')
+hosts('Alert', 'div[role="status"]', undefined, { title: 'Saved' })
+hosts('AspectRatio')
+hosts('Badge', 'span[role="status"]', undefined, { count: 3 })
+hosts('Breadcrumbs', 'nav', undefined, { items: [{ label: 'Home' }] })
+hosts('Chip', 'button[aria-pressed="false"]', undefined, {
+  children: 'Travel',
+  onRemove: () => {},
+})
+hosts('TagGroup Empty', 'div[role="group"]')
+hosts('Empty.Icon', 'div[aria-hidden="true"]')
+hosts('Empty.Title', 'h2')
+hosts('Empty.Description', 'p')
+hosts('Empty.Actions')
+hosts('Kbd', 'kbd', undefined, { keys: 'K' })
+hosts('Skeleton', 'div[role="progressbar"]')
 hosts('Card Card.Header Card.Footer Card.Background CardHeader CardFooter')
 hosts('Glass Glass.Group')
 hosts('GlassButton', 'button')
@@ -312,6 +328,7 @@ hosts('Menu.TriggerGroup Menu.ScrollView')
 
 // The provider-only roots, render callbacks, and imperative APIs have no public host ref.
 const noHost = [
+  'FastList',
   'Adapt AdaptCapabilities Adapt.Contents AdaptParent AdaptPortalContents ProvideAdaptContext',
   'ClientOnly Animate AnimatePresence PresenceChild ResetPresence Configuration FontLanguage Theme ThemeUpdate MessageProvider ThestralUIProvider',
   'AlertDialog Dialog Dialog.FocusScope DialogWarningProvider DialogProvider',
@@ -394,7 +411,15 @@ async function assertHost({
       true
     )
     expect(host.classList.contains('caller-host'), name + ' lost className').toBe(true)
-    expect(host.getAttribute('aria-label')).toBe('Caller label')
+    if (name === 'Kbd') {
+      // The keycap hides its glyph from readers and renders the spoken label as text.
+      const spoken = rendered.getByText('Caller label')
+      expect(spoken.closest('kbd')).toBe(host)
+      expect(spoken.closest('[aria-hidden="true"]')).toBeNull()
+      expect(rendered.getByText('K').getAttribute('aria-hidden')).toBe('true')
+    } else {
+      expect(host.getAttribute('aria-label')).toBe('Caller label')
+    }
     expect(host.hasAttribute('gap'), name + ' leaked gap').toBe(false)
   } finally {
     rendered.unmount()
@@ -423,6 +448,39 @@ afterAll(() => {
 })
 
 test.each(cases)('$name forwards to $selector and detaches on unmount', assertHost)
+
+test('FastList separates its imperative ref from the labelled scroll host and detaches both', () => {
+  const list = createRef<ui.FastListRef>()
+  const scroll = createRef<HTMLElement | { getScrollableNode(): HTMLElement | null }>()
+  const view = render(
+    <ui.ThestralUIProvider config={config}>
+      <ui.FastList
+        ref={list}
+        refScrollView={scroll}
+        renderList={renderList}
+        accessibilityLabel="Results"
+        data={['One']}
+        renderItem={({ item }) => <ui.Text>{item}</ui.Text>}
+        style={{ height: 100 }}
+      />
+    </ui.ThestralUIProvider>
+  )
+  try {
+    const region = view.getByRole('region', { name: 'Results' })
+    const host =
+      scroll.current instanceof HTMLElement
+        ? scroll.current
+        : scroll.current?.getScrollableNode()
+    expect(host).toBe(region)
+    expect(list.current).not.toBe(host)
+    expect(list.current?.scrollToIndex).toBeTypeOf('function')
+    expect(list.current?.scrollToOffset).toBeTypeOf('function')
+  } finally {
+    view.unmount()
+  }
+  expect(list.current).toBeNull()
+  expect(scroll.current).toBeNull()
+})
 
 test('the Surface mobile option leaves web facets and markup unchanged', () => {
   const panel = (native: boolean) => (

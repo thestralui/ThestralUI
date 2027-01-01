@@ -216,6 +216,9 @@ export default function TabLayout() {
 }
 ```
 
+On iOS, system tabs mount every screen by default. Set `lazy` on
+`NavigationTabs` to mount each screen when first selected. All tab buttons
+remain available, and visited screens retain their state when you switch tabs.
 
 Each item names a child route and supplies a localized label. Items also accept
 `symbol`, `selectedSymbol`, `badge`, `accessibilityLabel`, and a `renderIcon`
@@ -265,6 +268,15 @@ Pass `NavigationSidebar` as its `sidebar`, reuse the tab items, and bind
 is 768 points. Set each tab’s `href` to its browser URL to enable link previews,
 opening a new tab, and keyboard navigation in the web sidebar. Command-K on
 macOS or Control-K on other systems activates the sidebar’s search destination.
+
+In a web sidebar, a destination with a URL is a link. An item that only calls
+`onSelect` is a button. The active destination has `aria-current="page"`.
+To let a router handle clicks, supply a link element on the item, for example
+`{ name: 'home', label: 'Home', render: <Link to="/" /> }`. The link receives
+the row's content, styles, ref and accessibility props. Forward them to a
+single anchor. The router handles that link's navigation, and `onSelect`
+still handles the search shortcut and items without a custom link.
+
 For the UIKit split controller and explicit scroll-view registration,
 include `"expo-router"` in the Expo app config’s `plugins` array, run iOS
 prebuild and install the pods, then set `nativeSplitEnabled` on

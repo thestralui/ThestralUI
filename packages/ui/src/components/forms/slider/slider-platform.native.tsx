@@ -97,6 +97,12 @@ export function useSliderPlatform(
   let active: string | undefined
   let thumb: string | undefined
 
+  function resolveColor(value: unknown) {
+    return typeof value === 'string'
+      ? String(theme[value]?.val ?? getVariableValue(value, 'color'))
+      : undefined
+  }
+
   function collect(children: React.ReactNode) {
     React.Children.forEach(children, (child) => {
       if (!React.isValidElement<SliderPart>(child)) return
@@ -105,10 +111,7 @@ export function useSliderPlatform(
       const name = isThestralUIElement(child) && child.type.staticConfig.displayName
       const style = StyleSheet.flatten(part.style)
       const background = part.backgroundColor ?? part.bg ?? style?.backgroundColor
-      const color =
-        typeof background === 'string'
-          ? String(theme[background]?.val ?? getVariableValue(background, 'color'))
-          : undefined
+      const color = resolveColor(background)
       if (child.type === parts.Track || name === 'SliderTrack') {
         const axis = vertical ? 'width' : 'height'
         trackHeight =
@@ -147,6 +150,7 @@ export function useSliderPlatform(
     })
   }
   collect(props.children)
+  active ??= resolveColor(props.tint)
   return { platform, labels, thumbs, locks, thumbSize, trackHeight, thumb, track, active }
 }
 

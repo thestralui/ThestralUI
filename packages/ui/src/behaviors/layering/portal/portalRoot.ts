@@ -22,6 +22,10 @@ function useNativeHostName(name = 'root') {
 export const usePortalHostName =
   process.env.THESTRALUI_TARGET === 'web' ? (name = 'root') => name : useNativeHostName
 
+// A full-window Portal changes the coordinate space of its descendants,
+// even when Fabric still reports their parent at the original location.
+export const NativePortalFrame = /* @__PURE__ */ createContext<string | null>(null)
+
 // The installed renderer belongs to a mounted provider. Late setup affects
 // the next app root without moving items away from this root's live host.
 export const PortalRendererContext = /* @__PURE__ */ createContext<boolean | undefined>(

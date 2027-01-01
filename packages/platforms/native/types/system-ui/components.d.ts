@@ -48,7 +48,7 @@ export declare function createSystemComponents({ NativeProgress, NativeDivider, 
     renderCard: (dark: boolean, { variant, style, ...props }: Frame & {
         variant: string;
         children?: ReactNode;
-    }) => import("react").JSX.Element;
+    }, themeFill?: string) => import("react").JSX.Element;
     renderSeparator: (dark: boolean, { vertical, opaque, style, ...props }: Frame & {
         vertical?: boolean;
         opaque?: boolean;

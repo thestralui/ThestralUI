@@ -98,7 +98,7 @@ function t(a: ${uniformKeys ? 'number[]' : '[number, number][]'}, scheme?: 'ligh
   for (const [ki, vi] of ${uniformKeys ? 'a.entries()' : 'a'}) {
     res[ks[ki] as string] = colors[vi] as string
   }
-  if (scheme) Object.defineProperty(res, Symbol.for('thestralui.theme.scheme'), { value: scheme })
+  if (scheme) Object.defineProperty(res, Symbol.for('thestralui.theme.scheme'), { value: scheme, enumerable: true })
   return res as Theme
 }
 `

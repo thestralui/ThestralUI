@@ -16,6 +16,7 @@ import { portalBinding } from './PortalRelay'
 import { getStackedZIndexProps } from '@thestralui/ui/behaviors/layering/portal/helpers'
 import {
   ManagedHostsContext,
+  NativePortalFrame,
   PortalRendererContext,
   usePortalHostName,
 } from '@thestralui/ui/behaviors/layering/portal/portalRoot'
@@ -43,6 +44,7 @@ export const Portal = (propsIn: PortalProps) => {
   const direction = useDirection(undefined, null)
   const hostName = usePortalHostName()
   const teleport = useContext(PortalRendererContext) ?? !!portalBinding?.preservesContext
+  const parentFrame = useContext(NativePortalFrame)
   const windowId = useId()
   const stackedZIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
   const zIndex = Math.max(MIN_INT32_Z_INDEX, Math.min(stackedZIndex, MAX_INT32_Z_INDEX))
@@ -73,7 +75,9 @@ export const Portal = (propsIn: PortalProps) => {
     <ZIndexHardcodedContext.Provider value={zIndex}>
       <ParentRequests.Provider value={requests}>
         <ButtonNestingContext.Provider value={!!passThrough && nested}>
-          {children}
+          <NativePortalFrame.Provider value={passThrough ? parentFrame : windowId}>
+            {children}
+          </NativePortalFrame.Provider>
         </ButtonNestingContext.Provider>
       </ParentRequests.Provider>
     </ZIndexHardcodedContext.Provider>

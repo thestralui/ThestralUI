@@ -12,7 +12,7 @@ export declare function NavigationAccessoryButton({ symbol, label, onPress, }: {
     icon: ReactNode;
     onPress: () => void;
 }): import("react").JSX.Element | null;
-export declare function NavigationTabs({ router, items, direction, accessory, hidden, selectedTintColor, iconOnly, minimizeBehavior, }: NavigationTabsProps): import("react").JSX.Element | null;
+export declare function NavigationTabs({ router, items, direction, accessory, hidden, lazy, selectedTintColor, iconOnly, minimizeBehavior, }: NavigationTabsProps): import("react").JSX.Element | null;
 /** Wrap one primary scroll view directly to register it with the owning native screen. */
 export declare function NavigationScrollContent({ children, avoidTabAccessory, embedded, obscured, }: {
     children: React.ReactElement;

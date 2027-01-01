@@ -51,6 +51,7 @@ type Props = Pick<
   style?: StyleProp<ViewStyle>
   prominent?: boolean
   selected?: boolean
+  current?: boolean
   revealInTabStrip?: boolean
   onReveal?: (node: unknown) => void
   circular?: boolean
@@ -63,6 +64,7 @@ type Props = Pick<
   tonal?: boolean
   foregroundColor?: string
   href?: string
+  render?: React.ReactElement
 }
 
 /** A shared state layer for the drawn bar, sidebar and tab destinations. */
@@ -74,6 +76,7 @@ export function NavigationButton({
   style,
   prominent,
   selected,
+  current,
   revealInTabStrip,
   onReveal,
   circular,
@@ -83,6 +86,7 @@ export function NavigationButton({
   tonal,
   foregroundColor,
   href,
+  render,
   ...props
 }: Props) {
   const {
@@ -103,7 +107,7 @@ export function NavigationButton({
     android && clipRadius !== undefined
       ? { borderRadius: clipRadius, flexShrink: 0 }
       : undefined
-  const webAnchor = Platform.OS === 'web' && href != null
+  const webAnchor = Platform.OS === 'web' && (href != null || !!render)
   const link = webAnchor && href !== ''
   const hoverFill = foregroundColor
     ? normalizeColor(foregroundColor, 0.08)
@@ -137,14 +141,19 @@ export function NavigationButton({
       {...props}
       {...(Platform.OS === 'web' && {
         accessibilityExpanded: props.accessibilityState?.expanded,
-        accessibilitySelected: props.accessibilityState?.selected,
-        accessibilityCurrent: link && selected ? 'page' : undefined,
+        accessibilitySelected:
+          props.accessibilityRole === 'tab'
+            ? props.accessibilityState?.selected
+            : undefined,
+        accessibilityPressed:
+          props.accessibilityRole === 'button'
+            ? props.accessibilityState?.selected
+            : undefined,
+        accessibilityCurrent: current ? 'page' : undefined,
+        'aria-current': current ? ('page' as const) : undefined,
       })}
-      {...(webAnchor && {
-        href,
-        'aria-current': link && selected ? ('page' as const) : undefined,
-      })}
-      onPress={activate}
+      {...(webAnchor && { href, render })}
+      onPress={render ? undefined : activate}
       onFocus={() => {
         reveal()
         setFocused(true)

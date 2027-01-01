@@ -1,5 +1,4 @@
-import { Breadcrumbs } from '@thestralui/private-ui/breadcrumbs'
-import { Theme, YStack } from 'thestralui'
+import { Breadcrumbs, Theme, YStack } from 'thestralui'
 
 export function BreadcrumbsFixture() {
   return (

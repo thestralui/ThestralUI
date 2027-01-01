@@ -171,6 +171,15 @@ private func check(_ condition: @autoclosure () -> Bool, file: StaticString = #f
   item.apply(["title": "Empty"])
   check(cell.accessoryType == .none && !item.table.allowsSelection)
   check((cell.contentConfiguration as? UIListContentConfiguration)?.image == nil)
+  item.apply(["title": "Profile", "subtitle": "Description", "dark": true,
+              "rowBackground": 0xff193052, "rowForeground": 0xfff0f4ff, "rowSecondary": 0xffb6c7ee])
+  let themed = cell.contentConfiguration as? UIListContentConfiguration
+  check(item.table.backgroundColor == inputColor(0xff193052))
+  check(cell.backgroundColor == inputColor(0xff193052))
+  check(themed?.textProperties.color == inputColor(0xfff0f4ff))
+  check(themed?.secondaryTextProperties.color == inputColor(0xffb6c7ee))
+  item.apply(["title": "Profile", "dark": false])
+  check(cell.backgroundColor != inputColor(0xff193052))
 
   let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 160, height: 1000))
   item.frame.origin.y = 100

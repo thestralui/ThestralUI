@@ -5,7 +5,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { Glass, type GlassProps } from 'thestralui/glass'
 import { GlassButton } from 'thestralui/glass/action'
-import { GlassBackdrop } from 'thestralui/glass/native'
+import { GlassBackdrop, PageIndicator } from 'thestralui/glass/native'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -407,4 +407,40 @@ test('server glass starts opaque until the transparency preference is known', ()
   expect(declared(solid.getByTestId('glass'), 'background-color')).toContain(
     'var(--background)'
   )
+})
+
+test('glass action variants stay off the DOM and leave space around titles', () => {
+  const tree = render(
+    <ThestralUIProvider config={conf} defaultTheme="light">
+      <GlassButton title="Save changes" buttonVariant="glass" leadingSystemImage="plus" />
+      <GlassButton title="Submit" buttonVariant="filled" filled paddingInline={19} />
+    </ThestralUIProvider>
+  )
+  const save = tree.getByRole('button', { name: 'Save changes' })
+  expect.soft(save).not.toHaveAttribute('buttonvariant')
+  expect.soft(save).not.toHaveAttribute('leadingsystemimage')
+  expect.soft(declared(save, 'padding-inline')).toContain('var(--t-space-3)')
+  const submit = tree.getByRole('button', { name: 'Submit' })
+  expect.soft(submit).not.toHaveAttribute('buttonvariant')
+  expect(declared(submit, 'padding-inline')).toContain('19px')
+})
+
+test('the solid page indicator uses opposite theme tokens for the track and dots', () => {
+  env.reduced = true
+  const view = render(
+    <ThestralUIProvider config={conf} defaultTheme="dark">
+      <PageIndicator
+        count={3}
+        page={1}
+        onPageChange={() => {}}
+        accessibilityLabel="Photos"
+      />
+    </ThestralUIProvider>
+  )
+  const page = view.getByRole('slider', { name: 'Photos' })
+  const dot = page.querySelector('[data-page-index="1"]')!
+  expect
+    .soft(declared(dot.firstElementChild!, 'background-color'))
+    .toContain('var(--background)')
+  expect(declared(dot.parentElement!, 'background-color')).toContain('var(--color)')
 })

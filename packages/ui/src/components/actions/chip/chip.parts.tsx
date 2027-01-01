@@ -76,7 +76,12 @@ const Action = styled(View, {
   cursor: 'web:pointer',
   backgroundColor: 'transparent hover:background-hover press:background-press',
   // Clear the enclosing surface's one-pixel border before the ring.
-  ...(isWeb && { outlineOffset: 'focus-visible:2px' }),
+  ...(isWeb && {
+    appearance: 'none',
+    borderWidth: 0,
+    padding: 0,
+    outlineOffset: 'focus-visible:2px',
+  }),
   outlineColor: 'focus-visible:outline-color',
   outlineWidth: 'focus-visible:2px',
   outlineStyle: 'focus-visible:solid',
@@ -107,7 +112,7 @@ function DecorativeIcon({ children }: React.PropsWithChildren) {
 }
 
 /** The same symbol and label order in a standard or custom chip surface. */
-export function ChipContent({
+function ChipContent({
   icon,
   trailingIcon,
   children,

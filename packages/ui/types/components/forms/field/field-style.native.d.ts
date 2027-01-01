@@ -5,6 +5,7 @@ export declare const fieldLabel: {
     readonly minHeight?: number | undefined;
     readonly minWidth?: number | undefined;
     readonly color: 'color';
+    readonly accessibilityRole: 'text';
     readonly textAlignVertical: 'center';
 };
 export declare const floatsLabel: boolean;

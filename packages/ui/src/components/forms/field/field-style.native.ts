@@ -6,6 +6,7 @@ import { nativeControlTarget } from '../../native-control-target'
 export const fieldText = { color: 'color' } as const
 export const fieldLabel = {
   ...fieldText,
+  accessibilityRole: 'text',
   ...nativeControlTarget.minimumFrame,
   textAlignVertical: 'center',
 } as const

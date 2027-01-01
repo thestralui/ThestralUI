@@ -1,6 +1,6 @@
 import { defaultConfig } from 'thestralui/presets/v6'
 import { Text, ThestralUIProvider, createThestralUI } from 'thestralui/styling'
-import { Empty } from '@thestralui/private-ui/empty'
+import { Empty } from 'thestralui'
 import { cleanup, fireEvent, render } from '@testing-library/react-native'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 

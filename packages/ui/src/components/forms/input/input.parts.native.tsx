@@ -36,6 +36,7 @@ import { styled } from '../../../styling/styled'
 import { useFieldControl, useFieldInputLabel } from '../field'
 import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { useNativeInputRef } from '../../../hooks/element/useNativeRef'
+import { useEditorDismissal } from './editor-dismissal.native'
 import { resolveMultilineInputSize, styledBody } from './input.shared'
 import type { InputExtraProps as SharedInputExtraProps } from './input.types'
 
@@ -642,7 +643,11 @@ export const Input = createStyledHOC(
           .join('. '),
       }),
       accessibilityLabel:
-        rest.accessibilityLabel ?? rest['aria-label'] ?? label ?? caption,
+        rest.accessibilityLabel ??
+        rest['aria-label'] ??
+        label ??
+        caption ??
+        field.ariaProps.accessibilityLabel,
       id,
       disabled,
       editable: !disabled && !readOnly,
@@ -826,13 +831,6 @@ type SystemEditorHandle = Pick<
   | 'measureLayout'
 >
 
-type NativeEditor = {
-  focus(binding: string): void
-  blur(binding: string): void
-  setSelection(binding: string, start: number, end: number): void
-  getNativeRef: TextInputInstance['getNativeRef']
-}
-
 type EditorEvent<Name extends 'onFocus' | 'onBlur' | 'onSelectionChange'> = Parameters<
   NonNullable<RNTextInputProps[Name]>
 >[0] & { nativeEvent: { stepContext: string } }
@@ -867,7 +865,7 @@ function SystemEditor({
     props.value ?? props.defaultValue ?? ''
   )
   if (props.value != null && props.value !== lastAccepted) setAccepted(props.value)
-  const field = React.useRef<NativeEditor>(null)
+  const { field, blur, onFocus, onBlur } = useEditorDismissal(binding)
   const disabled = props.disabled
   React.useImperativeHandle(
     ref,
@@ -880,7 +878,7 @@ function SystemEditor({
       focus: () => {
         if (!disabled) field.current?.focus(binding)
       },
-      blur: () => field.current?.blur(binding),
+      blur,
       setSelection: (start, end) => {
         if (!disabled) field.current?.setSelection(binding, start, end)
       },
@@ -891,7 +889,7 @@ function SystemEditor({
         field.current?.getNativeRef()?.measureInWindow(...args),
       measureLayout: (...args) => field.current?.getNativeRef()?.measureLayout(...args),
     }),
-    [binding, disabled, draft, props.readOnly, props.value]
+    [binding, blur, disabled, draft, field, props.readOnly, props.value]
   )
   const latest = React.useRef(0)
   const [textEventCount, acknowledge] = React.useState(0)
@@ -941,12 +939,16 @@ function SystemEditor({
         handler?.({ ...event, type, data })
       }}
       onInputFocus={(event: EditorEvent<'onFocus'>) => {
-        if (mounted.current && event.nativeEvent.stepContext === binding && !disabled)
+        if (mounted.current && event.nativeEvent.stepContext === binding && !disabled) {
+          onFocus()
           props.onFocus?.(event)
+        }
       }}
       onInputBlur={(event: EditorEvent<'onBlur'>) => {
-        if (mounted.current && event.nativeEvent.stepContext === binding)
+        if (mounted.current && event.nativeEvent.stepContext === binding) {
+          onBlur()
           props.onBlur?.(event)
+        }
       }}
       onInputSelection={(event: EditorEvent<'onSelectionChange'>) => {
         if (mounted.current && event.nativeEvent.stepContext === binding)

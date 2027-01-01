@@ -38,6 +38,25 @@ final class PresentationBridgeTests: XCTestCase {
     XCTFail("The expected UIKit presentation state was never committed")
   }
 
+  @MainActor func testDialogCloseHandlerOwnsVoiceOverThroughRemovalOnlyForItsOpening() {
+    let owner = PresentationContentView(appContext: nil)
+    owner.prefersFormSheet = true
+    owner.wantsOpen = true
+    owner.commitProps()
+    XCTAssertTrue(owner.restoresVoiceOverFocus)
+    owner.managesCloseFocus = true
+    owner.commitProps()
+    XCTAssertFalse(owner.restoresVoiceOverFocus)
+    // The close commit may clear the callback as the body leaves.
+    owner.wantsOpen = false
+    owner.managesCloseFocus = false
+    owner.commitProps()
+    XCTAssertFalse(owner.restoresVoiceOverFocus)
+    owner.wantsOpen = true
+    owner.commitProps()
+    XCTAssertTrue(owner.restoresVoiceOverFocus)
+  }
+
   @MainActor func testPendingFitWaitsForARealMeasurementIncludingZeroAndHonorsCancellation() async {
     let (window, root) = makeWindow()
     defer { window.isHidden = true }
