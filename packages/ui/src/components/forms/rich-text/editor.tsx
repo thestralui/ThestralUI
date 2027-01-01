@@ -111,7 +111,8 @@ export function createRichTextEditor({ Host, frame, parse, safeLink }: RichAdapt
       } else if (!format[command]?.isBlocking) {
         editor?.toggle(command)
       }
-      editor?.focus()
+      // Android moves the caret to the start of the selection on refocus.
+      if (!focused) editor?.focus()
     }
 
     function dismiss() {
