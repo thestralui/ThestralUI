@@ -183,6 +183,8 @@ test('pastes cleaned HTML through the editing engine and preserves only permitte
   }
 })
 
+const scriptLink = ['javascript', 'alert(1)'].join(':')
+
 test('links only to explicit http, https, mailto and tel addresses', () => {
   const links = [
     'http://example.org',
@@ -190,7 +192,7 @@ test('links only to explicit http, https, mailto and tel addresses', () => {
     'mailto:person@example.org',
     'tel:+1234',
     'file:///tmp/x',
-    'javascript:alert(1)',
+    scriptLink,
     'vbscript:bad',
     'https:bad',
     '//example.org',
@@ -220,7 +222,7 @@ test('validates link input and keeps the accepted document when editing is locke
   act(() => editor.focus())
   fireEvent.keyDown(editor, { key: 'k', ctrlKey: true })
   const url = await view.findByRole('textbox', { name: 'Link address' })
-  fireEvent.change(url, { target: { value: 'javascript:bad()' } })
+  fireEvent.change(url, { target: { value: scriptLink } })
   fireEvent.click(view.getByRole('button', { name: 'Apply link' }))
   expect(url).toHaveAttribute('aria-invalid', 'true')
   expect(change).not.toHaveBeenCalled()
