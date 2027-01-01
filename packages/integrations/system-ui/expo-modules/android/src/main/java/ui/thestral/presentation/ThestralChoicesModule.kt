@@ -31,6 +31,7 @@ import expo.modules.kotlin.records.Record
 import expo.modules.kotlin.types.OptimizedRecord
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
+import java.lang.ref.WeakReference
 
 @OptimizedRecord
 class ChoiceSnapshot : Record {
@@ -87,6 +88,14 @@ private class ChoiceRow(context: Context) : TextView(context) {
 
 private class ChoiceRows(private val nearEnd: (ChoiceSnapshot) -> Unit) : BaseAdapter(), Filterable {
   @Volatile var snapshot = ChoiceSnapshot()
+  private var popup: WeakReference<ListView>? = null
+
+  fun enterKeyboardMode() {
+    // The popup has its own window. Focusing just the editor can leave the
+    // list in touch mode, where setSelection only saves a future position.
+    popup?.get()?.takeIf { it.isShown && it.isInTouchMode }?.requestFocusFromTouch()
+  }
+
   override fun getCount() = snapshot.options.size
   override fun getItem(index: Int) = snapshot.options[index]
   // An IME may return a completion after the same position has been rebound.
@@ -111,6 +120,7 @@ private class ChoiceRows(private val nearEnd: (ChoiceSnapshot) -> Unit) : BaseAd
   override fun getFilter(): Filter = unchanged
 
   override fun getView(index: Int, recycled: View?, parent: ViewGroup): View {
+    if (parent is ListView && popup?.get() !== parent) popup = WeakReference(parent)
     val source = snapshot
     val item = getItem(index)
     val row = recycled as? ChoiceRow ?: ChoiceRow(parent.context).apply {
@@ -269,7 +279,18 @@ internal class ChoiceEditor(
   override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
     if (keyCode == KeyEvent.KEYCODE_DEL && editable && length() == 0) backspace(config.revision)
     if (keyCode == KeyEvent.KEYCODE_TAB && isPopupShowing) dismissDropDown()
+    val firstDown = keyCode == KeyEvent.KEYCODE_DPAD_DOWN && event.hasNoModifiers() &&
+      open && isPopupShowing && listSelection < 0 && !composing
     val consumed = super.onKeyDown(keyCode, event)
+    if (firstDown && isPopupShowing && listSelection < 0) {
+      val first = config.options.indexOfFirst { !it.disabled }
+      if (first >= 0) {
+        rows.enterKeyboardMode()
+        listSelection = first
+        highlight(listSelection)
+        return true
+      }
+    }
     // The framework popup stores the item listener but some versions only
     // dispatch it for Material's accessibility popup.
     if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_DPAD_UP) {

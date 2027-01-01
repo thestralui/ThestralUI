@@ -9,8 +9,6 @@ import android.widget.LinearLayout
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.material.textfield.TextInputLayout
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -19,7 +17,6 @@ import org.junit.Test
 class MaterialChoicesTest {
   private class Fixture(activity: Activity) {
     val events = mutableListOf<Map<String, Any?>>()
-    var nextKey: Int? = null
     val root = LinearLayout(activity).apply { isFocusableInTouchMode = true }
     val editor = ChoiceEditor(activity.materialTheme(), { events.add(it) }, {})
     val rows get() = requireNotNull(editor.adapter)
@@ -53,6 +50,11 @@ class MaterialChoicesTest {
       editor.showSoftInputOnFocus = false
     }
 
+    fun arrowDown() {
+      editor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN))
+      editor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN))
+    }
+
     fun click(index: Int, row: View = rows.getView(index, null, root)) {
       requireNotNull(editor.onItemClickListener).onItemClick(null, row, index, rows.getItemId(index))
     }
@@ -73,17 +75,6 @@ class MaterialChoicesTest {
         for (step in steps) {
           runner.waitForIdleSync()
           scenario.onActivity { fixture.step() }
-          // Inject through the window so the popup actually leaves touch mode.
-          fixture.nextKey?.let { key ->
-            fixture.nextKey = null
-            // The popup posts a selector reset after its first layout. Idle
-            // alone can occur before the next frame is delivered.
-            val frame = CountDownLatch(1)
-            fixture.editor.postOnAnimation { fixture.editor.postOnAnimation { frame.countDown() } }
-            assertTrue(frame.await(5, TimeUnit.SECONDS))
-            runner.waitForIdleSync()
-            runner.sendKeyDownUpSync(key)
-          }
         }
       } finally {
         if (touch && !fixture.editor.isInTouchMode) runner.setInTouchMode(true)
@@ -108,13 +99,14 @@ class MaterialChoicesTest {
       assertFalse(rows.getView(1, null, root).createAccessibilityNodeInfo().isEnabled)
       click(1)
       assertTrue(events("pick").isEmpty())
-      nextKey = KeyEvent.KEYCODE_DPAD_DOWN
+      arrowDown()
     },
     {
       assertTrue("The keyboard must stay in the search field", editor.hasFocus())
       assertTrue("Navigation must leave the popup open", editor.isPopupShowing)
-      assertEquals("Active events: ${events("active")}", 0, editor.listSelection)
-      nextKey = KeyEvent.KEYCODE_DPAD_DOWN
+      assertEquals(0, editor.listSelection)
+      assertEquals("person-0", events("active").last()["value"])
+      arrowDown()
     },
     {
       assertEquals(2, editor.listSelection)
