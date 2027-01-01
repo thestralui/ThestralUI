@@ -1,3 +1,5 @@
+'use client'
+
 export * from './actions/chip/index'
 export * from './feedback/alert/index'
 export * from './feedback/badge/index'
