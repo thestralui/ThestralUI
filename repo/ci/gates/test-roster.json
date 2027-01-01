@@ -15380,6 +15380,7 @@
         "map credits can wrap inside a narrow viewport and retain each provider link",
         "map tiles wrap the date line, clamp to the poles and reject invalid places",
         "portable media and services render the supplied accessible alternatives",
+        "the map establishes its own containing block without a page reset",
         "visible pins group at browse scale and can be opened individually after zooming"
       ],
       "tests/components/TabAdornments.native.test.tsx": [

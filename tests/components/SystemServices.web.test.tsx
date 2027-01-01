@@ -183,3 +183,17 @@ test('map credits can wrap inside a narrow viewport and retain each provider lin
     expect(getComputedStyle(second).maxWidth).toBe('100%')
   })
 })
+
+test('the map establishes its own containing block without a page reset', () => {
+  const tree = render(
+    <ThestralUIProvider config={createThestralUI(getDefaultThestralUIConfig())}>
+      <PortableMap
+        testID="map"
+        label="Places"
+        center={{ latitude: 0, longitude: 0 }}
+        markers={[]}
+      />
+    </ThestralUIProvider>
+  )
+  expect(getComputedStyle(tree.getByTestId('map')).position).toBe('relative')
+})
