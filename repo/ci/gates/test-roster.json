@@ -15204,11 +15204,13 @@
       ],
       "tests/components/SwitchNativeHost.native.test.tsx": [
         "a focus-only request targets the OS control without editing the value",
+        "a glass switch receives its thumb tint after UIKit has laid out the track",
         "explicit track and thumb colors reach the native switch",
         "layout, visibility and authored styles reach the native host",
         "name, hint, accessibility actions and hiding reach the OS control",
         "native navigation, focus and responder props survive the adapter",
-        "the OS control retains its external label reference"
+        "the OS control retains its external label reference",
+        "the iOS thumb contrasts with the current track and resets with system colors"
       ],
       "tests/components/SwitchRef.android.test.tsx": [
         "the public switch ref points at the native control and clears on detach"

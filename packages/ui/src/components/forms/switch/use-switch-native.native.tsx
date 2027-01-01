@@ -1,4 +1,5 @@
 import { ControlInput } from '../../../styling/controlInput'
+import { contrastingColor } from '../../../styling/nativeContrast'
 import {
   getNativeCapabilities,
   shouldRenderNativePlatform,
@@ -19,6 +20,7 @@ import {
   Switch as NativeSwitch,
 } from '../../../styling/ports/native-host'
 import type {
+  ColorValue,
   LayoutRectangle,
   SwitchChangeEvent,
   ViewProps,
@@ -55,6 +57,36 @@ function changeEvent(target: number, value: boolean): SwitchChangeEvent {
     isPropagationStopped: () => stopped,
     persist() {},
   }
+}
+
+function iosThumbColor(track?: ColorValue, backing?: ColorValue): ColorValue | undefined {
+  if (track == null) return
+  const color = processColor(getVariableValue(track))
+  if (typeof color === 'number' && color >>> 24 === 255) return contrastingColor(color)
+  const surface = processColor(getVariableValue(backing))
+  if (typeof color === 'number' && typeof surface === 'number')
+    return contrastingColor(color, surface)
+
+  // Dynamic colors follow UIKit even on appearance changes that don't
+  // re-render React. Leave unresolved system colors to UIKit.
+  function variant(value: unknown, key: string, scheme: string) {
+    if (typeof value === 'number') return value
+    if (!value || typeof value !== 'object' || !('dynamic' in value)) return
+    const variants = value.dynamic as Record<string, unknown>
+    const resolved = variants[key] ?? variants[scheme]
+    if (typeof resolved === 'number') return resolved
+  }
+  const dynamic: Record<string, string> = {}
+  for (const key of ['light', 'dark', 'highContrastLight', 'highContrastDark']) {
+    const dark = /dark/i.test(key)
+    const scheme = dark ? 'dark' : 'light'
+    const fill = variant(color, key, scheme)
+    if (fill != null) {
+      const base = variant(surface, key, scheme) ?? (dark ? 0 : 0xffffff)
+      dynamic[key] = contrastingColor(fill, base)
+    }
+  }
+  if (dynamic.light && dynamic.dark) return { dynamic } as unknown as ColorValue
 }
 
 function materialSwitchColors({
@@ -200,7 +232,7 @@ export function useSwitchNative(
       setFrame(event.nativeEvent.layout)
       onLayout?.(event)
     }
-    const { transform, transformOrigin, pointerEvents } =
+    const { transform, transformOrigin, pointerEvents, backgroundColor } =
       StyleSheet.flatten(switchProps.style) ?? {}
     const events = switchProps.pointerEvents ?? pointerEvents
     const acceptsTouches = events !== 'none' && events !== 'box-none'
@@ -254,6 +286,17 @@ export function useSwitchNative(
           <NativeSwitch
             ref={composedRef}
             {...switchProps}
+            // Glass replaces a thumb tint applied during initial mounting.
+            // The existing layout measurement lets Fabric set it afterwards.
+            thumbColor={
+              !frame && getNativeCapabilities().liquidGlassActive
+                ? undefined
+                : (switchProps.thumbColor ??
+                  iosThumbColor(
+                    switchProps.trackColor?.[checked ? 'true' : 'false'],
+                    switchProps.ios_backgroundColor ?? backgroundColor
+                  ))
+            }
             onLayout={measure}
             // RN forces flex-start to prevent a stretched UISwitch. Once UIKit
             // has measured the control, its intrinsic bounds let the parent
