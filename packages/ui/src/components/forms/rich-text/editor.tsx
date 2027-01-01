@@ -217,46 +217,71 @@ export function createRichTextEditor({ Host, frame, parse, safeLink }: RichAdapt
               </View>
             </View>
           )}
-          <Host
-            controlRef={controlRef}
-            frame={frame}
-            label={label}
-            testID={testID}
-            id={editorProps.id}
-            required={props.required}
-            labelledBy={editorProps['aria-labelledby']}
-            describedBy={editorProps['aria-describedby']}
-            hint={editorProps.accessibilityHint}
-            invalid={
-              !!editorProps['aria-invalid'] && editorProps['aria-invalid'] !== 'false'
-            }
-            disabled={disabled}
-            readOnly={readOnly}
-            direction={direction}
-            placeholder={placeholder}
-            color={ink}
-            accent={theme.accent?.val ?? ink}
-            muted={theme['placeholder-color']?.val ?? ink}
-            background={theme.background?.val ?? 'transparent'}
-            fontFamily={type.style.fontFamily}
-            fontSize={type.token.size}
-            lineHeight={type.token.lineHeight}
-            value={field.value}
-            onChange={change}
-            onSelection={(range) => {
-              selection.current = range
-            }}
-            onState={setFormat}
-            onShortcut={run}
-            onFocus={() => {
-              setFocused(true)
-              field.onFocus()
-            }}
-            onBlur={() => {
-              setFocused(false)
-              field.onBlur()
-            }}
-          />
+          <View position="relative">
+            <Host
+              controlRef={controlRef}
+              frame={frame}
+              label={label}
+              testID={testID}
+              id={editorProps.id}
+              required={props.required}
+              labelledBy={editorProps['aria-labelledby']}
+              describedBy={editorProps['aria-describedby']}
+              hint={editorProps.accessibilityHint}
+              invalid={
+                !!editorProps['aria-invalid'] && editorProps['aria-invalid'] !== 'false'
+              }
+              disabled={disabled}
+              readOnly={readOnly}
+              direction={direction}
+              placeholder={placeholder}
+              color={ink}
+              accent={theme.accent?.val ?? ink}
+              muted={theme['placeholder-color']?.val ?? ink}
+              background={theme.background?.val ?? 'transparent'}
+              fontFamily={type.style.fontFamily}
+              fontSize={type.token.size}
+              lineHeight={type.token.lineHeight}
+              value={field.value}
+              onChange={change}
+              onSelection={(range) => {
+                selection.current = range
+              }}
+              onState={setFormat}
+              onShortcut={run}
+              onFocus={() => {
+                setFocused(true)
+                field.onFocus()
+              }}
+              onBlur={() => {
+                setFocused(false)
+                field.onBlur()
+              }}
+            />
+            {/* The engine's iOS label can scroll out of the RTL viewport and
+              its web placeholder floats left. Keep the hint outside the document. */}
+            {direction === 'rtl' && placeholder && !field.value && (
+              <View
+                position="absolute"
+                inset={10}
+                direction={direction}
+                alignItems="flex-start"
+                pointerEvents="none"
+                aria-hidden
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                <Text
+                  {...type.text}
+                  maxWidth="100%"
+                  color="placeholder-color"
+                  textAlign="right"
+                >
+                  {placeholder}
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
       </FieldBoundary>
     )

@@ -208,6 +208,33 @@ test('links only to explicit http, https, mailto and tel addresses', () => {
   )
 })
 
+test('keeps the RTL placeholder outside the document in both looks', async () => {
+  for (const native of [false, true]) {
+    const scene = (value: string) =>
+      wrap(
+        <RichTextEditor
+          native={native}
+          direction="rtl"
+          label="ملاحظات"
+          placeholder="Write a note"
+          value={value}
+        />
+      )
+    const view = render(scene(''))
+    const editor = await view.findByRole('textbox', { name: 'ملاحظات' })
+    expect(editor).toHaveAttribute('dir', 'rtl')
+    expect(editor).toHaveAttribute('aria-placeholder', 'Write a note')
+    expect(view.getByText('Write a note')).toBeVisible()
+    expect(editor).not.toHaveTextContent('Write a note')
+    view.rerender(scene('<p>موعد</p>'))
+    await waitFor(() => expect(editor).toHaveTextContent('موعد'))
+    expect(view.queryByText('Write a note')).toBeNull()
+    view.rerender(scene(''))
+    expect(view.getByText('Write a note')).toBeVisible()
+    view.unmount()
+  }
+})
+
 test('validates link input and keeps the accepted document when editing is locked', async () => {
   const change = vi.fn()
   const scene = (readOnly: boolean) =>

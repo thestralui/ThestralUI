@@ -62,15 +62,16 @@ export function RichHost(props: RichHostProps) {
   if (failure) throw failure
   // The web engine reconstructs its document when the placeholder changes.
   // Start the replacement from the latest accepted editor value.
-  const key =
-    (props.disabled || props.readOnly ? 'locked:' : 'edit:') + (props.placeholder ?? '')
-  return Input ? <Editor key={key} {...props} Input={Input} /> : null
+  const prompt = props.direction === 'rtl' ? '' : (props.placeholder ?? '')
+  const key = (props.disabled || props.readOnly ? 'locked:' : 'edit:') + prompt
+  return Input ? <Editor key={key} {...props} Input={Input} prompt={prompt} /> : null
 }
 
 function Editor({
   Input,
+  prompt,
   ...props
-}: RichHostProps & { Input: typeof EnrichedTextInput }) {
+}: RichHostProps & { Input: typeof EnrichedTextInput; prompt: string }) {
   const { value, controlRef, disabled, readOnly, frame: Frame } = props
   const input = useRef<EnrichedTextInputInstance>(null)
   const [initial] = useState(() => wrap(value))
@@ -130,11 +131,15 @@ function Editor({
         ref={input}
         defaultValue={initial}
         editable={editable}
-        placeholder={props.placeholder}
+        placeholder={prompt}
         testID={props.testID}
         nativeID={props.id}
         accessibilityLabel={props.label}
-        accessibilityHint={props.hint}
+        accessibilityHint={
+          !prompt && props.placeholder && !value
+            ? [props.placeholder, props.hint].filter(Boolean).join('. ')
+            : props.hint
+        }
         accessibilityState={{ disabled }}
         placeholderTextColor={props.muted}
         cursorColor={props.accent}
