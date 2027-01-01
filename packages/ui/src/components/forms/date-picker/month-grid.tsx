@@ -12,6 +12,7 @@ import { useControlTypography } from '../../../styling/typography/useControlTypo
 import { PresentationButton } from '../../actions/button/presentation-button'
 import { DrawnControlSymbol } from '../../media/icon/drawn-control-symbol'
 import { ScrollView } from '../../layout/scroll-view'
+import { revealChoice } from '../select/reveal-choice'
 import { minimumControlSize } from '../../overlays/presentation/presentation-metrics'
 import type { Edit } from '../../control.types'
 import {
@@ -225,11 +226,9 @@ export function MonthGrid(props: Props) {
       <View
         key={key}
         paddingBottom={4}
-        onLayout={(event) => {
-          if (!active) return
-          const { y, height } = event.nativeEvent.layout
-          list.current?.scrollTo({ y: Math.max(0, y - height * 2), animated: false })
-        }}
+        onLayout={
+          active ? ({ nativeEvent: { layout } }) => revealChoice(list, layout) : undefined
+        }
       >
         {button}
       </View>

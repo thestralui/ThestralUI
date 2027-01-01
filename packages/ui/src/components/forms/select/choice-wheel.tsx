@@ -18,6 +18,7 @@ import { PresentationButton } from '../../actions/button/presentation-button'
 import { ScrollView } from '../../layout/scroll-view'
 import { DrawnControlSymbol } from '../../media/icon/drawn-control-symbol'
 import { nativeControlTarget } from '../../native-control-target'
+import { revealChoice } from './reveal-choice'
 import { enabledRow, findPrefix, snapRow, type WheelOption } from './choice-wheel.model'
 
 type ChoiceWheelProps = {
@@ -290,11 +291,7 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
                 tabIndex={-1}
                 onLayout={
                   list && i === index
-                    ? ({ nativeEvent: { layout } }) =>
-                        scroller.current?.scrollTo({
-                          y: Math.max(0, layout.y - layout.height * 2),
-                          animated: false,
-                        })
+                    ? ({ nativeEvent: { layout } }) => revealChoice(scroller, layout)
                     : undefined
                 }
                 height={list ? undefined : extent}
