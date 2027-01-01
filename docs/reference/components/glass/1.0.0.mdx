@@ -383,7 +383,7 @@ For a short, noninteractive HTML document, use `source={{ html, accessibility: '
 
 For consistent HTTP error and retry states on Safari, pass the host's same-origin request function as `loadDocument`. The reader forwards a cancellation signal and resolves relative links and assets against the response URL. An ordinary URI uses the browser's direct iframe when no loader is supplied. Browser isolation limits the status and history a reader can observe for a foreign origin.
 
-On iOS and Android, inline HTML has a transparent canvas so an authored document can share its sheet's background. Set the document's text colors for the surrounding appearance. Remote pages use the platform browser's canvas, including when the app overrides the system appearance.
+On iOS, plain inline HTML follows the surrounding appearance. Documents that set text colors get a light canvas by default. Declare a `color-scheme` for HTML designed to share the surrounding surface and adapt its text colors. Remote pages use the platform browser's canvas, including when the app overrides the system appearance.
 
 ```tsx
 <WebView

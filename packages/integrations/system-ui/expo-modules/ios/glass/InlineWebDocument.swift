@@ -18,7 +18,14 @@ final class InlineWebDocument: NSObject, WKURLSchemeHandler {
       directive += #"<meta name="viewport" content="width=device-width, initial-scale=1">"#
     }
     if html.range(of: "color-scheme", options: .caseInsensitive) == nil {
-      directive += #"<meta name="color-scheme" content="light dark">"#
+      // Plain content can use the host's appearance. A document with its
+      // own ink needs WebKit's light canvas unless it declares theme support.
+      let ink = #"(?:^|[\s;{'\"])color\s*[:=]|<body\s[^>]*?\btext\s*="#
+      if html.range(of: ink, options: options) == nil {
+        directive += #"<meta name="color-scheme" content="light dark">"#
+      } else {
+        directive += "<style>:where(html){background-color:Canvas}</style>"
+      }
     }
     guard !directive.isEmpty else { return html }
     var document = html
