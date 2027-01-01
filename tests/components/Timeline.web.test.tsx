@@ -26,6 +26,7 @@ test('preserves the order of 200 events and formats dates without a progress bar
   const rows = view.getAllByRole('listitem')
   expect(rows).toHaveLength(200)
   expect(rows[0]).toHaveAccessibleName(/Event 0, Received.*२०२६/)
+  expect(view.getAllByText(/२०२६/)[0]).not.toHaveTextContent('Received')
   expect(rows[199]).toHaveAccessibleName(/Event 199/)
   expect(view.queryByRole('progressbar')).toBeNull()
 })
