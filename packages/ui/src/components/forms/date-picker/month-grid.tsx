@@ -4,6 +4,7 @@ import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
 import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
+import { useDidFinishSSR } from '../../../runtime/hydration'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
@@ -46,7 +47,9 @@ export function MonthGrid(props: Props) {
   const rtl = direction === 'rtl'
   const first = weekStart(locale, props.firstDayOfWeek)
   const range = bounds(props, true)
-  const [cursor, setCursor] = useState(() => atNoon(value ?? new Date()))
+  const ready = useDidFinishSSR()
+  const [today] = useState(() => new Date())
+  const [cursor, setCursor] = useState(() => atNoon(value ?? today))
   const [panel, setPanel] = useState<'months' | 'years'>()
   const [width, setWidth] = useState<number>()
   const focus = useRef<ThestralUIElement>(null)
@@ -67,6 +70,10 @@ export function MonthGrid(props: Props) {
       width > 0 &&
       width < 7 * (isWeb ? Math.max(32, type.token.size * 2) : minimumControlSize))
   const dayGap = props.system && width && width >= minimumControlSize * 7 + 24 ? 4 : 0
+  const diameter = Math.min(
+    minimumControlSize - 4,
+    width ? Math.floor((width - 6 * dayGap) / 7) - 2 : minimumControlSize
+  )
   const previous = useLeafMessage('date.previousMonth', 'Previous month')
   const next = useLeafMessage('date.nextMonth', 'Next month')
   const chooseMonth = useLeafMessage('date.chooseMonth', 'Choose month')
@@ -145,6 +152,7 @@ export function MonthGrid(props: Props) {
     const finish = sameDay(day, end)
     const middle = !!(value && end && day > atNoon(value) && day < atNoon(end))
     const marked = !!(start || finish)
+    const current = ready && sameDay(day, today)
     const locked = disabled || limit(day, range) !== day
     const text = full?.format(day) ?? key
     const title = [
@@ -155,6 +163,14 @@ export function MonthGrid(props: Props) {
     ]
       .filter(Boolean)
       .join(', ')
+    const number = numbers.format(day.getDate())
+    const caption = (
+      <Text {...type.text} textAlign="center" color={marked ? 'background' : 'color'}>
+        {crowded
+          ? (short?.format(day) ?? day.toDateString().slice(0, 3)) + ' ' + number
+          : number}
+      </Text>
+    )
     const button = (
       <PresentationButton
         key={key}
@@ -163,24 +179,25 @@ export function MonthGrid(props: Props) {
         data-day={key}
         aria-label={title}
         accessibilityLabel={title}
+        aria-current={current ? 'date' : undefined}
         aria-pressed={marked || middle}
         accessibilityState={{ selected: marked || middle, disabled: locked || readOnly }}
         tabIndex={active ? 0 : -1}
         disabled={locked}
         opacity={locked ? 0.38 : 1}
         minWidth={0}
-        alignSelf={marked && !crowded ? 'center' : 'stretch'}
-        width={marked && !crowded ? '100%' : undefined}
-        maxWidth={marked && !crowded ? minimumControlSize : undefined}
+        alignSelf="stretch"
         minHeight={minimumControlSize}
-        borderRadius={middle ? 0 : marked ? 24 : 8}
-        borderWidth={props.system || marked ? 1 : 0}
-        borderColor={marked ? 'color' : 'border-color'}
+        borderRadius={8}
+        borderWidth={crowded && current && !marked ? 1 : 0}
+        borderColor="color"
         backgroundColor={
-          marked
+          crowded && marked
             ? 'color'
-            : middle
-              ? 'color/15'
+            : middle || marked
+              ? crowded
+                ? 'color/15'
+                : 'transparent'
               : 'background hover:background-hover press:background-press'
         }
         onFocus={() => {
@@ -199,22 +216,36 @@ export function MonthGrid(props: Props) {
           }
         }}
       >
-        <Text {...type.text} textAlign="center" color={marked ? 'background' : 'color'}>
-          {crowded ? text : numbers.format(day.getDate())}
-        </Text>
+        {!crowded && (marked || current) ? (
+          <View
+            width={diameter}
+            height={diameter}
+            borderRadius={diameter / 2}
+            borderWidth={marked ? 0 : 1}
+            borderColor="color"
+            backgroundColor={marked ? 'color' : 'transparent'}
+            justifyContent="center"
+            alignItems="center"
+            pointerEvents="none"
+          >
+            {caption}
+          </View>
+        ) : (
+          caption
+        )}
       </PresentationButton>
     )
     if (!crowded) {
       return (
         <View key={key} flex={1} minWidth={0}>
-          {marked && value && end && !sameDay(value, end) && (
+          {(middle || (marked && value && end && !sameDay(value, end))) && (
             <View
               pointerEvents="none"
               position="absolute"
               alignSelf={start ? 'flex-end' : 'flex-start'}
-              width="50%"
-              top={0}
-              bottom={0}
+              width={middle ? '100%' : '50%'}
+              top={(minimumControlSize - diameter) / 2}
+              height={diameter}
               backgroundColor="color/15"
             />
           )}

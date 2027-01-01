@@ -4,8 +4,8 @@ import { DateRangePicker, type DateRange } from 'thestralui/date-range-picker'
 
 export function DateRangePickerFixture() {
   const [stay, setStay] = useState<DateRange | null>(() => ({
-    start: new Date(2024, 11, 30),
-    end: new Date(2024, 11, 31),
+    start: new Date(2024, 11, 16),
+    end: new Date(2024, 11, 20),
   }))
   return (
     <YStack gap={20}>

@@ -14,3 +14,21 @@ test('a single day stays in the tab order across months', async ({ page }) => {
   ).toHaveCount(1)
   await expect(page.getByTestId('departure-summary')).toHaveText('Choose a date')
 })
+
+test('the calendar and closed range follow the page direction before interaction', async ({
+  page,
+}) => {
+  await page.route('**/?*', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace('<html ', '<html dir="rtl" ')
+    await route.fulfill({ response, body })
+  })
+  const left = (id: string) =>
+    page.getByTestId(id).evaluate((node) => node.getBoundingClientRect().left)
+  await setupPage(page, { type: 'useCase', name: 'CalendarCase' })
+  expect(await left('arrival-2024-02-28')).toBeGreaterThan(
+    await left('arrival-2024-02-29')
+  )
+  await setupPage(page, { type: 'useCase', name: 'DateRangePickerCase' })
+  expect(await left('stay')).toBeGreaterThan(await left('stay-clear'))
+})
