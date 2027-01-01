@@ -7959,12 +7959,12 @@ SwipeActionRow = export declare function SwipeActionRow({ fallback, onOpen }: Sw
 SymbolEffect = export type SymbolEffect = 'bounce' | 'pulse' | 'replace';
 SystemCard = SystemCard: (_props: SystemCardProps) => ReactElement | null
 SystemColorWell = export declare function SystemColorWell(props: SystemColorWellProps): import("react").JSX.Element;
-SystemColorWellProps = export type SystemColorWellProps = ControlProps<string> & {
+SystemColorWellProps = export type SystemColorWellProps = ControlProps<string> & SystemFieldProps & {
     /** Size the Material button to its swatch and value in a wrapping row. */
     androidFitContent?: boolean;
 };
 SystemDatePicker = export declare function SystemDatePicker(props: SystemDatePickerProps): import("react").JSX.Element;
-SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> & {
+SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> & SystemFieldProps & {
     mode?: 'date' | 'time' | 'datetime';
     presentation?: 'compact' | 'inline' | 'wheels';
     minimumDate?: Date;
@@ -7979,7 +7979,7 @@ SystemPickerOption = export type SystemPickerOption = {
     value: string;
     testID?: string;
 };
-SystemPickerProps = export type SystemPickerProps = ChoiceProps & {
+SystemPickerProps = export type SystemPickerProps = ChoiceProps & SystemFieldProps & {
     presentation?: 'menu' | 'wheel' | 'inline';
     /** Maximum columns for Android inline choices. Long labels keep one column. */
     androidInlineColumns?: 1 | 2;
@@ -8009,7 +8009,7 @@ SystemSliderProps = export type SystemSliderProps = NumericControlProps & {
     androidValueText?: string;
 };
 SystemStepper = export declare function SystemStepper(props: SystemStepperProps): import("react").JSX.Element;
-SystemStepperProps = export type SystemStepperProps = NumericControlProps & {
+SystemStepperProps = export type SystemStepperProps = NumericControlProps & SystemFieldProps & {
     showValue?: boolean;
 };
 SystemSymbol = export declare function SystemSymbol({ children }: SystemSymbolProps & {

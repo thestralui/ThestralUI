@@ -15237,6 +15237,18 @@
         "independent native radio cells share an ordered group and retain external label fallbacks",
         "the system slider reports contact separately from edits and ignores stale bindings"
       ],
+      "tests/components/SystemInputFields.web.test.tsx": [
+        "Field validates controlled changes, submits typed values and excludes disabled controls",
+        "amount associates the Field label and visible messages with the widget",
+        "calendar associates the Field label and visible messages with the widget",
+        "color associates the Field label and visible messages with the widget",
+        "date associates the Field label and visible messages with the widget",
+        "menu associates the Field label and visible messages with the widget",
+        "moving between the calendar and time input stays inside one Field",
+        "options associates the Field label and visible messages with the widget",
+        "standalone system fields accept an external ID, name and error",
+        "wheel associates the Field label and visible messages with the widget"
+      ],
       "tests/components/SystemInputs.android.test.tsx": [
         "Android Arabic role metrics update when the system font scale changes",
         "Material 'SystemSlider' reconciles a reversed burst and discards disabled edits on an offset grid",

@@ -1,11 +1,11 @@
 'use client'
+import { useSystemField } from '../input/use-system-field'
 import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { useState, type KeyboardEvent } from 'react'
 import { fieldValue, calendarFocus } from '../../../runtime/ports/input-controls'
 import {
   controlElements as html,
   Frame,
-  common,
   controlSymbol,
   useCalendarSettings,
 } from '../input/input-controls'
@@ -98,12 +98,7 @@ function Calendar(props: SystemDatePickerProps) {
     renderer.requestFrame(() => focus(key))
   }
   return (
-    <html.div
-      className="calendar"
-      role="group"
-      aria-label={props.label}
-      data-testid={props.testID}
-    >
+    <html.div className="calendar">
       <html.div className="month">
         {[previous, month, next].map((date, i) =>
           i === 1 ? (
@@ -172,12 +167,13 @@ function Calendar(props: SystemDatePickerProps) {
 }
 
 export function SystemDatePicker(props: SystemDatePickerProps) {
-  const { mode = 'date', value, minimumDate, maximumDate, onValueChange } = props
+  const field = useSystemField(props)
+  const { mode = 'date', value, minimumDate, maximumDate } = props
   const inline = props.presentation === 'inline' && mode !== 'time'
   const fieldMode = inline ? 'time' : mode
   function change(date: Date) {
     if (Number.isFinite(+date))
-      onValueChange(
+      field.onValueChange(
         new Date(
           Math.max(
             minimumDate?.getTime() ?? -Infinity,
@@ -192,17 +188,19 @@ export function SystemDatePicker(props: SystemDatePickerProps) {
       ? formatField(date, fieldMode)
       : undefined
   return (
-    <Frame {...props}>
+    <Frame {...props} group={inline ? { ...field.group, role: 'group' } : undefined}>
       {inline && (
         <Calendar
           key={value.getFullYear() + '-' + value.getMonth()}
           {...props}
+          disabled={field.disabled}
           onValueChange={change}
         />
       )}
       {(!inline || mode === 'datetime') && (
         <html.input
-          {...common(props)}
+          {...(inline ? field.aria : field.widget)}
+          disabled={field.disabled}
           data-testid={inline && props.testID ? props.testID + '-time' : props.testID}
           className="field"
           type={fieldMode === 'datetime' ? 'datetime-local' : fieldMode}

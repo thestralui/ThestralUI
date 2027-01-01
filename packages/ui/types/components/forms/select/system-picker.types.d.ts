@@ -1,4 +1,4 @@
-import type { ControlProps } from '../input/input-control-types.js';
+import type { ControlProps, SystemFieldProps } from '../input/input-control-types.js';
 export type SystemPickerOption = {
     disabled?: boolean;
     label: string;
@@ -10,7 +10,7 @@ export type ChoiceProps = ControlProps<string> & {
     fullWidth?: boolean;
     options: readonly SystemPickerOption[];
 };
-export type SystemPickerProps = ChoiceProps & {
+export type SystemPickerProps = ChoiceProps & SystemFieldProps & {
     presentation?: 'menu' | 'wheel' | 'inline';
     /** Maximum columns for Android inline choices. Long labels keep one column. */
     androidInlineColumns?: 1 | 2;

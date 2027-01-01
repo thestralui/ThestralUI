@@ -93,23 +93,25 @@ const styles = `
 `
 
 type FrameProps = Pick<SystemPickerProps, 'style' | 'direction' | 'typographyRole'> & {
+  group?: JSX.IntrinsicElements['div']
   children: ReactNode | ((scheme: 'light' | 'dark' | undefined) => ReactNode)
 }
 
-export function Frame({ style, direction, children, typographyRole }: FrameProps) {
+export function Frame({ style, direction, children, typographyRole, group }: FrameProps) {
   const typography = useControlTypography(typographyRole)
   const scheme = useThemeScheme()
   const dir = useDirection(direction)
   return (
     <View style={style}>
       {getStyleTags([['', '', 'system-inputs', undefined, [styles]]])}
-      <html.div
+      <controlElements.div
+        {...group}
         className="t-input-control"
         style={{ ...typography.style, colorScheme: scheme }}
         dir={dir}
       >
         {typeof children === 'function' ? children(scheme) : children}
-      </html.div>
+      </controlElements.div>
     </View>
   )
 }
