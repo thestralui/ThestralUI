@@ -8,12 +8,7 @@ import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useControllableState } from '../../../hooks/use-controllable-state'
 import { useDirection } from '../../../hooks/use-direction'
 import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
-import {
-  isAndroid,
-  isIos,
-  isWeb,
-  useIsomorphicLayoutEffect,
-} from '../../../runtime/environment'
+import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
@@ -82,7 +77,7 @@ export function Combobox(props: ComboboxProps) {
   const large = useAccessibleLayout()
   const { height } = useWindowDimensions()
   const iconSize = large ? 28 : Math.max(18, typography.token.size)
-  const searchIcon = inline && !(isIos && system)
+  const searchIcon = inline && (isWeb || !system)
   const field = useSelectionField<{ focus(): void }>(props, system)
   const { values, disabled, readOnly, editorProps, controlRef } = field
   const [expanded, setExpanded] = useControllableState({
@@ -297,7 +292,12 @@ export function Combobox(props: ComboboxProps) {
   function editor(inside: boolean) {
     const visible = inside === inDialog
     return (
-      <View flexDirection="row" alignItems="center" gap={4}>
+      <View
+        flexDirection="row"
+        alignItems="center"
+        gap={4}
+        paddingInlineStart={inline && !searchIcon ? iconSize + 20 : 0}
+      >
         <Input
           {...editorProps}
           ref={(target) => {
@@ -350,7 +350,7 @@ export function Combobox(props: ComboboxProps) {
           minHeight={48}
           fontSize={typography.token.size}
         />
-        {searchIcon && <Magnifier size={iconSize} rtl={direction === 'rtl'} />}
+        {inline && <Magnifier size={iconSize} rtl={direction === 'rtl'} />}
         {visible && clearButton}
       </View>
     )

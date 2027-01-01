@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
+import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
 import { Checkbox } from '../../forms/checkbox/checkbox.skin'
 import { RadioGroup } from '../../forms/radio-group/radio-group.skin'
@@ -43,9 +44,7 @@ function Choice({
       checked={checked === 'mixed' ? 'indeterminate' : checked}
       disabled={disabled}
       onCheckedChange={onPress}
-    >
-      <Checkbox.Indicator />
-    </Checkbox>
+    />
   )
 }
 
@@ -117,6 +116,8 @@ function data<T>(table: Table<T>, column: Column<T>, row: TableRow<T>): ReactNod
 function Records<T>({ table }: { table: Table<T> }) {
   const { layout, system, visible, selection, selector, testID } = table
   const columns = [...layout.start, ...layout.end, ...layout.center]
+  const caption = useControlTypography('footnote')
+  const large = useAccessibleLayout()
   return (
     <View testID={testID && testID + '-records'} gap={8}>
       <View flexDirection="row" flexWrap="wrap" gap={8} alignItems="center">
@@ -127,22 +128,42 @@ function Records<T>({ table }: { table: Table<T> }) {
           </View>
         ))}
       </View>
-      <ScrollView maxHeight={400} nestedScrollEnabled>
+      <ScrollView maxHeight={320} nestedScrollEnabled>
         {visible.map((row) => (
           <View
             key={row.id}
+            flexDirection="row"
+            alignItems="flex-start"
             paddingVertical={12}
             gap={8}
             borderBottomWidth={1}
             borderColor="border-color"
           >
-            <View accessible accessibilityLabel={rowLabel(table, row)} gap={8}>
+            <Choice
+              choice={selector(row)}
+              single={selection === 'single'}
+              system={system}
+            />
+            <View
+              accessible
+              accessibilityLabel={rowLabel(table, row)}
+              flex={1}
+              flexDirection="row"
+              flexWrap="wrap"
+              gap={8}
+            >
               {columns.map((c) => (
-                <View key={c.id} gap={2}>
+                <View
+                  key={c.id}
+                  flexBasis={c.pin && !large ? 96 : '100%'}
+                  flexGrow={1}
+                  maxWidth="100%"
+                  gap={2}
+                >
                   <Text
-                    color="color"
+                    color="color-10"
                     fontWeight="600"
-                    {...table.text.text}
+                    {...caption.text}
                     textAlign={textAlign(table, c)}
                   >
                     {c.header}
@@ -151,16 +172,17 @@ function Records<T>({ table }: { table: Table<T> }) {
                 </View>
               ))}
             </View>
-            <Choice
-              choice={selector(row)}
-              single={selection === 'single'}
-              system={system}
-            />
           </View>
         ))}
       </ScrollView>
     </View>
   )
+}
+
+// Reserve the native button's insets and sort mark before deciding how much
+// room the unpinned band has. Its width must stay stable as sorting changes.
+function cellWidth<T>(table: Table<T>, column: Column<T>) {
+  return Math.max(table.layout.width(column), canSort(column) ? 144 : 0)
 }
 
 function Bands<T>({ table }: { table: Table<T> }) {
@@ -210,7 +232,7 @@ function Bands<T>({ table }: { table: Table<T> }) {
             {columns.map((c) => (
               <View
                 key={c.id}
-                width={layout.width(c)}
+                width={cellWidth(table, c)}
                 paddingHorizontal={8}
                 paddingVertical={8}
                 accessible={row ? c === first : undefined}
@@ -256,9 +278,12 @@ function Bands<T>({ table }: { table: Table<T> }) {
 
 export function Grid<T>({ table, width }: { table: Table<T>; width: number }) {
   const large = useAccessibleLayout()
-  const { leading, trailing } = table.layout
-  const bands = table.layout.columns.map((c) => [c.id, c.pin, table.layout.width(c)])
-  const compact = large || (width > 0 && width - leading - trailing < 96)
+  const pinned = table.layout.columns.reduce(
+    (sum, c) => sum + (c.pin ? cellWidth(table, c) : 0),
+    table.selecting ? selectorWidth : 0
+  )
+  const bands = table.layout.columns.map((c) => [c.id, c.pin, cellWidth(table, c)])
+  const compact = large || (width > 0 && width - pinned < 96)
   return (
     <View gap={8}>
       <Text {...table.text.text} accessibilityRole="header" color="color">

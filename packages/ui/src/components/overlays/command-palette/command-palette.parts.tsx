@@ -110,9 +110,9 @@ export function CommandPalette(props: CommandPaletteProps) {
             <Dialog.Overlay backgroundColor="shadow-color" opacity={0.45} />
             <Dialog.Content
               direction={direction}
-              width={isWeb ? '90%' : '100%'}
+              width={!isWeb && system ? '100%' : '90%'}
               maxWidth={520}
-              maxHeight="90%"
+              {...(isWeb && { maxHeight: '90%' })}
               gap={12}
               padding={16}
               aria-label={label}

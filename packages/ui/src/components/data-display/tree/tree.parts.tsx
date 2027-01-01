@@ -226,7 +226,7 @@ export function Tree(props: TreeProps) {
         alignItems="center"
         opacity={locked ? 0.5 : 1}
         borderRadius={system ? 2 : 8}
-        backgroundColor={selected ? 'color/10' : 'transparent'}
+        backgroundColor={selected && (!system || isWeb) ? 'color/10' : 'transparent'}
         minHeight={48}
       >
         {toggle}
