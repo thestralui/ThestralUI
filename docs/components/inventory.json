@@ -2440,6 +2440,25 @@
     ]
   },
   {
+    "id": "media-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/media-picker:MediaPicker",
+      "thestralui/media-picker/expo:choosePhoto",
+      "thestralui/media-picker/expo:recoverPhoto"
+    ],
+    "doc": "docs/reference/components/media-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/MediaPickerFixture.tsx",
+      "apps/harness/src/usecases/MediaPickerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/MediaPicker.web.test.tsx",
+      "tests/e2e/native/MediaPicker.test.ts",
+      "tests/web/MediaPicker.test.tsx"
+    ]
+  },
+  {
     "id": "menu",
     "owner": "thestral-ui",
     "exports": [

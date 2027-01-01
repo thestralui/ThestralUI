@@ -241,6 +241,8 @@
     "./label": "./types/entries/label.js",
     "./linear-gradient": "./types/entries/gradient.js",
     "./list-item": "./types/entries/list-item.js",
+    "./media-picker": "./types/entries/media-picker.js",
+    "./media-picker/expo": "./types/entries/media-picker/expo.js",
     "./menu": "./types/entries/menu.js",
     "./package.json": "./package.json",
     "./performance": "./types/entries/performance.js",

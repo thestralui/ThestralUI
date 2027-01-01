@@ -14,13 +14,27 @@
       "userInterfaceStyle": "automatic"
     },
     "android": {
-      "package": "com.thestralui.thestraluitestapp"
+      "package": "com.thestralui.thestraluitestapp",
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "experiments": {
       "tsconfigPaths": false
     },
     "plugins": [
       "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo or video to attach to your selection.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "../../devtools/native-ci/plugins/context-menu-warnings",
       "../../tests/e2e/native/plugins/detox-metro-port",
       "../../tests/e2e/native/plugins/detox-skip-splash",

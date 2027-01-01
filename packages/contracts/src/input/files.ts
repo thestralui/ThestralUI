@@ -20,6 +20,7 @@ export type PickResult =
   | { status: 'error'; error: PickError }
   | { status: 'picked'; assets: readonly PickedAsset[] }
 export type Choose<R> = (request: R) => Promise<PickResult>
+export type MediaRequest = { kind: 'image' | 'video' | 'both'; limit: number }
 export type FileRequest = { types: readonly string[]; limit: number }
 
 export type FileHost = {

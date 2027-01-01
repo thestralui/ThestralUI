@@ -1,0 +1,156 @@
+---
+title: MediaPicker
+name: media-picker
+description: Choose photos and videos from the system library and review the selection before submitting.
+component: MediaPicker
+package: media-picker
+---
+
+Use MediaPicker to choose an existing photo, a video or a mix of both. People
+can review the file names and image previews and remove individual items.
+The example keeps the photos on your device.
+
+<LiveExample name="media-picker" />
+
+[View the example source and prop types](/components/media-picker/).
+
+## Choose a profile photo
+
+On the web, import `MediaPicker` from `thestralui/media-picker` and omit
+`choose` to use the browser's file chooser. For an Expo SDK 58 phone app, add
+the optional peer with `npx expo install expo-image-picker`, configure the
+permissions below and rebuild your app. Pass the library's `choosePhoto`
+adapter in either look. The adapter export is `undefined` on the web, so you
+can share the same component across platforms.
+
+```tsx
+import { MediaPicker } from 'thestralui/media-picker'
+import { choosePhoto } from 'thestralui/media-picker/expo'
+
+export function ProfilePhoto() {
+  return (
+    <MediaPicker
+      label="Profile photo"
+      kind="image"
+      choose={choosePhoto}
+      maxBytesPerFile={5_000_000}
+    />
+  )
+}
+```
+
+## Configure phone permissions
+
+Both looks open the system picker. The adapter lets the user choose individual
+items without requesting access to the entire library first. For an app that
+only picks existing media, merge these settings into your Expo app config.
+The permission blocks apply to the entire app. Preserve permissions that
+other features, such as a camera, actually need.
+
+```json
+{
+  "expo": {
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo or video for your trip journal.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "android": {
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    }
+  }
+}
+```
+
+Localize the iOS Photos usage description for your app. This flow needs no
+add-only Photos permission or Android `READ_MEDIA_*` permissions. The adapter
+uses the high-quality video export preset on iOS, which can convert video to
+H.264 with AAC audio. It does not open the camera, edit media, return paired
+Live Photos or upload files.
+
+## Handle selection and limits
+
+The value is an ordered array of `PickedAsset` objects. A named
+[Field](/docs/components/field/) submits the accepted array once, starting
+with an empty list. Use `value` with `onValueChange` to control the selection.
+Keeping the previous value declines a replacement. Cancelling, losing access
+or failing validation also leaves the previous selection intact.
+
+Each selection replaces the entire list. The default is one item. Use
+`multiple` to allow up to ten, or set `maxFiles` to an integer from 1 to 100.
+The picker checks the count, media kind and per-file size in that order.
+One invalid item rejects the whole selection. A byte limit rejects an unknown
+size. A zero-byte file has a known size. Verify the contents at the destination.
+
+Check `asset.source` before using the file. Web assets expose a browser `file`,
+and device assets expose a temporary `uri`. Copy temporary files into durable
+storage before queueing uploads. Use the opaque `id` as the key. Names, MIME
+types, dimensions and video durations can be missing. Video previews show a
+placeholder with the duration when available.
+
+For a custom chooser, implement `Choose<MediaRequest>`. The request contains
+`kind` and `limit`. Return a promise for a `PickResult` with status
+`picked` and `assets`, `cancelled`, or `error` and a `PickError`. Translate
+`media.choose`, `media.replace`, `media.video` and `pick.*` through
+`MessageProvider`.
+
+## Recover an Android selection
+
+Android can recreate the activity while the picker is open. If your app
+supports recovery, wrap `choosePhoto` on Android. Persist a unique request ID
+and the target field before launching the chooser. Clear the record when the
+request finishes normally, including cancellation and failure.
+
+At startup, before opening any new picker, call `recoverPhoto` from
+`thestralui/media-picker/expo` once with the outstanding ID. Pass `null` if
+there is no saved request so the adapter can discard an orphan. The returned
+promise resolves to `null` or an object containing `requestId` and `result`.
+Discard a result if its ID no longer matches the saved request or the target
+field has changed. Recheck the count, media kind and size limits before
+accepting recovered assets. Clear the saved record after handling the result.
+
+## API reference
+
+### MediaPicker
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the field.' },
+    { name: 'choose', type: 'Choose<MediaRequest>', description: 'Phone adapter or custom chooser. Browsers supply a file input by default.' },
+    { name: 'kind', type: "'image' | 'video' | 'both'", description: 'Choose photos, videos or both. Defaults to both.' },
+    { name: 'multiple', type: 'boolean', description: 'Allow more than one file in a selection.' },
+    { name: 'maxFiles', type: 'number', description: 'Multiple selection limit from 1 to 100. Defaults to 10.' },
+    { name: 'maxBytesPerFile', type: 'number', description: 'Maximum size of each file in bytes. Omit for no size limit.' },
+    { name: 'value', type: 'readonly PickedAsset[]', description: 'Controlled list of accepted attachments.' },
+    { name: 'defaultValue', type: 'readonly PickedAsset[]', description: 'Initial uncontrolled selection. Defaults to an empty array.' },
+    { name: 'onValueChange', type: '(next: readonly PickedAsset[]) => void', description: 'Receive the complete proposed list after choosing or removing files.' },
+    { name: 'onCancel', type: '() => void', description: 'Called when the user cancels the chooser.' },
+    { name: 'onError', type: '(error: PickError) => void', description: 'Receive a chooser or selection validation error.' },
+    { name: 'loading', type: 'boolean', description: 'Lock changes while keeping the current list visible.' },
+    { name: 'error', type: 'string', description: 'Translated error message. Takes priority over loading.' },
+    { name: 'emptyText', type: 'string', description: 'Message for an empty selection.' },
+    { name: 'name', type: 'string', description: 'Control name. An enclosing Field supplies its own name.' },
+    { name: 'required', type: 'boolean', description: 'Require at least one attachment during Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Block changes and omit the selection from Form submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the submitted list available for inspection and block changes.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when focus enters the picker.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when focus leaves the picker.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose platform styling with true or the shared look with false. Phones follow the app design by default. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction for the surrounding controls.' },
+    { name: 'locale', type: 'string', description: 'Language tag for counts and file sizes.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the picker.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Stable identifier for tests.' },
+  ]}
+/>

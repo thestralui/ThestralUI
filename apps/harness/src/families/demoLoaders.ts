@@ -34,6 +34,7 @@ export const demoLoaders = {
   LinearGradientDemoFixture: () =>
     require('./LinearGradientDemoFixture').LinearGradientDemoFixture,
   ListItemDemoFixture: () => require('./ListItemDemoFixture').ListItemDemoFixture,
+  MediaPickerCase: () => require('../usecases/MediaPickerCase').MediaPickerCase,
   MenuDemoFixture: () => require('./MenuDemoFixture').MenuDemoFixture,
   PopoverDemoFixture: () => require('./PopoverDemoFixture').PopoverDemoFixture,
   PopperDemoFixture: () => require('./PopperDemoFixture').PopperDemoFixture,

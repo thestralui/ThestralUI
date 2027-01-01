@@ -10,6 +10,9 @@ export interface AdditionMessages {
   'kit.next'?: string
   'kit.previous'?: string
   'kit.retry'?: string
+  'media.choose'?: string
+  'media.replace'?: string
+  'media.video'?: string
   'pick.chosen'?: string
   'pick.count'?: string
   'pick.denied'?: string
