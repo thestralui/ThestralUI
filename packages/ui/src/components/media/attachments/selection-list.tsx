@@ -25,13 +25,13 @@ type ListProps = {
 const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte']
 function fileSize(bytes: number, locale?: string) {
   const scale = Math.min(units.length - 1, Math.floor(Math.log10(Math.max(1, bytes)) / 3))
-  return numberFormat(
-    { style: 'unit', unit: units[scale], unitDisplay: 'short', maximumFractionDigits: 1 },
-    locale
-  )
-    .format(bytes / 1000 ** scale)
-    .replace(/\bkB\b/, 'KB')
+  // Some phone formatters ignore fraction limits when a unit is present.
+  const amount = Math.round((bytes / 1000 ** scale) * 10) / 10
+  return numberFormat({ style: 'unit', unit: units[scale], unitDisplay: 'short' }, locale)
+    .format(amount)
+    .replace(/kB$/, 'KB')
     .replace(/\bbytes?\b/, 'B')
+    .replace(/(\d)([KMGT]?B)$/, '$1 $2')
 }
 
 function Selection({
