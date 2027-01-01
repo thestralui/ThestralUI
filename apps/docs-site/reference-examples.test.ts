@@ -141,7 +141,7 @@ test('label, field and input references describe how native forms differ', () =>
     'The [UI kit](/docs/intro/installation/) includes `Input` and `Label`.'
   )
   expect(label).not.toMatch(/^npm install thestralui$/m)
-  expect(label).not.toContain('@thestralui/label')
+  expect(label).not.toMatch(/@thestralui\/[\w-]+/)
   const installation = readFileSync(
     join(import.meta.dir, '../../docs/reference/intro/installation.mdx'),
     'utf8'
