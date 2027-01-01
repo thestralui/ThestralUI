@@ -7,6 +7,7 @@
     "modules": [
       "ui.thestral.presentation.ThestralMaterialModule",
       "ui.thestral.presentation.ThestralChartModule",
+      "ui.thestral.presentation.ThestralInkModule",
       "ui.thestral.presentation.ThestralRatingModule",
       "ui.thestral.presentation.ThestralWebViewModule",
       "ui.thestral.presentation.ThestralBehavioursModule",
@@ -17,6 +18,7 @@
   "apple": {
     "modules": [
       "ThestralGlassModule",
+      "ThestralInkModule",
       "ThestralInteractionModule",
       "ThestralPresentationModule",
       "ThestralChartModule",

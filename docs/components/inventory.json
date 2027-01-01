@@ -3331,6 +3331,22 @@
     ]
   },
   {
+    "id": "signature-pad",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/signature-pad:SignaturePad"
+    ],
+    "doc": "docs/reference/components/signature-pad/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/SignaturePadFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/SignaturePad.web.test.tsx",
+      "tests/e2e/native/SignaturePad.test.ts",
+      "tests/web/SignaturePad.test.tsx"
+    ]
+  },
+  {
     "id": "skeleton",
     "owner": "thestral-ui",
     "exports": [

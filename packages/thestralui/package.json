@@ -257,6 +257,7 @@
     "./separator": "./types/entries/separator.js",
     "./shapes": "./types/entries/shapes.js",
     "./sheet": "./types/entries/sheet.js",
+    "./signature-pad": "./types/entries/signature-pad.js",
     "./spacer": "./types/entries/spacer.js",
     "./spinner": "./types/entries/spinner.js",
     "./stack": "./types/entries/stack.js",

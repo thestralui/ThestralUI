@@ -1,0 +1,97 @@
+---
+title: SignaturePad
+name: signature-pad
+description: Collect handwritten strokes or a typed name in a single field.
+component: SignaturePad
+package: signature-pad
+---
+
+Draw inside the white rectangle with a pen, mouse or finger. Choose **Type instead**
+to enter a name with the keyboard. Switching methods asks for confirmation if it
+would erase an existing signature.
+
+<LiveExample name="signature-pad" />
+
+[View the example source and prop types](/components/signature-pad/).
+
+## Receive a signature
+
+Import `SignaturePad`, `SignaturePadProps`, `Signature`, `Stroke` and `InkPoint` from
+`thestralui/signature-pad`. The following receipt keeps the value in the parent
+so the same data can be shown in a read-only review.
+
+```tsx
+import { useState } from 'react'
+import { Field } from 'thestralui'
+import { SignaturePad, type Signature } from 'thestralui/signature-pad'
+
+export function Receipt() {
+  const [signature, setSignature] = useState<Signature | null>(null)
+  return (
+    <Field name="recipient">
+      <Field.Label>Received by</Field.Label>
+      <SignaturePad
+        label="Received by"
+        value={signature}
+        onValueChange={setSignature}
+        required
+      />
+      <Field.Error />
+    </Field>
+  )
+}
+```
+
+A typed name gives `{ kind: 'typed', name: string }`. Whitespace alone clears the
+value. A drawing gives `{ kind: 'ink', strokes: readonly Stroke[] }`. Each stroke
+is an ordered array of points with `x` and `y` between zero and one, measured from
+the physical top left. Resizing preserves the two-to-one aspect ratio. Changing
+reading direction leaves the ink in place. No pressure, timestamps or device
+identifiers are included.
+
+The pad simplifies completed strokes. It accepts up to 128 strokes and 16,384
+points in total. If a stroke exceeds the budget or capture fails, the previous
+signature remains available. Undo removes the latest stroke. Clear and undoing
+the only stroke both send `null`. A cancelled gesture leaves the value unchanged.
+
+## Forms and accessibility
+
+[Field](/docs/components/field/) and Form receive one typed value. Use `required`
+for a missing signature. Decide which methods your workflow accepts and how you
+will store the result. The component makes no claim about identity, consent or
+legal validity.
+
+Both looks use PencilKit on iOS and native pen and touch input on Android.
+The browser accepts pointer input. Type instead is available with a keyboard
+and assistive technology. Use MessageProvider to translate `signature.draw`,
+`signature.type`, `signature.name`, `signature.undo`, `signature.discard`,
+`signature.count`, `signature.limit`, `signature.capture`, `kit.clear` and
+`kit.cancel`. Preserve the `{count}` placeholder.
+
+## API reference
+
+### SignaturePad
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the whole signature.' },
+    { name: 'value', type: 'Signature | null', description: 'Accepted strokes, typed name or an empty value.' },
+    { name: 'defaultValue', type: 'Signature | null', description: 'Initial uncontrolled value. Defaults to null.' },
+    { name: 'onValueChange', type: '(next: Signature | null) => void', description: 'Receive a completed edit or removal.' },
+    { name: 'height', type: 'number', description: 'Height available to the drawing area. Defaults to 180.' },
+    { name: 'onError', type: "(reason: 'limit' | 'capture') => void", description: 'Receive a rejected stroke or capture failure.' },
+    { name: 'required', type: 'boolean', description: 'Require a nonempty value when validating a Field.' },
+    { name: 'name', type: 'string', description: 'Submission key. An enclosing Field supplies its own name.' },
+    { name: 'disabled', type: 'boolean', description: 'Prevent edits and exclude this value from submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Show the current name or drawing and retain it in the form.' },
+    { name: 'onFocus', type: '() => void', description: 'Called on entry.' },
+    { name: 'onBlur', type: '() => void', description: 'Called on exit.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose platform appearance with true or a shared appearance with false.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction for the tools and editor.' },
+    { name: 'locale', type: 'string', description: 'Locale for the number of strokes.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the label, name and status.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Test identifier for the group.' },
+  ]}
+/>

@@ -4,6 +4,8 @@ export interface AdditionMessages {
   'code.invalid'?: string
   'drawer.close'?: string
   'drawer.open'?: string
+  'kit.cancel'?: string
+  'kit.clear'?: string
   'kit.empty'?: string
   'kit.loading'?: string
   'kit.next'?: string
@@ -18,6 +20,14 @@ export interface AdditionMessages {
   'reorder.down'?: string
   'reorder.moved'?: string
   'reorder.up'?: string
+  'signature.capture'?: string
+  'signature.count'?: string
+  'signature.discard'?: string
+  'signature.draw'?: string
+  'signature.limit'?: string
+  'signature.name'?: string
+  'signature.type'?: string
+  'signature.undo'?: string
   'swipe.hide'?: string
   'swipe.show'?: string
 }

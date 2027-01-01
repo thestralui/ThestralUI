@@ -54,6 +54,7 @@ export const demoLoaders = {
   SeparatorDemoFixture: () => require('./SeparatorDemoFixture').SeparatorDemoFixture,
   ShapesDemoFixture: () => require('./ShapesDemoFixture').ShapesDemoFixture,
   SheetDemoFixture: () => require('./SheetDemoFixture').SheetDemoFixture,
+  SignaturePadCase: () => require('../usecases/SignaturePadCase').SignaturePadCase,
   SliderDemoFixture: () => require('./SliderDemoFixture').SliderDemoFixture,
   SlotDemoFixture: () => require('./SlotDemoFixture').SlotDemoFixture,
   SpacerDemoFixture: () => require('./SpacerDemoFixture').SpacerDemoFixture,
