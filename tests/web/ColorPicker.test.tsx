@@ -82,6 +82,7 @@ test('RTL channels fill from the right and hex codes stay isolated', async ({ pa
   await expect(page.getByTestId('background-surface')).toContainText('٣١')
   const red = page.getByTestId('background-red')
   await expect(red).toBeVisible()
+  await expect(red).toHaveAccessibleName('أحمر')
   const thumb = await red.evaluate((node) => {
     const box = node.getBoundingClientRect()
     const rail = node.closest('[data-slider-root]')!.getBoundingClientRect()

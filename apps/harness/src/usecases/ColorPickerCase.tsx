@@ -1,4 +1,4 @@
-import { isWeb } from 'thestralui/styling'
+import { isWeb, MessageProvider } from 'thestralui/styling'
 import { Field } from 'thestralui'
 import { ColorPicker } from 'thestralui/color-picker'
 import { ColorPickerFixture } from '../families/ColorPickerFixture'
@@ -31,17 +31,30 @@ export function ColorPickerCase() {
         <Field.Label>Ink</Field.Label>
         <ColorPicker native={false} label="Ink" testID="ink" defaultValue="#000000" />
       </Field>
-      <Field name="background" direction="rtl" gap={8}>
-        <Field.Label>الخلفية</Field.Label>
-        <ColorPicker
-          native={false}
-          label="الخلفية"
-          testID="background"
-          direction="rtl"
-          locale="ar-EG-u-nu-arab"
-          defaultValue="#1f2d3c"
-        />
-      </Field>
+      <MessageProvider
+        messages={{
+          'color.hex': 'رمز اللون السداسي',
+          'color.invalid': 'استخدم # متبوعًا بستة أرقام سداسية عشرية',
+          'color.red': 'أحمر',
+          'color.green': 'أخضر',
+          'color.blue': 'أزرق',
+          'kit.apply': 'تطبيق',
+          'kit.close': 'إغلاق',
+          'kit.cancel': 'إلغاء',
+        }}
+      >
+        <Field name="background" direction="rtl" gap={8}>
+          <Field.Label>الخلفية</Field.Label>
+          <ColorPicker
+            native={false}
+            label="الخلفية"
+            testID="background"
+            direction="rtl"
+            locale="ar-EG-u-nu-arab"
+            defaultValue="#1f2d3c"
+          />
+        </Field>
+      </MessageProvider>
     </DemoFrame>
   )
 }
