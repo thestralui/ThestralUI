@@ -9,11 +9,7 @@ const shouldWriteGitHubOutput = process.argv.includes('--github-output')
 // type-check tax is gone (e2e now transpiles via ../../tests/e2e/native/tsconfig.json), so startup
 // is small and these fit well under the native-ci runner's 45-minute process
 // timeout. CompilerExtraction runs an in-test `npx thestralui build` (~12-19min,
-// variable) so it gets its OWN shard (with the iOS-skipped
-// SheetKeyboardDrag, which costs ~0, plus the small iOS-running
-// SheetFitKeyboardSafeArea, ~1 launch); the remaining files are bin-packed to
-// ~14.5min test-exec each (~25min wall). SelectAndroidOnPress is android-only
-// and remains explicitly excluded below; it still runs in the android job.
+// variable) so it gets its own shard with a few smaller test files.
 const seedShards = [
   {
     name: '1/4',
@@ -41,15 +37,7 @@ const seedShards = [
   },
 ]
 
-const explicitlyExcludedTests = new Map([
-  // android-only: every test skips on iOS (device.getPlatform() === 'ios'), so running
-  // it on the iOS sim produced zero coverage while burning ~6.6min. it still runs in the
-  // android Detox job, which executes all e2e files unsharded.
-  [
-    'SelectAndroidOnPress.test.ts',
-    'android-only (skips on iOS); runs in the android job',
-  ],
-])
+const explicitlyExcludedTests = new Map()
 
 const assignedTestFiles = seedShards.flatMap((shard) => splitTestFiles(shard.test_files))
 const assignedTestBasenames = assignedTestFiles

@@ -483,6 +483,12 @@
         "Press targets with responders > selects a compact 64 by 40 tab from above its visible frame",
         "Press targets with responders > toggles the system switch at the edge of its 44 pt target"
       ],
+      "tests/e2e/native/SelectAndroidOnPress.test.ts": [
+        "SelectAndroidOnPress (#3436) > should allow multiple selections",
+        "SelectAndroidOnPress (#3436) > should open the Select sheet when trigger is tapped",
+        "SelectAndroidOnPress (#3436) > should render the test case screen",
+        "SelectAndroidOnPress (#3436) > should update value when item is tapped - THIS IS THE BUG TEST"
+      ],
       "tests/e2e/native/SelectMultiple.test.ts": [
         "Select multiple > keeps the native Sheet open across toggles and preserves values after dismissal",
         "Select multiple > toggles multiple values in the plain React Native inline path"

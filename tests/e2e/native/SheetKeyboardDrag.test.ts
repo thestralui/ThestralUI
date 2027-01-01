@@ -1,9 +1,9 @@
 import { by, device, element, expect, waitFor } from 'detox'
-import { runAdb, safeLaunchApp } from './utils/detox'
+import { safeLaunchApp } from './utils/detox'
+import { useSoftwareKeyboard } from './utils/keyboard'
 import { remountDirectUseCase } from './utils/navigation'
 
 const part = (name: string) => element(by.id(`sheet-keyboard-drag-${name}`))
-const imeSetting = 'show_ime_with_hard_keyboard'
 
 async function openSheet() {
   await part('trigger').tap()
@@ -42,13 +42,9 @@ async function handleY() {
 }
 
 describe('SheetKeyboardDrag - Keyboard + Sheet Integration', () => {
-  let originalImeSetting: string | undefined
+  useSoftwareKeyboard()
 
   beforeAll(async () => {
-    if (device.getPlatform() === 'android') {
-      originalImeSetting = runAdb('shell', 'settings', 'get', 'secure', imeSetting).trim()
-      runAdb('shell', 'settings', 'put', 'secure', imeSetting, '1')
-    }
     await safeLaunchApp({
       newInstance: true,
       launchArgs: {
@@ -57,14 +53,6 @@ describe('SheetKeyboardDrag - Keyboard + Sheet Integration', () => {
       },
     })
     await waitFor(part('trigger')).toExist().withTimeout(180000)
-  })
-
-  afterAll(() => {
-    if (originalImeSetting === 'null') {
-      runAdb('shell', 'settings', 'delete', 'secure', imeSetting)
-    } else if (originalImeSetting !== undefined) {
-      runAdb('shell', 'settings', 'put', 'secure', imeSetting, originalImeSetting)
-    }
   })
 
   beforeEach(async () => {

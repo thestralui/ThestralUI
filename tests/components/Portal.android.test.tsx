@@ -1,7 +1,7 @@
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createThestralUI, Theme, ThestralUIProvider } from 'thestralui/styling'
 import { Portal, PortalProvider } from 'thestralui/unstyled'
-import { Modal, StatusBar } from 'react-native'
+import { Dimensions, Modal, StatusBar } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -110,6 +110,8 @@ test('a retained Android sheet keeps one Fabric body while hidden, nested and re
       return { hosts, props: hosts[0]?.props, open, nested }
     }
     const snapshots = [snapshot(false, false)]
+    const { width, height } = Dimensions.get('window')
+    expect(snapshots[0].props.style).toMatchObject({ width, height })
     const update = (open: boolean, nested: boolean) =>
       act(async () => tree.update(scene(open, nested)))
     for (const [open, nested] of [
@@ -121,6 +123,9 @@ test('a retained Android sheet keeps one Fabric body while hidden, nested and re
       await update(open, nested)
       snapshots.push(snapshot(open, nested))
     }
+    const viewport = { width: 350, height: 520 }
+    await act(async () => snapshots[0].props.onViewport({ nativeEvent: viewport }))
+    expect(snapshot(true, false).props.style).toMatchObject(viewport)
     expect(mounted).toHaveBeenCalledOnce()
     for (const { hosts, props, open, nested } of snapshots) {
       expect(hosts).toHaveLength(1)

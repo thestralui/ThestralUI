@@ -152,9 +152,6 @@ export function rosterSuites(root = process.cwd()): Suite[] {
     for (const project of runner === 'detox'
       ? ['ios', 'android']
       : [runner === 'vitest' ? 'unit' : '']) {
-      // The iOS shard manifest explicitly reserves this spec for the Android lane.
-      if (project === 'ios' && file === 'tests/e2e/native/SelectAndroidOnPress.test.ts')
-        continue
       const key = JSON.stringify([runner, cwd, options, env, project])
       const suite = groups.get(key) ?? {
         runner,

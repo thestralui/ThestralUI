@@ -3,7 +3,8 @@
 import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { composeRefs, createRefComponent } from '../../../runtime/refs/compose-refs'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
-import { isWeb as runtimeIsWeb } from '../../../runtime/environment'
+import { isAndroid, isWeb as runtimeIsWeb } from '../../../runtime/environment'
+import type { GestureResponderHandlers } from '../../../styling/types/native'
 import { View } from '../../../styling/types/native-view'
 import { type GetProps } from '../../../styling/types/types'
 import type { ScrollViewRef } from '../../layout/scroll-view'
@@ -201,7 +202,7 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
     }, [hasScrollableContent, scrollBridge])
 
     // platform-specific gesture handling
-    const gestureProps = useSheetScrollViewGestures({
+    const gestureProps: GestureResponderHandlers = useSheetScrollViewGestures({
       scrollRef,
       scrollBridge,
       hasScrollableContent,
@@ -281,6 +282,15 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
           onScroll?.(event)
         }}
         {...props}
+        {...(isAndroid &&
+          !nativeScroll && {
+            // Android cancels the responder when the native list takes over.
+            // End that scroll or the next handle drag stays locked on release.
+            onResponderTerminate: (event) => {
+              if (scrollBridge.scrollLock) gestureProps.onResponderRelease?.(event)
+              props.onResponderTerminate?.(event)
+            },
+          })}
         style={nativeScroll ? [fitSizingProps, ...scrollViewStyle] : scrollViewStyle}
       >
         {contentWrapper}

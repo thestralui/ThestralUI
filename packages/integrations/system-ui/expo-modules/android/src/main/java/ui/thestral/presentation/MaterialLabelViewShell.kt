@@ -33,6 +33,18 @@ class MaterialLabelView(context: Context, appContext: AppContext) : MaterialCont
   private var appearance: Pair<Boolean, String>? = null
   private var measured: Pair<Int, Int>? = null
 
+  internal var identifier: String? = null
+    set(value) {
+      field = value
+      (getChildAt(0) as? MaterialTextView)?.applyIdentifier()
+    }
+
+  private fun MaterialTextView.applyIdentifier() {
+    tag = identifier
+    setTag(com.facebook.react.R.id.react_test_id, identifier)
+    inputIdentifier(identifier)
+  }
+
   internal val surfaceBody get() = appearance?.second == "bodyLarge"
 
   // A lone caption centered along both axes acts as a centered line of
@@ -52,6 +64,7 @@ class MaterialLabelView(context: Context, appContext: AppContext) : MaterialCont
       appearance = next
       val theme = themed(config.dark)
       replace(MaterialTextView(theme).apply {
+        applyIdentifier()
         val badge = config.typography == "badge"
         if (badge || config.typography == "bodyLarge") {
           val attribute = if (badge) M.attr.textAppearanceLabelSmall else M.attr.textAppearanceBodyLarge

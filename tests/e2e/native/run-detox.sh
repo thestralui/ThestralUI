@@ -243,6 +243,15 @@ needs_rebuild() {
     return 0
   fi
 
+  # The Android activity's launch mode is compiled into a separate test APK.
+  if [ "$PLATFORM" = "android" ]; then
+    local test_apk="android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+    if [ ! -e "$test_apk" ] || [ ../../tests/e2e/native/prepare-detox-android.sh -nt "$test_apk" ]; then
+      echo "Android test APK is missing or out of date"
+      return 0
+    fi
+  fi
+
   # check if Podfile.lock is newer than app (pods changed)
   if [ "$PLATFORM" = "ios" ]; then
     if [ "ios/Podfile.lock" -nt "$APP_PATH" ]; then

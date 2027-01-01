@@ -1,6 +1,7 @@
 import { isWeb } from 'thestralui/styling'
 import { useState, type FormEvent } from 'react'
 import { Adapt, Button, Select, Sheet, Text, YStack } from 'thestralui'
+import { sheetReadings } from '../components/sheetReadings'
 
 const options = [
   ['red-delicious', 'Red Delicious'],
@@ -28,6 +29,10 @@ function Sample({ kind }: { kind: Kind }) {
       <Select.ItemIndicator testID={`${prefix}-${value}-indicator`} />
     </Select.Item>
   ))
+  const status = sheetReadings(
+    kind === 'adapt' && open,
+    <Text testID={`${prefix}-value`}>{JSON.stringify(values)}</Text>
+  )
   const select = (
     <Select
       multiple
@@ -63,7 +68,9 @@ function Sample({ kind }: { kind: Kind }) {
       {kind === 'adapt' && (
         <Adapt when>
           <Sheet modal snapPoints={[70]} dismissOnSnapToBottom zIndex={250000}>
-            <Sheet.Overlay testID="multiple-adapt-overlay" bg="shadow-6" />
+            <Sheet.Overlay testID="multiple-adapt-overlay" bg="shadow-6">
+              {status.overlay}
+            </Sheet.Overlay>
             <Sheet.Handle testID="multiple-adapt-handle" />
             <Sheet.Container testID="multiple-adapt-sheet">
               <Sheet.Background />
@@ -113,7 +120,7 @@ function Sample({ kind }: { kind: Kind }) {
           </button>
         </form>
       )}
-      <Text testID={`${prefix}-value`}>{JSON.stringify(values)}</Text>
+      {status.screen}
       <Text testID={`${prefix}-form-data`}>{JSON.stringify(submitted)}</Text>
       {kind !== 'native' && <Text testID={`${prefix}-open`}>{String(open)}</Text>}
       {(kind === 'native' || kind === 'floating') && (

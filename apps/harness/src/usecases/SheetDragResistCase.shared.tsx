@@ -3,6 +3,7 @@ import type { GestureResponderEvent } from 'react-native'
 import { Paragraph, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
+import { sheetReadings } from '../components/sheetReadings'
 
 type Content = 'no-scroll' | 'non-scrollable' | 'scrollable'
 
@@ -70,11 +71,9 @@ function ResistancePanel({ content }: { content: Content }) {
       </Button>
     </YStack>
   )
-  return (
-    <YStack gap="1">
-      <Button testID={id('trigger')} onPress={() => setVisible(true)}>
-        {plain ? 'Static frame' : long ? 'Overflowing scroll view' : 'Fitted scroll view'}
-      </Button>
+  const measurements = sheetReadings(
+    visible,
+    <>
       <Paragraph testID={id('position')}>Position: {snap}</Paragraph>
       {plain ? (
         <>
@@ -111,6 +110,14 @@ function ResistancePanel({ content }: { content: Content }) {
           )}
         </>
       )}
+    </>
+  )
+  return (
+    <YStack gap="1">
+      <Button testID={id('trigger')} onPress={() => setVisible(true)}>
+        {plain ? 'Static frame' : long ? 'Overflowing scroll view' : 'Fitted scroll view'}
+      </Button>
+      {measurements.screen}
       <Sheet
         modal
         open={visible}
@@ -136,7 +143,9 @@ function ResistancePanel({ content }: { content: Content }) {
           transition="lazy"
           bg="color"
           opacity="0.5 enter:0 exit:0"
-        />
+        >
+          {measurements.overlay}
+        </Sheet.Overlay>
         <Sheet.Handle testID={id('handle')} />
         <Sheet.Container
           testID={id('frame')}
