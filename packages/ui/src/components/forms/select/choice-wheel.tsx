@@ -239,9 +239,9 @@ export function ChoiceWheel(props: ChoiceWheelProps) {
           {measure}
         </Text>
       </View>
-      {list && (
+      {index < 0 && (
         <Text {...typography.text} textAlign="center" color="color">
-          {selected}
+          {placeholder}
         </Text>
       )}
       {step(true)}

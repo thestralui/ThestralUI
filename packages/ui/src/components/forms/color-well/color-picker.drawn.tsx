@@ -67,12 +67,14 @@ export function ColorPickerBody({
   )
   const { value, disabled, readOnly, editorProps, controlRef, onFocus, onBlur } = field
   const code = value || (props.value ?? initial)
+  const spoken = label + ', ' + (direction === 'rtl' ? '\u2066' + code + '\u2069' : code)
   const text = (
     <Text
       {...type.text}
       testID={testID && testID + '-code'}
       color="color"
       direction="ltr"
+      unicodeBidi={isWeb ? 'isolate' : undefined}
       userSelect="text"
     >
       {code}
@@ -154,8 +156,8 @@ export function ColorPickerBody({
                   }}
                   testID={testID}
                   ref={controlRef}
-                  accessibilityLabel={label + ', ' + code}
-                  aria-label={label + ', ' + code}
+                  accessibilityLabel={spoken}
+                  aria-label={spoken}
                   gap={10}
                   borderWidth={1}
                   borderColor="border-color"
@@ -244,7 +246,12 @@ function DrawnColorPicker({
         <View flexDirection="row" alignItems="center" gap={8}>
           <Swatch color={original} />
           <Swatch color={draft.preview} testID={testID && testID + '-preview'} />
-          <Text {...type.text} color="color" direction="ltr">
+          <Text
+            {...type.text}
+            color="color"
+            direction="ltr"
+            unicodeBidi={isWeb ? 'isolate' : undefined}
+          >
             {draft.preview}
           </Text>
         </View>
@@ -257,6 +264,7 @@ function DrawnColorPicker({
           accessibilityLabel={hex}
           aria-label={hex}
           direction="ltr"
+          unicodeBidi={isWeb ? 'isolate' : undefined}
           autoCorrect={false}
           autoCapitalize="none"
           spellCheck={false}
@@ -292,7 +300,7 @@ function DrawnColorPicker({
             </View>
             <Slider
               native={false}
-              dir="ltr"
+              dir={direction}
               value={[n]}
               min={0}
               max={255}
@@ -304,6 +312,7 @@ function DrawnColorPicker({
               </Slider.Track>
               <Slider.Thumb
                 index={0}
+                circular
                 testID={testID && testID + '-' + name}
                 aria-label={title}
                 accessibilityLabel={title}

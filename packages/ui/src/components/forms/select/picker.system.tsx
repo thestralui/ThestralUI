@@ -1,7 +1,21 @@
 import { useId } from 'react'
 import { fieldValue } from '../../../runtime/ports/input-controls'
+import { defaultSizing } from '../../../styling/resolveSizing'
 import { Frame, controlElements as html } from '../input/input-controls'
+import { selectChevron, selectChevronInsets } from './select-chevron'
 import type { SystemPickerProps } from './system-picker.types'
+
+const padding = `${Number(defaultSizing.sizes.md.paddingInline) * 4}px`
+const menu = {
+  appearance: 'none',
+  ...selectChevron,
+  ...selectChevronInsets(padding),
+} as const
+// Background positions use physical coordinates even with logical padding.
+const rtlMenu = {
+  ...menu,
+  backgroundPosition: `calc(${padding} + 3.25px) 50%, calc(${padding} + 7.75px) 50%`,
+}
 
 export function PickerHost(props: SystemPickerProps & { placeholder: string }) {
   const {
@@ -47,7 +61,14 @@ export function PickerHost(props: SystemPickerProps & { placeholder: string }) {
           data-testid={testID}
           value={value}
           disabled={disabled}
-          style={{ width: fullWidth ? '100%' : undefined }}
+          style={{
+            width: fullWidth ? '100%' : undefined,
+            ...(presentation === 'wheel'
+              ? undefined
+              : props.direction === 'rtl'
+                ? rtlMenu
+                : menu),
+          }}
           size={
             presentation === 'wheel'
               ? Math.max(2, Math.min(5, options.length))

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Field, Text, YStack } from 'thestralui'
+import { Field, isWeb, Text, YStack } from 'thestralui'
 import { ColorPicker } from 'thestralui/color-picker'
 import { ColorPicker as DrawnColorPicker } from 'thestralui/color-picker/same-style'
 
@@ -32,7 +32,11 @@ export function ColorPickerFixture() {
           value={highlight}
           onValueChange={setHighlight}
         />
-        <Text testID="highlight-value" direction="ltr">
+        <Text
+          testID="highlight-value"
+          direction="ltr"
+          unicodeBidi={isWeb ? 'isolate' : undefined}
+        >
           {highlight}
         </Text>
       </Field>

@@ -33,12 +33,22 @@ export function RangeEditor({
   ) {
     const value = draft[key]
     return (
-      <html.label>
+      <html.label
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(10em, 100%), 1fr))',
+          alignItems: 'center',
+          width: '100%',
+          minWidth: 0,
+          gap: '.5em',
+        }}
+      >
         {label}
         <html.input
           type="date"
           lang={locale}
           className="field"
+          style={{ width: '100%' }}
           readOnly={readOnly}
           data-testid={testID && testID + '-' + key}
           value={value ? dayKey(value) : ''}

@@ -65,7 +65,34 @@ test('system input accepts an opaque color and disabled edits stay closed', asyn
   await expect(page.getByTestId('highlight-value')).toHaveText('#e25f31')
   await expect(page.getByTestId('ink')).toBeDisabled()
   await expect(page.getByTestId('paper-code')).toHaveText('#ffffff')
+})
+
+test('RTL channels fill from the right and hex codes stay isolated', async ({ page }) => {
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl'
+  })
+  for (const id of ['highlight-code', 'highlight-value', 'background-code']) {
+    await expect(page.getByTestId(id)).toHaveCSS('direction', 'ltr')
+    await expect(page.getByTestId(id)).toHaveCSS('unicode-bidi', 'isolate')
+  }
   await page.getByTestId('background').click()
-  await expect(page.getByTestId('background-hex')).toHaveCSS('direction', 'ltr')
+  const hex = page.getByTestId('background-hex')
+  await expect(hex).toHaveCSS('direction', 'ltr')
+  await expect(hex).toHaveValue('#1f2d3c')
   await expect(page.getByTestId('background-surface')).toContainText('٣١')
+  const red = page.getByTestId('background-red')
+  await expect(red).toBeVisible()
+  const thumb = await red.evaluate((node) => {
+    const box = node.getBoundingClientRect()
+    const rail = node.closest('[data-slider-root]')!.getBoundingClientRect()
+    return {
+      onRight: box.left + box.width / 2 > rail.left + rail.width / 2,
+      round: parseFloat(getComputedStyle(node).borderTopLeftRadius) >= box.width / 2,
+    }
+  })
+  expect(thumb).toEqual({ onRight: true, round: true })
+  await red.press('ArrowLeft')
+  await expect(hex).toHaveValue('#202d3c')
+  await red.press('ArrowRight')
+  await expect(hex).toHaveValue('#1f2d3c')
 })
