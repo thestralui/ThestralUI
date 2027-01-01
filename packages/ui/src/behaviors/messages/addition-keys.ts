@@ -30,5 +30,10 @@ export interface AdditionMessages {
   'kit.loading'?: string
   'kit.next'?: string
   'kit.previous'?: string
+  'number.invalid'?: string
+  'number.range'?: string
+  'number.precision'?: string
+  'number.sign'?: string
+  'phone.country'?: string
   'picker.position'?: string
 }
