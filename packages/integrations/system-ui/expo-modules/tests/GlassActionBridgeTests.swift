@@ -177,6 +177,20 @@ final class GlassActionBridgeTests: XCTestCase {
     XCTAssertFalse(button.isHighlighted)
   }
 
+  @MainActor func testVoiceOverFocusTargetsOnlyTheAttachedAccessibleButton() {
+    let host = GlassButtonView(appContext: nil)
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+    host.button.controlAccessible = true
+    XCTAssertNil(host.voiceOverTarget)
+    window.addSubview(host)
+    XCTAssertTrue(host.voiceOverTarget === host.button)
+    host.button.controlAccessible = false
+    XCTAssertNil(host.voiceOverTarget)
+    host.button.controlAccessible = true
+    host.removeFromSuperview()
+    XCTAssertNil(host.voiceOverTarget)
+  }
+
   @MainActor func testAccessibleChildTracksFocusStateAndOnlySupportedAdjustments() {
     let button = GlassControlButton(type: .system)
     button.controlFocusable = false

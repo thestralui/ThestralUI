@@ -33,6 +33,7 @@ type TabButtonProps = {
   onLongPress?: (event: GestureResponderEvent) => void
 }
 type Host<Props = object> = ComponentType<PropsWithChildren<Props>>
+type TabScene = PropsWithChildren<{ route: { isPreloaded?: boolean } }>
 
 type TabBarProps = {
   state: { index: number; routes: readonly { key: string; name: string }[] }
@@ -80,6 +81,7 @@ export interface ExpoTabHosts {
   NativeTabs: Host<{
     hidden: boolean
     activityEnabled: boolean
+    screenLayout?: (scene: TabScene) => ReactNode
     sidebarAdaptable?: boolean
     labelStyle?: Pick<TextStyle, 'fontFamily' | 'fontSize' | 'fontWeight'>
     minimizeBehavior?: 'automatic' | 'onScrollDown' | 'onScrollUp' | 'never'
@@ -137,6 +139,12 @@ function isTabPress(
   return (
     'touchHistory' in event || ('button' in event && isTabAnchor(event.currentTarget))
   )
+}
+
+// Expo's native tabs preload routes to register every tab with UIKit. The router
+// clears isPreloaded on the first visit and leaves it clear when switching away.
+function renderVisitedTab({ route, children }: TabScene) {
+  return route.isPreloaded ? null : children
 }
 
 export function createTabRouter({ Tabs, NativeTabs }: ExpoTabHosts): TabRouter {
@@ -225,6 +233,7 @@ export function createTabRouter({ Tabs, NativeTabs }: ExpoTabHosts): TabRouter {
     system({
       items,
       hidden,
+      lazy,
       expanded,
       tablet,
       accessory,
@@ -239,6 +248,7 @@ export function createTabRouter({ Tabs, NativeTabs }: ExpoTabHosts): TabRouter {
         <NativeTabs
           hidden={hidden}
           activityEnabled
+          screenLayout={lazy ? renderVisitedTab : undefined}
           sidebarAdaptable={tablet ? !expanded : undefined}
           minimizeBehavior={liquidGlassActive ? minimizeBehavior : undefined}
           tintColor={selectedTintColor}

@@ -5,6 +5,11 @@ import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
 import { Menu } from '@thestralui/ui/components/overlays/menu/index'
 import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import { useNativeFocusReturn } from '@thestralui/ui/components/overlays/dialog/use-native-focus-return.native'
+import { useMenuFocus } from '@thestralui/ui/components/overlays/menu/use-menu-focus.native'
+import { usePopoverFocus } from '@thestralui/ui/components/overlays/popover/use-popover-focus.native'
+import { useSelectFocusReturn } from '@thestralui/ui/components/forms/select/use-select-focus-return.native'
+import { useRef } from 'react'
 import { PortalProvider } from 'thestralui/unstyled'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -201,5 +206,62 @@ test.each(['lazy', 'disabled', 'no return', 'cancel return'] as const)(
       expect(focus).toHaveBeenCalledExactlyOnceWith(nodes.get('launcher'), 'focus')
     else expect(focus).not.toHaveBeenCalled()
     expect(onClose).toHaveBeenCalledTimes(mode === 'cancel return' ? 1 : 0)
+  }
+)
+
+test.each(['dialog', 'popover', 'menu', 'select'] as const)(
+  '%s returns reader focus to the host inside an Expo launcher and skips a detached host',
+  async (kind) => {
+    const host = { isConnected: true }
+    const wrapper = { getNativeRef: vi.fn((): typeof host | null => host) }
+    const panel = { id: 'panel' }
+    const items = () => [{ ref: { current: panel }, disabled: false }]
+    function Scene({ open }: { open: boolean }) {
+      const ref = useRef<React.ComponentRef<typeof View>>(null)
+      useNativeFocusReturn(kind === 'dialog' && open, ref)
+      usePopoverFocus(kind === 'popover' && open, panel, ref, undefined, undefined)
+      useMenuFocus(kind === 'menu' && open, items, ref)
+      const select = useSelectFocusReturn(kind === 'select' && open)
+      return <View ref={kind === 'select' ? select : ref} testID="launch" />
+    }
+    const frames = new Map<number, () => void>()
+    let next = 0
+    try {
+      vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
+        frames.set(++next, fn)
+        return next
+      })
+      vi.stubGlobal('cancelAnimationFrame', (key: number) => frames.delete(key))
+      nodes.set('launch', wrapper)
+      await act(async () => {
+        tree = create(wrap(<Scene open />), { createNodeMock })
+      })
+      async function close() {
+        focus.mockClear()
+        await act(async () => tree.update(wrap(<Scene open={false} />)))
+        await act(async () => {
+          for (const pending of frames.values()) pending()
+          frames.clear()
+        })
+      }
+      await close()
+      expect(focus).toHaveBeenCalledExactlyOnceWith(host, 'focus')
+
+      // A GlassButton's accessible element is the UIButton inside the Expo host.
+      const focusButtonForVoiceOver = vi.fn(async () => {})
+      Object.assign(wrapper, { focusButtonForVoiceOver })
+      await act(async () => tree.update(wrap(<Scene open />)))
+      await close()
+      expect(focusButtonForVoiceOver).toHaveBeenCalledOnce()
+      expect(focus).not.toHaveBeenCalled()
+
+      await act(async () => tree.update(wrap(<Scene open />)))
+      wrapper.getNativeRef.mockReturnValue(null)
+      await close()
+      expect(focusButtonForVoiceOver).toHaveBeenCalledOnce()
+      expect(focus).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   }
 )

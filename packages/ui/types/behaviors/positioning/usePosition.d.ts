@@ -1,5 +1,6 @@
 import * as React from 'react';
 import type { Placement, Strategy } from '@thestralui/contracts/overlay/positioning';
+export declare const panelFrames: WeakMap<object, string>;
 interface PositionCallbacks<Refs, Triggers, Props> {
     refs: Refs;
     triggerElements?: Triggers;

@@ -3553,6 +3553,8 @@
         "high contrast and reduced motion apply to consumers and extracted CSS",
         "hover follows the nearest named group including across a portal",
         "pointer policies protect the box with or without generated classes",
+        "server media rules paint the dark document before hydration",
+        "server media rules paint the light document before hydration",
         "switching to subtree ownership keeps an uncontrolled input mounted",
         "the active scheme reaches browser form controls",
         "the nearest scheme and palette take priority over outer scopes and system preferences",
@@ -5827,6 +5829,8 @@
         "high contrast and reduced motion apply to consumers and extracted CSS",
         "hover follows the nearest named group including across a portal",
         "pointer policies protect the box with or without generated classes",
+        "server media rules paint the dark document before hydration",
+        "server media rules paint the light document before hydration",
         "switching to subtree ownership keeps an uncontrolled input mounted",
         "the active scheme reaches browser form controls",
         "the nearest scheme and palette take priority over outer scopes and system preferences",
@@ -7962,6 +7966,8 @@
         "high contrast and reduced motion apply to consumers and extracted CSS",
         "hover follows the nearest named group including across a portal",
         "pointer policies protect the box with or without generated classes",
+        "server media rules paint the dark document before hydration",
+        "server media rules paint the light document before hydration",
         "switching to subtree ownership keeps an uncontrolled input mounted",
         "the active scheme reaches browser form controls",
         "the nearest scheme and palette take priority over outer scopes and system preferences",
@@ -10509,6 +10515,10 @@
       ],
       "tests/compiler/static/tests/nativeShorthands.native.test.tsx": [
         "equal sides hoist as one shorthand per family",
+        "native inset=\"safe\" keeps the live provider inset",
+        "native marginTop=\"safe-area-top\" keeps the live provider inset",
+        "native paddingBottom={active ? \"safe\" : 4} keeps the live provider inset",
+        "native pb=\"safe\" keeps the live provider inset",
         "unequal sides and other family keys keep the longhands"
       ],
       "tests/compiler/static/tests/planCache.web.test.ts": [
@@ -11075,6 +11085,7 @@
         "a long caption can shrink next to a control",
         "a wrapped checkbox activates when the caption is pressed",
         "an unsuccessful native link reports the failure without exposing its destination",
+        "field and linked labels remain text when pressing them forwards focus",
         "iOS centers linked text in its touch target as lines wrap and scale",
         "passive captions do not advertise a button",
         "passive captions do not intercept presses",
@@ -11528,7 +11539,12 @@
       ],
       "tests/components/EditorBridge.native.test.tsx": [
         "Input acknowledges native edits even when its owner rejects a value",
+        "Input dismisses only a tap outside the current system editor",
+        "Keyboard.dismiss closes the focused Input and releases the renderer binding",
+        "Keyboard.dismiss closes the focused SystemTextField and releases the renderer binding",
+        "Send outside a scroll view and in a handled scroll view keeps the keyboard open",
         "SystemTextField acknowledges native edits even when its owner rejects a value",
+        "SystemTextField dismisses only a tap outside the current system editor",
         "a Field label and first-invalid form submission focus the same decorated editor",
         "a bound ref clears the draft and focus selection uses the current UTF-16 range",
         "a controlled reset preserves the revision, binding and keyboard policy during composition",
@@ -11538,6 +11554,7 @@
         "iOS updates special keyboard traits and withdraws queued focus in place",
         "only a focused editor hands its draft and range to the replacement host",
         "proposed UTF-16 edits and marked text events belong to the active editor",
+        "switching editors during a tap keeps the new keyboard binding active",
         "the current listener refuses queued events from the previous record"
       ],
       "tests/components/EditorPrivacy.native.test.tsx": [
@@ -12881,12 +12898,16 @@
         "a drawn alert focuses the title once on open without grouping its actions",
         "a drawn dialog focuses the title once on open without grouping its actions",
         "a submenu returns focus to its own parent item",
+        "dialog returns reader focus to the host inside an Expo launcher and skips a detached host",
         "drawn context focuses the first enabled item, then its launcher",
         "drawn menu focuses the first enabled item, then its launcher",
         "drawn popover respects cancel return focus behavior",
         "drawn popover respects disabled focus behavior",
         "drawn popover respects lazy focus behavior",
         "drawn popover respects no return focus behavior",
+        "menu returns reader focus to the host inside an Expo launcher and skips a detached host",
+        "popover returns reader focus to the host inside an Expo launcher and skips a detached host",
+        "select returns reader focus to the host inside an Expo launcher and skips a detached host",
         "the drawn popover moves reader focus inside its modal portal and back on close"
       ],
       "tests/components/LayerMenuModel.native.test.tsx": [
@@ -13399,6 +13420,7 @@
         "custom row content stays interactive in the documented fallback",
         "drawn Tabs follow the device direction and honor local and provider overrides",
         "hidden native progress suppresses its inner reader on both platforms",
+        "iOS search decoration reaches the system editor through both field APIs",
         "native Tabs inherit the app direction unless the row has an override",
         "native card, separator and input use the platform layout and preserve React children",
         "native controls lay out the inset content inside the caller’s frame",
@@ -13811,6 +13833,7 @@
         "native content keeps the accessible title and its trigger relationship",
         "native dialogs use platform titles and resolve iOS percentage heights against the sheet",
         "native popovers inset their content inside rounded corners and allow full-bleed artwork",
+        "system Dialog runs the latest close focus handler once after dismissal and honors cancellation",
         "teleport uses distinct root names for the presenter and each modal window",
         "the dialog surface follows local themes and preserves authored frame styles",
         "the requested bottom placement reaches the native anchor host",
@@ -13843,6 +13866,7 @@
         "native content keeps the accessible title and its trigger relationship",
         "native dialogs use platform titles and resolve iOS percentage heights against the sheet",
         "native popovers inset their content inside rounded corners and allow full-bleed artwork",
+        "system Dialog runs the latest close focus handler once after dismissal and honors cancellation",
         "teleport uses distinct root names for the presenter and each modal window",
         "the dialog surface follows local themes and preserves authored frame styles",
         "the requested bottom placement reaches the native anchor host",
@@ -14167,6 +14191,7 @@
         "RTL placement responds to the setup opt-out in an ordinary window",
         "a drawn menu constrains its panel to the viewport by default",
         "a floating panel can shift above a visible keyboard without double-resizing",
+        "a portal positions a panel in the window even when Fabric reports its source parent",
         "an ordinary window constrains a resized panel through the full positioning chain",
         "an unmeasured floating subtree cannot receive reader focus",
         "app RTL applies to grouped controls, logical floating placement and the physical position frame",
@@ -15142,12 +15167,14 @@
         "the native value describes a fractional position and preserves authored units"
       ],
       "tests/components/SliderConfiguration.android.test.tsx": [
+        "a native range resolves root tint and lets an explicit active track win",
         "locked range indices reach Material and invalidate stale gesture bindings",
         "native single thumbs retain value text, hint and caption reference",
         "native tracks and thumbs receive authored dimensions and colors, then reset",
         "range speech follows thumb indices, including authored RN accessibility values"
       ],
       "tests/components/SliderConfiguration.native.test.tsx": [
+        "a native range resolves root tint and lets an explicit active track win",
         "native single thumbs retain value text, hint and caption reference",
         "native tracks and thumbs receive authored dimensions and colors, then reset",
         "range speech follows thumb indices, including authored RN accessibility values"
@@ -15276,11 +15303,13 @@
       ],
       "tests/components/SwitchNativeHost.native.test.tsx": [
         "a focus-only request targets the OS control without editing the value",
+        "a glass switch receives its thumb tint after UIKit has laid out the track",
         "explicit track and thumb colors reach the native switch",
         "layout, visibility and authored styles reach the native host",
         "name, hint, accessibility actions and hiding reach the OS control",
         "native navigation, focus and responder props survive the adapter",
-        "the OS control retains its external label reference"
+        "the OS control retains its external label reference",
+        "the iOS thumb contrasts with the current track and resets with system colors"
       ],
       "tests/components/SwitchRef.android.test.tsx": [
         "the public switch ref points at the native control and clears on detach"
@@ -15465,6 +15494,9 @@
         "portable media and services render the supplied accessible alternatives",
         "the map establishes its own containing block without a page reset",
         "visible pins group at browse scale and can be opened individually after zooming"
+      ],
+      "tests/components/SystemSurfaceColors.native.test.tsx": [
+        "iOS cells and cards use the current palette and reject unreadable color pairs"
       ],
       "tests/components/TabAdornments.native.test.tsx": [
         "a native trigger can wrap explicit text and a fixed adornment without clipping the text"
@@ -17996,6 +18028,7 @@
         "finds a theme following a reordered marker",
         "incremental CSS includes a later rule sorting before an emitted identifier",
         "later declarations on one sheet replace a property without losing its siblings",
+        "media rules paint the document without pinning a scheme during hydration",
         "rebuilds authored first palette, hashed key names and numeric values from generated CSS",
         "restores the authored numeric value for level",
         "restores the authored numeric value for theme key with spaces and a very long name that must be hashed",
@@ -18019,6 +18052,8 @@
       ],
       "tests/core/themeReaders.native.test.tsx": [
         "a deoptimized palette boundary reaches descendants and can be toggled",
+        "a native reader wraps only the theme values it uses (first render false)",
+        "a native reader wraps only the theme values it uses (first render true)",
         "an asymmetric palette returns its plain color without a missing dynamic channel",
         "inline value edits rerender only readers of changed variables in updates mode",
         "numeric theme getters return numbers with and without the fast iOS path"
@@ -18495,6 +18530,7 @@
         "enabled tab destinations keep distinct ink through the Android state layer in dark appearance false",
         "enabled tab destinations keep distinct ink through the Android state layer in dark appearance true",
         "iPad delegates its columns to the system and restores tabs at compact widths",
+        "lazy system tabs defer unvisited scenes without removing their destinations",
         "native Android destinations use Material tabs, a navigation rail and a floating action",
         "native Material tabs honor route keys, badges and cancelled tab presses",
         "native scroll clearance preserves author insets and counts the automatic tab inset once",

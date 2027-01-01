@@ -1,5 +1,10 @@
 import { defaultConfig } from 'thestralui/presets/v6'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Platform } from 'react-native'
+import {
+  createThestralUI,
+  getNativeCapabilities,
+  ThestralUIProvider,
+} from 'thestralui/styling'
 import { focusFocusable } from 'thestralui/unstyled'
 import { Switch } from '@thestralui/ui/components/forms/switch/index'
 import { DirectionProvider } from 'thestralui/hooks'
@@ -13,10 +18,14 @@ vi.hoisted(() => {
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),
   Switch: 'Switch',
-  processColor: (value: unknown) =>
-    typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value)
-      ? 0xff000000 + Number.parseInt(value.slice(1), 16)
-      : value,
+  processColor: (value: unknown) => {
+    if (typeof value !== 'string') return value
+    if (/^#[a-f0-9]{6}$/i.test(value))
+      return 0xff000000 + Number.parseInt(value.slice(1), 16)
+    if (/^#[a-f0-9]{8}$/i.test(value))
+      return Number.parseInt(value.slice(-2) + value.slice(1, 7), 16)
+    return value
+  },
   findNodeHandle: () => 42,
 }))
 const config = createThestralUI(defaultConfig)
@@ -173,5 +182,83 @@ if (android) {
       expect(host.props.configuration.thumbColor).toBe(color ? 0xff123456 | 0 : undefined)
       expect(host.props.style[0]).toMatchObject({ width: 52, height: 48 })
     }
+  })
+}
+
+if (!android) {
+  test('a glass switch receives its thumb tint after UIKit has laid out the track', async () => {
+    const originalVersion = Platform.Version
+    Object.assign(Platform, { Version: 26 })
+    const expo = (globalThis as any).expo
+    const modules = expo.modules
+    expo.modules = {
+      ...modules,
+      ThestralGlass: { ...modules.ThestralGlass, liquidGlassActive: true },
+    }
+    try {
+      await mount(
+        <Switch native defaultChecked nativeProps={{ trackColor: { true: '#b8e4f5' } }} />
+      )
+      expect(getNativeCapabilities()).toMatchObject({
+        liquidGlassActive: true,
+        version: 26,
+      })
+      const control = platformHost()
+      expect(control.props.thumbColor).toBeUndefined()
+      await act(async () =>
+        control.props.onLayout({
+          nativeEvent: { layout: { x: 0, y: 0, width: 64, height: 28 } },
+        })
+      )
+      expect(platformHost()).toBe(control)
+      expect(control.props.thumbColor).toBe('#000000')
+    } finally {
+      Object.assign(Platform, { Version: originalVersion })
+      expo.modules = modules
+    }
+  })
+
+  test('the iOS thumb contrasts with the current track and resets with system colors', async () => {
+    const trackColor = { true: '#b8e4f5', false: '#203566' }
+    const scene = (checked: boolean, colors?: typeof trackColor) => (
+      <ThestralUIProvider config={config}>
+        <Switch native checked={checked} nativeProps={{ trackColor: colors }} />
+      </ThestralUIProvider>
+    )
+    await act(async () => {
+      tree = create(scene(true, trackColor))
+    })
+    expect(platformHost().props.thumbColor).toBe('#000000')
+    await act(async () => tree.update(scene(false, trackColor)))
+    expect(platformHost().props.thumbColor).toBe('#ffffff')
+    await act(async () => tree.update(scene(true, { ...trackColor, true: '#ff0000' })))
+    expect(platformHost().props.thumbColor).toBe('#000000')
+    await act(async () =>
+      tree.update(
+        <ThestralUIProvider config={config}>
+          <Switch
+            native
+            checked
+            nativeProps={{
+              trackColor: { true: '#ffffff40' },
+              ios_backgroundColor: '#132452',
+            }}
+          />
+        </ThestralUIProvider>
+      )
+    )
+    expect(platformHost().props.thumbColor).toBe('#ffffff')
+    const dynamic = { light: 0xff121931, dark: 0xfff0ffff, highContrastLight: 0xffffffff }
+    await act(async () =>
+      tree.update(scene(true, { ...trackColor, true: { dynamic } as never }))
+    )
+    expect(platformHost().props.thumbColor.dynamic).toEqual({
+      light: '#ffffff',
+      dark: '#000000',
+      highContrastLight: '#000000',
+      highContrastDark: '#000000',
+    })
+    await act(async () => tree.update(scene(true)))
+    expect(platformHost().props.thumbColor).toBeUndefined()
   })
 }

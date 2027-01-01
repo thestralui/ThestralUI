@@ -11,7 +11,9 @@ public final class ThestralPresentationModule: Module {
     View(PresentationContentView.self) {
       Events("onViewport", "onSelectedPosition", "onRemoved", "onAppear", "onTransition")
       Prop("kind") { (view, kind: String?) in view.isPopover = kind == "popover" }
+      Prop("popoverBackground") { (view, color: UIColor?) in view.popoverBackground = color }
       Prop("prefersFormSheet") { (view, prefer: Bool?) in view.prefersFormSheet = prefer ?? false }
+      Prop("managesCloseFocus") { (view, managed: Bool?) in view.managesCloseFocus = managed ?? false }
       Prop("open") { (view, open: Bool) in view.wantsOpen = open }
       Prop("skipNextAnimation") { (view, skip: Bool?) in view.skipNextAnimation = skip ?? false }
       Prop("revision") { (view, _: Int) in view.awaitingResponse = false }
@@ -327,7 +329,10 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     }
   }
   var isPopover = false
+  var popoverBackground: UIColor?
   var prefersFormSheet = false { didSet { observeDialogRequest() } }
+  var managesCloseFocus = false
+  private(set) var restoresVoiceOverFocus = true
   var wantsOpen = false { didSet { observeDialogRequest() } }
   var skipNextAnimation = false
   private var entry = SheetEntryAnimation()
@@ -375,6 +380,9 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   }
 
   func commitProps() {
+    // A closing commit can already have removed the JS handler. Its last
+    // open value decides whether JS must get the first chance to cancel.
+    if wantsOpen { restoresVoiceOverFocus = !prefersFormSheet || !managesCloseFocus }
     entry.update(open: wantsOpen, skipNextAnimation: skipNextAnimation)
     scheduleUpdate()
   }
@@ -444,7 +452,6 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       // moves the popover to a different control.
       origin = popover.sourceView
     }
-    content.prepareBackground(dialog: prefersFormSheet, popover: isPopover)
     configure()
     phase = .presenting
     startTransition("enter")
@@ -493,6 +500,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     }
     let popover = content.popoverPresentationController
     let sheet = isPopover ? popover?.adaptiveSheetPresentationController : content.sheetPresentationController
+    content.prepareBackground(dialog: prefersFormSheet, popover: isPopover, popoverBackground: popoverBackground)
     SystemPresentations.styleContent(content, sheet: sheet, anchored: content.isAnchoredPopover)
     guard let sheet else { return }
     let detents = points
@@ -569,7 +577,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
 
   private func restoreFocus() {
     defer { origin = nil }
-    if let origin, origin.window != nil, UIAccessibility.isVoiceOverRunning {
+    if restoresVoiceOverFocus, let origin, origin.window != nil, UIAccessibility.isVoiceOverRunning {
       UIAccessibility.post(notification: .screenChanged, argument: origin)
     }
   }
@@ -665,9 +673,12 @@ final class PresentationContentController: UIViewController {
 
   // Cover the controller, including the area below Fabric's safe-area body.
   // Ordinary sheets and anchored popovers keep UIKit's own glass material.
-  func prepareBackground(dialog: Bool, popover: Bool) {
-    let filled = !liquidGlassActive || dialog || (popover && !isAnchoredPopover)
-    view.backgroundColor = filled ? .systemBackground : nil
+  func prepareBackground(dialog: Bool, popover: Bool, popoverBackground: UIColor? = nil) {
+    if popover && !isAnchoredPopover {
+      view.backgroundColor = popoverBackground ?? .systemBackground
+    } else {
+      view.backgroundColor = !liquidGlassActive || dialog ? .systemBackground : nil
+    }
   }
 
   var isAnchoredPopover: Bool {

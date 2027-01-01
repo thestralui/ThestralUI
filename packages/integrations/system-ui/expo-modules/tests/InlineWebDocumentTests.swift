@@ -48,10 +48,19 @@ final class InlineWebDocumentTests: UIResponder, UIApplicationDelegate {
       }
       milestone = "initial main document"
       document.load("""
-        <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+        <!doctype html>
         <a href="#dessert">Dessert</a><div style="height:160vh"></div><h2 id="dessert">Dessert menu</h2>
         """, in: browser)
       try await wait { self.browser.backForwardList.currentItem != nil && !self.browser.isLoading }
+      milestone = "viewport width"
+      let width = try await browser.evaluateJavaScript("document.documentElement.clientWidth")
+      guard let points = width as? NSNumber, abs(CGFloat(truncating: points) - browser.bounds.width) < 1
+      else { throw NSError(domain: "InlineViewport", code: (width as? NSNumber)?.intValue ?? -1) }
+      milestone = "inline viewport"
+      let authored = "<!doctype html><HTML><HEAD lang='en'><META content='width=640' NAME = 'Viewport'><meta name=color-scheme content=dark></HEAD></HTML>"
+      guard InlineWebDocument.adaptiveHTML(authored) == authored,
+            InlineWebDocument.adaptiveHTML("<meta name=color-scheme content=dark>").contains("width=device-width")
+      else { throw NSError(domain: "AuthoredMetadata", code: 1) }
       let scheme = try await browser.evaluateJavaScript("document.querySelector('meta[name=color-scheme]').content")
       guard (scheme as? String) == "light dark" else { throw NSError(domain: "InlineColorScheme", code: 1) }
       guard !browser.canGoBack else { throw NSError(domain: "InitialHistory", code: 1) }
@@ -66,6 +75,22 @@ final class InlineWebDocumentTests: UIResponder, UIApplicationDelegate {
       milestone = "forward to inline fragment"
       browser.goForward()
       try await wait { self.browser.canGoBack && InlineWebDocument.displayURL(self.browser.url) == "about:blank#dessert" }
+      milestone = "authored ink on a dark host"
+      browser.overrideUserInterfaceStyle = .dark
+      canvas.display(InlineWebDocument.address)
+      document.load("""
+        <!doctype html><html><head><style>body { color: #132031 }</style></head>
+        <body>Trip details</body></html>
+        """, in: browser)
+      try await wait { self.browser.url == InlineWebDocument.address && !self.browser.isLoading }
+      let readable = try await browser.evaluateJavaScript("""
+        !document.querySelector('meta[name=color-scheme]') &&
+        getComputedStyle(document.body).color === 'rgb(19, 32, 49)' &&
+        getComputedStyle(document.documentElement).backgroundColor === 'rgb(255, 255, 255)'
+        """)
+      guard readable as? Bool == true else { throw NSError(domain: "AuthoredInk", code: 1) }
+      let styled = InlineWebDocument.adaptiveHTML("<p style='COLOR:#123'>Details</p>")
+      guard !styled.contains("light dark") else { throw NSError(domain: "InlineInk", code: 1) }
       finish("Passed transparent inline and default URI canvases, inline document, fragment scrolling, Back and Forward.", 0)
     } catch { finish("Failed \(milestone): \(error)", 1) }
   }

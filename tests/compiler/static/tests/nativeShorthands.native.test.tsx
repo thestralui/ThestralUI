@@ -53,3 +53,20 @@ test('unequal sides and other family keys keep the longhands', async () => {
   expect(style.paddingLeft).toBe(4)
   expect(style.marginStart).toBe(2)
 })
+
+test.each([
+  'pb="safe"',
+  'marginTop="safe-area-top"',
+  'inset="safe"',
+  'paddingBottom={active ? "safe" : 4}',
+])('native %s keeps the live provider inset', async (props) => {
+  const output = await extractForNative(`
+    import { YStack } from 'thestralui'
+    export function Page({ active }) {
+      return <YStack ${props} />
+    }
+  `)
+  expect(output.stats.flattened).toBe(0)
+  expect(output.code).toContain('<YStack')
+  expect(output.code).toContain('safe')
+})

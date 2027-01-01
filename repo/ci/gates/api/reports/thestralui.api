@@ -4235,6 +4235,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -8201,8 +8203,14 @@ SystemSymbolProps = export type SystemSymbolProps = {
     children?: ReactNode;
 };
 SystemTabs = SystemTabs: (_props: SystemTabsProps) => ReactElement | null
-SystemTextField = export declare function SystemTextField({ label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
+SystemTextField = export declare function SystemTextField({ ref, label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
 SystemTextFieldProps = export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
+    /** Dismiss the keyboard without changing the controlled value. */
+    ref?: React.Ref<{
+        blur(): void;
+    }>;
+    /** Use the system search appearance on iOS. */
+    type?: 'search';
     placeholder?: string;
     secureTextEntry?: boolean;
     autoFocus?: boolean;
@@ -14077,6 +14085,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -30887,6 +30897,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];
@@ -37184,6 +37196,8 @@ SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOri
 SliderProps = export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
     native?: import('@thestralui/core/controls/platform').NativeValue;
+    /** Native active track color. An explicit Slider.TrackActive background takes priority. */
+    tint?: ColorTokens | string;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];

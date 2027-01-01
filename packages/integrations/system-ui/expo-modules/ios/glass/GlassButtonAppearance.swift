@@ -167,6 +167,7 @@ extension UIButton {
                           tint: UIColor?, foreground: UIColor?, typography: ControlTypography? = nil,
                           category: UIContentSizeCategory? = nil, selectedTitle: Bool = false) -> Configuration {
     var configuration: Configuration
+    var solid = false
     let titleColor = selectedTitle && tint != nil ? foreground : nil
     if variant == "bordered" {
       configuration = .plain()
@@ -178,12 +179,14 @@ extension UIButton {
     } else if variant == "tinted" {
       configuration = .tinted()
     } else if variant == "destructive" {
+      solid = true
       configuration = .filled()
       configuration.baseBackgroundColor = .systemRed
     } else if filterChip {
       configuration = .tinted()
       configuration.buttonSize = .small
     } else if filled || variant == "filled" {
+      solid = true
       configuration = .filled()
     } else {
       #if compiler(>=6.2)
@@ -196,14 +199,20 @@ extension UIButton {
           configuration.background.backgroundColorTransformer = .init { _ in tint }
         }
       } else {
+        solid = prominent
         configuration = prominent ? .filled() : tint == nil ? .gray() : .tinted()
       }
       #else
+      solid = prominent
       configuration = prominent ? .filled() : tint == nil ? .gray() : .tinted()
       #endif
     }
     if let tint { configuration.baseBackgroundColor = tint }
-    if let foreground { configuration.baseForegroundColor = foreground }
+    if let foreground {
+      configuration.baseForegroundColor = foreground
+    } else if solid, let tint {
+      configuration.baseForegroundColor = readableButtonInk(on: tint)
+    }
     // Glass can still invert the title after selection updates are disabled.
     // Apply paired title ink at the same stage as the final font attributes.
     if titleColor != nil { configuration.automaticallyUpdateForSelection = false }
@@ -230,6 +239,18 @@ extension UIButton {
       result.background.backgroundColor = tint
       result.background.backgroundColorTransformer = UIConfigurationColorTransformer { _ in tint }
     }
+    let ink = readableButtonInk(on: tint ?? idle.baseBackgroundColor, preferred: idle.baseForegroundColor)
+    result.baseForegroundColor = ink
+    result.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+      var next = idle.titleTextAttributesTransformer?(attributes) ?? attributes
+      next.uiKit.foregroundColor = ink
+      return next
+    }
+    result.imageColorTransformer = UIConfigurationColorTransformer { _ in ink }
+    return result
+  }
+
+  private func readableButtonInk(on tint: UIColor?, preferred: UIColor? = nil) -> UIColor {
     // A translucent material transmits the current appearance's surface.
     // Compare the composited ink, including alpha, with that same backing.
     typealias RGB = (CGFloat, CGFloat, CGFloat)
@@ -244,19 +265,13 @@ extension UIButton {
       }
       return 0.2126 * linear(rgb.0) + 0.7152 * linear(rgb.1) + 0.0722 * linear(rgb.2)
     }
-    let plate = composite(tint ?? idle.baseBackgroundColor, over: composite(.systemBackground, over: (1, 1, 1)))
+    let plate = composite(tint, over: composite(.systemBackground, over: (1, 1, 1)))
     let backing = luminance(plate) + 0.05
-    let requested = luminance(composite(idle.baseForegroundColor, over: plate)) + 0.05
-    let contrast = max(backing, requested) / min(backing, requested)
-    let ink: UIColor = (contrast >= 4.5 ? idle.baseForegroundColor : nil) ?? (backing / 0.05 >= 1.05 / backing ? .black : .white)
-    result.baseForegroundColor = ink
-    result.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-      var next = idle.titleTextAttributesTransformer?(attributes) ?? attributes
-      next.uiKit.foregroundColor = ink
-      return next
+    if let preferred {
+      let requested = luminance(composite(preferred, over: plate)) + 0.05
+      if max(backing, requested) / min(backing, requested) >= 4.5 { return preferred }
     }
-    result.imageColorTransformer = UIConfigurationColorTransformer { _ in ink }
-    return result
+    return backing / 0.05 >= 1.05 / backing ? .black : .white
   }
 }
 

@@ -1,5 +1,8 @@
 import * as React from 'react'
+import { NativePortalFrame } from '../layering/portal/portalRoot'
 import type { Placement, Strategy } from '@thestralui/contracts/overlay/positioning'
+
+export const panelFrames = /* @__PURE__ */ new WeakMap<object, string>()
 
 interface PositionCallbacks<Refs, Triggers, Props> {
   refs: Refs
@@ -201,12 +204,15 @@ export function bindPositionHooks<Host>({
     // losing its reference mid-cycle; genuine unmount is handled by the useEffect below.
     // for same-node cycling (transition prop change without remount), refs.setFloating
     // is a no-op in floating-ui (same-node guard), so we call update() to force recompute.
+    const frame = isWeb ? null : React.use(NativePortalFrame)
     const lastNodeRef = React.useRef<any>(null)
     const { floating: floatingRef, setFloating } = refs
     const safeSetFloating = React.useCallback(
       (node: any) => {
         const isNewNode = node !== lastNodeRef.current
         if (node) {
+          if (frame) panelFrames.set(node, frame)
+          else if (!isWeb) panelFrames.delete(node)
           lastNodeRef.current = node
           setFloating(node)
           if (!isNewNode) {
@@ -218,7 +224,7 @@ export function bindPositionHooks<Host>({
         // null calls are blocked: cycling nulls are transient, genuine unmount
         // is handled by the useEffect cleanup below
       },
-      [setFloating]
+      [setFloating, frame]
     )
 
     // clear floating-ui's reference when the component genuinely unmounts.

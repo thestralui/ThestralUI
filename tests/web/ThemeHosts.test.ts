@@ -137,3 +137,33 @@ test('an inner input does not give its parent focus styling', async ({ page }) =
   await page.locator('#field').focus()
   await expect(page.locator('#action')).toHaveCSS('background-color', 'rgb(0, 128, 128)')
 })
+
+declare const themeDocument: typeof import('./ThemeDocumentBrowser')
+const loadDocument = browserCase('./ThemeDocumentBrowser.tsx', 'themeDocument', {
+  development: true,
+})
+for (const [scheme, background, color] of [
+  ['light', 'rgb(252, 250, 248)', 'rgb(18, 52, 86)'],
+  ['dark', 'rgb(4, 17, 35)', 'rgb(254, 220, 186)'],
+] as const) {
+  test(`server media rules paint the ${scheme} document before hydration`, async ({
+    page,
+  }) => {
+    const warnings: string[] = []
+    page.on('console', (message) => {
+      if (message.type() === 'error' || message.type() === 'warning')
+        warnings.push(message.text())
+    })
+    await page.emulateMedia({ colorScheme: scheme })
+    await loadDocument(page)
+    await page.evaluate(() => themeDocument.paint())
+    await expect(page.locator('.t_light, .t_dark')).toHaveCount(0)
+    const content = page.getByRole('main')
+    await expect(content).toHaveCSS('background-color', background)
+    await expect(content).toHaveCSS('color', color)
+    await page.evaluate(() => themeDocument.hydrate())
+    expect(
+      warnings.filter((text) => /hydrat|did not match|server[ -]render/i.test(text))
+    ).toEqual([])
+  })
+}

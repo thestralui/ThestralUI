@@ -67,6 +67,7 @@ export function NavigationTabs({
   direction,
   accessory,
   hidden = false,
+  lazy = false,
   selectedTintColor,
   iconOnly,
   minimizeBehavior,
@@ -97,6 +98,7 @@ export function NavigationTabs({
     <>
       {router.system({
         items,
+        lazy,
         hidden: hidden || expanded,
         expanded,
         tablet: Platform.isPad,

@@ -116,3 +116,38 @@ test('range speech follows thumb indices, including authored RN accessibility va
     })
   }
 })
+
+test('a native range resolves root tint and lets an explicit active track win', () => {
+  const scene = (active?: string, tint?: string) =>
+    frame(
+      <StyledSlider native value={[20, 80]} tint={tint}>
+        <StyledSlider.Track>
+          <StyledSlider.TrackActive style={{ backgroundColor: active }} />
+        </StyledSlider.Track>
+      </StyledSlider>
+    )
+  const page = render(scene(undefined, '#d04483'))
+  const expectActive = (color: string) => {
+    if (android) {
+      const { configuration } = page.UNSAFE_root.findByType(input as never).props
+      expect(configuration.sliderActiveTint).toBe(
+        Number.parseInt('ff' + color.slice(1), 16) | 0
+      )
+    } else {
+      const active = page.UNSAFE_root.find((node) => {
+        if (typeof node.type !== 'string') return false
+        const style = Object.assign({}, ...[node.props.style].flat(Infinity))
+        return style.left === '20%' && style.right === '20%'
+      })
+      const style = Object.assign({}, ...[active.props.style].flat(Infinity))
+      expect(style.backgroundColor).toBe(color)
+    }
+  }
+  expectActive('#d04483')
+  page.rerender(scene('#3d7042', '#d04483'))
+  expectActive('#3d7042')
+  page.rerender(frame(<Slider native tint="#457393" value={[20]} />))
+  expect(page.UNSAFE_root.findByType(input as never).props.configuration).toMatchObject({
+    sliderActiveTint: 0xff457393 | 0,
+  })
+})
