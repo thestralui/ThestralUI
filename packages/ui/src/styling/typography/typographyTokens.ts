@@ -86,22 +86,29 @@ const defaults: Record<Platform, string> = {
   android: 'sans-serif',
 }
 
+// Symbols only need the authored size. Keep typeface selection and text
+// layout out of the bundle when an app uses no role-based text.
+export function typographyMetrics(name: TypographyRole, options: TypographyOptions) {
+  const override = options.roles?.[name]
+  const entry = override ? { ...roles[name], ...override } : roles[name]
+  const target = options.platform ?? (isAndroid ? 'android' : isIos ? 'ios' : 'web')
+  const scale = Number.isFinite(options.scale) && options.scale! > 0 ? options.scale! : 1
+  const authoredSize = (target === 'web' && options.wide ? entry.wideSize : entry.size) * scale
+  return { override, entry, target, scale, authoredSize }
+}
+
 /** The preview factor changes the base metrics. The OS user preference still applies once. */
 export function getTypography(
   name: TypographyRole,
   options: TypographyOptions = {},
   layout?: 'compactTab' | 'choice' | 'insetChoice' | 'preview'
 ) {
-  const override = options.roles?.[name]
-  const entry = override ? { ...roles[name], ...override } : roles[name]
-  const target = options.platform ?? (isAndroid ? 'android' : isIos ? 'ios' : 'web')
+  const { override, entry, target, scale, authoredSize } = typographyMetrics(name, options)
   const android = target === 'android'
   const web = target === 'web'
   const heading = entry.family === 'heading'
   const requested = (heading && options.headingFamily) || options.bodyFamily
   const family = requested && requested !== 'System' ? requested : defaults[target]
-  const scale = Number.isFinite(options.scale) && options.scale! > 0 ? options.scale! : 1
-  const authoredSize = (web && options.wide ? entry.wideSize : entry.size) * scale
   // A compact bar reserves space for the icon and the gesture area. Its caption
   // can grow further on Material and web than in the fixed UIKit title area.
   const compactTab = name === 'caption' && layout === 'compactTab'
