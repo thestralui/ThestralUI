@@ -40,6 +40,9 @@
       "path": "../integrations/overlay/floating-ui"
     },
     {
+      "path": "../integrations/input/enriched-html"
+    },
+    {
       "path": "../integrations/input/gesture-handler"
     },
     {

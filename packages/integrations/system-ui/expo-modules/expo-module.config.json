@@ -7,6 +7,7 @@
     "modules": [
       "ui.thestral.presentation.ThestralMaterialModule",
       "ui.thestral.presentation.ThestralChartModule",
+      "ui.thestral.presentation.ThestralRichTextModule",
       "ui.thestral.presentation.ThestralWebViewModule",
       "ui.thestral.presentation.ThestralBehavioursModule",
       "ui.thestral.presentation.ThestralMaterialControlsModule",
@@ -19,6 +20,7 @@
       "ThestralInteractionModule",
       "ThestralPresentationModule",
       "ThestralChartModule",
+      "ThestralRichTextModule",
       "ThestralWebViewModule",
       "ThestralAppearanceModule",
       "ThestralPlacesModule",

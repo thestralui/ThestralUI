@@ -784,6 +784,25 @@
         "react-native-safe-area-context",
       ],
     },
+    "packages/integrations/input/enriched-html": {
+      "name": "@thestralui/enriched-html",
+      "version": "4.1.0",
+      "dependencies": {
+        "@thestralui/contracts": "workspace:*",
+        "parse5": "8.0.1",
+      },
+      "devDependencies": {
+        "@thestralui/build": "workspace:*",
+        "react-native-enriched-html": "1.3.1",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+        "react-native-enriched-html": "1.3.1",
+      },
+      "optionalPeers": [
+        "react-native-enriched-html",
+      ],
+    },
     "packages/integrations/input/gesture-handler": {
       "name": "@thestralui/gesture-handler",
       "version": "4.1.0",
@@ -1104,6 +1123,7 @@
         "@thestralui/burnt": "workspace:*",
         "@thestralui/contracts": "workspace:*",
         "@thestralui/core": "workspace:*",
+        "@thestralui/enriched-html": "workspace:*",
         "@thestralui/expo-blur": "workspace:*",
         "@thestralui/expo-modules": "workspace:*",
         "@thestralui/expo-ui": "workspace:*",
@@ -2947,6 +2967,8 @@
     "@thestralui/create-theme-test": ["@thestralui/create-theme-test@workspace:tests/packages/create-theme"],
 
     "@thestralui/docs-site": ["@thestralui/docs-site@workspace:apps/docs-site"],
+
+    "@thestralui/enriched-html": ["@thestralui/enriched-html@workspace:packages/integrations/input/enriched-html"],
 
     "@thestralui/eslint-plugin": ["@thestralui/eslint-plugin@workspace:devtools/eslint-plugin"],
 

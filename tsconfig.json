@@ -112,6 +112,9 @@
       "path": "packages/integrations/environment/safe-area-context"
     },
     {
+      "path": "packages/integrations/input/enriched-html"
+    },
+    {
       "path": "packages/integrations/input/gesture-handler"
     },
     {

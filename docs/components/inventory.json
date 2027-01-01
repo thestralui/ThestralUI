@@ -2936,6 +2936,24 @@
     ]
   },
   {
+    "id": "rich-text",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/rich-text:RichTextEditor",
+      "thestralui/rich-text:RichTextViewer",
+      "thestralui/rich-text/viewer:RichTextViewer"
+    ],
+    "doc": "docs/reference/components/rich-text/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/RichTextFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/RichText.web.test.tsx",
+      "tests/e2e/native/RichText.test.ts",
+      "tests/web/RichText.test.tsx"
+    ]
+  },
+  {
     "id": "roving-focus",
     "owner": "thestral-ui",
     "exports": [

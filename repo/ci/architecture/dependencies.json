@@ -28,6 +28,7 @@
     "integrations/motion/motion": ["motion"],
     "integrations/motion/reanimated": ["react-native-reanimated", "react-native-worklets"],
     "integrations/environment/safe-area-context": ["react-native-safe-area-context"],
+    "integrations/input/enriched-html": ["parse5", "react-native-enriched-html"],
     "integrations/input/gesture-handler": ["react-native-gesture-handler"],
     "integrations/input/libphonenumber-js": ["libphonenumber-js"],
     "integrations/system-ui/expo-modules": ["expo-modules-core", "expo-glass-effect", "expo/config-plugins"],
