@@ -9,6 +9,8 @@ import android.widget.LinearLayout
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.material.textfield.TextInputLayout
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -74,6 +76,12 @@ class MaterialChoicesTest {
           // Inject through the window so the popup actually leaves touch mode.
           fixture.nextKey?.let { key ->
             fixture.nextKey = null
+            // The popup posts a selector reset after its first layout. Idle
+            // alone can occur before the next frame is delivered.
+            val frame = CountDownLatch(1)
+            fixture.editor.postOnAnimation { fixture.editor.postOnAnimation { frame.countDown() } }
+            assertTrue(frame.await(5, TimeUnit.SECONDS))
+            runner.waitForIdleSync()
             runner.sendKeyDownUpSync(key)
           }
         }
@@ -103,7 +111,9 @@ class MaterialChoicesTest {
       nextKey = KeyEvent.KEYCODE_DPAD_DOWN
     },
     {
-      assertEquals(0, editor.listSelection)
+      assertTrue("The keyboard must stay in the search field", editor.hasFocus())
+      assertTrue("Navigation must leave the popup open", editor.isPopupShowing)
+      assertEquals("Active events: ${events("active")}", 0, editor.listSelection)
       nextKey = KeyEvent.KEYCODE_DPAD_DOWN
     },
     {
