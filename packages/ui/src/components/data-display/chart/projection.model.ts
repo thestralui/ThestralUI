@@ -7,11 +7,14 @@ export type Series = ReturnType<typeof chartModel>
 // Arbitrary per-point explanations belong only in the tooltip and data table.
 function axisUnit(points: Series['points']) {
   let pair: [string, string] | undefined
+  let negative: string | undefined
   for (const { value, valueLabel } of points) {
     if (!value) continue
+    const sign = valueLabel.match(/^[\u061C\u200E\u200F]?[−-]/u)?.[0]
+    if (value < 0 && sign) negative ??= sign
     const match =
       /^([^\p{Nd}]*?)[\p{Nd}](?:[.,\u066C\u066B\u202F\u00A0 ]?[\p{Nd}])*([^\p{Nd}]*)$/u.exec(
-        valueLabel.replace(/^[\u061C\u200E\u200F]?[−-]/, '')
+        valueLabel.slice(sign?.length ?? 0)
       )
     if (!match) return
     const before = match[1]!
@@ -19,7 +22,7 @@ function axisUnit(points: Series['points']) {
     if (pair && (pair[0] !== before || pair[1] !== after)) return
     pair = [before, after]
   }
-  return pair
+  if (pair) return { prefix: pair[0], suffix: pair[1], negative }
 }
 
 export function chartSeries(props: ChartProps): Series {
@@ -38,12 +41,20 @@ export function chartSeries(props: ChartProps): Series {
     first >= last
   )
     return model
-  const [prefix, suffix] = axisUnit(model.points) ?? ['', '']
+  const unitLabel = axisUnit(model.points)
   const formatter = numberFormat({ maximumSignificantDigits: 6 }, props.locale)
   const ticks = Array.from({ length: last - first + 1 }, (_, i) => {
     const value = (first + i) * step
-    const number = formatter.format(Math.abs(value))
-    const label = value === 0 ? number : (value < 0 ? '−' : '') + prefix + number + suffix
+    // Preserve the sign supplied with the data, including any directional mark.
+    // Plain numbers use the locale's own sign and digit order.
+    let label = formatter.format(value)
+    if (unitLabel && value !== 0) {
+      const { negative, prefix, suffix } = unitLabel
+      label =
+        value < 0 && negative
+          ? negative + prefix + formatter.format(-value) + suffix
+          : label.replace(/\p{Nd}/u, (digit) => prefix + digit) + suffix
+    }
     return { value, label }
   })
   return { ...model, low: first * step, high: last * step, ticks }
