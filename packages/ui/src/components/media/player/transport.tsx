@@ -81,8 +81,18 @@ export function Transport({ settings, video }: FrameProps) {
             : buffer
           : ''
   const status = useStatus(message)
+  const description =
+    isWeb && !settings.engine && typeof transcript === 'string' && transcript.trim()
+      ? {
+          description: transcript,
+          descriptionLabel: script,
+          language: settings.locale ?? pageLanguage?.(),
+        }
+      : undefined
   const engine =
-    source && !error && Engine ? <Engine key={source + ':' + attempt} {...host} /> : null
+    source && !error && Engine ? (
+      <Engine key={source + ':' + attempt} {...host} {...description} />
+    ) : null
   return (
     <View
       role="group"

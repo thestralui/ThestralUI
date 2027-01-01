@@ -27,6 +27,17 @@ test('switches between HTML and drawn controls and rejects autoplay', async ({
   await expect
     .poll(() => audio.evaluate((node: HTMLAudioElement) => node.paused))
     .toBe(true)
+  await expect
+    .poll(() =>
+      audio.evaluate((node: HTMLMediaElement) => {
+        const track = node.textTracks[0]
+        if (!track) return null
+        track.mode = 'hidden'
+        const cue = track.cues?.[0] as VTTCue | undefined
+        return cue && [cue.text, cue.startTime, cue.endTime === node.duration]
+      })
+    )
+    .toEqual(['Four soft chimes rise in pitch.', 0, true])
   await drawn.getByRole('button', { name: 'Transcript' }).click()
   await expect(drawn.getByText('Four soft chimes rise in pitch.')).toBeVisible()
 })

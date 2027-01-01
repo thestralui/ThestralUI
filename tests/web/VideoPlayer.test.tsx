@@ -30,6 +30,17 @@ test('switches between HTML and drawn controls and rejects autoplay', async ({
     .toBe(true)
   await drawn.getByRole('button', { name: 'Mute' }).click()
   expect(await video.evaluate((node: HTMLVideoElement) => node.muted)).toBe(true)
+  await expect
+    .poll(() =>
+      video.evaluate((node: HTMLMediaElement) => {
+        const track = node.textTracks[0]
+        if (!track) return null
+        track.mode = 'hidden'
+        const cue = track.cues?.[0] as VTTCue | undefined
+        return cue && [cue.text, cue.startTime, cue.endTime === node.duration]
+      })
+    )
+    .toEqual(['A golden sun rises over blue water.', 0, true])
   await drawn.getByRole('button', { name: 'Transcript' }).click()
   await expect(drawn.getByText('A golden sun rises over blue water.')).toBeVisible()
 })

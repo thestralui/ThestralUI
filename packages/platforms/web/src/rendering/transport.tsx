@@ -13,8 +13,46 @@ function allowed(uri: string, document: Document) {
   }
 }
 
-function Media({ kind, ...props }: EngineProps & { kind: 'audio' | 'video' }) {
+type BrowserProps = EngineProps & {
+  description?: string
+  descriptionLabel?: string
+  language?: string
+}
+
+function Media({
+  kind: Surface,
+  description,
+  descriptionLabel,
+  language,
+  ...props
+}: BrowserProps & { kind: 'audio' | 'video' }) {
   const node = useRef<HTMLMediaElement | null>(null)
+  const track = useRef<HTMLTrackElement>(null)
+  // A plain-text transcript is a single, optional whole-clip description. Keep
+  // timed captions from the stream intact and never send the text to a URL.
+  useLayoutEffect(() => {
+    const media = node.current!
+    const captions = track.current?.track
+    if (!description || !captions || typeof VTTCue === 'undefined') return
+    const plain = description
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+    let cue: VTTCue | undefined
+    const sync = () => {
+      if (cue) captions.removeCue(cue)
+      cue = undefined
+      if (!Number.isFinite(media.duration) || media.duration <= 0) return
+      cue = new VTTCue(0, media.duration, plain)
+      captions.addCue(cue)
+    }
+    sync()
+    media.addEventListener('durationchange', sync)
+    return () => {
+      media.removeEventListener('durationchange', sync)
+      if (cue) captions.removeCue(cue)
+    }
+  }, [description])
   const latest = useRef(props)
   const commands = useRef<((next: EngineProps) => void) | null>(null)
   useLayoutEffect(() => {
@@ -153,21 +191,30 @@ function Media({ kind, ...props }: EngineProps & { kind: 'audio' | 'video' }) {
     preload: 'metadata',
     controls: props.systemControls,
   } as const
-  return kind === 'video' ? (
-    <video
+  return (
+    <Surface
       {...common}
-      playsInline
-      disablePictureInPicture
-      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-    />
-  ) : (
-    <audio {...common} hidden={!props.systemControls} style={{ width: '100%' }} />
+      {...(Surface === 'video'
+        ? {
+            playsInline: true,
+            disablePictureInPicture: true,
+            style: { width: '100%', height: '100%', objectFit: 'contain' as const },
+          }
+        : {
+            hidden: !props.systemControls,
+            style: { width: '100%' },
+          })}
+    >
+      {description && (
+        <track ref={track} kind="captions" label={descriptionLabel} srcLang={language} />
+      )}
+    </Surface>
   )
 }
 
-export function BrowserVideo(props: EngineProps) {
+export function BrowserVideo(props: BrowserProps) {
   return <Media kind="video" {...props} />
 }
-export function BrowserAudio(props: EngineProps) {
+export function BrowserAudio(props: BrowserProps) {
   return <Media kind="audio" {...props} />
 }
