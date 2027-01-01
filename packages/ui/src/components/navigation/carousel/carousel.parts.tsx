@@ -169,6 +169,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
     >
       {inactive ? (
         <Text
+          color="color"
           {...typography.text}
           textAlign="center"
           testID={testID && testID + '-caption'}

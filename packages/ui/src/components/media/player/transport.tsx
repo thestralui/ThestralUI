@@ -118,7 +118,9 @@ export function Transport({ settings, video }: FrameProps) {
       minWidth={0}
       gap={6}
     >
-      <Text {...labelStyle.text}>{label}</Text>
+      <Text color="color" {...labelStyle.text}>
+        {label}
+      </Text>
       {video
         ? video(
             engine,
@@ -128,7 +130,11 @@ export function Transport({ settings, video }: FrameProps) {
           )
         : engine}
       {!!message && !(video && busy && engine) && (
-        <Text {...text.text} aria-busy={!!source && !error && !interrupted && busy}>
+        <Text
+          color="color"
+          {...text.text}
+          aria-busy={!!source && !error && !interrupted && busy}
+        >
           {message}
         </Text>
       )}
@@ -169,7 +175,7 @@ export function Transport({ settings, video }: FrameProps) {
               />
             </Slider>
           </View>
-          <Text {...timer.text} direction="ltr" paddingHorizontal={4}>
+          <Text color="color" {...timer.text} direction="ltr" paddingHorizontal={4}>
             {time + ' / ' + (duration === null ? '–:–' : clock(duration, format))}
           </Text>
           <View flexDirection="row" alignItems="center" flexShrink={0}>
@@ -217,7 +223,9 @@ export function Transport({ settings, video }: FrameProps) {
           </Button>
           {expanded &&
             (typeof transcript === 'string' || typeof transcript === 'number' ? (
-              <Text {...text.text}>{transcript}</Text>
+              <Text color="color" {...text.text}>
+                {transcript}
+              </Text>
             ) : (
               transcript
             ))}

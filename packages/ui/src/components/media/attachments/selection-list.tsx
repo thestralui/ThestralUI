@@ -106,11 +106,13 @@ function Selection({
         </View>
       )}
       <View flex={preview ? undefined : 1} minWidth={0} gap={4}>
-        <Text userSelect="text" overflowWrap="anywhere">
+        <Text color="color" userSelect="text" overflowWrap="anywhere">
           {name}
         </Text>
         {asset.bytes !== null && (
-          <Text {...caption.text}>{fileSize(asset.bytes, locale)}</Text>
+          <Text color="color" {...caption.text}>
+            {fileSize(asset.bytes, locale)}
+          </Text>
         )}
       </View>
       {!preview && dismiss}

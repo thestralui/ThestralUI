@@ -126,7 +126,7 @@ export function AttachmentControl<R extends { limit: number }>({
       {tile ? (
         <>
           <ControlSymbol name="plus" size={24} />
-          <Text {...text.text} textAlign="center" overflowWrap="anywhere">
+          <Text color="color" {...text.text} textAlign="center" overflowWrap="anywhere">
             {title}
           </Text>
         </>
@@ -180,6 +180,7 @@ export function AttachmentControl<R extends { limit: number }>({
         >
           {readOnly ? (
             <Text
+              color="color"
               {...target}
               ref={(node) => {
                 controlRef.current = node
@@ -195,7 +196,12 @@ export function AttachmentControl<R extends { limit: number }>({
               {preview && nativeInput && <ControlSymbol name="plus" size={24} />}
               {drop && <AttachmentIcon name="upload" />}
               {drop && (
-                <Text {...text.text} textAlign="center" overflowWrap="anywhere">
+                <Text
+                  color="color"
+                  {...text.text}
+                  textAlign="center"
+                  overflowWrap="anywhere"
+                >
                   {hint ? drop + ' · ' + hint : drop}
                 </Text>
               )}
@@ -218,7 +224,7 @@ export function AttachmentControl<R extends { limit: number }>({
               )}
               {!tile && button}
               {!drop && hint && (
-                <Text {...text.text} overflowWrap="anywhere">
+                <Text color="color" {...text.text} overflowWrap="anywhere">
                   {hint}
                 </Text>
               )}
@@ -227,9 +233,15 @@ export function AttachmentControl<R extends { limit: number }>({
         </View>
         {!preview && list}
         {!value.length && props.emptyText && !message ? (
-          <Text {...text.text}>{props.emptyText}</Text>
+          <Text color="color" {...text.text}>
+            {props.emptyText}
+          </Text>
         ) : null}
-        {!!message && <Text {...text.text}>{message}</Text>}
+        {!!message && (
+          <Text color="color" {...text.text}>
+            {message}
+          </Text>
+        )}
         {status}
       </View>
     </FieldBoundary>

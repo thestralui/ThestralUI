@@ -55,7 +55,12 @@ export function QRCode(props: QRCodeProps) {
       }}
     >
       {message !== null || !code ? (
-        <Text {...caption.text} role="status" aria-busy={!error && !!loading}>
+        <Text
+          color="color"
+          {...caption.text}
+          role="status"
+          aria-busy={!error && !!loading}
+        >
           {message}
         </Text>
       ) : (
@@ -85,7 +90,7 @@ export function QRCode(props: QRCodeProps) {
         </View>
       )}
       {typeof alternative === 'string' || typeof alternative === 'number' ? (
-        <Text {...caption.text} textAlign="center">
+        <Text color="color" {...caption.text} textAlign="center">
           {alternative}
         </Text>
       ) : (
