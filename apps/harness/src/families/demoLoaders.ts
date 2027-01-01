@@ -14,6 +14,7 @@ export const demoLoaders = {
   CheckboxDemoFixture: () => require('./CheckboxDemoFixture').CheckboxDemoFixture,
   CollapsibleDemoFixture: () =>
     require('./CollapsibleDemoFixture').CollapsibleDemoFixture,
+  ComboboxCase: () => require('../usecases/ComboboxCase').ComboboxCase,
   ContextMenuDemoFixture: () =>
     require('./ContextMenuDemoFixture').ContextMenuDemoFixture,
   DialogDemoFixture: () => require('./DialogDemoFixture').DialogDemoFixture,

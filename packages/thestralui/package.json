@@ -217,6 +217,7 @@
     "./card": "./types/entries/card.js",
     "./checkbox": "./types/entries/checkbox.js",
     "./collapsible": "./types/entries/collapsible.js",
+    "./combobox": "./types/entries/combobox.js",
     "./compiled": "./types/entries/compiled.js",
     "./dialog": "./types/entries/dialog.js",
     "./facets": "./types/entries/facets.js",

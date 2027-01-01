@@ -1,0 +1,183 @@
+package ui.thestral.presentation
+
+import android.app.Activity
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.CompletionInfo
+import android.view.inputmethod.EditorInfo
+import android.widget.LinearLayout
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.textfield.TextInputLayout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MaterialChoicesTest {
+  private class Fixture(activity: Activity) {
+    val events = mutableListOf<Map<String, Any?>>()
+    val root = LinearLayout(activity).apply { isFocusableInTouchMode = true }
+    val editor = ChoiceEditor(activity.materialTheme(), { events.add(it) }, {})
+    val rows get() = requireNotNull(editor.adapter)
+
+    init {
+      root.addView(TextInputLayout(editor.context).apply {
+        isHintEnabled = false
+        addView(editor)
+      }, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+      activity.setContentView(root)
+      root.requestFocus()
+    }
+
+    fun configure(revision: Int, count: Int = 3, setup: ChoiceSnapshot.() -> Unit = {}) {
+      editor.applySnapshot(ChoiceSnapshot().apply {
+        this.revision = revision
+        expanded = true
+        label = "Find a person"
+        hint = "Search"
+        options = List(count) { index ->
+          InputChoice().apply {
+            value = "person-$index"
+            label = "Alex"
+            disabled = index == 1
+          }
+        }
+        setup()
+      })
+      editor.showSoftInputOnFocus = false
+    }
+
+    fun click(index: Int, row: View = rows.getView(index, null, root)) {
+      requireNotNull(editor.onItemClickListener).onItemClick(null, row, index, rows.getItemId(index))
+    }
+
+    fun events(kind: String) = events.filter { it["kind"] == kind }
+  }
+
+  private fun withPopup(vararg steps: Fixture.() -> Unit) {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      lateinit var fixture: Fixture
+      scenario.onActivity {
+        fixture = Fixture(it)
+        fixture.configure(1)
+      }
+      for (step in steps) {
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        scenario.onActivity { fixture.step() }
+      }
+    }
+  }
+
+  @Test fun popupPreservesIdsAndSkipsUnavailableRowsOnHardwareNavigation() = withPopup(
+    {
+      assertTrue(editor.isPopupShowing)
+      assertEquals("Find a person", editor.createAccessibilityNodeInfo().contentDescription)
+      assertTrue(rows.isEnabled(0))
+      assertFalse(rows.isEnabled(1))
+      assertFalse(rows.getView(1, null, root).createAccessibilityNodeInfo().isEnabled)
+      click(1)
+      assertTrue(events("pick").isEmpty())
+      editor.listSelection = 0
+    },
+    {
+      editor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN))
+      editor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN))
+    },
+    {
+      assertEquals(2, editor.listSelection)
+      assertEquals("person-2", events("active").last()["value"])
+      editor.performCompletion()
+      assertEquals("person-2", events("pick").single()["value"])
+      assertTrue(events("query").isEmpty())
+      configure(2)
+    },
+    {
+      assertTrue("A multiple pick may leave the popup open", editor.isPopupShowing)
+      assertEquals(3, events("endReached").single()["loaded"])
+      configure(3, 4)
+    },
+    { assertEquals(listOf(3, 4), events("endReached").map { it["loaded"] }) }
+  )
+
+  @Test fun oldRowsAndProgrammaticUpdatesCannotCommitANewerResult() = withPopup(
+    {
+      val stale = rows.getView(0, null, root)
+      val completion = CompletionInfo(rows.getItemId(0), 0, "Alex")
+      configure(2, 10_000) {
+        query = "al"
+        direction = "rtl"
+      }
+      click(0, stale)
+      editor.onCommitCompletion(completion)
+      assertEquals(View.LAYOUT_DIRECTION_RTL, editor.layoutDirection)
+      assertEquals(10_000, rows.count)
+      assertTrue(events("pick").isEmpty())
+      assertTrue(events("query").isEmpty())
+      configure(1) { query = "old" }
+      assertEquals("al", editor.text.toString())
+      editor.append("e")
+      assertEquals("ale", events("query").single()["text"])
+      configure(3) { query = "stale echo" }
+      assertEquals("ale", editor.text.toString())
+      configure(4) {
+        query = "al"
+        textEventCount = 1
+      }
+      assertEquals("al", editor.text.toString())
+      configure(5) {
+        textEventCount = 1
+        expanded = false
+        displayText = "Alex"
+      }
+    },
+    {
+      assertFalse(editor.isPopupShowing)
+      assertEquals("Alex", editor.text.toString())
+      assertTrue(events("query").all { it["text"] == "ale" })
+    }
+  )
+
+  @Test fun compositionAndReadOnlyInspectionDoNotSubmitDrafts() = withPopup({
+    val input = requireNotNull(editor.onCreateInputConnection(EditorInfo()))
+    assertTrue(input.setComposingText("に", 1))
+    assertTrue(events("query").isEmpty())
+    assertTrue(input.finishComposingText())
+    assertEquals("に", events("query").single()["text"])
+    configure(2) {
+      textEventCount = 1
+      readOnly = true
+      query = "に"
+    }
+    assertTrue(editor.isTextSelectable)
+    assertFalse(editor.showSoftInputOnFocus)
+    click(2)
+    assertTrue(events("pick").isEmpty())
+  })
+
+  @Test fun activityRecreationDropsOldPopupsAndRestoresTheAcceptedQuery() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      lateinit var old: Fixture
+      lateinit var current: Fixture
+      scenario.onActivity {
+        old = Fixture(it)
+        old.configure(1) { query = "A" }
+      }
+      InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+      scenario.onActivity { assertTrue(old.editor.isPopupShowing) }
+      scenario.recreate()
+      scenario.onActivity {
+        assertFalse(old.editor.isAttachedToWindow)
+        assertFalse(old.editor.isPopupShowing)
+        current = Fixture(it)
+        current.configure(2) { query = "Al" }
+      }
+      InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+      scenario.onActivity {
+        assertTrue(current.editor.isPopupShowing)
+        assertEquals("Al", current.editor.text.toString())
+        assertTrue(current.events("query").isEmpty())
+      }
+    }
+  }
+}

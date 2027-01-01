@@ -548,6 +548,22 @@
     "tests": []
   },
   {
+    "id": "combobox",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/combobox:Combobox"
+    ],
+    "doc": "docs/reference/components/combobox/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ComboboxFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Combobox.web.test.tsx",
+      "tests/e2e/native/Combobox.test.ts",
+      "tests/web/Combobox.test.tsx"
+    ]
+  },
+  {
     "id": "context-menu",
     "owner": "thestral-ui",
     "exports": [

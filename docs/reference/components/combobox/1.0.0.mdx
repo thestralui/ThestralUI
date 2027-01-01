@@ -1,0 +1,119 @@
+---
+title: Combobox
+name: combobox
+description: Search a list and choose one value or several ordered values.
+component: Combobox
+package: combobox
+---
+
+Search a list and choose one value or several ordered values.
+
+<LiveExample name="combobox" />
+
+[View the example source and prop types](/components/combobox/).
+
+## Choose by ID
+
+```tsx
+import { Combobox } from 'thestralui/combobox'
+
+export function Reviewers() {
+  return (
+    <Combobox
+      label="Reviewers"
+      multiple
+      options={[
+        { value: 'p1', label: 'Alex', keywords: ['research'] },
+        { value: 'p2', label: 'Alex', keywords: ['design'] },
+      ]}
+    />
+  )
+}
+```
+
+Supply a unique nonempty `value` for each suggestion. Labels may repeat. A [Field](/docs/components/field/) submits only the selected ID or ordered array of IDs. The search query stays separate. Each suggestion also accepts `disabled` and `testID`. Import `ComboboxProps`, `Selection` and `Suggestion` from `thestralui/combobox`.
+
+## Search a remote directory
+
+Use `filter="manual"` to show the server’s matches in their original order. Cancel older requests and check the generation before updating the items. The control keeps selected labels when another page arrives. Use `selectedLabel` for an ID the control has never seen.
+
+```tsx
+import { useEffect, useRef, useState } from 'react'
+import { Combobox, type Suggestion } from 'thestralui/combobox'
+
+export function Directory({ search }: {
+  search: (query: string, signal: AbortSignal) => Promise<Suggestion[]>
+}) {
+  const [query, setQuery] = useState('')
+  const [items, setItems] = useState<Suggestion[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const generation = useRef(0)
+  useEffect(() => {
+    const request = ++generation.current
+    const controller = new AbortController()
+    setLoading(true)
+    setError('')
+    search(query, controller.signal).then(
+      rows => { if (request === generation.current) setItems(rows) },
+      () => { if (request === generation.current) setError('Search unavailable') }
+    ).finally(() => {
+      if (request === generation.current) setLoading(false)
+    })
+    return () => {
+      generation.current++
+      controller.abort()
+    }
+  }, [query, search])
+  return <Combobox label="People" options={items} filter="manual" query={query}
+    onQueryChange={setQuery} loading={loading} error={error} multiple />
+}
+```
+
+## Keyboard and presentation
+
+Use the arrows to move through enabled results and Enter to choose. Escape dismisses the results. Backspace on an empty query focuses the last remove button. Use `presentation="inline"` inside an existing dialog. The automatic presentation uses a browser popup, a dialog on narrow screens, a phone sheet or Android’s Material autocomplete. Translate `combo.results`, `combo.noResults` and `chip.remove` with MessageProvider.
+
+## API reference
+
+### Combobox
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: "string", required: true, description: "Accessible name for the control." },
+    { name: 'native', type: "NativeValue", description: "Choose the system look with true or the shared look with false. Phones follow app settings." },
+    { name: 'locale', type: "string", description: "Language tag for localized content." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Direction of the layout." },
+    { name: 'disabled', type: "boolean", description: "Block interaction." },
+    { name: 'style', type: "StyleProp<ViewStyle>", description: "Outer layout styles." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+    { name: 'required', type: "boolean", description: "Report an empty value during Field validation." },
+    { name: 'name', type: "string", description: "Field name when no parent supplies one." },
+    { name: 'readOnly', type: "boolean", description: "Keep the submitted value while preventing selection changes." },
+    { name: 'onFocus', type: "() => void", description: "Called when the control receives focus." },
+    { name: 'onBlur', type: "() => void", description: "Called on the final exit." },
+    { name: 'typographyRole', type: "TypographyRole", description: "Text style for the control." },
+    { name: 'multiple', type: "GetProps<typeof Combobox>['multiple']", description: "Set to true to select an ordered list of IDs." },
+    { name: 'value', type: "string | string[]", description: "Controlled ID or ordered IDs for multiple selection." },
+    { name: 'defaultValue', type: "string | string[]", description: "Initial selection. Defaults to an empty string or array." },
+    { name: 'onValueChange', type: "((next: string) => void) | ((next: string[]) => void)", description: "Receive the proposed selection." },
+    { name: 'open', type: "boolean", description: "Control visibility." },
+    { name: 'defaultOpen', type: "boolean", description: "Start open. Defaults to false." },
+    { name: 'onOpenChange', type: "(open: boolean) => void", description: "Receive a request to open or close." },
+    { name: 'loading', type: "boolean", description: "Indicate loading and block stale choices." },
+    { name: 'error', type: "string", description: "Display a translated error in place of results." },
+    { name: 'emptyText', type: "string", description: "Text shown for no results." },
+    { name: 'options', type: "readonly Suggestion[]", required: true, description: "Suggestions in display order." },
+    { name: 'presentation', type: "'auto' | 'inline'", description: "Choose an adaptive surface or a list beside the editor." },
+    { name: 'autoFocus', type: "boolean", description: "Focus the editor on mount." },
+    { name: 'placeholder', type: "string", description: "Hint for an empty editor." },
+    { name: 'query', type: "string", description: "Controlled search text." },
+    { name: 'defaultQuery', type: "string", description: "Starting search text." },
+    { name: 'onQueryChange', type: "(query: string) => void", description: "Receive query edits after composition." },
+    { name: 'filter', type: "'local' | 'manual'", description: "Match labels and keywords locally by default." },
+    { name: 'selectedLabel', type: "(value: string) => string", description: "Supply missing labels for off-page selections." },
+    { name: 'onEndReached', type: "() => void", description: "Request more results once per query and loaded length near the end." },
+    { name: 'onActiveChange', type: "(value: string | null) => void", description: "Receive the highlighted ID or null when cleared." },
+  ]}
+/>
