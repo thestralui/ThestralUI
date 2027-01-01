@@ -13340,6 +13340,7 @@
         "custom row content stays interactive in the documented fallback",
         "drawn Tabs follow the device direction and honor local and provider overrides",
         "hidden native progress suppresses its inner reader on both platforms",
+        "iOS search decoration reaches the system editor through both field APIs",
         "native Tabs inherit the app direction unless the row has an override",
         "native card, separator and input use the platform layout and preserve React children",
         "native controls lay out the inset content inside the caller’s frame",

@@ -467,6 +467,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `secureTextEntry?` | `boolean \| undefined` |
 | `style?` | `StyleProp<ViewStyle> \| undefined` |
 | `testID?` | `string \| undefined` |
+| `type?` | `"search" \| undefined` |
 | `label` | `string` |
 | `onValueChange` | `(value: string) => void` |
 | `value` | `string` |

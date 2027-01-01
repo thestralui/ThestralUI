@@ -48,6 +48,7 @@ type EditorProps = {
   selectTextOnFocus?: boolean
   secureTextEntry?: boolean
   caretHidden?: boolean
+  inputMode?: string
   keyboardType?: string
   textContentType?: string
   autoComplete?: string

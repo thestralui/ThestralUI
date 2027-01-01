@@ -37,6 +37,7 @@ type EditorProps = {
     selectTextOnFocus?: boolean;
     secureTextEntry?: boolean;
     caretHidden?: boolean;
+    inputMode?: string;
     keyboardType?: string;
     textContentType?: string;
     autoComplete?: string;
@@ -59,6 +60,7 @@ export declare function editorConfiguration(props: EditorProps, { android, bindi
     testID: string | undefined;
     label: string | undefined;
     floatingLabel: string | undefined;
+    type?: string | undefined;
     inlineLabel?: boolean | undefined;
     disabled: boolean;
     placeholder: string | undefined;
@@ -83,6 +85,7 @@ export declare function editorConfiguration(props: EditorProps, { android, bindi
     testID: string | undefined;
     label: string | undefined;
     floatingLabel: string | undefined;
+    type?: string | undefined;
     inlineLabel?: boolean | undefined;
     disabled: boolean;
     placeholder: string | undefined;

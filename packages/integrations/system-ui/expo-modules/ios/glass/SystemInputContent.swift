@@ -47,6 +47,38 @@ private final class NamedColorWell: UIColorWell {
 }
 
 private final class SystemTextEditor: UITextField {
+  var search = false {
+    didSet {
+      guard search != oldValue else { return }
+      if search {
+        let icon = UIImageView(image: UIImage(systemName: "magnifyingglass"))
+        icon.tintColor = .secondaryLabel
+        icon.contentMode = .center
+        leftView = icon
+        accessibilityTraits.insert(.searchField)
+      } else {
+        leftView = nil
+        layer.cornerRadius = .zero
+        accessibilityTraits.remove(.searchField)
+      }
+      leftViewMode = search ? .always : .never
+      clearButtonMode = search ? .whileEditing : .never
+      backgroundColor = search ? .secondarySystemFill : nil
+      setNeedsLayout()
+    }
+  }
+
+  override func leftViewRect(forBounds bounds: CGRect) -> CGRect {
+    var rect = super.leftViewRect(forBounds: bounds)
+    if search { rect.size.width += 2 * PlatformLayout.titleHorizontalInset }
+    return rect
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    if search { layer.cornerRadius = bounds.height / 2 }
+  }
+
   var selectOnFocus = false
   var pendingValue: String?
   var markedChanged: ((SystemTextEditor) -> Void)?
@@ -404,8 +436,10 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     let index = options.firstIndex { $0.value == selected }
     switch widget {
     case let field as SystemTextEditor:
-      let border: UITextField.BorderStyle = config["inlineLabel"] as? Bool == true ? .none : .roundedRect
+      let search = config["type"] as? String == "search"
+      let border: UITextField.BorderStyle = search || config["inlineLabel"] as? Bool == true ? .none : .roundedRect
       if field.borderStyle != border { field.borderStyle = border }
+      field.search = search
       let acknowledged = (config["textEventCount"] as? NSNumber)?.intValue ?? textEventCount
       if acknowledged >= textEventCount { field.reconcile(selected ?? "") }
       field.selectOnFocus = config["selectTextOnFocus"] as? Bool == true
@@ -440,7 +474,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       case "go": field.returnKeyType = .go
       case "send": field.returnKeyType = .send
       case "next": field.returnKeyType = .next
-      default: field.returnKeyType = .done
+      default: field.returnKeyType = search ? .search : .done
       }
       if keyboardChanged && field.isFirstResponder { field.reloadInputViews() }
       if focusOnMount == .automatic && config["autoFocus"] as? Bool != true {

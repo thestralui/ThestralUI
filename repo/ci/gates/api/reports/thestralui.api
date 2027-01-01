@@ -8034,6 +8034,8 @@ SystemTextFieldProps = export type SystemTextFieldProps = Omit<ControlProps<stri
     ref?: React.Ref<{
         blur(): void;
     }>;
+    /** Use the system search appearance on iOS. */
+    type?: 'search';
     placeholder?: string;
     secureTextEntry?: boolean;
     autoFocus?: boolean;

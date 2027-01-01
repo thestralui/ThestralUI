@@ -134,6 +134,7 @@ type EditorProps = {
   selectTextOnFocus?: boolean
   secureTextEntry?: boolean
   caretHidden?: boolean
+  inputMode?: string
   keyboardType?: string
   textContentType?: string
   autoComplete?: string
@@ -169,6 +170,7 @@ export function editorConfiguration(
     testID: props.testID,
     label: props['aria-label'] ?? props.accessibilityLabel ?? label,
     floatingLabel: android ? label : undefined,
+    ...(!android && props.inputMode === 'search' && { type: 'search' }),
     ...(!android && fieldLabel && { inlineLabel: true }),
     disabled: !!props.disabled,
     placeholder: props.placeholder,

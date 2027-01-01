@@ -19,7 +19,7 @@ export function SystemTextField({
         ref={field}
         {...input}
         aria-label={label}
-        type={secureTextEntry ? 'password' : 'text'}
+        type={secureTextEntry ? 'password' : (input.type ?? 'text')}
         onChangeText={onValueChange}
       />
     </View>

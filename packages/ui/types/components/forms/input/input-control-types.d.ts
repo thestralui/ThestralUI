@@ -20,6 +20,8 @@ export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' |
     ref?: React.Ref<{
         blur(): void;
     }>;
+    /** Use the system search appearance on iOS. */
+    type?: 'search';
     placeholder?: string;
     secureTextEntry?: boolean;
     autoFocus?: boolean;
