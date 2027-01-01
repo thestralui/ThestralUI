@@ -5,4 +5,8 @@ export interface AdditionMessages {
   'kit.apply'?: string
   'kit.cancel'?: string
   'kit.close'?: string
+  'page.current'?: string
+  'page.go'?: string
+  'page.next'?: string
+  'page.previous'?: string
 }

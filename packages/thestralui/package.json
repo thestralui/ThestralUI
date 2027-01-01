@@ -240,6 +240,7 @@
     "./list-item": "./types/entries/list-item.js",
     "./menu": "./types/entries/menu.js",
     "./package.json": "./package.json",
+    "./pagination": "./types/entries/pagination.js",
     "./performance": "./types/entries/performance.js",
     "./popover": "./types/entries/popover.js",
     "./presets/v5": "./types/entries/presets/v5.js",

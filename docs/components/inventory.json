@@ -2451,6 +2451,22 @@
     ]
   },
   {
+    "id": "pagination",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/pagination:Pagination"
+    ],
+    "doc": "docs/reference/components/pagination/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/PaginationFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Pagination.web.test.tsx",
+      "tests/e2e/native/Pagination.test.ts",
+      "tests/web/Pagination.test.tsx"
+    ]
+  },
+  {
     "id": "popover",
     "owner": "thestral-ui",
     "exports": [
