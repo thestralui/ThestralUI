@@ -1,11 +1,11 @@
 import type { EngineProps, PlayState } from '@thestralui/contracts/rendering/transport'
-import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video'
+import type { VideoPlayer, VideoView as VideoViewInstance } from 'expo-video'
 import { useEffect, useRef, useState, useLayoutEffect, type RefObject } from 'react'
 
 function connect(
   player: VideoPlayer,
   latest: RefObject<EngineProps>,
-  surface: RefObject<VideoView | null>,
+  surface: RefObject<VideoViewInstance | null>,
   prepared: () => void
 ) {
   const { bind } = latest.current
@@ -127,9 +127,11 @@ function connect(
 }
 
 export function VideoEngine(props: EngineProps) {
+  const { useVideoPlayer, VideoView } =
+    require('expo-video') as typeof import('expo-video')
   const allowed = /^(https|file|content|asset):/i.test(props.uri)
   const player = useVideoPlayer(allowed ? props.uri : null)
-  const surface = useRef<VideoView>(null)
+  const surface = useRef<VideoViewInstance>(null)
   const [prepared, setPrepared] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const systemControls = props.systemControls || fullscreen

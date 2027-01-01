@@ -4,13 +4,7 @@ import type {
   PickResult,
   PickedAsset,
 } from '@thestralui/contracts/input/files'
-import {
-  getPendingResultAsync,
-  launchImageLibraryAsync,
-  VideoExportPreset,
-  type ImagePickerResult,
-  type ImagePickerErrorResult,
-} from 'expo-image-picker'
+import type { ImagePickerResult, ImagePickerErrorResult } from 'expo-image-picker'
 
 let serial = 0
 function failure(error: unknown): PickResult {
@@ -54,6 +48,8 @@ export const choosePhoto: Choose<MediaRequest> = async ({ kind, limit }) => {
   // Android may recreate the Activity without restarting this JS runtime.
   recovered = false
   try {
+    const { launchImageLibraryAsync, VideoExportPreset } =
+      require('expo-image-picker') as typeof import('expo-image-picker')
     return selection(
       await launchImageLibraryAsync({
         mediaTypes:
@@ -81,6 +77,8 @@ export async function recoverPhoto(
   if (recovered) return null
   recovered = true
   try {
+    const { getPendingResultAsync } =
+      require('expo-image-picker') as typeof import('expo-image-picker')
     const pending = await getPendingResultAsync()
     return requestId && pending ? { requestId, result: selection(pending) } : null
   } catch (error) {

@@ -1,9 +1,10 @@
 import type { Choose, FileRequest } from '@thestralui/contracts/input/files'
-import { getDocumentAsync } from 'expo-document-picker'
 
 let serial = 0
 export const chooseFile: Choose<FileRequest> = async ({ types, limit }) => {
   try {
+    const { getDocumentAsync } =
+      require('expo-document-picker') as typeof import('expo-document-picker')
     const result = await getDocumentAsync({
       type: [...types],
       multiple: limit > 1,

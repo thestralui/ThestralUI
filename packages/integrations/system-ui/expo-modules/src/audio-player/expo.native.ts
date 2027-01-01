@@ -1,5 +1,5 @@
 import type { EngineProps } from '@thestralui/contracts/rendering/transport'
-import { type AudioPlayer, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio'
+import type { AudioPlayer } from 'expo-audio'
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
 type Command = Pick<EngineProps, 'playing' | 'revision'>
@@ -19,6 +19,9 @@ function applyCommand(
 }
 
 export function AudioEngine(props: EngineProps) {
+  // Expo resolves the native module as soon as the peer is evaluated.
+  const { useAudioPlayer, useAudioPlayerStatus } =
+    require('expo-audio') as typeof import('expo-audio')
   const allowed = /^(https|file|content|asset):/i.test(props.uri)
   const player = useAudioPlayer(allowed ? props.uri : null, { updateInterval: 250 })
   const status = useAudioPlayerStatus(player)
