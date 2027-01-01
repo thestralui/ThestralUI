@@ -38,3 +38,12 @@ test('respects a higher modal and consumes one Escape per layer', async ({ page 
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('quick')).toBeFocused()
 })
+
+test('carries the reading direction into the portalled palette', async ({ page }) => {
+  await page.getByTestId('palette-direction').click()
+  await page.getByTestId('actions').click()
+  await expect(page.getByRole('dialog')).toHaveCSS('direction', 'rtl')
+  await expect(page.getByRole('button', { name: 'إغلاق' })).toBeVisible()
+  await page.getByRole('option', { name: 'مهمة جديدة' }).click()
+  await expect(page.getByTestId('task-count')).toHaveText('Tasks 1')
+})

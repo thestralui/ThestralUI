@@ -106,6 +106,7 @@ export function CommandPalette(props: CommandPaletteProps) {
           <Dialog.Portal>
             <Dialog.Overlay backgroundColor="shadow-color" opacity={0.45} />
             <Dialog.Content
+              direction={direction}
               width={isWeb ? '90%' : '100%'}
               maxWidth={520}
               maxHeight="90%"
