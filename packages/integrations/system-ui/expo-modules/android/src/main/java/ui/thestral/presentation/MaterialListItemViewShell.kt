@@ -104,7 +104,7 @@ private class MaterialListRow(context: Context) : FrameLayout(context) {
     private set
 
   init {
-    setBackgroundColor(MaterialColors.getColor(this, M.attr.colorSurface))
+    // The enclosing sheet or card owns the surface. Keep the ripple on top.
     val attributes = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
     foreground = attributes.getDrawable(0)
     attributes.recycle()
