@@ -6,14 +6,18 @@ export declare const fieldLabel: {
     readonly minWidth?: number | undefined;
     readonly color: 'color';
     readonly accessibilityRole: 'text';
+    readonly hitSlop?: {
+        top: number;
+        bottom: number;
+    } | undefined;
     readonly textAlignVertical: 'center';
 };
 export declare const floatsLabel: boolean;
 export declare const inlineLabelStyle: {
-    minHeight?: undefined;
+    readonly fontFamily?: undefined;
+    readonly minHeight?: undefined;
     hitSlop?: undefined;
     fontSize?: undefined;
-    fontFamily?: undefined;
     readonly color?: undefined;
 } | {
     minHeight: number;

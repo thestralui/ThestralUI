@@ -108,6 +108,13 @@ test('field and linked labels remain text when pressing them forwards focus', as
   }
   const editor = host('editor').props
   expect(editor.accessibilityLabel ?? editor['aria-label']).toBe('New display name')
+  const caption = flat('caption')
+  expect(caption.minWidth).toBe(android ? 48 : 44)
+  expect(caption.minHeight).toBe(android ? 48 : 20)
+  if (!android) {
+    const { top, bottom } = host('caption').props.hitSlop
+    expect(caption.minHeight + top + bottom).toBe(44)
+  }
   const custom = host('custom').props
   expect(custom.role ?? custom.accessibilityRole).toBe('link')
 })
