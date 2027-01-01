@@ -105,3 +105,29 @@ test('rejects Paris gaps and keeps an untouched overlap instant', () => {
     else process.env.TZ = tz
   }
 })
+
+test('a new bound changes the submitted instant without an edit', () => {
+  const submit = vi.fn()
+  const change = vi.fn()
+  const last = new Date(2026, 11, 31, 12, 30)
+  const scene = (maximumDate?: Date) =>
+    wrap(
+      <Form onSubmit={submit}>
+        <Field name="visit">
+          <DatePicker
+            native
+            label="Visit"
+            defaultValue={new Date(2027, 0, 4)}
+            maximumDate={maximumDate}
+            onValueChange={change}
+          />
+        </Field>
+      </Form>
+    )
+  const view = render(scene())
+  view.rerender(scene(last))
+  expect(view.container.querySelector('input')).toHaveValue('2026-12-31')
+  fireEvent.submit(view.container.querySelector('form')!)
+  expect(submit).toHaveBeenCalledExactlyOnceWith({ visit: last }, expect.anything())
+  expect(change).not.toHaveBeenCalled()
+})

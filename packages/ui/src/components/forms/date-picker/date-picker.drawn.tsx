@@ -3,7 +3,7 @@ import { useState, type ComponentType } from 'react'
 import { SameStyle, useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
-import { isWeb } from '../../../runtime/environment'
+import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useDidFinishSSR } from '../../../runtime/hydration'
 import { containsTarget } from '../../../runtime/overlay/roving'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
@@ -14,6 +14,7 @@ import { PresentationButton } from '../../actions/button/presentation-button'
 import { ChoiceSurface, useChoiceDraft } from '../../overlays/presentation/choice-surface'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
 import { FieldBoundary } from '../field/field-boundary'
+import { useChoiceValue } from '../select/use-choice-value'
 import { useValueField } from '../field/use-value-field'
 import { bounds, formatDate, limit, validDate } from './civil-day.model'
 import { DateColumns } from './date-columns'
@@ -53,22 +54,17 @@ function DateField({ Host, ...props }: BodyProps) {
   const missing = useLeafMessage('date.missingTime', 'This local time does not exist')
   const range = bounds(props)
   const normalize = (date?: Date) => limit(validDate(date) ? date : now, range)
-  const field = useValueField<Date, ThestralUIElement>(
-    {
-      ...props,
-      value: props.value === undefined ? undefined : normalize(props.value),
-      defaultValue: normalize(props.defaultValue),
+  const owner = useChoiceValue(props, now, normalize)
+  const field = useValueField<Date, ThestralUIElement>({ ...props, ...owner }, now, {
+    equals: sameInstant,
+    onAccept: () => {
+      if (!Host && !isWeb) performHaptic('selection')
     },
-    now,
-    {
-      equals: sameInstant,
-      onAccept: () => {
-        if (!Host && !isWeb) performHaptic('selection')
-      },
-    }
-  )
+  })
   const { disabled, readOnly, editorProps, controlRef, onFocus, onBlur } = field
-  const value = normalize(field.value)
+  const value = field.value
+  const instant = value.getTime()
+  useIsomorphicLayoutEffect(() => setGap(false), [instant, mode, presentation, Host])
   const compact = presentation === 'compact' && !Host
   const choice = useChoiceDraft(value, field.setValue, {
     equals: sameInstant,

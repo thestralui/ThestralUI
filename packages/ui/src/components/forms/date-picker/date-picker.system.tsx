@@ -2,7 +2,7 @@
 import { fieldValue } from '../../../runtime/ports/input-controls'
 import { Frame, controlElements as html } from '../input/input-controls'
 import { sameDay } from './civil-day.model'
-import { editField, fieldText } from './date-picker.model'
+import { editField, editLocal, fieldText } from './date-picker.model'
 import type { SystemDatePickerProps } from './system-date-picker.types'
 import { SystemDatePicker } from './system-date-picker'
 
@@ -25,7 +25,17 @@ export function DateHost(
     d && (inputMode !== 'time' || sameDay(d, value)) ? fieldText(d, inputMode) : undefined
   return (
     <>
-      {inline && <SystemDatePicker {...props} mode="date" />}
+      {inline && (
+        <SystemDatePicker
+          {...props}
+          mode="date"
+          onValueChange={(day) => {
+            const result = editLocal(value, props, day)
+            if (result) props.onValueChange(result)
+            else props.missing()
+          }}
+        />
+      )}
       {(!inline || mode === 'datetime') && (
         <Frame {...props}>
           <html.input
