@@ -1,0 +1,96 @@
+---
+title: RichTextEditor and RichTextViewer
+name: rich-text
+description: Edit and display formatted HTML on web, iPhone and Android.
+component: RichTextEditor
+package: rich-text
+---
+
+Edit and display formatted HTML on web, iPhone and Android.
+
+<LiveExample name="rich-text" />
+
+[View the example source and prop types](/components/rich-text/).
+
+## Write a note
+
+Install `react-native-enriched-html@1.3.1` (Software Mansion, MIT) in the app and rebuild the phone apps. The editor loads the integration when it mounts. Import the controls from `thestralui/rich-text`. A screen that only displays notes can import `RichTextViewer` from `thestralui/rich-text/viewer` without installing or loading the editor.
+
+```tsx
+import { Field, Form } from 'thestralui'
+import { RichTextEditor, RichTextViewer } from 'thestralui/rich-text'
+
+<Form onSubmit={({ note }) => save(note)}>
+  <Field name="note">
+    <Field.Label>Notes</Field.Label>
+    <RichTextEditor label="Notes" placeholder="Write a note" required />
+  </Field>
+  <Form.Trigger>Save</Form.Trigger>
+</Form>
+```
+
+Pass `value` and accept edits in `onValueChange` for a controlled document. Use `defaultValue` for an initial draft. Field submits one cleaned HTML fragment. A blank paragraph counts as empty. Read-only text stays in the form, and disabled fields are excluded. Both states hide the toolbar.
+
+## Formatting
+
+The toolbar scrolls horizontally. Buttons announce the selected format and unavailable actions. Use `labels` to translate button names and link messages. Both looks use the active theme and typography. The editor keeps up to 80 accepted edits for undo. Replacing the document externally clears that history.
+
+Use Command on Apple keyboards or Control elsewhere, together with the keys below.
+
+| Keys | Action |
+| --- | --- |
+| B, I, U | Bold, italic, underline |
+| Shift + X, Shift + C | Strikethrough, inline code |
+| Alt or Option + 1 through 6 | Heading level |
+| Shift + 7, Shift + 8, Shift + period | Numbered list, bullet list, quotation |
+| K | Add or remove a link |
+| Z, Shift + Z | Undo, redo |
+
+## Imported content
+
+The editor and viewer keep paragraphs, line breaks, bold, italic, underline, strikethrough, inline code, headings 1 through 6, ordered and unordered lists, list items, quotations and links. The only retained attribute is a link address starting with `http://`, `https://`, `mailto:` or `tel:`. Scripts, styles, event handlers, embedded media and images are discarded.
+
+Web paste keeps supported formatting. Phone paste inserts only the clipboard’s plain text because the native engine can load remote images before delivering a change event. Supplied HTML goes through the same parser on all platforms. Treat submissions from clients as untrusted and validate them on the server.
+
+## API reference
+
+### RichTextEditor
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: "string", required: true, description: "Accessible name of the editor." },
+    { name: 'placeholder', type: "string", description: "Hint shown in an empty editor." },
+    { name: 'value', type: "string", description: "Accepted HTML fragment." },
+    { name: 'defaultValue', type: "string", description: "Initial HTML for an uncontrolled editor." },
+    { name: 'onValueChange', type: "(next: string) => void", description: "Receive a proposed, cleaned HTML fragment." },
+    { name: 'labels', type: "RichTextLabels", description: "Translate toolbar and link controls." },
+    { name: 'name', type: "string", description: "Submitted name when Field does not supply one." },
+    { name: 'required', type: "boolean", description: "Reject an empty document on submit." },
+    { name: 'disabled', type: "boolean", description: "Prevent interaction and exclude the value from submission." },
+    { name: 'readOnly', type: "boolean", description: "Show the document without editing controls." },
+    { name: 'onFocus', type: "() => void", description: "Called when editing gains focus." },
+    { name: 'onBlur', type: "() => void", description: "Called when editing loses focus." },
+    { name: 'typographyRole', type: "TypographyRole", description: "Choose a text style from the theme." },
+    { name: 'native', type: "NativeValue", description: "Use the platform look with true or the shared drawing with false. Phones follow the app design and browsers default to the shared look." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Override the inherited layout direction." },
+    { name: 'locale', type: "string", description: "Language tag for formatting numbers or dates." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+    { name: 'style', type: "StyleProp<ViewStyle>", description: "Style the outer container." },
+  ]}
+/>
+
+### RichTextViewer
+
+<PropsTable
+  data={[
+    { name: 'label', type: "string", required: true, description: "Accessible name of the document." },
+    { name: 'value', type: "string", required: true, description: "HTML fragment to display." },
+    { name: 'typographyRole', type: "TypographyRole", description: "Choose a body text style from the theme." },
+    { name: 'native', type: "NativeValue", description: "Use the platform look with true or the shared drawing with false. Phones follow the app design and browsers default to the shared look." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Override the inherited layout direction." },
+    { name: 'locale', type: "string", description: "Language tag for formatting numbers or dates." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+    { name: 'style', type: "StyleProp<ViewStyle>", description: "Style the outer container." },
+  ]}
+/>

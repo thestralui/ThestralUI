@@ -310,6 +310,22 @@
     ]
   },
   {
+    "id": "avatar-group",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/avatar-group:AvatarGroup"
+    ],
+    "doc": "docs/reference/components/avatar-group/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/AvatarGroupFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AvatarGroup.web.test.tsx",
+      "tests/e2e/native/AvatarGroup.test.ts",
+      "tests/web/AvatarGroup.test.tsx"
+    ]
+  },
+  {
     "id": "badge",
     "owner": "thestral-ui",
     "exports": [
@@ -420,6 +436,23 @@
     ],
     "tests": [
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "chart",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/chart:Chart",
+      "thestralui/chart/same-style:Chart"
+    ],
+    "doc": "docs/reference/components/chart/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ChartFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AdaptiveChart.web.test.tsx",
+      "tests/e2e/native/Chart.test.ts",
+      "tests/web/Chart.test.tsx"
     ]
   },
   {
@@ -1950,6 +1983,25 @@
     ]
   },
   {
+    "id": "gauge",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/gauge:Gauge",
+      "thestralui/gauge:GaugeGroup",
+      "thestralui/gauge/same-style:Gauge",
+      "thestralui/gauge/same-style:GaugeGroup"
+    ],
+    "doc": "docs/reference/components/gauge/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/GaugeFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AdaptiveGauge.web.test.tsx",
+      "tests/e2e/native/Gauge.test.ts",
+      "tests/web/Gauge.test.tsx"
+    ]
+  },
+  {
     "id": "glass",
     "owner": "thestral-ui",
     "exports": [
@@ -2884,6 +2936,24 @@
     ]
   },
   {
+    "id": "rich-text",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/rich-text:RichTextEditor",
+      "thestralui/rich-text:RichTextViewer",
+      "thestralui/rich-text/viewer:RichTextViewer"
+    ],
+    "doc": "docs/reference/components/rich-text/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/RichTextFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/RichText.web.test.tsx",
+      "tests/e2e/native/RichText.test.ts",
+      "tests/web/RichText.test.tsx"
+    ]
+  },
+  {
     "id": "roving-focus",
     "owner": "thestral-ui",
     "exports": [
@@ -3488,6 +3558,22 @@
     ]
   },
   {
+    "id": "steps",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/steps:Steps"
+    ],
+    "doc": "docs/reference/components/steps/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/StepsFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Steps.web.test.tsx",
+      "tests/e2e/native/Steps.test.ts",
+      "tests/web/Steps.test.tsx"
+    ]
+  },
+  {
     "id": "surface",
     "owner": "thestral-ui",
     "exports": [
@@ -3827,6 +3913,22 @@
     ],
     "tests": [
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "timeline",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/timeline:Timeline"
+    ],
+    "doc": "docs/reference/components/timeline/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/TimelineFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Timeline.web.test.tsx",
+      "tests/e2e/native/Timeline.test.ts",
+      "tests/web/Timeline.test.tsx"
     ]
   },
   {

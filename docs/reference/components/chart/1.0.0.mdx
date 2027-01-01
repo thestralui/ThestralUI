@@ -1,0 +1,55 @@
+---
+title: Chart
+name: chart
+description: Compare values in one ordered series with a chart and a data table.
+component: Chart
+package: chart
+---
+
+Compare values in one ordered series with a chart and a data table.
+
+<LiveExample name="chart" />
+
+[View the example source and prop types](/components/chart/).
+
+Import `Chart`, `ChartProps`, `ChartMark` and `ChartDatum` from
+`thestralui/chart`. Give each observation a label, value and optional
+`valueLabel` for units. Nonfinite measurements are skipped. Provide a
+summary that explains the trend in words.
+
+Touch or drag to inspect a value. Arrow keys follow the visual direction.
+Home and End visit the first and last observations. The shared drawing
+exposes an adjustable reading to phone screen readers. Use **Show data**
+for the full labels and values. The plot shows up to 500 points at a time
+on one scale. The data view pages independently by 50 rows.
+
+For a shared drawing on iPhone, Android and web, choose `native={false}` or
+import from `thestralui/chart/same-style` without `native`. The drawing uses
+the existing SVG integration on phones. The system look uses Swift Charts on
+iPhone, the Material chart on Android and the vector drawing on web.
+
+## API reference
+
+### Chart
+
+<PropsTable
+  data={[
+    { name: 'label', type: "string", required: true, description: "Accessible title of the series." },
+    { name: 'summary', type: "string", description: "Explain the trend or key comparison." },
+    { name: 'xAxisLabel', type: "string", required: true, description: "Category heading for the data table." },
+    { name: 'yAxisLabel', type: "string", required: true, description: "Value heading, including units." },
+    { name: 'mark', type: "ChartMark", required: true, description: "Choose bar, line, area or point." },
+    { name: 'data', type: "readonly ChartDatum[]", required: true, description: "Measurements in order." },
+    { name: 'yAxisPosition', type: "'leading' | 'trailing'", description: "Put the scale at the logical start or end." },
+    { name: 'domain', type: "readonly [number, number]", description: "Preferred bounds. Outliers expand the range." },
+    { name: 'color', type: "string", description: "Override the accent for marks." },
+    { name: 'height', type: "number", description: "Desired plot height. Defaults to 184 and stays at least 100." },
+    { name: 'loading', type: "boolean", description: "Announce loading while new data arrives." },
+    { name: 'error', type: "string", description: "Show this message in preference to loading or empty states." },
+    { name: 'emptyText', type: "string", description: "Override the empty message." },
+    { name: 'native', type: "NativeValue", description: "Use the platform look with true or the shared drawing with false. Phones follow the app design and browsers default to the shared look." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Override the inherited layout direction." },
+    { name: 'locale', type: "string", description: "Language tag for formatting numbers or dates." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+  ]}
+/>

@@ -204,6 +204,7 @@ export function getConfig(thestraluiPlugin: any) {
         deps: {
           inline: [
             /@legendapp\/list/,
+            /react-native-enriched-html/,
             ...(isNative ? [/react-native-(?:reanimated|worklets)/] : []),
           ],
         },

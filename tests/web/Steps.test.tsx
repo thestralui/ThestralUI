@@ -1,0 +1,23 @@
+import { expect, test } from '@playwright/test'
+import { setupPage } from './test-utils'
+
+test('keeps the ordered list and zero progress readable at narrow widths', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await setupPage(page, { type: 'useCase', name: 'StepsCase' })
+  const rows = page.getByRole('list', { name: 'Order' }).getByRole('listitem')
+  await expect(rows).toHaveCount(3)
+  await expect(rows.nth(1)).toHaveAttribute('aria-current', 'step')
+  await expect(rows.nth(1)).toContainText('Collected by the courier')
+  await expect(page.getByTestId('delivery-progress')).toHaveAttribute(
+    'aria-valuenow',
+    '0'
+  )
+  await expect(page.getByTestId('empty').getByRole('progressbar')).toHaveCount(0)
+  await expect(page.getByTestId('steps-rtl-progress')).toHaveAttribute(
+    'aria-valuetext',
+    '٠ / ١'
+  )
+})

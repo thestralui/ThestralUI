@@ -9,8 +9,10 @@ export const demoLoaders = {
   AnimatePresenceDemoFixture: () =>
     require('./AnimatePresenceDemoFixture').AnimatePresenceDemoFixture,
   AvatarDemoFixture: () => require('./AvatarDemoFixture').AvatarDemoFixture,
+  AvatarGroupCase: () => require('../usecases/AvatarGroupCase').AvatarGroupCase,
   ButtonDemoFixture: () => require('./ButtonDemoFixture').ButtonDemoFixture,
   CardDemoFixture: () => require('./CardDemoFixture').CardDemoFixture,
+  ChartCase: () => require('../usecases/ChartCase').ChartCase,
   CheckboxDemoFixture: () => require('./CheckboxDemoFixture').CheckboxDemoFixture,
   CodeInputCase: () => require('../usecases/CodeInputCase').CodeInputCase,
   CollapsibleDemoFixture: () =>
@@ -27,6 +29,7 @@ export const demoLoaders = {
   FocusGuardDemoFixture: () => require('./FocusGuardDemoFixture').FocusGuardDemoFixture,
   FocusScopeDemoFixture: () => require('./FocusScopeDemoFixture').FocusScopeDemoFixture,
   FormDemoFixture: () => require('./FormDemoFixture').FormDemoFixture,
+  GaugeCase: () => require('../usecases/GaugeCase').GaugeCase,
   GroupDemoFixture: () => require('./GroupDemoFixture').GroupDemoFixture,
   InputAdornmentsCase: () =>
     require('../usecases/InputAdornmentsCase').InputAdornmentsCase,
@@ -48,6 +51,7 @@ export const demoLoaders = {
     require('./ReactNativeWebDemoFixture').ReactNativeWebDemoFixture,
   RemoveScrollDemoFixture: () =>
     require('./RemoveScrollDemoFixture').RemoveScrollDemoFixture,
+  RichTextCase: () => require('../usecases/RichTextCase').RichTextCase,
   RovingFocusDemoFixture: () =>
     require('./RovingFocusDemoFixture').RovingFocusDemoFixture,
   SelectDemoFixture: () => require('./SelectDemoFixture').SelectDemoFixture,
@@ -58,6 +62,7 @@ export const demoLoaders = {
   SlotDemoFixture: () => require('./SlotDemoFixture').SlotDemoFixture,
   SpacerDemoFixture: () => require('./SpacerDemoFixture').SpacerDemoFixture,
   StacksDemoFixture: () => require('./StacksDemoFixture').StacksDemoFixture,
+  StepsCase: () => require('../usecases/StepsCase').StepsCase,
   SurfaceDemoFixture: () => require('./SurfaceDemoFixture').SurfaceDemoFixture,
   SwitchDemoFixture: () => require('./SwitchDemoFixture').SwitchDemoFixture,
   TabsDemoFixture: () => require('./TabsDemoFixture').TabsDemoFixture,
@@ -65,6 +70,7 @@ export const demoLoaders = {
   ThemeDemoFixture: () => require('./ThemeDemoFixture').ThemeDemoFixture,
   ThestralUIProviderDemoFixture: () =>
     require('./ThestralUIProviderDemoFixture').ThestralUIProviderDemoFixture,
+  TimelineCase: () => require('../usecases/TimelineCase').TimelineCase,
   ToastDemoFixture: () => require('./ToastDemoFixture').ToastDemoFixture,
   ToggleGroupDemoFixture: () =>
     require('./ToggleGroupDemoFixture').ToggleGroupDemoFixture,

@@ -1,0 +1,66 @@
+---
+title: Gauge
+name: gauge
+description: Show bounded measurements individually or in a vertical group.
+component: Gauge
+package: gauge
+---
+
+Show bounded measurements individually or in a vertical group.
+
+<LiveExample name="gauge" />
+
+[View the example source and prop types](/components/gauge/).
+
+Import `Gauge`, `GaugeGroup` and `Reading` from `thestralui/gauge`.
+Use a gauge for a measurement such as fuel level. For task completion use
+[Progress](/docs/components/progress/). The range defaults to 0–100.
+Values outside it stop at the nearest end. An invalid range or nonfinite
+value shows “Reading unavailable”. Translate it with `gauge.unavailable`.
+
+Each reading takes a label, a numeric value and optional bounds, variant,
+test ID and formatted value label. With no `valueLabel`, the displayed value
+is the localized percentage of the range. Use `valueLabel` for units.
+
+The system web meter always uses a horizontal track. For the same drawing
+on every platform import both controls from `thestralui/gauge/same-style` and
+omit `native`. Circular tracks use the existing SVG integration on phones.
+Loading keeps the supplied readings visible. An error replaces them.
+
+## API reference
+
+### Gauge
+
+<PropsTable
+  data={[
+    { name: 'label', type: "string", required: true, description: "Name of the measurement." },
+    { name: 'value', type: "number", required: true, description: "Measured quantity." },
+    { name: 'min', type: "number", description: "Lower bound, zero by default." },
+    { name: 'max', type: "number", description: "Upper bound, 100 by default." },
+    { name: 'valueLabel', type: "string", description: "Display and announce this value including units." },
+    { name: 'variant', type: "'linear' | 'capacity' | 'circular'", description: "Choose a thin line, thick line or ring. Defaults to linear." },
+    { name: 'tint', type: "string", description: "Override the theme accent." },
+    { name: 'native', type: "NativeValue", description: "Use the platform look with true or the shared drawing with false. Phones follow the app design and browsers default to the shared look." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Override the inherited layout direction." },
+    { name: 'locale', type: "string", description: "Language tag for formatting numbers or dates." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+  ]}
+/>
+
+### GaugeGroup
+
+<PropsTable
+  data={[
+    { name: 'readings', type: "readonly Reading[]", required: true, description: "Measurements in reading order." },
+    { name: 'spacing', type: "number", required: true, description: "Vertical gap between readings." },
+    { name: 'minHeight', type: "number", description: "Minimum group height." },
+    { name: 'tint', type: "string", description: "Override the theme accent." },
+    { name: 'loading', type: "boolean", description: "Announce loading while new data arrives." },
+    { name: 'error', type: "string", description: "Show this message in preference to loading or empty states." },
+    { name: 'emptyText', type: "string", description: "Override the empty message." },
+    { name: 'native', type: "NativeValue", description: "Use the platform look with true or the shared drawing with false. Phones follow the app design and browsers default to the shared look." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Override the inherited layout direction." },
+    { name: 'locale', type: "string", description: "Language tag for formatting numbers or dates." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+  ]}
+/>
