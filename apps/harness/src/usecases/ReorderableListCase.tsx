@@ -24,6 +24,8 @@ export function ReorderableListCase() {
           'card.move': 'نقل',
           'card.cancelMove': 'إلغاء النقل',
           'card.dropHere': 'إفلات هنا',
+          'kit.next': 'التالي',
+          'kit.previous': 'السابق',
           'reorder.up': 'نقل {label} لأعلى',
           'reorder.down': 'نقل {label} لأسفل',
           'reorder.moved': '{label} في الموضع {index} من {total}',

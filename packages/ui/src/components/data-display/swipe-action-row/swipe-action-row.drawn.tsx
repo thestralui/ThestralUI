@@ -11,6 +11,7 @@ import { subscribeBack } from '../../../runtime/overlay/dismissal'
 import { layerHost, observePointerOutside } from '../../../runtime/overlay/layers'
 import { cardMoveHost } from '../../../runtime/ports/card-move'
 import { observeAnchorScroll } from '../../../runtime/ports/menu-events'
+import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { PresentationButton } from '../../actions/button/presentation-button'
@@ -50,7 +51,7 @@ function DrawnRow(props: SwipeActionRowProps) {
   const [actionWidth, setActionWidth] = useState(96)
   const [open, setOpen] = useState(false)
   const [offset, setOffset] = useState<number>()
-  const wrap = actionWidth > width * 0.55
+  const wrap = useAccessibleLayout() || actionWidth > width * 0.55
   const distance = Math.min(actionWidth, width * 0.55)
   const shift = offset ?? (open && !wrap ? distance : 0)
   const revealed = open && offset === undefined

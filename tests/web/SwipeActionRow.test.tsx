@@ -46,6 +46,23 @@ test('keyboard reveal, Escape and outside clicks leave the row untouched', async
   await expect(action).toBeHidden()
 })
 
+test('large text moves the action below the row instead of covering its label', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  await page.getByTestId('swipe-drawn-toggle').click()
+  const action = page.getByTestId('swipe-drawn-action')
+  const body = page.getByTestId('swipe-drawn-body')
+  await expect(action).toBeVisible()
+  await expect
+    .poll(async () => {
+      const [box, row] = await Promise.all([action.boundingBox(), body.boundingBox()])
+      return !!box && !!row && box.y >= row.y + row.height - 1
+    })
+    .toBe(true)
+})
+
 test('a horizontal swipe only reveals and a new tap can still open the row', async ({
   page,
 }) => {
