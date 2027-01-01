@@ -10,7 +10,9 @@ describe('Picker', () => {
     const seat = element(by.id('seat-menu'))
     await waitFor(seat).toBeVisible().withTimeout(180000)
     await withSync(() => seat.tap())
-    const windowSeat = element(device.getPlatform() === 'android' ? by.text('Window') : by.id('seat-window'))
+    const windowSeat = element(
+      device.getPlatform() === 'android' ? by.text('Window') : by.id('seat-window')
+    )
     await waitFor(windowSeat).toBeVisible().withTimeout(10000)
     await withSync(() => windowSeat.tap())
     await waitFor(element(by.id('seat-summary')))
