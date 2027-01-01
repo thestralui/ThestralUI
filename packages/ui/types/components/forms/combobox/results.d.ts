@@ -59,8 +59,9 @@ export declare function useResults(items: Result[], values: string[], open: bool
         };
     };
 };
-export declare function Results({ results, id, label, mode, values, pick, system, message, loading, readOnly, }: {
+export declare function Results({ results, direction, id, label, mode, values, pick, system, message, loading, readOnly, }: {
     results: ReturnType<typeof useResults>;
+    direction: 'ltr' | 'rtl';
     id: string;
     label: string;
     mode: SelectMode;
