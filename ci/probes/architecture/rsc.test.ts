@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { assertViolation } from './fixture'
+import { exportTarget } from './project'
 
 const base = 'packages/ui'
 const index = base + '/src/index.ts'
@@ -75,10 +76,9 @@ test('the published Spinner entry keeps its client directive', async () => {
   const manifest = await Bun.file(
     new URL('../../../packages/thestralui/package.json', import.meta.url)
   ).json()
-  const output = new URL(
-    '../../../packages/thestralui/' + manifest.exports['./spinner'].browser,
-    import.meta.url
-  )
+  const entry = exportTarget(manifest.exports, './spinner', 'web')
+  expect(entry).toBeDefined()
+  const output = new URL('../../../packages/thestralui/' + entry, import.meta.url)
   const js = await Bun.file(output).text()
   expect(js).toMatch(/^\s*['"]use client['"]/)
 })
