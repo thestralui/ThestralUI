@@ -75,7 +75,11 @@ class GaugeTrackView(context: Context, appContext: AppContext) : ExpoView(contex
       originalColor = widget.indicatorColor.first()
       labels = if (labeled) LinearLayout(widget.context).apply {
         gravity = Gravity.CENTER_VERTICAL
-        addView(MaterialTextView(context).apply { textSize = PlatformLayout.bodyMediumSize.toFloat() }, LayoutParams(PlatformLayout.zero, LayoutParams.WRAP_CONTENT, 1f))
+        addView(MaterialTextView(context).apply {
+          textSize = PlatformLayout.bodyMediumSize.toFloat()
+          // Anchor a mixed-script caption opposite the value, regardless of its first letter.
+          textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }, LayoutParams(PlatformLayout.zero, LayoutParams.WRAP_CONTENT, 1f))
         addView(MaterialTextView(context).apply { textSize = PlatformLayout.bodyMediumSize.toFloat() }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
       } else null
       labels?.let { addView(it, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT) }
