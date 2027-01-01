@@ -44,6 +44,7 @@ function monthStart(value: Date, offset = 0) {
 }
 
 function weekStart(locale?: string) {
+  if (typeof Intl === 'undefined' || !Intl.Locale || !Intl.DateTimeFormat) return 0
   const language = new Intl.Locale(
     locale ?? new Intl.DateTimeFormat().resolvedOptions().locale
   ) as Intl.Locale & {
@@ -59,8 +60,17 @@ function Calendar(props: SystemDatePickerProps) {
   const [month, setMonth] = useState(() => monthStart(value))
   const startOfWeek = weekStart(locale)
   const [focusDay, setFocusDay] = useState(value.getDate())
-  const label = (date: Date, options: Intl.DateTimeFormatOptions) =>
-    date.toLocaleDateString(locale, options)
+  function label(date: Date, options: Intl.DateTimeFormatOptions) {
+    if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
+      return date.toLocaleDateString(locale, options)
+    }
+    // Date's locale methods can ignore all options on runtimes without Intl.
+    if (options.weekday)
+      return date.toDateString().slice(0, options.weekday === 'short' ? 3 : 1)
+    if (options.day) return String(date.getDate())
+    const key = formatField(date, 'date')
+    return options.month ? key.slice(0, -3) : key
+  }
   const previous = monthStart(month, -1)
   const next = monthStart(month, 1)
   const last = new Date(next)
@@ -157,7 +167,7 @@ function Calendar(props: SystemDatePickerProps) {
               }
               onClick={() => props.onValueChange(day)}
             >
-              {day.toLocaleString(locale, { day: 'numeric' })}
+              {label(day, { day: 'numeric' })}
             </html.button>
           )
         })}

@@ -1,3 +1,4 @@
+import { numberFormat } from '../../../runtime/numberFormat'
 import { inputRange } from '@thestralui/core/controls/range'
 
 // Track thickness is shared with the native meter, including flat-color fallbacks.
@@ -33,8 +34,6 @@ export function gaugeReading({ value, min, max, valueLabel }: GaugeProps) {
   return {
     ...range,
     fraction,
-    text:
-      valueLabel ??
-      new Intl.NumberFormat(undefined, { style: 'percent' }).format(fraction),
+    text: valueLabel ?? numberFormat({ style: 'percent' }).format(fraction),
   }
 }

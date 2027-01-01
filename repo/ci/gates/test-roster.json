@@ -11220,6 +11220,12 @@
         "a label respects press cancellation before activating the associated control",
         "switch owns the rendered value while native listeners observe accepted events"
       ],
+      "tests/components/ControlFormatting.web.test.tsx": [
+        "bounded readings and chart ticks remain meaningful without Intl",
+        "inline dates stay named and selectable with limited Intl (date formatting only)",
+        "inline dates stay named and selectable with limited Intl (empty)",
+        "inline dates stay named and selectable with limited Intl (missing)"
+      ],
       "tests/components/ControlGroup.native.test.tsx": [
         "a ControlGroup activates ordinary actions without retaining a selection"
       ],
