@@ -1,7 +1,7 @@
 'use client'
 
 import { formatControlMessage } from '@thestralui/core/messages'
-import { useMemo, useRef, useState, type HTMLAttributes } from 'react'
+import { useMemo, useRef, useState, type ComponentRef, type HTMLAttributes } from 'react'
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useControllableState } from '../../../hooks/use-controllable-state'
@@ -25,10 +25,10 @@ function PageAction({
   href,
   activate,
   ...attrs
-}: HTMLAttributes<HTMLElement> & {
+}: HTMLAttributes<ComponentRef<'button'> | ComponentRef<'a'>> & {
   href?: string
   activate: () => void
-  ref?: (node: HTMLElement | null) => void
+  ref?: (node: { focus(): void } | null) => void
 }) {
   const selected = attrs['aria-current'] === 'page'
   if (href !== undefined)
@@ -71,6 +71,7 @@ export function Pagination(props: PaginationProps) {
   const rtl = direction === 'rtl'
   const typography = useControlTypography()
   const large = useAccessibleLayout()
+  const iconSize = large ? 28 : Math.max(18, typography.token.size)
   const [width, setWidth] = useState(0)
   const [page, request] = useControllableState({
     prop: props.page,
@@ -157,7 +158,7 @@ export function Pagination(props: PaginationProps) {
       })
     }
     if (isWeb) {
-      const content = icon ? <ControlSymbol name={icon} /> : text
+      const content = icon ? <ControlSymbol name={icon} size={iconSize} /> : text
       const attrs = {
         ...focusProps,
         'aria-label': name,
@@ -201,6 +202,7 @@ export function Pagination(props: PaginationProps) {
         {...focusProps}
         native={system}
         icon={icon}
+        iconSize={iconSize}
         minWidth={target}
         minHeight={target}
         paddingHorizontal={8}
@@ -227,7 +229,7 @@ export function Pagination(props: PaginationProps) {
       flexDirection="row"
       alignItems="center"
       justifyContent="center"
-      gap={4}
+      gap={compact ? 8 : 4}
     >
       {item(index - 1, 'previous', '', previous)}
       {compact ? (
@@ -245,7 +247,8 @@ export function Pagination(props: PaginationProps) {
         </Text>
       ) : (
         pages.map((p) => {
-          if (typeof p !== 'number') return <ControlSymbol key={p} name="more" />
+          if (typeof p !== 'number')
+            return <ControlSymbol key={p} name="more" size={iconSize} />
           const n = numbers.format(p + 1)
           return item(
             p,

@@ -13,6 +13,7 @@ import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { useKeyboardTarget } from '../../../runtime/overlay/keyboard'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
+import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { ControlSymbol } from '../../media/icon/control-symbol'
@@ -34,6 +35,7 @@ export function Tree(props: TreeProps) {
   const locale = props.locale ?? pageLanguage?.()
   const numbers = useMemo(() => numberFormat({ useGrouping: false }, locale), [locale])
   const typography = useControlTypography(props.typographyRole ?? 'body')
+  const iconSize = useAccessibleLayout() ? 28 : Math.max(18, typography.token.size)
   const field = useSelectionField<Target>(props, system)
   const { disabled, readOnly, controlRef, groupProps, values } = field
   const [expanded, setExpanded] = useControllableState({
@@ -172,7 +174,8 @@ export function Tree(props: TreeProps) {
     const toggle = branch ? (
       <Button
         variant="plain"
-        icon={<ControlSymbol name={symbol} />}
+        icon={<ControlSymbol name={symbol} size={iconSize} />}
+        iconSize={iconSize}
         native={system}
         tabIndex={-1}
         minWidth={48}
@@ -275,7 +278,7 @@ export function Tree(props: TreeProps) {
             <Text {...typography.text} color="color" flex={1}>
               {row.label}
             </Text>
-            {selected && <ControlSymbol name="check" />}
+            {selected && <ControlSymbol name="check" size={iconSize} />}
           </View>
         )}
       </View>
