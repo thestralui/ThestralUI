@@ -11,10 +11,11 @@ export const fieldLabel = {
   ...fieldText,
   accessibilityRole: 'text',
   ...nativeControlTarget.minimumFrame,
-  ...(isIos && nativeControlTarget.minimumFrame && {
-    minHeight: nativeControlTarget.minimum - labelHitSlop.top - labelHitSlop.bottom,
-    hitSlop: labelHitSlop,
-  }),
+  ...(isIos &&
+    nativeControlTarget.minimumFrame && {
+      minHeight: nativeControlTarget.minimum - labelHitSlop.top - labelHitSlop.bottom,
+      hitSlop: labelHitSlop,
+    }),
   textAlignVertical: 'center',
 } as const
 
