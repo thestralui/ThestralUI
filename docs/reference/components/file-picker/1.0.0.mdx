@@ -1,0 +1,131 @@
+---
+title: FilePicker
+name: file-picker
+description: Choose documents on a phone or in the browser and accept dropped files on the web.
+component: FilePicker
+package: file-picker
+---
+
+Use FilePicker to attach documents to a form. Select files with the chooser or
+drop them into the field on the web. The example keeps the files on your device.
+
+<LiveExample name="file-picker" />
+
+[View the example source and prop types](/components/file-picker/).
+
+## Use the system document chooser
+
+Web apps can import `FilePicker` from `thestralui/file-picker` and omit `choose`.
+The drop zone works in both looks. It ignores text and links and rejects
+folders. Set `dropZone={false}` to keep just the chooser and selection list.
+
+On iPhone and Android, include the optional `expo-document-picker` peer in your
+native build. For Expo SDK 58, use `npx expo install expo-document-picker` and
+rebuild the app. Pass `chooseFile` from `thestralui/file-picker/expo`. The same
+import returns `undefined` in a browser, so this example works on all three
+platforms.
+
+```tsx
+import { Field } from 'thestralui'
+import { FilePicker } from 'thestralui/file-picker'
+import { chooseFile } from 'thestralui/file-picker/expo'
+
+export function Receipts() {
+  return (
+    <Field name="receipts" gap={8}>
+      <Field.Label>Receipts</Field.Label>
+      <FilePicker
+        label="Receipts"
+        choose={chooseFile}
+        accept={['application/pdf', 'image/*']}
+        multiple
+        maxFiles={3}
+        maxBytesPerFile={5_000_000}
+        required
+      />
+      <Field.Description>Choose up to three PDFs or images.</Field.Description>
+      <Field.Error />
+    </Field>
+  )
+}
+```
+
+Both phone looks use the system document picker. Importing a document requires
+no broad storage permission, iCloud container entitlement or usage description.
+The adapter copies each chosen document to a temporary cache. Copy it to
+durable storage before scheduling a later upload. The app handles uploads and
+any retries after a cached file expires.
+
+## Work with the selection
+
+An enclosing [Field](/docs/components/field/) submits one ordered array of
+`PickedAsset` objects under its own name. The array starts empty. Each
+successful choice replaces the entire list. Removing an attachment keeps the
+other files in order. With `required`, removing the last file leaves the
+field empty for validation.
+
+Each asset has an opaque `id`, a `name`, a `kind`, and nullable `mimeType` and
+`bytes` fields. Check `asset.source` before reading the file. Web assets have
+`source: 'web'` and a browser `file`. Device assets have `source: 'device'` and
+a temporary `uri`. Keep private names, URLs and contents out of logs.
+
+Use `value` and `onValueChange` to control the list. Keeping the previous
+`value` declines a replacement. Cancelling calls only `onCancel`. A failed
+selection calls `onError` and leaves the previous attachments available.
+A result arriving after you change the value or disable the picker is ignored.
+
+## Limits and errors
+
+Single selection requires exactly one file. With `multiple`, the limit defaults
+to ten files. Set `maxFiles` to an integer from 1 through 100. FilePicker
+checks the count first, then MIME types, then the size of each file. One
+failure rejects the entire selection.
+
+Use MIME types such as `application/pdf`, a wildcard such as `image/*`, or
+`*/*` for all files. A restricted list rejects an unknown type.
+`maxBytesPerFile` rejects files of unknown size and accepts zero-byte files.
+Always validate the contents again at the destination.
+
+For a custom chooser, implement `Choose<FileRequest>`. The request contains
+`types` and `limit`. Return a promise for a `PickResult` with status
+`picked` and `assets`, `cancelled`, or `error` and a `PickError`.
+Error codes are `unavailable`, `denied`, `count`, `type`, `size` and `read`.
+Translate the `file.choose`, `file.drop` and `pick.*` messages through
+`MessageProvider`.
+
+## API reference
+
+### FilePicker
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the field.' },
+    { name: 'choose', type: 'Choose<FileRequest>', description: 'Phone adapter or custom chooser. Browsers supply a file input by default.' },
+    { name: 'accept', type: 'readonly string[]', description: 'Allowed MIME types. Defaults to all files.' },
+    { name: 'dropZone', type: 'boolean', description: 'Enable file drops on the web. Defaults to true. Phones ignore this prop.' },
+    { name: 'multiple', type: 'boolean', description: 'Allow more than one file in a selection.' },
+    { name: 'maxFiles', type: 'number', description: 'Multiple selection limit from 1 to 100. Defaults to 10.' },
+    { name: 'maxBytesPerFile', type: 'number', description: 'Maximum size of each file in bytes. Omit for no size limit.' },
+    { name: 'value', type: 'readonly PickedAsset[]', description: 'Controlled list of accepted attachments.' },
+    { name: 'defaultValue', type: 'readonly PickedAsset[]', description: 'Initial uncontrolled selection. Defaults to an empty array.' },
+    { name: 'onValueChange', type: '(next: readonly PickedAsset[]) => void', description: 'Receive the complete proposed list after choosing or removing files.' },
+    { name: 'onCancel', type: '() => void', description: 'Called when the user cancels the chooser.' },
+    { name: 'onError', type: '(error: PickError) => void', description: 'Receive a chooser or selection validation error.' },
+    { name: 'loading', type: 'boolean', description: 'Lock changes while keeping the current list visible.' },
+    { name: 'error', type: 'string', description: 'Translated error message. Takes priority over loading.' },
+    { name: 'emptyText', type: 'string', description: 'Message for an empty selection.' },
+    { name: 'name', type: 'string', description: 'Control name. An enclosing Field supplies its own name.' },
+    { name: 'required', type: 'boolean', description: 'Require at least one attachment during Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Block changes and omit the selection from Form submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the submitted list available for inspection and block changes.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when focus enters the picker.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when focus leaves the picker.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose platform styling with true or the shared look with false. Phones follow the app design by default. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction for the surrounding controls.' },
+    { name: 'locale', type: 'string', description: 'Language tag for counts and file sizes.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the picker.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Stable identifier for tests.' },
+  ]}
+/>

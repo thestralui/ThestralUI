@@ -72,7 +72,8 @@
     "react": ">=19",
     "expo-modules-core": "*",
     "expo-glass-effect": "*",
-    "expo": "*"
+    "expo": "*",
+    "expo-document-picker": "^58.0.0"
   },
   "peerDependenciesMeta": {
     "expo-modules-core": {
@@ -82,6 +83,9 @@
       "optional": true
     },
     "expo": {
+      "optional": true
+    },
+    "expo-document-picker": {
       "optional": true
     }
   }

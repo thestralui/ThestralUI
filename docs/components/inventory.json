@@ -1863,6 +1863,24 @@
     ]
   },
   {
+    "id": "file-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/file-picker:FilePicker",
+      "thestralui/file-picker/expo:chooseFile"
+    ],
+    "doc": "docs/reference/components/file-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/FilePickerFixture.tsx",
+      "apps/harness/src/usecases/FilePickerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/FilePicker.web.test.tsx",
+      "tests/e2e/native/FilePicker.test.ts",
+      "tests/web/FilePicker.test.tsx"
+    ]
+  },
+  {
     "id": "focus-guard",
     "owner": "thestral-ui",
     "exports": [

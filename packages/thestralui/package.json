@@ -222,6 +222,8 @@
     "./dialog": "./types/entries/dialog.js",
     "./facets": "./types/entries/facets.js",
     "./field": "./types/entries/field.js",
+    "./file-picker": "./types/entries/file-picker.js",
+    "./file-picker/expo": "./types/entries/file-picker/expo.js",
     "./form": "./types/entries/form.js",
     "./gesture-handler": "./types/entries/gesture-handler.js",
     "./glass": "./types/entries/glass/index.js",

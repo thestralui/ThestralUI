@@ -24,6 +24,7 @@ export const demoLoaders = {
     require('./EnsureFlexedDemoFixture').EnsureFlexedDemoFixture,
   FieldDemoFixture: () => require('./FieldDemoFixture').FieldDemoFixture,
   FieldsetDemoFixture: () => require('./FieldsetDemoFixture').FieldsetDemoFixture,
+  FilePickerCase: () => require('../usecases/FilePickerCase').FilePickerCase,
   FocusGuardDemoFixture: () => require('./FocusGuardDemoFixture').FocusGuardDemoFixture,
   FocusScopeDemoFixture: () => require('./FocusScopeDemoFixture').FocusScopeDemoFixture,
   FormDemoFixture: () => require('./FormDemoFixture').FormDemoFixture,

@@ -29,7 +29,7 @@
     "integrations/motion/reanimated": ["react-native-reanimated", "react-native-worklets"],
     "integrations/environment/safe-area-context": ["react-native-safe-area-context"],
     "integrations/input/gesture-handler": ["react-native-gesture-handler"],
-    "integrations/system-ui/expo-modules": ["expo-modules-core", "expo-glass-effect", "expo/config-plugins"],
+    "integrations/system-ui/expo-modules": ["expo-document-picker", "expo-glass-effect", "expo-modules-core", "expo/config-plugins"],
     "integrations/system-ui/expo-ui": ["@expo/ui"],
     "integrations/system-ui/zeego": ["zeego"],
     "integrations/system-ui/burnt": ["burnt"],

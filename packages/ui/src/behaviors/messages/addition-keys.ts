@@ -3,6 +3,8 @@ export interface AdditionMessages {
   'carousel.page'?: string
   'code.progress'?: string
   'code.invalid'?: string
+  'file.choose'?: string
+  'file.drop'?: string
   'kit.empty'?: string
   'kit.loading'?: string
   'kit.next'?: string
