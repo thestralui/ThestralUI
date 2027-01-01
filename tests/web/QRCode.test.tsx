@@ -26,3 +26,33 @@ test('renders a crisp plate in both looks and directions', async ({ page }) => {
     expect(pitch).toBeGreaterThanOrEqual(2)
   }
 })
+
+test('keeps whole physical modules at fractional and high display scales', async ({
+  browser,
+  baseURL,
+}) => {
+  for (const deviceScaleFactor of [1.5, 3]) {
+    const page = await browser.newPage({
+      baseURL,
+      deviceScaleFactor,
+      viewport: { width: 375, height: 740 },
+    })
+    try {
+      await setupPage(page, { type: 'useCase', name: 'QRCodeCase' })
+      const drawing = page.getByTestId('qr-drawn').locator('svg')
+      await expect
+        .poll(() =>
+          drawing.evaluate((node: SVGSVGElement) => {
+            const modules = node.viewBox.baseVal.width
+            return Math.abs(
+              node.getBoundingClientRect().width * devicePixelRatio -
+                modules * Math.floor((192 * devicePixelRatio) / modules)
+            )
+          })
+        )
+        .toBeLessThan(0.1)
+    } finally {
+      await page.close()
+    }
+  }
+})

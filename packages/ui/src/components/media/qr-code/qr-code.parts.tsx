@@ -40,6 +40,9 @@ export function QRCode(props: QRCodeProps) {
     error || (loading ? busy : !value ? empty : !code ? long : pitch < 2 ? small : null)
   const extent = code ? (pitch * code.size) / scale : 0
 
+  // Native SVG truncates numeric dimensions. Let its parent own fractional points.
+  const length = isWeb ? extent : '100%'
+
   return (
     <View
       style={props.style}
@@ -68,15 +71,17 @@ export function QRCode(props: QRCodeProps) {
           backgroundColor="#fff"
           {...(isWeb ? { style: { forcedColorAdjust: 'none' } } : {})}
         >
-          <Svg
-            width={extent}
-            height={extent}
-            viewBox={'0 0 ' + code.size + ' ' + code.size}
-            {...(isWeb ? { shapeRendering: 'crispEdges', 'aria-hidden': true } : {})}
-          >
-            <Rect width={code.size} height={code.size} fill="#fff" />
-            <Path d={code.path} fill="#000" />
-          </Svg>
+          <View width={extent} height={extent}>
+            <Svg
+              width={length}
+              height={length}
+              viewBox={'0 0 ' + code.size + ' ' + code.size}
+              {...(isWeb ? { shapeRendering: 'crispEdges', 'aria-hidden': true } : {})}
+            >
+              <Rect width={code.size} height={code.size} fill="#fff" />
+              <Path d={code.path} fill="#000" />
+            </Svg>
+          </View>
         </View>
       )}
       {typeof alternative === 'string' || typeof alternative === 'number' ? (

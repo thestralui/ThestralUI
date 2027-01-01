@@ -1,7 +1,9 @@
 import '@testing-library/jest-dom'
-import { cleanup, render } from '@testing-library/react'
+import { act, cleanup, render } from '@testing-library/react'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import type { ReactNode } from 'react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { QRCode } from 'thestralui/qr-code'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { afterEach, expect, test } from 'vitest'
@@ -64,4 +66,25 @@ test('suppresses stale symbols and preserves the alternative', () => {
     expect(view.getByText(message)).toBeVisible()
     expect(view.getByText('Seat B42')).toBeVisible()
   }
+})
+
+test('hydrates the same local matrix without exposing the payload', async () => {
+  const payload = '  Private प्रवेश  '
+  const tree = wrap(<QRCode value={payload} label="Ticket" alternative="Seat B42" />)
+  const element = document.createElement('div')
+  element.innerHTML = renderToString(tree)
+  const path = element.querySelector('path')
+  expect(path).not.toBeNull()
+  expect(element.innerHTML).not.toContain(payload)
+  const failures: unknown[] = []
+  let root!: ReturnType<typeof hydrateRoot>
+  await act(async () => {
+    root = hydrateRoot(element, tree, {
+      onRecoverableError: (error) => failures.push(error),
+    })
+  })
+  expect(element.querySelector('path')).toBe(path)
+  expect(element.innerHTML).not.toContain(payload)
+  expect(failures).toEqual([])
+  act(() => root.unmount())
 })
