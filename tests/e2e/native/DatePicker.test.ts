@@ -8,7 +8,9 @@ describe('DatePicker', () => {
     })
     const trigger = element(by.id('visit'))
     await waitFor(trigger).toBeVisible().withTimeout(180000)
-    await waitFor(element(by.id('meeting'))).toBeVisible().withTimeout(10000)
+    await waitFor(element(by.id('meeting')))
+      .toBeVisible()
+      .withTimeout(10000)
     for (const action of ['cancel', 'apply']) {
       await withSync(() => trigger.tap())
       const day = element(by.id('visit-2024-02-29'))
