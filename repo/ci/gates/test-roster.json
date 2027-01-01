@@ -72,6 +72,12 @@
         "AdaptLiveSlotSpike > renders slot content as plain children inside a no-portal Sheet target with working touch coordinates",
         "AdaptLiveSlotSpike > state preservation characterization matches the measured v2 baseline"
       ],
+      "tests/e2e/native/Calendar.test.ts": [
+        "Calendar > selects leap day and keeps the platform calendar empty"
+      ],
+      "tests/e2e/native/ColorPicker.test.ts": [
+        "ColorPicker > cancels a draft and applies an uppercase hex edit once"
+      ],
       "tests/e2e/native/CompilerExtraction.test.ts": [
         "CompilerExtraction > should benchmark optimized vs non-optimized with shuffled median samples",
         "CompilerExtraction > should render and respond to theme changes"
@@ -85,6 +91,12 @@
         "control bounds on native hosts > keeps the system checkbox disabled",
         "control bounds on native hosts > lays out system radio controls side by side",
         "control bounds on native hosts > presents a vertical system slider"
+      ],
+      "tests/e2e/native/DatePicker.test.ts": [
+        "DatePicker > discards cancelled days and applies a leap day"
+      ],
+      "tests/e2e/native/DateRangePicker.test.ts": [
+        "DateRangePicker > selects a one-day stay and cancels the system chooser"
       ],
       "tests/e2e/native/DialogSheetAdaptHandoff.test.ts": [
         "DialogSheetAdaptHandoff > keeps the adapted Dialog content instance alive when close is interrupted by reopen",
@@ -162,6 +174,9 @@
         "NestedPressExclusive > should fire only the child on child tap",
         "NestedPressExclusive > should fire the parent when tapping outside the child button",
         "NestedPressExclusive > should render the test case screen"
+      ],
+      "tests/e2e/native/Picker.test.ts": [
+        "Picker > chooses a system menu item and steps over a disabled wheel row"
       ],
       "tests/e2e/native/PointerEvents.test.ts": [
         "PointerEvents > should fire pointerDown and pointerUp on tap",
@@ -290,6 +305,9 @@
         "ShorthandVariables > should render boxShadow with multiple variables",
         "ShorthandVariables > should render boxShadow with variable without crashing",
         "ShorthandVariables > should render plain boxShadow without variables"
+      ],
+      "tests/e2e/native/Stepper.test.ts": [
+        "Stepper > adjusts the number and displays the system control"
       ],
       "tests/e2e/native/StyleCompat.test.ts": [
         "native line-height metrics > matches raw native lengths for text, inputs, nesting and font scaling",
@@ -343,6 +361,12 @@
         "AdaptLiveSlotSpike > renders slot content as plain children inside a no-portal Sheet target with working touch coordinates",
         "AdaptLiveSlotSpike > state preservation characterization matches the measured v2 baseline"
       ],
+      "tests/e2e/native/Calendar.test.ts": [
+        "Calendar > selects leap day and keeps the platform calendar empty"
+      ],
+      "tests/e2e/native/ColorPicker.test.ts": [
+        "ColorPicker > cancels a draft and applies an uppercase hex edit once"
+      ],
       "tests/e2e/native/CompilerExtraction.test.ts": [
         "CompilerExtraction > should benchmark optimized vs non-optimized with shuffled median samples",
         "CompilerExtraction > should render and respond to theme changes"
@@ -356,6 +380,12 @@
         "control bounds on native hosts > keeps the system checkbox disabled",
         "control bounds on native hosts > lays out system radio controls side by side",
         "control bounds on native hosts > presents a vertical system slider"
+      ],
+      "tests/e2e/native/DatePicker.test.ts": [
+        "DatePicker > discards cancelled days and applies a leap day"
+      ],
+      "tests/e2e/native/DateRangePicker.test.ts": [
+        "DateRangePicker > selects a one-day stay and cancels the system chooser"
       ],
       "tests/e2e/native/DialogSheetAdaptHandoff.test.ts": [
         "DialogSheetAdaptHandoff > keeps the adapted Dialog content instance alive when close is interrupted by reopen",
@@ -433,6 +463,9 @@
         "NestedPressExclusive > should fire only the child on child tap",
         "NestedPressExclusive > should fire the parent when tapping outside the child button",
         "NestedPressExclusive > should render the test case screen"
+      ],
+      "tests/e2e/native/Picker.test.ts": [
+        "Picker > chooses a system menu item and steps over a disabled wheel row"
       ],
       "tests/e2e/native/PointerEvents.test.ts": [
         "PointerEvents > should fire pointerDown and pointerUp on tap",
@@ -561,6 +594,9 @@
         "ShorthandVariables > should render boxShadow with multiple variables",
         "ShorthandVariables > should render boxShadow with variable without crashing",
         "ShorthandVariables > should render plain boxShadow without variables"
+      ],
+      "tests/e2e/native/Stepper.test.ts": [
+        "Stepper > adjusts the number and displays the system control"
       ],
       "tests/e2e/native/StyleCompat.test.ts": [
         "native line-height metrics > matches raw native lengths for text, inputs, nesting and font scaling",
@@ -1908,6 +1944,9 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/Calendar.test.tsx": [
+        "a single day stays in the tab order across months"
+      ],
       "tests/web/CalendarReflow.test.ts": [
         "at 150% text a 360px page fits all seven day columns without scrolling"
       ],
@@ -1920,6 +1959,11 @@
       ],
       "tests/web/CloseNamesBrowser.test.ts": [
         "explicit close labels also replace the localized fallback description"
+      ],
+      "tests/web/ColorPicker.test.tsx": [
+        "slider keys update the draft and Escape restores the original color",
+        "system input accepts an opaque color and disabled edits stay closed",
+        "the preview survives malformed paste and applies one opaque color"
       ],
       "tests/web/ColorTokenFallback.test.tsx": [
         "bound color token takes precedence over a same-named theme value",
@@ -2191,6 +2235,14 @@
         "parentElement exists on child ref",
         "parentNode exists on child ref",
         "textContent returns text from Text component"
+      ],
+      "tests/web/DatePicker.test.tsx": [
+        "a compact dialog applies the chosen day once",
+        "pages across a leap year and restores focus after cancelling"
+      ],
+      "tests/web/DateRangePicker.test.tsx": [
+        "crosses New Year with the keyboard and commits both endpoints",
+        "each browser date input bounds the other"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -2908,6 +2960,11 @@
         "responsive content can veto Escape and outside presses and observe focus",
         "responsive panels honor the requested width, placement and anchor gap"
       ],
+      "tests/web/Picker.test.tsx": [
+        "keyboard choices work across the shared wheel, menu and inline rows",
+        "one wheel settlement skips the disabled row in the direction of travel",
+        "system choices expose disabled options and keep the selected key"
+      ],
       "tests/web/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
         "pointer events - box-none applies correct CSS",
@@ -3374,6 +3431,9 @@
       "tests/web/StackZIndex.test.tsx": [
         "dialogs and portals stack their z-index automatically",
         "harcoded z-index overrides stacking z-index"
+      ],
+      "tests/web/Stepper.test.tsx": [
+        "holding stops at a bound and leaving cancels repeat"
       ],
       "tests/web/StressPagePerf.test.tsx": [
         "StressPage mount profiling"
@@ -4184,6 +4244,9 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/Calendar.test.tsx": [
+        "a single day stays in the tab order across months"
+      ],
       "tests/web/CalendarReflow.test.ts": [
         "at 150% text a 360px page fits all seven day columns without scrolling"
       ],
@@ -4196,6 +4259,11 @@
       ],
       "tests/web/CloseNamesBrowser.test.ts": [
         "explicit close labels also replace the localized fallback description"
+      ],
+      "tests/web/ColorPicker.test.tsx": [
+        "slider keys update the draft and Escape restores the original color",
+        "system input accepts an opaque color and disabled edits stay closed",
+        "the preview survives malformed paste and applies one opaque color"
       ],
       "tests/web/ColorTokenFallback.test.tsx": [
         "bound color token takes precedence over a same-named theme value",
@@ -4467,6 +4535,14 @@
         "parentElement exists on child ref",
         "parentNode exists on child ref",
         "textContent returns text from Text component"
+      ],
+      "tests/web/DatePicker.test.tsx": [
+        "a compact dialog applies the chosen day once",
+        "pages across a leap year and restores focus after cancelling"
+      ],
+      "tests/web/DateRangePicker.test.tsx": [
+        "crosses New Year with the keyboard and commits both endpoints",
+        "each browser date input bounds the other"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -5184,6 +5260,11 @@
         "responsive content can veto Escape and outside presses and observe focus",
         "responsive panels honor the requested width, placement and anchor gap"
       ],
+      "tests/web/Picker.test.tsx": [
+        "keyboard choices work across the shared wheel, menu and inline rows",
+        "one wheel settlement skips the disabled row in the direction of travel",
+        "system choices expose disabled options and keep the selected key"
+      ],
       "tests/web/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
         "pointer events - box-none applies correct CSS",
@@ -5650,6 +5731,9 @@
       "tests/web/StackZIndex.test.tsx": [
         "dialogs and portals stack their z-index automatically",
         "harcoded z-index overrides stacking z-index"
+      ],
+      "tests/web/Stepper.test.tsx": [
+        "holding stops at a bound and leaving cancels repeat"
       ],
       "tests/web/StressPagePerf.test.tsx": [
         "StressPage mount profiling"
@@ -6321,6 +6405,9 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/Calendar.test.tsx": [
+        "a single day stays in the tab order across months"
+      ],
       "tests/web/CalendarReflow.test.ts": [
         "at 150% text a 360px page fits all seven day columns without scrolling"
       ],
@@ -6333,6 +6420,11 @@
       ],
       "tests/web/CloseNamesBrowser.test.ts": [
         "explicit close labels also replace the localized fallback description"
+      ],
+      "tests/web/ColorPicker.test.tsx": [
+        "slider keys update the draft and Escape restores the original color",
+        "system input accepts an opaque color and disabled edits stay closed",
+        "the preview survives malformed paste and applies one opaque color"
       ],
       "tests/web/ColorTokenFallback.test.tsx": [
         "bound color token takes precedence over a same-named theme value",
@@ -6604,6 +6696,14 @@
         "parentElement exists on child ref",
         "parentNode exists on child ref",
         "textContent returns text from Text component"
+      ],
+      "tests/web/DatePicker.test.tsx": [
+        "a compact dialog applies the chosen day once",
+        "pages across a leap year and restores focus after cancelling"
+      ],
+      "tests/web/DateRangePicker.test.tsx": [
+        "crosses New Year with the keyboard and commits both endpoints",
+        "each browser date input bounds the other"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -7321,6 +7421,11 @@
         "responsive content can veto Escape and outside presses and observe focus",
         "responsive panels honor the requested width, placement and anchor gap"
       ],
+      "tests/web/Picker.test.tsx": [
+        "keyboard choices work across the shared wheel, menu and inline rows",
+        "one wheel settlement skips the disabled row in the direction of travel",
+        "system choices expose disabled options and keep the selected key"
+      ],
       "tests/web/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
         "pointer events - box-none applies correct CSS",
@@ -7787,6 +7892,9 @@
       "tests/web/StackZIndex.test.tsx": [
         "dialogs and portals stack their z-index automatically",
         "harcoded z-index overrides stacking z-index"
+      ],
+      "tests/web/Stepper.test.tsx": [
+        "holding stops at a bound and leaving cancels repeat"
       ],
       "tests/web/StressPagePerf.test.tsx": [
         "StressPage mount profiling"
@@ -11075,6 +11183,11 @@
         "a short WAAPI animation that stalls cannot outlive the exit duration",
         "an entering ancestor does not leave a stale opacity snapshot for child exits"
       ],
+      "tests/components/Calendar.web.test.tsx": [
+        "a declined day leaves the selection empty and status blocks edits",
+        "direct month and decade jumps clamp the day and respect the active bounds",
+        "moves across New Year in RTL and submits one local noon"
+      ],
       "tests/components/CaptionAssociation.native.test.tsx": [
         "nativeID captions supply names to external labelled-by consumers"
       ],
@@ -11230,6 +11343,13 @@
         "scoped HeightAnimator belongs to its own item and does not mount a nested closed panel",
         "two opens in the same batch keep one multiple-selection value"
       ],
+      "tests/components/ColorPicker.web.test.tsx": [
+        "a refused color leaves the lowercase owner value in Form",
+        "channel summaries use local digits and keep hex left to right",
+        "invalid external colors open with a black repair draft",
+        "moving from the trigger into the draft keeps a single focus session",
+        "the draft editors submit a single accepted string through Field"
+      ],
       "tests/components/CombinedFormScreen.native.test.tsx": [
         "saves a weekly digest through the native settings controls"
       ],
@@ -11315,6 +11435,22 @@
         "a standalone iOS radio identifies its actionable cell instead of the list wrapper",
         "core system controls preserve a nested checklist and forward native actions",
         "core system hosts forward label, shape, placeholder and empty state configuration"
+      ],
+      "tests/components/DatePicker.web.test.tsx": [
+        "a declined platform edit leaves the accepted Date in Form",
+        "a leap day preserves hidden time and clamps the last legal minute",
+        "a new bound changes the submitted instant without an edit",
+        "changing the inline platform day cannot silently skip a missing hour",
+        "date and time columns preserve leap-day intent and zero seconds only on a time edit",
+        "rejects Paris gaps and keeps an untouched overlap instant",
+        "renders a neutral server default and respects local week conventions"
+      ],
+      "tests/components/DateRangePicker.web.test.tsx": [
+        "Escape discards an incomplete selection",
+        "a refused clear leaves both endpoints together in Form",
+        "live limits block an invalid draft and replacing the owner discards it",
+        "rejects reversed owner intervals without swapping them",
+        "restarts an interval and accepts two taps on the same day"
       ],
       "tests/components/DebugProfile.web.test.tsx": [
         "debug=\"profile\" renders in development when no profiling timer is installed"
@@ -14115,6 +14251,19 @@
         "an unfilled panel casts a rectangular shadow on iOS",
         "the composable elevation facet retains its public shadow parameters"
       ],
+      "tests/components/Picker.web.test.tsx": [
+        "a refused choice leaves the accepted key in Form",
+        "a removed selection returns by key without an edit",
+        "a scroll that finishes before release settles once, ignoring corrections",
+        "a windowed inline list pins the active option before keyboard selection",
+        "an unavailable key is unselected in Form and returns after a reload",
+        "drawn inline choices skip disabled rows and keep a declined selection",
+        "duplicate and empty option keys are authoring errors",
+        "large wheel jumps to the last enabled choice with a bounded row count",
+        "loading and error keep the accepted summary and suspend choices",
+        "platform wheel and inline choices keep unavailable rows disabled",
+        "the wheel mirrors arrows and announces localized positions"
+      ],
       "tests/components/PlatformBehaviours.web.test.tsx": [
         "a local drag retains its identifier, and external text is ignored",
         "an app navigation chord reaches the command scope from an editor that stops bubbling",
@@ -15263,6 +15412,12 @@
         "commits the uncontrolled Switch state with the click",
         "keeps the active Popover trigger expanded when its owner vetoes closing",
         "preserves an edit when only the transition setting changes under most-recent-wins"
+      ],
+      "tests/components/Stepper.web.test.tsx": [
+        "refused proposals never change the form value",
+        "snaps from the minimum and keeps logical arrows in RTL",
+        "stops a hold after the first refused tick",
+        "submits the visible step when live bounds change without proposing an edit"
       ],
       "tests/components/SubmenuState.native.test.tsx": [
         "an explicitly opened submenu takes priority over earlier default and remembered rows",
