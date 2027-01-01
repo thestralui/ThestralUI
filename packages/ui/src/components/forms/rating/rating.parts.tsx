@@ -322,6 +322,7 @@ export function Rating(props: RatingProps) {
           <Text
             {...typography.text}
             testID={testID && testID + '-score'}
+            unicodeBidi="plaintext"
             color="color"
             flexShrink={1}
           >
