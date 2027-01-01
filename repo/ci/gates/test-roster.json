@@ -15358,6 +15358,7 @@
         "Web Share receives the local image bytes and the mixed URL and text payload",
         "a confirmation initially focuses its enabled cancel action",
         "a payment confirmation opens above the sheet that requested it",
+        "a prompt uses the styled Input frame inside the dialog",
         "action sheet preserves destructive, disabled and cancel actions",
         "actionSheet fits a phone bottom edge and a bounded desktop dialog",
         "alert returns edited fields and the activated action; a pending request is protected",

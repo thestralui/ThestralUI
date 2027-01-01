@@ -12,7 +12,7 @@ import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { type ThestralUIElement, type Token } from '../../../styling/types/types'
 import { Dialog } from '../dialog'
 import { Image } from '../../media/image'
-import { Input } from '../../forms/input'
+import { Input } from '../../forms/input/input.skin'
 import { ScrollView } from '../../layout/scroll-view'
 import { YStack } from '../../layout/stack'
 import { useCompactPresentation } from './use-compact-presentation'
@@ -230,6 +230,8 @@ function PresentationSurfaceContent({ presentation }: { presentation: Presentati
                     <Input
                       native={false}
                       {...bodyType.text}
+                      // Keep the focus outline and its offset inside the scroll viewport.
+                      margin={isWeb ? 3 : undefined}
                       key={field.id}
                       testID={field.id}
                       aria-label={field.label ?? field.placeholder ?? field.id}
