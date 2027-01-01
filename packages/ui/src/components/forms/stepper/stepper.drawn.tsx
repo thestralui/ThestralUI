@@ -1,0 +1,247 @@
+'use client'
+import { inputRange } from '@thestralui/core/controls/range'
+import { useEffect, useRef, type ComponentType } from 'react'
+import { SameStyle, useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
+import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
+import { useDirection } from '../../../hooks/use-direction'
+import { isWeb } from '../../../runtime/environment'
+import { useEvent } from '../../../runtime/event'
+import { numberFormat } from '../../../runtime/numberFormat.model'
+import { containsTarget } from '../../../runtime/overlay/roving'
+import { pageLanguage } from '../../../runtime/ports/input-controls'
+import { Text, View } from '../../../styling/types/native-view'
+import type { ThestralUIElement } from '../../../styling/types/types'
+import { useControlTypography } from '../../../styling/typography/useControlTypography'
+import { PresentationButton } from '../../actions/button/presentation-button'
+import { XStack } from '../../layout/stack'
+import { performHaptic } from '../../surfaces/glass/system-appearance'
+import { FieldBoundary } from '../field/field-boundary'
+import { useValueField } from '../field/use-value-field'
+import type { StepperProps } from './stepper.types'
+import type { SystemStepperProps } from './system-stepper.types'
+
+export function SameStyleStepper(props: Omit<StepperProps, 'native'>) {
+  return <StepperBody {...props} />
+}
+
+function Actions({
+  value,
+  step,
+  min,
+  max,
+  disabled,
+  label,
+  testID,
+  change,
+  children,
+}: SystemStepperProps & {
+  change: (number: number) => void
+  children: React.ReactNode
+}) {
+  const increase = useLeafMessage(
+    isWeb ? 'stepper.increase' : 'stepper.increaseNative',
+    '{label} +',
+    { label }
+  )
+  const decrease = useLeafMessage(
+    isWeb ? 'stepper.decrease' : 'stepper.decreaseNative',
+    '{label} −',
+    { label }
+  )
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const repeated = useRef(false)
+  const stop = useEvent(() => {
+    clearTimeout(timer.current)
+    timer.current = undefined
+  })
+  useEffect(() => {
+    if (disabled) stop()
+    return stop
+  }, [disabled, stop])
+  const next = (sign: number) =>
+    inputRange(value + sign * (step ?? 1), min, max, step).value
+  const repeat = useEvent((sign: number, expected: number) => {
+    const proposal = next(sign)
+    if (disabled || value !== expected || value === proposal) return stop()
+    repeated.current = true
+    change(proposal)
+    timer.current = setTimeout(() => repeat(sign, proposal), 100)
+  })
+  function button(sign: number) {
+    const locked = disabled || next(sign) === value
+    const title = sign > 0 ? increase : decrease
+    function start() {
+      stop()
+      repeated.current = false
+      if (!locked) timer.current = setTimeout(() => repeat(sign, value), 450)
+    }
+    return (
+      <PresentationButton
+        testID={testID && testID + (sign > 0 ? '-increase' : '-decrease')}
+        disabled={locked}
+        opacity={locked ? 0.45 : 1}
+        minWidth={48}
+        minHeight={48}
+        backgroundColor="background-hover"
+        aria-label={title}
+        accessibilityLabel={title}
+        {...(isWeb
+          ? {
+              onPointerDown: start,
+              onPointerUp: stop,
+              onPointerCancel: stop,
+              onPointerLeave: stop,
+              onBlur: stop,
+            }
+          : { onPressIn: start, onPressOut: stop })}
+        onPress={() => {
+          stop()
+          if (!locked && !repeated.current) change(next(sign))
+          repeated.current = false
+        }}
+      >
+        <Text fontSize={22} color="color">
+          {sign > 0 ? '+' : '−'}
+        </Text>
+      </PresentationButton>
+    )
+  }
+  if (!useDrawnControl('SystemStepper', 'Stepper')) return null
+  return (
+    <XStack alignItems="center" gap={8}>
+      {button(-1)}
+      {children}
+      {button(1)}
+    </XStack>
+  )
+}
+
+export function StepperBody({
+  Host,
+  ...props
+}: StepperProps & { Host?: ComponentType<SystemStepperProps> }) {
+  const { label, min, max, testID, showValue = true } = props
+  const direction = useDirection(props.direction)
+  const type = useControlTypography(props.typographyRole ?? 'body')
+  const step =
+    props.step && props.step > 0 && Number.isFinite(props.step) ? props.step : 1
+  const snap = (n: number) => inputRange(n, min, max, step).value
+  const first = snap(NaN)
+  const last = snap(max ?? 100)
+  const field = useValueField<number, ThestralUIElement>(
+    {
+      ...props,
+      value: props.value === undefined ? undefined : snap(props.value),
+      defaultValue: snap(props.defaultValue ?? first),
+    },
+    first,
+    {
+      onAccept: () => {
+        if (!Host && !isWeb) performHaptic('selection')
+      },
+    }
+  )
+  const value = snap(field.value)
+  const disabled = field.disabled || field.readOnly || first === last
+  const formatted = numberFormat(
+    { maximumFractionDigits: 20 },
+    props.locale ?? (isWeb ? pageLanguage() : undefined)
+  ).format(value)
+  const above = !!Host || formatted.length > 8
+  const display = showValue && (
+    <Text
+      {...type.text}
+      color="color"
+      minWidth={32}
+      textAlign="center"
+      direction="ltr"
+      testID={testID && testID + '-value'}
+    >
+      {formatted}
+    </Text>
+  )
+  function change(n: number) {
+    if (disabled) return
+    if (!isWeb) field.onFocus()
+    field.setValue(snap(n))
+    if (!isWeb) field.onBlur()
+  }
+  const common = {
+    label,
+    min: first,
+    max: last,
+    step,
+    value,
+    direction,
+    disabled,
+    onValueChange: change,
+    typographyRole: props.typographyRole,
+  }
+  return (
+    <FieldBoundary>
+      <View
+        {...field.editorProps}
+        testID={testID}
+        ref={field.controlRef}
+        style={props.style}
+        direction={direction}
+        alignItems="center"
+        alignSelf="flex-start"
+        gap={4}
+        {...(isWeb
+          ? {
+              role: 'group' as const,
+              tabIndex: -1,
+              'aria-label': label + ', ' + formatted,
+              onBlur: (e: React.FocusEvent<HTMLElement>) => {
+                if (!containsTarget(e.currentTarget, e.relatedTarget)) field.onBlur()
+              },
+              onKeyDown: (e: React.KeyboardEvent) => {
+                const next = {
+                  ArrowUp: value + step,
+                  ArrowDown: value - step,
+                  Home: first,
+                  End: last,
+                  ArrowRight: value + (direction === 'rtl' ? -step : step),
+                  ArrowLeft: value + (direction === 'rtl' ? step : -step),
+                }[e.key]
+                if (next != null) {
+                  e.preventDefault()
+                  change(next)
+                }
+              },
+            }
+          : !Host
+            ? {
+                accessible: true,
+                accessibilityRole: 'adjustable' as const,
+                accessibilityValue: {
+                  min: first,
+                  max: last,
+                  now: value,
+                  text: formatted,
+                },
+                accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }],
+                onAccessibilityAction: ({
+                  nativeEvent,
+                }: {
+                  nativeEvent: { actionName: string }
+                }) =>
+                  change(value + (nativeEvent.actionName === 'increment' ? step : -step)),
+              }
+            : {})}
+      >
+        {above && display}
+        {Host ? (
+          <Host {...common} testID={testID && testID + '-host'} showValue={false} />
+        ) : (
+          <SameStyle>
+            <Actions {...common} testID={testID} change={change}>
+              {!above && display}
+            </Actions>
+          </SameStyle>
+        )}
+      </View>
+    </FieldBoundary>
+  )
+}
