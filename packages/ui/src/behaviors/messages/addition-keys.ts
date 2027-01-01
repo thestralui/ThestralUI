@@ -8,6 +8,11 @@ export interface AdditionMessages {
   'calendar.through'?: string
   'code.progress'?: string
   'code.invalid'?: string
+  'color.blue'?: string
+  'color.green'?: string
+  'color.hex'?: string
+  'color.invalid'?: string
+  'color.red'?: string
   'date.chooseMonth'?: string
   'date.chooseYear'?: string
   'date.day'?: string

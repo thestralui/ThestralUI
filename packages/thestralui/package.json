@@ -218,6 +218,8 @@
     "./card": "./types/entries/card.js",
     "./checkbox": "./types/entries/checkbox.js",
     "./collapsible": "./types/entries/collapsible.js",
+    "./color-picker": "./types/entries/color-picker.js",
+    "./color-picker/same-style": "./types/entries/color-picker/same-style.js",
     "./compiled": "./types/entries/compiled.js",
     "./date-picker": "./types/entries/date-picker.js",
     "./date-picker/same-style": "./types/entries/date-picker/same-style.js",

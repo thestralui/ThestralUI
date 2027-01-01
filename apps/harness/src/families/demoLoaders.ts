@@ -15,6 +15,7 @@ export const demoLoaders = {
   CheckboxDemoFixture: () => require('./CheckboxDemoFixture').CheckboxDemoFixture,
   CollapsibleDemoFixture: () =>
     require('./CollapsibleDemoFixture').CollapsibleDemoFixture,
+  ColorPickerCase: () => require('../usecases/ColorPickerCase').ColorPickerCase,
   ContextMenuDemoFixture: () =>
     require('./ContextMenuDemoFixture').ContextMenuDemoFixture,
   DatePickerCase: () => require('../usecases/DatePickerCase').DatePickerCase,
