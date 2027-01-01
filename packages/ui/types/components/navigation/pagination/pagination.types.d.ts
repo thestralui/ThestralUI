@@ -1,4 +1,4 @@
-import type { Named } from '../../control.types';
+import type { Named } from '../../control.types.js';
 export type Page = {
     /** Zero-based page index. */
     page?: number;
@@ -13,3 +13,4 @@ export type PaginationProps = Named & Page & {
     getHref?: (page: number) => string;
     disabled?: boolean;
 };
+//# sourceMappingURL=pagination.types.d.ts.map

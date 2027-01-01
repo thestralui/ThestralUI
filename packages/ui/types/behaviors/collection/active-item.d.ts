@@ -12,3 +12,4 @@ export declare function useActiveItem(items: readonly ActiveItem[], initial?: st
     last(): void;
     chunk(step: 1 | -1): void;
 };
+//# sourceMappingURL=active-item.d.ts.map

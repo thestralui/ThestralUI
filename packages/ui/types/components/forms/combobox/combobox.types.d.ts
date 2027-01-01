@@ -1,6 +1,6 @@
-import type { Edit, Value } from '../../control.types';
-import type { Suggestion } from './combobox.model';
-export type { Suggestion } from './combobox.model';
+import type { Edit, Value } from '../../control.types.js';
+import type { Suggestion } from './combobox.model.js';
+export type { Suggestion } from './combobox.model.js';
 export type Selection = ({
     multiple?: false;
 } & Value<string>) | ({
@@ -30,3 +30,4 @@ export type ComboboxProps = Edit & Selection & Open & Status & {
     onEndReached?: () => void;
     onActiveChange?: (value: string | null) => void;
 };
+//# sourceMappingURL=combobox.types.d.ts.map

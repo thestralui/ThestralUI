@@ -1,8 +1,8 @@
-import type { Edit } from '../../control.types';
-import type { Selection, Status } from '../../forms/combobox/combobox.types';
-import type { TreeNode } from './tree.model';
-export type { Selection } from '../../forms/combobox/combobox.types';
-export type { TreeNode } from './tree.model';
+import type { Edit } from '../../control.types.js';
+import type { Selection, Status } from '../../forms/combobox/combobox.types.js';
+import type { TreeNode } from './tree.model.js';
+export type { Selection } from '../../forms/combobox/combobox.types.js';
+export type { TreeNode } from './tree.model.js';
 export type TreeProps = Edit & Selection & Status & {
     nodes: readonly TreeNode[];
     expanded?: string[];
@@ -11,3 +11,4 @@ export type TreeProps = Edit & Selection & Status & {
     /** Retry a failed branch. The application owns child loading. */
     onRetry?: (id: string) => void;
 };
+//# sourceMappingURL=tree.types.d.ts.map

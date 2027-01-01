@@ -1,5 +1,5 @@
-import { type SelectMode } from '../select/selection-controller';
-import type { Suggestion } from './combobox.model';
+import { type SelectMode } from '../select/selection-controller.js';
+import type { Suggestion } from './combobox.model.js';
 type Result = Suggestion & {
     id: string;
 };
@@ -70,3 +70,4 @@ export declare function Results({ results, id, label, mode, values, pick, system
     readOnly: boolean;
 }): import("react").JSX.Element;
 export {};
+//# sourceMappingURL=results.d.ts.map

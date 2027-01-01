@@ -1,6 +1,6 @@
-import { useValueField } from '../../forms/field/use-value-field';
-import { type TableRow, type TableValue } from './data-table.model';
-import type { Column, DataTableProps } from './data-table.types';
+import { useValueField } from '../../forms/field/use-value-field.js';
+import { type TableRow, type TableValue } from './data-table.model.js';
+import type { Column, DataTableProps } from './data-table.types.js';
 type Target = {
     focus(): void;
 };
@@ -92,10 +92,11 @@ declare function useTable<T>(props: DataTableProps<T>, rows: TableRow<T>[], fiel
     total: number;
     range: string;
     message: string | undefined;
-    requestPage: import("../../../hooks/use-controllable-state").ControllableStateSetter<number, import("../../../styling/eventDetails").ThestralUIChangeEventDetails>;
+    requestPage: import("../../../hooks/use-controllable-state/index.js").ControllableStateSetter<number, import("../../../styling/eventDetails.js").ThestralUIChangeEventDetails>;
     pending: boolean;
     testID: string | undefined;
     selection: "multiple" | "none" | "single" | undefined;
     selecting: boolean;
 };
 export {};
+//# sourceMappingURL=data-table.parts.d.ts.map

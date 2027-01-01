@@ -8,3 +8,4 @@ export type AndroidChoicesProps = Omit<ChoiceSnapshot, 'revision' | 'dark' | 'te
     onEvent: (event: ChoiceEvent) => void;
 };
 export declare function AndroidChoices(_props: AndroidChoicesProps): never;
+//# sourceMappingURL=combobox.system.d.ts.map

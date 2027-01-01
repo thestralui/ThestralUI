@@ -14,3 +14,4 @@ export declare function filterSuggestions(options: Map<string, Suggestion>, quer
     keywords?: readonly string[];
     id: string;
 }[];
+//# sourceMappingURL=combobox.model.d.ts.map

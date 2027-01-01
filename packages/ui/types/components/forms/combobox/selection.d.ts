@@ -1,6 +1,6 @@
-import { type SelectSelection } from '../select/select.model';
-import type { Edit } from '../../control.types';
-import type { Selection } from './combobox.types';
+import { type SelectSelection } from '../select/select.model.js';
+import type { Edit } from '../../control.types.js';
+import type { Selection } from './combobox.types.js';
 export declare function sameSelection(a: SelectSelection, b: SelectSelection): boolean;
 export declare function useSelectionField<Target>(props: Edit & Selection, system: boolean): {
     readonly value: SelectSelection;
@@ -59,3 +59,4 @@ export declare function useSelectionField<Target>(props: Edit & Selection, syste
     readonly mode: "multiple" | "single";
     readonly toggle: (id: string) => void;
 };
+//# sourceMappingURL=selection.d.ts.map

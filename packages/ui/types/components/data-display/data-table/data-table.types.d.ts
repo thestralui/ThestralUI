@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import type { Edit, Value } from '../../control.types';
-import type { Status } from '../../forms/combobox/combobox.types';
-import type { Page } from '../../navigation/pagination/pagination.types';
-import type { ColumnSpec, Sort } from './data-table.model';
-export type { Sort } from './data-table.model';
+import type { Edit, Value } from '../../control.types.js';
+import type { Status } from '../../forms/combobox/combobox.types.js';
+import type { Page } from '../../navigation/pagination/pagination.types.js';
+import type { ColumnSpec, Sort } from './data-table.model.js';
+export type { Sort } from './data-table.model.js';
 export type Column<T> = ColumnSpec<T> & {
     /** Display only. Text remains the sort and accessibility value. */
     renderCell?: (row: T) => ReactNode;
@@ -34,3 +34,4 @@ export type DataTableProps<T> = Edit & Page & Status & TableSource & TableSelect
     /** Defaults to 25 and is limited to 1 through 100. */
     pageSize?: number;
 };
+//# sourceMappingURL=data-table.types.d.ts.map

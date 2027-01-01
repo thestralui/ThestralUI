@@ -65,3 +65,4 @@ export type ChoiceHostProps = {
         nativeEvent: ChoiceEvent;
     }) => void;
 };
+//# sourceMappingURL=choice-host.d.ts.map

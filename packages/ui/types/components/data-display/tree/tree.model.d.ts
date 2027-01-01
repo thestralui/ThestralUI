@@ -20,3 +20,4 @@ export declare function flattenTree(nodes: readonly TreeNode[], expanded: Readon
     indices: Map<string, number>;
 };
 export declare function treeMatch(rows: readonly TreeRow[], index: number, text: string, locale?: string): number;
+//# sourceMappingURL=tree.model.d.ts.map

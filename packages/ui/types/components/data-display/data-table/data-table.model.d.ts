@@ -41,3 +41,4 @@ export declare function sortedRows<T>(rows: TableRow<T>[], columns: readonly Col
 export type TableValue = string | string[] | null;
 export declare function cleanSelection(value: TableValue, ids?: ReadonlySet<string>): TableValue;
 export declare function togglePage(selected: string[], page: string[]): string[];
+//# sourceMappingURL=data-table.model.d.ts.map

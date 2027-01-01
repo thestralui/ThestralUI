@@ -1,4 +1,4 @@
-import type { ActiveItem } from './active-item';
+import type { ActiveItem } from './active-item.js';
 type Layout = {
     nativeEvent: {
         layout: {
@@ -40,3 +40,4 @@ export declare function useListWindow(items: readonly ActiveItem[], active: numb
     };
 };
 export {};
+//# sourceMappingURL=window.d.ts.map
