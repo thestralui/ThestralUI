@@ -10,6 +10,7 @@ import { useEvent } from '../../../runtime/event'
 import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { View } from '../../../styling/types/native-view'
+import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
 import { Combobox } from '../../forms/combobox/combobox.parts'
 import { FieldBoundary } from '../../forms/field/field-boundary'
@@ -22,7 +23,9 @@ export function CommandPalette(props: CommandPaletteProps) {
   const { label, commands, disabled, loading, error, emptyText, testID } = props
   const system = useLook(props.native)
   const direction = useDirection(props.direction)
-  const iconSize = useAccessibleLayout() ? 28 : 18
+  const large = useAccessibleLayout()
+  const iconSize = large ? 28 : 18
+  const title = useControlTypography('label')
   const close = useLeafMessage('dialog.close', 'Close')
   const [expanded, request] = useControllableState({
     prop: props.open,
@@ -131,7 +134,9 @@ export function CommandPalette(props: CommandPaletteProps) {
               }}
             >
               <View flexDirection="row" alignItems="center" gap={8}>
-                <Dialog.Title flex={1}>{label}</Dialog.Title>
+                <Dialog.Title flex={1} {...(!isWeb && large && title.text)}>
+                  {label}
+                </Dialog.Title>
                 <Button
                   testID={testID && testID + '-close'}
                   native={system}

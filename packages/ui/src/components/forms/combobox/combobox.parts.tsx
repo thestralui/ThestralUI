@@ -7,6 +7,7 @@ import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useControllableState } from '../../../hooks/use-controllable-state'
 import { useDirection } from '../../../hooks/use-direction'
+import { useKeyboardFrame } from '../../../hooks/use-keyboard-visible/keyboard-frame'
 import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
 import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
@@ -76,6 +77,7 @@ export function Combobox(props: ComboboxProps) {
   const typography = useControlTypography(props.typographyRole ?? 'body')
   const large = useAccessibleLayout()
   const { height } = useWindowDimensions()
+  const keyboard = useKeyboardFrame()
   const iconSize = large ? 28 : Math.max(18, typography.token.size)
   const searchIcon = inline && (isWeb || !system)
   const field = useSelectionField<{ focus(): void }>(props, system)
@@ -116,12 +118,21 @@ export function Combobox(props: ComboboxProps) {
     () => (unavailable ? [] : filterSuggestions(byId, filter, locale)),
     [byId, filter, locale, unavailable]
   )
+  // Leave the query, tokens and dismiss action above the software keyboard.
+  // The sheet remains scrollable when a selection spans several lines.
+  const available = Math.min(height, keyboard?.screenY ?? height)
+  const listHeight =
+    !isWeb && large
+      ? Math.min(288, Math.max(96, available * (multiple && values.length ? 0.24 : 0.35)))
+      : inline && large
+        ? Math.min(520, Math.max(144, available * 0.5))
+        : 288
   const results = useResults(
     items,
     values,
     open && !material,
     typography.token.lineHeight,
-    isWeb && inline && large ? Math.min(520, Math.max(144, height * 0.5)) : 288
+    listHeight
   )
   const { active, list } = results
   const lastToken = useRef<{ focus(): void } | null>(null)
