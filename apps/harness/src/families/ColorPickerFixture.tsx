@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Field, Text, YStack } from 'thestralui'
 import { ColorPicker } from 'thestralui/color-picker'
+import { ColorPicker as DrawnColorPicker } from 'thestralui/color-picker/same-style'
 
 export function ColorPickerFixture() {
   const [accent, setAccent] = useState('#175f82')
@@ -10,8 +11,7 @@ export function ColorPickerFixture() {
     <YStack gap={20}>
       <Field name="accent" gap={8}>
         <Field.Label>Accent</Field.Label>
-        <ColorPicker
-          native={false}
+        <DrawnColorPicker
           label="Accent"
           testID="accent"
           value={accent}

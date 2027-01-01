@@ -385,6 +385,22 @@
     ]
   },
   {
+    "id": "calendar",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/calendar:Calendar"
+    ],
+    "doc": "docs/reference/components/calendar/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CalendarFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Calendar.web.test.tsx",
+      "tests/e2e/native/Calendar.test.ts",
+      "tests/web/Calendar.test.tsx"
+    ]
+  },
+  {
     "id": "card",
     "owner": "thestral-ui",
     "exports": [
@@ -546,6 +562,23 @@
     "doc": null,
     "stories": [],
     "tests": []
+  },
+  {
+    "id": "color-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/color-picker:ColorPicker",
+      "thestralui/color-picker/same-style:ColorPicker"
+    ],
+    "doc": "docs/reference/components/color-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ColorPickerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/ColorPicker.web.test.tsx",
+      "tests/e2e/native/ColorPicker.test.ts",
+      "tests/web/ColorPicker.test.tsx"
+    ]
   },
   {
     "id": "context-menu",
@@ -1571,6 +1604,39 @@
     "tests": []
   },
   {
+    "id": "date-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/date-picker:DatePicker",
+      "thestralui/date-picker/same-style:DatePicker"
+    ],
+    "doc": "docs/reference/components/date-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DatePickerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/DatePicker.web.test.tsx",
+      "tests/e2e/native/DatePicker.test.ts",
+      "tests/web/DatePicker.test.tsx"
+    ]
+  },
+  {
+    "id": "date-range-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/date-range-picker:DateRangePicker"
+    ],
+    "doc": "docs/reference/components/date-range-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DateRangePickerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/DateRangePicker.web.test.tsx",
+      "tests/e2e/native/DateRangePicker.test.ts",
+      "tests/web/DateRangePicker.test.tsx"
+    ]
+  },
+  {
     "id": "dialog",
     "owner": "thestral-ui",
     "exports": [
@@ -2448,6 +2514,23 @@
     ],
     "tests": [
       "tests/components/MessageCatalog.web.test.tsx"
+    ]
+  },
+  {
+    "id": "picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/picker:Picker",
+      "thestralui/picker/same-style:Picker"
+    ],
+    "doc": "docs/reference/components/picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/PickerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Picker.web.test.tsx",
+      "tests/e2e/native/Picker.test.ts",
+      "tests/web/Picker.test.tsx"
     ]
   },
   {
@@ -3485,6 +3568,23 @@
       "tests/components/ResponsiveGrid.web.test.tsx",
       "tests/web/ComponentDemos.test.tsx",
       "tests/web/PublicSubpaths.test.tsx"
+    ]
+  },
+  {
+    "id": "stepper",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/stepper:Stepper",
+      "thestralui/stepper/same-style:Stepper"
+    ],
+    "doc": "docs/reference/components/stepper/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/StepperFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Stepper.web.test.tsx",
+      "tests/e2e/native/Stepper.test.ts",
+      "tests/web/Stepper.test.tsx"
     ]
   },
   {

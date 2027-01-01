@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Field, Text, YStack } from 'thestralui'
 import { Picker } from 'thestralui/picker'
+import { Picker as DrawnPicker } from 'thestralui/picker/same-style'
 
 const seats = [
   { value: 'aisle', label: 'Aisle', testID: 'seat-aisle' },
@@ -37,8 +38,7 @@ export function PickerFixture() {
       </Field>
       <Field name="departure" gap={8}>
         <Field.Label>Departure</Field.Label>
-        <Picker
-          native={false}
+        <DrawnPicker
           testID="departure-wheel"
           label="Departure"
           presentation="wheel"
