@@ -6,7 +6,7 @@ export declare function useSelectionField<Target>(props: Edit & Selection, syste
     readonly value: SelectSelection;
     readonly setValue: (next: SelectSelection) => void;
     readonly controlRef: import("react").RefObject<Target | null>;
-    readonly editorProps: {
+    readonly groupProps: {
         'data-valid'?: '';
         'data-invalid'?: '';
         'data-touched'?: '';
@@ -15,12 +15,6 @@ export declare function useSelectionField<Target>(props: Edit & Selection, syste
         'data-focused'?: '';
         'data-disabled'?: '';
         id: string | undefined;
-        name: string | undefined;
-        disabled: boolean;
-        readOnly: boolean;
-        required: boolean | undefined;
-        onFocus: () => void;
-        onBlur: () => void;
         'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
         'aria-labelledby': string | undefined;
         'aria-describedby': string | undefined;
@@ -35,12 +29,6 @@ export declare function useSelectionField<Target>(props: Edit & Selection, syste
         'data-focused'?: '';
         'data-disabled'?: '';
         id: string | undefined;
-        name: string | undefined;
-        disabled: boolean;
-        readOnly: boolean;
-        required: boolean | undefined;
-        onFocus: () => void;
-        onBlur: () => void;
         'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
         'aria-labelledby': string | undefined;
         'aria-describedby': string | undefined;
@@ -49,6 +37,50 @@ export declare function useSelectionField<Target>(props: Edit & Selection, syste
         accessibilityState: {
             disabled: true;
         } | undefined;
+    };
+    readonly editorProps: {
+        'data-valid'?: '';
+        'data-invalid'?: '';
+        'data-touched'?: '';
+        'data-dirty'?: '';
+        'data-filled'?: '';
+        'data-focused'?: '';
+        'data-disabled'?: '';
+        id: string | undefined;
+        'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
+        'aria-labelledby': string | undefined;
+        'aria-describedby': string | undefined;
+        'aria-label': string | undefined;
+        accessibilityHint: undefined;
+        name: string | undefined;
+        disabled: boolean;
+        readOnly: boolean;
+        required: boolean | undefined;
+        onFocus: () => void;
+        onBlur: () => void;
+    } | {
+        'data-valid'?: '';
+        'data-invalid'?: '';
+        'data-touched'?: '';
+        'data-dirty'?: '';
+        'data-filled'?: '';
+        'data-focused'?: '';
+        'data-disabled'?: '';
+        id: string | undefined;
+        'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
+        'aria-labelledby': string | undefined;
+        'aria-describedby': string | undefined;
+        accessibilityLabel: string | undefined;
+        accessibilityHint: string | undefined;
+        accessibilityState: {
+            disabled: true;
+        } | undefined;
+        name: string | undefined;
+        disabled: boolean;
+        readOnly: boolean;
+        required: boolean | undefined;
+        onFocus: () => void;
+        onBlur: () => void;
     };
     readonly onFocus: () => void;
     readonly onBlur: () => void;

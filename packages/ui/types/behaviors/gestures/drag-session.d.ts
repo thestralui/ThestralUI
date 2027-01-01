@@ -12,6 +12,8 @@ type Options = {
     onTap?(point: DragPoint): void;
     onCancel?(): void;
 };
+/** Reject delayed events from an earlier configuration, including after A → B → A. */
+export declare function useDragRevision(...inputs: unknown[]): number;
 export declare function useDragSession(options: Options): {
     handlers: {};
     wrap: (child: ReactElement) => ReactElement<unknown, string | import("react").JSXElementConstructor<any>>;

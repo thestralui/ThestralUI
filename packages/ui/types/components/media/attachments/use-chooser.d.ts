@@ -9,7 +9,7 @@ export declare function useChooser<R extends {
         value: readonly PickedAsset[];
         setValue: (next: readonly PickedAsset[]) => void;
         controlRef: import("react").RefObject<Target | null>;
-        editorProps: {
+        groupProps: {
             'data-valid'?: '';
             'data-invalid'?: '';
             'data-touched'?: '';
@@ -18,12 +18,6 @@ export declare function useChooser<R extends {
             'data-focused'?: '';
             'data-disabled'?: '';
             id: string | undefined;
-            name: string | undefined;
-            disabled: boolean;
-            readOnly: boolean;
-            required: boolean | undefined;
-            onFocus: () => void;
-            onBlur: () => void;
             'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
             'aria-labelledby': string | undefined;
             'aria-describedby': string | undefined;
@@ -38,12 +32,6 @@ export declare function useChooser<R extends {
             'data-focused'?: '';
             'data-disabled'?: '';
             id: string | undefined;
-            name: string | undefined;
-            disabled: boolean;
-            readOnly: boolean;
-            required: boolean | undefined;
-            onFocus: () => void;
-            onBlur: () => void;
             'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
             'aria-labelledby': string | undefined;
             'aria-describedby': string | undefined;
@@ -52,6 +40,50 @@ export declare function useChooser<R extends {
             accessibilityState: {
                 disabled: true;
             } | undefined;
+        };
+        editorProps: {
+            'data-valid'?: '';
+            'data-invalid'?: '';
+            'data-touched'?: '';
+            'data-dirty'?: '';
+            'data-filled'?: '';
+            'data-focused'?: '';
+            'data-disabled'?: '';
+            id: string | undefined;
+            'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
+            'aria-labelledby': string | undefined;
+            'aria-describedby': string | undefined;
+            'aria-label': string | undefined;
+            accessibilityHint: undefined;
+            name: string | undefined;
+            disabled: boolean;
+            readOnly: boolean;
+            required: boolean | undefined;
+            onFocus: () => void;
+            onBlur: () => void;
+        } | {
+            'data-valid'?: '';
+            'data-invalid'?: '';
+            'data-touched'?: '';
+            'data-dirty'?: '';
+            'data-filled'?: '';
+            'data-focused'?: '';
+            'data-disabled'?: '';
+            id: string | undefined;
+            'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
+            'aria-labelledby': string | undefined;
+            'aria-describedby': string | undefined;
+            accessibilityLabel: string | undefined;
+            accessibilityHint: string | undefined;
+            accessibilityState: {
+                disabled: true;
+            } | undefined;
+            name: string | undefined;
+            disabled: boolean;
+            readOnly: boolean;
+            required: boolean | undefined;
+            onFocus: () => void;
+            onBlur: () => void;
         };
         onFocus: () => void;
         onBlur: () => void;

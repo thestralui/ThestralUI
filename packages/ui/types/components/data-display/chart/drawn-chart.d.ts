@@ -4,7 +4,7 @@ import type { ChartProps as AdaptiveProps } from './adaptive-chart.types.js';
 export type ChartProps = Omit<AdaptiveProps, 'native'>;
 export type { ChartDatum, ChartMark } from './chart.model.js';
 export declare function Chart(props: ChartProps): import("react").JSX.Element;
-export declare function ChartFrame({ system, host: Host, ...props }: ChartProps & {
+export declare function ChartFrame(props: ChartProps & {
     system: boolean;
     host?: ComponentType<HostProps>;
 }): import("react").JSX.Element;
