@@ -1,11 +1,14 @@
 'use client'
 
+import { useState } from 'react'
 import { SameStyle, useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
 import { isAndroid, isWeb } from '../../../runtime/environment'
 import { Svg, Circle } from '../../../runtime/ports/vector'
 import { getStyleTags } from '../../../runtime/ports/wrapStyleTags'
 import { useTheme } from '../../../styling/theme/useTheme'
-import { View } from '../../../styling/types/native-view'
+import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
+import { Text, View } from '../../../styling/types/native-view'
+import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { GaugeLabels } from './gauge-labels'
 import { Readings, SingleReading } from './gauge-layout'
 import { gaugeReading, gaugeTrack, type GaugeProps as Meter } from './gauge.model'
@@ -62,48 +65,106 @@ function DrawnMeter(props: Meter) {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <GaugeLabels label={label} text={text} />
         {variant === 'circular' ? (
-          <Svg width={48} height={48} viewBox="0 0 48 48" aria-hidden>
+          <Ring
+            label={label}
+            text={text}
+            fraction={fraction}
+            ink={ink}
+            track={theme.color?.val ?? '#777777'}
+          />
+        ) : (
+          <>
+            <GaugeLabels label={label} text={text} />
+            <View
+              data-meter-track={isWeb ? '' : undefined}
+              height={gaugeTrack[variant]}
+              borderRadius={8}
+              overflow="hidden"
+              backgroundColor="color/15"
+            >
+              <View
+                data-meter-fill={isWeb ? '' : undefined}
+                height="100%"
+                width={`${fraction * 100}%`}
+                borderRadius={8}
+                backgroundColor={ink}
+              />
+            </View>
+          </>
+        )}
+      </View>
+    </View>
+  )
+}
+
+function Ring({
+  label,
+  text,
+  fraction,
+  ink,
+  track,
+}: {
+  label: string
+  text: string
+  fraction: number
+  ink: string
+  track: string
+}) {
+  const title = useControlTypography('label')
+  const large = useAccessibleLayout()
+  const [crowded, setCrowded] = useState<string>()
+  const inside = !large && text.length <= 8 && crowded !== text
+  return (
+    <View flexDirection="row" alignItems="center" gap={12}>
+      <View width={72} height={72} position="relative">
+        <Svg width={72} height={72} viewBox="0 0 48 48" aria-hidden>
+          <Circle
+            cx={24}
+            cy={24}
+            r={20}
+            fill="none"
+            stroke={track}
+            strokeWidth={4}
+            opacity={0.18}
+          />
+          {fraction > 0 && (
             <Circle
               cx={24}
               cy={24}
               r={20}
               fill="none"
-              stroke={theme.color?.val ?? '#777777'}
+              stroke={ink}
               strokeWidth={4}
-              opacity={0.18}
+              strokeLinecap="round"
+              strokeDasharray={`${fraction * circumference} ${circumference}`}
+              transform="rotate(-90 24 24)"
             />
-            {fraction > 0 && (
-              <Circle
-                cx={24}
-                cy={24}
-                r={20}
-                fill="none"
-                stroke={ink}
-                strokeWidth={4}
-                strokeLinecap="round"
-                strokeDasharray={`${fraction * circumference} ${circumference}`}
-                transform="rotate(-90 24 24)"
-              />
-            )}
-          </Svg>
-        ) : (
-          <View
-            data-meter-track={isWeb ? '' : undefined}
-            height={gaugeTrack[variant]}
-            borderRadius={8}
-            overflow="hidden"
-            backgroundColor="color/15"
-          >
-            <View
-              data-meter-fill={isWeb ? '' : undefined}
-              height="100%"
-              width={`${fraction * 100}%`}
-              borderRadius={8}
-              backgroundColor={ink}
-            />
+          )}
+        </Svg>
+        {inside && (
+          <View position="absolute" inset={0} alignItems="center" justifyContent="center">
+            <Text
+              color="color"
+              {...title.text}
+              numberOfLines={1}
+              onLayout={({ nativeEvent: { layout } }) => {
+                // Keep all four corners of the line inside the 54-point opening.
+                if (Math.hypot(layout.width, layout.height) > 51) setCrowded(text)
+              }}
+            >
+              {text}
+            </Text>
           </View>
+        )}
+      </View>
+      <View flex={1}>
+        {inside ? (
+          <Text color="color" {...title.text}>
+            {label}
+          </Text>
+        ) : (
+          <GaugeLabels label={label} text={text} />
         )}
       </View>
     </View>

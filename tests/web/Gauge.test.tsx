@@ -12,7 +12,15 @@ test('exposes bounded meters, logical fill and high contrast tracks', async ({
   await expect(pressure).toHaveAttribute('aria-valuetext', '1.25 bar')
   await expect(page.locator('meter')).toHaveCount(3)
   await expect(page.getByTestId('system-meter')).toHaveAttribute('value', '100')
-  await expect(page.getByTestId('storage').locator('svg')).toHaveCount(1)
+  const storage = page.getByTestId('storage')
+  const ring = await storage.locator('svg').boundingBox()
+  const reading = await storage.getByText('50%', { exact: true }).boundingBox()
+  expect(
+    Math.abs(reading!.x + reading!.width / 2 - ring!.x - ring!.width / 2)
+  ).toBeLessThan(2)
+  expect(
+    Math.abs(reading!.y + reading!.height / 2 - ring!.y - ring!.height / 2)
+  ).toBeLessThan(2)
   const rtl = page.getByTestId('quota')
   const track = rtl.locator('[data-meter-track]')
   const fill = rtl.locator('[data-meter-fill]')
