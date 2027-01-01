@@ -13,7 +13,7 @@ const props = {
   items: ['A', 'B', 'C'],
   getKey: (item: string) => item,
   getLabel: (item: string) => item,
-  renderItem: (item: string) => <button>{item}</button>,
+  renderItem: (item: string) => <button type="button">{item}</button>,
 }
 test('preserves the selected key across reordering and ignores duplicate keys', () => {
   const change = vi.fn()

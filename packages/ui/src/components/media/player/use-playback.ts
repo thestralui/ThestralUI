@@ -1,5 +1,6 @@
 import {
   useImperativeHandle,
+  useInsertionEffect,
   useMemo,
   useReducer,
   useRef,
@@ -20,15 +21,29 @@ import type {
 } from './transport.types'
 
 const visibleOnServer = () => true
-function instance(startAt: number) {
+type Session = {
+  source: PlayerProps['source']
+  Engine: PlayerProps['engine']
+  attempt: number
+  startAt: number
+}
+
+function initial(media: Session) {
   return {
-    handle: null as PlayerHandle | null,
-    snapshot: { state: 'loading', seconds: startAt, duration: null } as Playback,
-    pending: undefined as number | undefined,
+    media,
+    snapshot: { state: 'loading', seconds: media.startAt, duration: null } as Playback,
     ended: false,
     interrupted: false,
-    lastReport: -Infinity,
     error: undefined as PlayerError | undefined,
+  }
+}
+
+function controls(media: Session) {
+  return {
+    view: initial(media),
+    handle: null as PlayerHandle | null,
+    pending: undefined as number | undefined,
+    lastReport: -Infinity,
   }
 }
 
@@ -58,13 +73,28 @@ export function usePlayback(
     onChange: props.onMutedChange,
   })
   const [attempt, retry] = useReducer((n) => n + 1, 0)
-  const seed = useMemo(() => seconds(props.startAt ?? 0), [source])
-  const media = useMemo(() => instance(seed), [source, attempt, Engine])
-  const [, refresh] = useReducer((n) => n + 1, 0)
+  const [view, setView] = useState(() =>
+    initial({ source, Engine, attempt, startAt: seconds(props.startAt ?? 0) })
+  )
+  const { media } = view
+  if (media.source !== source || media.Engine !== Engine || media.attempt !== attempt) {
+    const startAt = media.source === source ? media.startAt : seconds(props.startAt ?? 0)
+    setView(initial({ source, Engine, attempt, startAt }))
+  }
+  // A host may bind and emit several events before React renders the next snapshot.
+  const active = useRef(controls(media))
+  useInsertionEffect(() => {
+    active.current = controls(media)
+  }, [media])
+  const update = useEvent((patch: Partial<Omit<typeof view, 'media'>>) => {
+    const next = { ...active.current.view, ...patch }
+    active.current.view = next
+    setView(next)
+  })
   const [latched, latch] = useState(false)
   const previous = useRef(desired)
   const stopped = useRef(false)
-  const playing = enabled && desired && !latched && !media.error
+  const playing = enabled && desired && !latched && !view.error
   // Rejecting an edit still issues a new command to restore the host controls.
   const [edit, reconcile] = useReducer((n) => n + 1, 0)
   const [command, issue] = useState({ media, playing, muted, edit, revision: 1 })
@@ -102,33 +132,32 @@ export function usePlayback(
 
   const report = useEvent((time: number, duration: number | null, force = false) => {
     const now = Date.now()
-    if (force || now - media.lastReport >= 250) {
-      media.lastReport = now
+    if (force || now - active.current.lastReport >= 250) {
+      active.current.lastReport = now
       props.onProgress?.(time, duration)
     }
   })
   const seek = useEvent((value: number) => {
-    if (!enabled || media.error || !Number.isFinite(value)) return
-    const duration = media.snapshot.duration
+    const { view, handle } = active.current
+    if (!enabled || view.error || !Number.isFinite(value)) return
+    const duration = view.snapshot.duration
     const time = seconds(value, duration)
-    if (duration === null || !media.handle) {
-      media.pending = time
+    if (duration === null || !handle) {
+      active.current.pending = time
       return
     }
-    media.pending = undefined
-    media.handle.seekTo(time)
-    media.snapshot = { ...media.snapshot, seconds: time }
+    active.current.pending = undefined
+    update({ snapshot: { ...view.snapshot, seconds: time } })
+    handle.seekTo(time)
     report(time, duration, true)
-    refresh()
   })
   useImperativeHandle(props.ref, () => ({ seekTo: seek }), [seek])
   useIsomorphicLayoutEffect(() => {
-    if (playing) media.interrupted = false
-    if (playing && media.ended) {
-      media.ended = false
-      seek(0)
-    }
-  }, [media, playing, seek])
+    const { interrupted, ended } = active.current.view
+    if (!playing || !(interrupted || ended)) return
+    update({ interrupted: false, ended: false })
+    if (ended) seek(0)
+  }, [media, playing, seek, update])
   const play = useEvent((next: boolean) => {
     if (!enabled || next === playing) return
     if (next) {
@@ -144,19 +173,18 @@ export function usePlayback(
     reconcile()
   })
   const fail = useEvent((error: PlayerError) => {
-    if (!live.current || media.error === error) return
+    if (!live.current || active.current.view.error === error) return
     stop()
     // A denied autoplay must leave the mounted surface available for a user gesture.
-    if (error === 'interrupted') media.interrupted = true
-    else media.error = error
+    update(error === 'interrupted' ? { interrupted: true } : { error })
     props.onError?.(error)
-    refresh()
   })
   useIsomorphicLayoutEffect(() => {
     if (source && !Engine) fail('unavailable')
-  }, [media, fail])
+  }, [media, source, Engine, fail])
   const accept = useEvent((snapshot: Playback) => {
-    if (media.error) return
+    const { view, pending, handle } = active.current
+    if (view.error) return
     const duration =
       snapshot.duration !== null &&
       Number.isFinite(snapshot.duration) &&
@@ -164,24 +192,21 @@ export function usePlayback(
         ? snapshot.duration
         : null
     const time = seconds(snapshot.seconds, duration)
-    const end = snapshot.state === 'ended' && media.snapshot.state !== 'ended'
-    media.snapshot = { state: snapshot.state, seconds: time, duration }
-    if (media.pending !== undefined && media.handle && duration !== null)
-      seek(media.pending)
+    const end = snapshot.state === 'ended' && view.snapshot.state !== 'ended'
+    update({ snapshot: { state: snapshot.state, seconds: time, duration } })
+    if (pending !== undefined && handle && duration !== null) seek(pending)
     else report(time, duration, end)
-    refresh()
   })
   const intent = useEvent((event: Parameters<EngineProps['onIntent']>[0]) => {
     if (event.revision !== revision || event.cause === 'command') return
     if (event.cause === 'interruption') {
-      media.interrupted = true
+      update({ interrupted: true })
       stop()
     } else if (event.cause === 'end') {
-      if (media.ended) return
-      media.ended = true
+      if (active.current.view.ended) return
+      update({ ended: true })
       stop()
       props.onEnded?.()
-      refresh()
     } else play(event.playing)
   })
   const volume = useEvent((next: boolean, version: number) => {
@@ -190,8 +215,9 @@ export function usePlayback(
   const events = useMemo(
     () => ({
       bind(handle: PlayerHandle | null) {
-        media.handle = handle
-        if (current(media) && handle && media.pending !== undefined) seek(media.pending)
+        if (!current(media)) return
+        active.current.handle = handle
+        if (handle && active.current.pending !== undefined) seek(active.current.pending)
       },
       onPlayback: (snapshot: Playback) => {
         if (current(media)) accept(snapshot)
@@ -215,7 +241,7 @@ export function usePlayback(
     label: props.label,
     playing,
     muted,
-    startAt: seed,
+    startAt: media.startAt,
     systemControls: systemControls && !disabled,
   }
   return {
@@ -228,9 +254,9 @@ export function usePlayback(
     seek,
     retry,
     attempt,
-    error: media.error,
-    interrupted: media.interrupted && !playing,
-    ended: media.ended,
-    snapshot: media.snapshot,
+    error: view.error,
+    interrupted: view.interrupted && !playing,
+    ended: view.ended,
+    snapshot: view.snapshot,
   }
 }

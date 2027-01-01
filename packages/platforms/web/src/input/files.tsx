@@ -93,7 +93,7 @@ const listen: FileHost['listen'] = (target, hover, drop) => {
     event.preventDefault()
     event.dataTransfer!.dropEffect = 'copy'
   }
-  function leave(event: DragEvent) {
+  function leave() {
     if (depth && !--depth) clear()
   }
   function accept(event: DragEvent) {

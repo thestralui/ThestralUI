@@ -52,16 +52,8 @@ export function AttachmentControl<R extends { limit: number }>({
     accepts,
     policy
   )
-  const { value, controlRef, readOnly, editorProps } = field
-  const {
-    name,
-    required,
-    onFocus,
-    onBlur,
-    disabled,
-    readOnly: readonly,
-    ...target
-  } = editorProps
+  const { value, controlRef, editorProps } = field
+  const { name, required, onFocus, onBlur, disabled, readOnly, ...target } = editorProps
   const input = useRef<{ click(): void } | null>(null)
   const area = useRef<View>(null)
   const [hover, setHover] = useState(false)
@@ -153,6 +145,8 @@ export function AttachmentControl<R extends { limit: number }>({
               {!value.length && drop && <Text {...text.text}>{drop}</Text>}
               {FileInput && (
                 <FileInput
+                  key={name}
+                  aria-required={required}
                   {...(nativeInput ? target : {})}
                   begin={begin}
                   hidden={!system}

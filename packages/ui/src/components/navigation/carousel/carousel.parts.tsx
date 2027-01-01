@@ -51,11 +51,19 @@ export function Carousel<T>(props: CarouselProps<T>) {
     onChange: (next) => props.onPageChange?.(next.index),
     notifyOnEdit: true,
   })
-  const anchor = useRef<{ key: string; index: number } | undefined>(undefined)
-  const last = page === undefined ? anchor.current : undefined
+  const [anchor, setAnchor] = useState<{ key: string; index: number }>()
+  const last = page === undefined ? anchor : undefined
   const found = last ? entries.findIndex((entry) => entry.key === last.key) : -1
   const { index } = pageRange(count, found >= 0 ? found : (last?.index ?? selected.index))
   const current = entries[index]
+  if (
+    page === undefined &&
+    current &&
+    !inactive &&
+    (anchor?.key !== current.key || anchor.index !== index)
+  ) {
+    setAnchor({ key: current.key, index })
+  }
   const [focused, setFocused] = useState<string>()
   const [width, measure] = useState(0)
   const viewport = useRef<ScrollView>(null)
@@ -66,7 +74,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
     if (locked || next < 0 || next >= count || next === index || pending.current === next)
       return
     pending.current = next
-    if (page === undefined) anchor.current = { key: entries[next].key, index: next }
+    if (page === undefined) setAnchor({ key: entries[next].key, index: next })
     request({ index: next })
     reconcile((n) => n + 1)
   })
@@ -92,7 +100,6 @@ export function Carousel<T>(props: CarouselProps<T>) {
     session.current?.moveTo(index * width)
     if (pending.current === index && !isWeb && !system) performHaptic('selection')
     pending.current = undefined
-    if (current && !inactive) anchor.current = { key: current.key, index }
   }, [width, count, index, current?.key, direction, inactive, disabled, revision, system])
 
   const format = numberFormat({ useGrouping: false }, props.locale ?? pageLanguage?.())

@@ -22,15 +22,16 @@ function Media({ kind, ...props }: EngineProps & { kind: 'audio' | 'video' }) {
   })
   useLayoutEffect(() => {
     const media = node.current!
+    const { bind, startAt } = latest.current
     if (!allowed(props.uri, media.ownerDocument)) {
-      props.onError('unsupported')
+      latest.current.onError('unsupported')
       return
     }
     let active = true
     let started = false
     let pending: { revision: number; playing: boolean } | undefined
     let mute: { revision: number; value: boolean } | undefined
-    let seeking: number | undefined = props.startAt || undefined
+    let seeking: number | undefined = startAt || undefined
     const snapshot = (state: PlayState) => {
       latest.current.onPlayback({
         state,
@@ -94,12 +95,16 @@ function Media({ kind, ...props }: EngineProps & { kind: 'audio' | 'video' }) {
     }
     for (const [name, listener] of Object.entries(events))
       media.addEventListener(name, listener)
-    props.bind({ seekTo: seek })
+    bind({ seekTo: seek })
     media.src = props.uri
     commands.current = (next) => {
       if (media.muted !== next.muted) {
         mute = { revision: next.revision, value: next.muted }
         media.muted = next.muted
+      }
+      if (pending?.playing === next.playing) {
+        pending.revision = next.revision
+        return
       }
       if (started && media.paused !== next.playing && !pending) return
       started = true
@@ -113,12 +118,12 @@ function Media({ kind, ...props }: EngineProps & { kind: 'audio' | 'video' }) {
       const denied = () => {
         if (!active || command !== pending) return
         pending = undefined
-        next.onIntent({
+        latest.current.onIntent({
           revision: command.revision,
           playing: false,
           cause: 'interruption',
         })
-        next.onError('interrupted')
+        latest.current.onError('interrupted')
       }
       try {
         media.play().catch(denied)
@@ -129,7 +134,7 @@ function Media({ kind, ...props }: EngineProps & { kind: 'audio' | 'video' }) {
     return () => {
       active = false
       commands.current = null
-      props.bind(null)
+      bind(null)
       for (const [name, listener] of Object.entries(events))
         media.removeEventListener(name, listener)
       media.pause()
@@ -138,7 +143,7 @@ function Media({ kind, ...props }: EngineProps & { kind: 'audio' | 'video' }) {
     }
   }, [props.uri])
   useLayoutEffect(() => {
-    commands.current?.(props)
+    commands.current?.(latest.current)
   }, [props.uri, props.revision])
   const common = {
     ref: (element: HTMLMediaElement | null) => {

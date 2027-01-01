@@ -1,6 +1,22 @@
 import type { EngineProps } from '@thestralui/contracts/rendering/transport'
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio'
-import { useEffect, useRef } from 'react'
+import { type AudioPlayer, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+
+type Command = Pick<EngineProps, 'playing' | 'revision'>
+
+function applyCommand(
+  player: AudioPlayer,
+  next: EngineProps,
+  expected: RefObject<Command | undefined>
+) {
+  if (player.muted !== next.muted) player.muted = next.muted
+  const pending = expected.current
+  if (!pending && player.playing === next.playing) return
+  expected.current = { revision: next.revision, playing: next.playing }
+  if (pending?.playing === next.playing) return
+  if (next.playing) player.play()
+  else player.pause()
+}
 
 export function AudioEngine(props: EngineProps) {
   const allowed = /^(https|file|content|asset):/i.test(props.uri)
@@ -8,32 +24,38 @@ export function AudioEngine(props: EngineProps) {
   const status = useAudioPlayerStatus(player)
   const seed = useRef(props.startAt)
   const playing = useRef(false)
-  const expected = useRef<{ revision: number; playing: boolean } | undefined>(undefined)
+  const expected = useRef<Command | undefined>(undefined)
+  const latest = useRef(props)
+  useLayoutEffect(() => {
+    latest.current = props
+  })
+  const { bind, onError } = props
 
   useEffect(() => {
-    if (!allowed) return props.onError('unsupported')
-    props.bind({
+    if (!allowed) return onError('unsupported')
+    bind({
       seekTo: (time) => {
         seed.current = 0
-        player.seekTo(time).catch(() => props.onError('interrupted'))
+        player.seekTo(time).catch(() => onError('interrupted'))
       },
     })
-    return () => props.bind(null)
-  }, [player, allowed, props.bind, props.onError])
+    return () => bind(null)
+  }, [player, allowed, bind, onError])
 
   useEffect(() => {
-    if (status.error) return props.onError('network')
+    const owner = latest.current
+    if (status.error) return owner.onError('network')
     if (status.isLoaded && seed.current && status.duration > 0) {
       const time = Math.min(seed.current, status.duration)
       seed.current = 0
-      player.seekTo(time).catch(() => props.onError('interrupted'))
+      player.seekTo(time).catch(() => owner.onError('interrupted'))
     }
-    if (status.playing && !props.playing) {
+    if (status.playing && !owner.playing) {
       player.pause()
       return
     }
     const ended = status.didJustFinish
-    props.onPlayback({
+    owner.onPlayback({
       duration: status.duration > 0 ? status.duration : null,
       seconds: status.currentTime,
       state: ended
@@ -49,8 +71,8 @@ export function AudioEngine(props: EngineProps) {
     if (ended || status.mediaServicesDidReset) {
       playing.current = false
       expected.current = undefined
-      props.onIntent({
-        revision: props.revision,
+      owner.onIntent({
+        revision: owner.revision,
         playing: false,
         cause: ended ? 'end' : 'interruption',
       })
@@ -63,8 +85,8 @@ export function AudioEngine(props: EngineProps) {
       const command =
         expected.current?.playing === status.playing ? expected.current : undefined
       expected.current = undefined
-      props.onIntent({
-        revision: command?.revision ?? props.revision,
+      owner.onIntent({
+        revision: command?.revision ?? owner.revision,
         playing: status.playing,
         cause: command || status.playing ? 'command' : 'interruption',
       })
@@ -73,12 +95,7 @@ export function AudioEngine(props: EngineProps) {
 
   useEffect(() => {
     if (!allowed) return
-    player.muted = props.muted
-    if (props.playing !== player.playing || expected.current) {
-      expected.current = { revision: props.revision, playing: props.playing }
-      if (props.playing) player.play()
-      else player.pause()
-    }
+    applyCommand(player, latest.current, expected)
   }, [player, allowed, props.revision])
   return null
 }

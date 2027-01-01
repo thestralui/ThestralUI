@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { Input, Label, Text, YStack } from 'thestralui'
 import { AudioPlayer } from 'thestralui/audio-player'
-import { FilePicker, type PickedAsset } from 'thestralui/file-picker'
+import { FilePicker } from 'thestralui/file-picker'
 
 export const summary = 'Choose an audio recording, play it locally and add a transcript.'
 export const variants =
@@ -11,16 +11,12 @@ export const accessibility =
 
 export default function Example() {
   const id = useId()
-  const [selection, setSelection] = useState<PickedAsset>()
   const [source, setSource] = useState<string | null>(null)
   const [description, setDescription] = useState('')
 
   useEffect(() => {
-    if (selection?.source !== 'web') return
-    const url = URL.createObjectURL(selection.file)
-    setSource(url)
-    return () => URL.revokeObjectURL(url)
-  }, [selection])
+    if (source) return () => URL.revokeObjectURL(source)
+  }, [source])
 
   return (
     <YStack w="100%" maxW={440} gap={12}>
@@ -28,9 +24,8 @@ export default function Example() {
         label="Choose a local recording"
         accept={['audio/*']}
         onValueChange={([asset]) => {
-          setSource(null)
+          setSource(asset?.source === 'web' ? URL.createObjectURL(asset.file) : null)
           setDescription('')
-          setSelection(asset)
         }}
       />
       <Label htmlFor={id}>Transcript</Label>
