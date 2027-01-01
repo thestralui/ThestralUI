@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactElement } from 'react'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
 import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
@@ -9,6 +9,7 @@ import { Text, View } from '../../../styling/types/native-view'
 import type { ThestralUIElement } from '../../../styling/types/types'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { PresentationButton } from '../../actions/button/presentation-button'
+import { DrawnControlSymbol } from '../../media/icon/drawn-control-symbol'
 import { ScrollView } from '../../layout/scroll-view'
 import { minimumControlSize } from '../../overlays/presentation/presentation-metrics'
 import type { Edit } from '../../control.types'
@@ -47,6 +48,7 @@ export function MonthGrid(props: Props) {
   const [panel, setPanel] = useState<'months' | 'years'>()
   const [width, setWidth] = useState<number>()
   const focus = useRef<ThestralUIElement>(null)
+  const list = useRef<ScrollView>(null)
   const moving = useRef(false)
   const date = limit(cursor, range)
   const year = date.getFullYear()
@@ -85,7 +87,12 @@ export function MonthGrid(props: Props) {
     if (moving.current) focus.current?.focus()
     moving.current = false
   }, [cursor, panel])
-  function header(title: string, text: string, press: () => void, locked = false) {
+  function header(
+    title: string,
+    text: string | ReactElement,
+    press: () => void,
+    locked = false
+  ) {
     return (
       <PresentationButton
         disabled={disabled || locked}
@@ -96,9 +103,13 @@ export function MonthGrid(props: Props) {
         paddingHorizontal={6}
         onPress={press}
       >
-        <Text {...heading.text} color="color" textAlign="center">
-          {text}
-        </Text>
+        {typeof text === 'string' ? (
+          <Text {...heading.text} color="color" textAlign="center">
+            {text}
+          </Text>
+        ) : (
+          text
+        )}
       </PresentationButton>
     )
   }
@@ -114,7 +125,7 @@ export function MonthGrid(props: Props) {
         : next
     return header(
       title,
-      sign < 0 !== rtl ? '‹' : '›',
+      <DrawnControlSymbol name={sign < 0 !== rtl ? 'left' : 'right'} />,
       () => setCursor(target),
       target.getFullYear() === year && target.getMonth() === month
     )
@@ -136,7 +147,7 @@ export function MonthGrid(props: Props) {
     ]
       .filter(Boolean)
       .join(', ')
-    return (
+    const button = (
       <PresentationButton
         key={key}
         ref={active ? focus : undefined}
@@ -183,6 +194,19 @@ export function MonthGrid(props: Props) {
           {crowded ? text : numbers.format(day.getDate())}
         </Text>
       </PresentationButton>
+    )
+    if (isWeb || !crowded) return button
+    return (
+      <View
+        key={key}
+        onLayout={(event) => {
+          if (!active) return
+          const { y, height } = event.nativeEvent.layout
+          list.current?.scrollTo({ y: Math.max(0, y - height * 2), animated: false })
+        }}
+      >
+        {button}
+      </View>
     )
   }
   const dayCells = Array.from({ length: 42 }, (_, i) => {
@@ -248,7 +272,7 @@ export function MonthGrid(props: Props) {
           })}
         </View>
       ) : crowded ? (
-        <ScrollView maxHeight={minimumControlSize * 6} nestedScrollEnabled>
+        <ScrollView ref={list} maxHeight={minimumControlSize * 6} nestedScrollEnabled>
           {dayCells}
         </ScrollView>
       ) : (
