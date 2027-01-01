@@ -16,6 +16,7 @@ export const demoLoaders = {
     require('./CollapsibleDemoFixture').CollapsibleDemoFixture,
   ContextMenuDemoFixture: () =>
     require('./ContextMenuDemoFixture').ContextMenuDemoFixture,
+  DatePickerCase: () => require('../usecases/DatePickerCase').DatePickerCase,
   DialogDemoFixture: () => require('./DialogDemoFixture').DialogDemoFixture,
   DismissableDemoFixture: () =>
     require('./DismissableDemoFixture').DismissableDemoFixture,

@@ -10,7 +10,12 @@ export interface AdditionMessages {
   'code.invalid'?: string
   'date.chooseMonth'?: string
   'date.chooseYear'?: string
+  'date.day'?: string
+  'date.hour'?: string
+  'date.minute'?: string
+  'date.missingTime'?: string
   'date.nextMonth'?: string
+  'date.period'?: string
   'date.previousMonth'?: string
   'kit.apply'?: string
   'kit.cancel'?: string

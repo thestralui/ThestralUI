@@ -218,6 +218,8 @@
     "./checkbox": "./types/entries/checkbox.js",
     "./collapsible": "./types/entries/collapsible.js",
     "./compiled": "./types/entries/compiled.js",
+    "./date-picker": "./types/entries/date-picker.js",
+    "./date-picker/same-style": "./types/entries/date-picker/same-style.js",
     "./dialog": "./types/entries/dialog.js",
     "./facets": "./types/entries/facets.js",
     "./field": "./types/entries/field.js",

@@ -1,0 +1,107 @@
+import '@testing-library/jest-dom'
+import { cleanup, fireEvent, render } from '@testing-library/react'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import type { ReactNode } from 'react'
+import { Field, Form } from 'thestralui'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { afterEach, expect, test, vi } from 'vitest'
+
+const config = createThestralUI(getDefaultThestralUIConfig())
+const wrap = (children: ReactNode) => (
+  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
+)
+afterEach(cleanup)
+import { renderToString } from 'react-dom/server'
+import { DatePicker } from 'thestralui/date-picker'
+import { DatePicker as Drawn } from 'thestralui/date-picker/same-style'
+import {
+  dayKey,
+  civil,
+  parseDay,
+  pageMonth,
+  weekStart,
+} from '../../packages/ui/src/components/forms/date-picker/civil-day.model'
+import {
+  editLocal,
+  editField,
+} from '../../packages/ui/src/components/forms/date-picker/date-picker.model'
+
+test('a leap day preserves hidden time and clamps the last legal minute', () => {
+  const original = new Date(2024, 1, 28, 18, 20, 3, 123)
+  const last = new Date(2024, 2, 1, 11, 15)
+  const change = vi.fn()
+  const view = render(
+    wrap(
+      <Drawn
+        label="Appointment"
+        locale="ar-EG-u-nu-arab"
+        direction="rtl"
+        testID="visit"
+        presentation="inline"
+        maximumDate={last}
+        defaultValue={original}
+        onValueChange={change}
+      />
+    )
+  )
+  const leap = view.getByTestId('visit-2024-02-29')
+  expect(leap).toHaveTextContent('٢٩')
+  fireEvent.click(leap)
+  expect(change).toHaveBeenCalledExactlyOnceWith(new Date(2024, 1, 29, 18, 20, 3, 123))
+  fireEvent.keyDown(leap, { key: 'ArrowLeft' })
+  const march = view.getByTestId('visit-2024-03-01')
+  expect(march).toHaveFocus()
+  fireEvent.click(march)
+  expect(change).toHaveBeenLastCalledWith(last)
+  expect(original.getDate()).toBe(28)
+})
+test('a declined platform edit leaves the accepted Date in Form', () => {
+  const submit = vi.fn()
+  const change = vi.fn()
+  const when = new Date(2024, 1, 29, 9, 15)
+  const view = render(
+    wrap(
+      <Form onSubmit={submit}>
+        <Field name="visit">
+          <Field.Item>
+            <DatePicker native="web" label="Visit" value={when} onValueChange={change} />
+          </Field.Item>
+        </Field>
+      </Form>
+    )
+  )
+  const input = view.container.querySelector('input')!
+  fireEvent.change(input, { target: { value: '2024-03-01' } })
+  expect(change).toHaveBeenCalledExactlyOnceWith(new Date(2024, 2, 1, 9, 15))
+  expect(input).toHaveValue('2024-02-29')
+  fireEvent.submit(view.container.querySelector('form')!)
+  expect(submit).toHaveBeenCalledExactlyOnceWith({ visit: when }, expect.anything())
+})
+test('renders a neutral server default and respects local week conventions', () => {
+  expect(renderToString(wrap(<DatePicker label="Today" />))).toContain('—')
+  expect(parseDay('2023-02-29')).toBeNull()
+  expect(dayKey(pageMonth(civil(24, 0, 31), 1))).toBe('0024-02-29')
+  expect(weekStart('fr-FR')).toBe(1)
+  expect(weekStart('ar-EG')).toBe(6)
+  expect(weekStart('en-IN')).toBe(0)
+  expect(weekStart('ar-AE', 0)).toBe(0)
+})
+test('rejects Paris gaps and keeps an untouched overlap instant', () => {
+  const tz = process.env.TZ
+  try {
+    process.env.TZ = 'Europe/Paris'
+    const march = new Date(2024, 2, 31, 1, 30)
+    if (new Date(2024, 2, 31, 2, 30).getHours() === 3) {
+      expect(editField('02:30', march, 'time', {})).toBeNull()
+      const second = new Date('2024-10-27T02:30:00+01:00')
+      expect(editLocal(second, {}, second)).toBe(second)
+      expect(editLocal(second, {}, second, [2, 15])).toEqual(
+        new Date('2024-10-27T02:15:00+02:00')
+      )
+    }
+    expect(editField('08:17', march, 'time', {})).toEqual(new Date(2024, 2, 31, 8, 17))
+  } finally {
+    if (tz === undefined) delete process.env.TZ
+    else process.env.TZ = tz
+  }
+})
