@@ -55,7 +55,9 @@ export function Milestones(props: Props) {
   const large = useAccessibleLayout()
   const measure = props.orientation === 'horizontal' && !large
   const horizontal = measure && width >= Math.max(320, entries.length * 136)
-  const nativeRow = system && !isWeb
+  // System list cells have leading insets. Horizontal labels sit directly
+  // under their markers, with the system progress track above them.
+  const nativeRow = system && !isWeb && !horizontal
   const status = error || (loading ? busy : !entries.length ? empty : undefined)
   useStatus(isWeb ? '' : status)
   return (
