@@ -14,6 +14,8 @@ describe('ReorderableList', () => {
     const summary = part('summary')
     await waitFor(source).toBeVisible().withTimeout(180000)
     await expect(summary).toHaveText('Moves 0 · north, west, east')
+    await expect(part('up-north')).not.toExist()
+    await expect(part('down-east')).not.toExist()
     await source.longPressAndDrag(
       1000,
       0.5,
@@ -26,6 +28,7 @@ describe('ReorderableList', () => {
     )
     await waitFor(summary).toHaveText('Moves 1 · west, east, north').withTimeout(5000)
     await expect(part('title-north')).toHaveText('3. Northern Lights')
+    await expect(part('down-north')).not.toExist()
     await withSync(() => part('up-north').tap())
     await waitFor(summary).toHaveText('Moves 2 · west, north, east').withTimeout(5000)
     await withSync(() => part('up-north').tap())

@@ -120,6 +120,7 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
   const system = useLook(props.native)
   const direction = useDirection(props.direction)
   const typography = useControlTypography(props.typographyRole ?? 'body')
+  const actions = useControlTypography('label')
   const listID = useId()
   const byID = new Map<string, T>()
   for (const item of items) {
@@ -312,7 +313,7 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
           </Text>
         )}
         {state !== undefined && (
-          <Text role={error ? 'alert' : 'status'} color="color">
+          <Text role={error ? 'alert' : 'status'} {...typography.text} color="color">
             {state}
           </Text>
         )}
@@ -402,25 +403,29 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
                   </View>
                   {order.length > 1 &&
                     !readOnly &&
-                    ([-1, 1] as const).map((delta) => (
-                      <Button
-                        key={delta}
-                        native={system}
-                        type="button"
-                        minHeight={48}
-                        minWidth={48}
-                        testID={testID && testID + (delta < 0 ? '-up-' : '-down-') + id}
-                        aria-label={formatControlMessage(delta < 0 ? up : down, {
-                          label: name,
-                        })}
-                        disabled={
-                          locked || index + delta < 0 || index + delta >= order.length
-                        }
-                        onPress={() => move(id, index + delta)}
-                      >
-                        <ControlSymbol name={delta < 0 ? 'up' : 'down'} />
-                      </Button>
-                    ))}
+                    ([-1, 1] as const).map((delta) => {
+                      if (index + delta < 0 || index + delta >= order.length)
+                        return <View key={delta} width={48} height={48} aria-hidden />
+                      const arrow = delta < 0 ? 'up' : 'down'
+                      return (
+                        <Button
+                          key={delta}
+                          native={system}
+                          type="button"
+                          variant="quiet"
+                          height={48}
+                          width={48}
+                          padding={0}
+                          icon={isWeb ? <ControlSymbol name={arrow} /> : arrow}
+                          testID={testID && testID + (delta < 0 ? '-up-' : '-down-') + id}
+                          aria-label={formatControlMessage(delta < 0 ? up : down, {
+                            label: name,
+                          })}
+                          disabled={locked}
+                          onPress={() => move(id, index + delta)}
+                        />
+                      )
+                    })}
                 </View>
               </Fragment>
             )
@@ -442,10 +447,14 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
           )}
         </ScrollView>
         {order.length > 50 && (
-          <View flexDirection="row" gap={8}>
+          <View flexDirection="row" flexWrap="wrap" gap={8}>
             <Button
               testID={testID && testID + '-previous'}
               type="button"
+              variant="quiet"
+              minHeight={48}
+              maxWidth="100%"
+              textProps={isWeb || !system ? actions.text : undefined}
               native={system}
               disabled={disabled || active <= 0}
               onPress={() => jump(active - 50)}
@@ -455,6 +464,10 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
             <Button
               testID={testID && testID + '-next'}
               type="button"
+              variant="quiet"
+              minHeight={48}
+              maxWidth="100%"
+              textProps={isWeb || !system ? actions.text : undefined}
               native={system}
               disabled={disabled || active >= order.length - 1}
               onPress={() => jump(active + 50)}

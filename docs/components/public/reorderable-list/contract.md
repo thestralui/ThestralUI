@@ -26,6 +26,7 @@ value. See the [reference and live example](../../../reference/components/reorde
 
 | State | Scenario |
 | --- | --- |
+| the first row follows the RTL document from its first paint | [Direction and action alignment](../../../../tests/web/ReorderableList.test.tsx) |
 | keyboard pickup can be cancelled or dropped at the end | [Keyboard](../../../../tests/web/ReorderableList.test.tsx) |
 | a real drag moves once and a different list rejects the same track ID | [Local drag](../../../../tests/web/ReorderableList.test.tsx) |
 | a jump mounts distant rows and move buttons keep the new position in view | [Large collection](../../../../tests/web/ReorderableList.test.tsx) |
