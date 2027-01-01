@@ -12,6 +12,7 @@ export const demoLoaders = {
   AvatarGroupCase: () => require('../usecases/AvatarGroupCase').AvatarGroupCase,
   ButtonDemoFixture: () => require('./ButtonDemoFixture').ButtonDemoFixture,
   CardDemoFixture: () => require('./CardDemoFixture').CardDemoFixture,
+  ChartCase: () => require('../usecases/ChartCase').ChartCase,
   CheckboxDemoFixture: () => require('./CheckboxDemoFixture').CheckboxDemoFixture,
   CodeInputCase: () => require('../usecases/CodeInputCase').CodeInputCase,
   CollapsibleDemoFixture: () =>

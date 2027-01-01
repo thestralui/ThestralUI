@@ -216,6 +216,8 @@
     "./avatar-group": "./types/entries/avatar-group.js",
     "./button": "./types/entries/button.js",
     "./card": "./types/entries/card.js",
+    "./chart": "./types/entries/chart.js",
+    "./chart/same-style": "./types/entries/chart/same-style.js",
     "./checkbox": "./types/entries/checkbox.js",
     "./code-input": "./types/entries/code-input.js",
     "./collapsible": "./types/entries/collapsible.js",

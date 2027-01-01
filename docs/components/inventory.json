@@ -439,6 +439,23 @@
     ]
   },
   {
+    "id": "chart",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/chart:Chart",
+      "thestralui/chart/same-style:Chart"
+    ],
+    "doc": "docs/reference/components/chart/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ChartFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AdaptiveChart.web.test.tsx",
+      "tests/e2e/native/Chart.test.ts",
+      "tests/web/Chart.test.tsx"
+    ]
+  },
+  {
     "id": "checkbox",
     "owner": "thestral-ui",
     "exports": [
