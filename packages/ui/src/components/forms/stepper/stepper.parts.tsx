@@ -1,6 +1,6 @@
 'use client'
 import { useLook } from '../../../behaviors/control-mode/use-look'
-import { SystemStepper } from './system-stepper'
+import { SystemStepper } from './index'
 import { StepperBody } from './stepper.drawn'
 import type { StepperProps } from './stepper.types'
 
