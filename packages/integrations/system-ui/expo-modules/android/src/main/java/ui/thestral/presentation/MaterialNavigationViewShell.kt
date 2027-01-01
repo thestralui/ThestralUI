@@ -429,6 +429,13 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
     }
   }
 
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    // Fabric can lay out the whole hierarchy before mounting it. Material
+    // decides whether to paint the title during the collapsing toolbar's layout.
+    if (config?.kind == "large") findViewById<CollapsingToolbarLayout>(R.id.thestral_collapsing)?.requestLayout()
+  }
+
   override fun onDetachedFromWindow() {
     popup?.dismiss()
     popup = null

@@ -1,5 +1,8 @@
 package ui.thestral.presentation
 
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
@@ -9,11 +12,14 @@ import android.widget.ImageButton
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.allViews
 import androidx.core.view.children
+import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.facebook.react.bridge.BridgeReactContext
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsForTests
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.views.view.ReactViewGroup
+import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.search.SearchBar
 import com.google.android.material.search.SearchView
@@ -97,6 +103,39 @@ class MaterialNavigationIdentifiersTest {
     assertEquals(10, entries.size)
     for (entry in entries) {
       assertEquals("tab-${entry.id - 1}", entry.createAccessibilityNodeInfo().viewIdResourceName)
+    }
+  }
+
+  @Test fun largeTitlePaintsWhenFabricLaysOutTheBarBeforeMountingIt() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      lateinit var activity: Activity
+      lateinit var title: CollapsingToolbarLayout
+      scenario.onActivity { activity = it }
+      withNavigation { host ->
+        val parent = ReactViewGroup(host.context)
+        activity.setContentView(parent)
+        host.configure(MaterialNavigationConfig().apply { kind = "large"; this.title = "Library" })
+        val height = (152 * host.resources.displayMetrics.density).toInt()
+        host.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+        host.layout(0, 0, host.measuredWidth, height)
+        title = host.findViewById(R.id.thestral_collapsing)
+        assertFalse(title.isAttachedToWindow)
+        // ReactViewGroup will not lay its child out again when it attaches.
+        parent.addView(host)
+      }
+      InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+      scenario.onActivity {
+        assertTrue(title.isAttachedToWindow)
+        // Compare just the expanded region below the small toolbar. The
+        // accessibility title alone does not guarantee any text was drawn.
+        fun expanded() = Bitmap.createBitmap(title.width, title.height / 2, Bitmap.Config.ARGB_8888).also {
+          title.draw(Canvas(it).apply { translate(0f, -it.height.toFloat()) })
+        }
+        val painted = expanded()
+        title.title = ""
+        assertFalse("Empty expanded title on first mount", painted.sameAs(expanded()))
+      }
     }
   }
 
