@@ -2916,6 +2916,22 @@
     ]
   },
   {
+    "id": "reorderable-list",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/reorderable-list:ReorderableList"
+    ],
+    "doc": "docs/reference/components/reorderable-list/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ReorderableListFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/ReorderableList.web.test.tsx",
+      "tests/e2e/native/ReorderableList.test.ts",
+      "tests/web/ReorderableList.test.tsx"
+    ]
+  },
+  {
     "id": "roving-focus",
     "owner": "thestral-ui",
     "exports": [

@@ -45,6 +45,8 @@ export const demoLoaders = {
     require('./ReactNativeWebDemoFixture').ReactNativeWebDemoFixture,
   RemoveScrollDemoFixture: () =>
     require('./RemoveScrollDemoFixture').RemoveScrollDemoFixture,
+  ReorderableListCase: () =>
+    require('../usecases/ReorderableListCase').ReorderableListCase,
   RovingFocusDemoFixture: () =>
     require('./RovingFocusDemoFixture').RovingFocusDemoFixture,
   SelectDemoFixture: () => require('./SelectDemoFixture').SelectDemoFixture,
