@@ -41,7 +41,12 @@ export interface TabRouter {
     options: Bar &
       Pick<
         NavigationTabsProps,
-        'direction' | 'accessory' | 'selectedTintColor' | 'iconOnly' | 'minimizeBehavior'
+        | 'direction'
+        | 'accessory'
+        | 'selectedTintColor'
+        | 'iconOnly'
+        | 'minimizeBehavior'
+        | 'lazy'
       > & {
         expanded: boolean
         tablet?: boolean
@@ -94,6 +99,8 @@ export interface NavigationTabsProps {
   /** A companion action in the system tab accessory; drawn navigators reserve its own cell in the bar. */
   accessory?: ReactNode
   hidden?: boolean
+  /** On iOS, mount a system tab's screen on its first visit. Defaults to false. */
+  lazy?: boolean
   /** Hide visible titles while preserving the name and position of every system tab. */
   iconOnly?: boolean
   selectedTintColor?: string

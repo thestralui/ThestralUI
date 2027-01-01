@@ -18389,6 +18389,7 @@
         "enabled tab destinations keep distinct ink through the Android state layer in dark appearance false",
         "enabled tab destinations keep distinct ink through the Android state layer in dark appearance true",
         "iPad delegates its columns to the system and restores tabs at compact widths",
+        "lazy system tabs defer unvisited scenes without removing their destinations",
         "native Android destinations use Material tabs, a navigation rail and a floating action",
         "native Material tabs honor route keys, badges and cancelled tab presses",
         "native scroll clearance preserves author insets and counts the automatic tab inset once",

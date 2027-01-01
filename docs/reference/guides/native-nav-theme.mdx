@@ -216,6 +216,9 @@ export default function TabLayout() {
 }
 ```
 
+On iOS, system tabs mount every screen by default. Set `lazy` on
+`NavigationTabs` to mount each screen when first selected. All tab buttons
+remain available, and visited screens retain their state when you switch tabs.
 
 Each item names a child route and supplies a localized label. Items also accept
 `symbol`, `selectedSymbol`, `badge`, `accessibilityLabel`, and a `renderIcon`
