@@ -63,7 +63,7 @@ export function createRichTextViewer(parse: RichParser) {
           {...(tag === 'u' && { textDecorationLine: 'underline' as const })}
           {...(tag === 's' && { textDecorationLine: 'line-through' as const })}
           {...(tag === 'code' && {
-            fontFamily: 'monospace',
+            fontFamily: 'mono',
             backgroundColor: 'color/10',
           })}
         >
