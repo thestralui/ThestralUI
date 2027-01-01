@@ -14016,6 +14016,7 @@
         "an app navigation chord reaches the command scope from an editor that stops bubbling",
         "keyboard commands preserve text editing and modal focus",
         "keyboard move actions follow the surrounding message catalog",
+        "the default message catalog includes all three card actions",
         "undo restores the preceding list and a new edit clears redo"
       ],
       "tests/components/PointerMedia.native.test.tsx": [

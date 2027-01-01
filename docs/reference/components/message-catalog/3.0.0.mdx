@@ -43,6 +43,9 @@ Import `useMessages` from `thestralui/styling` to read the current subtree’s
 `MessageCatalog` type. Use `Partial<MessageCatalog>` to check the keys in a
 translation passed to `MessageProvider`.
 
+Keyboard moves on a card use `card.move` (“Move”), `card.cancelMove`
+(“Cancel move”) and `card.dropHere` (“Drop here”).
+
 A custom close control can spread `getPressLabelProps(children, fallback)` from `thestralui/styling` onto its press host. Pass a localized fallback for the default icon and place any caller-supplied label after these props.
 
 ### MessageProvider
