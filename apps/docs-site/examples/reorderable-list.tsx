@@ -32,7 +32,7 @@ export default function Example() {
   }
 
   return (
-    <YStack gap={12} width="100%">
+    <YStack gap={12} w="100%">
       <ReorderableList
         label="Playlist"
         items={tracks}

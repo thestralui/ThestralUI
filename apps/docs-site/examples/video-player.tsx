@@ -24,7 +24,7 @@ export default function Example() {
   }, [selection])
 
   return (
-    <YStack width="100%" maxWidth={440} gap={12}>
+    <YStack w="100%" maxW={440} gap={12}>
       <FilePicker
         label="Choose a local clip"
         accept={['video/*']}

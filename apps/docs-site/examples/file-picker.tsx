@@ -9,7 +9,7 @@ export const accessibility =
 
 export default function Example() {
   return (
-    <Field name="receipts" gap={8} width="100%" maxWidth={420}>
+    <Field name="receipts" gap={8} w="100%" maxW={420}>
       <Field.Label>Receipts</Field.Label>
       <Field.Description>
         Choose up to three PDFs, each up to 5 MB. Files stay on your device.

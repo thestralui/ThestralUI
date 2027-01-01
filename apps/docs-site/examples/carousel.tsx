@@ -15,20 +15,14 @@ const stops = [
 
 export default function Example() {
   return (
-    <YStack width="100%" maxWidth={380} alignItems="stretch">
+    <YStack w="100%" maxW={380} items="stretch">
       <Carousel
         label="Riverside walk"
         items={stops}
         getKey={(stop) => stop.id}
         getLabel={(stop) => stop.name}
         renderItem={(stop) => (
-          <YStack
-            gap={8}
-            padding={20}
-            borderRadius={12}
-            borderWidth={1}
-            borderColor="border-color"
-          >
+          <YStack gap={8} p={20} rounded={12} borderWidth={1} borderColor="border-color">
             <Text fontWeight="bold">{stop.name}</Text>
             <Text>{stop.note}</Text>
           </YStack>

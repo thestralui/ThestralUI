@@ -11,14 +11,14 @@ export const accessibility =
 export default function Example() {
   const [width, setWidth] = useState(40)
   return (
-    <YStack gap={12} width="100%">
+    <YStack gap={12} w="100%">
       <ResizablePanes
         label="Travel folder"
         style={{ height: 240 }}
         value={width}
         onValueChange={setWidth}
         first={
-          <YStack padding={12} gap={8}>
+          <YStack p={12} gap={8}>
             <Text fontWeight="600">Travel</Text>
             <Text>City walk</Text>
             <Text>Train times</Text>
@@ -26,7 +26,7 @@ export default function Example() {
           </YStack>
         }
         second={
-          <YStack padding={12} gap={8}>
+          <YStack p={12} gap={8}>
             <Text fontWeight="600">City walk</Text>
             <Text>Meet at the clock tower, then follow the water to the old market.</Text>
           </YStack>

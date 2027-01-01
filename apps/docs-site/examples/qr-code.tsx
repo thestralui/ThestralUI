@@ -13,7 +13,7 @@ export default function Example() {
   const seat = second ? 'C13' : 'C12'
   const reference = second ? 'VJ48' : 'JM23'
   return (
-    <YStack alignItems="center" gap={12}>
+    <YStack items="center" gap={12}>
       <Text fontWeight="bold">Evening concert · Seat {seat}</Text>
       <QRCode
         label={`Concert ticket for seat ${seat}`}

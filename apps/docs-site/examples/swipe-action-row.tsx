@@ -22,7 +22,7 @@ export default function Example() {
         onPress: () => setArchived((current) => !current),
       }}
     >
-      <YStack gap={4} padding={12}>
+      <YStack gap={4} p={12}>
         <Text fontWeight="600">Museum invitation</Text>
         <Text>{archived ? 'Archived' : 'Inbox'}</Text>
         {details && <Text>Meet at the east entrance on Saturday at 10 am.</Text>}

@@ -9,7 +9,7 @@ export const accessibility =
 
 export default function Example() {
   return (
-    <Field name="photos" gap={8} width="100%" maxWidth={420}>
+    <Field name="photos" gap={8} w="100%" maxW={420}>
       <Field.Label>Trip photos</Field.Label>
       <Field.Description>
         Choose up to four photos, each up to 5 MB. Photos stay on your device.
