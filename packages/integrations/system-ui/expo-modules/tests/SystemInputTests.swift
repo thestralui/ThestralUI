@@ -434,9 +434,11 @@ struct SystemInputTests {
       }
     }
     let pager = makeCarouselPageControl()
-    precondition(pager.allowsContinuousInteraction && pager.hidesForSinglePage && pager.backgroundStyle == .automatic && pager.currentPageIndicatorTintColor == nil)
+    precondition(pager.allowsContinuousInteraction && pager.hidesForSinglePage && pager.backgroundStyle == .prominent && pager.currentPageIndicatorTintColor == .label)
     configureCarouselPageControl(pager, compact: true)
-    precondition(pager.backgroundStyle == .minimal && pager.allowsContinuousInteraction && pager.pageIndicatorTintColor == nil)
+    precondition(pager.backgroundStyle == .minimal && pager.allowsContinuousInteraction && pager.pageIndicatorTintColor == nil && pager.currentPageIndicatorTintColor == nil)
+    configureCarouselPageControl(pager, compact: nil)
+    precondition(pager.backgroundStyle == .prominent && pager.pageIndicatorTintColor == nil)
     configureCarouselPageControl(pager, compact: false)
     precondition(pager.backgroundStyle == .prominent && pager.pageIndicatorTintColor == nil)
     checkAccent()
