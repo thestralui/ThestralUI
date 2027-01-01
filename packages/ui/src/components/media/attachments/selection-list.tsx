@@ -134,7 +134,8 @@ export function SelectionList(options: ListProps) {
   const { rows, tail, scrollProps, lastVisible } = useListWindow(
     groups,
     Math.floor(active / columns),
-    preview ? 176 : 72
+    preview ? 176 : 72,
+    preview ? 400 : 288
   )
   const previous = useLeafMessage('kit.previous', 'Previous')
   const next = useLeafMessage('kit.next', 'Next')
