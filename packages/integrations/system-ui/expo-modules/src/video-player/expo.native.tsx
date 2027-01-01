@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, useLayoutEffect, type RefObject } from 're
 function connect(
   player: VideoPlayer,
   latest: RefObject<EngineProps>,
-  surface: RefObject<VideoView | null>
+  surface: RefObject<VideoView | null>,
+  prepared: () => void
 ) {
   const { bind } = latest.current
   let expected: Pick<EngineProps, 'playing' | 'revision'> | undefined
@@ -29,10 +30,15 @@ function connect(
       player.currentTime = Math.min(seed, player.duration)
       seed = 0
     }
-    ready = true
+    if (!ready) {
+      ready = true
+      prepared()
+      controls()
+    }
     snapshot(player.playing ? 'playing' : 'ready')
   }
   function controls() {
+    if (!ready) return
     const track = player.subtitleTrack ?? player.availableSubtitleTracks[0]
     latest.current.onVideoControls?.({
       fullscreen: () => {
@@ -93,7 +99,6 @@ function connect(
   ]
   player.timeUpdateEventInterval = 0.25
   player.staysActiveInBackground = false
-  controls()
   bind({
     seekTo(seconds) {
       seed = 0
@@ -125,6 +130,7 @@ export function VideoEngine(props: EngineProps) {
   const allowed = /^(https|file|content|asset):/i.test(props.uri)
   const player = useVideoPlayer(allowed ? props.uri : null)
   const surface = useRef<VideoView>(null)
+  const [prepared, setPrepared] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const systemControls = props.systemControls || fullscreen
   const latest = useRef(props)
@@ -134,7 +140,7 @@ export function VideoEngine(props: EngineProps) {
   })
   useEffect(() => {
     if (!allowed) return latest.current.onError('unsupported')
-    const live = connect(player, latest, surface)
+    const live = connect(player, latest, surface, () => setPrepared(true))
     session.current = live
     return () => {
       session.current = null
@@ -144,6 +150,9 @@ export function VideoEngine(props: EngineProps) {
   useEffect(() => {
     session.current?.apply(latest.current)
   }, [player, allowed, props.revision])
+  // Present the first frame with its controls already usable. AVKit otherwise
+  // animates a disabled scrubber while it is still preparing the asset.
+  if (!prepared) return null
   return (
     <VideoView
       ref={surface}
