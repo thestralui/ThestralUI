@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import androidx.annotation.Keep
 import androidx.core.view.ancestors
+import com.facebook.react.uimanager.PointerEvents
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.view.ReactViewGroup
 import java.lang.ref.WeakReference
@@ -14,6 +15,11 @@ import java.lang.ref.WeakReference
  * hosts its children. A new target may mount before its predecessor leaves. */
 @Keep
 class PortalRelayView(context: Context) : ReactViewGroup(context) {
+  init {
+    // Both ends are layout containers. Only their children participate in hit testing.
+    pointerEvents = PointerEvents.BOX_NONE
+  }
+
   private companion object {
     val live = mutableListOf<WeakReference<PortalRelayView>>()
   }
