@@ -126,6 +126,8 @@ class ThestralMaterialControlsModule : Module() {
       Events("onRequestClose", "onDismiss", "onViewport", "onAppear", "onTransition")
       Prop("dark") { view: MaterialDialogView, value: Boolean -> view.dark = value }
       Prop("open") { view: MaterialDialogView, value: Boolean -> view.open = value }
+      Prop("popoverBackground") { view: MaterialDialogView, color: Int? -> view.popoverBackground = color }
+      Prop("popoverBorderColor") { view: MaterialDialogView, color: Int? -> view.popoverBorderColor = color }
       Prop("placement") { view: MaterialDialogView, value: String? -> view.placement = value }
       Prop("allowBackgroundInteraction") { view: MaterialDialogView, allowed: Boolean ->
         view.allowBackgroundInteraction = allowed

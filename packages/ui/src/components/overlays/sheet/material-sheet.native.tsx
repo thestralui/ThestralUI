@@ -8,6 +8,7 @@ import {
   resolveControl,
   nativeControlFailure,
 } from '../../../runtime/ports/control-mode'
+import { useOptionalThemeState } from '../../../styling/theme/useThemeName'
 import { useComposedRefs } from '../../../runtime/refs'
 import { useEvent } from '../../../runtime/event'
 import {
@@ -90,6 +91,7 @@ export function MaterialSheet({
   Host: FormSheetHost
 }) {
   const allowBackgroundInteraction = !modal || !!disableRemoveScroll
+  const backgroundColor = useOptionalThemeState().theme?.background?.val
   const portalId = useId()
   const entry = useContext(SheetNativeSystemContext)
   const { height, width, scale } = useWindowDimensions()
@@ -287,6 +289,9 @@ export function MaterialSheet({
             )
       }
       prefersGrabberVisible={showsGrabber}
+      nativeContainerStyle={
+        typeof backgroundColor === 'string' ? { backgroundColor } : undefined
+      }
       onDidAppear={() => {
         // A refused swipe presents again for the same logical open.
         setAppearedEntry(entry)

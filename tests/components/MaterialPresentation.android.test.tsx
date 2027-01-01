@@ -29,10 +29,15 @@ const { SafeAreaFrameContext } =
 const androidWindow = vi.hoisted(() => ({ isEdgeToEdge: false }))
 vi.mock('react-native', async (load) => {
   const native = await load<typeof import('react-native')>()
+  const { normalizeCSSColor } = await import('@thestralui/core/color/normalize')
   return {
     ...native,
     Platform: { ...native.Platform, OS: 'android' },
     DeviceInfo: { getConstants: () => androidWindow },
+    processColor: (color: string) => {
+      const rgba = normalizeCSSColor(color)
+      return rgba == null ? null : ((rgba << 24) | (rgba >>> 8)) >>> 0
+    },
     Dimensions: {
       ...native.Dimensions,
       get: (kind: 'window' | 'screen') => ({
@@ -54,7 +59,82 @@ type RenderedHost = Pick<ReactTestInstance, 'props'> & {
   type: string | ReactTestInstance['type']
 }
 
-const config = createThestralUI(getDefaultThestralUIConfig('native'))
+const base = getDefaultThestralUIConfig('native')
+const config = createThestralUI({
+  ...base,
+  themes: {
+    ...base.themes,
+    light_mint: { background: '#e2f8f3', 'border-color': '#18473280', color: '#003523' },
+    light_sand: { background: '#fff1d8', borderColor: '#704315', color: '#4a2c00' },
+  },
+})
+
+test('an open popover and sheet follow a new light palette without remounting', async () => {
+  function Host(props: FormSheetProps) {
+    return props.children
+  }
+  const onDismiss = vi.fn()
+  // Reuse the same children so only the theme subscription can update the windows.
+  const windows = (
+    <PortalProvider shouldAddRootHost>
+      <Popover native open anchorID="save" onOpenChange={onDismiss}>
+        <Popover.Content aria-label="Save">
+          <Text>Save</Text>
+        </Popover.Content>
+      </Popover>
+      <MaterialSheet
+        Host={Host}
+        open
+        position={0}
+        snapPoints={[{ type: 'percent', value: 50 }]}
+        onPositionChange={vi.fn()}
+        onOpenChange={onDismiss}
+        onDismiss={onDismiss}
+      >
+        <Text>Details</Text>
+      </MaterialSheet>
+    </PortalProvider>
+  )
+  const scene = (theme: 'light_mint' | 'light_sand' | 'light') => (
+    <ThestralUIProvider config={config} defaultTheme={theme}>
+      {windows}
+    </ThestralUIProvider>
+  )
+  let tree!: ReturnType<typeof create>
+  try {
+    await act(async () => {
+      tree = create(scene('light_mint'), {
+        createNodeMock: ({ type }) => (type === 'MaterialSheetFrame' ? {} : null),
+      })
+    })
+    const mounted = tree
+    const popup = mounted.root.findByType('MaterialDialogView' as never)
+    const sheet = mounted.root.findByType(Host)
+    for (const [theme, fill, border] of [
+      ['light_mint', 0xffe2f8f3 | 0, 0x80184732 | 0],
+      ['light_sand', 0xfffff1d8 | 0, 0xff704315 | 0],
+      ['light', -1, undefined],
+    ] as const) {
+      if (theme !== 'light_mint') await act(async () => mounted.update(scene(theme)))
+      expect(mounted.root.findByType('MaterialDialogView' as never)).toBe(popup)
+      expect(mounted.root.findByType(Host)).toBe(sheet)
+      expect(popup.props).toMatchObject({
+        open: true,
+        dark: false,
+        popoverBackground: fill,
+      })
+      expect(popup.props.popoverBorderColor).toBe(border)
+      expect(sheet.props.isOpen).toBe(true)
+      expect(sheet.props.nativeContainerStyle).toEqual({
+        backgroundColor: config.themes[theme].background.val,
+      })
+    }
+    expect(onDismiss).not.toHaveBeenCalled()
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
 test('Material maps the authored selection to ascending detents and reports physical dismissal', async () => {
   let current!: FormSheetProps
   const onOpenChange = vi.fn(),
@@ -71,9 +151,9 @@ test('Material maps the authored selection to ascending detents and reports phys
     current = props
     return props.children
   }
-  function element(open: boolean) {
+  function element(open: boolean, theme: 'dark' | 'dark_blue' | 'light' = 'dark') {
     return (
-      <ThestralUIProvider config={config} defaultTheme="dark">
+      <ThestralUIProvider config={config} defaultTheme={theme}>
         <MaterialSheet
           Host={Host}
           open={open}
@@ -94,13 +174,25 @@ test('Material maps the authored selection to ascending detents and reports phys
   let tree!: ReturnType<typeof create>
   try {
     await act(async () => {
-      tree = create(element(true))
+      tree = create(element(true), {
+        createNodeMock: ({ type }) => (type === 'MaterialSheetFrame' ? {} : null),
+      })
     })
     expect(current.detents).toEqual([0.55, 0.92])
     expect(current.initialDetentIndex).toBe(0)
     expect(current.prefersGrabberVisible).toBe(true)
-    // The Material shape drawable supplies the DayNight surface and elevation.
-    expect(current.nativeContainerStyle).toBeUndefined()
+    // Screens tints the actual shape, including the grabber and system insets.
+    const sheet = tree
+    const host = sheet.root.findByType(Host)
+    for (const theme of ['dark', 'dark_blue', 'light'] as const) {
+      if (theme !== 'dark') await act(async () => sheet.update(element(true, theme)))
+      expect(sheet.root.findByType(Host)).toBe(host)
+      expect(current.isOpen).toBe(true)
+      expect(current.nativeContainerStyle).toEqual({
+        backgroundColor: config.themes[theme].background.val,
+      })
+    }
+    expect(onDismiss).not.toHaveBeenCalled()
     current.onDetentChanged!({ nativeEvent: { index: 1 } } as never)
     expect(onPositionChange).toHaveBeenCalledExactlyOnceWith(0)
     current.onNativeDismiss!({} as never)
@@ -836,7 +928,10 @@ test('the standalone Sheet inside an open Popover keeps its own content mounted'
         </ThestralUIProvider>
       )
     })
-    expect(tree.root.findByType('MaterialDialogView' as never).props.open).toBe(true)
+    expect(tree.root.findByType('MaterialDialogView' as never).props).toMatchObject({
+      open: true,
+      popoverBackground: -1,
+    })
     expect(presented).toHaveBeenCalledWith(true)
   } finally {
     await act(async () => tree?.unmount())

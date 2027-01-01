@@ -12989,6 +12989,7 @@
         "a split Material sheet keeps authored stops while scrollable content wraps",
         "an edge-to-edge sheet uses the measured frame when cold metrics omit the navigation bar",
         "an initially open Material dialog presents only after its React content has mounted",
+        "an open popover and sheet follow a new light palette without remounting",
         "changing the resting fraction keeps the Material window, child context and edits",
         "direct and default shares launch the system chooser, explicit previews require native confirmation",
         "fixed Material stops that meet after rotation retain the selection and smaller stop",

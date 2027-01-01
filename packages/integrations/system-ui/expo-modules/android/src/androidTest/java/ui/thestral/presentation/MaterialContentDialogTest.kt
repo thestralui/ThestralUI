@@ -1,5 +1,7 @@
 package ui.thestral.presentation
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
@@ -14,6 +16,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.R as M
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -53,6 +57,17 @@ class MaterialContentDialogTest {
           assertTrue(body.isShown)
           assertTrue(content[1] >= source[1] + trigger.height)
           assertTrue(body.width < activity.window.decorView.width)
+          val frame = (body.parent as ScrollView).parent as View
+          val shape = frame.background as MaterialShapeDrawable
+          assertEquals(
+            MaterialColors.getColor(activity.materialTheme(false), M.attr.colorSurfaceContainer, "Popover"),
+            shape.fillColor?.defaultColor
+          )
+          assertEquals(
+            MaterialColors.getColor(activity.materialTheme(false), M.attr.colorOutlineVariant, "Popover"),
+            shape.strokeColor?.defaultColor
+          )
+          assertEquals(1f, shape.strokeWidth, 0f)
           initialTop = content[1]
           trigger.layoutParams = trigger.layoutParams.apply { height = trigger.height + growth }
         }
@@ -63,6 +78,53 @@ class MaterialContentDialogTest {
           window.update(activity, open = false, dark = false, cancelable = false, outside = false)
           assertEquals(1, dismissed)
           assertTrue(body.parent == null)
+        }
+      } finally {
+        scenario.onActivity { window.detach() }
+      }
+    }
+  }
+
+  @Test fun openPopupRedrawsItsFillAndOnePixelOutlineWhenTheLightPaletteChanges() {
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      val runner = InstrumentationRegistry.getInstrumentation()
+      lateinit var trigger: Button
+      lateinit var body: View
+      lateinit var window: MaterialDialogWindow
+      scenario.onActivity { activity ->
+        trigger = Button(activity).apply { text = "Open" }
+        activity.setContentView(trigger, android.view.ViewGroup.LayoutParams(200, 100))
+        body = View(activity).apply { minimumWidth = 200; minimumHeight = 100 }
+        window = MaterialDialogWindow(body, { error("Unexpected cancellation") }, {
+          error("Unexpected dismissal")
+        }) { _, _ -> }
+      }
+      runner.waitForIdleSync()
+      try {
+        var frame: View? = null
+        for ((fill, border) in listOf(
+          0xffe2f8f3.toInt() to 0xff184732.toInt(),
+          0xfffff1d8.toInt() to 0xff704315.toInt()
+        )) {
+          scenario.onActivity { activity ->
+            window.update(activity, open = true, dark = false, cancelable = true, outside = true,
+              anchor = trigger, popoverBackground = fill, popoverBorderColor = border)
+          }
+          runner.waitForIdleSync()
+          scenario.onActivity {
+            val current = (body.parent as ScrollView).parent as View
+            if (frame != null) assertSame(frame, current)
+            frame = current
+            assertTrue(current.isShown)
+            val bitmap = Bitmap.createBitmap(current.width, current.height, Bitmap.Config.ARGB_8888)
+            try {
+              current.draw(Canvas(bitmap))
+              assertEquals(border, bitmap.getPixel(current.width / 2, 0))
+              assertEquals(fill, bitmap.getPixel(current.width / 2, 1))
+            } finally {
+              bitmap.recycle()
+            }
+          }
         }
       } finally {
         scenario.onActivity { window.detach() }

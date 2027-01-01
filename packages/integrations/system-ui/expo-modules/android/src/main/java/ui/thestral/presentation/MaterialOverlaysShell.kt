@@ -170,6 +170,8 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
   var open = true
   var allowBackgroundInteraction = false
   var acceptsInput = true
+  var popoverBackground: Int? = null
+  var popoverBorderColor: Int? = null
   var placement: String? = null
   var anchorID: String? = null
   var anchorTag: Int? = null
@@ -214,7 +216,7 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
     } else null
     presentation.update(
       activity, open, dark, cancelable, dismissOnTouchOutside, source, anchorRect, placement,
-      acceptsInput, allowBackgroundInteraction
+      acceptsInput, allowBackgroundInteraction, popoverBackground, popoverBorderColor
     )
   }
 
