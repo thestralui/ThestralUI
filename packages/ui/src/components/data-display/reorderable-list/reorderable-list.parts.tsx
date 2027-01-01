@@ -195,7 +195,7 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
   const scope = listID + ':' + useDragRevision(order, locked) + ':'
   const [source, setSource] = useState<string>()
   const active = order.indexOf(source ?? focused ?? order[0])
-  const list = useListWindow(rows, active, 60, 320)
+  const list = useListWindow(rows, active, 60, 300)
   const [target, point] = useState<number>()
   const current = useRef<Transfer | undefined>(undefined)
   const dropIndex = useRef<number>(-1)

@@ -66,6 +66,21 @@ test('captures one physical stroke per pen or mouse release and undoes to empty'
   await expect(page.getByTestId('sign-system-count')).toHaveText('Strokes: 2')
 })
 
+test('a zoomed signing surface keeps the ink under the pointer', async ({ page }) => {
+  const pad = page.getByTestId('sign-drawn-surface')
+  await pad.evaluate((node) => {
+    node.style.transformOrigin = 'top left'
+    node.style.transform = 'scale(1.5)'
+  })
+  const box = await pad.boundingBox()
+  if (!box) throw Error('No signing area')
+  await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.5)
+  const dot = pad.locator('circle')
+  await expect(dot).toHaveCount(1)
+  expect(Number(await dot.getAttribute('cx'))).toBeCloseTo(750, -1)
+  expect(Number(await dot.getAttribute('cy'))).toBeCloseTo(250, -1)
+})
+
 test('lost capture discards the preview and leaves the page scrollable', async ({
   page,
 }) => {

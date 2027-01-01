@@ -30,6 +30,9 @@ test('keyboard reveal, Escape and outside clicks leave the row untouched', async
   await toggle.press('Enter')
   await expect(toggle).toHaveAccessibleName(/Hide actions for .*Museum tickets/)
   await expect(action).toHaveAccessibleName('Archive')
+  await expect(page.getByText('Museum tickets', { exact: true })).toBeInViewport({
+    ratio: 1,
+  })
   await action.press('Escape')
   await expect(action).toBeHidden()
   await toggle.press('Space')

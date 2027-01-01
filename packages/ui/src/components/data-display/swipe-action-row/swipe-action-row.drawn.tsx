@@ -169,7 +169,7 @@ function DrawnRow(props: SwipeActionRowProps) {
         })
       }
     >
-      <View flexDirection="row" alignItems="center">
+      <View flexDirection="row" alignItems="center" gap={4}>
         <View
           flex={1}
           minWidth={0}
@@ -219,6 +219,7 @@ function DrawnRow(props: SwipeActionRowProps) {
               backgroundColor="background"
               minHeight={48}
               alignItems="center"
+              paddingInlineStart={revealed && !wrap ? distance : 0}
               transform={[{ translateX: sign * shift }]}
             >
               <RowBody
