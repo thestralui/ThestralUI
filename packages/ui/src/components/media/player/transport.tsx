@@ -5,7 +5,7 @@ import { useStatus } from '../../../behaviors/accessibility/use-status'
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
-import { isIos, isWeb } from '../../../runtime/environment'
+import { isAndroid, isIos, isWeb } from '../../../runtime/environment'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
@@ -155,7 +155,12 @@ export function Transport({ settings, video }: FrameProps) {
             testID={testID && testID + '-play'}
             onPress={() => play(!playing)}
           />
-          <View flexGrow={1} flexBasis={76} paddingHorizontal={11} paddingVertical={8}>
+          <View
+            flexGrow={1}
+            flexBasis={video && isAndroid ? 56 : 76}
+            paddingHorizontal={11}
+            paddingVertical={8}
+          >
             <Slider
               aria-label={position}
               native={system}
