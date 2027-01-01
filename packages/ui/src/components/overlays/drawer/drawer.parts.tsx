@@ -116,7 +116,7 @@ export function Drawer(props: DrawerProps) {
         width="100%"
         backgroundColor={system ? 'background-hover' : 'background'}
         transform={[{ translateX: offset }]}
-        accessibilityViewIsModal
+        {...(!isWeb && { accessibilityViewIsModal: true })}
       >
         <View
           flexDirection="row"

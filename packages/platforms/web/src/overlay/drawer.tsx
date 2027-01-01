@@ -41,6 +41,8 @@ export function DrawerWindow({
             onOpenChange(false)
         }}
         style={{
+          // The theme reset clears the browser's default display for closed dialogs.
+          display: open ? 'block' : 'none',
           inset: 0,
           position: 'fixed',
           padding: 0,

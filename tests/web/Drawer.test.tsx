@@ -77,6 +77,7 @@ test('the system dialog follows both RTL edges and honors a refused dismissal', 
   await page.setViewportSize({ width: 600, height: 700 })
   const open = page.getByTestId('drawer-system-open')
   const panel = page.getByTestId('drawer-system-panel')
+  await expect(page.getByTestId('drawer-system-backdrop')).toBeHidden()
   await open.press('Enter')
   await expect(page.locator('dialog:modal')).toBeVisible()
   await expect(panel).toBeVisible()
