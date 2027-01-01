@@ -17,6 +17,7 @@ import org.junit.Test
 class MaterialChoicesTest {
   private class Fixture(activity: Activity) {
     val events = mutableListOf<Map<String, Any?>>()
+    var nextKey: Int? = null
     val root = LinearLayout(activity).apply { isFocusableInTouchMode = true }
     val editor = ChoiceEditor(activity.materialTheme(), { events.add(it) }, {})
     val rows get() = requireNotNull(editor.adapter)
@@ -70,6 +71,11 @@ class MaterialChoicesTest {
         for (step in steps) {
           runner.waitForIdleSync()
           scenario.onActivity { fixture.step() }
+          // Inject through the window so the popup actually leaves touch mode.
+          fixture.nextKey?.let { key ->
+            fixture.nextKey = null
+            runner.sendKeyDownUpSync(key)
+          }
         }
       } finally {
         if (touch && !fixture.editor.isInTouchMode) runner.setInTouchMode(true)
@@ -94,15 +100,11 @@ class MaterialChoicesTest {
       assertFalse(rows.getView(1, null, root).createAccessibilityNodeInfo().isEnabled)
       click(1)
       assertTrue(events("pick").isEmpty())
-      // Direct dispatch bypasses the window's switch from touch to keyboard
-      // navigation. A popup in touch mode hides and clears its list selector.
-      editor.requestFocusFromTouch()
-      editor.listSelection = 0
+      nextKey = KeyEvent.KEYCODE_DPAD_DOWN
     },
     {
       assertEquals(0, editor.listSelection)
-      editor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN))
-      editor.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN))
+      nextKey = KeyEvent.KEYCODE_DPAD_DOWN
     },
     {
       assertEquals(2, editor.listSelection)
