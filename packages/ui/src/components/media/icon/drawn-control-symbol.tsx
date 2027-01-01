@@ -4,6 +4,7 @@ import { isAndroid, isWeb as runtimeIsWeb } from '../../../runtime/environment'
 import { View } from '../../../styling/View'
 
 import type { ControlSymbolProps } from './control-symbol-types'
+import { useControlSymbolSize } from './use-control-symbol-size'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
@@ -24,19 +25,19 @@ export function CloseMark(props: Omit<ControlSymbolProps, 'name'>) {
 }
 
 /** Decorative, scalable geometry for control skins that run without an icon font or SVG module. */
-export function DrawnControlSymbol({
-  name,
-  size = 16,
-  color = 'color',
-}: ControlSymbolProps) {
+export function DrawnControlSymbol(props: ControlSymbolProps) {
+  const { name, color = 'color' } = props
+  const size = useControlSymbolSize(props)
+  const length = (value: number) =>
+    isWeb && props.size === undefined ? (`${value / 16}rem` as const) : value
   const stroke = Math.max(1, size / 9)
   const side = size * chevron.side
   const offset = chevron.offset(side, stroke)
   const dotSize = stroke * ellipsis.dot
   const line = {
     position: 'absolute',
-    width: size * 0.78,
-    height: stroke,
+    width: length(size * 0.78),
+    height: length(stroke),
     backgroundColor: color,
   } as const
   const frame =
@@ -48,21 +49,21 @@ export function DrawnControlSymbol({
         )}
       </>
     ) : name === 'more' ? (
-      <View flexDirection="row" gap={size * ellipsis.gap}>
+      <View flexDirection="row" gap={length(size * ellipsis.gap)}>
         {[0, 1, 2].map((dot) => (
           <View
             key={dot}
-            width={dotSize}
-            height={dotSize}
-            borderRadius={size}
+            width={length(dotSize)}
+            height={length(dotSize)}
+            borderRadius={length(size)}
             backgroundColor={color}
           />
         ))}
       </View>
     ) : (
       <View
-        width={name === 'check' ? size * 0.33 : side}
-        height={name === 'check' ? size * 0.66 : side}
+        width={length(name === 'check' ? size * 0.33 : side)}
+        height={length(name === 'check' ? size * 0.66 : side)}
         top={
           isAndroid && (name === 'up' || name === 'down')
             ? name === 'up'
@@ -74,8 +75,8 @@ export function DrawnControlSymbol({
         // already describe a physical glyph, independent of reading order.
         direction={isAndroid ? 'ltr' : undefined}
         borderColor={color}
-        borderRightWidth={stroke}
-        borderBottomWidth={stroke}
+        borderRightWidth={length(stroke)}
+        borderBottomWidth={length(stroke)}
         rotate={name === 'check' ? '45deg' : angles[name]}
       />
     )
@@ -93,8 +94,8 @@ export function DrawnControlSymbol({
             importantForAccessibility: 'no-hide-descendants',
           } as const))}
       testID={'symbol-' + name}
-      width={size}
-      height={size}
+      width={length(size)}
+      height={length(size)}
       flexShrink={0}
       pointerEvents="none"
       alignItems="center"

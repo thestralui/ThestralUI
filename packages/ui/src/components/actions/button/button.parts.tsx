@@ -3,7 +3,7 @@ import { useConfiguration } from '../../../styling/ComponentContext'
 import { useTheme } from '../../../styling/theme/useTheme'
 import { type NativeValue } from '@thestralui/core/controls/platform'
 import { useGetThemedIcon } from '../../media/icon/use-get-themed-icon'
-import { ControlSymbol } from '../../media/icon/control-symbol'
+import { CloseMark, ControlSymbol } from '../../media/icon/control-symbol'
 import { ButtonNestingContext } from '../../../behaviors/accessibility/NestingContext'
 import type { TextParentStyles } from '../../typography/text'
 import { textParentProps, wrapChildrenInText } from '../../typography/text'
@@ -79,11 +79,21 @@ function ThemedIcon({
   color,
   scaleIcon = 1,
   size,
-}: Omit<ButtonIconProps, 'children'> & { children: ReactNode | ButtonIconInput }) {
+  defaultSize,
+}: Omit<ButtonIconProps, 'children'> & {
+  children: ReactNode | ButtonIconInput
+  defaultSize?: number
+}) {
   const theme = useTheme()
+  const nominal = size ?? defaultSize
+  const pixels = nominal === undefined ? undefined : nominal * scaleIcon
+  const followsText =
+    size === undefined &&
+    isValidElement(children) &&
+    (children.type === ControlSymbol || children.type === CloseMark)
   const getThemedIcon = useGetThemedIcon({
     color: (color && theme[color]?.get?.()) || color,
-    size: size === undefined ? undefined : size * scaleIcon,
+    ...(followsText ? { baseSize: pixels } : { size: pixels }),
   })
 
   return getThemedIcon(children)
@@ -249,7 +259,8 @@ export function useButton<Props extends ButtonBehaviorProps>(
               ? 'placeholder-color'
               : undefined)
         }
-        size={iconSize ?? iconSizeOption}
+        size={iconSize}
+        defaultSize={iconSizeOption}
         scaleIcon={scaleIcon}
       >
         {process.env.THESTRALUI_TARGET === 'native' && typeof child === 'string' ? (

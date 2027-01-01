@@ -109,7 +109,7 @@ function Actions({
           repeated.current = false
         }}
       >
-        <DrawnControlSymbol name={sign > 0 ? 'plus' : 'minus'} size={20} />
+        <DrawnControlSymbol name={sign > 0 ? 'plus' : 'minus'} baseSize={20} />
       </PresentationButton>
     )
   }

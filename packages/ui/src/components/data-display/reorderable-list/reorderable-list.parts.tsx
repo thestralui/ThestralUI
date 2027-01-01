@@ -108,7 +108,7 @@ function Handle({
           backgroundColor={active ? 'color/15' : 'transparent'}
           cursor="grab"
         >
-          <ControlSymbol name="more" size={20} />
+          <ControlSymbol name="more" baseSize={20} />
         </View>
       </CardInteraction>
     </View>

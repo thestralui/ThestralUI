@@ -5,6 +5,7 @@ import { useTheme } from '../../../styling/theme/useTheme'
 import { View } from '../../../styling/View'
 import type { ControlSymbolProps } from './control-symbol-types'
 import { SystemSymbol } from './system-symbol.native'
+import { useControlSymbolSize } from './use-control-symbol-size'
 
 export { SystemSymbol }
 export type { SymbolEffect, SystemSymbolProps } from './system-symbol-types'
@@ -21,11 +22,9 @@ const symbols = {
   minus: 'minus',
 } as const
 
-// A removable Chip or Toast reserves an exact square for its decorative mark.
-export function CloseMark({
-  size = 16,
-  color = 'color',
-}: Omit<ControlSymbolProps, 'name'>) {
+export function CloseMark(props: Omit<ControlSymbolProps, 'name'>) {
+  const { color = 'color' } = props
+  const size = useControlSymbolSize(props)
   if (!isAndroid)
     return <ControlGlyph name="close" size={size} color={color} fitToFrame />
   // This is the skin's decoration, independent of the native control icon set.
@@ -55,17 +54,17 @@ export function CloseMark({
 }
 
 export function ControlSymbol(props: ControlSymbolProps) {
-  // The slot stays square as Dynamic Type grows. Scaled SF Symbol alignment
-  // insets would otherwise leave less room for the glyph at larger text sizes.
-  return <ControlGlyph {...props} fitToFrame={isIos} />
+  const size = useControlSymbolSize(props)
+  // Strip SF Symbol alignment insets so the ink follows the scaled frame.
+  return <ControlGlyph {...props} size={size} fitToFrame={isIos} />
 }
 
 function ControlGlyph({
   name,
-  size = 16,
+  size,
   color = 'color',
   fitToFrame,
-}: ControlSymbolProps & { fitToFrame?: boolean }) {
+}: ControlSymbolProps & { size: number; fitToFrame?: boolean }) {
   const theme = useTheme()
   const ink = typeof color === 'string' ? (theme[color]?.val ?? color) : color
   return (

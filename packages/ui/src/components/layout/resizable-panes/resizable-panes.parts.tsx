@@ -15,7 +15,6 @@ import { useKeyboardTarget } from '../../../runtime/overlay/keyboard'
 import { ThestralUIProvider as frames } from '../../../runtime/ports/component-host'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { View } from '../../../styling/types/native-view'
-import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { PresentationButton } from '../../actions/button/presentation-button'
 import { ScrollView } from '../scroll-view'
 import { Separator } from '../separator'
@@ -28,7 +27,6 @@ export function ResizablePanes(props: ResizablePanesProps) {
   const horizontal = orientation === 'horizontal'
   const system = useLook(props.native)
   const sign = horizontal && direction === 'rtl' ? -1 : 1
-  const typography = useControlTypography('label')
   const id = useId()
   const [layout, measure] = useState<{ width: number; height: number }>()
   const size = horizontal ? layout?.width : layout?.height
@@ -142,7 +140,7 @@ export function ResizablePanes(props: ResizablePanesProps) {
         opacity={locked ? 0.45 : 1}
         onPress={() => adjust(value + delta * step)}
       >
-        <ControlSymbol name={decrease ? 'minus' : 'plus'} size={typography.token.size} />
+        <ControlSymbol name={decrease ? 'minus' : 'plus'} baseSize="label" />
       </PresentationButton>
     )
   }
