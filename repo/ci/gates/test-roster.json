@@ -2132,6 +2132,10 @@
         "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
+      "tests/web/ControlPaletteBrowser.test.ts": [
+        "the calendar, wheel and page dots use the dark app colors",
+        "the calendar, wheel and page dots use the light app colors"
+      ],
       "tests/web/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
         "checkbox, radio and switch read as one control weight",
@@ -4387,6 +4391,10 @@
         "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
+      "tests/web/ControlPaletteBrowser.test.ts": [
+        "the calendar, wheel and page dots use the dark app colors",
+        "the calendar, wheel and page dots use the light app colors"
+      ],
       "tests/web/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
         "checkbox, radio and switch read as one control weight",
@@ -6511,6 +6519,10 @@
         "a switch inherits HTML direction and honors an explicit override",
         "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
+      ],
+      "tests/web/ControlPaletteBrowser.test.ts": [
+        "the calendar, wheel and page dots use the dark app colors",
+        "the calendar, wheel and page dots use the light app colors"
       ],
       "tests/web/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
@@ -12116,6 +12128,7 @@
         "regular preserves dark theme foreground contrast over an unamplified backdrop",
         "regular saturates its blurred backdrop beneath the highlight",
         "server glass starts opaque until the transparency preference is known",
+        "the solid page indicator uses opposite theme tokens for the track and dots",
         "web Glass blurs the backdrop and tints it with the surface token",
         "web Glass blurs the backdrop behind its children",
         "web Glass clips its content and filter on one directional shape",

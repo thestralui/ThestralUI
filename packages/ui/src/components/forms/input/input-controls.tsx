@@ -39,9 +39,11 @@ const styles = `
 .t-input-control .field:not([size]),.t-input-control input[type=range] { --control-line:light-dark(color-mix(in srgb,CanvasText 43.2%,Canvas),color-mix(in srgb,CanvasText 36%,Canvas)); }
 .t-input-control .field,.t-input-control button { min-height:2.5em; border-radius:.5em; border:1px solid var(--control-line); padding:.35em .7em; background:Canvas; }
 .t-input-control select.field:not([size]) { appearance:menulist-button; min-height:max(2.75rem,2.5em); padding-inline:min(.7em,.5rem); text-overflow:ellipsis; }
+.t-input-control .calendar,.t-input-control select.field[size] { color:var(--color,CanvasText); --control-bg:color-mix(in srgb,var(--color,CanvasText) 6%,var(--background,Canvas)); }
 .t-input-control select.field[size] { width:100%; height:7.25em; padding:.3em; border:0; background:var(--control-bg); text-align:center; scrollbar-width:thin; }
 .t-input-control select.field[size] option { padding:.46em .25em; border-radius:.45em; }
-.t-input-control select.field[size] option:checked { background:linear-gradient(var(--control-line),var(--control-line)); color:CanvasText; }
+/* Native listboxes can paint the selection over a plain background color. */
+.t-input-control select.field[size] option:checked { --selection:var(--accent-background,var(--accent,var(--color,Highlight))); background:linear-gradient(var(--selection),var(--selection)) var(--selection); color:var(--accent-color,var(--onAccent,var(--background,HighlightText))); }
 .t-input-control .field:hover:enabled,.t-input-control button:hover:enabled { background:var(--control-bg); border-color:currentColor; }
 .t-input-control :is(input,select,button):focus-visible,.t-input-control input:is([type=date],[type=time],[type=datetime-local]):focus,.t-input-control .segments label:has(input:focus-visible) { outline:2px solid var(--outline-color,Highlight); outline-offset:2px; }
 .t-input-control :disabled,.t-input-control label:has(:disabled) { opacity:.55; cursor:default; }
@@ -83,13 +85,14 @@ const styles = `
 .t-input-control .stepper button { border:0; min-width:2.5em; }
 .t-input-control .stepper [role=status] { min-width:2ch; padding:0 .3em; text-align:center; font-variant-numeric:tabular-nums; }
 .t-input-control .calendar { display:grid; grid-template-columns:minmax(0,1fr); width:min(100%,23em); min-width:0; container-type:inline-size; gap:.3em; }
+.t-input-control .month button { background:var(--background,Canvas); border-color:var(--border-color,var(--control-line)); }
 .t-input-control .month { display:flex; align-items:center; justify-content:space-between; }
 .t-input-control .days { display:grid; grid-template-columns:repeat(7,minmax(max-content,1fr)); overflow-x:auto; overscroll-behavior-inline:contain; text-align:center; font-variant-numeric:tabular-nums; column-gap:.25em; row-gap:2px; }
 .t-input-control .weekday-narrow { display:none; }
 @container (max-width:20em) { .t-input-control .weekday-short { display:none; } .t-input-control .weekday-narrow { display:inline; } }
 .t-input-control .days button { min-height:2.3em; padding:.2em; border-color:transparent; background:transparent; }
-.t-input-control .days button[aria-pressed=true] { color:var(--onAccent,HighlightText); background-color:var(--accent,Highlight); }
-@media (forced-colors:active) { .t-input-control .days button[aria-pressed=true] { color:HighlightText; background-color:Highlight; forced-color-adjust:none; } .t-input-control .switch::after { background:ButtonText; } .t-input-control .switch:checked { forced-color-adjust:none; background-color:Highlight; border-color:Highlight; } .t-input-control .switch:checked::after { background:HighlightText; } .t-input-control .switch:focus-visible { outline-color:Highlight; } .t-input-control .segments label:has(:checked) { outline:2px solid Highlight; } }
+.t-input-control .days button[aria-pressed=true] { color:var(--accent-color,var(--onAccent,var(--background,HighlightText))); background-color:var(--accent-background,var(--accent,var(--color,Highlight))); }
+@media (forced-colors:active) { .t-input-control .days button[aria-pressed=true],.t-input-control select.field[size] option:checked { color:HighlightText; background-image:none; background-color:Highlight; forced-color-adjust:none; } .t-input-control .switch::after { background:ButtonText; } .t-input-control .switch:checked { forced-color-adjust:none; background-color:Highlight; border-color:Highlight; } .t-input-control .switch:checked::after { background:HighlightText; } .t-input-control .switch:focus-visible { outline-color:Highlight; } .t-input-control .segments label:has(:checked) { outline:2px solid Highlight; } }
 `
 
 type FrameProps = Pick<SystemPickerProps, 'style' | 'direction' | 'typographyRole'> & {
