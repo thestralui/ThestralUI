@@ -10,11 +10,11 @@ describe('SwipeActionRow', () => {
       newInstance: true,
       launchArgs: { directUseCase: 'SwipeActionRowCase' },
     })
-    const body = part('drawn-body')
+    const body = part('drawn-open')
     const summary = part('summary')
     await waitFor(body).toBeVisible().withTimeout(180000)
-    await body.swipe('right', 'slow', 0.2, 0.35, 0.5)
-    await withSync(() => part('drawn-open').tap())
+    await withSync(() => body.swipe('right', 'slow', 0.2, 0.35, 0.5))
+    await withSync(() => body.tap())
     await waitFor(summary).toHaveText('Opened 1 · Archived 0 · Saved 0').withTimeout(5000)
     await body.swipe('left', 'slow', 0.55, 0.75, 0.5)
     await waitFor(part('drawn-action')).toBeVisible().withTimeout(5000)
