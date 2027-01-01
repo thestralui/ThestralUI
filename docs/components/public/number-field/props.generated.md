@@ -4,6 +4,7 @@
 
 | Property | Type |
 | --- | --- |
+| `action?` | `{ label: string; onPress: () => void; disabled?: boolean \| undefined; } \| undefined` |
 | `aria-describedby?` | `string \| undefined` |
 | `aria-invalid?` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` |
 | `aria-labelledby?` | `string \| undefined` |
@@ -23,9 +24,11 @@
 | `onFocus?` | `(() => void) \| undefined` |
 | `onValueChange?` | `((next: string \| null) => void) \| undefined` |
 | `placeholder?` | `string \| undefined` |
+| `prefix?` | `string \| undefined` |
 | `readOnly?` | `boolean \| undefined` |
 | `required?` | `boolean \| undefined` |
 | `style?` | `StyleProp<ViewStyle> \| undefined` |
+| `suffix?` | `string \| undefined` |
 | `testID?` | `string \| undefined` |
 | `typographyRole?` | `"body" \| "caption" \| "label" \| "title" \| "display" \| "footnote" \| "subheadline" \| "eyebrow" \| "hero" \| undefined` |
 | `useGrouping?` | `boolean \| undefined` |
@@ -37,6 +40,7 @@
 
 | Property | Type |
 | --- | --- |
+| `action?` | `{ label: string; onPress: () => void; disabled?: boolean \| undefined; } \| undefined` |
 | `aria-describedby?` | `string \| undefined` |
 | `aria-invalid?` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` |
 | `aria-labelledby?` | `string \| undefined` |
@@ -55,9 +59,11 @@
 | `onFocus?` | `(() => void) \| undefined` |
 | `onValueChange?` | `((next: string \| null) => void) \| undefined` |
 | `placeholder?` | `string \| undefined` |
+| `prefix?` | `string \| undefined` |
 | `readOnly?` | `boolean \| undefined` |
 | `required?` | `boolean \| undefined` |
 | `style?` | `StyleProp<ViewStyle> \| undefined` |
+| `suffix?` | `string \| undefined` |
 | `testID?` | `string \| undefined` |
 | `typographyRole?` | `"body" \| "caption" \| "label" \| "title" \| "display" \| "footnote" \| "subheadline" \| "eyebrow" \| "hero" \| undefined` |
 | `useGrouping?` | `boolean \| undefined` |

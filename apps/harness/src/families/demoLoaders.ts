@@ -28,6 +28,8 @@ export const demoLoaders = {
   FocusScopeDemoFixture: () => require('./FocusScopeDemoFixture').FocusScopeDemoFixture,
   FormDemoFixture: () => require('./FormDemoFixture').FormDemoFixture,
   GroupDemoFixture: () => require('./GroupDemoFixture').GroupDemoFixture,
+  InputAdornmentsCase: () =>
+    require('../usecases/InputAdornmentsCase').InputAdornmentsCase,
   InputDemoFixture: () => require('./InputDemoFixture').InputDemoFixture,
   LabelDemoFixture: () => require('./LabelDemoFixture').LabelDemoFixture,
   LinearGradientDemoFixture: () =>

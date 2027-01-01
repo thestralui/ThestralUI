@@ -156,7 +156,14 @@ function DecimalEditor(props: EditorProps) {
             native={system}
             testID={testID}
             type="text"
-            direction="ltr"
+            direction={
+              props.prefix != null || props.suffix != null || props.action
+                ? direction
+                : 'ltr'
+            }
+            prefix={props.prefix}
+            suffix={props.suffix}
+            action={props.action}
             inputMode="decimal"
             autoCorrect={false}
             placeholder={props.placeholder}

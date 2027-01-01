@@ -1,7 +1,8 @@
 import type { Edit, Value } from '../../control.types.js';
+import type { InputAdornments } from '../input/input-adornments.js';
 import type { Decimal } from './decimal.model.js';
 export type { Decimal } from './decimal.model.js';
-export type NumberFieldProps = Edit & Value<Decimal | null> & {
+export type NumberFieldProps = Edit & InputAdornments & Value<Decimal | null> & {
     /** Inclusive bounds in canonical ASCII decimal notation. */
     min?: Decimal;
     max?: Decimal;

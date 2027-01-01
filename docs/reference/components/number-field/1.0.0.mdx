@@ -23,7 +23,7 @@ Import both controls and the types `Decimal`, `NumberFieldProps` and
 import { NumberField } from 'thestralui/number-field'
 
 export function Weight() {
-  return <NumberField label="Weight (kg)" min="0" />
+  return <NumberField label="Weight (kg)" suffix="kg" min="0" />
 }
 ```
 
@@ -109,6 +109,9 @@ Both editors accept these props. Use `null` as the controlled empty value.
     { name: 'max', type: 'string', description: 'Inclusive upper bound. Invalid or reversed bounds lock editing.' },
     { name: 'fractionDigits', type: 'number', description: 'Maximum fractional digits from 0 to 12. Defaults to 3 for numbers and the currency precision for money.' },
     { name: 'useGrouping', type: 'boolean', description: 'Group the whole digits on blur. Enabled by default.' },
+    { name: 'prefix', type: 'string', description: 'Decorative text before the editor. Include meaningful units in the label.' },
+    { name: 'suffix', type: 'string', description: 'Decorative text after the editor. The unit stays out of the submitted number.' },
+    { name: 'action', type: "GetProps<typeof NumberField>['action']", description: 'One labelled button inside the field. It never submits the form.' },
     { name: 'placeholder', type: 'string', description: 'Prompt shown when the editor is empty.' },
     { name: 'name', type: 'string', description: 'Editor name. An enclosing Field supplies its own name.' },
     { name: 'required', type: 'boolean', description: 'Require a value. Zero is a filled value.' },
