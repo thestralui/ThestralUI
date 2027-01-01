@@ -141,6 +141,8 @@ export function Drawer(props: DrawerProps) {
             ref={closer}
             native={system}
             type="button"
+            minWidth={48}
+            minHeight={48}
             testID={testID && testID + '-close'}
             aria-label={hide}
             onPress={close}

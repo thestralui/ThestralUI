@@ -58,7 +58,7 @@ export function DrawerWindow({
           margin: 0,
           width: '100%',
           height: '100dvh',
-          maxHeight: 'none',
+          maxHeight: '100%',
           maxWidth: 'none',
           color: 'inherit',
           background: 'rgba(0,0,0,.24)',

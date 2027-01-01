@@ -107,11 +107,15 @@ test('a magnified drawer keeps its close button within the viewport', async ({
 }) => {
   await page.setViewportSize({ width: 780, height: 1000 })
   await page.addStyleTag({ content: 'html { font-size: 200% } body { zoom: 2 }' })
-  await page.getByTestId('drawer-drawn-open').click()
-  const close = page.getByTestId('drawer-drawn-close')
-  await expect(close).toBeInViewport({ ratio: 1 })
-  await close.click()
-  await expect(page.getByTestId('drawer-drawn-panel')).toBeHidden()
+  for (const look of ['drawn', 'system']) {
+    await page.getByTestId(`drawer-${look}-open`).click()
+    const panel = page.getByTestId(`drawer-${look}-panel`)
+    const close = page.getByTestId(`drawer-${look}-close`)
+    await expect(panel).toBeInViewport({ ratio: 0.99 })
+    await expect(close).toBeInViewport({ ratio: 1 })
+    await close.click()
+    await expect(panel).toBeHidden()
+  }
 })
 
 test('the panel leaves a reachable backdrop at narrow widths', async ({ page }) => {
