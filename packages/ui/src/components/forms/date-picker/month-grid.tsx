@@ -237,7 +237,7 @@ export function MonthGrid(props: Props) {
     )
     if (!crowded) {
       return (
-        <View key={key} flex={1} minWidth={0}>
+        <View key={key} position="relative" flex={1} minWidth={0}>
           {(middle || (marked && value && end && !sameDay(value, end))) && (
             <View
               pointerEvents="none"
@@ -319,7 +319,11 @@ export function MonthGrid(props: Props) {
           })}
         </View>
       ) : crowded ? (
-        <ScrollView ref={list} maxHeight={minimumControlSize * 6} nestedScrollEnabled>
+        <ScrollView
+          ref={list}
+          maxHeight={(minimumControlSize + 4) * 5}
+          nestedScrollEnabled
+        >
           {dayCells}
         </ScrollView>
       ) : (
