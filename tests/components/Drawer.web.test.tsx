@@ -84,6 +84,15 @@ test('system modal honors backdrop policy and returns focus on Escape', async ()
   fireEvent(modal, new Event('cancel', { cancelable: true }))
   expect(modal).not.toHaveAttribute('open')
   expect(trigger).toHaveFocus()
+
+  view.rerender(scene({ native: 'web', dismissOnBackdrop: true }))
+  fireEvent.click(trigger)
+  expect(view.getByRole('heading', { level: 2, name: 'Inbox' })).toBeVisible()
+  fireEvent.click(view.getByTestId('inbox-panel'))
+  expect(modal).toHaveAttribute('open')
+  fireEvent.click(modal)
+  expect(modal).not.toHaveAttribute('open')
+  expect(trigger).toHaveFocus()
 })
 
 test('a drag on a nested editor belongs to that editor only', async () => {

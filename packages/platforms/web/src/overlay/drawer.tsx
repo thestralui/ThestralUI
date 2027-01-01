@@ -25,6 +25,18 @@ export function DrawerWindow({
     }
   }, [open])
 
+  // The dialog handles Escape through cancel. Only clicks on the backdrop
+  // itself should dismiss it, never clicks that bubble up from the panel.
+  useLayoutEffect(() => {
+    const node = dialog.current
+    if (!node || !open || !dismissOnBackdrop) return
+    function dismiss(event: MouseEvent) {
+      if (event.target === node) onOpenChange(false)
+    }
+    node.addEventListener('click', dismiss)
+    return () => node.removeEventListener('click', dismiss)
+  }, [open, dismissOnBackdrop, onOpenChange])
+
   return (
     <>
       {children}
@@ -35,10 +47,6 @@ export function DrawerWindow({
         onCancel={(event) => {
           event.preventDefault()
           onOpenChange(false)
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget && dismissOnBackdrop)
-            onOpenChange(false)
         }}
         style={{
           // The theme reset clears the browser's default display for closed dialogs.

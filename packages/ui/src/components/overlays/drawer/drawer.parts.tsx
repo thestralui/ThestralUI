@@ -127,6 +127,7 @@ export function Drawer(props: DrawerProps) {
         >
           <Text
             role="heading"
+            aria-level={2}
             {...typography.text}
             color="color"
             flexGrow={1}
