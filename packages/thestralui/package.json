@@ -10,6 +10,8 @@
     "*.css",
     "**/setup/runtime.*",
     "**/setup/integrations/**",
+    "../integrations/**",
+    "../setup/integrations/**",
     "**/setup/private.mjs"
   ],
   "files": [
