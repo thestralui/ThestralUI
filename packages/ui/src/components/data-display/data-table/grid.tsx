@@ -24,7 +24,6 @@ function Choice({
         value={choice.id}
         checked={checked === true}
         aria-label={label}
-        aria-checked={checked}
         data-testid={testID}
         disabled={disabled}
         ref={(node) => {

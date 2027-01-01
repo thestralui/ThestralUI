@@ -348,7 +348,6 @@ export function Tree(props: TreeProps) {
         aria-multiselectable={!!multiple}
         aria-required={props.required}
         aria-disabled={disabled || undefined}
-        aria-readonly={readOnly}
         aria-busy={!!loading}
         data-testid={testID}
       >
