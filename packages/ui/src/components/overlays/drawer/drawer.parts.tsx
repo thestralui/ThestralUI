@@ -35,6 +35,7 @@ export function Drawer(props: DrawerProps) {
   const width = drawerWidth(props.width ?? 320, viewport.width, useAccessibleLayout())
   const insets = useDialogInsets()
   const typography = useControlTypography('title')
+  const action = useControlTypography('label')
   const show = useLeafMessage('drawer.open', 'Open {label}', { label })
   const hide = useLeafMessage('drawer.close', 'Close {label}', { label })
   const [value, setValue] = useControllableState({
@@ -91,6 +92,7 @@ export function Drawer(props: DrawerProps) {
       native={system}
       type="button"
       disabled={disabled}
+      textProps={isWeb || !system ? action.text : undefined}
       aria-haspopup="dialog"
       aria-expanded={open}
       testID={testID && testID + '-open'}
@@ -143,11 +145,12 @@ export function Drawer(props: DrawerProps) {
             type="button"
             minWidth={48}
             minHeight={48}
+            icon={!isWeb && system ? 'close' : undefined}
             testID={testID && testID + '-close'}
             aria-label={hide}
             onPress={close}
           >
-            <CloseMark />
+            {(isWeb || !system) && <CloseMark />}
           </Button>
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" flex={1}>
