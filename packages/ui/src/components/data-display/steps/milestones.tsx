@@ -112,7 +112,7 @@ export function Milestones(props: Props) {
                 flexDirection={horizontal ? 'column' : 'row'}
                 flex={horizontal ? 1 : undefined}
                 minWidth={0}
-                gap={horizontal ? 8 : nativeRow ? 0 : 12}
+                gap={horizontal || nativeRow ? 8 : 12}
               >
                 <View
                   aria-hidden
@@ -156,13 +156,15 @@ export function Milestones(props: Props) {
                   gap={3}
                 >
                   {nativeRow ? (
-                    <ListItem
-                      native
-                      dir={direction}
-                      title={title}
-                      subTitle={[detail, date].filter(Boolean).join('\n') || undefined}
-                      separator={false}
-                    />
+                    <View borderRadius={12} overflow="hidden">
+                      <ListItem
+                        native
+                        dir={direction}
+                        title={title}
+                        subTitle={[detail, date].filter(Boolean).join('\n') || undefined}
+                        separator={false}
+                      />
+                    </View>
                   ) : (
                     <>
                       <Text
