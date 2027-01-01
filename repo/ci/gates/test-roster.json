@@ -1902,6 +1902,9 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/CalendarReflow.test.ts": [
+        "at 150% text a 360px page fits all seven day columns without scrolling"
+      ],
       "tests/web/CardBrowser.test.ts": [
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
@@ -4161,6 +4164,9 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/CalendarReflow.test.ts": [
+        "at 150% text a 360px page fits all seven day columns without scrolling"
+      ],
       "tests/web/CardBrowser.test.ts": [
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
@@ -6289,6 +6295,9 @@
         "a styled child merges its own definition of a parent variant",
         "parent variants work inline",
         "styled options accept an inherited variant default"
+      ],
+      "tests/web/CalendarReflow.test.ts": [
+        "at 150% text a 360px page fits all seven day columns without scrolling"
       ],
       "tests/web/CardBrowser.test.ts": [
         "card sections paint below higher application layers",

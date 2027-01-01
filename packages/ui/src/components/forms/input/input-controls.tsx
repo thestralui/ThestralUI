@@ -89,8 +89,15 @@ const styles = `
 .t-input-control .month { display:flex; align-items:center; justify-content:space-between; }
 .t-input-control .days { display:grid; grid-template-columns:repeat(7,minmax(max-content,1fr)); overflow-x:auto; overscroll-behavior-inline:contain; text-align:center; font-variant-numeric:tabular-nums; column-gap:.25em; row-gap:2px; }
 .t-input-control .weekday-narrow { display:none; }
-@container (max-width:20em) { .t-input-control .weekday-short { display:none; } .t-input-control .weekday-narrow { display:inline; } }
 .t-input-control .days button { min-height:2.3em; padding:.2em; border-color:transparent; background:transparent; }
+@container (max-width:20em) {
+  .t-input-control .weekday-short { display:none; }
+  .t-input-control .weekday-narrow { display:inline; }
+  .t-input-control .days { column-gap:0; }
+  .t-input-control .days button { padding-inline:0; }
+  .t-input-control .month button { padding-inline:.35em; }
+  .t-input-control .month strong { min-width:0; overflow-wrap:anywhere; text-align:center; }
+}
 .t-input-control .days button[aria-pressed=true] { color:var(--accent-color,var(--onAccent,var(--background,HighlightText))); background-color:var(--accent-background,var(--accent,var(--color,Highlight))); }
 @media (forced-colors:active) { .t-input-control .days button[aria-pressed=true],.t-input-control select.field[size] option:checked { color:HighlightText; background-image:none; background-color:Highlight; forced-color-adjust:none; } .t-input-control .switch::after { background:ButtonText; } .t-input-control .switch:checked { forced-color-adjust:none; background-color:Highlight; border-color:Highlight; } .t-input-control .switch:checked::after { background:HighlightText; } .t-input-control .switch:focus-visible { outline-color:Highlight; } .t-input-control .segments label:has(:checked) { outline:2px solid Highlight; } }
 `
