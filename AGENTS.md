@@ -52,9 +52,11 @@ bun run verify
 
 It builds, lints, checks and typechecks the repository, then runs the tests of
 every package the change can affect. Turborepo skips tests that already passed
-with the same inputs. Changes to phone-only source also build that phone's app
-and run its tests, which need a simulator or emulator. `bun run verify --plan`
-prints the commands without running them.
+with the same inputs. Changed native test files run on an iPhone simulator.
+Changes to their helpers, config or iOS source run the whole iPhone suite.
+Android source runs the harness build and Glass instrumentation on a booted
+emulator selected with `ANDROID_SERIAL`. Shared phone source runs both checks.
+`bun run verify --plan` prints the commands without running them.
 
 Run it again after every change to the commit, including a rebase. Use a clean
 checkout so unrelated edits cannot affect the results.

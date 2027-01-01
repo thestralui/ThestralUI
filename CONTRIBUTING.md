@@ -94,7 +94,15 @@ Core regression tests live in [core-test](./tests/core/).
 Compiler and CSS generation tests live in [static-tests](./tests/compiler/static/).
 
 Before you open a pull request, run `bun run verify` from the root. It runs the
-commands below, limited to the tests your change can affect.
+commands below, limited to the tests your change can affect. For edits under
+`tests/e2e/native/`, it runs just the changed `*.test.ts` files on an iPhone
+simulator, or the full iPhone suite if a helper or config changed. iOS source
+also runs the full suite. For Android source, start an Android emulator and set
+`ANDROID_SERIAL` to its serial from `adb devices`. The check builds and installs
+the harness and the expo-modules test APK, then runs Glass instrumentation.
+Shared phone source (including `.native.` files and the style engine's C++)
+runs both platforms' checks. If every changed file is phone-only, the browser
+suites are skipped and affected package tests still run.
 
 ```sh
 bun run build
