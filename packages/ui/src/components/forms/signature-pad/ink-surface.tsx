@@ -62,8 +62,7 @@ export function InkSurface({
   error,
   testID,
 }: Props) {
-  const [available, measure] = useState(2 * height)
-  const width = Math.min(2 * height, available)
+  const [width, measure] = useState(2 * height)
   const [epoch, reset] = useState(0)
   const revision = useDragRevision(width, enabled, system, strokes, epoch)
   const [preview, paint] = useState<Stroke>()
@@ -125,19 +124,18 @@ export function InkSurface({
   const Host = useMemo(() => (!isWeb && enabled ? inkView() : undefined), [enabled])
   return (
     <View
-      height={height}
+      minHeight={height}
       width="100%"
-      alignItems="center"
       justifyContent="center"
-      overflow="hidden"
       onLayout={({ nativeEvent: { layout } }) => {
         if (layout.width > 0) measure(layout.width)
       }}
     >
       <View
-        width={width}
-        maxWidth="100%"
-        height={width / 2}
+        width="100%"
+        aspectRatio={2}
+        borderRadius={10}
+        overflow="hidden"
         position="relative"
         backgroundColor="#ffffff"
         direction="ltr"
@@ -145,6 +143,15 @@ export function InkSurface({
         testID={isWeb || !Host ? testID : undefined}
         {...drag.handlers}
       >
+        <View
+          position="absolute"
+          pointerEvents="none"
+          left={16}
+          right={16}
+          bottom="20%"
+          height={1}
+          backgroundColor="#aeb4bd"
+        />
         {(!Host || !system) && (
           <View position="absolute" inset={0} pointerEvents="none">
             <Drawing strokes={strokes} preview={preview} />
@@ -170,6 +177,7 @@ export function InkSurface({
           pointerEvents="none"
           inset={0}
           borderWidth={1}
+          borderRadius={10}
           borderColor="#737780"
         />
       </View>

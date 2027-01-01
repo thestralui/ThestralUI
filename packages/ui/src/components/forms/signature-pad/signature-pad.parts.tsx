@@ -12,6 +12,8 @@ import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
+import { PresentationButton } from '../../actions/button/presentation-button'
+import { VisuallyHidden } from '../../typography/visually-hidden'
 import { FieldBoundary } from '../field/field-boundary'
 import { useValueField } from '../field/use-value-field'
 import { Input } from '../input/input.skin'
@@ -32,6 +34,8 @@ export function SignaturePad(props: SignaturePadProps) {
   const system = useLook(props.native)
   const direction = useDirection(props.direction)
   const typography = useControlTypography(props.typographyRole ?? 'body')
+  const action = useControlTypography(props.typographyRole ?? 'label')
+  const buttonText = isWeb || !system ? action.text : undefined
   const [choice, choose] = useState<Method>(
     (props.value ?? props.defaultValue)?.kind ?? 'ink'
   )
@@ -73,7 +77,9 @@ export function SignaturePad(props: SignaturePadProps) {
   const capture = useLeafMessage('signature.capture', 'Could not capture this stroke')
   const problem =
     failure === 'limit' ? limit : failure === 'capture' ? capture : undefined
-  const status = useStatus(problem ?? (method === 'ink' && !readOnly ? count : ''))
+  const status = useStatus(
+    problem ?? (!isWeb && method === 'ink' && !readOnly ? count : '')
+  )
   const prompt = useId()
   function error(reason: 'limit' | 'capture') {
     fail(reason)
@@ -111,6 +117,8 @@ export function SignaturePad(props: SignaturePadProps) {
         direction={direction}
         style={props.style}
         aria-disabled={disabled}
+        width="100%"
+        maxWidth={560}
         gap={10}
         opacity={disabled ? 0.55 : 1}
         onBlur={(event) => {
@@ -124,21 +132,41 @@ export function SignaturePad(props: SignaturePadProps) {
           </Text>
         )}
         {!readOnly && (
-          <View flexDirection="row" flexWrap="wrap" gap={8}>
+          <View
+            flexDirection="row"
+            padding={4}
+            gap={4}
+            borderRadius={12}
+            backgroundColor="background-press"
+          >
             {(['ink', 'typed'] as const).map((kind) => (
-              <Button
-                type="button"
-                native={system}
+              <PresentationButton
                 key={kind}
                 ref={kind === 'ink' ? controlRef : undefined}
                 testID={testID && testID + (kind === 'ink' ? '-draw' : '-type')}
                 aria-pressed={method === kind}
-                variant={method === kind ? 'filled' : 'outlined'}
+                flex={1}
+                minWidth={0}
+                padding={8}
+                backgroundColor={
+                  method === kind
+                    ? 'background'
+                    : 'transparent hover:background-hover press:background'
+                }
                 disabled={disabled}
+                aria-disabled={disabled}
                 onPress={() => select(kind)}
               >
-                {kind === 'ink' ? draw : type}
-              </Button>
+                <Text
+                  {...action.text}
+                  color="color"
+                  textAlign="center"
+                  flexShrink={1}
+                  overflowWrap="anywhere"
+                >
+                  {kind === 'ink' ? draw : type}
+                </Text>
+              </PresentationButton>
             ))}
           </View>
         )}
@@ -159,6 +187,7 @@ export function SignaturePad(props: SignaturePadProps) {
               <Button
                 native={system}
                 type="button"
+                textProps={buttonText}
                 testID={testID && testID + '-cancel'}
                 onPress={() => confirm(undefined)}
               >
@@ -167,6 +196,7 @@ export function SignaturePad(props: SignaturePadProps) {
               <Button
                 native={system}
                 type="button"
+                textProps={buttonText}
                 testID={testID && testID + '-discard'}
                 onPress={() => edit(null, confirmation)}
               >
@@ -186,9 +216,12 @@ export function SignaturePad(props: SignaturePadProps) {
               complete={complete}
               error={error}
             />
-            <Text testID={testID && testID + '-count'} {...typography.text} color="color">
+            <VisuallyHidden
+              testID={testID && testID + '-count'}
+              aria-live={isWeb && !readOnly ? 'polite' : undefined}
+            >
               {count}
-            </Text>
+            </VisuallyHidden>
           </>
         ) : locked ? (
           <Text {...typography.text} color="color" overflowWrap="anywhere">
@@ -217,11 +250,13 @@ export function SignaturePad(props: SignaturePadProps) {
           </Text>
         )}
         {!readOnly && (
-          <View flexDirection="row" gap={8} flexWrap="wrap">
+          <View flexDirection="row" gap={8} flexWrap="wrap" justifyContent="flex-end">
             {method === 'ink' && (
               <Button
                 native={system}
                 type="button"
+                variant="quiet"
+                textProps={buttonText}
                 testID={testID && testID + '-undo'}
                 disabled={disabled || !strokes.length}
                 onPress={() =>
@@ -238,6 +273,8 @@ export function SignaturePad(props: SignaturePadProps) {
             <Button
               native={system}
               type="button"
+              variant="quiet"
+              textProps={buttonText}
               testID={testID && testID + '-clear'}
               disabled={disabled || !value}
               onPress={() => edit(null)}

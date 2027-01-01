@@ -80,7 +80,10 @@ test('the typed method submits a discriminated value and requires confirmation t
     )
   )
   const form = view.container.querySelector('form')!
+  expect(view.getByTestId('sign-draw')).toHaveAttribute('aria-pressed', 'true')
   fireEvent.click(view.getByTestId('sign-type'))
+  expect(view.getByTestId('sign-draw')).toHaveAttribute('aria-pressed', 'false')
+  expect(view.getByTestId('sign-type')).toHaveAttribute('aria-pressed', 'true')
   const input = view.getByRole('textbox', { name: 'Type your name' })
   fireEvent.change(input, { target: { value: '   ' } })
   fireEvent.submit(form)
