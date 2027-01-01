@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { useListWindow } from '../../../behaviors/collection/window'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
+import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
@@ -35,10 +36,12 @@ function fileSize(bytes: number, locale?: string) {
 }
 
 function Selection({
+  stacked,
   index,
   focus,
   options,
 }: {
+  stacked: boolean
   index: number
   focus(index: number): void
   options: ListProps
@@ -52,6 +55,16 @@ function Selection({
   const name = '\u2068' + (asset.name || fallback) + '\u2069'
   const action = useLeafMessage('pick.remove', 'Remove {name}', { name })
   const caption = useControlTypography('footnote')
+  const size = asset.bytes !== null && (
+    <Text color="color" {...caption.text} flexShrink={1}>
+      {fileSize(asset.bytes, locale)}
+    </Text>
+  )
+  const fileIcon = !preview && (
+    <View backgroundColor="color/8" padding={8} borderRadius={10}>
+      <AttachmentIcon name="file" />
+    </View>
+  )
   const dismiss = !readOnly && (
     <Button
       native={false}
@@ -83,9 +96,9 @@ function Selection({
     <View
       flex={1}
       minWidth={0}
-      flexDirection={preview ? 'column' : 'row'}
-      alignItems={preview ? 'stretch' : 'center'}
-      gap={preview ? 6 : 12}
+      flexDirection={stacked ? 'column' : 'row'}
+      alignItems={stacked ? 'stretch' : 'center'}
+      gap={stacked ? 6 : 12}
       padding={preview ? 0 : 10}
       role="listitem"
       aria-posinset={index + 1}
@@ -100,22 +113,22 @@ function Selection({
             </View>
           )}
         </View>
-      ) : (
-        <View backgroundColor="color/8" padding={8} borderRadius={10}>
-          <AttachmentIcon name="file" />
+      ) : stacked ? (
+        <View flexDirection="row" gap={12} alignItems="center">
+          {fileIcon}
+          <View flex={1}>{size}</View>
+          {dismiss}
         </View>
+      ) : (
+        fileIcon
       )}
-      <View flex={preview ? undefined : 1} minWidth={0} gap={4}>
+      <View flex={stacked ? undefined : 1} minWidth={0} gap={4}>
         <Text color="color" userSelect="text" overflowWrap="anywhere">
           {name}
         </Text>
-        {asset.bytes !== null && (
-          <Text color="color" {...caption.text}>
-            {fileSize(asset.bytes, locale)}
-          </Text>
-        )}
+        {(preview || !stacked) && size}
       </View>
-      {!preview && dismiss}
+      {!stacked && dismiss}
     </View>
   )
 }
@@ -123,7 +136,10 @@ function Selection({
 export function SelectionList(options: ListProps) {
   const { assets, preview, add } = options
   const [active, focus] = useState(-1)
-  const [columns, setColumns] = useState(preview ? 2 : 1)
+  const { fontScale } = useWindowDimensions()
+  const [width, setWidth] = useState(326)
+  const tileWidth = 166 * Math.max(1, Math.min(2, fontScale))
+  const columns = preview ? Math.max(1, Math.floor((width + 6) / tileWidth)) : 1
   // Window complete rows, keeping the last, partial row and its add button mounted
   // so the Field always has a focus target, even for a large selection.
   const groups = useMemo(
@@ -148,6 +164,7 @@ export function SelectionList(options: ListProps) {
       return index < assets.length ? (
         <Selection
           key={'asset-' + assets[index].id}
+          stacked={!!preview || fontScale >= 1.5}
           index={index}
           focus={focus}
           options={options}
@@ -166,10 +183,7 @@ export function SelectionList(options: ListProps) {
       borderRadius={preview ? 0 : 12}
       overflow="hidden"
       onLayout={
-        preview
-          ? ({ nativeEvent }) =>
-              setColumns(Math.max(1, Math.floor((nativeEvent.layout.width + 6) / 166)))
-          : undefined
+        preview ? ({ nativeEvent }) => setWidth(nativeEvent.layout.width) : undefined
       }
     >
       <ScrollView
