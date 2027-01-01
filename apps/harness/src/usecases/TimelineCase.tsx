@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Timeline } from 'thestralui/timeline'
 import { TimelineFixture } from '../families/TimelineFixture'
-import { DisplayFrame } from '../families/DisplayFrame'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function TimelineCase() {
   const [failed, setFailed] = useState(true)
   return (
-    <DisplayFrame gap={20} maxWidth={460}>
+    <DemoFrame scrollTestID="display-scroll" gap={20} maxWidth={460}>
       <TimelineFixture />
       <Timeline
         testID="retry"
@@ -16,6 +16,6 @@ export function TimelineCase() {
         emptyText="No replies"
         onRetry={() => setFailed(false)}
       />
-    </DisplayFrame>
+    </DemoFrame>
   )
 }

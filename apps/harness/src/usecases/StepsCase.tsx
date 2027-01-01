@@ -1,10 +1,10 @@
 import { Steps } from 'thestralui/steps'
 import { StepsFixture } from '../families/StepsFixture'
-import { DisplayFrame } from '../families/DisplayFrame'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function StepsCase() {
   return (
-    <DisplayFrame maxWidth={480} gap={16}>
+    <DemoFrame scrollTestID="display-scroll" maxWidth={480} gap={16}>
       <StepsFixture />
       <Steps
         testID="empty"
@@ -22,6 +22,6 @@ export function StepsCase() {
         locale="ar-EG-u-nu-arab"
         currentLabel="الحالية"
       />
-    </DisplayFrame>
+    </DemoFrame>
   )
 }

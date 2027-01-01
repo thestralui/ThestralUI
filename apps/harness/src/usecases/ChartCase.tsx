@@ -1,10 +1,10 @@
 import { ChartFixture } from '../families/ChartFixture'
-import { DisplayFrame } from '../families/DisplayFrame'
+import { DemoFrame } from '../families/DemoFrame'
 
 export function ChartCase() {
   return (
-    <DisplayFrame maxWidth={480} gap={16}>
+    <DemoFrame scrollTestID="display-scroll" maxWidth={480} gap={16}>
       <ChartFixture />
-    </DisplayFrame>
+    </DemoFrame>
   )
 }
