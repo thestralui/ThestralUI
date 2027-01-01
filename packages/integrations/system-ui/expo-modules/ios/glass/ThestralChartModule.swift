@@ -20,8 +20,10 @@ final class SystemChartView: ExpoView {
 
   func updateChart() {
     let series = ChartSeries(config)
+    // Supplying a scalable font enables whole-label collision handling on both axes.
+    let axisFont: Font? = config["adaptiveAxes"] as? Bool == true ? .caption : nil
     let ui = UIHostingConfiguration {
-      SystemChart(series: series, color: chartColor.map { Color(uiColor: $0) } ?? .accentColor, font: nil)
+      SystemChart(series: series, color: chartColor.map { Color(uiColor: $0) } ?? .accentColor, font: axisFont)
         .accessibilityIdentifier(config["testID"] as? String ?? "")
     }.margins(.all, .zero)
     if let content {

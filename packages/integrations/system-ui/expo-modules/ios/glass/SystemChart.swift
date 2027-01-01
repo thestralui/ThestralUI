@@ -158,13 +158,17 @@ struct SystemChart: View {
     if series.explicitDomain {
       let scaled = categories.chartYScale(domain: series.range)
         .accessibilityChartDescriptor(series)
-      if let font {
+      if font != nil {
+        let position: AxisMarkPosition = series.yAxisPosition == "leading" ? .leading :
+          series.yAxisPosition == "trailing" ? .trailing : .automatic
         scaled.chartYAxis {
-          AxisMarks(position: series.yAxisPosition == "leading" ? .leading : .automatic, values: series.ticks) { tick in
+          AxisMarks(position: position, values: series.ticks) { tick in
             AxisGridLine()
             AxisTick()
             if let value = tick.as(Double.self) {
-              AxisValueLabel { Text(verbatim: series.tickLabels[value] ?? value.formatted()).font(font).foregroundStyle(Color(uiColor: .label)) }
+              AxisValueLabel(collisionResolution: .greedy(minimumSpacing: PlatformLayout.chartAxisSpacing)) {
+                axisLabel(series.tickLabels[value] ?? value.formatted()).fixedSize()
+              }
             }
           }
         }
