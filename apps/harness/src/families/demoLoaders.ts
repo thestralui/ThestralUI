@@ -11,6 +11,7 @@ export const demoLoaders = {
   AvatarDemoFixture: () => require('./AvatarDemoFixture').AvatarDemoFixture,
   ButtonDemoFixture: () => require('./ButtonDemoFixture').ButtonDemoFixture,
   CardDemoFixture: () => require('./CardDemoFixture').CardDemoFixture,
+  CarouselCase: () => require('../usecases/CarouselCase').CarouselCase,
   CheckboxDemoFixture: () => require('./CheckboxDemoFixture').CheckboxDemoFixture,
   CollapsibleDemoFixture: () =>
     require('./CollapsibleDemoFixture').CollapsibleDemoFixture,

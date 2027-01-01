@@ -1,0 +1,104 @@
+---
+title: Carousel
+name: carousel
+description: Browse a collection one page at a time by swiping, using the keyboard or pressing a button.
+component: Carousel
+package: carousel
+---
+
+Use Carousel for a small gallery, a set of tips or a sequence of stops on a
+walk. Each page fills the available width. The reader decides when to advance,
+and navigation stops at the first and last pages.
+
+<LiveExample name="carousel" />
+
+[View the example source and prop types](/components/carousel/).
+
+## Keep another view in sync
+
+Import `Carousel` and its generic `CarouselProps<T>` type from
+`thestralui/carousel`. The first page has index zero. Pass `page` when another
+part of the screen, such as a map or a heading, needs the same selection.
+
+```tsx
+import { useState } from 'react'
+import { Text, YStack } from 'thestralui'
+import { Carousel } from 'thestralui/carousel'
+
+const stops = [
+  { id: 'mill', name: 'Old mill', distance: '1 km' },
+  { id: 'pier', name: 'Ferry pier', distance: '4 km' },
+]
+
+export function Walk() {
+  const [page, setPage] = useState(0)
+  return (
+    <YStack gap={12}>
+      <Text>Distance from the start · {stops[page].distance}</Text>
+      <Carousel
+        label="Riverside walk"
+        items={stops}
+        getKey={(stop) => stop.id}
+        getLabel={(stop) => stop.name}
+        renderItem={(stop) => <Text>{stop.name}</Text>}
+        page={page}
+        onPageChange={setPage}
+      />
+    </YStack>
+  )
+}
+```
+
+After a swipe settles, `onPageChange` receives the proposed index once. If you
+keep the current `page`, the viewport returns to that page. If the list shrinks
+past the current index, Carousel displays the closest available page without
+calling `onPageChange`.
+
+For a self-contained gallery, omit `page` and optionally set `defaultPage`.
+Carousel then follows the selected item's key when you reorder the list. Use
+unique, stable keys that survive a change of language. Keep important state
+such as drafts outside `renderItem` because distant pages can unmount.
+
+## Navigation and accessibility
+
+Give the collection a short `label` and use `getLabel` to describe each page.
+Carousel adds the one-based position and total to the page name. Keep items in
+reading order in both directions. Translate `carousel.page` with
+`MessageProvider`, preserving `{label}`, `{index}` and `{total}`.
+
+On the web, focus the carousel and use the arrow keys to move one page, Home to
+go to the first page or End to go to the last. Editors inside a page keep their
+own keyboard controls. On phones, both looks support swiping in a paging scroll
+view. The native look uses the platform's page indicator.
+
+For a single page, Carousel hides navigation. A loading, error or empty message
+replaces the pages while that state applies. Use `disabled` to freeze paging
+while keeping the current page visible. Disable controls inside the page
+separately when needed.
+
+## API reference
+
+### Carousel
+
+<PropsTable
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the collection.' },
+    { name: 'items', type: 'readonly T[]', required: true, description: 'Pages in logical reading order.' },
+    { name: 'getKey', type: '(item: T) => string', required: true, description: 'Return a unique, stable identifier for the item.' },
+    { name: 'getLabel', type: '(item: T, index: number) => string', required: true, description: 'Return a page name without its position.' },
+    { name: 'renderItem', type: '(item: T, index: number) => ReactNode', required: true, description: 'Render the content of one page.' },
+    { name: 'page', type: 'number', description: 'Controlled zero-based page index.' },
+    { name: 'defaultPage', type: 'number', description: 'Initial uncontrolled index. Defaults to zero.' },
+    { name: 'onPageChange', type: '(page: number) => void', description: 'Receive a proposed index after a navigation action or settled swipe.' },
+    { name: 'showIndicator', type: 'boolean', description: 'Show the page indicator. Defaults to true.' },
+    { name: 'disabled', type: 'boolean', description: 'Prevent paging and leave the current content visible.' },
+    { name: 'error', type: 'string', description: 'Translated error message. Takes priority over loading and empty states.' },
+    { name: 'loading', type: 'boolean', description: 'Show a busy message in place of the collection.' },
+    { name: 'emptyText', type: 'string', description: 'Message to show when there are no items.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose platform styling with true or the shared look with false. Phones follow the app design by default. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction for the pages and navigation controls.' },
+    { name: 'locale', type: 'string', description: 'Language tag for page numbers and totals.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Stable identifier for tests.' },
+  ]}
+/>

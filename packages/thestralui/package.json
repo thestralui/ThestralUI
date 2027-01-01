@@ -215,6 +215,7 @@
     "./avatar": "./types/entries/avatar.js",
     "./button": "./types/entries/button.js",
     "./card": "./types/entries/card.js",
+    "./carousel": "./types/entries/carousel.js",
     "./checkbox": "./types/entries/checkbox.js",
     "./collapsible": "./types/entries/collapsible.js",
     "./compiled": "./types/entries/compiled.js",

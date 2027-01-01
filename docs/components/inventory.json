@@ -423,6 +423,23 @@
     ]
   },
   {
+    "id": "carousel",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/carousel:Carousel"
+    ],
+    "doc": "docs/reference/components/carousel/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CarouselFixture.tsx",
+      "apps/harness/src/usecases/CarouselCase.tsx"
+    ],
+    "tests": [
+      "tests/components/Carousel.web.test.tsx",
+      "tests/e2e/native/Carousel.test.ts",
+      "tests/web/Carousel.test.tsx"
+    ]
+  },
+  {
     "id": "checkbox",
     "owner": "thestral-ui",
     "exports": [
