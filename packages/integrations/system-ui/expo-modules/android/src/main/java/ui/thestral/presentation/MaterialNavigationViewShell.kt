@@ -349,6 +349,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
       // The host reserves the safe area for both the bar and any adjacent action.
       setOnApplyWindowInsetsListener { _, insets -> insets }
       if (next.iconOnly) labelVisibilityMode = NavigationBarView.LABEL_VISIBILITY_UNLABELED
+      else if (this is BottomNavigationView) labelVisibilityMode = NavigationBarView.LABEL_VISIBILITY_LABELED
       next.items.forEachIndexed { index, tab ->
         val itemId = index + 1
         menu.add(0, itemId, index, tab.label).apply {

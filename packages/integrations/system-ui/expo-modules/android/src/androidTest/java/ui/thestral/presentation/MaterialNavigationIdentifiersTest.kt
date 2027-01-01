@@ -71,6 +71,28 @@ class MaterialNavigationIdentifiersTest {
     }
   }
 
+  @Test fun fourAndFiveDestinationsKeepEveryLabelUnlessIconsAloneWereRequested() = withNavigation { host ->
+    for (count in 4..5) for (icons in listOf(false, true)) {
+      val routes = destinations(count).onEach { it.systemImage = "star" }
+      host.configure(MaterialNavigationConfig().apply {
+        kind = "tabs"
+        items = routes
+        iconOnly = icons
+      })
+      val bar = host.getChildAt(0) as NavigationBarView
+      bar.layoutForTest()
+      for ((index, route) in routes.withIndex()) {
+        val item = bar.findViewById<View>(index + 1)
+        val labels = item.allViews.filterIsInstance<android.widget.TextView>()
+          .filter { label ->
+            label.text.toString() == route.label && label.width > 0 && label.height > 0 &&
+              generateSequence<View>(label) { it.parent as? View }.all { it.visibility == View.VISIBLE }
+          }
+        assertEquals("Visible labels for ${route.label} with $count tabs", if (icons) 0 else 1, labels.count())
+      }
+    }
+  }
+
   @Test fun tabsAndRailsExposeTheDestinationIdOnTheActualMaterialItem() = withNavigation { host ->
     for (type in listOf("tabs", "rail")) {
       host.configure(MaterialNavigationConfig().apply { kind = type; items = destinations(3) })
