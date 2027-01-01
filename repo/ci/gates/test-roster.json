@@ -13893,8 +13893,10 @@
         "each wide route hosts its own toolbar actions beside its title and moves them back on resize"
       ],
       "tests/components/NavigationLinks.web.test.tsx": [
+        "a router link is the breadcrumb host, including inside the overflow menu",
         "a sidebar announces current destinations without tab or selected semantics",
-        "callback breadcrumbs are keyboard links and the current page stays plain text"
+        "callback breadcrumbs are keyboard links and the current page stays plain text",
+        "sidebar router links own navigation and retain the row content and current page"
       ],
       "tests/components/NavigationPressable.web.test.tsx": [
         "a consumed mouse hold suppresses route selection on release"

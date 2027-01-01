@@ -25,7 +25,8 @@ type Props = Pick<PressableProps, 'accessibilityLabel' | 'accessibilityState' | 
     tonal?: boolean;
     foregroundColor?: string;
     href?: string;
+    render?: React.ReactElement;
 };
 /** A shared state layer for the drawn bar, sidebar and tab destinations. */
-export declare function NavigationButton({ children, onPress, onFocusChange, onInsetPressChange, style, prominent, selected, current, revealInTabStrip, onReveal, circular, foregroundRipple, clipAction, clipRadius, tonal, foregroundColor, href, ...props }: Props): import("react").JSX.Element;
+export declare function NavigationButton({ children, onPress, onFocusChange, onInsetPressChange, style, prominent, selected, current, revealInTabStrip, onReveal, circular, foregroundRipple, clipAction, clipRadius, tonal, foregroundColor, href, render, ...props }: Props): import("react").JSX.Element;
 //# sourceMappingURL=navigation-button.d.ts.map

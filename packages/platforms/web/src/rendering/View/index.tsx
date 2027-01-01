@@ -28,10 +28,17 @@ import type { ViewProps } from './types'
 
 const pickProps = (props: ViewProps) => pick(props, forwardPropsListView)
 
+// The private navigation adapter can replace an anchor after native-style props
+// have been converted to DOM props, keeping a single focus and press target.
+type HostViewProps = ViewProps & {
+  linkHost?: { component: React.ElementType; element: React.ReactElement }
+}
+
 const View = hostComponent(
   React.forwardRef<HTMLElement & PlatformMethods, ViewProps>((props, forwardedRef) => {
     const {
       hrefAttrs,
+      linkHost,
       onLayout,
       onMoveShouldSetResponder,
       onMoveShouldSetResponderCapture,
@@ -50,7 +57,7 @@ const View = hostComponent(
       onStartShouldSetResponder,
       onStartShouldSetResponderCapture,
       ...rest
-    } = props
+    }: HostViewProps = props
 
     if (process.env.NODE_ENV !== 'production') {
       React.Children.toArray(props.children).forEach((item) => {
@@ -86,7 +93,7 @@ const View = hostComponent(
       onStartShouldSetResponderCapture,
     })
 
-    let component: 'div' | 'a' = 'div'
+    let component: React.ElementType = 'div'
 
     const langDirection = props.lang != null ? getLocaleDirection(props.lang) : null
     const componentDirection = props.dir || langDirection
@@ -109,6 +116,11 @@ const View = hostComponent(
           supportedProps.target = target.charAt(0) !== '_' ? '_' + target : target
         }
       }
+    }
+
+    if (linkHost) {
+      component = linkHost.component
+      supportedProps.linkElement = linkHost.element
     }
 
     const platformMethodsRef = usePlatformMethods(supportedProps)

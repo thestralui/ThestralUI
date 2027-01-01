@@ -78,9 +78,9 @@ export function NavigationSidebar({
               key={item.name}
               {...(Platform.OS === 'web'
                 ? {
-                    accessibilityRole: item.href
-                      ? ('link' as const)
-                      : ('button' as const),
+                    render: item.render,
+                    accessibilityRole:
+                      item.href || item.render ? ('link' as const) : ('button' as const),
                     current: focused,
                   }
                 : {
