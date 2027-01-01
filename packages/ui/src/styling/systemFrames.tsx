@@ -49,7 +49,7 @@ function surfaceColors(theme: import('./types/types').ThemeParsed) {
     if (!readableText(foreground, background)) continue
     return {
       fill,
-      rowBackground: background,
+      contrastBackground: background,
       rowForeground: foreground,
       placeholder: theme['placeholder-color']?.val,
     }
@@ -139,27 +139,30 @@ export function bindSystemComponents(
     ...props
   }: SystemListItemProps) {
     const { dark, colors } = useSurface()
+    const material = android()
     const row = useRowSize(
-      android() ? (props.subtitle ? 72 : 56) : props.subtitle ? 60 : 44
+      material ? (props.subtitle ? 72 : 56) : props.subtitle ? 60 : 44
     )
     return (
       <NativeListItem
         ref={ref}
         accessible={false}
-        testID={android() ? props.testID : undefined}
+        testID={material ? props.testID : undefined}
         onLayout={onLayout}
         style={[row.style, style]}
         onInputSize={row.onInputSize}
         configuration={{
           ...props,
           dark,
+          // The enclosing card or group owns the fill. UIKit defaults both
+          // the table and its cell to systemBackground when this is omitted.
+          ...(!material && { rowBackground: 0 }),
           ...(colors && {
-            rowBackground: colors.rowBackground,
             rowForeground: colors.rowForeground,
             rowSecondary: props.subtitle
               ? secondaryInk(
                   colors.rowForeground,
-                  colors.rowBackground,
+                  colors.contrastBackground,
                   processColor(colors.placeholder)
                 )
               : undefined,
