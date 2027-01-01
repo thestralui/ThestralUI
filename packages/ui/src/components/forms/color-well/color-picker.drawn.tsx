@@ -244,7 +244,7 @@ function DrawnColorPicker({
     >
       <View gap={8}>
         <View flexDirection="row" alignItems="center" gap={8}>
-          <Swatch color={original} />
+          {!!original && original !== draft.preview && <Swatch color={original} />}
           <Swatch color={draft.preview} testID={testID && testID + '-preview'} />
           <Text
             {...type.text}
@@ -308,7 +308,7 @@ function DrawnColorPicker({
               step={1}
               onValueChange={([next]) => edit(replaceChannel(draft.preview, i, next))}
             >
-              <Slider.Track>
+              <Slider.Track backgroundColor="border-color">
                 <Slider.TrackActive />
               </Slider.Track>
               <Slider.Thumb
