@@ -49,30 +49,23 @@ function Drawing({
   const [width, setWidth] = useState(300)
   const origin = useRef(0)
   const type = useControlTypography('caption')
+  const [lineHeight, setLineHeight] = useState(type.token.lineHeight)
   const theme = useTheme()
   const ink = color ?? theme.accent?.val ?? theme.color?.val ?? '#777777'
   const foreground = theme.color?.val ?? '#777777'
   const rtl = direction === 'rtl'
-  const { x, y, bar, slot, vertices, baseline, nearest } = project(
+  const { x, y, bar, labels, vertices, baseline, nearest } = project(
     model,
     width,
     height,
-    rtl
+    rtl,
+    lineHeight
   )
   const point = points[index]!
   const spoken = useLeafMessage('chart.dataPoint', '{label} · {value}', {
     label: point.label,
     value: point.valueLabel,
   })
-  const stride = Math.max(
-    1,
-    Math.ceil(
-      points.reduce(
-        (w, p) => Math.max(w, p.label.length * type.token.size * 0.7 + 10),
-        1
-      ) / slot
-    )
-  )
   const inspectAt = (offset: number) => inspect(start + nearest(offset))
   const step = rtl ? -1 : 1
   const current = start + index
@@ -95,7 +88,19 @@ function Drawing({
           alignItems={yAxisPosition === 'trailing' ? 'flex-start' : 'flex-end'}
         >
           {[...ticks].reverse().map((tick, i) => (
-            <Text color="color" key={i} {...type.text}>
+            <Text
+              color="color"
+              key={i}
+              {...type.text}
+              onLayout={
+                i === 0
+                  ? ({ nativeEvent }) => {
+                      if (nativeEvent.layout.height > 0)
+                        setLineHeight(nativeEvent.layout.height)
+                    }
+                  : undefined
+              }
+            >
               {tick.label}
             </Text>
           ))}
@@ -245,30 +250,22 @@ function Drawing({
                 fill={ink}
               />
             </Vector.Svg>
-            <View
-              height={type.token.lineHeight + 4}
-              position="relative"
-              overflow="hidden"
-            >
-              {points.map((p, i) => {
-                if (i % stride || p.label.length * type.token.size * 0.7 > width)
-                  return null
-                const span = Math.min(width, slot * stride)
-                return (
-                  <Text
-                    key={i}
-                    {...type.text}
-                    color="color"
-                    position="absolute"
-                    width={span}
-                    textAlign="center"
-                    left={Math.max(0, Math.min(width - span, x(i) - span / 2))}
-                    numberOfLines={1}
-                  >
-                    {p.label}
-                  </Text>
-                )
-              })}
+            <View position="relative">
+              {labels.map((tick, i) => (
+                <Text
+                  key={tick.index}
+                  {...type.text}
+                  color="color"
+                  position={i === 0 ? 'relative' : 'absolute'}
+                  top={0}
+                  width={tick.width}
+                  textAlign="center"
+                  left={tick.left}
+                  numberOfLines={1}
+                >
+                  {points[tick.index]!.label}
+                </Text>
+              ))}
             </View>
           </View>
         </View>

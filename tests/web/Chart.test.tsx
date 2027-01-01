@@ -24,3 +24,28 @@ test('inspects RTL points by touch and keyboard and discloses the complete serie
   await button.press('Space')
   await expect(table).toHaveCount(0)
 })
+
+test('fits horizontal labels at large text sizes without clipping the line', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await setupPage(page, { type: 'useCase', name: 'ChartCase' })
+  await page.addStyleTag({
+    content: 'span { font-size: 32px !important; line-height: 1.4 !important }',
+  })
+  const label = page.getByTestId('flow').getByText('Mon', { exact: true })
+  await expect(label).toBeVisible()
+  await expect
+    .poll(() =>
+      label.evaluate((node) => {
+        const bounds = node.getBoundingClientRect()
+        const axis = node.parentElement!.getBoundingClientRect()
+        return (
+          bounds.height >= 40 &&
+          bounds.bottom <= axis.bottom + 1 &&
+          node.parentElement!.childElementCount < 4
+        )
+      })
+    )
+    .toBe(true)
+})
