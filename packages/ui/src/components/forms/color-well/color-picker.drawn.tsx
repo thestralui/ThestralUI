@@ -140,9 +140,12 @@ export function ColorPickerBody({
               invalid={invalid}
               onFocus={onFocus}
               onBlur={onBlur}
-              trigger={
+              trigger={(open) => (
                 <PresentationButton
                   {...editorProps}
+                  onBlur={() => {
+                    if (!open) onBlur()
+                  }}
                   testID={testID}
                   ref={controlRef}
                   accessibilityLabel={label + ', ' + code}
@@ -157,7 +160,7 @@ export function ColorPickerBody({
                 >
                   {summary}
                 </PresentationButton>
-              }
+              )}
             />
           </SameStyle>
         )}
@@ -188,7 +191,7 @@ function DrawnColorPicker({
 }: ColorPickerProps & {
   code: string
   change: (color: string) => void
-  trigger: ReactElement
+  trigger: (open: boolean) => ReactElement
   invalid: string
 }) {
   const original = opaqueHex(code)
@@ -224,7 +227,7 @@ function DrawnColorPicker({
       label={label}
       direction={direction}
       testID={testID}
-      trigger={trigger}
+      trigger={trigger(choice.open)}
       onApply={() => {
         // Applying the repair seed is an edit even before the first keystroke.
         if (!original) setDraft({ ...draft, owner: seed })

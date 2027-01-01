@@ -125,3 +125,20 @@ test('channel summaries use local digits and keep hex left to right', async () =
   fireEvent.click(view.getByTestId('color-cancel'))
   expect(view.getByTestId('color-code')).toHaveTextContent('#1f2d3c')
 })
+
+test('moving from the trigger into the draft keeps a single focus session', async () => {
+  const focus = vi.fn()
+  const blur = vi.fn()
+  const view = render(
+    wrap(<Drawn label="Ink" testID="ink" onFocus={focus} onBlur={blur} />)
+  )
+  const trigger = view.getByTestId('ink')
+  fireEvent.focus(trigger)
+  fireEvent.click(trigger)
+  const hex = await view.findByTestId('ink-hex')
+  fireEvent.blur(trigger, { relatedTarget: hex })
+  expect(focus).toHaveBeenCalledTimes(1)
+  expect(blur).not.toHaveBeenCalled()
+  fireEvent.click(view.getByTestId('ink-cancel'))
+  expect(blur).toHaveBeenCalledTimes(1)
+})
