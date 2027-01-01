@@ -200,3 +200,28 @@ test('platform wheel and inline choices keep unavailable rows disabled', () => {
   expect(change).toHaveBeenCalledExactlyOnceWith('w')
   expect(view.getByRole('radio', { name: 'Window' })).toBeChecked()
 })
+
+test('a scroll that finishes before release settles once, ignoring corrections', () => {
+  const change = vi.fn()
+  const view = render(
+    wrap(
+      <Drawn
+        label="Seat"
+        testID="wheel"
+        presentation="wheel"
+        options={seats}
+        onValueChange={change}
+      />
+    )
+  )
+  const scroll = view.getByTestId('wheel-scroll')
+  fireEvent.pointerDown(scroll)
+  scroll.scrollTop = 91
+  fireEvent.scroll(scroll)
+  fireEvent(scroll, new Event('scrollend'))
+  expect(change).not.toHaveBeenCalled()
+  fireEvent.pointerUp(scroll)
+  fireEvent.scroll(scroll)
+  fireEvent(scroll, new Event('scrollend'))
+  expect(change).toHaveBeenCalledExactlyOnceWith('w')
+})

@@ -8,11 +8,17 @@ export const connectSnap: ConnectSnap = (target, move, settle, axis) => {
   let timer: ReturnType<typeof setTimeout> | undefined
   let held = false
   let pending = false
+  let endedWhileHeld = false
   const sign = axis?.direction === 'rtl' ? -1 : 1
   const read = () => (axis?.horizontal ? sign * node.scrollLeft : node.scrollTop)
   let last = read()
   function finish() {
-    if (!pending || held) return
+    if (!pending) return
+    if (held) {
+      endedWhileHeld = true
+      return
+    }
+    endedWhileHeld = false
     pending = false
     settle(last)
   }
@@ -25,6 +31,7 @@ export const connectSnap: ConnectSnap = (target, move, settle, axis) => {
     if (last === offset) return
     last = offset
     pending = true
+    endedWhileHeld = false
     move(last)
     defer()
   }
@@ -35,7 +42,8 @@ export const connectSnap: ConnectSnap = (target, move, settle, axis) => {
   function release() {
     if (!held) return
     held = false
-    defer()
+    if (endedWhileHeld) finish()
+    else defer()
   }
   node.addEventListener('scroll', scroll, { passive: true })
   node.addEventListener('scrollend', finish)
@@ -45,6 +53,7 @@ export const connectSnap: ConnectSnap = (target, move, settle, axis) => {
   return {
     moveTo(offset) {
       pending = false
+      endedWhileHeld = false
       clearTimeout(timer)
       if (axis?.horizontal) node.scrollLeft = sign * offset
       else node.scrollTop = offset
