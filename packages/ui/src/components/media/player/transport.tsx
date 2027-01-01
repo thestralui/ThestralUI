@@ -5,7 +5,7 @@ import { useStatus } from '../../../behaviors/accessibility/use-status'
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
-import { isWeb } from '../../../runtime/environment'
+import { isIos, isWeb } from '../../../runtime/environment'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
@@ -49,6 +49,9 @@ export function Transport({ settings, video }: FrameProps) {
     videoControls,
   } = usePlayback(settings, video ? 'video' : 'audio', systemControls)
   const { seconds, duration, state } = snapshot
+  // UIKit draws individual tick marks for 100 or fewer steps. Even short
+  // clips need a continuous scrubber, with finer precision on that track.
+  const step = system && isIos ? Math.min(0.1, (duration || 1) / 200) : 0.1
   const [expanded, show] = useState(false)
   const text = useControlTypography('body')
   const timer = useControlTypography('footnote')
@@ -159,7 +162,7 @@ export function Transport({ settings, video }: FrameProps) {
               dir={direction}
               min={0}
               max={duration || 1}
-              step={0.1}
+              step={step}
               value={[seconds]}
               disabled={!duration}
               onValueChange={([next]) => seek(next)}

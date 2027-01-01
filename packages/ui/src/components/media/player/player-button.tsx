@@ -3,6 +3,7 @@ import { Path, Svg } from '../../../runtime/ports/vector'
 import { useTheme } from '../../../styling/theme/useTheme'
 import { View } from '../../../styling/types/native-view'
 import { Button } from '../../actions/button/button.skin'
+import { useControlSymbolSize } from '../icon/use-control-symbol-size'
 
 const speaker = 'M11 4 5.5 9H2v6h3.5l5.5 5Z'
 const paths = {
@@ -36,6 +37,7 @@ type Props = {
 
 export function PlayerButton({ system, name, label, testID, active, onPress }: Props) {
   const color = useTheme().color?.val
+  const icon = Math.min(28, useControlSymbolSize({ baseSize: 21 }))
   const side = isWeb ? 36 : isAndroid ? 48 : 44
   const native = system && isIos
   const filled = name === 'pause' || name === 'play'
@@ -50,12 +52,12 @@ export function PlayerButton({ system, name, label, testID, active, onPress }: P
       onPress={onPress}
       flexShrink={0}
       {...(native
-        ? { systemImage: symbols[name], circular: true }
+        ? { systemImage: symbols[name], circular: true, iconSize: Math.round(icon * 0.8) }
         : { width: side, height: side, minHeight: side, borderRadius: side, padding: 0 })}
     >
       {!native && (
         <View aria-hidden pointerEvents="none" flexShrink={0}>
-          <Svg width={21} height={21} viewBox="0 0 24 24">
+          <Svg width={icon} height={icon} viewBox="0 0 24 24">
             <Path
               d={paths[name]}
               stroke={color}
