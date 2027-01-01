@@ -1,18 +1,47 @@
 /** Optional translations. Each consuming component supplies its own defaults. */
 export interface AdditionMessages {
+  'carousel.page'?: string
   'chart.hideData'?: string
   'chart.showData'?: string
-  'code.progress'?: string
   'code.invalid'?: string
+  'code.progress'?: string
+  'file.choose'?: string
+  'file.drop'?: string
   'gauge.unavailable'?: string
   'kit.empty'?: string
   'kit.loading'?: string
   'kit.next'?: string
   'kit.previous'?: string
   'kit.retry'?: string
+  'media.choose'?: string
+  'media.replace'?: string
+  'media.video'?: string
   'number.invalid'?: string
-  'number.range'?: string
   'number.precision'?: string
+  'number.range'?: string
   'number.sign'?: string
   'phone.country'?: string
+  'pick.chosen'?: string
+  'pick.count'?: string
+  'pick.denied'?: string
+  'pick.read'?: string
+  'pick.remove'?: string
+  'pick.size'?: string
+  'pick.type'?: string
+  'pick.unavailable'?: string
+  'pick.unnamed'?: string
+  'player.buffering'?: string
+  'player.interrupted'?: string
+  'player.mute'?: string
+  'player.network'?: string
+  'player.pause'?: string
+  'player.play'?: string
+  'player.replay'?: string
+  'player.seek'?: string
+  'player.transcript'?: string
+  'player.unavailable'?: string
+  'player.unmute'?: string
+  'player.unsupported'?: string
+  'qr.tooLong'?: string
+  'qr.tooSmall'?: string
 }

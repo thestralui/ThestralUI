@@ -265,6 +265,24 @@
     ]
   },
   {
+    "id": "audio-player",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/audio-player:AudioPlayer",
+      "thestralui/audio-player/expo:AudioEngine"
+    ],
+    "doc": "docs/reference/components/audio-player/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/AudioPlayerFixture.tsx",
+      "apps/harness/src/usecases/AudioPlayerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/AudioPlayer.web.test.tsx",
+      "tests/e2e/native/AudioPlayer.test.ts",
+      "tests/web/AudioPlayer.test.tsx"
+    ]
+  },
+  {
     "id": "avatar",
     "owner": "thestral-ui",
     "exports": [
@@ -436,6 +454,23 @@
     ],
     "tests": [
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "carousel",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/carousel:Carousel"
+    ],
+    "doc": "docs/reference/components/carousel/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CarouselFixture.tsx",
+      "apps/harness/src/usecases/CarouselCase.tsx"
+    ],
+    "tests": [
+      "tests/components/Carousel.web.test.tsx",
+      "tests/e2e/native/Carousel.test.ts",
+      "tests/web/Carousel.test.tsx"
     ]
   },
   {
@@ -1879,6 +1914,24 @@
     ]
   },
   {
+    "id": "file-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/file-picker:FilePicker",
+      "thestralui/file-picker/expo:chooseFile"
+    ],
+    "doc": "docs/reference/components/file-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/FilePickerFixture.tsx",
+      "apps/harness/src/usecases/FilePickerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/FilePicker.web.test.tsx",
+      "tests/e2e/native/FilePicker.test.ts",
+      "tests/web/FilePicker.test.tsx"
+    ]
+  },
+  {
     "id": "focus-guard",
     "owner": "thestral-ui",
     "exports": [
@@ -2457,6 +2510,25 @@
     ]
   },
   {
+    "id": "media-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/media-picker:MediaPicker",
+      "thestralui/media-picker/expo:choosePhoto",
+      "thestralui/media-picker/expo:recoverPhoto"
+    ],
+    "doc": "docs/reference/components/media-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/MediaPickerFixture.tsx",
+      "apps/harness/src/usecases/MediaPickerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/MediaPicker.web.test.tsx",
+      "tests/e2e/native/MediaPicker.test.ts",
+      "tests/web/MediaPicker.test.tsx"
+    ]
+  },
+  {
     "id": "menu",
     "owner": "thestral-ui",
     "exports": [
@@ -2828,6 +2900,23 @@
     "tests": [
       "tests/web/ComponentDemos.test.tsx",
       "tests/web/PublicSubpaths.test.tsx"
+    ]
+  },
+  {
+    "id": "qr-code",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/qr-code:QRCode"
+    ],
+    "doc": "docs/reference/components/qr-code/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/QRCodeFixture.tsx",
+      "apps/harness/src/usecases/QRCodeCase.tsx"
+    ],
+    "tests": [
+      "tests/components/QRCode.web.test.tsx",
+      "tests/e2e/native/QRCode.test.ts",
+      "tests/web/QRCode.test.tsx"
     ]
   },
   {
@@ -4050,6 +4139,24 @@
       "tests/web/TooltipEnterInterrupt.animated.test.tsx",
       "tests/web/TooltipFocus.test.tsx",
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "video-player",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/video-player:VideoPlayer",
+      "thestralui/video-player/expo:VideoEngine"
+    ],
+    "doc": "docs/reference/components/video-player/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/VideoPlayerFixture.tsx",
+      "apps/harness/src/usecases/VideoPlayerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/VideoPlayer.web.test.tsx",
+      "tests/e2e/native/VideoPlayer.test.ts",
+      "tests/web/VideoPlayer.test.tsx"
     ]
   },
   {

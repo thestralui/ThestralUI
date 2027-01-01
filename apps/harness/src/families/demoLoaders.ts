@@ -8,10 +8,12 @@ export const demoLoaders = {
   AnimateDemoFixture: () => require('./AnimateDemoFixture').AnimateDemoFixture,
   AnimatePresenceDemoFixture: () =>
     require('./AnimatePresenceDemoFixture').AnimatePresenceDemoFixture,
+  AudioPlayerCase: () => require('../usecases/AudioPlayerCase').AudioPlayerCase,
   AvatarDemoFixture: () => require('./AvatarDemoFixture').AvatarDemoFixture,
   AvatarGroupCase: () => require('../usecases/AvatarGroupCase').AvatarGroupCase,
   ButtonDemoFixture: () => require('./ButtonDemoFixture').ButtonDemoFixture,
   CardDemoFixture: () => require('./CardDemoFixture').CardDemoFixture,
+  CarouselCase: () => require('../usecases/CarouselCase').CarouselCase,
   ChartCase: () => require('../usecases/ChartCase').ChartCase,
   CheckboxDemoFixture: () => require('./CheckboxDemoFixture').CheckboxDemoFixture,
   CodeInputCase: () => require('../usecases/CodeInputCase').CodeInputCase,
@@ -26,6 +28,7 @@ export const demoLoaders = {
     require('./EnsureFlexedDemoFixture').EnsureFlexedDemoFixture,
   FieldDemoFixture: () => require('./FieldDemoFixture').FieldDemoFixture,
   FieldsetDemoFixture: () => require('./FieldsetDemoFixture').FieldsetDemoFixture,
+  FilePickerCase: () => require('../usecases/FilePickerCase').FilePickerCase,
   FocusGuardDemoFixture: () => require('./FocusGuardDemoFixture').FocusGuardDemoFixture,
   FocusScopeDemoFixture: () => require('./FocusScopeDemoFixture').FocusScopeDemoFixture,
   FormDemoFixture: () => require('./FormDemoFixture').FormDemoFixture,
@@ -38,6 +41,7 @@ export const demoLoaders = {
   LinearGradientDemoFixture: () =>
     require('./LinearGradientDemoFixture').LinearGradientDemoFixture,
   ListItemDemoFixture: () => require('./ListItemDemoFixture').ListItemDemoFixture,
+  MediaPickerCase: () => require('../usecases/MediaPickerCase').MediaPickerCase,
   MenuDemoFixture: () => require('./MenuDemoFixture').MenuDemoFixture,
   NumberFieldCase: () => require('../usecases/NumberFieldCase').NumberFieldCase,
   PhoneFieldCase: () => require('../usecases/PhoneFieldCase').PhoneFieldCase,
@@ -46,6 +50,7 @@ export const demoLoaders = {
   PortalDemoFixture: () => require('./PortalDemoFixture').PortalDemoFixture,
   ProgressDemoFixture: () => require('./ProgressDemoFixture').ProgressDemoFixture,
   ProviderDemoFixture: () => require('./ProviderDemoFixture').ProviderDemoFixture,
+  QRCodeCase: () => require('../usecases/QRCodeCase').QRCodeCase,
   RadioGroupDemoFixture: () => require('./RadioGroupDemoFixture').RadioGroupDemoFixture,
   ReactNativeWebDemoFixture: () =>
     require('./ReactNativeWebDemoFixture').ReactNativeWebDemoFixture,
@@ -75,6 +80,7 @@ export const demoLoaders = {
   ToggleGroupDemoFixture: () =>
     require('./ToggleGroupDemoFixture').ToggleGroupDemoFixture,
   TooltipDemoFixture: () => require('./TooltipDemoFixture').TooltipDemoFixture,
+  VideoPlayerCase: () => require('../usecases/VideoPlayerCase').VideoPlayerCase,
   VisuallyHiddenDemoFixture: () =>
     require('./VisuallyHiddenDemoFixture').VisuallyHiddenDemoFixture,
   ZIndexStackDemoFixture: () =>

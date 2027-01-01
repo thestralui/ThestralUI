@@ -360,6 +360,20 @@
       "require": "./dist/cjs/rendering/sheet-rows.cjs",
       "default": "./dist/esm/rendering/sheet-rows.mjs"
     },
+    "./rendering/snap": {
+      "types": "./types/rendering/snap.d.ts",
+      "thestralui-compiler": {
+        "import": "./dist/esm/rendering/snap.mjs",
+        "require": "./dist/cjs/rendering/snap.cjs",
+        "default": "./dist/esm/rendering/snap.mjs"
+      },
+      "react-native": "./dist/esm/rendering/snap.native.js",
+      "browser": "./dist/esm/rendering/snap.mjs",
+      "module": "./dist/esm/rendering/snap.mjs",
+      "import": "./dist/esm/rendering/snap.mjs",
+      "require": "./dist/cjs/rendering/snap.cjs",
+      "default": "./dist/esm/rendering/snap.mjs"
+    },
     "./rendering/tab-bounds": {
       "types": "./types/rendering/tab-bounds.d.ts",
       "thestralui-compiler": {
