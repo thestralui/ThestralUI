@@ -75,6 +75,38 @@ class MaterialPickerLayoutTest {
     layout(0, 0, width, measuredHeight)
   }
 
+  @Test fun firstInlineMonthWaitsForItsWindowAndThenAcceptsADay() {
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      lateinit var picker: android.widget.DatePicker
+      val changes = mutableListOf<Long>()
+      val date = Calendar.getInstance().apply { clear(); set(2032, Calendar.MAY, 18, 14, 30) }
+      scenario.onActivity { activity ->
+        val context = activity.materialTheme(false)
+        val config = InputConfiguration().apply {
+          kind = "date"
+          presentation = "inline"
+          value = date.timeInMillis.toString()
+        }
+        val field = MaterialDateInput(context, config) { _, value -> changes.add(value.toLong()) }
+        picker = field.getChildAt(0) as android.widget.DatePicker
+        // Fabric can lay out a complete page before adding it to the window.
+        val width = (360 * context.resources.displayMetrics.density).toInt()
+        field.place(width)
+        assertEquals(0, picker.width)
+        activity.setContentView(FrameLayout(activity).apply { addView(field, width, ViewGroup.LayoutParams.WRAP_CONTENT) })
+      }
+      InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+      scenario.onActivity {
+        assertTrue(picker.isShown && picker.width > 0 && picker.height > 0)
+        assertEquals(18, picker.dayOfMonth)
+        assertTrue(changes.isEmpty())
+        picker.updateDate(2032, Calendar.MAY, 19)
+        date.add(Calendar.DAY_OF_MONTH, 1)
+        assertEquals(date.timeInMillis, changes.single())
+      }
+    }
+  }
+
   @Test fun embeddedDatesUsePlatformCalendarAndSpinnersAndRetainLocalTime() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
