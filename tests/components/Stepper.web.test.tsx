@@ -102,3 +102,22 @@ test('submits the visible step when live bounds change without proposing an edit
   expect(submit).toHaveBeenCalledExactlyOnceWith({ guests: 4 }, expect.anything())
   expect(change).not.toHaveBeenCalled()
 })
+
+test('an uncontrolled edit is available to Form inside the change callback', () => {
+  const submit = vi.fn()
+  const view = render(
+    wrap(
+      <Form onSubmit={submit}>
+        <Field name="guests">
+          <Drawn
+            label="Guests"
+            defaultValue={2}
+            onValueChange={() => fireEvent.submit(view.container.querySelector('form')!)}
+          />
+        </Field>
+      </Form>
+    )
+  )
+  fireEvent.click(view.getByRole('button', { name: 'Guests +' }))
+  expect(submit).toHaveBeenCalledExactlyOnceWith({ guests: 3 }, expect.anything())
+})

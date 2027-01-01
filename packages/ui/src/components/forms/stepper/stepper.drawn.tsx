@@ -19,7 +19,6 @@ import { DrawnControlSymbol } from '../../media/icon/drawn-control-symbol'
 import { XStack } from '../../layout/stack'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
 import { FieldBoundary } from '../field/field-boundary'
-import { useChoiceValue } from '../select/use-choice-value'
 import { useValueField } from '../field/use-value-field'
 import type { StepperProps } from './stepper.types'
 import type { SystemStepperProps } from './system-stepper.types'
@@ -136,7 +135,6 @@ export function StepperBody({
   const snap = (n: number) => inputRange(n, min, max, step).value
   const first = snap(NaN)
   const last = snap(inputRange(first, min, max, step).max)
-  const choice = useChoiceValue(props, first, snap)
   const {
     value,
     setValue,
@@ -146,7 +144,8 @@ export function StepperBody({
     controlRef,
     onFocus,
     onBlur,
-  } = useValueField<number, ThestralUIElement>({ ...props, ...choice }, first, {
+  } = useValueField<number, ThestralUIElement>(props, first, {
+    resolve: snap,
     onAccept: () => {
       if (!Host && !isWeb) performHaptic('selection')
     },

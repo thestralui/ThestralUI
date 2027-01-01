@@ -16,7 +16,6 @@ import { ChoiceSurface } from '../../overlays/presentation/choice-surface'
 import { Sheet } from '../../overlays/sheet/sheet.skin'
 import { performHaptic } from '../../surfaces/glass/system-appearance'
 import { FieldBoundary } from '../field/field-boundary'
-import { useChoiceValue } from './use-choice-value'
 import { useValueField } from '../field/use-value-field'
 import { RadioGroup } from '../radio-group/radio-group.skin'
 import { ChoiceWheel } from './choice-wheel'
@@ -192,11 +191,7 @@ export function PickerBody({
   )
   const direction = useDirection(props.direction)
   const first = options.find((item) => !item.disabled)
-  const choice = useChoiceValue(props, first?.value ?? '', (key) =>
-    loading || error || options.some((item) => item.value === key && !item.disabled)
-      ? key
-      : ''
-  )
+  const [previous, setPrevious] = useState<typeof first>(undefined)
   const {
     value,
     setValue,
@@ -206,7 +201,12 @@ export function PickerBody({
     controlRef,
     onFocus,
     onBlur,
-  } = useValueField<string, ThestralUIElement>({ ...props, ...choice }, '', {
+  } = useValueField<string, ThestralUIElement>(props, first?.value ?? '', {
+    resolve: (key) =>
+      ((loading || error) && previous?.value === key) ||
+      options.some((item) => item.value === key && !item.disabled)
+        ? key
+        : '',
     onAccept: () => {
       if (!Host && !isWeb) performHaptic('selection')
     },
@@ -218,7 +218,6 @@ export function PickerBody({
   const busy = useLeafMessage('kit.loading', 'Loading')
   const [open, setOpen] = useState(false)
   const status = error || (loading ? busy : undefined)
-  const [previous, setPrevious] = useState(selected)
   if (
     !status &&
     (previous?.value !== selected?.value || previous?.label !== selected?.label)

@@ -302,3 +302,19 @@ test('drawn inline choices skip disabled rows and keep a declined selection', ()
   expect(aisle).toHaveAttribute('aria-checked', 'true')
   expect(windowSeat).toHaveAttribute('aria-checked', 'false')
 })
+
+test('a missing key stays unselected while loading', () => {
+  const submit = vi.fn()
+  const scene = (loading: boolean) =>
+    wrap(
+      <Form onSubmit={submit}>
+        <Field name="seat">
+          <Picker native label="Seat" options={seats} value="gone" loading={loading} />
+        </Field>
+      </Form>
+    )
+  const view = render(scene(false))
+  view.rerender(scene(true))
+  fireEvent.submit(view.container.querySelector('form')!)
+  expect(submit).toHaveBeenCalledExactlyOnceWith({ seat: '' }, expect.anything())
+})
