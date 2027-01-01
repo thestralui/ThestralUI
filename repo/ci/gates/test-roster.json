@@ -15097,6 +15097,7 @@
         "duplicate and empty option keys are authoring errors",
         "large wheel jumps to the last enabled choice with a bounded row count",
         "loading and error keep the accepted summary and suspend choices",
+        "native keyboard scrolling settles without a drag and ignores corrections",
         "platform wheel and inline choices keep unavailable rows disabled",
         "the wheel mirrors arrows and announces localized positions"
       ],
@@ -16882,6 +16883,7 @@
       "tests/components/VideoPlayer.web.test.tsx": [
         "a null source retains its poster and transcript but no playback controls",
         "clamps pending seeks and reports one end per play",
+        "leaves system controls above the poster and rejects late fullscreen edits",
         "never resumes from the background or source loss without a fresh play action",
         "respects owner refusal and latches interruptions",
         "restores refused system controls without treating buffering or acknowledgements as edits"
