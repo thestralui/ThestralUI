@@ -54,7 +54,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `elevate?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `index?` | `number \| undefined` |
 | `orientation?` | `FlatClauseString \| NonNullable<"horizontal" \| "vertical" \| undefined> \| FlatStyleObject<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
-| `size?` | `FlatStyleValue<NonNullable<boolean \| "xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined>> \| undefined` |
+| `size?` | `FlatStyleValue<NonNullable<boolean \| "sm" \| "md" \| "lg" \| "xs" \| "xl" \| undefined>> \| undefined` |
 
 ## `thestralui/native:SliderActiveFrame`, `thestralui/native:SliderFrame`, `thestralui/native:SliderTrackFrame`, `thestralui/unstyled:SliderActiveFrame`, `thestralui/unstyled:SliderFrame`, `thestralui/unstyled:SliderTrackFrame`, `thestralui/web:SliderActiveFrame`, `thestralui/web:SliderFrame`, `thestralui/web:SliderTrackFrame`, `thestralui:SliderActiveFrame`, `thestralui:SliderFrame`, `thestralui:SliderTrackFrame`
 

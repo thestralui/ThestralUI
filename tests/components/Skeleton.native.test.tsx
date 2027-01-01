@@ -8,7 +8,7 @@ import {
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import { NativeMediaQueryList } from '../../packages/thestralui/src/setup/media/mediaQueryList.native'
-import { Skeleton } from '@thestralui/private-ui/skeleton'
+import { Skeleton } from 'thestralui'
 
 const motion = vi.hoisted(() => ({ changed: (_enabled: boolean) => {} }))
 vi.mock('react-native', async (load) => ({

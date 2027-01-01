@@ -1,0 +1,45 @@
+---
+{
+  "family": "aspect-ratio",
+  "status": "draft",
+  "since": "4.0.0",
+  "owner": "thestral-ui",
+  "platforms": ["native", "web"],
+  "rendering": "client-only"
+}
+---
+
+# AspectRatio component contract
+
+## Purpose
+
+Reserve space for media using its width divided by its height. The frame follows its available width, including before an image loads. See the [reference and live example](../../../reference/components/aspect-ratio/1.0.0.mdx).
+
+## Slots
+
+| Slot | Requirement | Omission |
+| --- | --- | --- |
+| Children | Optional | The empty frame reserves the same space. |
+
+## States
+
+| State | Scenario |
+| --- | --- |
+| keeps child semantics and forwards an explicit role, label and ref to the frame | [Web layout](../../../../tests/components/AspectRatio.web.test.tsx) |
+| uses square geometry for missing and invalid ratios | [Native layout](../../../../tests/components/AspectRatio.native.test.tsx) |
+
+## Tokens
+
+The size variant resolves a width from the configured size scale. The frame uses the active theme’s background, including within a nested theme.
+
+## API
+
+[Packed declaration table](props.generated.md)
+
+## Evidence
+
+- [Live example](../../../../apps/docs-site/examples/aspect-ratio.tsx)
+- [Web accessibility](../../../../tests/components/AspectRatio.web.test.tsx)
+- [Native layout and accessibility](../../../../tests/components/AspectRatio.native.test.tsx)
+- [Visual fixture](../../../../apps/harness/src/families/AspectRatioFixture.tsx)
+- [Browser layout in RTL with CSS ratios and the padding fallback](../../../../tests/web/AspectRatio.test.tsx)

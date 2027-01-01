@@ -20,8 +20,7 @@ import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { AccessibilityInfo, Text, View } from 'react-native'
 import { createRef } from 'react'
 import { act, create } from 'react-test-renderer'
-import { FastList } from '@thestralui/private-ui/fast-list'
-import type { FastListProps } from '@thestralui/private-ui/fast-list'
+import { FastList, type FastListProps } from 'thestralui'
 import type { FastListRef } from '../../packages/ui/src/components/layout/fast-list/fast-list.types'
 
 test.each([false, true])(

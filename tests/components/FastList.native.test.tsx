@@ -10,11 +10,7 @@ import { Activity, createElement } from 'react'
 import { AccessibilityInfo } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { FastList } from '@thestralui/private-ui/fast-list'
-import {
-  FastList as PackageList,
-  type FastListProps,
-} from '@thestralui/private-ui/fast-list'
+import { FastList, type FastListProps } from 'thestralui'
 
 const reader = vi.hoisted(() => ({
   enabled: false,
@@ -154,7 +150,7 @@ test('uses the configured vertical separator and leaves horizontal chip rails cl
       horizontal: true,
       ItemSeparatorComponent: null,
     } satisfies FastListProps<string>
-    const packaged = await render(<PackageList {...existingRail} />, 'light', wide)
+    const packaged = await render(<FastList {...existingRail} />, 'light', wide)
     expect(packaged.horizontal).toBe(true)
     expect(packaged.data).toEqual(data)
     expect(packaged.ItemSeparatorComponent).toBeUndefined()

@@ -3,22 +3,22 @@
 import React from 'react'
 import { useDidFinishSSR } from '../../runtime/hydration'
 import { useThemeConfig } from '../ThemeConfigContext'
+import { htmlTemplates } from '../html/htmlHosts'
 import { ThemeName } from '../types/types'
 import { LanguageClasses, languageScopeProps } from '../typography/FontLanguage'
 import { Theme } from './Theme'
+
+const HostSpan = htmlTemplates.span.type
+
+function fontClass(token?: string) {
+  return `_dsp_contents ${token ? `font_${token}` : ''}`
+}
 
 /**
  * Applies default font class and CSS variable inheritance via display:contents.
  * Used by ThestralUIProvider at the root and by portals to re-establish font scope.
  */
-export function ThestralUIRoot({
-  children,
-  theme,
-  isRootRoot,
-  passThrough,
-  ref,
-  style,
-}: {
+export function ThestralUIRoot(props: {
   children: React.ReactNode
   theme: ThemeName
   isRootRoot?: boolean
@@ -27,37 +27,52 @@ export function ThestralUIRoot({
   style?: React.CSSProperties
 }) {
   const config = useThemeConfig()
-  const defaultFontClass = config.defaultFontToken
-    ? `font_${config.defaultFontToken}`
-    : ''
   const hydrated = useDidFinishSSR()
-  const documentTheme = config.settings.addThemeClassName
+  if (!props.isRootRoot) return <PortalThemeRoot {...props} />
+  const { theme, ref, style, children } = props
+  // A local class wins over the document's media rules, even when the
+  // server guessed the wrong scheme. Keep it only for palettes without a pair.
+  const followsPreference =
+    config.settings.shouldAddPrefersColorThemes &&
+    (theme === 'light' || theme === 'dark') &&
+    config.themes.light &&
+    config.themes.dark
   const paintTheme =
-    isRootRoot && !hydrated && (documentTheme === 'body' || documentTheme === 'html')
+    !hydrated && !followsPreference && config.settings.addThemeClassName
       ? ` t_${theme}`
       : ''
-  const languages = React.useContext(LanguageClasses)
-  const contents = (
+  return (
     <span
       ref={ref}
       style={style}
-      // font_body (or default font) sets all font properties via shared CSS rule
-      className={`_dsp_contents ${defaultFontClass}${paintTheme}`}
+      className={fontClass(config.defaultFontToken) + paintTheme}
     >
       {children}
     </span>
   )
+}
 
-  // at root, ThemeProvider already applied theme - skip re-wrapping
-  // for portals/modals, we re-thread the theme so each root gets the right className setup
-  if (isRootRoot) {
-    return contents
-  }
+// Portals restore the surrounding theme and language. They never choose the
+// document's initial scheme, so keep that code out of standalone overlays.
+export function PortalThemeRoot({
+  children,
+  theme,
+  passThrough,
+  ref,
+  style,
+}: Omit<React.ComponentProps<typeof ThestralUIRoot>, 'isRootRoot'>) {
+  const { defaultFontToken } = useThemeConfig()
+  const languages = React.useContext(LanguageClasses)
+  const contents = (
+    <HostSpan ref={ref} style={style} className={fontClass(defaultFontToken)}>
+      {children}
+    </HostSpan>
+  )
 
   return (
     <Theme passThrough={passThrough} forceClassName name={theme}>
       {Object.keys(languages).length ? (
-        <span {...languageScopeProps(languages)}>{contents}</span>
+        <HostSpan {...languageScopeProps(languages)}>{contents}</HostSpan>
       ) : (
         contents
       )}

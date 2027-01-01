@@ -1,3 +1,4 @@
+import { numberFormat } from '../../../runtime/numberFormat.model'
 import {
   observeSlider,
   preventRailScroll,
@@ -485,12 +486,7 @@ function spokenValueFormatter(style: 'decimal' | 'percent', language?: string) {
     style === 'percent'
       ? { style, maximumFractionDigits: 3 }
       : { style, maximumSignificantDigits: 21 }
-  try {
-    return new Intl.NumberFormat(language, options)
-  } catch (error) {
-    if (!(error instanceof RangeError)) throw error
-    return new Intl.NumberFormat(undefined, options)
-  }
+  return numberFormat(options, language)
 }
 
 const useSpokenValueFormatter = isWeb

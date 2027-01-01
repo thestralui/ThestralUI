@@ -18,6 +18,15 @@ test('reference examples compile against the public packages', () => {
   const examples = new Map<string, string>()
   for (const [name, heading] of [
     ['accordion', 'Anatomy'],
+    ['alert', 'Usage'],
+    ['aspect-ratio', 'Usage with Image'],
+    ['badge', 'Usage'],
+    ['breadcrumbs', 'Usage'],
+    ['chip', 'Group selection and removal'],
+    ['empty', 'Usage'],
+    ['fast-list', 'Usage'],
+    ['kbd', 'Usage'],
+    ['skeleton', 'Usage'],
     ['card', 'Anatomy'],
     ['checkbox', 'Headless usage'],
     ['switch', 'Headless usage'],

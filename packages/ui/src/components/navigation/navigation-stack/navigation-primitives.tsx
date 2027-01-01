@@ -1,4 +1,5 @@
 import { htmlTemplates } from '../../../styling/html/htmlHosts'
+import { mergeRenderElementProps } from '../../../styling/mergeRenderElementProps'
 const HostSpan = htmlTemplates.span.type
 
 import { containsLinkSelection } from '../../../runtime/ports/navigation-focus'
@@ -13,6 +14,7 @@ export {
   useWindowDimensions,
 } from '../../../styling/ports/web-navigation'
 import {
+  cloneElement,
   createElement,
   forwardRef,
   useRef,
@@ -62,7 +64,20 @@ export function PortraitImage({
 export const hideSearchKeyboard:
   | ((row: ComponentRef<Primitives['View']>, restoring?: boolean) => boolean)
   | undefined = undefined
-type LinkProps = ComponentPropsWithoutRef<Primitives['Pressable']> & { href?: string }
+type LinkProps = ComponentPropsWithoutRef<Primitives['Pressable']> & {
+  href?: string
+  render?: ReactElement
+}
+
+function RouterLink({
+  linkElement,
+  ...props
+}: ComponentProps<'a'> & { linkElement: ReactElement<ComponentProps<'a'>> }) {
+  return cloneElement(
+    linkElement,
+    mergeRenderElementProps(linkElement.props, props, props.children)
+  )
+}
 
 type LinkComponent = ForwardRefExoticComponent<
   LinkProps & RefAttributes<ComponentRef<Primitives['Pressable']>>
@@ -74,6 +89,11 @@ export const Pressable: LinkComponent = forwardRef<
   const heldMouseLink = useRef(false)
   const primaryMouse = useRef(false)
   const { onLongPress, onPressIn, onPress } = props
+  if (props.render) {
+    const { render, ...rest } = props
+    const host = { linkHost: { component: RouterLink, element: render } }
+    return <web.Pressable {...rest} {...host} ref={ref} />
+  }
   if (!props.href || !onLongPress) return <web.Pressable {...props} ref={ref} />
 
   // The tab navigator supplies a long-press emitter even for links with no listener.

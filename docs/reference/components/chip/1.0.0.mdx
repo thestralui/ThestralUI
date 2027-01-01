@@ -7,8 +7,7 @@ package: chip
 ---
 
 A `Chip` represents one choice. Use a `TagGroup` for a set of choices that
-share a selection state and wrap as space changes. Import them from the private
-workspace package `@thestralui/private-ui/chip`.
+share a selection state and wrap as space changes. Import both from `thestralui`.
 
 ## Topic filters
 
@@ -30,7 +29,7 @@ callback receives the value to remove from your list of children.
 
 ```tsx
 import { useState } from 'react'
-import { Chip, TagGroup } from '@thestralui/private-ui/chip'
+import { Chip, TagGroup } from 'thestralui'
 
 export function TopicFilters() {
   const [topics, setTopics] = useState(['Design', 'Travel', 'Music'])
@@ -74,8 +73,7 @@ To show a close button, pass `onRemove` to the chip and have the callback
 remove it from your rendered content.
 
 ```tsx
-import { Chip } from '@thestralui/private-ui/chip'
-import { Text } from 'thestralui'
+import { Chip, Text } from 'thestralui'
 
 <Chip defaultSelected icon={<Text>★</Text>}>
   Starred
@@ -92,7 +90,7 @@ or a compact filter button on iOS. Use `native="ios"` or `native="android"` to
 opt in on one platform. The same selection and disabled props apply.
 
 ```tsx
-import { Chip } from '@thestralui/private-ui/chip'
+import { Chip } from 'thestralui'
 
 export function FavoritesFilter({ onChange }: { onChange: (selected: boolean) => void }) {
   return (
@@ -126,4 +124,141 @@ Set `size` on the group to size all its chips or on one chip for a local
 override. Colors follow the surrounding light, dark or nested theme.
 Set `disabled` on a group or a chip to disable selection and removal.
 
-<PropsTable inherits="style view accessibility events" data={[]} />
+## Chip props
+
+<PropsTable
+  component="Chip"
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'value',
+      type: 'string',
+      description: "Identify a chip within a group using a unique, nonempty string.",
+    },
+    {
+      name: 'selected',
+      type: 'boolean',
+      description: "Control the selection state of a standalone chip.",
+    },
+    {
+      name: 'defaultSelected',
+      type: 'boolean',
+      default: false,
+      description: "Set the initial selection for an uncontrolled chip.",
+    },
+    {
+      name: 'onSelectedChange',
+      type: '(selected: boolean) => void',
+      description: "Receive the next selection state.",
+    },
+    {
+      name: 'onRemove',
+      type: '() => void',
+      description: "Add a second button and handle removal.",
+    },
+    {
+      name: 'removeLabel',
+      type: 'string',
+      description: "Name the remove button in the current language.",
+    },
+    {
+      name: 'messages',
+      type: "GetProps<typeof Chip>['messages']",
+      description: "Customize the remove label formatter and visible mark.",
+    },
+    {
+      name: 'icon',
+      type: 'ReactNode',
+      description: "Place decorative content before the label.",
+    },
+    {
+      name: 'trailingIcon',
+      type: 'ReactNode',
+      description: "Place decorative content after the label.",
+    },
+    {
+      name: 'native',
+      type: "NativeValue<'mobile' | 'ios' | 'android'>",
+      description: "Choose a system filter for a text-only chip on a supported device.",
+    },
+    {
+      name: 'systemImage',
+      type: 'string',
+      description: "Name the leading symbol for a system filter.",
+    },
+    {
+      name: 'disclosure',
+      type: 'boolean',
+      description: "Show a trailing chevron inside the system filter.",
+    },
+    {
+      name: 'size',
+      type: 'ComponentSize',
+      description: "Choose a size or inherit it from the group.",
+    },
+    {
+      name: 'dir',
+      type: "'ltr' | 'rtl'",
+      description: "Override the reading direction.",
+    },
+    {
+      name: 'ref',
+      type: 'Ref<ThestralUIElement>',
+      description: "Access the chip host.",
+    },
+  ]}
+/>
+
+## TagGroup props
+
+<PropsTable
+  component="TagGroup"
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'type',
+      type: "GetProps<typeof TagGroup>['type']",
+      description: "Choose single for one value or multiple for an array of values. Multiple selection is the default.",
+    },
+    {
+      name: 'value',
+      type: 'string | string[]',
+      description: "Control the selected values. A single selection uses an empty string when cleared.",
+    },
+    {
+      name: 'defaultValue',
+      type: 'string | string[]',
+      description: "Set the initial selection for an uncontrolled group.",
+    },
+    {
+      name: 'onValueChange',
+      type: "GetProps<typeof TagGroup>['onValueChange']",
+      description: "Receive a string for single selection or a string array for multiple selection.",
+    },
+    {
+      name: 'onRemove',
+      type: '(value: string) => void',
+      description: "Receive the value of the chip to remove.",
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      description: "Disable all selection and removal actions.",
+    },
+    {
+      name: 'size',
+      type: 'ComponentSize',
+      description: "Choose a common size for the chips.",
+    },
+    {
+      name: 'dir',
+      type: "'ltr' | 'rtl'",
+      description: "Set the reading direction for layout and arrow keys.",
+    },
+    {
+      name: 'ref',
+      type: 'Ref<ThestralUIElement>',
+      description: "Access the group host.",
+    },
+  ]}
+/>

@@ -6,8 +6,7 @@ import { Activity, createRef, type Ref } from 'react'
 import { View } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
-import { FastList } from '@thestralui/private-ui/fast-list'
-import type { FastListProps } from '@thestralui/private-ui/fast-list'
+import { FastList, type FastListProps } from 'thestralui'
 import type { FastListRef } from '../../packages/ui/src/components/layout/fast-list/fast-list.types'
 
 const { scrollToEnd, scrollToOffset, scrollToIndex, native, firstPosition } = vi.hoisted(

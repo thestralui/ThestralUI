@@ -19,9 +19,9 @@ Scroll through 64 checkpoints, or switch to the horizontal route and scroll left
 </div>
 <script type="module" src="/assets/examples/fast-list.js" />
 
-## Workspace setup
+## Web setup
 
-Declare `@thestralui/private-ui` as `workspace:*` in the consuming app and install its optional recycler peer. Pass the workspace renderer as `renderList`.
+Install Legend List in the app that renders the list. Pass its web component and item hook together as `renderList`.
 
 ```sh
 bun add @legendapp/list@3.9.2
@@ -30,10 +30,10 @@ bun add @legendapp/list@3.9.2
 ## Usage
 
 ```tsx
-import { FastList } from '@thestralui/private-ui/fast-list'
-import * as renderList from '@thestralui/private-ui/legend-list'
-import { Text, YStack } from 'thestralui'
+import { LegendList as List, useIsLastItem } from '@legendapp/list/react'
+import { FastList, Text, YStack } from 'thestralui'
 
+const renderList = { List, useIsLastItem }
 const checkpoints = Array.from({ length: 64 }, (_, index) => `Checkpoint ${index + 1}`)
 
 export function Route() {
@@ -45,7 +45,7 @@ export function Route() {
       keyExtractor={(name) => name}
       estimatedItemSize={40}
       renderItem={({ item }) => (
-        <YStack minH={40} justify="center">
+        <YStack minHeight={40} justifyContent="center">
           <Text>{item}</Text>
         </YStack>
       )}
@@ -65,6 +65,247 @@ Use `horizontal` with `dir="rtl"` for a route that starts at the right edge. Sup
 On web, the example marks each rendered row as a `listitem` inside a `list`. It sets `aria-posinset` to the one-based data index and `aria-setsize` to the total number of checkpoints. This gives the screen reader each row’s place in the full route as the mounted rows change.
 
 For pull-to-refresh on a vertical list, pass `onRefresh` and a controlled `refreshing` value. Set `refreshing` while the request is in flight and clear it when the request settles. A touch user on web can pull down from the top of the list.
+
+## Data and rendering
+
+`Item` is the element type of `data`. The list passes the item, its index,
+the full data array, the item type and any extra data to `renderItem`.
+
+<PropsTable
+  component="FastList"
+  inherits="native accessibility"
+  data={[
+    {
+      name: 'data',
+      type: 'readonly Item[]',
+      required: true,
+      description: "Supply items in reading order.",
+    },
+    {
+      name: 'renderItem',
+      type: '(row: ListRow<Item>) => ReactNode',
+      required: true,
+      description: "Render the current item in a reusable cell.",
+    },
+    {
+      name: 'renderList',
+      type: 'WebRenderer | NativeRenderer',
+      required: true,
+      description: "Supply the list implementation and its item hook for the current platform.",
+    },
+    {
+      name: 'keyExtractor',
+      type: '(item: Item, index: number) => string',
+      description: "Identify each item with a stable key.",
+    },
+    {
+      name: 'extraData',
+      type: 'unknown',
+      description: "Provide values outside the data array that affect row rendering.",
+    },
+    {
+      name: 'getItemType',
+      type: '(item: Item, index: number) => string | undefined',
+      description: "Group cells with similar structures for reuse.",
+    },
+    {
+      name: 'estimatedItemSize',
+      type: 'number',
+      description: "Estimate row height or horizontal item width before measurement.",
+    },
+    {
+      name: 'getFixedItemSize',
+      type: '(item: Item, index: number, type: string | undefined) => number | undefined',
+      description: "Return a known extent including the separator, or undefined for a measured cell.",
+    },
+    {
+      name: 'ListHeaderComponent',
+      type: 'Supplement',
+      description: "Supply a component or element before the first item.",
+    },
+    {
+      name: 'ListFooterComponent',
+      type: 'Supplement',
+      description: "Supply a component or element after the last item.",
+    },
+    {
+      name: 'ItemSeparatorComponent',
+      type: 'ComponentType<{ leadingItem: Item }> | null',
+      description: "Render between items. Pass null to remove the default divider.",
+    },
+    {
+      name: 'style',
+      type: 'CSSProperties & ViewStyle',
+      description: "Size and style the scroll viewport.",
+    },
+    {
+      name: 'horizontal',
+      type: 'boolean',
+      description: "Arrange items in a horizontal rail.",
+    },
+    {
+      name: 'dir',
+      type: "'ltr' | 'rtl'",
+      description: "Override the reading direction.",
+    },
+  ]}
+/>
+
+## Scroll position and events
+
+<PropsTable
+  component="FastList"
+  data={[
+    {
+      name: 'ref',
+      type: 'Ref<FastListRef>',
+      description: "Access scrollToIndex and scrollToOffset.",
+    },
+    {
+      name: 'refScrollView',
+      type: "GetProps<typeof FastList>['refScrollView']",
+      description: "Access the scroll host.",
+    },
+    {
+      name: 'initialScrollAtEnd',
+      type: 'boolean',
+      description: "Start at the end of the list.",
+    },
+    {
+      name: 'initialScrollIndex',
+      type: 'number | IndexTarget',
+      description: "Start at an item, optionally specifying its alignment and offset.",
+    },
+    {
+      name: 'initialScrollOffset',
+      type: 'number',
+      description: "Set the initial distance from the start.",
+    },
+    {
+      name: 'snapToIndices',
+      type: 'number[]',
+      description: "Identify zero-based item positions where scrolling should settle.",
+    },
+    {
+      name: 'indicatorStyle',
+      type: "'black' | 'white' | 'default'",
+      description: "Override the automatic scroll indicator appearance.",
+    },
+    {
+      name: 'showsHorizontalScrollIndicator',
+      type: 'boolean',
+      description: "Show the horizontal scroll indicator.",
+    },
+    {
+      name: 'showsVerticalScrollIndicator',
+      type: 'boolean',
+      description: "Show the vertical scroll indicator.",
+    },
+    {
+      name: 'scrollControls',
+      type: "GetProps<typeof FastList>['scrollControls']",
+      description: "Label previous and next actions on wide web layouts. Choose overlay or below for their placement.",
+    },
+    {
+      name: 'onLoad',
+      type: '(info: { elapsedTimeInMs: number }) => void',
+      description: "Receive the time to the initial list layout.",
+    },
+    {
+      name: 'onScroll',
+      type: 'ScrollHandler',
+      description: "Read the content offset, content size and viewport dimensions during scrolling.",
+    },
+    {
+      name: 'scrollEventThrottle',
+      type: 'number',
+      description: "Control how frequently the renderer reports scroll events.",
+    },
+    {
+      name: 'onScrollBeginDrag',
+      type: 'ScrollHandler',
+      description: "Respond when a drag begins.",
+    },
+    {
+      name: 'onScrollEndDrag',
+      type: 'ScrollHandler',
+      description: "Respond when the user releases a drag.",
+    },
+    {
+      name: 'onMomentumScrollEnd',
+      type: 'ScrollHandler',
+      description: "Respond when momentum scrolling settles.",
+    },
+    {
+      name: 'onEndReached',
+      type: '((info: { distanceFromEnd: number }) => void) | null',
+      description: "Load more items when the viewport approaches the end.",
+    },
+    {
+      name: 'onEndReachedThreshold',
+      type: 'number | null',
+      description: "Set the end threshold in viewport lengths.",
+    },
+    {
+      name: 'onRefresh',
+      type: '() => void',
+      description: "Start a refresh when the reader pulls down from the top.",
+    },
+    {
+      name: 'refreshing',
+      type: 'boolean',
+      description: "Keep the refresh indicator active while a request is in flight.",
+    },
+  ]}
+/>
+
+## Accessibility and paging
+
+<PropsTable
+  component="FastList"
+  data={[
+    {
+      name: 'accessibilityLabel',
+      type: 'string',
+      description: "Name the scroll region.",
+    },
+    {
+      name: 'accessibilityPageIndex',
+      type: 'number',
+      description: "On native, expose the selected cell alongside a separate adjustable pager.",
+    },
+    {
+      name: 'accessibilityScrollMode',
+      type: "'all' | 'window' | { pageSize: number }",
+      description: "Choose how Android readers navigate a fixed-width horizontal rail.",
+    },
+    {
+      name: 'autoHeightPageIndex',
+      type: 'number',
+      description: "Size an Android horizontal pager to a full-width item. Omit while dragging.",
+    },
+    {
+      name: 'selectedTabIndex',
+      type: 'number',
+      description: "Reveal the selected tab after a selection change on Android.",
+    },
+    {
+      name: 'selectedTabOffset',
+      type: 'number',
+      description: "Set the measured logical offset for the selected Android tab group.",
+    },
+    {
+      name: 'loadingPlaceholder',
+      type: 'ReactElement',
+      description: "Show a noninteractive preview until an Android horizontal list lays out its first page.",
+    },
+    {
+      name: 'initialContentReady',
+      type: 'boolean',
+      description: "Keep the Android preview visible until the initial cell reports a display or an error.",
+    },
+  ]}
+/>
 
 ## FlatList benchmark
 

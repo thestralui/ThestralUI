@@ -20,14 +20,6 @@ export function SwipeActionRow({ fallback, onOpen }: SwipeActionProps) {
   return <>{fallback(onOpen)}</>
 }
 
-// These web-only actions accept provider overrides without requiring new keys
-// from applications that supply their own message catalog.
-const moveLabels = {
-  'card.move': 'Move',
-  'card.cancelMove': 'Cancel move',
-  'card.dropHere': 'Drop here',
-}
-
 const useCardMove = /* @__PURE__ */ createUseCardMove(() => cardMoveHost)
 
 function CardMoveAction({
@@ -46,8 +38,7 @@ function CardMoveAction({
     onDrop,
     onDragChange,
   })
-  const messages: ReturnType<typeof useMessages> & Partial<typeof moveLabels> =
-    useMessages()
+  const messages = useMessages()
 
   // A separate control leaves any existing links or controls in the card
   // accessible. Reserve a row only while the action is visible so a long
@@ -79,7 +70,7 @@ function CardMoveAction({
             }
       }
     >
-      <Text id={label + '-action'}>{messages[action] ?? moveLabels[action]}</Text>
+      <Text id={label + '-action'}>{messages[action]}</Text>
     </ButtonFrame>
   )
 }

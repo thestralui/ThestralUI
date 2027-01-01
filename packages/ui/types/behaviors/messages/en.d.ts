@@ -72,6 +72,9 @@ declare const english: {
     'badge.overflow': string;
     'breadcrumbs.label': string;
     'breadcrumbs.overflow': string;
+    'card.move': string;
+    'card.cancelMove': string;
+    'card.dropHere': string;
     'chip.remove': string;
     'chip.removeTag': string;
     'skeleton.loading': string;

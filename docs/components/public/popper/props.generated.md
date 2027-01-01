@@ -78,7 +78,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `onHoverReference?` | `((event: unknown) => void) \| undefined` |
 | `onLeaveReference?` | `(() => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
-| `placement?` | `"top" \| "bottom" \| "left" \| "right" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| undefined` |
+| `placement?` | `"top" \| "bottom" \| "left" \| "right" \| "top-end" \| "top-start" \| "bottom-start" \| "bottom-end" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| undefined` |
 | `refs?` | `{ setReference(host: ThestralUIElement \| ReferenceType \| null): void; setFloating(host: ThestralUIElement \| null): void; reference: RefObject<ThestralUIElement \| ReferenceType \| null>; floating: RefObject<ThestralUIElement \| null>; } \| undefined` |
 | `scope?` | `string \| undefined` |
 | `strategy?` | `Strategy \| undefined` |
@@ -144,7 +144,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `isPositioned` | `boolean` |
 | `middlewareData` | `{ arrow?: (Partial<Coords> & { centerOffset: number; }) \| undefined; checkFloating?: { hasFloating: boolean; } \| undefined; transformOrigin?: { x: string; y: string; } \| undefined; hide?: { referenceHidden?: boolean \| undefined; } \| undefined; viewportBounds?: { maxWidth?: number \| undefined; maxHeight?: number \| undefined; } \| undefined; measurement?: { opening: symbol; reference: unknown; floating: unknown; } \| undefined; }` |
 | `open` | `boolean` |
-| `placement` | `"top" \| "bottom" \| "left" \| "right" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end" \| "left-start" \| "left-end" \| "right-start" \| "right-end"` |
+| `placement` | `"top" \| "bottom" \| "left" \| "right" \| "top-end" \| "top-start" \| "bottom-start" \| "bottom-end" \| "left-start" \| "left-end" \| "right-start" \| "right-end"` |
 | `refs` | `{ setReference(host: ThestralUIElement \| ReferenceType \| null): void; setFloating(host: ThestralUIElement \| null): void; reference: RefObject<ThestralUIElement \| ReferenceType \| null>; floating: RefObject<ThestralUIElement \| null>; }` |
 | `strategy` | `Strategy` |
 | `update` | `() => void` |

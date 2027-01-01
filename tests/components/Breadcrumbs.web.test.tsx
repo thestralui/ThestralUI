@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
 
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react'
-import { Breadcrumbs, type BreadcrumbsProps } from '@thestralui/private-ui/breadcrumbs'
+import { Breadcrumbs, type BreadcrumbsProps } from 'thestralui'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'

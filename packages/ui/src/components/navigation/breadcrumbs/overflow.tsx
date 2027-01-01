@@ -132,11 +132,11 @@ export function Overflow({ items, label, size, dir }: OverflowProps) {
             {...(dir === 'rtl' ? { right: 0 } : { left: 0 })}
           >
             {items.map((item, index) => {
-              const disabled = item.href === undefined && !item.onPress
+              const disabled = item.href === undefined && !item.onPress && !item.render
               return (
                 <Choice
                   key={index}
-                  {...destinationProps(item)}
+                  {...destinationProps(item, true)}
                   role="menuitem"
                   tabIndex={-1}
                   aria-label={item.accessibilityLabel}
@@ -145,7 +145,7 @@ export function Overflow({ items, label, size, dir }: OverflowProps) {
                   onPress={() => {
                     if (disabled) return
                     dismiss()
-                    item.onPress?.()
+                    if (!item.render) item.onPress?.()
                   }}
                 >
                   {item.label}

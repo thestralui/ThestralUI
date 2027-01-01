@@ -1,12 +1,11 @@
 import { render } from '@testing-library/react-native'
-import { Badge } from '@thestralui/private-ui/badge'
 import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   getNativeCapabilities,
   ThestralUIProvider,
 } from 'thestralui/styling'
-import { ListItem } from 'thestralui'
+import { Badge, ListItem } from 'thestralui'
 import { expect, test } from 'vitest'
 
 test('a dark count pairs a compact Material error surface with on-error ink', () => {

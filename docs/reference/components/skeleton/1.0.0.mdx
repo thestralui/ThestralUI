@@ -15,15 +15,14 @@ demoName: Skeleton
   </div>
 </div>
 
-<script type="module" src="/assets/reference/skeleton.js"></script>
+<script type="module" src="/assets/examples/skeleton.js"></script>
 
 ## Usage
 
-Import `Skeleton` from the private workspace package `@thestralui/private-ui/skeleton`. Replace the placeholder with the content when the request completes.
+Replace the placeholder with the content when the request completes.
 
 ```tsx
-import { Skeleton } from '@thestralui/private-ui/skeleton'
-import { Paragraph } from 'thestralui'
+import { Paragraph, Skeleton } from 'thestralui'
 
 export function ArticleSummary({ summary }: { summary?: string }) {
   return summary === undefined ? (
@@ -36,14 +35,40 @@ export function ArticleSummary({ summary }: { summary?: string }) {
 
 ## Shapes and sizing
 
-| Prop | Default | Behavior |
-| --- | --- | --- |
-| `shape` | `"rect"` | Use `"circle"` for an avatar, `"rect"` for a block, or `"text"` for one or more lines. |
-| `size` | `"4"` | Sets the circle diameter, rectangle height, or height of each text line. Pass a named size, a size token, or a numeric dimension. |
-| `lines` | `1` | Sets the number of rows for `"text"`. With multiple rows, the last one fills 70% of the width and aligns with the reading edge. |
-| `dir` | `DirectionProvider`, then `"ltr"` | Set `"ltr"` or `"rtl"` to override the reading direction. The shimmer follows this direction. |
-
-<PropsTable inherits="style view accessibility events" data={[]} />
+<PropsTable
+  component="Skeleton"
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'shape',
+      type: "'circle' | 'rect' | 'text'",
+      default: 'rect',
+      description: "Choose a circle for an avatar, a rectangle for a block or text for a paragraph.",
+    },
+    {
+      name: 'size',
+      type: "GetProps<typeof Skeleton>['size']",
+      default: '4',
+      description: "Set the circle diameter, rectangle height or height of each line.",
+    },
+    {
+      name: 'lines',
+      type: 'number',
+      default: 1,
+      description: "Choose how many text rows to draw. For multiple rows, the last row fills 70% of the width.",
+    },
+    {
+      name: 'dir',
+      type: "'ltr' | 'rtl'",
+      description: "Override the reading direction for the rows and shimmer.",
+    },
+    {
+      name: 'children',
+      type: 'undefined',
+      description: "Render the loaded content in place of the placeholder.",
+    },
+  ]}
+/>
 
 The named sizes `"xs"`, `"sm"`, `"md"`, `"lg"`, and `"xl"` map to the `"2"`, `"3"`, `"4"`, `"6"`, and `"8"` size tokens respectively. Rectangles and text use the available width by default. Use a width prop to match the content you expect.
 

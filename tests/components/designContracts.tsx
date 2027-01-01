@@ -1,4 +1,3 @@
-import { Chip } from '@thestralui/private-ui/chip'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -79,9 +78,7 @@ type NativeExports<Entry> = {
     : never
 }[keyof Entry & Capitalize<string>]
 type RequiredRows = Exclude<
-  | NativeExports<typeof UI>
-  | NativeExports<typeof import('thestralui/unstyled')>
-  | NativeExports<typeof import('@thestralui/private-ui/chip')>,
+  NativeExports<typeof UI> | NativeExports<typeof import('thestralui/unstyled')>,
   'DialogProvider' | 'PopoverContextProvider' | 'SelectProvider' | 'TabsProvider'
 >
 
@@ -241,7 +238,7 @@ function controls(android: boolean) {
     CardFrame: card(<UI.CardFrame />),
     Checkbox: control(<UI.Checkbox />, input),
     CheckboxFrame: control(<UI.CheckboxFrame />, input),
-    Chip: control(<Chip value="a">Saved</Chip>, action),
+    Chip: control(<UI.Chip value="a">Saved</UI.Chip>, action),
     Collapsible: control(
       <UI.Collapsible>
         <UI.Collapsible.Trigger>

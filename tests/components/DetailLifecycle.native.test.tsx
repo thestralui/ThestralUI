@@ -10,13 +10,13 @@ import {
   ThestralUIProvider,
 } from 'thestralui/styling'
 import { Glass } from 'thestralui/glass'
-import { FastList } from '@thestralui/private-ui/fast-list'
 import { PortalProvider } from 'thestralui/unstyled'
 import { Sheet } from '@thestralui/ui/components/overlays/sheet/index'
 import { Activity, Profiler } from 'react'
 import Renderer, { act } from 'react-test-renderer'
 import {
   Button,
+  FastList,
   Input,
   ListItem,
   ScrollView,

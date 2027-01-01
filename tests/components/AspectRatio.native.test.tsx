@@ -1,4 +1,4 @@
-import { AspectRatio } from '@thestralui/private-ui/aspect-ratio'
+import { AspectRatio } from 'thestralui'
 import { defaultConfig } from 'thestralui/presets/v6'
 import { supportsDynamicColorIOS } from 'thestralui/styling'
 import { createThestralUI, Theme, ThestralUIProvider, View } from 'thestralui/styling'
