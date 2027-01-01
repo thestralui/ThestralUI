@@ -138,7 +138,7 @@ export function installBindings() {
     isTV: ConstantsindexHost.isTV,
   })
   bindRuntimeHookPortsCommon({
-    getDefaultDirection: defaultDirectionHost.getDefaultDirection,
+    useDefaultDirection: defaultDirectionHost.useDefaultDirection,
     readClock: timingsHost.readClock,
     LayoutMeasurementController: LayoutindexHost.LayoutMeasurementController,
     registerLayoutNode: LayoutindexHost.registerLayoutNode,

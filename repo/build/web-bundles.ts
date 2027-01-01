@@ -314,7 +314,7 @@ for (const { id, key, receiver } of slots) {
     receiver.endsWith('/runtime/overlay/focus') ||
     [
       'useResponderEvents',
-      'getDefaultDirection',
+      'useDefaultDirection',
       'flushSync',
       'useEscapeKeydown',
       'ThestralUIProvider',

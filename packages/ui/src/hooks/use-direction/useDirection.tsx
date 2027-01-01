@@ -1,6 +1,6 @@
 // forked from https://github.com/radix-ui/primitives/blob/main/packages/react/direction/src/Direction.tsx
 
-import { getDefaultDirection } from '../../runtime/hook-ports'
+import { useDefaultDirection } from '../../runtime/hook-ports'
 import * as React from 'react'
 
 type Direction = 'ltr' | 'rtl'
@@ -24,10 +24,12 @@ export function useDirection(
 export function useDirection(localDir?: Direction, fallback?: Direction): Direction
 export function useDirection(
   localDir?: Direction,
-  fallback: Direction | null = getDefaultDirection()
+  fallback?: Direction | null
 ): Direction | undefined {
   const globalDir = React.useContext(DirectionContext)
-  return localDir || globalDir || fallback || undefined
+  const override = localDir ?? globalDir ?? fallback
+  const inherited = useDefaultDirection(override === undefined)
+  return override === undefined ? inherited : (override ?? undefined)
 }
 
 export const Provider: React.FC<DirectionProviderProps> = DirectionProvider
