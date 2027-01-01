@@ -24,9 +24,12 @@ test('handles nested file drags and same-file keyboard selection', async ({ page
     return dt
   })
   await target.dispatchEvent('dragenter', { dataTransfer: transfer })
+  await expect(target).toHaveCSS('border-top-style', 'solid')
   await trigger.dispatchEvent('dragenter', { dataTransfer: transfer })
   await trigger.dispatchEvent('dragleave', { dataTransfer: transfer })
+  await expect(target).toHaveCSS('border-top-style', 'solid')
   await target.dispatchEvent('drop', { dataTransfer: transfer })
+  await expect(target).toHaveCSS('border-top-style', 'dashed')
   await expect(result).toHaveText('Changes 3')
   await expect(page.getByText(/فاتورة.pdf/)).toBeVisible()
   const system = page.getByTestId('file-system')

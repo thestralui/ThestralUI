@@ -205,3 +205,23 @@ test('ignores second launches and discards disabled and unmounted completions', 
   await act(async () => second.resolve({ status: 'cancelled' }))
   expect(cancel).not.toHaveBeenCalled()
 })
+
+test('shows friendly type hints and localized file sizes without changing the filters', () => {
+  const view = render(
+    wrap(
+      <FilePicker
+        label="Receipts"
+        locale="en-US"
+        native={false}
+        accept={['application/pdf']}
+        defaultValue={[file('Invoice.pdf', 1532)]}
+      />
+    )
+  )
+  expect(view.getByText(/PDF$/)).toBeVisible()
+  expect(view.getByText('1.5 KB')).toBeVisible()
+  expect(view.container.querySelector('input[type=file]')).toHaveAttribute(
+    'accept',
+    'application/pdf'
+  )
+})

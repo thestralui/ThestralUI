@@ -3,7 +3,7 @@
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { isWeb } from '../../../runtime/environment'
 import { AttachmentControl, fileLimit } from '../attachments'
-import { acceptsType, mime } from './file-picker.model'
+import { acceptsType, mime, typeHint } from './file-picker.model'
 import type { FilePickerProps } from './file-picker.types'
 
 export function FilePicker(props: FilePickerProps) {
@@ -17,7 +17,7 @@ export function FilePicker(props: FilePickerProps) {
       request={{ types, limit }}
       types={types}
       accepts={(asset) => acceptsType(types, asset.mimeType)}
-      hint={types.includes('*/*') ? undefined : types.join(', ')}
+      hint={types.includes('*/*') ? undefined : types.map(typeHint).join(', ')}
       drop={isWeb && props.dropZone !== false ? drop : undefined}
       action={choose}
       adapter="thestralui/file-picker/expo"

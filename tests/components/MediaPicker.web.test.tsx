@@ -50,6 +50,7 @@ test('shows accepted media and removes only the selected ID', async () => {
   expect(choose).toHaveBeenCalledExactlyOnceWith({ kind: 'both', limit: 100 })
   expect(change).toHaveBeenCalledExactlyOnceWith([video, photo])
   expect(view.getByText('٠١:١١')).toBeVisible()
+  expect(view.getAllByRole('button').at(-1)).toHaveAccessibleName('Journal')
   expect(view.container.querySelector('img')).toHaveAttribute(
     'src',
     photo.source === 'device' ? photo.uri : ''

@@ -6,6 +6,8 @@ import { numberFormat } from '../../../runtime/numberFormat.model'
 import { files } from '../../../runtime/ports/files'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
+import { useControlTypography } from '../../../styling/typography/useControlTypography'
+import { AttachmentIcon } from '../attachments/attachment-icon'
 import { AttachmentControl, fileLimit, type PickedAsset } from '../attachments'
 import { Image } from '../image/image.parts'
 import { mediaKind } from './media-picker.model'
@@ -25,34 +27,52 @@ function Thumbnail({ asset, locale }: { asset: PickedAsset; locale?: string }) {
     { minimumIntegerDigits: 2, useGrouping: false },
     locale ?? pageLanguage?.()
   )
-  return image ? (
-    src ? (
-      <Image
-        src={src}
-        alt=""
-        accessible={false}
-        objectFit="cover"
-        width={88}
-        height={88}
-        borderRadius={8}
-      />
-    ) : null
-  ) : (
+  const caption = useControlTypography('footnote')
+  return (
     <View
-      backgroundColor="color/8"
-      alignSelf="flex-start"
+      backgroundColor="color/10"
       alignItems="center"
       justifyContent="center"
-      minHeight={80}
-      minWidth={88}
-      padding={8}
-      borderRadius={8}
+      height={128}
+      borderRadius={12}
+      overflow="hidden"
     >
-      <Text>{video}</Text>
-      {seconds !== null && (
-        <Text direction="ltr">
-          {format.format(Math.floor(seconds / 60)) + ':' + format.format(seconds % 60)}
-        </Text>
+      {image ? (
+        src ? (
+          <Image
+            src={src}
+            alt=""
+            accessible={false}
+            objectFit="cover"
+            width="100%"
+            height="100%"
+          />
+        ) : null
+      ) : (
+        <>
+          <AttachmentIcon name="video" />
+          <View
+            position="absolute"
+            bottom={8}
+            insetInlineEnd={8}
+            borderRadius={6}
+            backgroundColor="black/75"
+            paddingHorizontal={6}
+            paddingVertical={2}
+          >
+            <Text
+              {...caption.text}
+              color="white"
+              direction={seconds === null ? undefined : 'ltr'}
+            >
+              {seconds === null
+                ? video
+                : format.format(Math.floor(seconds / 60)) +
+                  ':' +
+                  format.format(seconds % 60)}
+            </Text>
+          </View>
+        </>
       )}
     </View>
   )

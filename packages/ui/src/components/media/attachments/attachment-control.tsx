@@ -12,6 +12,8 @@ import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
 import { FieldBoundary } from '../../forms/field/field-boundary'
+import { ControlSymbol } from '../icon/control-symbol'
+import { AttachmentIcon } from './attachment-icon'
 import type { AttachmentProps, PickedAsset } from './asset.types'
 import { SelectionList } from './selection-list'
 import { useChooser } from './use-chooser'
@@ -99,6 +101,52 @@ export function AttachmentControl<R extends { limit: number }>({
       begin(async () => ({ status: 'error', error: { code: 'unavailable' } }))
     }
   }
+  const tile = !!preview && !readOnly && !nativeInput
+  const title = failure ? retry : value.length && replace ? replace : action
+  const button = !nativeInput && !readOnly && (
+    <Button
+      {...target}
+      native={tile ? false : system}
+      testID={testID}
+      disabled={locked}
+      ref={(node) => {
+        controlRef.current = node
+      }}
+      onPress={activate}
+      {...(tile && {
+        variant: 'outlined',
+        flexDirection: 'column',
+        minHeight: 128,
+        width: '100%',
+        borderStyle: 'dashed',
+        borderRadius: 12,
+        paddingHorizontal: 6,
+      })}
+    >
+      {tile ? (
+        <>
+          <ControlSymbol name="plus" size={24} />
+          <Text {...text.text} textAlign="center" overflowWrap="anywhere">
+            {title}
+          </Text>
+        </>
+      ) : (
+        title
+      )}
+    </Button>
+  )
+  const list = (!!value.length || tile) && (
+    <SelectionList
+      assets={value}
+      locale={props.locale}
+      system={system}
+      disabled={locked}
+      readOnly={readOnly}
+      remove={remove}
+      preview={preview}
+      add={tile ? button : undefined}
+    />
+  )
   return (
     <FieldBoundary>
       <View
@@ -113,19 +161,21 @@ export function AttachmentControl<R extends { limit: number }>({
           if (!pending && !files?.containsFocus(event)) onBlur()
         }}
       >
+        {preview && list}
         <View
           ref={area}
           testID={testID && testID + '-target'}
           gap={8}
-          alignItems="flex-start"
-          {...(drop &&
+          display={tile ? 'none' : 'flex'}
+          alignItems={(drop || preview) && !readOnly ? 'center' : 'flex-start'}
+          {...((drop || (preview && nativeInput)) &&
             !readOnly && {
               padding: 16,
               borderRadius: 12,
               borderWidth: 1,
-              borderStyle: 'dashed',
+              borderStyle: hover ? 'solid' : 'dashed',
               borderColor: hover ? 'outline-color' : 'border-color',
-              backgroundColor: hover ? 'color/8' : 'transparent',
+              backgroundColor: hover ? 'color/12' : 'transparent',
             })}
         >
           {readOnly ? (
@@ -142,7 +192,13 @@ export function AttachmentControl<R extends { limit: number }>({
             </Text>
           ) : (
             <>
-              {!value.length && drop && <Text {...text.text}>{drop}</Text>}
+              {preview && nativeInput && <ControlSymbol name="plus" size={24} />}
+              {drop && <AttachmentIcon name="upload" />}
+              {drop && (
+                <Text {...text.text} textAlign="center" overflowWrap="anywhere">
+                  {hint ? drop + ' · ' + hint : drop}
+                </Text>
+              )}
               {FileInput && (
                 <FileInput
                   key={name}
@@ -160,21 +216,8 @@ export function AttachmentControl<R extends { limit: number }>({
                   }}
                 />
               )}
-              {!nativeInput && (
-                <Button
-                  {...target}
-                  native={system}
-                  testID={testID}
-                  disabled={locked}
-                  ref={(node) => {
-                    controlRef.current = node
-                  }}
-                  onPress={activate}
-                >
-                  {failure ? retry : value.length && replace ? replace : action}
-                </Button>
-              )}
-              {hint && (
+              {!tile && button}
+              {!drop && hint && (
                 <Text {...text.text} overflowWrap="anywhere">
                   {hint}
                 </Text>
@@ -182,17 +225,8 @@ export function AttachmentControl<R extends { limit: number }>({
             </>
           )}
         </View>
-        {value.length ? (
-          <SelectionList
-            assets={value}
-            locale={props.locale}
-            system={system}
-            disabled={locked}
-            readOnly={readOnly}
-            remove={remove}
-            preview={preview}
-          />
-        ) : props.emptyText && !message ? (
+        {!preview && list}
+        {!value.length && props.emptyText && !message ? (
           <Text {...text.text}>{props.emptyText}</Text>
         ) : null}
         {!!message && <Text {...text.text}>{message}</Text>}
