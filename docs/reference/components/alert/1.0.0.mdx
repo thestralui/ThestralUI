@@ -53,8 +53,12 @@ variant color or icon.
 
 ## Appearance and layout
 
-The banner pairs each variant’s background and text tokens in light, dark and
-nested themes. When defining your own colors, keep the text at a contrast ratio
+Alert uses the app’s matching variant theme, such as `light_warning` or
+`dark_warning`. An explicit `theme` on Alert takes precedence. Without a
+matching variant, success uses green, warning uses yellow and danger uses
+red. Info uses blue if the theme provides it, or the accent palette otherwise.
+
+When defining your own colors, keep the text at a contrast ratio
 of at least 4.5:1 against the banner. Use `size="sm"` to fit a short update
 into a compact row or `size="lg"` for a prominent message.
 The icon sits at the start, the action follows the message, and the dismiss

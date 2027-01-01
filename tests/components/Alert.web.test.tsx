@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { Alert, type AlertProps } from '@thestralui/private-ui/alert'
 import { defaultConfig } from 'thestralui/presets/v6'
-import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { createThestralUI, ThestralUIProvider, useThemeName } from 'thestralui/styling'
 import { fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 
@@ -68,3 +68,43 @@ test('keeps the action independent and dismisses without submitting the surround
   expect(onSubmit).not.toHaveBeenCalled()
   expect(app.queryByRole('status')).toBeNull()
 })
+
+test.each(['light', 'dark'] as const)(
+  'alerts use %s variant themes with preset color fallbacks',
+  (scheme) => {
+    const themed = createThestralUI({
+      ...defaultConfig,
+      themes: {
+        ...defaultConfig.themes,
+        light_warning: { background: '#fff4dc', color: '#3c250c' },
+        dark_warning: { background: '#372106', color: '#fff4dc' },
+      },
+    })
+    function Palette({ id }: { id: string }) {
+      return <span data-testid={id}>{useThemeName()}</span>
+    }
+    const view = render(
+      <ThestralUIProvider config={themed} defaultTheme={scheme}>
+        {(['info', 'success', 'danger', 'warning'] as const).map((variant) => (
+          <Alert key={variant} variant={variant} action={<Palette id={variant} />} />
+        ))}
+        <Alert variant="warning" theme="red" action={<Palette id="override" />} />
+      </ThestralUIProvider>
+    )
+    for (const [variant, hue] of [
+      ['success', 'green'],
+      ['info', 'accent'],
+      ['danger', 'red'],
+    ]) {
+      expect.soft(view.getByTestId(variant).textContent).toBe(scheme + '_' + hue)
+    }
+    expect.soft(view.getByTestId('warning').textContent).toBe(scheme + '_warning')
+    expect(view.getByTestId('override').textContent).toBe(scheme + '_red')
+    view.rerender(
+      <ThestralUIProvider config={config} defaultTheme={scheme}>
+        <Alert variant="warning" action={<Palette id="default" />} />
+      </ThestralUIProvider>
+    )
+    expect(view.getByTestId('default').textContent).toBe(scheme + '_yellow')
+  }
+)

@@ -10839,6 +10839,8 @@
         "scales the banner padding and lays out a row in the requested reading direction"
       ],
       "tests/components/Alert.web.test.tsx": [
+        "alerts use dark variant themes with preset color fallbacks",
+        "alerts use light variant themes with preset color fallbacks",
         "keeps the action independent and dismisses without submitting the surrounding form",
         "updates the live message and lets the caller choose its urgency"
       ],
