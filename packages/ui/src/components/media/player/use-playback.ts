@@ -26,6 +26,7 @@ function instance(startAt: number) {
     snapshot: { state: 'loading', seconds: startAt, duration: null } as Playback,
     pending: undefined as number | undefined,
     ended: false,
+    interrupted: false,
     lastReport: -Infinity,
     error: undefined as PlayerError | undefined,
   }
@@ -122,6 +123,7 @@ export function usePlayback(
   })
   useImperativeHandle(props.ref, () => ({ seekTo: seek }), [seek])
   useIsomorphicLayoutEffect(() => {
+    if (playing) media.interrupted = false
     if (playing && media.ended) {
       media.ended = false
       seek(0)
@@ -145,7 +147,8 @@ export function usePlayback(
     if (!live.current || media.error === error) return
     stop()
     // A denied autoplay must leave the mounted surface available for a user gesture.
-    if (error !== 'interrupted') media.error = error
+    if (error === 'interrupted') media.interrupted = true
+    else media.error = error
     props.onError?.(error)
     refresh()
   })
@@ -170,8 +173,10 @@ export function usePlayback(
   })
   const intent = useEvent((event: Parameters<EngineProps['onIntent']>[0]) => {
     if (event.revision !== revision || event.cause === 'command') return
-    if (event.cause === 'interruption') stop()
-    else if (event.cause === 'end') {
+    if (event.cause === 'interruption') {
+      media.interrupted = true
+      stop()
+    } else if (event.cause === 'end') {
       if (media.ended) return
       media.ended = true
       stop()
@@ -224,6 +229,7 @@ export function usePlayback(
     retry,
     attempt,
     error: media.error,
+    interrupted: media.interrupted && !playing,
     ended: media.ended,
     snapshot: media.snapshot,
   }

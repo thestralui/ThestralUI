@@ -37,6 +37,7 @@ export function Transport({ settings, video }: FrameProps) {
     retry,
     attempt,
     error,
+    interrupted,
     ended,
     snapshot,
   } = usePlayback(settings, video ? 'video' : 'audio', systemControls)
@@ -72,11 +73,13 @@ export function Transport({ settings, video }: FrameProps) {
     ? empty
     : error
       ? messages[error]
-      : busy
-        ? state === 'loading'
-          ? loading
-          : buffer
-        : ''
+      : interrupted
+        ? messages.interrupted
+        : busy
+          ? state === 'loading'
+            ? loading
+            : buffer
+          : ''
   const status = useStatus(message)
   const engine =
     source && !error && Engine ? <Engine key={source + ':' + attempt} {...host} /> : null
@@ -93,7 +96,7 @@ export function Transport({ settings, video }: FrameProps) {
       <Text {...labelStyle.text}>{label}</Text>
       {video ? video(engine, !engine || (!seconds && !playing)) : engine}
       {!!message && (
-        <Text {...text.text} aria-busy={!!source && !error && busy}>
+        <Text {...text.text} aria-busy={!!source && !error && !interrupted && busy}>
           {message}
         </Text>
       )}
