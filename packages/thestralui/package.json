@@ -214,6 +214,7 @@
     "./animations/motion": "./types/entries/animations/motion.js",
     "./avatar": "./types/entries/avatar.js",
     "./button": "./types/entries/button.js",
+    "./calendar": "./types/entries/calendar.js",
     "./card": "./types/entries/card.js",
     "./checkbox": "./types/entries/checkbox.js",
     "./collapsible": "./types/entries/collapsible.js",

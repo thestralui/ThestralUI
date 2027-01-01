@@ -20,6 +20,7 @@ export interface AdditionMessages {
   'kit.apply'?: string
   'kit.cancel'?: string
   'kit.close'?: string
+  'kit.loading'?: string
   'kit.next'?: string
   'kit.previous'?: string
   'picker.position'?: string

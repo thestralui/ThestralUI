@@ -10,6 +10,7 @@ export const demoLoaders = {
     require('./AnimatePresenceDemoFixture').AnimatePresenceDemoFixture,
   AvatarDemoFixture: () => require('./AvatarDemoFixture').AvatarDemoFixture,
   ButtonDemoFixture: () => require('./ButtonDemoFixture').ButtonDemoFixture,
+  CalendarCase: () => require('../usecases/CalendarCase').CalendarCase,
   CardDemoFixture: () => require('./CardDemoFixture').CardDemoFixture,
   CheckboxDemoFixture: () => require('./CheckboxDemoFixture').CheckboxDemoFixture,
   CollapsibleDemoFixture: () =>
