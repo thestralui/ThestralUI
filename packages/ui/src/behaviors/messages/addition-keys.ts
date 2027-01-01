@@ -8,6 +8,7 @@ export interface AdditionMessages {
   'kit.cancel'?: string
   'kit.clear'?: string
   'kit.close'?: string
+  'kit.empty'?: string
   'kit.loading'?: string
   'kit.next'?: string
   'kit.previous'?: string
@@ -15,4 +16,8 @@ export interface AdditionMessages {
   'page.go'?: string
   'page.next'?: string
   'page.previous'?: string
+  'tree.collapse'?: string
+  'tree.expand'?: string
+  'tree.level'?: string
+  'tree.retry'?: string
 }

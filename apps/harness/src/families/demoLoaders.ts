@@ -67,6 +67,7 @@ export const demoLoaders = {
   ToggleGroupDemoFixture: () =>
     require('./ToggleGroupDemoFixture').ToggleGroupDemoFixture,
   TooltipDemoFixture: () => require('./TooltipDemoFixture').TooltipDemoFixture,
+  TreeCase: () => require('../usecases/TreeCase').TreeCase,
   VisuallyHiddenDemoFixture: () =>
     require('./VisuallyHiddenDemoFixture').VisuallyHiddenDemoFixture,
   ZIndexStackDemoFixture: () =>

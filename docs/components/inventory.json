@@ -3999,6 +3999,22 @@
     ]
   },
   {
+    "id": "tree",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/tree:Tree"
+    ],
+    "doc": "docs/reference/components/tree/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/TreeFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Tree.web.test.tsx",
+      "tests/e2e/native/Tree.test.ts",
+      "tests/web/Tree.test.tsx"
+    ]
+  },
+  {
     "id": "visually-hidden",
     "owner": "thestral-ui",
     "exports": [
