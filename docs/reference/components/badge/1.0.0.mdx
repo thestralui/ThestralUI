@@ -26,10 +26,8 @@ accessible label keeps the full count.
 
 ## Usage
 
-Import Badge from its private workspace package.
-
 ```tsx
-import { Badge } from '@thestralui/private-ui/badge'
+import { Badge } from 'thestralui'
 
 export function ReviewLabel() {
   return <Badge variant="soft">In review</Badge>
@@ -43,7 +41,7 @@ Counts above 99 display `99+` by default. Pass your translation to
 and exposes “120 messages non lus” to screen readers.
 
 ```tsx
-import { Badge } from '@thestralui/private-ui/badge'
+import { Badge } from 'thestralui'
 
 export function UnreadMessages() {
   return (
@@ -62,7 +60,7 @@ VoiceOver receives the full count or the accessible label you supply.
 ```tsx
 import { decorateBadge } from '@thestralui/expo-ui/badge'
 import { Host, List, Text } from '@expo/ui/swift-ui'
-import { Badge } from '@thestralui/private-ui/badge'
+import { Badge } from 'thestralui'
 
 export function ReadingList({ saved }: { saved: number }) {
   return (
@@ -87,8 +85,7 @@ it. `top-end` follows the reading direction, placing the dot on the right in
 left-to-right layouts and on the left in right-to-left layouts.
 
 ```tsx
-import { Badge } from '@thestralui/private-ui/badge'
-import { Avatar, Paragraph, YStack } from 'thestralui'
+import { Avatar, Badge, Paragraph, YStack } from 'thestralui'
 
 export function PresenceAvatar() {
   return (
@@ -106,18 +103,60 @@ export function PresenceAvatar() {
 
 ## Props
 
-| Prop | Values | Behavior |
-| --- | --- | --- |
-| `variant` | `solid`, `soft`, `outline` | Defaults to `solid`. Choose a filled, muted or outlined surface. |
-| `size` | `small`, `medium`, `large` | Defaults to `medium`. Sizes the label and its frame, or the diameter of a dot. |
-| `children` | Text or a SwiftUI row | Supplies the visible label or the row that owns the count. |
-| `asChild` | Boolean | With SwiftUI setup on iOS, applies the count to a single SwiftUI `Text` or `Label` row. |
-| `count` | Number | Replaces the label with a count. Values over 99 display the overflow label. |
-| `overflowLabel` | String | Complete visible text for counts above 99. Defaults to `99+`. Assistive technology still receives the exact count. |
-| `dot` | Boolean | Draws a dot in place of the count or label. |
-| `placement` | `top-start`, `top-end` | Anchors the badge to a logical corner of its positioned ancestor. Omit it to keep the badge in the flow. |
-
-<PropsTable inherits="style view accessibility events" data={[]} />
+<PropsTable
+  component="Badge"
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'variant',
+      type: "FlatStyleValue<'solid' | 'soft' | 'outline'>",
+      default: 'solid',
+      description: "Choose a filled, muted or outlined badge.",
+    },
+    {
+      name: 'size',
+      type: "'small' | 'medium' | 'large'",
+      default: 'medium',
+      description: "Set the dimensions of a label or dot.",
+    },
+    {
+      name: 'children',
+      type: "GetProps<typeof Badge>['children']",
+      description: "Supply label content or a SwiftUI row to decorate.",
+    },
+    {
+      name: 'asChild',
+      type: "GetProps<typeof Badge>['asChild']",
+      description: "Apply the count to one SwiftUI Text or Label row on iOS.",
+    },
+    {
+      name: 'decorateBadge',
+      type: "GetProps<typeof Badge>['decorateBadge']",
+      description: "Pass the Expo UI badge decorator when using a SwiftUI row.",
+    },
+    {
+      name: 'count',
+      type: 'number',
+      description: "Replace the label with a count. Values above 99 use the overflow label.",
+    },
+    {
+      name: 'overflowLabel',
+      type: 'string',
+      description: "Translate the complete overflow text. The default catalog shows 99+ and the accessible name retains the exact count.",
+    },
+    {
+      name: 'dot',
+      type: 'boolean',
+      default: false,
+      description: "Display a dot instead of a count or label.",
+    },
+    {
+      name: 'placement',
+      type: "FlatStyleValue<'top-start' | 'top-end'>",
+      description: "Pin the badge to a logical corner of its positioned parent. Omit to keep it in the flow.",
+    },
+  ]}
+/>
 
 ## Accessibility
 

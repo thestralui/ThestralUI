@@ -192,6 +192,7 @@ function MapViewport({
   return (
     <View
       testID={testID}
+      position="relative"
       minHeight={requestedHeight}
       alignSelf="stretch"
       overflow="hidden"
@@ -200,7 +201,12 @@ function MapViewport({
     >
       {/* Android resolves absolute left as start. Longitude increases eastward
           in every locale. Keep the credits outside this coordinate system. */}
-      <View height={height} overflow="hidden" direction={isAndroid ? 'ltr' : undefined}>
+      <View
+        position="relative"
+        height={height}
+        overflow="hidden"
+        direction={isAndroid ? 'ltr' : undefined}
+      >
         {basemap && camera.raster && (
           <Image
             src={basemap.source}

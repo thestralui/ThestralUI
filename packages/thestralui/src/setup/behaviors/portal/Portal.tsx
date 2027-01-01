@@ -5,12 +5,8 @@ import { useDirection } from '@thestralui/ui/hooks/use-direction/index'
 import { ButtonNestingContext } from '@thestralui/ui/components/layout/stack/index'
 
 import { useIsomorphicLayoutEffect } from '../../constants/index'
-import {
-  ThestralUIRoot,
-  Theme,
-  useDidFinishSSR,
-  usePortalThemeState,
-} from '../../styling/index'
+import { PortalThemeRoot } from '@thestralui/ui/styling/theme/ThestralUIRoot'
+import { Theme, useDidFinishSSR, usePortalThemeState } from '../../styling/index'
 import { useStackedZIndex, ZIndexHardcodedContext } from '../z-index-stack/index'
 import * as React from 'react'
 import { createPortal } from '@thestralui/web/overlay/renderer'
@@ -52,7 +48,7 @@ export const Portal = React.memo((propsIn: PortalProps): React.ReactNode => {
       {destination &&
         createPortal(
           <ModalOwner.Provider value={owner}>
-            <ThestralUIRoot
+            <PortalThemeRoot
               ref={hostRef}
               theme={themeName}
               style={{
@@ -91,7 +87,7 @@ export const Portal = React.memo((propsIn: PortalProps): React.ReactNode => {
                   </ZIndexHardcodedContext.Provider>
                 ) as React.ReactNode
               )}
-            </ThestralUIRoot>
+            </PortalThemeRoot>
           </ModalOwner.Provider>,
           destination
         )}

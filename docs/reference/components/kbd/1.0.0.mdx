@@ -19,12 +19,11 @@ The command menu shortcut follows the keyboard on this device. Escape is a liter
 
 ## Usage
 
-Import `Kbd` from the private workspace package `@thestralui/private-ui/kbd`. Use text
-children for a literal keycap or pass an ordered list of key names to `keys`.
+Use text children for a literal keycap or pass an ordered list of key names to `keys`.
 Use `Mod` for the primary shortcut modifier.
 
 ```tsx
-import { Kbd } from '@thestralui/private-ui/kbd'
+import { Kbd } from 'thestralui'
 
 export function OpenSearchShortcut() {
   return <Kbd keys={['Mod', 'K']} />
@@ -36,14 +35,33 @@ Android. Kbd displays the shortcut. Your application handles the key press.
 
 ## Props
 
-| Prop | Values | Usage |
-| --- | --- | --- |
-| `children` | Text | Display a literal label such as `<Kbd>F1</Kbd>`. |
-| `keys` | A string or a readonly array of strings | Format a named key or a combination in the supplied order. |
-| `platform` | `"apple"` or `"pc"` | Override platform detection to show instructions for a particular keyboard. |
-| `size` | `"small"`, `"medium"`, or `"large"` | Choose keycap dimensions. The default is `"medium"`. |
-
-<PropsTable inherits="style view text accessibility events" data={[]} />
+<PropsTable
+  component="Kbd"
+  inherits="style view text accessibility events"
+  data={[
+    {
+      name: 'children',
+      type: "GetProps<typeof Kbd>['children']",
+      description: "Supply a literal key label such as F1.",
+    },
+    {
+      name: 'keys',
+      type: 'string | readonly string[]',
+      description: "Pass a named key or a shortcut in press order.",
+    },
+    {
+      name: 'platform',
+      type: 'KeyPlatform',
+      description: "Choose apple or pc to override the detected keyboard.",
+    },
+    {
+      name: 'size',
+      type: "FlatStyleValue<'small' | 'medium' | 'large'>",
+      default: 'medium',
+      description: "Choose the keycap dimensions.",
+    },
+  ]}
+/>
 
 Kbd takes its foreground, surface and border colors from the active theme.
 The same shortcut works in a light, dark or nested theme and keeps the supplied

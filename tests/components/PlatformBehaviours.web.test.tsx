@@ -1,7 +1,13 @@
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
-import { createThestralUI, MessageProvider, ThestralUIProvider } from 'thestralui/styling'
+import {
+  createThestralUI,
+  type MessageCatalog,
+  MessageProvider,
+  ThestralUIProvider,
+  useMessages,
+} from 'thestralui/styling'
 import { CardInteraction, CommandScope } from 'thestralui/glass/native'
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, renderHook } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { UndoHistory } from '@thestralui/ui/behaviors/undo/undoHistory'
 
@@ -118,13 +124,21 @@ test('undo restores the preceding list and a new edit clears redo', () => {
   expect(history.availability).toBe(1)
 })
 
+test('the default message catalog includes all three card actions', () => {
+  expect(renderHook(useMessages).result.current).toMatchObject({
+    'card.move': 'Move',
+    'card.cancelMove': 'Cancel move',
+    'card.dropHere': 'Drop here',
+  })
+})
+
 test('keyboard move actions follow the surrounding message catalog', () => {
   const messages = {
     'dialog.close': 'Fermer',
     'card.move': 'Déplacer',
     'card.cancelMove': 'Annuler le déplacement',
     'card.dropHere': 'Déposer ici',
-  }
+  } satisfies Partial<MessageCatalog>
   const drop = vi.fn()
   const scene = render(
     <ThestralUIProvider config={config}>

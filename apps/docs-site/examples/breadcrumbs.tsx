@@ -1,4 +1,4 @@
-import { Breadcrumbs } from '@thestralui/private-ui/breadcrumbs'
+import { Breadcrumbs } from 'thestralui'
 
 export const summary = 'Follow the path from the documentation home to this component.'
 export const variants =

@@ -100,7 +100,7 @@ test('the AspectRatio reference changes the live frame from landscape to square'
   await expect.poll(ratio).toBeCloseTo(1, 2)
   await page.getByRole('link', { name: 'View the example source and prop types' }).click()
   await expect(page.locator('#example-source')).toContainText(
-    '@thestralui/private-ui/aspect-ratio'
+    "import { AspectRatio, Button, Text, YStack } from 'thestralui'"
   )
   await expect(page.locator('#live-example').getByRole('status')).toHaveText('16:9')
 })
@@ -198,7 +198,7 @@ test('breadcrumbs reference opens its overflow and links to the catalog example'
   await page.getByRole('link', { name: 'View the example source' }).click()
   await expect(page).toHaveURL(/\/components\/breadcrumbs\/#usage$/)
   await expect(page.locator('#example-source')).toContainText(
-    '@thestralui/private-ui/breadcrumbs'
+    "import { Breadcrumbs } from 'thestralui'"
   )
   await expect(trail).toBeVisible()
 })
@@ -257,7 +257,7 @@ test('alert reference lets the reader retry and dismiss a sync warning', async (
   await expect(preview.getByRole('alert')).toContainText('Sync paused')
   await page.getByRole('link', { name: 'View the sync warning example source' }).click()
   await expect(page.locator('#example-source')).toContainText(
-    "from '@thestralui/private-ui/alert'"
+    "import { Alert, Button } from 'thestralui'"
   )
   await expect(preview.getByRole('alert')).toContainText('Sync paused')
 })

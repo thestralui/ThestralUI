@@ -7,9 +7,11 @@ import type { SystemSegmentedControlProps } from './system-segmented-control.typ
 export function RadioOptions({
   control,
   inline = false,
+  group,
 }: {
   control: SystemSegmentedControlProps
   inline?: boolean
+  group?: React.ComponentProps<'div'>
 }) {
   const props = control
   const name = useId()
@@ -22,6 +24,7 @@ export function RadioOptions({
         role="radiogroup"
         aria-label={props.label}
         data-testid={props.testID}
+        {...group}
       >
         {props.options.map((option) => (
           <html.label key={option.value}>

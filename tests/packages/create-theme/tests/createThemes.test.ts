@@ -53,6 +53,7 @@ describe('createThemes', () => {
       background: '#fff',
       color: '#f00',
       border: '#888',
+      [Symbol.for('thestralui.theme.scheme')]: 'light',
     })
     expect(themes.light_shared.color).toBe('#123')
   })
@@ -108,6 +109,7 @@ describe('createThemes', () => {
     })
     const key = Symbol.for('thestralui.theme.scheme')
     expect(Reflect.get(themes.light_inverse, key)).toBe('dark')
+    expect(Reflect.get({ ...themes.light_inverse }, key)).toBe('dark')
     expect(Reflect.get(themes.dark_inverse, key)).toBe('light')
     expect(Object.keys(themes.light_inverse)).toEqual(['background'])
     expect(themes.light_inverse).toBe(themes.dark)

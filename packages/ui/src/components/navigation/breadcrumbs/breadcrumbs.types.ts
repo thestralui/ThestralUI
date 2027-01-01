@@ -4,6 +4,8 @@ import type { SizableTextProps } from '../../typography/text'
 export interface BreadcrumbItem {
   label: string
   href?: string
+  /** On web, render this router link as the destination, including in the overflow. */
+  render?: React.ReactElement
   onPress?: () => void
   accessibilityLabel?: string
 }

@@ -263,3 +263,28 @@ test.each(['share', 'actionSheet'] as const)(
     }
   }
 )
+
+test('a prompt uses the styled Input frame inside the dialog', async () => {
+  const { api, tree } = setup()
+  act(() => {
+    void api.alert({
+      title: 'Rename',
+      fields: [
+        { id: 'name', label: 'New name' },
+        { id: 'password', label: 'Password', secure: true },
+      ],
+      actions: [{ id: 'save', title: 'Save' }],
+    })
+  })
+  const name = await tree.findByRole('textbox', { name: 'New name' })
+  for (const input of [name, tree.getByLabelText('Password')]) {
+    expect(tree.getByRole('dialog').contains(input)).toBe(true)
+    expect(input.classList.contains('is_Input')).toBe(true)
+    const style = getComputedStyle(input)
+    expect(style.borderTopWidth).toBe('1px')
+    // The scrollable body must contain the 2px focus outline and its 1px offset.
+    expect(parseFloat(style.marginLeft)).toBeGreaterThanOrEqual(3)
+    expect(parseFloat(style.marginRight)).toBeGreaterThanOrEqual(3)
+  }
+  tree.unmount()
+})

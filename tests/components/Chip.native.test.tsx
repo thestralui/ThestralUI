@@ -1,4 +1,4 @@
-import { Chip, TagGroup } from '@thestralui/private-ui/chip'
+import { Chip, TagGroup } from 'thestralui'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { ThestralUIProvider, createThestralUI, isAndroid } from 'thestralui/styling'
 import { pressEvent } from '@thestralui/test-native/pressEvent'

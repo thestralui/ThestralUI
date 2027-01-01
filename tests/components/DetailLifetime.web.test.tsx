@@ -7,11 +7,11 @@ import {
   Theme,
   ThestralUIProvider,
 } from 'thestralui/styling'
-import { FastList } from '@thestralui/private-ui/fast-list'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { Activity, Profiler } from 'react'
 import {
   Button,
+  FastList,
   Glass,
   Input,
   ListItem,

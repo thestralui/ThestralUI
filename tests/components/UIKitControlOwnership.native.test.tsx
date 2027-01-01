@@ -3,13 +3,20 @@ import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
 import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
-import { Empty } from '@thestralui/private-ui/empty'
 import { SystemSymbol } from 'thestralui/glass/native'
 import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
 import { TooltipSimple } from '@thestralui/ui/components/overlays/tooltip/index'
 import { type ReactNode } from 'react'
 import { View } from 'react-native'
-import { Button, ContextMenu, GlassButton, Menu, Spinner, Switch } from 'thestralui'
+import {
+  Button,
+  ContextMenu,
+  Empty,
+  GlassButton,
+  Menu,
+  Spinner,
+  Switch,
+} from 'thestralui'
 import { afterEach, expect, test, vi } from 'vitest'
 
 vi.hoisted(() => {

@@ -1,5 +1,7 @@
 import type { TypographyRole } from '../../../styling/typography/typographyTokens.js';
 import type { StyleProp, ViewStyle } from '../../../styling/ports/native-host.js';
+/** Web associations for a standalone editor or a control inside Field. */
+export type SystemFieldProps = Pick<React.ComponentProps<'input'>, 'id' | 'aria-invalid' | 'aria-labelledby' | 'aria-describedby'>;
 export type ControlProps<Value> = {
     typographyRole?: TypographyRole;
     label: string;

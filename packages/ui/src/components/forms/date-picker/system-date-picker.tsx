@@ -1,11 +1,11 @@
 'use client'
+import { useSystemField } from '../input/use-system-field'
 import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { useState, type KeyboardEvent } from 'react'
 import { fieldValue, calendarFocus } from '../../../runtime/ports/input-controls'
 import {
   controlElements as html,
   Frame,
-  common,
   controlSymbol,
   useCalendarSettings,
 } from '../input/input-controls'
@@ -44,6 +44,7 @@ function monthStart(value: Date, offset = 0) {
 }
 
 function weekStart(locale?: string) {
+  if (typeof Intl === 'undefined' || !Intl.Locale || !Intl.DateTimeFormat) return 0
   const language = new Intl.Locale(
     locale ?? new Intl.DateTimeFormat().resolvedOptions().locale
   ) as Intl.Locale & {
@@ -59,8 +60,17 @@ function Calendar(props: SystemDatePickerProps) {
   const [month, setMonth] = useState(() => monthStart(value))
   const startOfWeek = weekStart(locale)
   const [focusDay, setFocusDay] = useState(value.getDate())
-  const label = (date: Date, options: Intl.DateTimeFormatOptions) =>
-    date.toLocaleDateString(locale, options)
+  function label(date: Date, options: Intl.DateTimeFormatOptions) {
+    if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
+      return date.toLocaleDateString(locale, options)
+    }
+    // Date's locale methods can ignore all options on runtimes without Intl.
+    if (options.weekday)
+      return date.toDateString().slice(0, options.weekday === 'short' ? 3 : 1)
+    if (options.day) return String(date.getDate())
+    const key = formatField(date, 'date')
+    return options.month ? key.slice(0, -3) : key
+  }
   const previous = monthStart(month, -1)
   const next = monthStart(month, 1)
   const last = new Date(next)
@@ -98,12 +108,7 @@ function Calendar(props: SystemDatePickerProps) {
     renderer.requestFrame(() => focus(key))
   }
   return (
-    <html.div
-      className="calendar"
-      role="group"
-      aria-label={props.label}
-      data-testid={props.testID}
-    >
+    <html.div className="calendar">
       <html.div className="month">
         {[previous, month, next].map((date, i) =>
           i === 1 ? (
@@ -162,7 +167,7 @@ function Calendar(props: SystemDatePickerProps) {
               }
               onClick={() => props.onValueChange(day)}
             >
-              {day.toLocaleString(locale, { day: 'numeric' })}
+              {label(day, { day: 'numeric' })}
             </html.button>
           )
         })}
@@ -172,12 +177,13 @@ function Calendar(props: SystemDatePickerProps) {
 }
 
 export function SystemDatePicker(props: SystemDatePickerProps) {
-  const { mode = 'date', value, minimumDate, maximumDate, onValueChange } = props
+  const field = useSystemField(props)
+  const { mode = 'date', value, minimumDate, maximumDate } = props
   const inline = props.presentation === 'inline' && mode !== 'time'
   const fieldMode = inline ? 'time' : mode
   function change(date: Date) {
     if (Number.isFinite(+date))
-      onValueChange(
+      field.onValueChange(
         new Date(
           Math.max(
             minimumDate?.getTime() ?? -Infinity,
@@ -192,17 +198,19 @@ export function SystemDatePicker(props: SystemDatePickerProps) {
       ? formatField(date, fieldMode)
       : undefined
   return (
-    <Frame {...props}>
+    <Frame {...props} group={inline ? { ...field.group, role: 'group' } : undefined}>
       {inline && (
         <Calendar
           key={value.getFullYear() + '-' + value.getMonth()}
           {...props}
+          disabled={field.disabled}
           onValueChange={change}
         />
       )}
       {(!inline || mode === 'datetime') && (
         <html.input
-          {...common(props)}
+          {...(inline ? field.aria : field.widget)}
+          disabled={field.disabled}
           data-testid={inline && props.testID ? props.testID + '-time' : props.testID}
           className="field"
           type={fieldMode === 'datetime' ? 'datetime-local' : fieldMode}

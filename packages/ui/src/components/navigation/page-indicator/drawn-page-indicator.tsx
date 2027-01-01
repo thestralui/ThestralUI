@@ -155,8 +155,9 @@ function DrawnPageIndicatorContent({
       <Track
         {...(!compact && {
           glassStyle: 'clear' as const,
-          tint: 'rgba(24,22,24,0.78)',
-          surface: '#302c30',
+          tint: 'color/90' as const,
+          opaqueTint: 'Keep the page markers legible over photographs.',
+          surface: 'color' as const,
         })}
         flexDirection="row"
         alignItems="center"
@@ -195,8 +196,8 @@ function DrawnPageIndicatorContent({
                         ? 'color/50'
                         : 'color/45'
                     : selected
-                      ? 'white'
-                      : 'white/66'
+                      ? 'background'
+                      : 'background/66'
                 }
               />
             </View>

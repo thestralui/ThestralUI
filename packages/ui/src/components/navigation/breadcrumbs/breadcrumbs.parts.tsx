@@ -89,7 +89,8 @@ export function createBreadcrumbs(
         return (
           <Item key={index} role="listitem">
             {index > 0 && separator}
-            {!current && (item.href !== undefined || item.onPress) ? (
+            {!current &&
+            (item.href !== undefined || item.onPress || (isWeb && item.render)) ? (
               <LinkText size={size} {...destinationProps(item)} {...accessibleName}>
                 {item.label}
               </LinkText>

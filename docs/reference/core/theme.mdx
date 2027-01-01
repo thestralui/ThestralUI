@@ -211,5 +211,26 @@ export default () => {
 
 Notice we just use the name `pink`.
 
+### Custom names and color schemes
+
+A spread copy of a preset keeps its scheme when you rename it or override its
+colors. For a palette you create from scratch, `withThemeScheme(theme, scheme)`
+returns a copy marked `'light'` or `'dark'`. The scheme controls which variant
+of a [custom variable](#custom-variables) the theme uses.
+
+```tsx
+import { createThestralUI, withThemeScheme } from 'thestralui'
+import { defaultConfig, themes } from 'thestralui/presets/v6'
+
+export const config = createThestralUI({
+  ...defaultConfig,
+  themes: {
+    ...themes,
+    harbor: { ...themes.dark, background: '#101b2b' },
+    paper: withThemeScheme({ background: '#f9f3e8', color: '#251b16' }, 'light'),
+  },
+})
+```
+
 For larger typed theme suites, see [Creating themes](/docs/guides/theme-builder),
 which introduces `createThemes`, recipe trees, scales, and relative levels.

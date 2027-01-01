@@ -60,7 +60,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |
 | `shape?` | `"circle" \| "capsule" \| "roundedRectangle" \| undefined` |
-| `size?` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined` |
+| `size?` | `"sm" \| "md" \| "lg" \| "xs" \| "xl" \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `symbolEffect?` | `SymbolEffect \| undefined` |
 | `systemImage?` | `string \| undefined` |
@@ -98,7 +98,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |
 | `shape?` | `"circle" \| "capsule" \| "roundedRectangle" \| undefined` |
-| `size?` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined` |
+| `size?` | `"sm" \| "md" \| "lg" \| "xs" \| "xl" \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `symbolEffect?` | `SymbolEffect \| undefined` |
 | `systemImage?` | `string \| undefined` |
@@ -139,7 +139,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |
 | `shape?` | `"circle" \| "capsule" \| "roundedRectangle" \| undefined` |
-| `size?` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined` |
+| `size?` | `"sm" \| "md" \| "lg" \| "xs" \| "xl" \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `symbolEffect?` | `SymbolEffect \| undefined` |
 | `systemImage?` | `string \| undefined` |
@@ -190,7 +190,7 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |
 | `shape?` | `"circle" \| "capsule" \| "roundedRectangle" \| undefined` |
-| `size?` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined` |
+| `size?` | `"sm" \| "md" \| "lg" \| "xs" \| "xl" \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `symbolEffect?` | `SymbolEffect \| undefined` |
 | `systemImage?` | `string \| undefined` |
@@ -336,8 +336,12 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `androidFitContent?` | `boolean \| undefined` |
+| `aria-describedby?` | `string \| undefined` |
+| `aria-invalid?` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` |
+| `aria-labelledby?` | `string \| undefined` |
 | `direction?` | `"ltr" \| "rtl" \| undefined` |
 | `disabled?` | `boolean \| undefined` |
+| `id?` | `string \| undefined` |
 | `style?` | `StyleProp<ViewStyle> \| undefined` |
 | `testID?` | `string \| undefined` |
 | `typographyRole?` | `"body" \| "caption" \| "label" \| "title" \| "display" \| "footnote" \| "subheadline" \| "eyebrow" \| "hero" \| undefined` |
@@ -349,8 +353,12 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `aria-describedby?` | `string \| undefined` |
+| `aria-invalid?` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` |
+| `aria-labelledby?` | `string \| undefined` |
 | `direction?` | `"ltr" \| "rtl" \| undefined` |
 | `disabled?` | `boolean \| undefined` |
+| `id?` | `string \| undefined` |
 | `maximumDate?` | `Date \| undefined` |
 | `minimumDate?` | `Date \| undefined` |
 | `mode?` | `"time" \| "date" \| "datetime" \| undefined` |
@@ -367,9 +375,13 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `androidInlineColumns?` | `1 \| 2 \| undefined` |
+| `aria-describedby?` | `string \| undefined` |
+| `aria-invalid?` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` |
+| `aria-labelledby?` | `string \| undefined` |
 | `direction?` | `"ltr" \| "rtl" \| undefined` |
 | `disabled?` | `boolean \| undefined` |
 | `fullWidth?` | `boolean \| undefined` |
+| `id?` | `string \| undefined` |
 | `inlineIndicator?` | `"radio" \| "checkmark" \| undefined` |
 | `presentation?` | `"menu" \| "inline" \| "wheel" \| undefined` |
 | `style?` | `StyleProp<ViewStyle> \| undefined` |
@@ -428,8 +440,12 @@ Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `aria-describedby?` | `string \| undefined` |
+| `aria-invalid?` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` |
+| `aria-labelledby?` | `string \| undefined` |
 | `direction?` | `"ltr" \| "rtl" \| undefined` |
 | `disabled?` | `boolean \| undefined` |
+| `id?` | `string \| undefined` |
 | `max?` | `number \| undefined` |
 | `min?` | `number \| undefined` |
 | `showValue?` | `boolean \| undefined` |

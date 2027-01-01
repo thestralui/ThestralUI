@@ -6,9 +6,7 @@ import manifest from './package.json'
 
 const docs = join(import.meta.dir, '../../docs/components')
 const publicDocs = join(docs, 'public')
-const privateDocs = join(docs, 'private')
 const exampleDir = join(import.meta.dir, 'examples')
-const dependencies: Record<string, string> = manifest.dependencies
 const metadata = ['summary', 'variants', 'accessibility'] as const
 
 export function checkExamples(expected: string[], actual: string[]) {
@@ -21,7 +19,7 @@ export function checkExamples(expected: string[], actual: string[]) {
   }
 }
 
-function readExample(id: string, standalonePackage?: string) {
+function readExample(id: string) {
   const path = join(exampleDir, id + '.tsx')
   const source = readFileSync(path, 'utf8')
   const file = ts.createSourceFile(
@@ -50,7 +48,11 @@ function readExample(id: string, standalonePackage?: string) {
       if (
         !ts.isStringLiteral(specifier) ||
         (!/^(react|thestralui(?:\/[\w-]+)?)$/.test(specifier.text) &&
-          specifier.text !== standalonePackage)
+          !(
+            id === 'fast-list' &&
+            specifier.text === '@legendapp/list/react' &&
+            manifest.dependencies['@legendapp/list']
+          ))
       ) {
         throw Error(`${path}: unsupported example import ${specifier.getText(file)}`)
       }
@@ -92,56 +94,21 @@ export function declarationTable(id: string, directory?: string) {
   return marked.parse(body, { async: false })
 }
 
-function privatePackage(id: string) {
-  const expected = '@thestralui/private-ui'
-  const route = expected + '/' + id
-  const manifest = JSON.parse(
-    readFileSync(require.resolve('@thestralui/private-ui/package.json'), 'utf8')
-  )
-  if (
-    manifest.name !== expected ||
-    manifest.private !== true ||
-    dependencies[expected] !== 'workspace:*' ||
-    !existsSync(require.resolve(route))
-  ) {
-    throw Error(`Private example ${id} requires a matching private workspace dependency`)
-  }
-  return route
-}
-
 export function readCatalog() {
-  const contracts = [publicDocs, privateDocs].flatMap((directory) =>
-    readdirSync(directory)
-      .filter((id) => existsSync(join(directory, id, 'contract.md')))
-      .map((id) => ({ id, directory }))
+  const ids = readdirSync(publicDocs).filter((id) =>
+    existsSync(join(publicDocs, id, 'contract.md'))
   )
-  if (!contracts.some(({ directory }) => directory === publicDocs))
-    throw Error('Missing component contracts')
-  const ids = contracts.map(({ id }) => id)
-  if (new Set(ids).size !== ids.length) throw Error('Duplicate component contract')
-
-  const catalog = contracts.flatMap(({ id, directory }) => {
-    const familyPackage = directory === privateDocs ? privatePackage(id) : undefined
-    // These entries mount their own reference example, outside the shared catalog.
-    if (
-      familyPackage &&
-      (existsSync(join(import.meta.dir, id + '-example.tsx')) ||
-        existsSync(join(import.meta.dir, id + '-demo.tsx')))
-    ) {
-      return []
-    }
-    return [{ id, directory, familyPackage }]
-  })
+  if (!ids.length) throw Error('Missing component contracts')
   checkExamples(
-    catalog.map(({ id }) => id),
+    ids,
     readdirSync(exampleDir)
       .filter((name) => name.endsWith('.tsx'))
       .map((name) => name.slice(0, -4))
   )
-  return catalog
-    .sort((a, b) => a.id.localeCompare(b.id))
-    .map(({ id, directory, familyPackage }) => ({
-      ...readExample(id, familyPackage),
-      props: declarationTable(id, directory),
+  return ids
+    .sort((a, b) => a.localeCompare(b))
+    .map((id) => ({
+      ...readExample(id),
+      props: declarationTable(id, publicDocs),
     }))
 }

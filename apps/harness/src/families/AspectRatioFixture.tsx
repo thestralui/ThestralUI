@@ -1,5 +1,4 @@
-import { AspectRatio } from '@thestralui/private-ui/aspect-ratio'
-import { Image, Text, YStack } from 'thestralui'
+import { AspectRatio, Image, Text, YStack } from 'thestralui'
 
 import { TEST_IMAGE_WIDE } from '../usecases/testImage'
 

@@ -3,7 +3,7 @@ import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI, Theme, ThestralUIProvider } from 'thestralui/styling'
 import { createThemeUpdateState } from 'thestralui/styling'
 import { Circle, Square } from '@thestralui/ui/components/layout/shapes/index'
-import { Skeleton } from '@thestralui/private-ui/skeleton'
+import { Skeleton } from 'thestralui'
 import { StyleSheet, View } from 'react-native'
 import { afterEach, expect, test, vi } from 'vitest'
 

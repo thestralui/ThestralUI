@@ -118,6 +118,8 @@ export function FallbackButton(props: Parameters<typeof FallbackButtonContent>[0
 function FallbackButtonContent({
   filledFrame,
   filterChip: _filterChip,
+  buttonVariant: _buttonVariant,
+  leadingSystemImage: _leadingSystemImage,
   materialIconFrame: MaterialIconFrame,
   typographyRole,
   size: titleSize,
@@ -254,6 +256,7 @@ function FallbackButtonContent({
     role: props.accessibilityRole == null ? 'button' : undefined,
     ...(fadeMaterial && { needsOffscreenAlphaCompositing: true }),
     cursor: 'pointer',
+    ...(isWeb && (title || textChild) && shape !== 'circle' && { paddingInline: '3' }),
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: direction,
@@ -387,8 +390,6 @@ function FallbackButtonContent({
           // A gradient can pass through the ring color. Pair the stroke
           // with a one-pixel inner edge that also works on dark artwork.
           {...(backTint && {
-            // Keep the first and last letters inside the fully tinted part of the curve.
-            paddingHorizontal: 'px',
             outlineColor: 'focus-visible:color-mix(in srgb, mauve-600 37%, mauve-950)',
             outlineOffset: 'focus-visible:1px',
             boxShadow: `focus-visible:0 0 0 1px color-mix(in srgb, ${getToken('mauve-600' as Token, 'color')} 90%, ${getToken('mauve-50' as Token, 'color')})`,

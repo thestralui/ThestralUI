@@ -28,10 +28,8 @@ Open the ellipsis to find the documentation index and component directory.
 
 ## Usage
 
-Import Breadcrumbs directly from the private workspace package.
-
 ```tsx
-import { Breadcrumbs } from '@thestralui/private-ui/breadcrumbs'
+import { Breadcrumbs } from 'thestralui'
 
 export function ArticleLocation({ navigate }: { navigate: (path: string) => void }) {
   return (
@@ -53,18 +51,52 @@ Use an absolute URL or a supported deep link for that case. Supply `onPress`
 when your app's router handles an in-app route, as in the example above.
 The last item always represents the current page.
 
+On web, a callback-only ancestor is a focusable link that responds to Enter.
+To keep the URL, browser shortcuts and client-side routing, pass the router's
+JSX element as the item's `render` value, for example
+`{ label: 'Library', render: <Link to="/library" /> }`. The link should forward
+its ref, attributes, handlers and children to one anchor. It receives the trail
+text and styling in both the list and the overflow menu. When a router link
+is present, it handles web navigation. Native hosts use `onPress` or `href`.
+
 ## API
 
-| Prop | Description |
-| --- | --- |
-| `items` | An ordered array of entries with a string `label` and optional `href`, `onPress`, and `accessibilityLabel`. |
-| `maxItems` | Number of visible slots, including the ellipsis. Defaults to 5. When the trail overflows, it keeps the first item and the last items visible. The minimum is 3. |
-| `size` | Size token for the trail’s text. |
-| `dir` | Set to `"rtl"` or `"ltr"` to override the reading direction. The separators point toward the current page. |
-| `accessibilityLabel` | Name of the navigation landmark. Defaults to `"Breadcrumbs"`. |
-| `overflowLabel` | Accessible name for the ellipsis control. Defaults to `"Show more pages"`. |
+<PropsTable
+  component="Breadcrumbs"
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'items',
+      type: 'readonly BreadcrumbItem[]',
+      required: true,
+      description: 'Pages in reading order. Each entry has a label and may supply href, onPress, a web router link in render, or an accessibilityLabel.',
+    },
+    {
+      name: 'maxItems',
+      type: 'number',
+      default: 5,
+      description: 'Visible slots including the ellipsis. The minimum is three. Overflow keeps the first and last pages visible.',
+    },
+    {
+      name: 'size',
+      type: "GetProps<typeof Breadcrumbs>['size']",
+      description: 'Size token for the trail text.',
+    },
+    {
+      name: 'dir',
+      type: "'ltr' | 'rtl'",
+      description: 'Override the reading direction. Separators point toward the current page.',
+    },
+    {
+      name: 'overflowLabel',
+      type: 'string',
+      description: 'Accessible name of the ellipsis control. The English default is “Show more pages”.',
+    },
+  ]}
+/>
 
-<PropsTable inherits="style view accessibility events" data={[]} />
+Give each trail a distinct `accessibilityLabel` when there are several
+navigation landmarks. The English default is “Breadcrumbs”.
 
 The trail follows the surrounding theme, including light, dark, and nested
 themes. Pass translated labels when localizing a trail.

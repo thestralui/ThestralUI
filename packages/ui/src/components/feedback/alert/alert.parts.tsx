@@ -3,10 +3,11 @@ const HostButton = htmlTemplates.button.type
 
 import { ControlSymbol } from '../../media/icon/control-symbol'
 import { isWeb } from '../../../runtime/environment'
-import { getConfig } from '../../../styling/config'
 import { styled } from '../../../styling/styled'
+import { useThemeConfig } from '../../../styling/ThemeConfigContext'
+import { resolveThemeName } from '../../../styling/theme/resolveThemeName'
+import { useThemeName } from '../../../styling/theme/useThemeName'
 import { Text } from '../../../styling/types/native-view'
-import { Theme } from '../../../styling/theme/Theme'
 import { View } from '../../../styling/types/native-view'
 import { type GetProps } from '../../../styling/types/types'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
@@ -73,7 +74,7 @@ const DismissButton = styled(View, {
   outlineStyle: 'focus-visible:solid',
 })
 
-const hues = {
+const colors = {
   info: 'accent',
   success: 'green',
   warning: 'yellow',
@@ -100,6 +101,8 @@ export function createAlert(
     ...frameProps
   }: AlertProps) {
     const catalog = useMessages()
+    const parent = useThemeName()
+    const { themes } = useThemeConfig()
     const dismissLabel =
       dismissLabelProp ?? messages?.dismissLabel ?? catalog['alert.dismiss']
     const layout = useAlertStyle(size, variant)
@@ -110,15 +113,18 @@ export function createAlert(
 
     if (dismissed) return null
 
-    // Earlier theme packs name the information palette blue. Current packs use accent.
-    const hue =
-      variant === 'info' && 'light_blue' in getConfig().themes ? 'blue' : hues[variant]
-    const frame = (
+    // Keep the short name so the theme host can follow scheme changes.
+    const palette = resolveThemeName(parent, variant, themes, true)
+      ? variant
+      : variant === 'info' && resolveThemeName(parent, 'blue', themes, true)
+        ? 'blue'
+        : colors[variant]
+    return (
       <AlertFrame
         size={size}
         {...layout.frame}
         {...frameProps}
-        theme={hue}
+        theme={theme ?? palette}
         {...(isWeb && {
           role,
           'aria-label': label,
@@ -187,6 +193,5 @@ export function createAlert(
         )}
       </AlertFrame>
     )
-    return theme ? <Theme name={theme}>{frame}</Theme> : frame
   }
 }

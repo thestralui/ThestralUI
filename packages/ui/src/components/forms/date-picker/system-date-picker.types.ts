@@ -1,7 +1,8 @@
-import type { ControlProps } from '../input/input-control-types'
-export type SystemDatePickerProps = ControlProps<Date> & {
-  mode?: 'date' | 'time' | 'datetime'
-  presentation?: 'compact' | 'inline' | 'wheels'
-  minimumDate?: Date
-  maximumDate?: Date
-}
+import type { ControlProps, SystemFieldProps } from '../input/input-control-types'
+export type SystemDatePickerProps = ControlProps<Date> &
+  SystemFieldProps & {
+    mode?: 'date' | 'time' | 'datetime'
+    presentation?: 'compact' | 'inline' | 'wheels'
+    minimumDate?: Date
+    maximumDate?: Date
+  }

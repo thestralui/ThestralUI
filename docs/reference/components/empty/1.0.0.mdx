@@ -23,11 +23,8 @@ Clear the distance filter to reveal the matching trail.
 
 ## Usage
 
-Import `Empty` from the private workspace package `@thestralui/private-ui/empty`.
-
 ```tsx
-import { Empty } from '@thestralui/private-ui/empty'
-import { Button } from 'thestralui'
+import { Button, Empty } from 'thestralui'
 
 export function SavedTrails({ browse }: { browse: () => void }) {
   return (
@@ -62,7 +59,17 @@ Render Empty in the body of a card or pass it as a React Native list's
 | `Empty.Description` | Adds context or explains what the reader can do next. |
 | `Empty.Actions` | Centers buttons or links. Each action keeps its own accessible name and focus behavior. |
 
-<PropsTable inherits="style view accessibility events" data={[]} />
+<PropsTable
+  component="Empty"
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'size',
+      type: 'FlatStyleValue<EmptySize>',
+      description: "Set the size of the frame and its slots. Omit it to use the configured default.",
+    },
+  ]}
+/>
 
 `Empty.Title` and `Empty.Description` also accept [Text props](/docs/core/inherited-props/#text).
 

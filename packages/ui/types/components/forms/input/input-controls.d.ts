@@ -9,9 +9,10 @@ type ControlElements = {
 };
 export declare const controlElements: ControlElements;
 type FrameProps = Pick<SystemPickerProps, 'style' | 'direction' | 'typographyRole'> & {
+    group?: JSX.IntrinsicElements['div'];
     children: ReactNode | ((scheme: 'light' | 'dark' | undefined) => ReactNode);
 };
-export declare function Frame({ style, direction, children, typographyRole }: FrameProps): JSX.Element;
+export declare function Frame({ style, direction, children, typographyRole, group }: FrameProps): JSX.Element;
 export declare function common(props: {
     label: string;
     disabled?: boolean;
