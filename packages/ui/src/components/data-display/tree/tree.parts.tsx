@@ -224,7 +224,7 @@ export function Tree(props: TreeProps) {
       <View
         flexDirection="row"
         alignItems="center"
-        opacity={locked ? 0.5 : 1}
+        opacity={locked && (!system || isWeb) ? 0.5 : 1}
         borderRadius={system ? 2 : 8}
         backgroundColor={selected && (!system || isWeb) ? 'color/10' : 'transparent'}
         minHeight={48}

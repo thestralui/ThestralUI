@@ -75,7 +75,7 @@ export function DataTableCase() {
   }, [remote, page, sort])
 
   return (
-    <DemoFrame maxWidth={640} gap={12}>
+    <DemoFrame scrollTestID="table-scroll" maxWidth={640} gap={12}>
       <XStack flexWrap="wrap" gap={8}>
         <Button testID="table-look" onPress={() => setNative(!native)}>
           {native ? 'Shared look' : 'System look'}
