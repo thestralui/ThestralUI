@@ -1,4 +1,4 @@
-export { DatePicker } from '../setup/components/date-picker'
+export { DatePicker } from '../setup/integrations/controls/date-picker'
 export type {
   DatePickerProps,
   WeekStart,

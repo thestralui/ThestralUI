@@ -31,16 +31,18 @@ function lookup(dialog: boolean) {
   return modules[name] as RangeDialog
 }
 let host: React.ComponentType<CalendarViewProps> | undefined
-bindCalendar({
-  view() {
-    if (!lookup(false)) return
-    host ??= optionalNativeView<CalendarViewProps>(true, name, view)
-    if (!host)
-      nativeControlFailure(
-        'Calendar',
-        'Missing native module ' + name + '.' + view + '. Rebuild the app.'
-      )
-    return host
-  },
-  dialog: () => lookup(true),
-})
+export function setupCalendar() {
+  bindCalendar({
+    view() {
+      if (!lookup(false)) return
+      host ??= optionalNativeView<CalendarViewProps>(true, name, view)
+      if (!host)
+        nativeControlFailure(
+          'Calendar',
+          'Missing native module ' + name + '.' + view + '. Rebuild the app.'
+        )
+      return host
+    },
+    dialog: () => lookup(true),
+  })
+}

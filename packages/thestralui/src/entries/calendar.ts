@@ -1,4 +1,4 @@
-export { Calendar } from '../setup/components/calendar'
+export { Calendar } from '../setup/integrations/controls/calendar'
 export type {
   CalendarProps,
   CalendarBounds,

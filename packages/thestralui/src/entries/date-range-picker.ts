@@ -1,4 +1,4 @@
-export { DateRangePicker } from '../setup/components/date-range-picker'
+export { DateRangePicker } from '../setup/integrations/controls/date-range-picker'
 export type {
   DateRangePickerProps,
   CalendarBounds,

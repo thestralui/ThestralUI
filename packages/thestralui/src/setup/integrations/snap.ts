@@ -1,4 +1,3 @@
-import { bindSnap } from '@thestralui/ui/runtime/ports/snap'
-import { connectSnap } from '@thestralui/web/rendering/snap'
+import { setupSnap } from './wheel'
 
-bindSnap(connectSnap)
+setupSnap()

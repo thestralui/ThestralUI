@@ -1,4 +1,4 @@
-export { Picker } from '../setup/components/picker'
+export { Picker } from '../setup/integrations/controls/picker'
 export type {
   PickerProps,
   PickerOption,
