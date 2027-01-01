@@ -263,6 +263,7 @@ export function ResizablePanes(props: ResizablePanesProps) {
                 aria-hidden
               >
                 <View
+                  flexDirection={horizontal && system && !isWeb ? 'row' : 'column'}
                   {...(horizontal
                     ? { height: '100%' as const }
                     : { width: '100%' as const })}
