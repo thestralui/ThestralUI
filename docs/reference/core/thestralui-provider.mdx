@@ -32,6 +32,12 @@ Set your root theme with `defaultTheme` instead of wrapping the app in `<Theme>`
 That keeps the [`fastSchemeChange` setting](/docs/core/settings) working on native,
 and lets light and dark switches on web use media query updates during SSR.
 
+With both schemes configured, `shouldAddPrefersColorThemes` enabled and
+`addThemeClassName` set to `'html'` or `'body'`, the browser paints the page using
+its preferred scheme until the provider sets the document class at hydration.
+A custom default theme or an `isSubtreeRoot` provider keeps its own palette on
+the server.
+
 ## Props
 
 <PropsTable

@@ -15451,6 +15451,9 @@
         "false on a single tab cannot unlock a disabled list"
       ],
       "tests/components/ThemeSSRClasses.web.test.tsx": [
+        "server paint before hydration > leaves the body scheme to the generated media rules",
+        "server paint before hydration > leaves the html scheme to the generated media rules",
+        "server paint before hydration > still paints a custom palette or a scheme with no media fallback",
         "theme classes under a server-guessed scheme > a bare name inherits the scheme and stays scheme-relative",
         "theme classes under a server-guessed scheme > a bare scheme name pins the scheme it names",
         "theme classes under a server-guessed scheme > a scheme-named theme that does not exist pins nothing",

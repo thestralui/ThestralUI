@@ -12,4 +12,5 @@ export declare function ThestralUIRoot({ children, theme, isRootRoot, passThroug
     ref?: React.Ref<React.ComponentRef<'span'>>;
     style?: React.CSSProperties;
 }): React.JSX.Element;
+export declare function PortalThemeRoot({ children, theme, passThrough, ref, style, }: Omit<React.ComponentProps<typeof ThestralUIRoot>, 'isRootRoot'>): React.JSX.Element;
 //# sourceMappingURL=ThestralUIRoot.d.ts.map

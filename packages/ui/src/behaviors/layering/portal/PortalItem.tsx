@@ -2,7 +2,7 @@
 
 import { useDirection } from '../../../hooks/use-direction'
 import { ButtonNestingContext } from '../../accessibility/NestingContext'
-import { ThestralUIRoot } from '../../../styling/theme/ThestralUIRoot'
+import { PortalThemeRoot } from '../../../styling/theme/ThestralUIRoot'
 import { Theme } from '../../../styling/theme/Theme'
 import { usePortalThemeState } from '../../../styling/theme/usePortalThemeState'
 import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
@@ -141,7 +141,7 @@ function HostedItem({ payload, ...forwarded }: { payload: Payload }) {
       )
     : children
   return (
-    <ThestralUIRoot theme={theme.name} style={{ direction }}>
+    <PortalThemeRoot theme={theme.name} style={{ direction }}>
       {theme.layers.reduceRight(
         (node, layer, index) => (
           <Theme key={index} forceClassName _themeUpdate={layer}>
@@ -154,6 +154,6 @@ function HostedItem({ payload, ...forwarded }: { payload: Payload }) {
           </ButtonNestingContext.Provider>
         ) as React.ReactNode
       )}
-    </ThestralUIRoot>
+    </PortalThemeRoot>
   )
 }
