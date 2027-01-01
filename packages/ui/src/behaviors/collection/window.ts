@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useIsomorphicLayoutEffect } from '../../runtime/environment'
 import type { ActiveItem } from './active-item'
 
@@ -50,6 +50,12 @@ export function useListWindow(
   const top = offsets[active]
   const bottom = offsets[active + 1]
   const current = useRef(y)
+  // A popup may unmount its scroll host while the editor retains the cursor.
+  const attach = useCallback((node: Scroller | null) => {
+    scroll.current = node
+    if (node && current.current > 0)
+      node.scrollTo({ y: current.current, animated: false })
+  }, [])
   useIsomorphicLayoutEffect(() => {
     if (top === undefined) return
     const from = current.current
@@ -81,9 +87,7 @@ export function useListWindow(
     tail: total - last,
     lastVisible: Math.min(items.length - 1, at(offsets, y + height - 1)),
     scrollProps: {
-      ref(node: Scroller | null) {
-        scroll.current = node
-      },
+      ref: attach,
       maxHeight,
       scrollEventThrottle: 16,
       keyboardShouldPersistTaps: 'handled' as const,
