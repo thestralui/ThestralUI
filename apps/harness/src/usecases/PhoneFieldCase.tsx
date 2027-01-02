@@ -8,7 +8,11 @@ import { DemoFrame } from '../families/DemoFrame'
 export function PhoneFieldCase() {
   const [refused, setRefused] = useState(false)
   return (
-    <DemoFrame gap={16} scrollTestID={isWeb ? undefined : 'editor-scroll'}>
+    <DemoFrame
+      gap={16}
+      scrollTestID={isWeb ? undefined : 'editor-scroll'}
+      automaticallyAdjustKeyboardInsets
+    >
       <PhoneFieldFixture />
       <Field name="contact" gap={6} direction="rtl">
         <Field.Label>رقم الهاتف</Field.Label>

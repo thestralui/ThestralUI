@@ -53,6 +53,7 @@ describe('PhoneField', () => {
     await expect(mobile).not.toBeFocused()
     await expect(mobile).toHaveText('(202) 555-0123')
     await checkKeyboard('phone', device.getPlatform() === 'android' ? 'done' : undefined)
+    await waitFor(office).toBeVisible(100).withTimeout(5000)
     await paste('phone-backup', '02079460958')
     await waitFor(office).toHaveText('020 7946 0958').withTimeout(5000)
     // Espresso replaceText positions the caret at the start.
