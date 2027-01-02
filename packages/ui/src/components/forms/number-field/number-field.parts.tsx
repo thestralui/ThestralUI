@@ -6,6 +6,7 @@ import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
 import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
+import { subscribeInput } from '../../../runtime/ports/inputEvents'
 import { applySelection } from '../../../runtime/ports/text-selection'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
@@ -74,15 +75,30 @@ function DecimalEditor(props: EditorProps) {
   const field = useFieldState()
   const errorId = useId()
   const [focused, setFocused] = useState(false)
+  const [pressing, setPressing] = useState(false)
+  // A web input blurs between pointer down and up. Keep the preview in place
+  // until release so the next field or submit button stays under the pointer.
+  const trackPress = isWeb && (focused || pressing)
+  useIsomorphicLayoutEffect(() => {
+    if (!trackPress) return
+    return subscribeInput(
+      () => setPressing(false),
+      (type) => {
+        if (type === 'mousedown' || type === 'touchstart') setPressing(true)
+      }
+    )
+  }, [trackPress])
   const [draft, setDraft] = useState<Draft>()
   // An owner may reject a proposal without rendering. Never leave its draft
   // attached to a different value, or reinterpret valid digits in a new locale.
   const current =
-    draft && draft.owner === value && (draft.invalid || draft.locale === locale)
+    draft &&
+    draft.owner === value &&
+    (draft.invalid || ((focused || pressing) && draft.locale === locale))
       ? draft
       : undefined
   if (current !== draft) setDraft(undefined)
-  const editing = focused && !disabled && !readOnly
+  const editing = (focused || pressing) && !disabled && !readOnly
   // Changing from grouped display to raw text moves a browser selection to
   // the end. Select the editable amount on entry so a replacement stays one edit.
   const selectedEditor = useRef<Parameters<typeof applySelection>[0]>(null)
@@ -199,7 +215,6 @@ function DecimalEditor(props: EditorProps) {
             }}
             onBlur={() => {
               setFocused(false)
-              if (!issue) setDraft(undefined)
               onBlur()
             }}
             onKeyDown={(event) => {

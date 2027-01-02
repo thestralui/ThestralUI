@@ -25,9 +25,10 @@ test('edits a localized selection and submits exact German and Indian decimals',
   await expect(amount).toHaveValue('123456.70')
   const grouped = '₹12,34,56,78,90,12,34,56,78,90,12,345.70'
   await amount.fill(grouped)
-  await amount.blur()
-  await expect(amount).toHaveValue(grouped)
+  // Submit directly from the editor. The formatted preview must not move
+  // the button out from under the pointer between press and release.
   await page.getByTestId('number-submit').click()
+  await expect(amount).toHaveValue(grouped)
   await expect(page.getByTestId('number-result')).toHaveText(
     '1234.05 kg · INR 1234567890123456789012345.70'
   )
