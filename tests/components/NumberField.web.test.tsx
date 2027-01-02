@@ -218,6 +218,53 @@ test('converts RTL Arabic currency text to an exact three-place KWD value', () =
   expect(change).toHaveBeenCalledTimes(1)
 })
 
+test('keeps localized edits and exact amounts when Intl lacks formatToParts', () => {
+  const prototype = Intl.NumberFormat.prototype
+  const original = prototype.formatToParts
+  Reflect.set(prototype, 'formatToParts', undefined)
+  try {
+    const change = vi.fn()
+    const view = render(
+      wrap(
+        <>
+          <CurrencyField
+            label="Amount"
+            locale="en-IN"
+            currency="INR"
+            defaultValue="123456.70"
+          />
+          <NumberField label="Mass" locale="de-DE" onValueChange={change} />
+          <CurrencyField
+            label="Cost"
+            locale="ar-EG-u-nu-arab"
+            currency="KWD"
+            onValueChange={change}
+          />
+        </>
+      )
+    )
+    const [amount, mass, cost] = view.getAllByRole('textbox')
+    expect(amount).toHaveValue('₹1,23,456.70')
+    act(() => mass.focus())
+    edit(mass, '9007199254740993,50')
+    expect(change).toHaveBeenLastCalledWith('9007199254740993.50')
+    act(() => cost.focus())
+    expect(mass).toHaveValue('9.007.199.254.740.993,50')
+    const arabic = new Intl.NumberFormat('ar-EG-u-nu-arab', {
+      style: 'currency',
+      currency: 'KWD',
+    }).format(-1234.567)
+    edit(cost, arabic)
+    expect(change).toHaveBeenLastCalledWith('-1234.567')
+    act(() => cost.blur())
+    expect(cost).toHaveValue(arabic)
+    act(() => cost.focus())
+    expect(cost).toHaveValue('-١٢٣٤٫٥٦٧')
+  } finally {
+    prototype.formatToParts = original
+  }
+})
+
 test('invalid bounds or unsupported currency lock entry without editing the owner', () => {
   const change = vi.fn()
   const view = render(
