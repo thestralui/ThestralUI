@@ -275,7 +275,7 @@ export function Combobox(props: ComboboxProps) {
     }
     wasOpen.current = open
   }, [open, modal, disabled, controlRef, field.onBlur])
-  const clearButton = !disabled && !readOnly && (query || selected) && (
+  const clearButton = !disabled && !readOnly && !!(query || selected) && (
     <Button
       native={system}
       testID={testID && testID + '-clear'}

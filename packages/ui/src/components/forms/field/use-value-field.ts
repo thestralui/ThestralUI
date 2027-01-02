@@ -146,13 +146,12 @@ export function useValueField<T, Target = ComponentRef<typeof Input>>(
     'aria-invalid': ariaProps['aria-invalid'] ?? props['aria-invalid'],
     'aria-labelledby': joinIds(props['aria-labelledby'], ariaProps['aria-labelledby']),
     'aria-describedby': joinIds(props['aria-describedby'], ariaProps['aria-describedby']),
-    ...(isWeb
-      ? { 'aria-label': props.label, accessibilityHint: undefined }
-      : {
-          accessibilityLabel: props.label ?? ariaProps.accessibilityLabel,
-          accessibilityHint: ariaProps.accessibilityHint,
-          accessibilityState: disabled ? { disabled } : undefined,
-        }),
+    ...(isWeb && { 'aria-label': props.label }),
+    ...(!isWeb && {
+      accessibilityLabel: props.label ?? ariaProps.accessibilityLabel,
+      accessibilityHint: ariaProps.accessibilityHint,
+      accessibilityState: disabled ? { disabled } : undefined,
+    }),
   }
   const editorProps = {
     ...groupProps,

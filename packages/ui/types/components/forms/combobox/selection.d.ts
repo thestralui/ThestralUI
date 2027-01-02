@@ -18,23 +18,10 @@ export declare function useSelectionField<Target>(props: Edit & Selection, syste
         'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
         'aria-labelledby': string | undefined;
         'aria-describedby': string | undefined;
-        'aria-label': string | undefined;
-        accessibilityHint: undefined;
-    } | {
-        'data-valid'?: '';
-        'data-invalid'?: '';
-        'data-touched'?: '';
-        'data-dirty'?: '';
-        'data-filled'?: '';
-        'data-focused'?: '';
-        'data-disabled'?: '';
-        id: string | undefined;
-        'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
-        'aria-labelledby': string | undefined;
-        'aria-describedby': string | undefined;
-        accessibilityLabel: string | undefined;
-        accessibilityHint: string | undefined;
-        accessibilityState: {
+        'aria-label'?: string | undefined;
+        accessibilityLabel?: string | undefined;
+        accessibilityHint?: string | undefined;
+        accessibilityState?: {
             disabled: true;
         } | undefined;
     };
@@ -50,29 +37,10 @@ export declare function useSelectionField<Target>(props: Edit & Selection, syste
         'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
         'aria-labelledby': string | undefined;
         'aria-describedby': string | undefined;
-        'aria-label': string | undefined;
-        accessibilityHint: undefined;
-        name: string | undefined;
-        disabled: boolean;
-        readOnly: boolean;
-        required: boolean | undefined;
-        onFocus: () => void;
-        onBlur: () => void;
-    } | {
-        'data-valid'?: '';
-        'data-invalid'?: '';
-        'data-touched'?: '';
-        'data-dirty'?: '';
-        'data-filled'?: '';
-        'data-focused'?: '';
-        'data-disabled'?: '';
-        id: string | undefined;
-        'aria-invalid': "false" | "grammar" | "spelling" | "true" | boolean | undefined;
-        'aria-labelledby': string | undefined;
-        'aria-describedby': string | undefined;
-        accessibilityLabel: string | undefined;
-        accessibilityHint: string | undefined;
-        accessibilityState: {
+        'aria-label'?: string | undefined;
+        accessibilityLabel?: string | undefined;
+        accessibilityHint?: string | undefined;
+        accessibilityState?: {
             disabled: true;
         } | undefined;
         name: string | undefined;
