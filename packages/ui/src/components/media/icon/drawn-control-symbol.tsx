@@ -4,7 +4,7 @@ import { isAndroid, isWeb as runtimeIsWeb } from '../../../runtime/environment'
 import { View } from '../../../styling/View'
 
 import type { ControlSymbolProps } from './control-symbol-types'
-import { useControlSymbolSize } from './use-control-symbol-size'
+import { markControlSymbol, useControlSymbolSize } from './use-control-symbol-size'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
@@ -105,3 +105,6 @@ export function DrawnControlSymbol(props: ControlSymbolProps) {
     </View>
   )
 }
+
+markControlSymbol(DrawnControlSymbol)
+markControlSymbol(CloseMark)

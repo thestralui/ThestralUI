@@ -5,6 +5,13 @@ import { TypographyContext } from '../../../styling/typography/typographyOptions
 import { typographyMetrics } from '../../../styling/typography/typographyTokens'
 import type { ControlSymbolProps } from './control-symbol-types'
 
+// Keep the marker on the component itself, out of props and spread copies.
+export function markControlSymbol(component: object) {
+  Object.defineProperty(component, Symbol.for('thestralui.controlSymbol'), {
+    value: true,
+  })
+}
+
 // Browsers apply the user's root text size through rem. Native symbol views
 // and drawn geometry use layout points, so apply the device preference here.
 const useDimensions = isWeb ? () => ({ fontScale: 1 }) : useWindowDimensions

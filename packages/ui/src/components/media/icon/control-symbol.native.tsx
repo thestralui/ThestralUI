@@ -5,7 +5,7 @@ import { useTheme } from '../../../styling/theme/useTheme'
 import { View } from '../../../styling/View'
 import type { ControlSymbolProps } from './control-symbol-types'
 import { SystemSymbol } from './system-symbol.native'
-import { useControlSymbolSize } from './use-control-symbol-size'
+import { markControlSymbol, useControlSymbolSize } from './use-control-symbol-size'
 
 export { SystemSymbol }
 export type { SymbolEffect, SystemSymbolProps } from './system-symbol-types'
@@ -77,3 +77,6 @@ function ControlGlyph({
     />
   )
 }
+
+markControlSymbol(ControlSymbol)
+markControlSymbol(CloseMark)

@@ -201,6 +201,10 @@ async function batches(
 function leaks(path: string, subject: string) {
   const file = path.replace(/^.*node_modules\/(?:@[^/]+\/)?[^/]+\/?/, '')
   if (/(?:^|[./])native(?:-test)?(?:\.(?:[cm]?[jt]sx?|css)|\/)/.test(file)) return true
+  // A plain Button can size a supplied icon without shipping the renderer
+  // for the optional control symbols.
+  if (subject === 'thestralui/button' && file.endsWith('/drawn-control-symbol.mjs'))
+    return true
   // The web compatibility entry exposes the browser controls implemented by
   // web-lite. Ordinary component entries must remain independent of both.
   if (

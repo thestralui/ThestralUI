@@ -1,5 +1,8 @@
 import { cleanup, render } from '@testing-library/react'
-import { ControlSymbol } from '@thestralui/ui/components/media/icon/control-symbol'
+import {
+  CloseMark,
+  ControlSymbol,
+} from '@thestralui/ui/components/media/icon/control-symbol'
 import { Button } from 'thestralui/button'
 import { TypographyProvider } from 'thestralui/styling'
 import { afterEach, expect, test } from 'vitest'
@@ -28,10 +31,15 @@ test('scales the symbol frame and ink in root text units, except for fixed slots
 })
 
 test('a button preset follows root text size while explicit icon sizes still win', () => {
+  function CustomIcon({ size }: { size?: number }) {
+    return <span data-testid="custom-icon" data-size={size} />
+  }
   const page = render(
     wrap(
       <>
-        <Button icon={<ControlSymbol name="close" />}>Clear</Button>
+        <Button icon={<CustomIcon />}>Custom</Button>
+        <Button icon={<CloseMark />}>Clear</Button>
+        <Button icon={<ControlSymbol name="right" />}>Next</Button>
         <Button icon={<ControlSymbol name="down" />} iconSize={28}>
           Expand
         </Button>
@@ -39,7 +47,9 @@ test('a button preset follows root text size while explicit icon sizes still win
       </>
     )
   )
+  expect(Number(page.getByTestId('custom-icon').dataset.size)).toBeGreaterThan(0)
   expect(getComputedStyle(page.getByTestId('symbol-close')).width).toMatch(/rem$/)
+  expect(getComputedStyle(page.getByTestId('symbol-right')).width).toMatch(/rem$/)
   expect(getComputedStyle(page.getByTestId('symbol-down')).width).toBe('28px')
   expect(getComputedStyle(page.getByTestId('symbol-up')).width).toBe('12px')
 })

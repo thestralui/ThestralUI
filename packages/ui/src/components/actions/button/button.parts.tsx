@@ -3,7 +3,7 @@ import { useConfiguration } from '../../../styling/ComponentContext'
 import { useTheme } from '../../../styling/theme/useTheme'
 import { type NativeValue } from '@thestralui/core/controls/platform'
 import { useGetThemedIcon } from '../../media/icon/use-get-themed-icon'
-import { CloseMark, ControlSymbol } from '../../media/icon/control-symbol'
+import { ControlSymbol } from '../../media/icon/control-symbol'
 import { ButtonNestingContext } from '../../../behaviors/accessibility/NestingContext'
 import type { TextParentStyles } from '../../typography/text'
 import { textParentProps, wrapChildrenInText } from '../../typography/text'
@@ -87,10 +87,13 @@ function ThemedIcon({
   const theme = useTheme()
   const nominal = size ?? defaultSize
   const pixels = nominal === undefined ? undefined : nominal * scaleIcon
+  // Comparing component identities would pull the glyph renderer and the
+  // typography tables into every web button, including iconless buttons.
   const followsText =
     size === undefined &&
     isValidElement(children) &&
-    (children.type === ControlSymbol || children.type === CloseMark)
+    typeof children.type === 'function' &&
+    Symbol.for('thestralui.controlSymbol') in children.type
   const getThemedIcon = useGetThemedIcon({
     color: (color && theme[color]?.get?.()) || color,
     ...(followsText ? { baseSize: pixels } : { size: pixels }),
