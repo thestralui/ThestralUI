@@ -6,7 +6,7 @@ export const summary = 'Sort invoices by amount and choose which ones to export.
 export const variants =
   'Pin a column to keep it visible while scrolling. Set pageSize to limit the number of visible invoices.'
 export const accessibility =
-  'Each row has a readable selection label. On narrow phones the table repeats the column names for each invoice.'
+  'Each row has a readable selection label. Scroll sideways in a narrow browser to see more columns. Small native layouts repeat the column names for each invoice.'
 
 const invoices = [
   { id: 'A-18', client: 'Juniper', amount: 90 },
@@ -18,7 +18,7 @@ const invoices = [
 export default function Example() {
   const [selected, setSelected] = useState<string[]>([])
   return (
-    <YStack gap={12}>
+    <YStack gap={12} w="100%" maxW={420}>
       <DataTable
         label="Invoices"
         rows={invoices}

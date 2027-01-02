@@ -7,5 +7,11 @@ export const accessibility =
   'Use the month and year headings to jump farther. Arrow keys move one day or one week.'
 export default function Example() {
   const [today] = useState(() => new Date())
-  return <Calendar label="Arrival" minimumDate={today} />
+  return (
+    <Calendar
+      label="Arrival"
+      minimumDate={today}
+      style={{ width: '100%', maxWidth: 480 }}
+    />
+  )
 }

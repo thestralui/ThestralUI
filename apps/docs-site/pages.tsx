@@ -36,6 +36,7 @@ const sections = [
 const catalogPath = '/components/'
 const label = (id: string) =>
   ({
+    'qr-code': 'QRCode',
     'thestralui-provider': 'ThestralUIProvider',
     'react-native-web': 'React Native Web',
     'z-index-stack': 'ZIndexStack',

@@ -34,7 +34,7 @@ export function Invoices({ rows }: { rows: Invoice[] }) {
 }
 ```
 
-Every row and column needs a unique nonempty ID. Give each column a `header` and a `text` function. The text supports sorting and screen readers even when `renderCell` supplies a custom display. Keep custom cells free of interactive content. `width` defaults to 144. Use `align` for start, center or end and `pin` for a stationary start or end column. Small phone layouts switch to labelled records.
+Every row and column needs a unique nonempty ID. Give each column a `header` and a `text` function. The text supports sorting and screen readers even when `renderCell` supplies a custom display. Keep custom cells free of interactive content. `width` defaults to 144. Use `align` for start, center or end and `pin` for a stationary start or end column. In narrow browsers the table scrolls horizontally. Small native layouts switch to labelled records.
 
 Choose `sortable: true` for numeric-aware text sorting or supply `compare` for typed values. Explicit `sortable: false` disables both. A header cycles through ascending, descending and the original order. Equal items keep their original order.
 
