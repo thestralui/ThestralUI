@@ -26,6 +26,7 @@ test('keeps the ordered list and zero progress readable at narrow widths', async
     'aria-valuetext',
     '٠ / ١'
   )
+  await expect(page.getByText('٠ / ١', { exact: true })).toHaveCSS('direction', 'ltr')
   const delivery = page.getByRole('list', { name: 'Delivery' })
   await expect(delivery).toHaveCSS('flex-direction', 'column')
   await page.setViewportSize({ width: 640, height: 700 })

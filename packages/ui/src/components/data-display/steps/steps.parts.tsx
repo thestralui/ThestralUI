@@ -84,7 +84,7 @@ export function Steps(props: StepsProps) {
             </Progress>
           </View>
           {!loading && (
-            <Text {...type.text} color="color/70" aria-hidden>
+            <Text {...type.text} color="color/70" direction="ltr" aria-hidden>
               {summary}
             </Text>
           )}

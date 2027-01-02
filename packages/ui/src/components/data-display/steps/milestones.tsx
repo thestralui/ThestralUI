@@ -177,8 +177,10 @@ export function Milestones(props: Props) {
                     <Text
                       {...time.text}
                       color="color/65"
-                      textAlign={textAlign}
-                      dir={direction}
+                      textAlign={
+                        horizontal ? 'center' : direction === 'rtl' ? 'right' : 'left'
+                      }
+                      dir="auto"
                     >
                       {date}
                     </Text>
