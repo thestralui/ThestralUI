@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { isWeb } from '../../../runtime/environment'
-import { numberFormat } from '../../../runtime/numberFormat.model'
+import { numberFormat, numericSequence } from '../../../runtime/numberFormat.model'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
@@ -34,11 +34,11 @@ export function Interval({ start, size, total, system, locale, move }: WindowPro
       <Button native={system} disabled={!start} onPress={() => move(start - size)}>
         {previous}
       </Button>
-      <Text
-        {...type.text}
-        color="color"
-        direction="ltr"
-      >{`${f.format(start + 1)}–${f.format(Math.min(start + size, total))} / ${f.format(total)}`}</Text>
+      <Text {...type.text} color="color" direction="ltr">
+        {numericSequence(
+          `${f.format(start + 1)}–${f.format(Math.min(start + size, total))} / ${f.format(total)}`
+        )}
+      </Text>
       <Button
         native={system}
         disabled={start + size >= total}

@@ -4,7 +4,7 @@ import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useDirection } from '../../../hooks/use-direction'
 import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
 import { isWeb } from '../../../runtime/environment'
-import { numberFormat } from '../../../runtime/numberFormat.model'
+import { numberFormat, numericSequence } from '../../../runtime/numberFormat.model'
 import { pageLanguage } from '../../../runtime/ports/input-controls'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
@@ -85,7 +85,7 @@ export function Steps(props: StepsProps) {
           </View>
           {!loading && (
             <Text {...type.text} color="color/70" direction="ltr" aria-hidden>
-              {summary}
+              {numericSequence(summary)}
             </Text>
           )}
         </View>

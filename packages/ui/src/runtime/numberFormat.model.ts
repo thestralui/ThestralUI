@@ -17,3 +17,11 @@ export function numberFormat(options: Intl.NumberFormatOptions, locale?: string)
     return new Intl.NumberFormat(undefined, options)
   }
 }
+
+// Arabic-Indic digits can reverse whole operands around a neutral separator
+// even in an LTR text run. Keep the separator in the logical number order.
+export function numericSequence(value: string) {
+  return /[\u0660-\u0669]/.test(value)
+    ? value.replace(/–| \/ /g, '\u200e$&\u200e')
+    : value
+}

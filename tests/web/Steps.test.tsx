@@ -26,7 +26,20 @@ test('keeps the ordered list and zero progress readable at narrow widths', async
     'aria-valuetext',
     '٠ / ١'
   )
-  await expect(page.getByText('٠ / ١', { exact: true })).toHaveCSS('direction', 'ltr')
+  const fraction = page.getByText(/^٠.*\/.*١$/)
+  await expect(fraction).toHaveCSS('direction', 'ltr')
+  expect(
+    await fraction.evaluate((node) => {
+      const text = node.firstChild!
+      const range = document.createRange()
+      const left = (offset: number) => {
+        range.setStart(text, offset)
+        range.setEnd(text, offset + 1)
+        return range.getBoundingClientRect().left
+      }
+      return left(0) < left(text.textContent!.indexOf('١'))
+    })
+  ).toBe(true)
   const delivery = page.getByRole('list', { name: 'Delivery' })
   await expect(delivery).toHaveCSS('flex-direction', 'column')
   await page.setViewportSize({ width: 640, height: 700 })
