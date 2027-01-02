@@ -1,55 +1,85 @@
-import { fieldValue } from '../../../runtime/ports/input-controls'
+import { useMemo } from 'react'
+import { fieldValue, pageLanguage } from '../../../runtime/ports/input-controls'
 import { html } from '../../../styling/html/html'
 import { defaultSizing } from '../../../styling/resolveSizing'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { selectChevron, selectChevronInsets } from '../select/select-chevron'
-import type { SystemPickerProps } from '../select/system-picker.types'
+import { countryOptions, type CountryPickerProps } from './country-options'
 
-// The picker sizes to its widest option. Unlike a full-width Select, its
-// intrinsic width needs a fixed gutter so the arrow cannot cover the label.
 const insets = selectChevronInsets(
   `${Number(defaultSizing.sizes.md.paddingInline) * 4}px`
 )
+
+function regionNames(regions: CountryPickerProps['options'], locale?: string) {
+  if (typeof Intl === 'undefined' || !Intl.DisplayNames) return
+  try {
+    const names = new Intl.DisplayNames(locale, { type: 'region', fallback: 'none' })
+    return regions.map(({ value }) => names.of(value))
+  } catch {
+    // Embedded browsers may implement only some display name types.
+  }
+}
 
 export function PhoneCountryPicker({
   label,
   testID,
   value,
-  options,
+  options: regions,
+  locale = pageLanguage?.(),
   disabled,
   onValueChange,
-}: SystemPickerProps & { system: boolean }) {
+}: CountryPickerProps) {
   const typography = useControlTypography()
+  const options = useMemo(
+    () => countryOptions(regions, regionNames(regions, locale), locale),
+    [regions, locale]
+  )
+  // The country name stays in the real select for typeahead and screen readers.
+  // Only the short value participates in the layout next to the number.
   return (
-    <html.select
-      aria-label={label}
-      data-testid={testID}
+    <html.div
       dir="ltr"
-      value={value}
-      disabled={disabled}
-      onChange={(event) => onValueChange(fieldValue(event))}
-      style={{ ...typography.style, appearance: 'none' }}
+      position="relative"
+      display="flex"
+      alignItems="center"
       minHeight={44}
       maxWidth="100%"
       paddingBlock="2"
       borderWidth={1}
       borderRadius="md"
-      borderColor="border-color disabled:border-color-disabled"
-      backgroundColor="background hover:background-hover disabled:background/45"
-      color="color disabled:placeholder-color"
-      outlineStyle="focus-visible:solid"
-      outlineColor="focus-visible:outline-color"
-      outlineWidth="focus-visible:2px"
-      outlineOffset="focus-visible:1px"
-      cursor="pointer disabled:default"
+      borderColor={disabled ? 'border-color-disabled' : 'border-color'}
+      backgroundColor={disabled ? 'background/45' : 'background hover:background-hover'}
+      color={disabled ? 'placeholder-color' : 'color'}
+      outlineStyle="focus-within:solid"
+      outlineColor="focus-within:outline-color"
+      outlineWidth="focus-within:2px"
+      outlineOffset="focus-within:1px"
       {...selectChevron}
       {...insets}
     >
-      {options.map((option) => (
-        <html.option key={option.value} value={option.value}>
-          {option.label}
-        </html.option>
-      ))}
-    </html.select>
+      <html.span aria-hidden style={typography.style} whiteSpace="nowrap">
+        {options.find((item) => item.value === value)?.shortLabel}
+      </html.span>
+      <html.select
+        aria-label={label}
+        data-testid={testID}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onValueChange(fieldValue(event))}
+        style={{ ...typography.style, appearance: 'none' }}
+        position="absolute"
+        inset={0}
+        width="100%"
+        height="100%"
+        opacity={0}
+        cursor="pointer disabled:default"
+      >
+        {options.map((option) => (
+          <html.option key={option.value} value={option.value} dir="auto">
+            {option.label}
+          </html.option>
+        ))}
+      </html.select>
+    </html.div>
   )
 }

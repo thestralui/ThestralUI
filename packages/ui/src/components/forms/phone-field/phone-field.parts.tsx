@@ -144,6 +144,7 @@ export function createPhoneField<Country extends string>(rules: PhoneRules<Count
         >
           <CountryPicker
             system={system}
+            locale={locale}
             testID={testID && testID + '-country'}
             label={label}
             disabled={locked}

@@ -1,5 +1,3 @@
-import type { SystemPickerProps } from '../select/system-picker.types.js';
-export declare function PhoneCountryPicker({ label, testID, value, options, disabled, onValueChange, }: SystemPickerProps & {
-    system: boolean;
-}): import("react").JSX.Element;
+import { type CountryPickerProps } from './country-options.js';
+export declare function PhoneCountryPicker({ label, testID, value, options: regions, locale, disabled, onValueChange, }: CountryPickerProps): import("react").JSX.Element;
 //# sourceMappingURL=country-picker.d.ts.map

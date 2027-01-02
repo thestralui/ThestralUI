@@ -18,6 +18,7 @@ private struct UsesSegmentSelectionTint: UITraitDefinition {
 private struct InputOption: Equatable {
   let value: String
   let label: String
+  let shortLabel: String?
   let id: String?
   let disabled: Bool
   let group: Int?
@@ -27,6 +28,7 @@ private struct InputOption: Equatable {
     guard let value = row["value"] as? String, let label = row["label"] as? String else { return nil }
     self.value = value
     self.label = label
+    shortLabel = row["shortLabel"] as? String
     id = row["testID"] as? String
     disabled = row["disabled"] as? Bool == true
     // Select.Group also wraps ordinary, unsectioned pop-ups. Only a title
@@ -538,12 +540,13 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
         // Automatic selection only understands the immediate actions of a
         // pop-up. Keep the checked action in a section tied to the owner value.
         let grouped = options.contains { $0.group != nil }
-        button.changesSelectionAsPrimaryAction = index != nil && !grouped
+        // Automatic selection copies the full menu title onto the button.
+        button.changesSelectionAsPrimaryAction = index.map { options[$0].shortLabel == nil } == true && !grouped
         button.menu = choiceMenu(for: button, grouped: grouped)
       }
-      let current = index.map { options[$0].label }
-      button.configuration?.title = current ?? config["placeholder"] as? String ?? label
-      button.accessibilityValue = current
+      let current = index.map { options[$0] }
+      button.configuration?.title = current?.shortLabel ?? current?.label ?? config["placeholder"] as? String ?? label
+      button.accessibilityValue = current?.label
     case let segments as UISegmentedControl:
       let selectionTint: UIColor? = config["iosSelectionStyle"] as? String == "highContrast" ? .label : nil
       if segments.selectedSegmentTintColor != selectionTint {

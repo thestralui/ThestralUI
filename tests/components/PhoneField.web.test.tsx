@@ -78,6 +78,27 @@ test('an owner can reject a pasted number without changing the accepted country'
   expect(request).toHaveBeenCalledTimes(1)
 })
 
+test('country names follow the locale and fall back to the short code', () => {
+  const scene = (locale: string) =>
+    wrap(<PhoneField label="Mobile" defaultCountry="DE" locale={locale} />)
+  const view = render(scene('de-DE'))
+  const picker = view.getByRole('combobox') as HTMLSelectElement
+  const labels = Array.from(picker.options, (option) => option.text)
+  expect(labels).toEqual([...labels].sort(new Intl.Collator('de-DE').compare))
+  expect(picker.selectedOptions[0].text).toBe('Deutschland +49')
+  expect(view.getByText('DE +49')).toHaveAttribute('aria-hidden', 'true')
+  view.rerender(scene('fr-FR'))
+  expect(picker.selectedOptions[0].text).toBe('Allemagne +49')
+  try {
+    vi.stubGlobal('Intl', Object.create(Intl, { DisplayNames: { value: undefined } }))
+    view.rerender(scene('en-US'))
+    expect(picker.selectedOptions[0].text).toBe('DE +49')
+    expect(picker.value).toBe('DE')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 test('an empty field changes dialling plan before handling a British trunk prefix', () => {
   const country = vi.fn()
   const change = vi.fn()

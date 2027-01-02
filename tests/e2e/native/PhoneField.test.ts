@@ -85,10 +85,13 @@ describe('PhoneField', () => {
 
     await reveal('phone-mobile-country')
     await withSync(() => element(by.id('phone-mobile-country')).tap())
-    const andorra = element(by.text('AD +376')).atIndex(0)
+    const andorra = element(by.text('Andorra +376')).atIndex(0)
     await waitFor(andorra).toBeVisible().withTimeout(45000)
     await withSync(() => andorra.tap())
     await waitFor(value).toHaveText('+3762025550123').withTimeout(5000)
+    await waitFor(element(by.text('AD +376').withAncestor(by.id('phone-mobile-country'))))
+      .toBeVisible()
+      .withTimeout(5000)
 
     await reveal('phone-disabled')
     const disabled = element(by.id('phone-disabled'))

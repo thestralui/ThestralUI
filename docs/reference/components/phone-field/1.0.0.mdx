@@ -86,6 +86,11 @@ person entering it. Handle verification separately in your app.
 Give the number a visible label. Use `countryLabel` to distinguish the
 pickers when a form asks for more than one number. Translate the default
 “Country or region” with the `phone.country` key in `MessageProvider`.
+The menu sorts countries by their localized names and shows the calling
+code beside each name. Use `locale` to choose the language. The closed
+button uses the short form, such as `IN +91`. The menu also uses this
+form when the device has no name for a region.
+
 The editor accepts local digits and keeps the number in left-to-right
 dialling order even when the surrounding form reads right to left.
 
@@ -115,7 +120,7 @@ dialling order even when the surrounding form reads right to left.
     { name: 'onBlur', type: '() => void', description: 'Called when editing ends.' },
     { name: 'native', type: 'NativeValue', description: 'Choose the system look with true or the shared look with false. Phones follow the app design by default. Web defaults to the shared look.' },
     { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction of the surrounding field. Phone digits keep their dialling order.' },
-    { name: 'locale', type: 'string', description: 'Language tag for local digits. Choose the dialling plan separately with defaultCountry.' },
+    { name: 'locale', type: 'string', description: 'Language tag for country names and local digits. Choose the dialling plan separately with defaultCountry.' },
     { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the number.' },
     { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
     { name: 'testID', type: 'string', description: 'Test identifier on the telephone editor.' },
