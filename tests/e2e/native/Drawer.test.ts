@@ -1,4 +1,4 @@
-import { device, expect, waitFor } from 'detox'
+import { by, device, element, expect, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
 import { useSoftwareKeyboard } from './utils/keyboard'
 import { controlParts } from './utils/navigation'
@@ -18,6 +18,35 @@ describe('Drawer', () => {
     const panel = part('drawn-panel')
     await waitFor(panel).toBeVisible().withTimeout(5000)
     await panel.swipe('left', 'slow', 0.1, 0.94, 0.7)
+    await expect(panel).toBeVisible()
+    const help = part('help')
+    // Sampling the open anchor every frame keeps Detox busy on iOS.
+    if (device.getPlatform() === 'ios') await help.tap()
+    else await withSync(() => help.tap())
+    const tip = part('tip')
+    await waitFor(tip).toBeVisible().withTimeout(5000)
+    if (device.getPlatform() === 'android') {
+      const trigger = await help.getAttributes()
+      const message = await tip.getAttributes()
+      if (!('frame' in trigger && 'frame' in message)) {
+        throw Error('Expected one search button and one tip')
+      }
+      const button = trigger.frame
+      const text = message.frame
+      const gap = text.y - button.y - button.height
+      const center = button.x + button.width / 2
+      if (
+        gap < 0 ||
+        gap > button.height ||
+        Math.abs(text.x + text.width / 2 - center) > button.height / 8
+      ) {
+        throw Error('Expected the tip directly below the search button in the drawer')
+      }
+    }
+    // The popover observes its anchor while open. A real tap must reach
+    // this nested layer without also dismissing the drawer behind it.
+    await element(by.text('Got it')).tap()
+    await waitFor(tip).not.toBeVisible().withTimeout(5000)
     await expect(panel).toBeVisible()
     const query = part('query')
     await withSync(() => query.tap())

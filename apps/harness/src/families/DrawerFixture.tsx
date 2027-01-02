@@ -40,7 +40,14 @@ export function DrawerFixture() {
             <Popover.Trigger asChild>
               <Button testID="drawer-help">Search tips</Button>
             </Popover.Trigger>
-            <Popover.Content trapFocus gap={12} padding={16} maxWidth={240}>
+            <Popover.Content
+              trapFocus
+              gap={12}
+              padding={16}
+              maxWidth={240}
+              borderWidth={1}
+              borderColor="border-color"
+            >
               <Text testID="drawer-tip">Try Park to see both stops near a park.</Text>
               <Popover.Close asChild>
                 <Button>Got it</Button>
