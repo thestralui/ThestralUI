@@ -26,5 +26,7 @@ export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
     size?: ComponentSize;
     dir?: 'ltr' | 'rtl';
 };
+/** The same symbol and label order in a standard or custom chip surface. */
+export declare function ChipContent({ icon, trailingIcon, children, }: React.PropsWithChildren<Pick<ChipProps, 'icon' | 'trailingIcon'>>): React.JSX.Element;
 export declare const Chip: import("../../../runtime/refs/index.js").RefComponent<ThestralUIElement, ChipProps>;
 //# sourceMappingURL=chip.parts.d.ts.map

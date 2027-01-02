@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom'
 
 import { Chip, TagGroup } from 'thestralui'
+import { ChipContent } from '@thestralui/private-ui/chip'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react'
@@ -74,6 +75,19 @@ it('places decorative leading and trailing symbols on either side of the accessi
   expect(
     label.compareDocumentPosition(trailing) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy()
+})
+
+it('shares ChipContent with custom chip surfaces through the private entry', () => {
+  const view = render(
+    <button type="button">
+      <ChipContent icon="+" trailingIcon="×">
+        Dining
+      </ChipContent>
+    </button>,
+    { wrapper: Provider }
+  )
+  const button = view.getByRole('button', { name: 'Dining' })
+  expect(button.textContent).toBe('+Dining×')
 })
 
 it('tracks multiple choices and respects a controlled single value', () => {
