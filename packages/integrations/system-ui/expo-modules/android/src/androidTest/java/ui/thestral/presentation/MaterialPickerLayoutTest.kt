@@ -2253,6 +2253,40 @@ class MaterialPickerLayoutTest {
     }
   }
 
+  @Test fun enlargedDatesKeepTheNormalTitleInsetAndTheWholeSelection() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      val base = runner.targetContext
+      val insets = listOf(1f, 2f).map { scale ->
+        val settings = Configuration(base.resources.configuration).apply {
+          orientation = Configuration.ORIENTATION_PORTRAIT
+          fontScale = scale
+        }
+        val context = ContextThemeWrapper(base.createConfigurationContext(settings), inputDialogTheme(false))
+        val root = LayoutInflater.from(context).inflate(Material.layout.mtrl_picker_dialog, FrameLayout(context), false)
+        val title = root.findViewById<TextView>(Material.id.mtrl_picker_title_text)
+        val date = root.findViewById<TextView>(Material.id.mtrl_picker_header_selection_text)
+        title.text = "Meeting"
+        date.text = "Feb 28, 2024"
+        TextViewCompat.setFirstBaselineToTopHeight(title,
+          root.resources.getDimensionPixelSize(Material.dimen.mtrl_calendar_title_baseline_to_top))
+        TextViewCompat.setFirstBaselineToTopHeight(date,
+          root.resources.getDimensionPixelSize(Material.dimen.mtrl_calendar_selection_text_baseline_to_top))
+        val width = Math.round(360 * context.resources.displayMetrics.density)
+        root.place(width)
+        val separation = date.top + date.baseline - title.top - title.baseline
+        repeat(2) {
+          keepCalendarTitleInset(root)
+          root.place(width)
+          assertEquals(separation, date.top + date.baseline - title.top - title.baseline)
+          assertTrue(date.bottom <= (date.parent as View).height)
+        }
+        title.top + title.paddingTop
+      }
+      assertTrue("Title inset at normal and large text: $insets", insets[0] > 0 && insets[1] >= insets[0] - 2)
+    }
+  }
+
   @Test fun calendarHeaderSeparatesTitleAndSelectionWithoutMovingEitherBaseline() {
     val runner = InstrumentationRegistry.getInstrumentation()
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->

@@ -236,7 +236,10 @@ internal fun showInputDate(
             }
           }
           children.registerFragmentLifecycleCallbacks(observer, false)
-          picker.view?.let { exposeCalendarSelection(it) { picker.selection as? Long } }
+          picker.view?.let { root ->
+            keepCalendarTitleInset(root)
+            exposeCalendarSelection(root) { picker.selection as? Long }
+          }
           picker.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
               children.unregisterFragmentLifecycleCallbacks(observer)
