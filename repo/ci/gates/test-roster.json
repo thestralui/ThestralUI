@@ -12867,6 +12867,7 @@
         "zero, oversized and unmeasured cells never cause negative or infinite spacing"
       ],
       "tests/components/FocusSelection.native.test.tsx": [
+        "a multiline placeholder identical to the label is spoken once on iPhone",
         "custom editors can own the selection operation",
         "enlarged formatted editors wrap all digits and keep their keyboard and submit action",
         "linked labels focus Field editors once and selection spans the displayed text",

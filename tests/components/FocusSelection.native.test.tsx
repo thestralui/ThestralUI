@@ -153,3 +153,25 @@ test('enlarged formatted editors wrap all digits and keep their keyboard and sub
     dimensions.mockRestore()
   }
 })
+
+test('a multiline placeholder identical to the label is spoken once on iPhone', async () => {
+  const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+  for (const value of ['', '123']) {
+    await render(
+      <Input
+        multiline
+        testID="phone"
+        aria-label="Mobile number"
+        placeholder="Mobile number"
+        value={value}
+      />
+    )
+    const { props } = tree!.root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'phone'
+    )
+    expect(props.placeholder).toBe('Mobile number')
+    expect(props['aria-label'] ?? props.accessibilityLabel).toBe(
+      !android && value === '' ? '' : 'Mobile number'
+    )
+  }
+})

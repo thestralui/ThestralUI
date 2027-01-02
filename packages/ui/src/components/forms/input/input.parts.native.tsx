@@ -771,6 +771,18 @@ export const Input = createStyledHOC(
 
     delete finalProps.dirname
     delete finalProps.multiple
+    // An empty UIKit text view appends its own placeholder to the spoken name.
+    // Let it supply that name once, until the controlled value is filled.
+    if (
+      multiline &&
+      !isAndroid &&
+      finalProps.value === '' &&
+      finalProps.placeholder &&
+      finalProps.placeholder === finalProps.accessibilityLabel
+    ) {
+      delete finalProps['aria-label']
+      finalProps.accessibilityLabel = ''
+    }
     // Raw React Native styles may still contain a CSS reset.
     if (finalProps.elevation === 'unset') delete finalProps.elevation
     if (getNativeCapabilities().platform === 'android' && finalProps.style) {
