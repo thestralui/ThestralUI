@@ -6,8 +6,8 @@ import { typographyMetrics } from '../../../styling/typography/typographyTokens'
 import type { ControlSymbolProps } from './control-symbol-types'
 
 // Keep the marker on the component itself, out of props and spread copies.
-export function markControlSymbol(component: object) {
-  Object.defineProperty(component, Symbol.for('thestralui.controlSymbol'), {
+export function markControlSymbol<T extends object>(component: T): T {
+  return Object.defineProperty(component, Symbol.for('thestralui.controlSymbol'), {
     value: true,
   })
 }

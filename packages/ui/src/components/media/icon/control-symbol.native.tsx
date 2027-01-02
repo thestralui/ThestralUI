@@ -22,7 +22,9 @@ const symbols = {
   minus: 'minus',
 } as const
 
-export function CloseMark(props: Omit<ControlSymbolProps, 'name'>) {
+export const CloseMark = /* @__PURE__ */ markControlSymbol(function CloseMark(
+  props: Omit<ControlSymbolProps, 'name'>
+) {
   const { color = 'color' } = props
   const size = useControlSymbolSize(props)
   if (!isAndroid)
@@ -51,13 +53,15 @@ export function CloseMark(props: Omit<ControlSymbolProps, 'name'>) {
       <View {...stroke} rotate="-45deg" />
     </View>
   )
-}
+})
 
-export function ControlSymbol(props: ControlSymbolProps) {
+export const ControlSymbol = /* @__PURE__ */ markControlSymbol(function ControlSymbol(
+  props: ControlSymbolProps
+) {
   const size = useControlSymbolSize(props)
   // Strip SF Symbol alignment insets so the ink follows the scaled frame.
   return <ControlGlyph {...props} size={size} fitToFrame={isIos} />
-}
+})
 
 function ControlGlyph({
   name,
@@ -77,6 +81,3 @@ function ControlGlyph({
     />
   )
 }
-
-markControlSymbol(ControlSymbol)
-markControlSymbol(CloseMark)

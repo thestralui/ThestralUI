@@ -574,21 +574,21 @@
       "probe": "function"
     },
     "thestralui/calendar": {
-      "gzip": 43349,
-      "brotli": 44387
+      "gzip": 43325,
+      "brotli": 44369
     },
     "thestralui/calendar#Calendar": {
-      "gzip": 43288,
+      "gzip": 43261,
       "brotli": 44330,
       "probe": "function"
     },
     "thestralui/carousel": {
-      "gzip": 46299,
-      "brotli": 47257
+      "gzip": 46288,
+      "brotli": 47246
     },
     "thestralui/carousel#Carousel": {
-      "gzip": 46239,
-      "brotli": 47198,
+      "gzip": 46225,
+      "brotli": 47195,
       "probe": "function"
     },
     "thestralui/chart": {
@@ -676,21 +676,21 @@
       "probe": "function"
     },
     "thestralui/combobox": {
-      "gzip": 93929,
-      "brotli": 95217
+      "gzip": 93912,
+      "brotli": 95314
     },
     "thestralui/combobox#Combobox": {
-      "gzip": 93871,
-      "brotli": 95174,
+      "gzip": 93862,
+      "brotli": 95210,
       "probe": "function"
     },
     "thestralui/command-palette": {
-      "gzip": 94711,
-      "brotli": 95948
+      "gzip": 94675,
+      "brotli": 96041
     },
     "thestralui/command-palette#CommandPalette": {
-      "gzip": 94644,
-      "brotli": 96022,
+      "gzip": 94600,
+      "brotli": 95940,
       "probe": "function"
     },
     "thestralui/compiled": {
@@ -703,48 +703,48 @@
       "probe": "function"
     },
     "thestralui/data-table": {
-      "gzip": 46829,
-      "brotli": 47903
+      "gzip": 46819,
+      "brotli": 47836
     },
     "thestralui/data-table#DataTable": {
-      "gzip": 46776,
-      "brotli": 47830,
+      "gzip": 46764,
+      "brotli": 47775,
       "probe": "function"
     },
     "thestralui/date-picker": {
-      "gzip": 94798,
-      "brotli": 96325
+      "gzip": 94781,
+      "brotli": 96311
     },
     "thestralui/date-picker#DatePicker": {
-      "gzip": 94730,
-      "brotli": 96306,
+      "gzip": 94714,
+      "brotli": 96258,
       "probe": "function"
     },
     "thestralui/date-picker/same-style": {
-      "gzip": 89483,
-      "brotli": 90853
+      "gzip": 89454,
+      "brotli": 90874
     },
     "thestralui/date-picker/same-style#DatePicker": {
-      "gzip": 89415,
-      "brotli": 90821,
+      "gzip": 89388,
+      "brotli": 90892,
       "probe": "function"
     },
     "thestralui/date-range-picker": {
-      "gzip": 90413,
-      "brotli": 91809
+      "gzip": 90383,
+      "brotli": 91810
     },
     "thestralui/date-range-picker#DateRangePicker": {
-      "gzip": 90342,
-      "brotli": 91744,
+      "gzip": 90326,
+      "brotli": 91763,
       "probe": "function"
     },
     "thestralui/drawer": {
-      "gzip": 62027,
-      "brotli": 63209
+      "gzip": 62020,
+      "brotli": 63190
     },
     "thestralui/drawer#Drawer": {
-      "gzip": 61966,
-      "brotli": 63148,
+      "gzip": 61955,
+      "brotli": 63125,
       "probe": "function"
     },
     "thestralui/field": {
@@ -827,12 +827,12 @@
       "probe": "function"
     },
     "thestralui/file-picker": {
-      "gzip": 49934,
-      "brotli": 50910
+      "gzip": 49928,
+      "brotli": 50908
     },
     "thestralui/file-picker#FilePicker": {
-      "gzip": 49867,
-      "brotli": 50837,
+      "gzip": 49864,
+      "brotli": 50794,
       "probe": "function"
     },
     "thestralui/file-picker/expo": {
@@ -1949,12 +1949,12 @@
       "probe": "function"
     },
     "thestralui/media-picker": {
-      "gzip": 51731,
-      "brotli": 52741
+      "gzip": 51727,
+      "brotli": 52778
     },
     "thestralui/media-picker#MediaPicker": {
-      "gzip": 51667,
-      "brotli": 52652,
+      "gzip": 51662,
+      "brotli": 52659,
       "probe": "function"
     },
     "thestralui/media-picker/expo": {
@@ -2225,12 +2225,12 @@
       "probe": "object"
     },
     "thestralui/pagination": {
-      "gzip": 40859,
-      "brotli": 41810
+      "gzip": 40831,
+      "brotli": 41799
     },
     "thestralui/pagination#Pagination": {
-      "gzip": 40792,
-      "brotli": 41709,
+      "gzip": 40767,
+      "brotli": 41688,
       "probe": "function"
     },
     "thestralui/performance": {
@@ -2272,21 +2272,21 @@
       "probe": "function"
     },
     "thestralui/picker": {
-      "gzip": 122611,
-      "brotli": 124091
+      "gzip": 122617,
+      "brotli": 123912
     },
     "thestralui/picker#Picker": {
-      "gzip": 122563,
-      "brotli": 123922,
+      "gzip": 122550,
+      "brotli": 123885,
       "probe": "function"
     },
     "thestralui/picker/same-style": {
-      "gzip": 119072,
-      "brotli": 120354
+      "gzip": 119062,
+      "brotli": 120214
     },
     "thestralui/picker/same-style#Picker": {
-      "gzip": 119007,
-      "brotli": 120220,
+      "gzip": 118995,
+      "brotli": 120249,
       "probe": "function"
     },
     "thestralui/presets/v5": {
@@ -2555,21 +2555,21 @@
       "probe": "function"
     },
     "thestralui/reorderable-list": {
-      "gzip": 49805,
-      "brotli": 50943
+      "gzip": 49792,
+      "brotli": 50921
     },
     "thestralui/reorderable-list#ReorderableList": {
-      "gzip": 49730,
-      "brotli": 50861,
+      "gzip": 49727,
+      "brotli": 50817,
       "probe": "function"
     },
     "thestralui/resizable-panes": {
-      "gzip": 41094,
-      "brotli": 42031
+      "gzip": 41062,
+      "brotli": 42161
     },
     "thestralui/resizable-panes#ResizablePanes": {
-      "gzip": 41029,
-      "brotli": 42005,
+      "gzip": 40995,
+      "brotli": 41983,
       "probe": "function"
     },
     "thestralui/rich-text": {
@@ -2637,30 +2637,30 @@
       "probe": "function"
     },
     "thestralui/stepper": {
-      "gzip": 44282,
-      "brotli": 45195
+      "gzip": 44254,
+      "brotli": 45144
     },
     "thestralui/stepper#Stepper": {
-      "gzip": 44225,
-      "brotli": 45186,
+      "gzip": 44193,
+      "brotli": 45095,
       "probe": "function"
     },
     "thestralui/stepper/same-style": {
-      "gzip": 39354,
-      "brotli": 40319
+      "gzip": 39334,
+      "brotli": 40279
     },
     "thestralui/stepper/same-style#Stepper": {
-      "gzip": 39288,
-      "brotli": 40268,
+      "gzip": 39271,
+      "brotli": 40229,
       "probe": "function"
     },
     "thestralui/steps": {
-      "gzip": 43919,
-      "brotli": 44813
+      "gzip": 43895,
+      "brotli": 44794
     },
     "thestralui/steps#Steps": {
-      "gzip": 43862,
-      "brotli": 44752,
+      "gzip": 43836,
+      "brotli": 44746,
       "probe": "function"
     },
     "thestralui/styling#SystemCard": {
@@ -2914,21 +2914,21 @@
       "probe": "function"
     },
     "thestralui/swipe-action-row": {
-      "gzip": 39857,
+      "gzip": 39836,
       "brotli": 40797
     },
     "thestralui/swipe-action-row#SwipeActionRow": {
-      "gzip": 39791,
-      "brotli": 40669,
+      "gzip": 39767,
+      "brotli": 40643,
       "probe": "function"
     },
     "thestralui/swipe-action-row/same-style": {
-      "gzip": 39614,
-      "brotli": 40558
+      "gzip": 39582,
+      "brotli": 40528
     },
     "thestralui/swipe-action-row/same-style#SwipeActionRow": {
-      "gzip": 39547,
-      "brotli": 40434,
+      "gzip": 39519,
+      "brotli": 40384,
       "probe": "function"
     },
     "thestralui/switch#useSwitch": {
@@ -3182,12 +3182,12 @@
       "probe": "function"
     },
     "thestralui/tree": {
-      "gzip": 47327,
-      "brotli": 48415
+      "gzip": 47302,
+      "brotli": 48375
     },
     "thestralui/tree#Tree": {
-      "gzip": 47268,
-      "brotli": 48332,
+      "gzip": 47245,
+      "brotli": 48333,
       "probe": "function"
     },
     "thestralui/unstyled (getSurfaceCardProps)": {
