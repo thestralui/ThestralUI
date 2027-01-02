@@ -10,7 +10,7 @@ import { useDragRevision, useDragSession } from '../../../behaviors/gestures/dra
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useControllableState } from '../../../hooks/use-controllable-state'
 import { useDirection } from '../../../hooks/use-direction'
-import { isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
 import { numberFormat } from '../../../runtime/numberFormat.model'
 import { containsTarget } from '../../../runtime/overlay/roving'
@@ -211,6 +211,9 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
   const [source, setSource] = useState<string>()
   const active = order.indexOf(source ?? focused ?? order[0])
   const list = useListWindow(rows, active, 60, 300)
+  // On Android a long virtual list flashes a tiny scroll thumb at first layout.
+  // The page buttons already indicate that more rows are available.
+  const paged = order.length > 50
   const [target, point] = useState<number>()
   const current = useRef<Transfer | undefined>(undefined)
   const dropIndex = useRef<number>(-1)
@@ -343,6 +346,7 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
         <ScrollView
           {...list.scrollProps}
           nestedScrollEnabled
+          showsVerticalScrollIndicator={isAndroid && paged ? false : undefined}
           role="list"
           ref={registerScroll}
           onLayout={(event) => {
@@ -482,7 +486,7 @@ export function ReorderableList<T>(props: ReorderableListProps<T>) {
             </CardInteraction>
           )}
         </ScrollView>
-        {order.length > 50 && (
+        {paged && (
           <View flexDirection="row" flexWrap="wrap" gap={8}>
             <Button
               testID={testID && testID + '-previous'}
