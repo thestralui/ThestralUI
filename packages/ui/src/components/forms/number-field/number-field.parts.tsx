@@ -67,7 +67,8 @@ function DecimalEditor(props: EditorProps) {
       value: canonical(props.value),
       defaultValue: canonical(props.defaultValue),
     },
-    null
+    null,
+    { input: 'draft' }
   )
   const field = useFieldState()
   const errorId = useId()

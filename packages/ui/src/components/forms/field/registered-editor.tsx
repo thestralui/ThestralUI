@@ -32,7 +32,7 @@ function RegisteredEditor({ editor }: { editor: FieldEditor }) {
       'aria-labelledby': props['aria-labelledby'],
     },
     '',
-    { input: true }
+    { input: 'value' }
   )
   const ref = useComposedRefs(field.controlRef, props.ref)
   const binding = cloneElement(editor, {

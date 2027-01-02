@@ -3,8 +3,8 @@ import type { Edit, Value } from '../../control.types.js';
 import type { Input } from '../input/input.skin.js';
 type Binding<T> = Value<T> & Partial<Edit>;
 type Options<T> = {
-    /** Only for a real editor whose native validity describes this exact value. */
-    input?: boolean;
+    /** Input registers its own focus target. Only a value editor supplies form validity. */
+    input?: 'value' | 'draft';
     /** Project the stored value onto the current options or bounds without reporting an edit. */
     resolve?: (value: T) => T;
     onAccept?: (value: T) => void;

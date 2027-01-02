@@ -53,6 +53,7 @@ export function createPhoneField<Country extends string>(rules: PhoneRules<Count
       { ...props, value: controlled, defaultValue: local.value },
       '',
       {
+        input: 'draft',
         onAccept(value) {
           if (proposal.current?.value === value) accept(proposal.current)
         },

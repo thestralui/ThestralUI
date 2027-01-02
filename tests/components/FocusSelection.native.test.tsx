@@ -1,4 +1,9 @@
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { Field, Input as StyledInput, Label } from 'thestralui'
+import { CodeInput } from 'thestralui/code-input'
+import { CurrencyField, NumberField } from 'thestralui/number-field'
+import { PhoneField } from 'thestralui/phone-field'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { focusFocusable, registerFocusable, useFocusable } from 'thestralui/unstyled'
 import { Input } from '@thestralui/ui/components/forms/input/index'
@@ -66,4 +71,39 @@ test('the public input selects the current contents on request', async () => {
   await render(<Input id="recipient" value="Lauren" />)
   await act(async () => focusFocusable('recipient', true))
   expect(handle.setSelection).toHaveBeenCalledWith(0, 6)
+})
+
+test('linked labels focus Field editors once and selection spans the displayed text', async () => {
+  async function check(editor: React.ReactElement, displayed: string) {
+    await render(
+      <>
+        <Label htmlFor="recipient" testID="linked">
+          Recipient
+        </Label>
+        <Field>{editor}</Field>
+      </>
+    )
+    const { props } = tree!.root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'linked'
+    )
+    handle.focus.mockClear()
+    handle.setSelection.mockClear()
+    await act(async () => {
+      props.onResponderGrant(pressEvent())
+      props.onResponderRelease(pressEvent())
+    })
+    expect(handle.focus, displayed).toHaveBeenCalledOnce()
+    expect(handle.setSelection, displayed).not.toHaveBeenCalled()
+    await act(async () => focusFocusable('recipient', true))
+    expect(handle.setSelection, displayed).toHaveBeenCalledExactlyOnceWith(
+      0,
+      displayed.length
+    )
+  }
+  const props = { id: 'recipient', label: 'Recipient', locale: 'en-US' }
+  await check(<StyledInput id="recipient" value="12" suffix="km" />, '12')
+  await check(<CodeInput {...props} value="012" />, '012')
+  await check(<NumberField {...props} value="1234" />, '1,234')
+  await check(<CurrencyField {...props} currency="USD" value="1.25" />, '$1.25')
+  await check(<PhoneField {...props} native value="+12025550123" />, '(202) 555-0123')
 })

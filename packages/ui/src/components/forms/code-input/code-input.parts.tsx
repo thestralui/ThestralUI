@@ -48,6 +48,7 @@ export function CodeInput(props: CodeInputProps) {
     },
     '',
     {
+      input: 'draft',
       onAccept(next) {
         if (next.length === length) props.onComplete?.(next)
       },
