@@ -77,7 +77,7 @@ struct SystemChart: View {
   let series: ChartSeries
   let color: Color
   let font: Font?
-  @ScaledMetric(relativeTo: .caption) private var categoryInset = PlatformLayout.chartAxisSpacing
+  @ScaledMetric(relativeTo: .caption) private var axisInset = PlatformLayout.chartAxisSpacing
 
   @ViewBuilder private func axisLabel(_ value: String) -> some View {
     if let font { Text(verbatim: value).font(font).foregroundStyle(Color(uiColor: .label)) }
@@ -152,7 +152,7 @@ struct SystemChart: View {
             AxisValueLabel(collisionResolution: .greedy(minimumSpacing: PlatformLayout.chartAxisSpacing)) {
               // The lowest value label extends below the plot at large text sizes.
               axisLabel(label).fixedSize(horizontal: true, vertical: false)
-                .padding(.top, categoryInset)
+                .padding(.top, axisInset)
             }
           }
         }
@@ -178,6 +178,8 @@ struct SystemChart: View {
             }
           }
         }
+        // The upper tick is centered on the plot edge, even at accessibility sizes.
+        .padding(.top, axisInset)
       } else if let position = series.yAxisPosition {
         scaled.chartYAxis {
           AxisMarks(position: position == "leading" ? .leading : .trailing, values: series.ticks)

@@ -86,9 +86,12 @@ struct SystemChartTests {
     let context = CGContext(data: &bytes, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
       space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     context.draw(graph, in: CGRect(x: 0, y: 0, width: w, height: h))
-    let inkRows = (h / 2..<h).filter { row in
+    let labelRows = (0..<h).filter { row in
       (0..<w).contains { col in bytes[4 * (row * w + col) + 2] < 100 }
     }
+    precondition(labelRows.first! >= 12 && labelRows.first! < h / 2,
+      "The highest value label must fit inside the chart, clear of the surrounding padding")
+    let inkRows = labelRows.filter { $0 >= h / 2 }
     let gaps = zip(inkRows, inkRows.dropFirst()).map { $1 - $0 - 1 }
     precondition(gaps.max() ?? 0 >= Int(PlatformLayout.chartAxisSpacing),
       "The bottom value and category labels need clear vertical space at the largest text size")
