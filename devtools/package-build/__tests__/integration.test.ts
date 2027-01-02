@@ -219,10 +219,18 @@ describe('thestralui-build integration test', () => {
   })
 
   it('keeps inferred native props strict in emitted consumers', () => {
+    // A native barrel supplied as index.d.ts must resolve on the first build.
+    const src = join(inferredNativePropsPath, 'src')
+    mkdirSync(join(src, 'native'), { recursive: true })
+    writeFileSync(join(src, 'native/index.d.ts'), 'export type Size = number\n')
+    writeFileSync(join(src, 'sizes.ts'), "export type { Size } from './native'\n")
     execSync('bun run build', {
       cwd: inferredNativePropsPath,
       env: { ...process.env, SKIP_JS: '1' },
     })
+    expect(
+      readFileSync(join(inferredNativePropsPath, 'types/sizes.d.ts'), 'utf8')
+    ).toContain("from './native/index.js'")
     execSync(
       'node ../../../thestralui-tsgo.js --ignoreConfig --noEmit --strict --skipLibCheck --module Preserve --moduleResolution Bundler --target es2020 --types node,react consumer.ts',
       { cwd: inferredNativePropsPath }
