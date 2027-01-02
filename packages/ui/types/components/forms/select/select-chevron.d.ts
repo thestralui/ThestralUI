@@ -3,9 +3,9 @@ export declare const selectChevron: {
     readonly backgroundRepeat: 'no-repeat';
     readonly backgroundSize: '5px 5px';
 };
-export declare function selectChevronInsets(padding: string): {
-    readonly paddingInlineStart: string;
-    readonly paddingInlineEnd: `calc(${string} + 20px)`;
-    readonly backgroundPosition: `calc(100% - ${string} - 7.75px) 50%, calc(100% - ${string} - 3.25px) 50%`;
+export declare function selectChevronInsets<Padding extends string>(padding: Padding): {
+    readonly paddingInlineStart: Padding;
+    readonly paddingInlineEnd: `calc(${Padding} + 20px)`;
+    readonly backgroundPosition: `calc(100% - ${Padding} - 7.75px) 50%, calc(100% - ${Padding} - 3.25px) 50%`;
 };
 //# sourceMappingURL=select-chevron.d.ts.map

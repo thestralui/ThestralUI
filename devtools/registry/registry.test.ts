@@ -410,6 +410,9 @@ describe('registry copies', () => {
       expect(source('Button')).toContain("from 'thestralui/unstyled'")
       expect(source('Select')).toContain('const controlTextSize =')
       expect(source('Select')).not.toContain('/controlTextSize')
+      expect(source('Select')).toContain('const selectChevron =')
+      expect(source('Select')).toContain('function selectChevronInsets<')
+      expect(source('Select')).not.toContain('export const selectChevron')
     } finally {
       rmSync(root, { recursive: true, force: true })
     }

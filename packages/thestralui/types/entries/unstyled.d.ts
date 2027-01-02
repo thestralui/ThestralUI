@@ -20,6 +20,8 @@ export * from '../setup/media/index.js';
 export * from '../setup/components/index.js';
 export * from '@thestralui/ui/components/media/image/index';
 export * from '@thestralui/ui/components/forms/input/index';
+export { useFieldEditor } from '@thestralui/ui/components/forms/input/field-editor';
+export { AdornedInput, type InputAdornments, } from '@thestralui/ui/components/forms/input/input-adornments';
 export * from '@thestralui/ui/components/typography/label/index';
 export * from '@thestralui/ui/components/data-display/list-item/index';
 export * from '@thestralui/ui/components/overlays/menu/index';

@@ -10,7 +10,7 @@ export const selectChevron = {
   backgroundSize: '5px 5px',
 } as const
 
-export function selectChevronInsets(padding: string) {
+export function selectChevronInsets<Padding extends string>(padding: Padding) {
   return {
     paddingInlineStart: padding,
     paddingInlineEnd: `calc(${padding} + 20px)` as const,

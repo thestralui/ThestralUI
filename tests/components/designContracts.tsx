@@ -15,6 +15,7 @@ import {
   type ReactTestRenderer,
 } from 'react-test-renderer'
 import * as UI from 'thestralui'
+import { AdornedInput } from 'thestralui/unstyled'
 import * as GlassEntry from 'thestralui/glass'
 import * as SystemEntry from 'thestralui/glass/native'
 import * as Drawn from 'thestralui/glass/same-style'
@@ -254,6 +255,21 @@ function controls(android: boolean) {
       </UI.Dialog>,
       dialog
     ),
+    AdornedInput: {
+      element: (
+        <AdornedInput
+          placeholder="Distance"
+          suffix="km"
+          action={{ label: 'Clear', onPress: vi.fn() }}
+        />
+      ),
+      defaultSystem: false,
+      systemCount(root) {
+        // Both looks keep one text editor. The adjacent action uses the selected host.
+        expect(count('TextInput')(root)).toBe(1)
+        return count(action)(root)
+      },
+    },
     Input: control(
       <UI.Input placeholder="Name" />,
       android ? 'MaterialTextFieldView' : input
