@@ -22,6 +22,6 @@ export function numberFormat(options: Intl.NumberFormatOptions, locale?: string)
 // even in an LTR text run. Keep the separator in the logical number order.
 export function numericSequence(value: string) {
   return /[\u0660-\u0669]/.test(value)
-    ? value.replace(/–| \/ /g, '\u200e$&\u200e')
+    ? value.replace(/[–+().\s/-]+/g, '\u200e$&\u200e')
     : value
 }

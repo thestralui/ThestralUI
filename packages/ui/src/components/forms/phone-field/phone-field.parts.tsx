@@ -6,6 +6,7 @@ import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
 import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
+import { numericSequence } from '../../../runtime/numberFormat.model'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
@@ -68,8 +69,10 @@ export function createPhoneField<Country extends string>(rules: PhoneRules<Count
       }
     }, [current, local, field.value])
     const locked = field.disabled || field.readOnly
+    // LTR paragraph direction alone still swaps Arabic-Indic digit groups.
+    // Use the same displayed offsets for the resting value and edits.
     const localize = (text: string) =>
-      text.replace(/[0-9]/g, (n) => digits.digits[Number(n)])
+      numericSequence(text.replace(/[0-9]/g, (n) => digits.digits[Number(n)]))
     const display = localize(current.text)
     const decode = (text: string) =>
       Array.from(text, (char) => digits.decode(char) ?? '').join('')

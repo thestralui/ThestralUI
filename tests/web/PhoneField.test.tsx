@@ -74,7 +74,29 @@ test('RTL keeps telephone digits in order and disabled fields lock both controls
 }) => {
   await page.setViewportSize({ width: 320, height: 720 })
   const rtl = page.getByTestId('phone-rtl')
+  await expect(rtl).toHaveValue('١٠\u200e \u200e٠١٢٣٤٥٦٧')
+  // Measure the visual order of the input's text using the same paragraph
+  // direction. An LTR computed style alone won't keep the first group left.
+  const groups = await rtl.evaluate((input: HTMLInputElement) => {
+    const line = document.createElement('span')
+    line.style.direction = getComputedStyle(input).direction
+    line.style.display = 'inline-block'
+    line.style.whiteSpace = 'pre'
+    line.textContent = input.value
+    document.body.append(line)
+    const x = (index: number) => {
+      const range = document.createRange()
+      range.setStart(line.firstChild!, index)
+      range.setEnd(line.firstChild!, index + 1)
+      return range.getBoundingClientRect().left
+    }
+    const positions = [x(0), x(input.value.length - 1)]
+    line.remove()
+    return positions
+  })
+  expect(groups[0]).toBeLessThan(groups[1])
   await rtl.fill('+٩١ ٩٨٧٦٥ ٤٣٢١٠')
+  await expect(rtl).toHaveValue('٩٨٧٦٥\u200e \u200e٤٣٢١٠')
   await expect(rtl).toHaveCSS('direction', 'ltr')
   const country = page.getByRole('combobox', { name: 'البلد أو المنطقة' })
   await expect(country).toHaveValue('IN')

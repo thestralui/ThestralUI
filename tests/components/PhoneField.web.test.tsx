@@ -146,6 +146,9 @@ test('Field validates the number, excludes disabled controls and submits RTL dig
   expect(input).toHaveFocus()
   expect(input).toHaveAttribute('aria-invalid', 'true')
   edit(input, '٩٨٧٦٥٤٣٢١٠')
+  expect(input).toHaveValue('٩٨٧٦٥\u200e \u200e٤٣٢١٠')
+  edit(input, '٩٨٧٦٥\u200e \u200e٤٣٢١')
+  edit(input, '٩٨٧٦٥\u200e \u200e٤٣٢١٠')
   fireEvent.submit(form)
   expect(submit).toHaveBeenCalledExactlyOnceWith(
     { contact: '+919876543210', office: '+442079460958' },

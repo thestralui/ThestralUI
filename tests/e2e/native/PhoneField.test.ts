@@ -18,6 +18,7 @@ describe('PhoneField', () => {
     await waitFor(mobile).toBeVisible().withTimeout(180000)
     await expect(mobile).toHaveLabel('Mobile number')
     await expect(office).toHaveLabel('Office number')
+    await expect(element(by.id('phone-rtl'))).toHaveText('١٠\u200e \u200e٠١٢٣٤٥٦٧')
     await expect(element(by.id('phone-mobile-country'))).toHaveLabel(
       'Mobile country or region'
     )
