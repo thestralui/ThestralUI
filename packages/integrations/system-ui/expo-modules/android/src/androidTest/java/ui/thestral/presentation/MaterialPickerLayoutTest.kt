@@ -2257,7 +2257,7 @@ class MaterialPickerLayoutTest {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val base = runner.targetContext
-      val insets = listOf(1f, 2f).map { scale ->
+      fun insets(range: Boolean) = listOf(1f, 2f).map { scale ->
         val settings = Configuration(base.resources.configuration).apply {
           orientation = Configuration.ORIENTATION_PORTRAIT
           fontScale = scale
@@ -2266,8 +2266,8 @@ class MaterialPickerLayoutTest {
         val root = LayoutInflater.from(context).inflate(Material.layout.mtrl_picker_dialog, FrameLayout(context), false)
         val title = root.findViewById<TextView>(Material.id.mtrl_picker_title_text)
         val date = root.findViewById<TextView>(Material.id.mtrl_picker_header_selection_text)
-        title.text = "Meeting"
-        date.text = "Feb 28, 2024"
+        title.text = if (range) "Trip" else "Meeting"
+        date.text = if (range) "Start date – End date" else "Feb 28, 2024"
         TextViewCompat.setFirstBaselineToTopHeight(title,
           root.resources.getDimensionPixelSize(Material.dimen.mtrl_calendar_title_baseline_to_top))
         TextViewCompat.setFirstBaselineToTopHeight(date,
@@ -2283,7 +2283,11 @@ class MaterialPickerLayoutTest {
         }
         title.top + title.paddingTop
       }
-      assertTrue("Title inset at normal and large text: $insets", insets[0] > 0 && insets[1] >= insets[0] - 2)
+      for (range in listOf(false, true)) {
+        val (normal, large) = insets(range)
+        assertTrue("Title inset at normal and large text (range=$range): $normal, $large",
+          normal > 0 && large >= normal - 2)
+      }
     }
   }
 

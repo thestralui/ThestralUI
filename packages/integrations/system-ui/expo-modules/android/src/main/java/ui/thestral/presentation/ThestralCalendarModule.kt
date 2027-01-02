@@ -280,6 +280,11 @@ class ThestralCalendarModule : Module() {
 
   private fun <S> listen(request: Request, picker: MaterialDatePicker<S>) {
     request.picker = picker
+    // Range dialogs bypass the single-date input presenter. Apply the same
+    // title spacing to both the initial view and any restored fragment view.
+    picker.viewLifecycleOwnerLiveData.observe(picker) {
+      picker.view?.let(::keepCalendarTitleInset)
+    }
     picker.addOnPositiveButtonClickListener { selection ->
       val pair = selection as? Pair<*, *>
       val first = pair?.first as? Long
