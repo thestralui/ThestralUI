@@ -13,6 +13,7 @@ import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { Button } from '../../actions/button/button.skin'
 import { nativeControlTarget } from '../../native-control-target'
+import { fieldErrorText } from '../field/error-text'
 import { FieldBoundary } from '../field/field-boundary'
 import { useFieldState } from '../field/field-context'
 import { useValueField } from '../field/use-value-field'
@@ -234,7 +235,7 @@ function DecimalEditor(props: EditorProps) {
           </Text>
         )}
         {showError && (
-          <Text id={errorId} role="alert" color="red-600">
+          <Text id={errorId} role="alert" {...fieldErrorText}>
             {issue}
           </Text>
         )}

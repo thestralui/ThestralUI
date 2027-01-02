@@ -32,6 +32,7 @@ import type { FormFieldRegistration } from '../form'
 import { useFormRegistryContext } from '../form'
 import { useFocusFocusable } from '../../../runtime/overlay/registry'
 import * as React from 'react'
+import { fieldErrorText } from './error-text'
 import { fieldLabel, fieldText, floatsLabel, inlineLabelStyle } from './field-style'
 import {
   FieldControlContext,
@@ -94,7 +95,7 @@ export const FieldDescriptionFrame = styled(Text, {
 
 export const FieldErrorFrame = styled(Text, {
   displayName: 'FieldError',
-  ...fieldText,
+  ...fieldErrorText,
   render: 'span',
   context: FieldStyledContext,
   variants: fieldStateVariants,

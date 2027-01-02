@@ -11,6 +11,7 @@ import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import { nativeControlTarget } from '../../native-control-target'
+import { fieldErrorText } from '../field/error-text'
 import { FieldBoundary } from '../field/field-boundary'
 import { useValueField } from '../field/use-value-field'
 import { Input } from '../input/input.parts'
@@ -257,7 +258,7 @@ export function CodeInput(props: CodeInputProps) {
           )}
         </View>
         {(invalid || isWeb) && (
-          <Text id={description} display={invalid ? 'flex' : 'none'} color="color">
+          <Text id={description} display={invalid ? 'flex' : 'none'} {...fieldErrorText}>
             {hint}
           </Text>
         )}

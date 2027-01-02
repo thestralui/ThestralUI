@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Field, Text, isWeb } from 'thestralui'
+import { Field, isWeb } from 'thestralui'
 import { CodeInput } from 'thestralui/code-input'
 import { CodeInputFixture } from '../families/CodeInputFixture'
 import { DemoFrame } from '../families/DemoFrame'
@@ -31,7 +31,7 @@ export function CodeInputCase() {
       </Field>
       {!isWeb && (
         <>
-          <Field gap={8} name="reserved">
+          <Field gap={8} name="reserved" invalid={refused}>
             <Field.Label>Reserved code</Field.Label>
             <CodeInput
               testID="code-refused"
@@ -40,7 +40,7 @@ export function CodeInputCase() {
               value="42"
               onValueChange={() => setRefused(true)}
             />
-            {refused && <Text testID="code-not-saved">Code unchanged</Text>}
+            <Field.Error testID="code-not-saved">Code unchanged</Field.Error>
           </Field>
           <Field gap={8} name="expired" disabled>
             <Field.Label>Expired code</Field.Label>
