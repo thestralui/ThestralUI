@@ -1,11 +1,18 @@
-import { Field } from 'thestralui'
-import { CurrencyField, NumberField } from 'thestralui/number-field'
+import { useState } from 'react'
+import { Button, Field, Text } from 'thestralui'
+import { CurrencyField, NumberField, type Decimal } from 'thestralui/number-field'
+import { isWeb } from 'thestralui/styling'
 import { NumberFieldFixture } from '../families/NumberFieldFixture'
 import { DemoFrame } from '../families/DemoFrame'
 
 export function NumberFieldCase() {
+  const [distance, setDistance] = useState<Decimal | null>('10200.25')
+  const [cost, setCost] = useState<Decimal | null>('-1234.567')
+  const [approval, setApproval] = useState(false)
+  const [proposal, setProposal] = useState<Decimal | null>(null)
+  const [disabled, setDisabled] = useState(false)
   return (
-    <DemoFrame gap={16}>
+    <DemoFrame gap={16} scrollTestID={isWeb ? undefined : 'editor-scroll'}>
       <NumberFieldFixture />
       <Field name="distance" gap={6}>
         <Field.Label>Distance (km)</Field.Label>
@@ -14,7 +21,9 @@ export function NumberFieldCase() {
           native
           label="Distance (km)"
           locale="fr-FR"
-          defaultValue="10200.25"
+          value={distance}
+          onValueChange={approval ? setProposal : setDistance}
+          disabled={disabled}
           min="0"
         />
       </Field>
@@ -27,9 +36,30 @@ export function NumberFieldCase() {
           locale="ar-EG-u-nu-arab"
           direction="rtl"
           currency="KWD"
-          defaultValue="-1234.567"
+          value={cost}
+          onValueChange={approval ? setProposal : setCost}
+          disabled={disabled}
         />
       </Field>
+      {!isWeb && (
+        <>
+          <Button
+            testID="number-approval"
+            onPress={() => {
+              setProposal(null)
+              setApproval(!approval)
+            }}
+          >
+            {approval ? 'Accept edits' : 'Require approval'}
+          </Button>
+          <Button testID="number-disable" onPress={() => setDisabled(!disabled)}>
+            {disabled ? 'Enable adjustments' : 'Disable adjustments'}
+          </Button>
+          {proposal != null && (
+            <Text testID="number-proposal">Requested: {proposal}</Text>
+          )}
+        </>
+      )}
     </DemoFrame>
   )
 }

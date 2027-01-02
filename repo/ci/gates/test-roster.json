@@ -215,7 +215,8 @@
         "NestedPressExclusive > should render the test case screen"
       ],
       "tests/e2e/native/NumberField.test.ts": [
-        "NumberField and CurrencyField > changes sign with the decimal keyboard open and submits localized text"
+        "NumberField and CurrencyField > changes sign with the decimal keyboard open and submits localized text",
+        "NumberField and CurrencyField > edits exact currency amounts, restores their markers and keeps refused Arabic digits"
       ],
       "tests/e2e/native/Pagination.test.ts": [
         "Pagination > accepts a drawn page and keeps the controlled system page after refusal"
@@ -585,7 +586,8 @@
         "NestedPressExclusive > should render the test case screen"
       ],
       "tests/e2e/native/NumberField.test.ts": [
-        "NumberField and CurrencyField > changes sign with the decimal keyboard open and submits localized text"
+        "NumberField and CurrencyField > changes sign with the decimal keyboard open and submits localized text",
+        "NumberField and CurrencyField > edits exact currency amounts, restores their markers and keeps refused Arabic digits"
       ],
       "tests/e2e/native/Pagination.test.ts": [
         "Pagination > accepts a drawn page and keeps the controlled system page after refusal"
@@ -12866,6 +12868,7 @@
       ],
       "tests/components/FocusSelection.native.test.tsx": [
         "custom editors can own the selection operation",
+        "linked labels focus Field editors once and selection spans the displayed text",
         "selection is opt-in for a registered focusable",
         "selection uses the current controlled length and recycled default text",
         "the public input selects the current contents on request"
@@ -14955,6 +14958,7 @@
         "enforces inclusive string bounds and recomputes a draft when limits change",
         "invalid bounds or unsupported currency lock entry without editing the owner",
         "keeps decimal strings exact, normalizes negative zero and clears to null",
+        "keeps localized edits and exact amounts when Intl lacks formatToParts",
         "rejects ambiguous grouping and the wrong currency without rounding"
       ],
       "tests/components/OptionalSheetPeer.native.test.tsx": [
