@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { Button, Field, Form, Input, Label, Text, YStack } from 'thestralui'
+import { useRef, useState, type ComponentRef } from 'react'
+import { Button, Field, Form, Input, Label, Text, YStack, isWeb } from 'thestralui'
 import { NumberField } from 'thestralui/number-field'
 
 export function InputAdornmentsFixture() {
+  const next = useRef<ComponentRef<typeof Input>>(null)
   const [shown, setShown] = useState(false)
   const [distance, setDistance] = useState('12')
   const [result, setResult] = useState('No changes saved')
@@ -21,6 +22,11 @@ export function InputAdornmentsFixture() {
           type={shown ? 'text' : 'password'}
           autoComplete="current-password"
           autoCapitalize="none"
+          {...(!isWeb && {
+            returnKeyType: 'next',
+            submitBehavior: 'submit',
+            onSubmitEditing: () => next.current?.focus(),
+          })}
           action={{
             label: shown ? 'Hide password' : 'Show password',
             onPress: () => setShown((current) => !current),
@@ -31,6 +37,7 @@ export function InputAdornmentsFixture() {
         <Field.Label>Distance in kilometres</Field.Label>
         <Input
           testID="adorn-distance"
+          ref={next}
           native={false}
           prefix="About"
           suffix="km"

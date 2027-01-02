@@ -101,6 +101,11 @@ export function AdornedInput({
       outlineWidth="focus-within:2px"
       outlineOffset="focus-within:1px"
       opacity={disabled ? 0.6 : 1}
+      // A system button handles its own gesture outside React's press responder.
+      // Claim the tap before a ScrollView with keyboardShouldPersistTaps="handled".
+      onStartShouldSetResponder={
+        !isWeb && system && action && !actionDisabled ? () => true : undefined
+      }
       {...layout}
     >
       <View
