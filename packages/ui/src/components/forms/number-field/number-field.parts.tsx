@@ -67,7 +67,8 @@ function DecimalEditor(props: EditorProps) {
       value: canonical(props.value),
       defaultValue: canonical(props.defaultValue),
     },
-    null
+    null,
+    { input: 'draft' }
   )
   const field = useFieldState()
   const errorId = useId()
@@ -166,13 +167,19 @@ function DecimalEditor(props: EditorProps) {
             action={props.action}
             inputMode="decimal"
             autoCorrect={false}
+            {...(!isWeb &&
+              large && {
+                multiline: true,
+                scrollEnabled: false,
+                submitBehavior: 'blurAndSubmit' as const,
+              })}
             placeholder={props.placeholder}
             minWidth={0}
             flex={large ? undefined : 1}
             fontSize={typography.token.size}
             {...(system && {
               minHeight: Math.max(44, nativeControlTarget.minimum),
-              paddingInline: 12,
+              paddingInline: large && !isWeb ? 8 : 12,
               backgroundColor: 'background',
               color: 'color',
               borderWidth: 1,

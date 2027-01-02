@@ -1,4 +1,5 @@
 import { Adapt } from '../../../behaviors/layering/adapt/Adapt'
+import { nativeControlTarget } from '../../native-control-target'
 import { Sheet } from '../../overlays/sheet/sheet.skin'
 import { PickerHost } from '../select/picker.system.native'
 import { Select } from '../select/select.skin'
@@ -22,6 +23,8 @@ export function PhoneCountryPicker({
         aria-label={label}
         disabled={disabled}
         direction="ltr"
+        width="auto"
+        minHeight={nativeControlTarget.minimum}
       >
         <Select.Value />
         <Select.Icon />

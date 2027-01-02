@@ -48,6 +48,7 @@ export function CodeInput(props: CodeInputProps) {
     },
     '',
     {
+      input: 'draft',
       onAccept(next) {
         if (next.length === length) props.onComplete?.(next)
       },
@@ -119,6 +120,10 @@ export function CodeInput(props: CodeInputProps) {
             typography.token.lineHeight + 18
           )}
           onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+          // Fade the cells and the underlying editor as a single image.
+          {...(isAndroid &&
+            disabled &&
+            cells && { needsOffscreenAlphaCompositing: true })}
           opacity={disabled ? 0.55 : 1}
         >
           <Input
@@ -204,6 +209,8 @@ export function CodeInput(props: CodeInputProps) {
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               pointerEvents="none"
+              // Android can paint the editor's text through the gaps after paste.
+              backgroundColor={isAndroid ? 'background' : undefined}
               position="absolute"
               inset={0}
               flexDirection="row"

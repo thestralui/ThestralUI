@@ -1,11 +1,13 @@
-import { Field } from 'thestralui'
+import { useState } from 'react'
+import { Field, Text, isWeb } from 'thestralui'
 import { CodeInput } from 'thestralui/code-input'
 import { CodeInputFixture } from '../families/CodeInputFixture'
 import { DemoFrame } from '../families/DemoFrame'
 
 export function CodeInputCase() {
+  const [refused, setRefused] = useState(false)
   return (
-    <DemoFrame gap={20}>
+    <DemoFrame gap={20} scrollTestID={isWeb ? undefined : 'editor-scroll'}>
       <CodeInputFixture />
       <Field gap={8} name="pin">
         <Field.Label>Private PIN</Field.Label>
@@ -27,6 +29,30 @@ export function CodeInputCase() {
           defaultValue="0198"
         />
       </Field>
+      {!isWeb && (
+        <>
+          <Field gap={8} name="reserved">
+            <Field.Label>Reserved code</Field.Label>
+            <CodeInput
+              testID="code-refused"
+              native={false}
+              label="Reserved code"
+              value="42"
+              onValueChange={() => setRefused(true)}
+            />
+            {refused && <Text testID="code-not-saved">Code unchanged</Text>}
+          </Field>
+          <Field gap={8} name="expired" disabled>
+            <Field.Label>Expired code</Field.Label>
+            <CodeInput
+              testID="code-disabled"
+              native
+              label="Expired code"
+              defaultValue="08"
+            />
+          </Field>
+        </>
+      )}
     </DemoFrame>
   )
 }

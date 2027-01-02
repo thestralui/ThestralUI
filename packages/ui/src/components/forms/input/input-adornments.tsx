@@ -101,6 +101,11 @@ export function AdornedInput({
       outlineWidth="focus-within:2px"
       outlineOffset="focus-within:1px"
       opacity={disabled ? 0.6 : 1}
+      // A system button handles its own gesture outside React's press responder.
+      // Claim the tap before a ScrollView with keyboardShouldPersistTaps="handled".
+      onStartShouldSetResponder={
+        !isWeb && system && action && !actionDisabled ? () => true : undefined
+      }
       {...layout}
     >
       <View
@@ -145,9 +150,11 @@ export function AdornedInput({
       {action && (
         <Button
           native={system}
+          testID={editor.testID && editor.testID + '-action'}
           variant="quiet"
           type="button"
           maxWidth="100%"
+          textProps={!isWeb && !system && !large ? { flexGrow: 0 } : undefined}
           disabled={actionDisabled}
           onMouseDown={isWeb ? (event) => event.preventDefault() : undefined}
           onPress={() => {

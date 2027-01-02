@@ -53,6 +53,28 @@ function stripMarks(text: string) {
   return text.replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim()
 }
 
+// Some phone engines localize numbers but omit formatToParts. The probes below
+// have a known integer width, so separators before that boundary are groups.
+function sampleParts(value: number, formatted: string, digits: Digits) {
+  const chars = Array.from(formatted)
+  let end = chars.length
+  while (end && !digits.decode(chars[end - 1])) end--
+  const width = String(Math.abs(Math.trunc(value))).length
+  const result: Intl.NumberFormatPart[] = []
+  let seen = 0
+  for (const [index, char] of chars.entries()) {
+    let type: Intl.NumberFormatPart['type']
+    if (digits.decode(char)) type = ++seen <= width ? 'integer' : 'fraction'
+    else if (seen && index < end) type = seen < width ? 'group' : 'decimal'
+    else if (/[-\u2212]/.test(char)) type = 'minusSign'
+    else type = stripMarks(char) ? 'currency' : 'literal'
+    const previous = result.at(-1)
+    if (previous?.type === type) previous.value += char
+    else result.push({ type, value: char })
+  }
+  return result
+}
+
 export function decimalModel(options: Options, digits: Digits) {
   const { locale, useGrouping = true, currencyDisplay = 'symbol' } = options
   const code = options.currency?.toUpperCase()
@@ -82,8 +104,13 @@ export function decimalModel(options: Options, digits: Digits) {
 
   // Only these small samples reach Intl, including on engines that coerce strings
   // to doubles. Keep all digits of the user's whole and fractional parts intact.
-  const parts = (value: number, source = formatter) =>
-    ('formatToParts' in source && source.formatToParts?.(value)) || []
+  const parts = (value: number, source = formatter) => {
+    if ('formatToParts' in source && source.formatToParts)
+      return source.formatToParts(value)
+    return 'resolvedOptions' in source
+      ? sampleParts(value, source.format(value), digits)
+      : []
+  }
   const sample = parts(-123456789.1)
   const pick = (name: string, source = sample) =>
     source.find((p) => p.type === name)?.value

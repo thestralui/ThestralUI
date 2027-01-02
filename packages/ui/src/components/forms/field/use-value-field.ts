@@ -9,8 +9,8 @@ import { useControlFocus } from './use-control-focus'
 
 type Binding<T> = Value<T> & Partial<Edit>
 type Options<T> = {
-  /** Only for a real editor whose native validity describes this exact value. */
-  input?: boolean
+  /** Input registers its own focus target. Only a value editor supplies form validity. */
+  input?: 'value' | 'draft'
   /** Project the stored value onto the current options or bounds without reporting an edit. */
   resolve?: (value: T) => T
   onAccept?: (value: T) => void
@@ -48,7 +48,7 @@ export function useValueField<T, Target = ComponentRef<typeof Input>>(
   const pending = useRef<{ value: T } | undefined>(undefined)
   const lastProposal = useRef<{ value: T } | undefined>(undefined)
   const controlRef = useRef<Target>(null)
-  const focusRef = useControlFocus(controlRef, id, disabled)
+  const focusRef = useControlFocus(controlRef, input ? undefined : id, disabled)
   const getProps = useGet(props)
   const isDisabled = useGet(disabled)
   // Field checks DOM eligibility while synchronizing disabled state. A disabled
@@ -65,7 +65,7 @@ export function useValueField<T, Target = ComponentRef<typeof Input>>(
         id,
         name,
         controlRef: focusRef,
-        inputRef: input ? inputRef : undefined,
+        inputRef: input === 'value' ? inputRef : undefined,
         getValue: () => accepted.current,
         get disabled() {
           return !!getProps().disabled
