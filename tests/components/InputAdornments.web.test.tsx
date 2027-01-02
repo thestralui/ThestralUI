@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { createRef, useState, type ComponentRef } from 'react'
 import { Field, Form, Input } from 'thestralui'
 import { NumberField } from 'thestralui/number-field'
+import { AdornedInput, useFieldEditor } from 'thestralui/unstyled'
 import { afterEach, expect, test, vi } from 'vitest'
 import { wrap } from './controlFixture'
 
@@ -117,4 +118,29 @@ test('disabled fields and individually disabled actions cannot invoke the action
   view.rerender(scene(false))
   fireEvent.click(view.getByRole('button', { name: 'Reset' }))
   expect(press).toHaveBeenCalledTimes(1)
+})
+
+test('a registry input registers the decorated editor once and submits only its value', () => {
+  const submit = vi.fn()
+  function Distance() {
+    return useFieldEditor(
+      <AdornedInput aria-label="Distance" prefix="About" suffix="km" defaultValue="12" />
+    )
+  }
+  const view = render(
+    wrap(
+      <Form<{ distance: string }> onSubmit={submit}>
+        <Field name="distance">
+          <Field.Label>Distance</Field.Label>
+          <Distance />
+        </Field>
+        <Form.Trigger>Save</Form.Trigger>
+      </Form>
+    )
+  )
+  const editor = view.getByRole('textbox', { name: 'Distance' })
+  fireEvent.change(editor, { target: { value: '13' } })
+  fireEvent.click(view.getByText('Save'))
+  expect(submit).toHaveBeenCalledTimes(1)
+  expect(submit.mock.calls[0][0]).toEqual({ distance: '13' })
 })

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Input, Label, YStack } from 'thestralui'
+import { Label, YStack } from 'thestralui'
+import { AdornedInput } from 'thestralui/unstyled'
 import { InputAdornmentsFixture } from '../families/InputAdornmentsFixture'
 import { DemoFrame } from '../families/DemoFrame'
 
@@ -10,7 +11,7 @@ export function InputAdornmentsCase() {
       <InputAdornmentsFixture />
       <YStack gap={6}>
         <Label htmlFor="route-owner">Route owner</Label>
-        <Input
+        <AdornedInput
           id="route-owner"
           testID="adorn-disabled"
           aria-label="Route owner"

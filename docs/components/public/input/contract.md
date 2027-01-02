@@ -30,6 +30,8 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to request
 
 Omitting `native` on mobile follows the app’s [`settings.design`](../../../reference/guides/design-per-platform.mdx).
 
+Generated Input skins import `AdornedInput` and `useFieldEditor` from `thestralui/unstyled`. The first lays out the editor and its decorations. The hook connects that editor to the enclosing Field so a generated skin registers the same way as the packaged Input.
+
 ## Slots
 
 | Slot | Requirement | Omission |
