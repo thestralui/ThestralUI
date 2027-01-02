@@ -67,6 +67,10 @@ async function bundle(entry: string, externalPeers: boolean) {
       .filter(([, contribution]) => contribution.bytesInOutput > 0)
       .map(([path]) => path)
       .sort()
+    assert.ok(
+      !inputs[name].some((path) => path.includes('/react-native-enriched-html/')),
+      'The starter must not ship the rich text editor or its stylesheet in ' + name
+    )
     const body = gzipSync(file.contents, { level: 9 })
     return { name, raw: file.contents.length, gzip: body.length, body }
   })

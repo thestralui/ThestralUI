@@ -14,11 +14,11 @@ Edit and display formatted HTML on web, iPhone and Android.
 
 ## Write a note
 
-Install `react-native-enriched-html@1.3.1` (Software Mansion, MIT) in the app and rebuild the phone apps. The editor loads the integration when it mounts. Import the controls from `thestralui/rich-text`. A screen that only displays notes can import `RichTextViewer` from `thestralui/rich-text/viewer` without installing or loading the editor.
+Install `react-native-enriched-html@1.3.1` (Software Mansion, MIT) in the app and rebuild the phone apps. The editor loads the integration when it mounts. On the web, include the stylesheet your bundler emits for the editor.
 
 ```tsx
 import { Field, Form } from 'thestralui'
-import { RichTextEditor, RichTextViewer } from 'thestralui/rich-text'
+import { RichTextEditor } from 'thestralui/rich-text'
 
 <Form onSubmit={({ note }) => save(note)}>
   <Field name="note">
@@ -30,6 +30,16 @@ import { RichTextEditor, RichTextViewer } from 'thestralui/rich-text'
 ```
 
 Pass `value` and accept edits in `onValueChange` for a controlled document. Use `defaultValue` for an initial draft. Field submits one cleaned HTML fragment. A blank paragraph counts as empty. Read-only text stays in the form, and disabled fields are excluded. Both states hide the toolbar.
+
+## Display a note
+
+The viewer has its own import so a screen that only displays notes can omit the editor package and its stylesheet.
+
+```tsx
+import { RichTextViewer } from 'thestralui/rich-text/viewer'
+
+<RichTextViewer label="Meeting notes" value={note} />
+```
 
 ## Formatting
 

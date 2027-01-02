@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Field, Text, YStack } from 'thestralui'
-import { RichTextEditor, RichTextViewer } from 'thestralui/rich-text'
+import { RichTextEditor } from 'thestralui/rich-text'
+import { RichTextViewer } from 'thestralui/rich-text/viewer'
 
 export const summary = 'Write a project update and preview the formatted note.'
 export const variants =

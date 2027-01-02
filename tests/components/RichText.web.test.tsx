@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { Component, useState, type ReactNode } from 'react'
 import { Field } from 'thestralui/field'
 import { Form } from 'thestralui/form'
-import { RichTextEditor, RichTextViewer } from 'thestralui/rich-text'
+import { RichTextEditor } from 'thestralui/rich-text'
 import { RichTextViewer as Viewer } from 'thestralui/rich-text/viewer'
 import { afterEach, expect, test, vi } from 'vitest'
 import { wrap } from './controlFixture'
@@ -31,8 +31,10 @@ const cleaned =
   '<h2>Title</h2><p><b>Safe</b> ABC<a href="https://example.org/?x=1&amp;y=2">Good</a></p>'
 
 test('renders only supported text and links from hostile markup in either viewer', () => {
-  for (const Component of [RichTextViewer, Viewer]) {
-    const view = render(wrap(<Component label="Note" value={hostile} direction="rtl" />))
+  for (const native of [false, true]) {
+    const view = render(
+      wrap(<Viewer label="Note" value={hostile} direction="rtl" native={native} />)
+    )
     expect(view.getByRole('heading', { name: 'Title' })).toBeVisible()
     expect(view.getAllByRole('link')).toHaveLength(1)
     expect(view.getByRole('link')).toHaveAttribute('href', 'https://example.org/?x=1&y=2')

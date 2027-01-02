@@ -32,6 +32,15 @@ const subjects = new Map<string, string>()
 const families: string[] = []
 const entries: Record<string, { gzip: number; brotli: number; probe?: string }> = {}
 const marginal: Record<string, number> = {}
+const stylesheets: Record<string, string[]> = {}
+const editorStyle = 'react-native-enriched-html/lib/module/web/EnrichedText.css'
+// The editor peer supplies the browser's editable surface and its formatting
+// rules. Count that stylesheet in both editor measurements. The viewer has
+// its own entry and must never bring the editor's styles into a reader.
+const expectedStylesheets = new Map([
+  ['thestralui/rich-text', editorStyle],
+  ['thestralui/rich-text#RichTextEditor', editorStyle],
+])
 const violations: Violation[] = []
 const quoted = JSON.stringify
 const external = ['react', 'react-dom', 'react-native']
@@ -145,14 +154,24 @@ async function batches(
       const file = built.outputFiles.find((f) => relative(stage, f.path) === path)
       const output = built.metafile.outputs[path]
       if (!file || !output) throw Error('Missing output for ' + row.key)
-      // JS imports that produce a second asset need their own explicit subpath budget.
       const css = output.cssBundle
-      if (css && !row.key.startsWith('band:'))
+      const sheet = row.css ? output : css && built.metafile.outputs[css]
+      const sources = sheet
+        ? Object.keys(sheet.inputs).map((input) => input.replace(/^.*node_modules\//, ''))
+        : []
+      const band = row.key.startsWith('band:')
+      const expected = expectedStylesheets.get(band ? row.key.slice(5) : row.key)
+      if (css && !band) stylesheets[row.key] = sources
+      if (
+        expected
+          ? sources.length !== 1 || sources[0] !== expected
+          : (css && !band) || sources.includes(editorStyle)
+      )
         emit(
           'tests/perf/web/entry-size-baseline.json',
-          'extra-asset',
+          sheet ? 'extra-asset' : 'missing-asset',
           row.key,
-          `${row.key} also emitted CSS`
+          `${row.key} emitted CSS from ${sources.join(', ') || 'no inputs'}, expected ${expected ?? 'none'}`
         )
       if (
         built.outputFiles.some((f) => !f.path.endsWith('.js') && !f.path.endsWith('.css'))
@@ -387,6 +406,7 @@ async function measure() {
       Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     ),
     marginal,
+    stylesheets,
     violations,
   }
 }

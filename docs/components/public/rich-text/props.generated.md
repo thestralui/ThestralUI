@@ -27,7 +27,7 @@
 | `value?` | `string \| undefined` |
 | `label` | `string` |
 
-## `thestralui/rich-text:RichTextViewer`, `thestralui/rich-text/viewer:RichTextViewer`
+## `thestralui/rich-text/viewer:RichTextViewer`
 
 | Property | Type |
 | --- | --- |

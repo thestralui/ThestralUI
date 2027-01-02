@@ -3298,7 +3298,6 @@
     "owner": "thestral-ui",
     "exports": [
       "thestralui/rich-text:RichTextEditor",
-      "thestralui/rich-text:RichTextViewer",
       "thestralui/rich-text/viewer:RichTextViewer"
     ],
     "doc": "docs/reference/components/rich-text/1.0.0.mdx",

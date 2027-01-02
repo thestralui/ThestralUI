@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, Field, Form, Text, YStack } from 'thestralui'
-import { RichTextEditor, RichTextViewer } from 'thestralui/rich-text'
-import { RichTextViewer as StandaloneViewer } from 'thestralui/rich-text/viewer'
+import { RichTextEditor } from 'thestralui/rich-text'
+import { RichTextViewer } from 'thestralui/rich-text/viewer'
 
 const importedNote =
   '<html><style>hidden stylesheet</style><script>hidden script</script>' +
@@ -50,7 +50,7 @@ export function RichTextFixture() {
         </Form.Trigger>
         <Text testID="rich-saved">{saved}</Text>
       </Form>
-      <StandaloneViewer
+      <RichTextViewer
         native
         label="Original note preview"
         testID="rich-import"

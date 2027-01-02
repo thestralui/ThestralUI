@@ -49,6 +49,7 @@ function readExample(id: string) {
         !ts.isStringLiteral(specifier) ||
         (!/^(react|thestralui(?:\/[\w-]+)?)$/.test(specifier.text) &&
           !(id === 'reorderable-list' && specifier.text === 'thestralui/glass/native') &&
+          !(id === 'rich-text' && specifier.text === 'thestralui/rich-text/viewer') &&
           !(
             id === 'fast-list' &&
             specifier.text === '@legendapp/list/react' &&
