@@ -37,6 +37,7 @@ export function Interval({ start, size, total, system, locale, move }: WindowPro
       <Text
         {...type.text}
         color="color"
+        direction="ltr"
       >{`${f.format(start + 1)}–${f.format(Math.min(start + size, total))} / ${f.format(total)}`}</Text>
       <Button
         native={system}
@@ -129,6 +130,7 @@ export function DataDisclosure({
                   flex={1}
                   {...type.text}
                   color="color"
+                  direction="ltr"
                   role={isWeb ? 'cell' : undefined}
                 >
                   {point.valueLabel}

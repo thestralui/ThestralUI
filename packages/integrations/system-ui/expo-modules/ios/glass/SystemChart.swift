@@ -77,6 +77,7 @@ struct SystemChart: View {
   let series: ChartSeries
   let color: Color
   let font: Font?
+  @ScaledMetric(relativeTo: .caption) private var categoryInset = PlatformLayout.chartAxisSpacing
 
   @ViewBuilder private func axisLabel(_ value: String) -> some View {
     if let font { Text(verbatim: value).font(font).foregroundStyle(Color(uiColor: .label)) }
@@ -102,9 +103,12 @@ struct SystemChart: View {
         if series.range.contains(0) {
           // An unstacked series crosses zero at the same position as its line.
           AreaMark(x: x, y: y, stacking: .unstacked)
+            .opacity(0.22).accessibilityHidden(true)
         } else {
           AreaMark(x: x, yStart: .value(series.yLabel, base), yEnd: y)
+            .opacity(0.22).accessibilityHidden(true)
         }
+        LineMark(x: x, y: y)
       }
     case "point":
       PointMark(x: x, y: y)
@@ -146,7 +150,9 @@ struct SystemChart: View {
           if let key = tick.as(String.self), let label = categoryLabel(for: key) {
             // Fit complete labels and let Charts omit overlapping ticks.
             AxisValueLabel(collisionResolution: .greedy(minimumSpacing: PlatformLayout.chartAxisSpacing)) {
+              // The lowest value label extends below the plot at large text sizes.
               axisLabel(label).fixedSize(horizontal: true, vertical: false)
+                .padding(.top, categoryInset)
             }
           }
         }
