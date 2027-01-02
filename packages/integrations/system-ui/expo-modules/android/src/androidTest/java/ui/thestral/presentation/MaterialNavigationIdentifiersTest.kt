@@ -1,19 +1,26 @@
 package ui.thestral.presentation
 
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.allViews
 import androidx.core.view.children
+import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.facebook.react.bridge.BridgeReactContext
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsForTests
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.views.view.ReactViewGroup
+import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.search.SearchBar
 import com.google.android.material.search.SearchView
@@ -23,6 +30,7 @@ import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.ModulesProvider
 import expo.modules.kotlin.modules.Module
 import java.lang.ref.WeakReference
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -65,6 +73,28 @@ class MaterialNavigationIdentifiersTest {
     }
   }
 
+  @Test fun fourAndFiveDestinationsKeepEveryLabelUnlessIconsAloneWereRequested() = withNavigation { host ->
+    for (count in 4..5) for (icons in listOf(false, true)) {
+      val routes = destinations(count).onEach { it.systemImage = "star" }
+      host.configure(MaterialNavigationConfig().apply {
+        kind = "tabs"
+        items = routes
+        iconOnly = icons
+      })
+      val bar = host.getChildAt(0) as NavigationBarView
+      bar.layoutForTest()
+      for ((index, route) in routes.withIndex()) {
+        val item = bar.findViewById<View>(index + 1)
+        val labels = item.allViews.filterIsInstance<android.widget.TextView>()
+          .filter { label ->
+            label.text.toString() == route.label && label.width > 0 && label.height > 0 &&
+              generateSequence<View>(label) { it.parent as? View }.all { it.visibility == View.VISIBLE }
+          }
+        assertEquals("Visible labels for ${route.label} with $count tabs", if (icons) 0 else 1, labels.count())
+      }
+    }
+  }
+
   @Test fun tabsAndRailsExposeTheDestinationIdOnTheActualMaterialItem() = withNavigation { host ->
     for (type in listOf("tabs", "rail")) {
       host.configure(MaterialNavigationConfig().apply { kind = type; items = destinations(3) })
@@ -100,6 +130,39 @@ class MaterialNavigationIdentifiersTest {
     }
   }
 
+  @Test fun largeTitlePaintsWhenFabricLaysOutTheBarBeforeMountingIt() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      lateinit var activity: Activity
+      lateinit var title: CollapsingToolbarLayout
+      scenario.onActivity { activity = it }
+      withNavigation { host ->
+        val parent = ReactViewGroup(host.context)
+        activity.setContentView(parent)
+        host.configure(MaterialNavigationConfig().apply { kind = "large"; this.title = "Library" })
+        val height = (152 * host.resources.displayMetrics.density).toInt()
+        host.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+        host.layout(0, 0, host.measuredWidth, height)
+        title = host.findViewById(R.id.thestral_collapsing)
+        assertFalse(title.isAttachedToWindow)
+        // ReactViewGroup will not lay its child out again when it attaches.
+        parent.addView(host)
+      }
+      InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+      scenario.onActivity {
+        assertTrue(title.isAttachedToWindow)
+        // Compare just the expanded region below the small toolbar. The
+        // accessibility title alone does not guarantee any text was drawn.
+        fun expanded() = Bitmap.createBitmap(title.width, title.height / 2, Bitmap.Config.ARGB_8888).also {
+          title.draw(Canvas(it).apply { translate(0f, -it.height.toFloat()) })
+        }
+        val painted = expanded()
+        title.title = ""
+        assertFalse("Empty expanded title on first mount", painted.sameAs(expanded()))
+      }
+    }
+  }
+
   @Test fun backToolbarAndStandaloneActionsUseTheActionIdAndKeepTheNativeLabel() = withNavigation { host ->
     val add = MaterialNavigationItem().apply { id = "new"; label = "Add"; systemImage = "plus" }
     val pop = MaterialNavigationItem().apply { id = "previous"; label = "Go back" }
@@ -125,6 +188,47 @@ class MaterialNavigationIdentifiersTest {
       val button = host.getChildAt(0)
       assertEquals("new", button.createAccessibilityNodeInfo().viewIdResourceName)
       assertEquals("Add", button.contentDescription)
+    }
+  }
+
+  @Test fun barsAndTabsResolvePlatformSymbolsAndTheAppsOwnDrawables() = withNavigation { host ->
+    val names = listOf("person", "chart.bar.fill", "square.grid.2x2", "thestral_star", "missing_symbol")
+    val routes = destinations(names.size).onEachIndexed { index, item -> item.systemImage = names[index] }
+    val size = (24 * host.resources.displayMetrics.density).roundToInt()
+    for (name in names.take(3)) {
+      val resource = materialIcon(name, host.context)
+      assertEquals("Bundled vector for $name", host.resources.getResourcePackageName(R.drawable.thestral_star),
+        host.resources.getResourcePackageName(resource))
+    }
+    for (type in listOf("bar", "tabs")) {
+      host.configure(MaterialNavigationConfig().apply { kind = type; items = routes })
+      val bar = host.getChildAt(0)
+      val menu = if (bar is Toolbar) bar.menu else (bar as NavigationBarView).menu
+      for ((index, name) in names.withIndex()) {
+        val item = menu.getItem(index)
+        assertEquals("$type icon for $name", name != "missing_symbol", item.icon != null)
+        item.icon?.let { icon ->
+          assertEquals("$type width for $name", size, icon.intrinsicWidth)
+          assertEquals("$type height for $name", size, icon.intrinsicHeight)
+        }
+        assertEquals(routes[index].label, item.title)
+      }
+    }
+
+    // Toolbar and ActionMenuItemView otherwise use the drawable's intrinsic
+    // dimensions, including the framework camera's larger 32dp artwork.
+    val photo = MaterialNavigationItem().apply { label = "Camera"; systemImage = "ic_menu_camera" }
+    for (type in listOf("bar", "large", "toolbar")) {
+      host.configure(MaterialNavigationConfig().apply { kind = type; back = photo; items = listOf(photo) })
+      val root = host.getChildAt(0)
+      root.layoutForTest()
+      val bar = root.allViews.filterIsInstance<Toolbar>().single()
+      val button = bar.children.filterIsInstance<ImageButton>().single()
+      val action = bar.findViewById<TextView>(bar.menu.getItem(0).itemId)
+      for (icon in listOf(requireNotNull(button.drawable), action.compoundDrawables.filterNotNull().single())) {
+        assertEquals("$type toolbar width", size, icon.bounds.width())
+        assertEquals("$type toolbar height", size, icon.bounds.height())
+      }
     }
   }
 

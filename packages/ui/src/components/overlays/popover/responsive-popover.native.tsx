@@ -4,14 +4,14 @@ import { isAndroid } from '../../../runtime/environment'
 import { SystemPresentation } from '../presentation/system-presentation'
 import type { ResponsivePopoverProps } from './responsive-popover-types'
 
-// PopupWindow supplies its own background inset. Older Android hosts use a
-// rounded dialog, which needs the same child inset as a Material dialog.
+// Keep padding inside the measured body so the anchored window can fit and
+// clamp the whole surface. An authored padding can still make it full bleed.
 export const popoverContentInset = {
   // The host registry is only available when the first control renders.
   get padding() {
     if (!isAndroid) return 20
     return getNativeCapabilities().modules.ThestralMaterialControls?.anchoredPopovers
-      ? 0
+      ? 16
       : 24
   },
 }

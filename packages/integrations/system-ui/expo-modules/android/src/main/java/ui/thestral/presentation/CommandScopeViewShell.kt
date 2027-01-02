@@ -136,6 +136,15 @@ class CommandScopeView(context: Context, appContext: AppContext) :
   private val onInvoke by EventDispatcher<Map<String, String>>()
   private val scope = KeyboardScope(this, { commands }) { onInvoke(mapOf("value" to it)) }
 
+  // Fabric positions the dismiss layer and panel on top of one another.
+  // LinearLayout would measure the second child with no remaining width
+  // and position it beyond the edge of the window.
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+    setMeasuredDimension(resolveSize(width, widthMeasureSpec), resolveSize(height, heightMeasureSpec))
+  }
+
+  override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) = Unit
+
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
     scope.attach(appContext.currentActivity?.window)

@@ -14010,6 +14010,7 @@
         "a split Material sheet keeps authored stops while scrollable content wraps",
         "an edge-to-edge sheet uses the measured frame when cold metrics omit the navigation bar",
         "an initially open Material dialog presents only after its React content has mounted",
+        "an open popover and sheet follow a new light palette without remounting",
         "changing the resting fraction keeps the Material window, child context and edits",
         "direct and default shares launch the system chooser, explicit previews require native confirmation",
         "fixed Material stops that meet after rotation retain the selection and smaller stop",
@@ -16518,6 +16519,9 @@
         "presentation actions pair the light surface and label",
         "share draws text, URLs and images, and returns cancellation when the presenter unmounts",
         "share fits a phone bottom edge and a bounded desktop dialog"
+      ],
+      "tests/components/SystemServices.android.test.tsx": [
+        "Android offers only the app action for unavailable Apple services"
       ],
       "tests/components/SystemServices.native.test.tsx": [
         "PassKit can retry a declined charge with a fresh authorization on the same sheet",
@@ -19581,6 +19585,7 @@
         "Android takes the larger of status inset 24 and minimum NaN once",
         "Android takes the larger of status inset 64 and minimum 54 once",
         "Android uses the returned RTL pane for a plain Back bar when the window still reports landscape",
+        "Material headers reserve only the status area overlapping their current window",
         "UIKit sizes a changing value without a measured custom bar view",
         "a branded back action keeps its material and focus ring readable in a light browser",
         "a circular header action preserves its selected and expanded state and the full hit area",

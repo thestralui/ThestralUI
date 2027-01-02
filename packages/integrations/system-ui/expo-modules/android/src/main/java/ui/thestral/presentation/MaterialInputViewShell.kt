@@ -80,7 +80,8 @@ internal fun materialSegmentGroup(context: Context) = MaterialButtonToggleGroup(
 internal fun materialSegmentButton(context: Context) =
   MaterialButton(context, null, R.attr.materialButtonOutlinedStyle)
 
-internal fun materialInputButton(context: Context) = MaterialButton(context)
+internal fun materialInputButton(context: Context) =
+  MaterialButton(context, null, R.attr.materialButtonOutlinedStyle)
 
 internal class MaterialSegmentScroll(context: Context, val group: MaterialButtonToggleGroup) :
   HorizontalScrollView(context) {
@@ -90,10 +91,6 @@ internal class MaterialSegmentScroll(context: Context, val group: MaterialButton
     val start = button.paddingStart
     val end = button.paddingEnd
     val height = button.layoutParams.height
-    fun textWidth(): Int {
-      val text = button.transformationMethod?.getTransformation(button.text, button) ?: button.text
-      return ceil(Layout.getDesiredWidth(text, button.paint)).toInt()
-    }
   }
   private val pair = if (group.childCount == 2 && (0..1).all {
     group.getChildAt(it).layoutParams.width == ViewGroup.LayoutParams.WRAP_CONTENT
@@ -138,13 +135,44 @@ internal class MaterialSegmentScroll(context: Context, val group: MaterialButton
     super.onDetachedFromWindow()
   }
 
+  private fun labelWidth(button: MaterialButton): Int {
+    val text = button.transformationMethod?.getTransformation(button.text, button) ?: button.text
+    return ceil(Layout.getDesiredWidth(text, button.paint)).toInt()
+  }
+
+  // Material shares the stroke between adjacent buttons. Compare the
+  // smallest equal slot with the widest label, including its native insets.
+  private fun fitFullWidth(widthSpec: Int) {
+    val count = group.childCount
+    if (count == 0) return
+    var space = MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight - group.paddingLeft - group.paddingRight
+    var stroke = 0
+    var widest = 0
+    for (index in 0 until count) {
+      val button = group.getChildAt(index) as MaterialButton
+      if (index > 0) {
+        val overlap = if (group.spacing > 0) 0 else minOf(stroke, button.strokeWidth)
+        space += overlap - group.spacing
+      }
+      stroke = button.strokeWidth
+      val required = labelWidth(button) + button.compoundPaddingLeft + button.compoundPaddingRight
+      widest = maxOf(widest, required, button.minWidth, button.minimumWidth)
+    }
+    val equal = MeasureSpec.getMode(widthSpec) == MeasureSpec.EXACTLY && space / count >= widest
+    for (index in 0 until count) {
+      val button = group.getChildAt(index)
+      val slot = if (equal) (space + index) / count else ViewGroup.LayoutParams.WRAP_CONTENT
+      if (button.layoutParams.width != slot) button.layoutParams = button.layoutParams.apply { width = slot }
+    }
+  }
+
   // Material forces a single ellipsized line even inside a scrolling group.
   // Only intervene when the theme's width cap loses text. A wide pane can
   // show the natural labels. In a narrow pane keep the pair joined and wrap
   // the text at the same type size, restoring the original slots on resize.
   private fun fitPair(widthSpec: Int): Boolean {
     if (pair.isEmpty() || group.childCount != pair.size) return false
-    val labels = pair.map { it.textWidth() }
+    val labels = pair.map { labelWidth(it.button) }
     val capped = pair.indices.any { index ->
       val cell = pair[index]
       cell.cap > 0 && labels[index] + cell.start + cell.end > cell.cap
@@ -180,6 +208,11 @@ internal class MaterialSegmentScroll(context: Context, val group: MaterialButton
   }
 
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+    if (isFillViewport) {
+      fitFullWidth(widthMeasureSpec)
+      super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+      return
+    }
     val wrapped = fitPair(widthMeasureSpec)
     super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     if (wrapped) return
@@ -834,6 +867,9 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   private fun makeControl(): View = when (config.kind) {
     "segments", "multiSegments" -> materialInputSegments(themed, config) { action, value ->
       if (ownsAction(action)) emit(value)
+    }.let { group ->
+      if (group.orientation == LinearLayout.VERTICAL) group
+      else MaterialSegmentScroll(themed, group).apply { isFillViewport = config.fullWidth }
     }
     "picker" -> when (config.presentation) {
       "inline" -> if (config.inlineIndicator == "checkmark" && config.androidInlineColumns != 2) ListView(themed).apply {
@@ -959,14 +995,26 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     }
   }
 
+  override fun onRtlPropertiesChanged(layoutDirection: Int) {
+    super.onRtlPropertiesChanged(layoutDirection)
+    (control as? MaterialSegmentScroll)?.group?.layoutDirection = layoutDirection
+  }
+
   private fun updateControl() {
-    val view = control ?: return
+    val strip = control as? MaterialSegmentScroll
+    val view = strip?.group ?: control ?: return
     val enabled = !config.disabled
     view.isEnabled = enabled
     view.contentDescription = config.accessibilityLabel ?: config.label
     val index = config.options.indexOfFirst { it.value == config.value }
     when (view) {
-      is MaterialButtonToggleGroup -> view.bindInputSegments(config)
+      is MaterialButtonToggleGroup -> {
+        // The strip keeps physical scroll offsets in LTR. Its contents
+        // follow the host even when the owner changes direction in place.
+        if (strip != null) view.layoutDirection = layoutDirection
+        val selected = view.bindInputSegments(config)
+        strip?.showSelection(selected)
+      }
       is MaterialMultiThumbSlider -> view.bind(config)
       is NumberPicker -> {
         view.isEnabled = enabled && config.options.isNotEmpty()
@@ -1082,8 +1130,8 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     val child = control ?: return
     val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-    naturalWidth = if (config.kind == "stepper" || (config.kind == "picker" && child is MaterialButton) ||
-      (config.kind == "color" && config.androidFitContent)) {
+    naturalWidth = if (config.kind == "stepper" ||
+      (child is MaterialButton && (config.kind != "color" || config.androidFitContent))) {
       child.measure(free, free)
       child.measuredWidth
     } else 0

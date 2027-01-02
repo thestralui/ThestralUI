@@ -299,7 +299,7 @@ class SwipeActionView(context: Context, appContext: AppContext) : ExpoView(conte
 
   fun updateReveal() {
     reveal.text = actionTitle
-    val icon = materialIcon(actionIcon)
+    val icon = materialIcon(actionIcon, context)
     if (icon == 0) reveal.icon = null else reveal.setIconResource(icon)
     val background = if (destructive) androidx.appcompat.R.attr.colorError else androidx.appcompat.R.attr.colorPrimary
     val ink = if (destructive) M.attr.colorOnError else M.attr.colorOnPrimary

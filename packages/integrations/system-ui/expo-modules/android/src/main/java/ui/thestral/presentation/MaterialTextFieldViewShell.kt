@@ -73,6 +73,12 @@ class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView
 }
 
 private class ObservedEditText(context: Context) : TextInputEditText(context) {
+  // Match React Native's test ID on the editable view itself.
+  fun setTestID(identifier: String?) {
+    tag = identifier
+    setTag(com.facebook.react.R.id.react_test_id, identifier)
+  }
+
   var selectionChanged: ((Int, Int) -> Unit)? = null
   var proposed: ((Int, Int, String) -> Unit)? = null
   var compositionChanged: (() -> Unit)? = null
@@ -176,7 +182,7 @@ internal class MaterialEditor(
         textEventCount = 0
         pendingValue = null
         marked = null
-        if (::editor.isInitialized) editor.setTag(com.facebook.react.R.id.react_test_id, null)
+        if (::editor.isInitialized) editor.setTestID(null)
         container.removeAllViews()
         val themed = next.dark?.let { activity.materialTheme(it) } ?: activity.materialTheme()
         val field = TextInputLayout(themed).apply { isHintEnabled = false }
@@ -213,7 +219,7 @@ internal class MaterialEditor(
         field.addView(editor, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         container.addView(field, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
       }
-      editor.setTag(com.facebook.react.R.id.react_test_id, next.testID)
+      editor.setTestID(next.testID)
       val input = when (next.keyboardType) {
         "decimal-pad", "numeric", "number-pad" -> InputType.TYPE_CLASS_NUMBER or
           (if (next.keyboardType == "number-pad") 0 else InputType.TYPE_NUMBER_FLAG_DECIMAL) or

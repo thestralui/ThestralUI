@@ -11,7 +11,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.facebook.react.bridge.BridgeReactContext
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsForTests
+import com.facebook.react.uimanager.PointerEvents
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.uimanager.TouchTargetHelper
+import com.facebook.react.views.view.ReactViewGroup
 import expo.modules.core.ModuleRegistry
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.ModulesProvider
@@ -31,6 +34,49 @@ class CommandScopeTest {
     this.id = id
     key = "Escape"
     title = "Close"
+  }
+
+  @Test fun aWindowLayoutKeepsThePanelOverItsDismissLayer() {
+    ReactNativeFeatureFlagsForTests.setUp()
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      scenario.onActivity { activity ->
+        val provider = object : ModulesProvider {
+          override fun getModulesMap() = emptyMap<Class<out Module>, String?>()
+        }
+        val react: ReactApplicationContext = object : BridgeReactContext(activity) {
+          override fun isBridgeless() = true
+          override fun getNativeModules() = emptyList<com.facebook.react.bridge.NativeModule>()
+        }
+        val app = AppContext(provider, ModuleRegistry(emptyList(), emptyList()), WeakReference(react))
+        val context = ThemedReactContext(react, activity, null, 1)
+        val scope = CommandScopeView(context, app)
+        fun exact(size: Int) = View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY)
+        fun layer() = ReactViewGroup(context).apply {
+          id = View.generateViewId()
+          scope.addView(this, -1, -1)
+          measure(exact(400), exact(800))
+          layout(0, 0, 400, 800)
+        }
+        val dismiss = layer()
+        val content = layer().apply { pointerEvents = PointerEvents.BOX_NONE }
+        val panel = ReactViewGroup(context).apply {
+          id = View.generateViewId()
+          content.addView(this, 200, 120)
+          layout(48, 320, 248, 440)
+        }
+
+        // Fabric positioned both layers at the origin. A window layout can
+        // follow their mount without another layout update for either child.
+        scope.measure(exact(400), exact(800))
+        scope.layout(0, 0, 400, 800)
+        assertEquals(0, content.left)
+        assertEquals(400, content.measuredWidth)
+        assertEquals(400, content.width)
+        assertEquals(800, content.height)
+        assertEquals(panel.id, TouchTargetHelper.findTargetTagForTouch(80f, 360f, scope))
+        assertEquals(dismiss.id, TouchTargetHelper.findTargetTagForTouch(80f, 200f, scope))
+      }
+    }
   }
 
   @Test fun bareEscapeInTheModalWindowTargetsOnlyTheTopEnabledLayer() {

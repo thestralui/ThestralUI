@@ -1,9 +1,16 @@
 package ui.thestral.presentation
 
 import android.app.Activity
+import android.graphics.Rect
 import android.view.View
+import androidx.core.view.allViews
+import com.google.android.material.R as M
+import com.google.android.material.bottomappbar.BottomAppBar
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.tabs.TabLayout
 import expo.modules.kotlin.Promise
 
 internal class MaterialMessages {
@@ -70,12 +77,28 @@ internal class MaterialMessages {
     val text = listOfNotNull(request.title, request.description).filter { it.isNotBlank() }.joinToString("\n")
     val decor = if (focused.isAttachedToWindow && focused.isShown) focused else root
     val host = decor.findViewById<View>(android.R.id.content) ?: decor
-    val bar = Snackbar.make(activity.materialTheme(), host, text, request.duration ?: Snackbar.LENGTH_LONG)
+    val theme = activity.materialTheme()
+    val bar = Snackbar.make(theme, host, text, request.duration ?: Snackbar.LENGTH_LONG)
+    // Limit the search to the presenting window. Material replaces a tab
+    // strip on selection, so keep its stable React host as the anchor.
+    val visibleBounds = Rect()
+    host.allViews.firstOrNull {
+      (it is BottomNavigationView || it is BottomAppBar || (it is TabLayout && it.parent is MaterialNavigationView)) &&
+        it.isShown && it.alpha > 0 && it.getGlobalVisibleRect(visibleBounds)
+    }?.let { bottomBar ->
+      bar.setAnchorView(bottomBar.parent as? MaterialNavigationView ?: bottomBar)
+      bar.isAnchorViewLayoutListenerEnabled = true
+    }
     // The tablet Snackbar style defaults to a single line even when we
     // explicitly put the description on its own line.
     if (!request.description.isNullOrBlank()) bar.setTextMaxLines(2)
     val action = primary?.takeIf { it.isNotBlank() }
-    (action ?: cancel)?.let { label -> bar.setAction(label) {} }
+    (action ?: cancel)?.let { label ->
+      bar.setAction(label) {}
+      // An AppCompat inflater can create a plain button without the Material
+      // snackbar overlay that supplies colorOnContainer.
+      bar.setActionTextColor(MaterialColors.getColor(theme, M.attr.colorPrimaryInverse, "Snackbar"))
+    }
     val showing = Showing(request.id, bar::dismiss)
     bar.addCallback(object : Snackbar.Callback() {
       override fun onDismissed(snackbar: Snackbar, event: Int) {

@@ -116,6 +116,10 @@ test('Material widgets receive controlled state, local direction, and labeled ch
     })
     expect(slider.props.configuration).toMatchObject({ value: '8', max: 16, step: 3 })
     expect(stepper.props.configuration.step).toBe(1)
+    await act(async () =>
+      calendar.props.onInputSize({ nativeEvent: { width: 183.5, height: 48 } })
+    )
+    expect(calendar.props.style[0]).toMatchObject({ width: 184, maxWidth: '100%' })
     await act(async () => {
       emit(picker, 'one')
       emit(picker, 'invalid')

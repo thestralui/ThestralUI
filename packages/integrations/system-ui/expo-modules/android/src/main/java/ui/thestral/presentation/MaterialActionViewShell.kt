@@ -211,9 +211,9 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
       val id = previousActions[it.name] ?: (0x3f000000 or View.generateViewId())
       named[id] = it
     }
-    val icon = materialIcon(next.systemImage)
+    val icon = materialIcon(next.systemImage, context)
     val iconOnly = next.title.isNullOrEmpty() && icon != 0
-    val previousIconOnly = old != null && old.title.isNullOrEmpty() && materialIcon(old.systemImage) != 0
+    val previousIconOnly = old != null && old.title.isNullOrEmpty() && materialIcon(old.systemImage, context) != 0
     if (old == null || next.dark != old.dark || next.testID != old.testID ||
       next.buttonVariant != old.buttonVariant || next.controlSize != old.controlSize ||
       next.systemImageSize != old.systemImageSize ||
@@ -256,7 +256,7 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
     if (next.disabled) menu.dismiss()
     if (control is Chip) {
       val disclosure = next.imagePlacement == "trailing"
-      val leading = if (disclosure) materialIcon(next.leadingSystemImage) else icon
+      val leading = if (disclosure) materialIcon(next.leadingSystemImage, context) else icon
       if (leading != 0) control.setChipIconResource(leading)
       control.isChipIconVisible = leading != 0
       // Chip resets its accessibility delegate in both close-icon setters,

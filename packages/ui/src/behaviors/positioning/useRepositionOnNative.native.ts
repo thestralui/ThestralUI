@@ -77,35 +77,40 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
     () => Symbol(props.open ? 'open' : 'closed'),
     [props.open]
   )
-  const middleware = React.useMemo(
-    () =>
-      overlayMiddleware(
-        props.middleware,
-        nativeOverlayRoot,
-        opening,
-        insets,
-        keyboardTop,
-        measureOverlay,
-        (element, x, y) => {
-          // An inline panel shares the Popper's frame. Crossing a portal
-          // already puts the panel in window coordinates.
-          const destination = panelFrames.get(element as object)
-          return destination && destination !== frame
-            ? {}
-            : relativePosition(element, x, y)
-        }
-      ),
-    [
+  const middleware = React.useMemo(() => {
+    function crossesPortal(element: object) {
+      const destination = panelFrames.get(element)
+      return destination && destination !== frame
+    }
+    return overlayMiddleware(
       props.middleware,
       nativeOverlayRoot,
       opening,
       insets,
       keyboardTop,
       measureOverlay,
-      relativePosition,
-      frame,
-    ]
-  )
+      (element, x, y) => {
+        // An inline panel shares the Popper's frame. Crossing a portal
+        // already puts the panel in window coordinates.
+        return crossesPortal(element as object) ? {} : relativePosition(element, x, y)
+      },
+      (element) =>
+        Native.Platform.OS === 'android' &&
+        crossesPortal(element) &&
+        Native.DeviceInfo.getConstants().isEdgeToEdge
+          ? (Native.StatusBar.currentHeight ?? 0)
+          : 0
+    )
+  }, [
+    props.middleware,
+    nativeOverlayRoot,
+    opening,
+    insets,
+    keyboardTop,
+    measureOverlay,
+    relativePosition,
+    frame,
+  ])
   const result = useBaseFloating({ ...props, middleware })
   const { update } = result
   const reference = result.elements.reference

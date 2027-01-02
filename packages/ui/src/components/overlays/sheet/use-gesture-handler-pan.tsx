@@ -1,4 +1,4 @@
-import { isWeb } from '../../../runtime/environment'
+import { isAndroid, isWeb } from '../../../runtime/environment'
 import { useGet } from '../../../runtime/event'
 import { createRef, useCallback, useEffect, useMemo, type RefObject } from 'react'
 import { useConstant } from '../../../hooks/use-constant'
@@ -184,6 +184,9 @@ function createPanSession() {
         return
       }
       bridge.setScrollEnabled?.(false, 0)
+      // Android can start a fling on finger-up while the last reported offset
+      // is still zero. A nonanimated scroll cancels that native momentum.
+      if (isAndroid) bridge.forceScrollTo?.(0)
       unlockTimer = setTimeout(() => {
         unlockTimer = undefined
         bridge.setScrollEnabled?.(true)

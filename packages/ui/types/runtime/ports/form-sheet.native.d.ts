@@ -6,6 +6,9 @@ export type FormSheetHost = JSXElementConstructor<PropsWithChildren<{
     detents: 'fitToContents' | number[];
     initialDetentIndex: number;
     prefersGrabberVisible?: boolean;
+    nativeContainerStyle?: {
+        backgroundColor: string;
+    };
     onDidAppear(): void;
     onNativeDismiss(): void;
     onDidDisappear(): void;

@@ -117,9 +117,11 @@ export function InputHost({
           (config.options?.length || 1) / (config.androidInlineColumns === 2 ? 2 : 1)
         )
       : 1
+  const menu = config.kind === 'picker' && (config.presentation ?? 'menu') === 'menu'
+  const compactDate =
+    config.kind === 'date' && (config.presentation ?? 'compact') === 'compact'
   const fitContent =
-    (config.kind === 'picker' && (config.presentation ?? 'menu') === 'menu') ||
-    (config.kind === 'color' && config.androidFitContent)
+    menu || compactDate || (config.kind === 'color' && config.androidFitContent)
   const width =
     config.kind === 'stepper'
       ? (size.width ?? (config.showValue === false ? 96 : 144))
@@ -130,12 +132,7 @@ export function InputHost({
   // Android echoes this token with each edit. Rebinding a field and then
   // restoring it must not make the first field's queued events current again.
   const numeric = config.kind === 'stepper' || config.kind === 'slider'
-  const menu = config.kind === 'picker' && (config.presentation ?? 'menu') === 'menu'
-  const dialog =
-    (config.kind === 'date' &&
-      !['wheels', 'inline'].includes(config.presentation ?? 'compact')) ||
-    config.kind === 'color' ||
-    menu
+  const dialog = compactDate || config.kind === 'color' || menu
   const ownerValue = config.kind === 'color' ? config.value.toLowerCase() : config.value
   const binding = JSON.stringify([
     config.kind,
