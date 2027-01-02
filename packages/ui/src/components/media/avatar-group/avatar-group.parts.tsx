@@ -87,6 +87,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
       )}
       {remaining > 0 && (
         <View
+          direction="ltr"
           position="relative"
           borderRadius={999}
           padding={2}

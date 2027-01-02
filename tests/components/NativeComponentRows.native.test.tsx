@@ -1,3 +1,4 @@
+import { AvatarGroup } from 'thestralui/avatar-group'
 import { SystemTextField } from 'thestralui/glass/native'
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { getNativeCapabilities } from 'thestralui/styling'
@@ -656,4 +657,23 @@ test('iOS search decoration reaches the system editor through both field APIs', 
   expect(fields[0].type).toBe(android ? undefined : 'search')
   expect(fields[1]).toMatchObject({ type: 'search', label: 'Search', value: 'Paris' })
   expect(fields[2].type).toBeUndefined()
+})
+
+test('an RTL avatar stack keeps the plus before the hidden member count in both looks', async () => {
+  const people = ['Lee', 'Sam', 'Mo'].map((name) => ({ id: name, name, initials: name }))
+  const root = await mount(
+    <DirectionProvider dir="rtl">
+      <AvatarGroup people={people} showAll={vi.fn()} limit={1} native />
+      <AvatarGroup people={people} showAll={vi.fn()} limit={1} native={false} />
+    </DirectionProvider>
+  )
+  const labels = root.findAll(
+    (node) => typeof node.type === 'string' && node.children.includes('+2')
+  )
+  expect(labels).toHaveLength(2)
+  for (const label of labels) {
+    let owner: typeof label | null = label
+    while (owner && !flattenStyle(owner.props.style).direction) owner = owner.parent
+    expect(flattenStyle(owner?.props.style).direction).toBe('ltr')
+  }
 })
