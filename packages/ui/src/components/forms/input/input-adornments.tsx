@@ -1,3 +1,5 @@
+'use client'
+
 import { useDirection } from '../../../hooks/use-direction'
 import { isAndroid, isWeb } from '../../../runtime/environment'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
