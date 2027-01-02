@@ -120,6 +120,10 @@ export function CodeInput(props: CodeInputProps) {
             typography.token.lineHeight + 18
           )}
           onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+          // Fade the cells and the underlying editor as a single image.
+          {...(isAndroid &&
+            disabled &&
+            cells && { needsOffscreenAlphaCompositing: true })}
           opacity={disabled ? 0.55 : 1}
         >
           <Input

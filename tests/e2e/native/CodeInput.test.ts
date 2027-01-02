@@ -6,6 +6,15 @@ import { safeLaunchApp, withSync } from './utils/detox'
 import { backspace, checkKeyboard, paste } from './utils/editor'
 import { useSoftwareKeyboard } from './utils/keyboard'
 
+async function checkBlankColumn(name: string, column: number, y: number, height: number) {
+  const shot = PNG.sync.read(readFileSync(await device.takeScreenshot(name)))
+  const at = (row: number) => shot.data[4 * (row * shot.width + column)]
+  const backdrop = at(y + Math.round(height / 5))
+  for (let row = Math.ceil(height / 3); row < (2 * height) / 3; row++) {
+    assert(Math.abs(at(y + row) - backdrop) < 10, name + ': underlying text visible')
+  }
+}
+
 describe('CodeInput', () => {
   useSoftwareKeyboard()
 
@@ -53,14 +62,7 @@ describe('CodeInput', () => {
       const { x, y, width, height } = attrs.frame
       const gap = height / 6 // 8dp between 48dp-high cells
       const column = Math.round(x + (width - 5 * gap) / 6 + gap / 2)
-      const shot = PNG.sync.read(
-        readFileSync(await device.takeScreenshot('code-spacing'))
-      )
-      const at = (row: number) => shot.data[4 * (row * shot.width + column)]
-      const backdrop = at(y + Math.round(height / 5))
-      for (let row = Math.ceil(height / 3); row < (2 * height) / 3; row++) {
-        assert(Math.abs(at(y + row) - backdrop) < 10, 'Text visible between code cells')
-      }
+      await checkBlankColumn('code-spacing', column, y, height)
     }
     await withSync(() => recovery.tapReturnKey())
     await waitFor(recovery).not.toBeFocused().withTimeout(5000)
@@ -72,6 +74,11 @@ describe('CodeInput', () => {
     await expect(disabled).toHaveText('08')
     const attributes = await disabled.getAttributes()
     assert('enabled' in attributes && !attributes.enabled, 'Expired code is editable')
+    if (device.getPlatform() === 'android') {
+      // In the faded first cell the space before the centered zero must stay blank.
+      const { x, y, height } = attributes.frame
+      await checkBlankColumn('code-disabled', x + Math.round(height / 8), y, height)
+    }
 
     const reserved = element(by.id('code-refused'))
     await withSync(() => reserved.tap())
