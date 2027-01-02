@@ -12868,6 +12868,7 @@
       ],
       "tests/components/FocusSelection.native.test.tsx": [
         "custom editors can own the selection operation",
+        "enlarged formatted editors wrap all digits and keep their keyboard and submit action",
         "linked labels focus Field editors once and selection spans the displayed text",
         "selection is opt-in for a registered focusable",
         "selection uses the current controlled length and recycled default text",

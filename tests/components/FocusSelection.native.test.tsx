@@ -7,6 +7,7 @@ import { PhoneField } from 'thestralui/phone-field'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { focusFocusable, registerFocusable, useFocusable } from 'thestralui/unstyled'
 import { Input } from '@thestralui/ui/components/forms/input/index'
+import { Dimensions } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -106,4 +107,49 @@ test('linked labels focus Field editors once and selection spans the displayed t
   await check(<NumberField {...props} value="1234" />, '1,234')
   await check(<CurrencyField {...props} currency="USD" value="1.25" />, '$1.25')
   await check(<PhoneField {...props} native value="+12025550123" />, '(202) 555-0123')
+})
+
+test('enlarged formatted editors wrap all digits and keep their keyboard and submit action', async () => {
+  const dimensions = vi.spyOn(Dimensions, 'get').mockReturnValue({
+    ...Dimensions.get('window'),
+    fontScale: 3.57,
+  })
+  try {
+    await render(
+      <>
+        <CurrencyField
+          testID="price"
+          native
+          label="Amount"
+          locale="en-IN"
+          currency="INR"
+          value="123456.70"
+        />
+        <PhoneField
+          testID="office"
+          native
+          label="Office"
+          defaultCountry="GB"
+          value="+442079460958"
+        />
+      </>
+    )
+    for (const [id, inputMode] of [
+      ['price', 'decimal'],
+      ['office', 'tel'],
+    ]) {
+      const editor = tree!.root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === id
+      )
+      expect(editor.props).toMatchObject({
+        inputMode,
+        multiline: true,
+        scrollEnabled: false,
+        submitBehavior: 'blurAndSubmit',
+      })
+      expect(editor.props.numberOfLines).toBeUndefined()
+    }
+  } finally {
+    dimensions.mockRestore()
+  }
 })

@@ -4,7 +4,7 @@ import { memo, useMemo, useRef, useState } from 'react'
 import { useLook } from '../../../behaviors/control-mode/use-look'
 import { useLeafMessage } from '../../../behaviors/messages/use-leaf-message'
 import { useDirection } from '../../../hooks/use-direction'
-import { isAndroid, useIsomorphicLayoutEffect } from '../../../runtime/environment'
+import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { useEvent } from '../../../runtime/event'
 import { useAccessibleLayout } from '../../../styling/media/useAccessibleLayout'
 import { View } from '../../../styling/types/native-view'
@@ -158,6 +158,12 @@ export function createPhoneField<Country extends string>(rules: PhoneRules<Count
             inputMode="tel"
             autoComplete="tel"
             autoCorrect={false}
+            {...(!isWeb &&
+              large && {
+                multiline: true,
+                scrollEnabled: false,
+                submitBehavior: 'blurAndSubmit' as const,
+              })}
             direction={prefix || suffix || action ? direction : 'ltr'}
             prefix={prefix}
             suffix={suffix}
@@ -167,7 +173,7 @@ export function createPhoneField<Country extends string>(rules: PhoneRules<Count
             minHeight={Math.max(44, nativeControlTarget.minimum)}
             fontSize={typography.token.size}
             {...(system && {
-              paddingInline: 12,
+              paddingInline: large && !isWeb ? 8 : 12,
               backgroundColor: 'background',
               color: 'color',
               borderWidth: 1,
