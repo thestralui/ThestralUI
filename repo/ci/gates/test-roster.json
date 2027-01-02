@@ -14208,6 +14208,7 @@
         "preserves the English accessible names without a provider"
       ],
       "tests/components/MobileAutofill.native.test.tsx": [
+        "CodeInput advertises one-time codes on the editable field in both looks",
         "UIKit derives its content type from autofill and preserves an explicit content type"
       ],
       "tests/components/MobileEditor.native.test.tsx": [

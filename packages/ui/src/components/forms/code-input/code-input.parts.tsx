@@ -205,6 +205,8 @@ export function CodeInput(props: CodeInputProps) {
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               pointerEvents="none"
+              // Android can paint the editor's text through the gaps after paste.
+              backgroundColor={isAndroid ? 'background' : undefined}
               position="absolute"
               inset={0}
               flexDirection="row"
