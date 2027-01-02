@@ -70,14 +70,18 @@ class MaterialChoicesTest {
         fixture.configure(1)
       }
       val runner = InstrumentationRegistry.getInstrumentation()
-      val touch = fixture.editor.isInTouchMode
+      // Wait for attachment before reading the display's input mode. DPAD navigation
+      // moves focus in a separate popup window and can leave the editor's mode stale.
+      runner.waitForIdleSync()
+      var touch = false
+      scenario.onActivity { touch = it.window.decorView.isInTouchMode }
       try {
         for (step in steps) {
           runner.waitForIdleSync()
           scenario.onActivity { fixture.step() }
         }
       } finally {
-        if (touch && !fixture.editor.isInTouchMode) runner.setInTouchMode(true)
+        if (touch) runner.setInTouchMode(true)
       }
     }
   }
