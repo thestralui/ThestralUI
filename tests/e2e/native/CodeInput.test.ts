@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { by, device, element, expect, waitFor } from 'detox'
 import { PNG } from 'pngjs'
 import { safeLaunchApp, withSync } from './utils/detox'
-import { backspace, checkKeyboard, paste } from './utils/editor'
+import { backspace, checkKeyboard, paste, pressDigit } from './utils/editor'
 import { useSoftwareKeyboard } from './utils/keyboard'
 
 async function checkBlankColumn(name: string, column: number, y: number, height: number) {
@@ -32,8 +32,11 @@ describe('CodeInput', () => {
     await expect(recovery).toHaveLabel('Recovery code')
     await withSync(() => input.tap())
     await checkKeyboard('number')
-    await withSync(() => input.typeText('012345'))
+    await withSync(() => input.typeText('01234'))
+    await waitFor(input).toHaveText('01234').withTimeout(5000)
+    await pressDigit('code-drawn', 5)
     await waitFor(count).toHaveText('Completed entries: 1').withTimeout(5000)
+    await expect(input).toHaveText('012345')
     await expect(input).toBeFocused()
     await backspace('code-drawn')
     await waitFor(input).toHaveText('01234').withTimeout(5000)

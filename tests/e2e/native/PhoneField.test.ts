@@ -1,6 +1,6 @@
 import { by, device, element, expect, waitFor } from 'detox'
 import { runAdb, safeLaunchApp, withSync } from './utils/detox'
-import { backspace, checkKeyboard, paste, reveal } from './utils/editor'
+import { backspace, checkKeyboard, paste, pressDigit, reveal } from './utils/editor'
 import { checkAndroidKeyboard, useSoftwareKeyboard } from './utils/keyboard'
 
 describe('PhoneField', () => {
@@ -34,7 +34,9 @@ describe('PhoneField', () => {
     await waitFor(required).toBeVisible().withTimeout(5000)
     await waitFor(mobile).toBeFocused().withTimeout(5000)
     await checkKeyboard('phone')
-    await withSync(() => mobile.typeText('9876543210'))
+    await withSync(() => mobile.typeText('987654321'))
+    await waitFor(value).toHaveText('+91987654321').withTimeout(5000)
+    await pressDigit('phone-mobile', 0)
     await waitFor(value).toHaveText('+919876543210').withTimeout(5000)
     await expect(mobile).toHaveText('98765 43210')
     checkAndroidKeyboard(true)

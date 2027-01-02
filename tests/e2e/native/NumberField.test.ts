@@ -1,7 +1,7 @@
 import { expect as check } from '@jest/globals'
 import { by, device, element, expect, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
-import { backspace, checkKeyboard, paste, reveal } from './utils/editor'
+import { backspace, checkKeyboard, paste, pressDigit, reveal } from './utils/editor'
 import { useSoftwareKeyboard } from './utils/keyboard'
 import { controlParts } from './utils/navigation'
 
@@ -52,7 +52,9 @@ describe('NumberField and CurrencyField', () => {
     await expect(mass).toHaveLabel('Mass adjustment (kg)')
     await tap('mass')
     await decimalKeyboard()
-    await withSync(() => mass.typeText('123'))
+    await withSync(() => mass.typeText('12'))
+    await text('mass', '12')
+    await pressDigit('number-mass', 3)
     await text('mass', '123')
     await backspace('number-mass')
     await text('mass', '12')
@@ -85,7 +87,9 @@ describe('NumberField and CurrencyField', () => {
     await text('amount', '123456.70')
     await withSync(() => amount.clearText())
     await text('amount', '')
-    await withSync(() => amount.typeText('872'))
+    await withSync(() => amount.typeText('87'))
+    await text('amount', '87')
+    await pressDigit('number-amount', 2)
     await text('amount', '872')
     await backspace('number-amount')
     await text('amount', '87')

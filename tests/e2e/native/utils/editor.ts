@@ -18,6 +18,18 @@ export async function reveal(id: string) {
   }
 }
 
+// Send a separate key to the existing selection. Espresso's replaceText can
+// reset the cursor to zero and would mask where the next typed digit lands.
+export async function pressDigit(id: string, digit: number) {
+  const editor = element(by.id(id))
+  await expect(editor).toBeFocused()
+  if (device.getPlatform() === 'android') {
+    runAdb('shell', 'input', 'keyevent', 'KEYCODE_' + digit)
+  } else {
+    await withSync(() => editor.typeText(String(digit)))
+  }
+}
+
 export async function backspace(id: string) {
   const editor = element(by.id(id))
   await expect(editor).toBeFocused()
