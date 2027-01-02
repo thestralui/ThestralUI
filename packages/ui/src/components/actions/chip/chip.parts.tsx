@@ -112,7 +112,7 @@ function DecorativeIcon({ children }: React.PropsWithChildren) {
 }
 
 /** The same symbol and label order in a standard or custom chip surface. */
-export function ChipContent({
+function ChipContent({
   icon,
   trailingIcon,
   children,
