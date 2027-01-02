@@ -4159,6 +4159,7 @@
     "chromium": {
       "apps/docs-site/browser.test.ts": [
         "FastList recycles rows as the live reference scrolls",
+        "a narrow invoice preview follows color preference without losing selection",
         "accordion renders its live example",
         "adapt renders its live example",
         "alert reference lets the reader retry and dismiss a sync warning",
@@ -4225,7 +4226,9 @@
         "message-catalog renders its live example",
         "mobile navigation opens on demand and closes after following a link",
         "number-field renders its live example",
+        "only pages with the rich text editor load its stylesheet",
         "pagination renders its live example",
+        "phone example fits a narrow preview after changing regions",
         "phone-field renders its live example",
         "picker renders its live example",
         "popover renders its live example",
@@ -4247,6 +4250,7 @@
         "separator renders its live example",
         "shapes renders its live example",
         "sheet renders its live example",
+        "shipment example submits directly from an edited currency",
         "signature-pad renders its live example",
         "skeleton renders its live example",
         "slider renders its live example",
@@ -12235,6 +12239,7 @@
       "tests/components/Design.android.test.tsx": [
         "Android design > config creation snapshots the current platform choice",
         "Android design > configured controls > Accordion selects the configured host unless the prop overrides it",
+        "Android design > configured controls > AdornedInput selects the configured host unless the prop overrides it",
         "Android design > configured controls > AlertDialog selects the configured host unless the prop overrides it",
         "Android design > configured controls > Button selects the configured host unless the prop overrides it",
         "Android design > configured controls > Card selects the configured host unless the prop overrides it",
@@ -12288,6 +12293,7 @@
       "tests/components/Design.native.test.tsx": [
         "iOS design > config creation snapshots the current platform choice",
         "iOS design > configured controls > Accordion selects the configured host unless the prop overrides it",
+        "iOS design > configured controls > AdornedInput selects the configured host unless the prop overrides it",
         "iOS design > configured controls > AlertDialog selects the configured host unless the prop overrides it",
         "iOS design > configured controls > Button selects the configured host unless the prop overrides it",
         "iOS design > configured controls > Card selects the configured host unless the prop overrides it",
@@ -13701,6 +13707,7 @@
         "skips unsupported selection on number and reapplies the range when changing to text"
       ],
       "tests/components/InputAdornments.web.test.tsx": [
+        "a registry input registers the decorated editor once and submits only its value",
         "decorations stay out of typed Form values, including a refused edit",
         "disabled fields and individually disabled actions cannot invoke the action",
         "showing a password preserves the editor ref, selection and autofill hint"
@@ -14072,6 +14079,7 @@
         "shows accepted media and removes only the selected ID"
       ],
       "tests/components/MediaTextColor.native.test.tsx": [
+        "enlarged file rows keep the full name before the size",
         "every media label, status, name, timer and transcript paints light text in dark mode"
       ],
       "tests/components/MenuActions.native.test.tsx": [
@@ -14367,6 +14375,7 @@
         "a customized indicator retains its content on the drawn progress path",
         "a horizontal iOS field uses a plain editor with its visible caption",
         "a plain field label floats once in the Material editor and stays separate on iOS",
+        "an RTL avatar stack keeps the plus before the hidden member count in both looks",
         "an explicit input label or multiple editors preserve a separate caption",
         "custom row content stays interactive in the documented fallback",
         "drawn Tabs follow the device direction and honor local and provider overrides",
@@ -14719,6 +14728,8 @@
         "compact Button and stack keep the platform touch area in sheet content",
         "compact Button and stack keep the platform touch area in sheet-scroll content",
         "detached controls ignore queued native layout before reading geometry",
+        "field validation and inline draft errors use the same dark error text",
+        "field validation and inline draft errors use the same light error text",
         "fits rounded geometry for {\"borderStyle\":\"dotted\"} without adding a layout listener to a solid pill",
         "fits rounded geometry for {\"outlineStyle\":\"dotted\"} without adding a layout listener to a solid pill",
         "fits rounded geometry for {\"overflow\":\"scroll\"} without adding a layout listener to a solid pill",
@@ -15089,6 +15100,7 @@
         "Field validates the number, excludes disabled controls and submits RTL digits",
         "an empty field changes dialling plan before handling a British trunk prefix",
         "an owner can reject a pasted number without changing the accepted country",
+        "country names follow the locale and fall back to the short code",
         "external number replacements change the dialling plan without emitting edits",
         "local digits and international paste produce one canonical proposal per edit",
         "normalizes initial values, external replacements and shared calling codes",
@@ -15884,7 +15896,8 @@
         "staggered hydration starts at the server rank then acquires a live slot"
       ],
       "tests/components/ScrollLayout.android.test.tsx": [
-        "a form can prevent edge stretch from intercepting the next tap without changing other scroll views"
+        "a form can prevent edge stretch from intercepting the next tap without changing other scroll views",
+        "a long Android reorder list scrolls without a tiny indicator beside its page controls"
       ],
       "tests/components/ScrollLayout.native.test.tsx": [
         "a named scrollport preserves control order and delivers scroll events without React commits",
