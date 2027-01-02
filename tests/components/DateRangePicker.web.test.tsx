@@ -44,6 +44,9 @@ test('a refused clear leaves both endpoints together in Form', () => {
   fireEvent.click(view.getByTestId('stay-clear'))
   expect(request).toHaveBeenCalledExactlyOnceWith(null)
   expect(view.getByTestId('stay')).toHaveTextContent('٢٨')
+  expect(view.getByTestId('stay').textContent).toMatch(
+    /\u2068٢٨.*\u2069 through \u2068٢٩.*\u2069/
+  )
   fireEvent.submit(view.container.querySelector('form')!)
   expect(submit).toHaveBeenCalledExactlyOnceWith(
     { stay: { start, end } },

@@ -112,7 +112,7 @@ function Calendar(props: SystemDatePickerProps) {
       <html.div className="month">
         {[previous, month, next].map((date, i) =>
           i === 1 ? (
-            <html.strong key={i} aria-live="polite">
+            <html.strong key={i} dir="auto" aria-live="polite">
               {label(date, { month: 'long', year: 'numeric' })}
             </html.strong>
           ) : (

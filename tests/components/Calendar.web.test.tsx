@@ -30,6 +30,7 @@ test('moves across New Year in RTL and submits one local noon', () => {
   )
   const last = view.getByTestId('arrival-2024-12-31')
   expect(last).toHaveTextContent('٣١')
+  expect(view.getByTestId('arrival-summary')).toHaveAttribute('dir', 'auto')
   fireEvent.keyDown(last, { key: 'ArrowLeft' })
   const next = view.getByTestId('arrival-2025-01-01')
   expect(next).toHaveFocus()

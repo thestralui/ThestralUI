@@ -82,7 +82,12 @@ function DateField({ Host, ...props }: BodyProps) {
   })
   const summary = formatDate(value, locale, mode)
   const caption = (
-    <Text {...type.text} color="color" userSelect={readOnly ? 'text' : undefined}>
+    <Text
+      {...type.text}
+      color="color"
+      dir="auto"
+      userSelect={readOnly ? 'text' : undefined}
+    >
       {summary}
     </Text>
   )

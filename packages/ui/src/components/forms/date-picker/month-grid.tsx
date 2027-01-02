@@ -171,7 +171,12 @@ export function MonthGrid(props: Props) {
       .join(', ')
     const number = numbers.format(day.getDate())
     const caption = (
-      <Text {...type.text} textAlign="center" color={marked ? 'background' : 'color'}>
+      <Text
+        {...type.text}
+        dir="auto"
+        textAlign="center"
+        color={marked ? 'background' : 'color'}
+      >
         {crowded
           ? (short?.format(day) ?? day.toDateString().slice(0, 3)) + ' ' + number
           : number}

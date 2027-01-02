@@ -19,7 +19,7 @@ export function DateRangePickerFixture() {
           value={stay}
           onValueChange={setStay}
         />
-        <Text testID="stay-days">
+        <Text testID="stay-days" direction="ltr" alignSelf="flex-start">
           {stay ? stay.start.getDate() + ' – ' + stay.end.getDate() : 'Empty'}
         </Text>
       </Field>

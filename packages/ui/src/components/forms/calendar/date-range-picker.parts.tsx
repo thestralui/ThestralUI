@@ -99,7 +99,12 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const invalidText = useLeafMessage('calendar.invalid', 'Choose an available range')
   const busy = useLeafMessage('kit.loading', 'Loading')
   const clear = useLeafMessage('kit.clear', 'Clear')
-  const format = (date: Date | null) => (date ? formatDate(date, locale) : '—')
+  // Each date can have a different reading direction from its translated label.
+  const format = (date: Date | null) => {
+    if (!date) return '—'
+    const value = formatDate(date, locale)
+    return direction === 'rtl' ? '\u2068' + value + '\u2069' : value
+  }
   const summary = useLeafMessage('calendar.through', '{start} through {end}', {
     start: format(accepted?.start ?? null),
     end: format(accepted?.end ?? null),
@@ -174,7 +179,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       }}
       onPress={nativeDialog ? pickRange : undefined}
     >
-      <Text {...type.text} color="color">
+      <Text {...type.text} color="color" dir="auto">
         {text}
       </Text>
     </PresentationButton>
@@ -200,10 +205,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
               trigger={trigger}
             >
               <View gap={4}>
-                <Text {...type.text} color="color" aria-live="polite">
+                <Text {...type.text} color="color" dir="auto" aria-live="polite">
                   {first + ' · ' + format(draft.start)}
                 </Text>
-                <Text {...type.text} color="color" aria-live="polite">
+                <Text {...type.text} color="color" dir="auto" aria-live="polite">
                   {last + ' · ' + format(draft.end)}
                 </Text>
               </View>

@@ -31,4 +31,5 @@ test('the calendar and closed range follow the page direction before interaction
   )
   await setupPage(page, { type: 'useCase', name: 'DateRangePickerCase' })
   expect(await left('stay')).toBeGreaterThan(await left('stay-clear'))
+  await expect(page.getByTestId('stay-days')).toHaveCSS('direction', 'ltr')
 })

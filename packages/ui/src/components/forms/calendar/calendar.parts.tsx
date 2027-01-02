@@ -110,7 +110,13 @@ export function Calendar(props: CalendarProps) {
           if (!isWeb || !containsTarget(e.currentTarget, e.relatedTarget)) onBlur()
         }}
       >
-        <Text {...type.text} color="color" testID={testID && testID + '-summary'}>
+        <Text
+          {...type.text}
+          color="color"
+          dir="auto"
+          textAlign={direction === 'rtl' ? 'right' : 'left'}
+          testID={testID && testID + '-summary'}
+        >
           {accepted ? formatDate(accepted, locale) : empty}
         </Text>
         {!!(error || loading) && (
