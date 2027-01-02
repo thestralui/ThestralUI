@@ -140,14 +140,35 @@ export function ChoiceSurface({
   const cancel = useLeafMessage('kit.cancel', 'Cancel')
   const close = useLeafMessage('kit.close', 'Close')
   const dismiss = () => onOpenChange(false)
-  const content = open && (
-    <View gap={12} direction={direction} testID={testID && testID + '-surface'}>
+  const choices = (
+    <>
       {!inline && !editable && (
         <Text {...title.text} color="color">
           {label}
         </Text>
       )}
       {children}
+    </>
+  )
+  // Bound only the web editor. The actions must stay in view when a month
+  // and time wheels together exceed the height of the dialog or popover.
+  const scrollChoices = isWeb && !inline
+  const content = open && (
+    <View
+      gap={12}
+      direction={direction}
+      testID={testID && testID + '-surface'}
+      flexShrink={scrollChoices ? 1 : undefined}
+    >
+      {scrollChoices ? (
+        <ScrollView flexShrink={1}>
+          <View gap={12} padding={4}>
+            {choices}
+          </View>
+        </ScrollView>
+      ) : (
+        choices
+      )}
       {(onApply || (!inline && (!isWeb || compact))) && (
         <View flexDirection="row" flexWrap="wrap" gap={8} justifyContent="flex-end">
           <PresentationButton
@@ -232,9 +253,7 @@ export function ChoiceSurface({
             maxHeight="90%"
             padding={12}
           >
-            <ScrollView flexShrink={1}>
-              <View padding={4}>{content}</View>
-            </ScrollView>
+            {content}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog>
@@ -263,9 +282,7 @@ export function ChoiceSurface({
         borderColor="border-color"
         boxShadow="0 6px 24px shadow-color"
       >
-        <ScrollView flexShrink={1}>
-          <View padding={4}>{content}</View>
-        </ScrollView>
+        {content}
       </Popover.Content>
     </Popover>
   )

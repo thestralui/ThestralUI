@@ -21,7 +21,11 @@ test('pages across a leap year and restores focus after cancelling', async ({ pa
 test('a compact dialog applies the chosen day once', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
   await page.getByTestId('visit').click()
+  await page.setViewportSize({ width: 320, height: 360 })
+  await expect(page.getByTestId('visit-cancel')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByTestId('visit-apply')).toBeInViewport({ ratio: 1 })
   await page.getByTestId('visit-2024-02-29').click()
+  await expect(page.getByTestId('visit-apply')).toBeInViewport({ ratio: 1 })
   await page.getByTestId('visit-apply').click()
   await expect(page.getByTestId('visit-day')).toHaveText('29')
   await expect(page.getByTestId('visit-surface')).toBeHidden()
