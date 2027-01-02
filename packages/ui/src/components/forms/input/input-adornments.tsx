@@ -145,9 +145,11 @@ export function AdornedInput({
       {action && (
         <Button
           native={system}
+          testID={editor.testID && editor.testID + '-action'}
           variant="quiet"
           type="button"
           maxWidth="100%"
+          textProps={!isWeb && !system && !large ? { flexGrow: 0 } : undefined}
           disabled={actionDisabled}
           onMouseDown={isWeb ? (event) => event.preventDefault() : undefined}
           onPress={() => {
