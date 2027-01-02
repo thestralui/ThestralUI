@@ -18,6 +18,26 @@ const test = base.extend({
   },
 })
 
+test('phone example fits a narrow preview after changing regions', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/components/phone-field/')
+  const preview = page.locator('#live-example')
+  await preview.getByRole('textbox', { name: 'Mobile number' }).fill('+44 20 7946 0958')
+  await expect(preview).toContainText('International value +442079460958')
+  expect(await preview.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(
+    true
+  )
+})
+
+test('shipment example submits directly from an edited currency', async ({ page }) => {
+  await page.goto('/components/number-field/')
+  const preview = page.locator('#live-example')
+  await preview.getByRole('textbox', { name: 'Weight (kg)' }).fill('2.75')
+  await preview.getByRole('textbox', { name: 'Insured value (INR)' }).fill('25.80')
+  await preview.getByRole('button', { name: 'Review shipment' }).click()
+  await expect(preview).toContainText('2.75 kg insured for INR 25.80')
+})
+
 const contracts = new URL('../../docs/components/public/', import.meta.url)
 for (const id of readdirSync(contracts)) {
   test(id + ' renders its live example', async ({ page }) => {

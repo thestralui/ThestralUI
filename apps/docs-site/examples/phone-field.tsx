@@ -12,7 +12,7 @@ export const accessibility =
 export default function Example() {
   const [mobile, setMobile] = useState('+919876543210')
   return (
-    <Field name="mobile" gap={8}>
+    <Field name="mobile" gap={8} style={{ width: '100%', maxWidth: 380, minWidth: 0 }}>
       <Field.Label>Mobile number</Field.Label>
       <PhoneField
         label="Mobile number"
