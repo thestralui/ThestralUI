@@ -23,7 +23,7 @@ test('all native entries share a single module graph before setup', async () => 
   const modules = await Promise.all(
     entries.map((entry) => import(/* @vite-ignore */ entry))
   )
-  expect(entries).toHaveLength(69)
+  expect(entries).toHaveLength(113)
   expect(modules).toHaveLength(entries.length)
   for (const [index, entry] of entries.entries()) {
     expect(await import(/* @vite-ignore */ entry)).toBe(modules[index])
