@@ -10,6 +10,31 @@ export function controlParts(prefix: string) {
   return (name: string) => element(by.id(prefix + '-' + name))
 }
 
+// A calendar row can be visible while the sheet is still moving by several rows.
+// Wait for the tap target's screen position, independent of the animation duration.
+export async function waitForSheetItem(id: string) {
+  const item = element(by.id(id))
+  await waitFor(item).toBeVisible().withTimeout(10000)
+  const deadline = Date.now() + 5000
+  let lastY: number | undefined
+  let stableSince = 0
+  while (Date.now() < deadline) {
+    const attributes = await item.getAttributes()
+    if (!('frame' in attributes)) throw Error('Expected one sheet item for ' + id)
+    const { y } = attributes.frame
+    if (y !== lastY) {
+      lastY = y
+      stableSince = Date.now()
+    } else if (Date.now() - stableSince >= 200) {
+      return item
+    }
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 75)
+    })
+  }
+  throw Error('Sheet item did not settle: ' + id)
+}
+
 /**
  * Fast navigation to any test case using the quick-nav grid
  * Taps the toggle button to expand the section, then taps the target test case

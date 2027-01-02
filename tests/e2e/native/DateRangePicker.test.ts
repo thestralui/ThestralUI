@@ -1,5 +1,7 @@
 import { by, device, element, expect, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
+import { waitForSheetItem } from './utils/navigation'
+
 describe('DateRangePicker', () => {
   it('selects a one-day stay and cancels the system chooser', async () => {
     await safeLaunchApp({
@@ -9,11 +11,14 @@ describe('DateRangePicker', () => {
     const stay = element(by.id('stay'))
     await waitFor(stay).toBeVisible().withTimeout(180000)
     await withSync(() => stay.tap())
-    const day = element(by.id('stay-2024-12-19'))
     const apply = element(by.id('stay-apply'))
     await waitFor(apply).toBeVisible().withTimeout(10000)
+    const day = await waitForSheetItem('stay-2024-12-19')
     await withSync(async () => {
       await day.tap()
+      await waitFor(element(by.text('Start date · Dec 19, 2024')))
+        .toBeVisible()
+        .withTimeout(10000)
       await waitFor(element(by.text('End date · —')))
         .toBeVisible()
         .withTimeout(10000)
