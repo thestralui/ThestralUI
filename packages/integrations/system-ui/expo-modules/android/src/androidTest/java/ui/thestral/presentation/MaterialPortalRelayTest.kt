@@ -11,7 +11,9 @@ import com.facebook.react.bridge.BridgeReactContext
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsForTests
 import com.facebook.react.uimanager.DisplayMetricsHolder
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.uimanager.TouchTargetHelper
 import com.facebook.react.views.modal.ReactModalHostView
+import com.facebook.react.views.view.ReactViewGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -20,6 +22,49 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MaterialPortalRelayTest {
+  @Test fun blankRelaySpaceReachesThePageAndPortalActionsStillWin() {
+    ReactNativeFeatureFlagsForTests.setUp()
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      scenario.onActivity { activity ->
+        val root = FrameLayout(activity)
+        activity.setContentView(root)
+        root.layout(0, 0, 400, 600)
+        val react = BridgeReactContext(activity)
+        fun install(view: View) {
+          view.id = View.generateViewId()
+          root.addView(view, 400, 600)
+          view.layout(0, 0, 400, 600)
+        }
+        val page = ReactViewGroup(react).also(::install)
+        val source = PortalRelayView(react).apply { portalName = "message" }.also(::install)
+        val host = PortalRelayView(react).apply {
+          portalName = "message"
+          destination = true
+        }.also(::install)
+        val action = ReactViewGroup(react).apply { id = View.generateViewId() }
+        source.mount(action, 0)
+        action.layout(20, 30, 200, 100)
+        assertSame(host, action.parent)
+        fun target(y: Float) = TouchTargetHelper.findTargetTagForTouch(60f, y, root)
+        assertEquals(action.id, target(50f))
+        assertEquals(page.id, target(400f))
+
+        // An explicit outside-dismiss surface, unlike a relay, is a touch target.
+        val outside = ReactViewGroup(react).apply { id = View.generateViewId() }
+        source.mount(outside, 0)
+        outside.layout(0, 0, 400, 600)
+        assertEquals(action.id, target(50f))
+        assertEquals(outside.id, target(400f))
+        source.unmount(outside)
+        source.passThrough = true
+        source.connect()
+        assertSame(source, action.parent)
+        assertEquals(action.id, target(50f))
+        assertEquals(page.id, target(400f))
+      }
+    }
+  }
+
   @Test fun replacingATargetOrGoingInlineMovesTheOriginalEditorAndPreservesItsSelection() {
     ReactNativeFeatureFlagsForTests.setUp()
     ActivityScenario.launch(Activity::class.java).use { scenario ->

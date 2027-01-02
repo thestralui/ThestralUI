@@ -2,14 +2,20 @@ package ui.thestral.presentation
 
 import android.app.Activity
 import android.os.SystemClock
+import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.allViews
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.R as M
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.snackbar.Snackbar
 import expo.modules.kotlin.Promise
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -263,6 +269,60 @@ class MaterialMessagesTest {
         assertEquals(listOf("action"), result.events)
       } finally {
         scenario.onActivity { messages.close(); dialog.dismiss() }
+      }
+    }
+  }
+
+  @Test fun snackbarLeavesVisibleTabsUncoveredWithAndWithoutAnAction() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val messages = MaterialMessages()
+      lateinit var tabs: BottomNavigationView
+      scenario.onActivity { activity ->
+        tabs = BottomNavigationView(activity.materialTheme()).apply {
+          menu.add("Inbox")
+          menu.add("Library")
+        }
+        val page = FrameLayout(activity)
+        page.addView(BottomNavigationView(tabs.context).apply { visibility = View.INVISIBLE })
+        page.addView(tabs, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+        activity.setContentView(page)
+      }
+      awaitWindowFrame(scenario)
+      try {
+        for (actionLabel in listOf("Undo", null)) {
+          val result = Result()
+          scenario.onActivity { activity ->
+            messages.show(activity, MaterialToast().apply {
+              id = "save"
+              title = "Saved"
+              description = "To Library"
+              action = actionLabel
+              duration = Snackbar.LENGTH_INDEFINITE
+            }, result)
+          }
+          awaitWindowFrame(scenario)
+          scenario.onActivity { activity ->
+            val page = activity.window.decorView
+            val bar = page.allViews.filterIsInstance<Snackbar.SnackbarLayout>().single()
+            val origin = IntArray(2)
+            tabs.getLocationInWindow(origin)
+            val tabTop = origin[1]
+            (bar.parent as View).getLocationInWindow(origin)
+            val bottom = origin[1] + bar.bottom
+            assertTrue("Snackbar bottom $bottom above tabs at $tabTop", bar.height > 0 && bottom <= tabTop)
+            if (actionLabel == null) messages.dismiss("save")
+            else {
+              val button = bar.allViews.filterIsInstance<TextView>().single { it.text == actionLabel }
+              val inversePrimary = MaterialColors.getColor(activity.materialTheme(), M.attr.colorPrimaryInverse, "Snackbar")
+              assertEquals(button.javaClass.name, inversePrimary, button.currentTextColor)
+              assertTrue(button.performClick())
+            }
+          }
+          result.awaitDismissal()
+          assertEquals(listOf(if (actionLabel == null) "dismissed" else "action"), result.events)
+        }
+      } finally {
+        scenario.onActivity { messages.close() }
       }
     }
   }

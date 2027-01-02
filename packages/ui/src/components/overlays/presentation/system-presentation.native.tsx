@@ -10,8 +10,8 @@ import {
   type OnTransition,
   type TransitionEvent,
 } from '../../../styling/types/types'
-import { useThemeScheme } from '../../../styling/theme/useThemeName'
-import { useMaterialColor } from '../../../hooks/native-appearance'
+import { useOptionalThemeState } from '../../../styling/theme/useThemeName'
+import { materialARGB, useMaterialColor } from '../../../hooks/native-appearance'
 import { View } from '../../../styling/types/native-view'
 import { PortalProvider } from '../../../behaviors/layering/portal/PortalRegistry'
 import { ScrollView } from '../../layout/scroll-view'
@@ -180,7 +180,9 @@ function MountedPresentation({
     !(kind === 'dialog' && allowBackgroundInteraction) &&
     (overlayPress ?? (kind === 'sheet' || dismissible))
   const deviceScheme = useColorScheme()
-  const scheme = useThemeScheme() ?? deviceScheme
+  const palette = useOptionalThemeState()
+  const popoverTheme = kind === 'popover' ? palette.theme : undefined
+  const scheme = palette.scheme ?? deviceScheme
   const dark = scheme === 'dark'
   const portalId = useId()
   const parent = useConfiguration()
@@ -318,6 +320,10 @@ function MountedPresentation({
         <Host
           ref={ref}
           dark={dark}
+          popoverBackground={materialARGB(popoverTheme?.background?.val)}
+          popoverBorderColor={materialARGB(
+            popoverTheme?.['border-color']?.val ?? popoverTheme?.borderColor?.val
+          )}
           style={{ position: 'absolute', width }}
           open={open && (!needsAnchor || anchorTag !== undefined)}
           placement={placement?.split('-')[0]}

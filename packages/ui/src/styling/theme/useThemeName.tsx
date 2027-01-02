@@ -13,6 +13,10 @@ export function useThemeName(): ThemeName {
 }
 
 export function useThemeScheme() {
+  return useOptionalThemeState().scheme
+}
+
+export function useOptionalThemeState() {
   // Native adapter roots can also be rendered without a styled provider.
   // In that case an unset scheme lets the OS resolve the default appearance.
   const standalone = !useContext(getThemeStateContext())
@@ -20,5 +24,5 @@ export function useThemeScheme() {
     standalone ? { passThrough: true } : followProvider,
     standalone,
     noTrackedKeys
-  ).scheme
+  )
 }

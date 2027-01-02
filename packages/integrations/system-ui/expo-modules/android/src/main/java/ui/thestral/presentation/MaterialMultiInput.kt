@@ -250,16 +250,20 @@ internal fun materialInputSegments(
     when {
       group.orientation == LinearLayout.VERTICAL ->
         group.addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-      config.fullWidth ->
-        group.addView(button, LinearLayout.LayoutParams(PlatformLayout.zero, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-      else -> group.addView(button)
+      else -> {
+        // A full row can scroll past Material's per-button width cap.
+        // Content-sized pairs use the strip's wrapping layout instead.
+        if (config.fullWidth || config.options.size != 2) button.maxWidth = Int.MAX_VALUE
+        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+        group.addView(button, LinearLayout.LayoutParams(wrap, wrap, if (config.fullWidth) 1f else 0f))
+      }
     }
-    group.getChildAt(group.childCount - 1).inputIdentifier(option.testID)
+    button.inputIdentifier(option.testID, revealOnFocus = group.orientation == LinearLayout.HORIZONTAL)
   }
   return group
 }
 
-internal fun MaterialButtonToggleGroup.bindInputSegments(config: InputConfiguration) {
+internal fun MaterialButtonToggleGroup.bindInputSegments(config: InputConfiguration): Int {
   val checked = if (isSingleSelection) setOf(config.value) else {
     val values = JSONArray(config.value)
     List(values.length(), values::getString).toSet()
@@ -269,12 +273,16 @@ internal fun MaterialButtonToggleGroup.bindInputSegments(config: InputConfigurat
   if (isSingleSelection && checkedButtonId != View.NO_ID && config.options.none { it.value in checked }) {
     clearChecked()
   }
+  val latest = checked.lastOrNull()
+  var selected = 0
   for (i in config.options.indices) {
     val item = getChildAt(i) as MaterialButton
     val option = config.options[i]
+    if (option.value == latest) selected = i
     config.typography?.applyTo(item)
     item.isEnabled = !config.disabled && !option.disabled
     item.isChecked = option.value in checked
     item.isSelected = item.isChecked
   }
+  return selected
 }

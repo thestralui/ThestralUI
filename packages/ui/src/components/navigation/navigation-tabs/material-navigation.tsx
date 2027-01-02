@@ -7,7 +7,10 @@ import {
   type ReactNode,
 } from 'react'
 import { useWindowDimensions, View } from '../navigation-stack/navigation-primitives'
-import { SafeAreaInsetsContext } from '../navigation-stack/navigation-safe-area'
+import {
+  SafeAreaInsetsContext,
+  SafeAreaProvider,
+} from '../navigation-stack/navigation-safe-area'
 import { useNativeNavigationTheme } from '../navigation-stack/use-native-navigation-theme'
 import type {
   NavigationAction,
@@ -96,12 +99,12 @@ function MaterialBar({
   const actions = items.filter(isAction)
   if (!Host || (!bottom && search?.active) || !controlHost(name)) return null
   const commands = back ? [back, ...actions] : actions
-  return (
+  const bar = (top: number) => (
     <View
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        paddingTop: bottom ? 0 : Math.max(minimumTopInset ?? 0, insets?.top ?? 0),
+        paddingTop: bottom ? 0 : Math.max(minimumTopInset ?? 0, top),
         paddingBottom: bottom ? insets?.bottom : 0,
       }}
     >
@@ -131,6 +134,16 @@ function MaterialBar({
         (item) => 'control' in item && <View key={item.id}>{item.control}</View>
       )}
     </View>
+  )
+  if (bottom || !insets) return bar(0)
+  // A header in a sheet can move through the status area without a Yoga
+  // layout change. Measure the overlap at this bar, in its actual window.
+  return (
+    <SafeAreaProvider style={{ flex: 0 }}>
+      <SafeAreaInsetsContext.Consumer>
+        {(local) => bar(local?.top ?? 0)}
+      </SafeAreaInsetsContext.Consumer>
+    </SafeAreaProvider>
   )
 }
 

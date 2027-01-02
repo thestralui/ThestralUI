@@ -6,7 +6,4 @@
   <string name="thestral_color_red">赤</string>
   <string name="thestral_color_green">緑</string>
   <string name="thestral_color_blue">青</string>
-  <string name="thestral_apple_pay">Apple Payで支払う</string>
-  <string name="thestral_apple_wallet">Appleウォレットに追加</string>
-  <string name="thestral_apple_sign_in">Appleでサインイン</string>
 </resources>

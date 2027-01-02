@@ -39,7 +39,8 @@ class MaterialInputVisibilityTest {
           setIconResource(R.drawable.input_add)
         }
         val slider = MaterialRangeSlider(context) { error("Changing appearance must leave the slider untouched") }
-        val stockButton = com.google.android.material.button.MaterialButton(context).apply {
+        val stockButton = com.google.android.material.button.MaterialButton(context, null,
+          Material.attr.materialButtonOutlinedStyle).apply {
           setIconResource(R.drawable.input_add)
         }
         val stockSlider = com.google.android.material.slider.Slider(context)

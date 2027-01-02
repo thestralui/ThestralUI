@@ -241,7 +241,7 @@ internal class MaterialMenuSession(
       val entry = source.getJSONObject(i)
       val id = entry.getString("id")
       val title = entry.optString("title")
-      val symbol = materialIcon(entry.optString("systemImage"))
+      val symbol = materialIcon(entry.optString("systemImage"), context)
       val order = slot ?: level.order++
       val group = level.group
       val itemID = View.generateViewId()

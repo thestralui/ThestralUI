@@ -75,6 +75,38 @@ class MaterialPickerLayoutTest {
     layout(0, 0, width, measuredHeight)
   }
 
+  @Test fun firstInlineMonthWaitsForItsWindowAndThenAcceptsADay() {
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      lateinit var picker: android.widget.DatePicker
+      val changes = mutableListOf<Long>()
+      val date = Calendar.getInstance().apply { clear(); set(2032, Calendar.MAY, 18, 14, 30) }
+      scenario.onActivity { activity ->
+        val context = activity.materialTheme(false)
+        val config = InputConfiguration().apply {
+          kind = "date"
+          presentation = "inline"
+          value = date.timeInMillis.toString()
+        }
+        val field = MaterialDateInput(context, config) { _, value -> changes.add(value.toLong()) }
+        picker = field.getChildAt(0) as android.widget.DatePicker
+        // Fabric can lay out a complete page before adding it to the window.
+        val width = (360 * context.resources.displayMetrics.density).toInt()
+        field.place(width)
+        assertEquals(0, picker.width)
+        activity.setContentView(FrameLayout(activity).apply { addView(field, width, ViewGroup.LayoutParams.WRAP_CONTENT) })
+      }
+      InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+      scenario.onActivity {
+        assertTrue(picker.isShown && picker.width > 0 && picker.height > 0)
+        assertEquals(18, picker.dayOfMonth)
+        assertTrue(changes.isEmpty())
+        picker.updateDate(2032, Calendar.MAY, 19)
+        date.add(Calendar.DAY_OF_MONTH, 1)
+        assertEquals(date.timeInMillis, changes.single())
+      }
+    }
+  }
+
   @Test fun embeddedDatesUsePlatformCalendarAndSpinnersAndRetainLocalTime() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
@@ -142,9 +174,11 @@ class MaterialPickerLayoutTest {
         options = items
         value = "C"
       })
-      val strip = host.getChildAt(0) as MaterialButtonToggleGroup
+      val row = host.getChildAt(0) as MaterialSegmentScroll
       val width = (400 * context.resources.displayMetrics.density).toInt()
-      strip.place(width)
+      row.place(width)
+      val strip = row.group
+      assertEquals(width, row.width)
       assertEquals(width, strip.width)
       assertEquals(0, strip.spacing)
       assertTrue(strip.getChildAt(0).right > strip.getChildAt(1).left)
@@ -193,6 +227,82 @@ class MaterialPickerLayoutTest {
             option.textColors.getColorForState(states, Color.TRANSPARENT))
           assertEquals(requireNotNull(native.backgroundTintList).getColorForState(states, Color.TRANSPARENT),
             requireNotNull(option.backgroundTintList).getColorForState(states, Color.TRANSPARENT))
+        }
+      }
+    }
+  }
+
+  @Suppress("DEPRECATION")
+  @Test fun fullWidthChoicesScrollWholeLabelsAndRevealTheControlledSelection() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      val labels = listOf("Checked in", "Awaiting payment", "Needs attention", "Cancelled late")
+      val provider = object : ModulesProvider {
+        override fun getModulesMap() = emptyMap<Class<out Module>, String?>()
+      }
+      for (scale in listOf(1f, 1.5f)) {
+        val context = runner.targetContext.createConfigurationContext(Configuration().apply { fontScale = scale })
+        val react: ReactApplicationContext = BridgeReactContext(context)
+        val app = AppContext(provider, ModuleRegistry(emptyList(), emptyList()), WeakReference(react))
+        val host = MaterialInputView(context, app)
+        val width = (300 * context.resources.displayMetrics.density).toInt()
+        for (type in listOf("segments", "multiSegments")) for (dir in listOf("rtl", "ltr")) {
+          host.applyConfig(InputConfiguration().apply {
+            kind = type
+            fullWidth = true
+            direction = dir
+            options = listOf("Today", "Tomorrow").map { name -> InputChoice().apply { value = name; label = name } }
+            value = if (type == "segments") "Tomorrow" else "[\"Tomorrow\"]"
+          })
+          val days = host.getChildAt(0)
+          val dayGroup = days.allViews.filterIsInstance<MaterialButtonToggleGroup>().single()
+          val today = dayGroup.getChildAt(0) as MaterialButton
+          val tomorrow = dayGroup.getChildAt(1) as MaterialButton
+          for (available in listOf(width * 2, width / 2, width * 2)) {
+            days.place(available)
+            assertEquals(0, today.layout.getEllipsisCount(0))
+            assertEquals(0, tomorrow.layout.getEllipsisCount(0))
+            assertTrue(tomorrow.isChecked)
+            if (available > width) {
+              assertEquals(available, dayGroup.width)
+              assertEquals(0, days.scrollX)
+              assertTrue(kotlin.math.abs(today.width - tomorrow.width) <= 1)
+            } else {
+              assertTrue(today.width < tomorrow.width)
+              assertTrue(dayGroup.width > available)
+              assertTrue(days.canScrollHorizontally(-1) || days.canScrollHorizontally(1))
+              // Both labels fit the row, but Tomorrow cannot fit half of it.
+              val medium = dayGroup.width + (tomorrow.width - today.width) / 2
+              days.place(medium)
+              assertEquals(medium, dayGroup.width)
+              assertTrue(today.width < tomorrow.width)
+              assertEquals(0, tomorrow.layout.getEllipsisCount(0))
+            }
+          }
+          for (selected in listOf(3, 0)) {
+            host.applyConfig(InputConfiguration().apply {
+              kind = type
+              fullWidth = true
+              direction = dir
+              options = labels.mapIndexed { i, name -> InputChoice().apply { value = i.toString(); label = name } }
+              value = if (type == "segments") selected.toString() else "[\"$selected\"]"
+            })
+            val row = host.getChildAt(0)
+            row.place(width)
+            val group = row.allViews.filterIsInstance<MaterialButtonToggleGroup>().single()
+            for (i in labels.indices) {
+              val button = group.getChildAt(i) as MaterialButton
+              assertEquals(labels[i], button.text.toString())
+              assertEquals(labels[i], 0, button.layout.getEllipsisCount(0))
+              assertEquals(i == selected, button.isChecked)
+            }
+            assertEquals(if (dir == "rtl") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR, group.layoutDirection)
+            assertTrue(group.width > width)
+            assertTrue(row.canScrollHorizontally(-1) || row.canScrollHorizontally(1))
+            val active = group.getChildAt(selected)
+            assertTrue(group.left + active.left >= row.scrollX)
+            assertTrue(group.left + active.right <= row.scrollX + row.width)
+          }
         }
       }
     }
@@ -655,7 +765,7 @@ class MaterialPickerLayoutTest {
               }
             })
             return when (val field = host.getChildAt(0)) {
-              is MaterialButtonToggleGroup -> field.getChildAt(1)
+              is MaterialSegmentScroll -> field.group.getChildAt(1)
               is RadioGroup -> field.getChildAt(1)
               else -> field
             }
@@ -1040,7 +1150,7 @@ class MaterialPickerLayoutTest {
             value = choices.getOrNull(selected)?.value.orEmpty()
           })
           val field = host.getChildAt(0)
-          val group = if (field is MaterialButtonToggleGroup) field else field as RadioGroup
+          val group = if (field is MaterialSegmentScroll) field.group else field as RadioGroup
           val checked = if (group is MaterialButtonToggleGroup) group.checkedButtonId
             else (group as RadioGroup).checkedRadioButtonId
           assertEquals(if (selected < 0) View.NO_ID else group.getChildAt(selected).id, checked)

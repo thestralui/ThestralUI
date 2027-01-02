@@ -6,7 +6,4 @@
   <string name="thestral_color_red">लाल</string>
   <string name="thestral_color_green">हरा</string>
   <string name="thestral_color_blue">नीला</string>
-  <string name="thestral_apple_pay">Apple Pay से भुगतान करें</string>
-  <string name="thestral_apple_wallet">Apple Wallet में जोड़ें</string>
-  <string name="thestral_apple_sign_in">Apple से साइन इन करें</string>
 </resources>

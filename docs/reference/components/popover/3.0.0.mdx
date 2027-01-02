@@ -140,7 +140,7 @@ Use `native={false}` to keep a styled popover, or `native="ios"` for system pres
     {
       name: 'native',
       type: 'NativeValue',
-      description: `Pass true, a platform name or an array of platforms. With Glass linked, UIKit anchors the popover at regular widths and adapts to a sheet at compact widths. Android uses a centered Material 3 dialog window with scrollable React content. Web uses an anchored panel or compact sheet. The system reports dismissal through onOpenChange. Use disableDismissable to lock outside taps and Android Back.`,
+      description: `Pass true, a platform name or an array of platforms. With Glass linked, UIKit anchors the popover at regular widths and adapts to a sheet at compact widths. Android anchors a Material window to the trigger. Its background and one-pixel border follow the current theme while open. When the theme has no border color, Android uses Material’s outline variant. Without a mounted anchor it uses a centered Material dialog. Web uses an anchored panel or compact sheet. The system reports dismissal through onOpenChange. Use disableDismissable to lock outside taps and Android Back.`,
     },
     {
       name: 'anchorID',

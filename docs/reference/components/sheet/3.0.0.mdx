@@ -358,7 +358,9 @@ expand to large. Place content inside a transparent `Sheet.Container` and use
 `Sheet.ScrollView` for content that can scroll.
 
 On Android, the standalone form sheet from `react-native-screens/experimental`
-supplies a Material sheet for supported detents. Both platforms require a linked host when the prop or app setting requests a system sheet. A missing host reports a native control failure and leaves the sheet unrendered.
+supplies a Material sheet for supported detents. Its surface follows the nearest
+theme’s `background` color, including when the theme changes while the sheet is open.
+Both platforms require a linked host when the prop or app setting requests a system sheet. A missing host reports a native control failure and leaves the sheet unrendered.
 
 A renderer registered at app startup takes precedence. ThestralUI owns open
 and position state, context, Adapt and the lifetime of one content tree.

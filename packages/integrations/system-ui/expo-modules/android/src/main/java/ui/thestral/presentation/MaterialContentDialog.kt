@@ -4,7 +4,9 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.app.Activity
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Rect
+import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -18,8 +20,11 @@ import android.widget.ScrollView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.doOnPreDraw
-import com.google.android.material.transition.platform.MaterialFade
+import com.google.android.material.R as M
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.transition.platform.MaterialFade
 import kotlin.math.roundToInt
 
 /** The Material window bounds the viewport. The React body can change height
@@ -60,12 +65,27 @@ internal fun popupOrigin(side: String, anchor: Rect, frame: Rect, width: Int, he
     y.coerceIn(frame.top, maxOf(frame.top, frame.bottom - height))
 }
 
-private class ContentPopup(context: Context) : PopupWindow(context) {
+private fun MaterialShapeDrawable.updatePopoverColors(context: Context, background: Int?, border: Int?) {
+  val fill = background ?: MaterialColors.getColor(context, M.attr.colorSurfaceContainer, "Popover")
+  val outline = border ?: MaterialColors.getColor(context, M.attr.colorOutlineVariant, "Popover")
+  if (fillColor?.defaultColor != fill) fillColor = ColorStateList.valueOf(fill)
+  // The hairline is one physical pixel at every density. Keep it independent of the fill tint.
+  if (strokeColor?.defaultColor != outline || strokeWidth != 1f) setStroke(1f, outline)
+}
+
+private class ContentPopup(private val themedContext: Context) : PopupWindow(themedContext) {
+  private val surface = MaterialShapeDrawable().apply {
+    setCornerSize(themedContext.resources.getDimension(M.dimen.m3_sys_shape_corner_value_small))
+  }
   var cancelable = true
   var outside = true
   private var stopTracking: (() -> Unit)? = null
 
   init {
+    // The popup measures its React content. Keep the native shape free of
+    // extra window padding, including when it opens above the anchor.
+    setBackgroundDrawable(surface)
+    elevation = themedContext.resources.getDimension(M.dimen.m3_menu_elevation)
     isFocusable = true
     width = WRAP_CONTENT
     height = WRAP_CONTENT
@@ -74,6 +94,10 @@ private class ContentPopup(context: Context) : PopupWindow(context) {
         (event.actionMasked == MotionEvent.ACTION_DOWN &&
           (event.x < 0 || event.y < 0 || event.x >= view.width || event.y >= view.height)))
     }
+  }
+
+  fun updateSurface(background: Int?, border: Int?) {
+    surface.updatePopoverColors(themedContext, background, border)
   }
 
   override fun dismiss() {
@@ -257,7 +281,8 @@ internal class MaterialDialogWindow(
   fun update(
     activity: Activity?, open: Boolean, dark: Boolean, cancelable: Boolean, outside: Boolean,
     anchor: View? = null, anchorRect: Map<String, Double>? = null,
-    placement: String? = null, acceptsInput: Boolean = true, allowBackgroundInteraction: Boolean = false
+    placement: String? = null, acceptsInput: Boolean = true, allowBackgroundInteraction: Boolean = false,
+    popoverBackground: Int? = null, popoverBorderColor: Int? = null
   ) {
     if (!open) {
       val host = dialog
@@ -284,6 +309,7 @@ internal class MaterialDialogWindow(
     rect = anchorRect
     if (anchor != null) {
       val host = popup ?: ContentPopup(activity.materialTheme(dark))
+      host.updateSurface(popoverBackground, popoverBorderColor)
       host.cancelable = cancelable
       host.outside = outside
       if (popup === host) return
@@ -312,7 +338,15 @@ internal class MaterialDialogWindow(
       host.showAnchored(anchor, placement, explicit)
       return
     }
+    // A popover without a mounted anchor uses the Material dialog window.
+    fun applyBackground(host: AlertDialog) {
+      if (popoverBackground == null && popoverBorderColor == null) return
+      val background = host.window?.decorView?.background as? InsetDrawable
+      val surface = background?.drawable as? MaterialShapeDrawable ?: return
+      surface.updatePopoverColors(host.context, popoverBackground, popoverBorderColor)
+    }
     dialog?.let {
+      applyBackground(it)
       configureDialog(it, cancelable, outside, allowBackgroundInteraction)
       return
     }
@@ -334,6 +368,7 @@ internal class MaterialDialogWindow(
     configureDialog(host, cancelable, outside, allowBackgroundInteraction)
     host.window?.setWindowAnimations(0)
     showMaterialAlert(host, activity.window.decorView)
+    applyBackground(host)
     bindDismissalRequests(host)
     host.window?.decorView?.doOnPreDraw {
       if (dialog === host && !exiting && host.isShowing) transition(host, enter = true)

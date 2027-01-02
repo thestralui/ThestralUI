@@ -89,7 +89,7 @@ vi.mock(
   async () => ({
     SafeAreaInsetsContext: (await import('react')).createContext(null),
     SafeAreaView: 'safe-view',
-    SafeAreaProvider: 'safe-provider',
+    SafeAreaProvider: vi.fn((props: object) => createElement('safe-provider', props)),
   })
 )
 vi.mock('../../../packages/ui/src/runtime/ports/control-mode', async (load) => {
@@ -3660,6 +3660,47 @@ test.each([
   for (const { view } of groups) expect(view.getBoundingClientRect).toHaveBeenCalledOnce()
   expect(map - expected).toBeGreaterThanOrEqual(327)
   expect(map + 186 - expected).toBeLessThanOrEqual(2051)
+})
+
+test('Material headers reserve only the status area overlapping their current window', async () => {
+  vi.resetModules()
+  Object.assign(platform, { OS: 'android', Version: '31' })
+  const area =
+    await import('../../../packages/ui/src/components/navigation/navigation-stack/navigation-safe-area')
+  const { MaterialHeader } =
+    await import('../../../packages/ui/src/components/navigation/navigation-tabs/material-navigation')
+  const windowInsets = { top: 36, bottom: 24, left: 0, right: 0 }
+  let overlap = 0
+  const provider = vi
+    .mocked(area.SafeAreaProvider)
+    .mockImplementation(({ children }) => (
+      <area.SafeAreaInsetsContext.Provider value={{ ...windowInsets, top: overlap }}>
+        {children}
+      </area.SafeAreaInsetsContext.Provider>
+    ))
+  const header = (minimum = 0) => (
+    <area.SafeAreaInsetsContext.Provider value={windowInsets}>
+      <MaterialHeader title="Library" minimumTopInset={minimum} />
+    </area.SafeAreaInsetsContext.Provider>
+  )
+  const padding = () => tree.root.findByType('div').props.style.paddingTop
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(header())
+    })
+    expect(padding()).toBe(0)
+    overlap = 12
+    await act(async () => tree.update(header()))
+    expect(padding()).toBe(12)
+    await act(async () => tree.update(header(16)))
+    expect(padding()).toBe(16)
+    overlap = windowInsets.top
+    await act(async () => tree.update(header()))
+    expect(padding()).toBe(36)
+  } finally {
+    provider.mockReset()
+    Object.assign(platform, { OS: 'ios', Version: '26.2' })
+  }
 })
 
 test('Android navigation mounts no layout, custom items or accessories without its native views', async () => {

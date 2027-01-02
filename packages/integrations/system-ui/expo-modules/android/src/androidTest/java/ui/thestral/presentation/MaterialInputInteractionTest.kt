@@ -95,6 +95,41 @@ class MaterialInputInteractionTest {
     }
   }
 
+  @Test fun pickerTriggersUseMaterialOutlinesAndCompactDatesReportTheirNaturalWidth() = withInput { activity, host ->
+    val width = (420 * activity.resources.displayMetrics.density).toInt()
+    for (night in listOf(false, true)) {
+      val stock = com.google.android.material.button.MaterialButton(activity.materialTheme(night), null,
+        com.google.android.material.R.attr.materialButtonOutlinedStyle)
+      for (type in listOf("date", "time", "color", "dropdown", "menu")) {
+        host.applyConfig(InputConfiguration().apply {
+          dark = night
+          kind = when (type) {
+            "menu", "dropdown" -> "picker"
+            "time" -> "date"
+            else -> type
+          }
+          mode = if (type == "time") "time" else "date"
+          presentation = if (kind == "date") "compact" else type
+          options = listOf(InputChoice().apply { value = "one"; label = "One" })
+          value = when (kind) {
+            "picker" -> "one"
+            "color" -> "#123456"
+            else -> System.currentTimeMillis().toString()
+          }
+        })
+        host.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val field = host.getChildAt(0) as com.google.android.material.button.MaterialButton
+        assertEquals(type, stock.strokeWidth, field.strokeWidth)
+        assertEquals(type, stock.backgroundTintList?.defaultColor, field.backgroundTintList?.defaultColor)
+        assertEquals(type, stock.currentTextColor, field.currentTextColor)
+        if (type == "date" || type == "time") {
+          assertTrue(type, host.naturalWidth in 1 until width)
+        }
+      }
+    }
+  }
+
   @Test fun onlyTheEnabledCheckedRadioUsesTheAccentUntilCleared() = withInput { _, host ->
     fun bind(accent: Int?) {
       host.applyConfig(InputConfiguration().apply {

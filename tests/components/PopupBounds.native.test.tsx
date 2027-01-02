@@ -1,4 +1,4 @@
-import { computePosition, type ComputePositionConfig } from '@floating-ui/core'
+import { arrow, computePosition, type ComputePositionConfig } from '@floating-ui/core'
 import { detectOverflow } from '../../packages/thestralui/src/setup/positioning/index'
 import { getSafeArea } from 'thestralui/native'
 import type { Middleware } from '../../packages/thestralui/src/setup/positioning/index'
@@ -29,14 +29,27 @@ const keyboard = vi.hoisted(() => ({
   current: undefined as { screenY: number } | undefined,
 }))
 const device = vi.hoisted(() => ({ isRTL: false }))
-vi.mock('react-native', async (load) => ({
-  ...(await load<typeof import('react-native')>()),
-  I18nManager: device,
-  Keyboard: {
-    ...(await load<typeof import('react-native')>()).Keyboard,
-    metrics: () => keyboard.current,
-  },
+const windowMode = vi.hoisted(() => ({
+  os: process.env.TEST_NATIVE_PLATFORM ?? 'ios',
+  isEdgeToEdge: false,
+  currentHeight: 0,
 }))
+vi.mock('react-native', async (load) => {
+  const native = await load<typeof import('react-native')>()
+  return {
+    ...native,
+    Platform: {
+      ...native.Platform,
+      get OS() {
+        return windowMode.os
+      },
+    },
+    I18nManager: device,
+    DeviceInfo: { getConstants: () => windowMode },
+    StatusBar: windowMode,
+    Keyboard: { ...native.Keyboard, metrics: () => keyboard.current },
+  }
+})
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 let tree: ReactTestRenderer | undefined
 let options: UseFloatingProps
@@ -92,6 +105,9 @@ afterEach(async () => {
   tree = undefined
   keyboard.current = undefined
   device.isRTL = false
+  windowMode.os = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
+  windowMode.isEdgeToEdge = false
+  windowMode.currentHeight = 0
   safe.set(original)
   setupPopper()
   vi.restoreAllMocks()
@@ -162,6 +178,16 @@ test('positions are localized to an inline native parent in window coordinates',
       x: 96,
       y: 101,
       middlewareData: {},
+      elements,
+    } as never)
+  ).toMatchObject({ x: 62, y: 50 })
+  // A native dialog bounds the panel, but an inline panel still draws
+  // in its immediate parent, which can be inset from the dialog body.
+  expect(
+    await middleware('overlayPosition').fn({
+      x: 96,
+      y: 101,
+      middlewareData: { overlayFrame: { rect: { x: 8, y: 10 } } },
       elements,
     } as never)
   ).toMatchObject({ x: 62, y: 50 })
@@ -247,19 +273,31 @@ test('a floating panel can shift above a visible keyboard without double-resizin
 
 // Floating UI creates a middlewareData entry even when a middleware returns
 // no data. Exercise the complete chain with a window and no dialog root.
-async function position(floating: object = {}) {
+async function position(
+  floating: object = {},
+  referenceY = 81,
+  mode: 'native' | 'virtual' | 'arrow' = 'native'
+) {
   const dimensions = { width: 60, height: 40 }
-  return computePosition(elements.reference, floating, {
+  const rect = { x: 96, y: referenceY, width: mode === 'arrow' ? 6 : 30, height: 20 }
+  const reference =
+    mode === 'virtual'
+      ? { getBoundingClientRect: () => rect }
+      : { ...elements.reference, measure: elements.reference.measureInWindow }
+  const pointer = {}
+  const chain = options.middleware as NonNullable<ComputePositionConfig['middleware']>
+  return computePosition(reference, floating, {
     placement: options.placement,
-    middleware: options.middleware as ComputePositionConfig['middleware'],
+    middleware: mode === 'arrow' ? [...chain, arrow({ element: pointer })] : chain,
     platform: {
       isElement: () => true,
       getClippingRect: () => ({ x: 0, y: 0, width: 330, height: 420 }),
       getElementRects: () => ({
-        reference: { x: 96, y: 81, width: 30, height: 20 },
+        reference: rect,
         floating: { x: 0, y: 0, ...dimensions },
       }),
-      getDimensions: () => dimensions,
+      getDimensions: (element) =>
+        element === pointer ? { width: 14, height: 7 } : dimensions,
     },
   })
 }
@@ -290,6 +328,35 @@ test('a portal positions a panel in the window even when Fabric reports its sour
     expect(refs.setFloating).toHaveBeenCalledWith(panel)
     const { x, y } = await position(panel)
     expect([x, y]).toEqual([96, 101])
+    expect(
+      await middleware('overlayPosition').fn({
+        x,
+        y,
+        middlewareData: { overlayFrame: { rect: { x: 8, y: 10 } } },
+        elements: { ...elements, floating: panel },
+      } as never)
+    ).toMatchObject({ x: 88, y: 91 })
+
+    // The native positioning engine adds the Android status bar height
+    // to measureInWindow. Edge-to-edge Fabric already includes it.
+    windowMode.os = 'android'
+    windowMode.currentHeight = 24
+    expect((await position(panel, 105)).y).toBe(125)
+    windowMode.isEdgeToEdge = true
+    expect((await position(panel, 105)).y).toBe(101)
+    // Collision detection must also use the corrected coordinates.
+    expect((await position(panel, 374)).y).toBe(370)
+    const inline = await position(elements.floating, 105)
+    expect([inline.x + 34, inline.y + 51]).toEqual([96, 101])
+    // A virtual rectangle is already in window coordinates. The native
+    // arrow retry keeps its corrected coordinates when aligning to a
+    // trigger narrower than the arrow.
+    const virtual = await position(panel, 81, 'virtual')
+    const retry = await position(panel, 105, 'arrow')
+    expect(retry.middlewareData.arrow?.alignmentOffset).toBe(-4)
+    expect([virtual.y, retry.y]).toEqual([101, 101])
+    windowMode.os = 'ios'
+    expect((await position(panel, 105)).y).toBe(125)
   } finally {
     host.portalRelay = previous
   }

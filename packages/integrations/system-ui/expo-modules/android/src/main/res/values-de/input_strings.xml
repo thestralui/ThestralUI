@@ -6,7 +6,4 @@
   <string name="thestral_color_red">Rot</string>
   <string name="thestral_color_green">Grün</string>
   <string name="thestral_color_blue">Blau</string>
-  <string name="thestral_apple_pay">Mit Apple Pay bezahlen</string>
-  <string name="thestral_apple_wallet">Zu Apple Wallet hinzufügen</string>
-  <string name="thestral_apple_sign_in">Mit Apple anmelden</string>
 </resources>

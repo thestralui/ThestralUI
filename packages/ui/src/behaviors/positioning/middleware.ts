@@ -33,7 +33,8 @@ export let overlayMiddleware: <Root>(
     element: unknown,
     x: number,
     y: number
-  ) => Partial<Pick<Rect, 'x' | 'y'>> | Promise<Partial<Pick<Rect, 'x' | 'y'>>>
+  ) => Partial<Pick<Rect, 'x' | 'y'>> | Promise<Partial<Pick<Rect, 'x' | 'y'>>>,
+  windowOffset: (element: object) => number
 ) => Middleware[]
 
 export function bindBehaviorsPositioningMiddlewareCommon(host: {

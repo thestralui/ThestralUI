@@ -177,7 +177,7 @@ private class MaterialListRow(context: Context) : FrameLayout(context) {
     headline.text = config.title
     supporting.text = config.subtitle
     supporting.visibility = if (config.subtitle.isNullOrEmpty()) GONE else VISIBLE
-    leading.icon(materialIcon(config.image))
+    leading.icon(materialIcon(config.image, context))
     // Android has no disclosure widget. Compose one from a Material row
     // and the platform's expand indicators, keeping the body in React.
     trailing.icon(when {

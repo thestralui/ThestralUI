@@ -18,6 +18,7 @@ internal class MaterialDateInput(
   private val value = Calendar.getInstance()
   private val min = config.min?.toLong() ?: Long.MIN_VALUE
   private val max = (config.max?.toLong() ?: Long.MAX_VALUE).coerceAtLeast(min)
+  private val hasCalendar = config.presentation == "inline" && config.mode != "time"
   private val date: DatePicker?
   private val time: TimePicker?
   private var applying = false
@@ -56,6 +57,28 @@ internal class MaterialDateInput(
         submit()
       }
     }
+  }
+
+  // The framework month pager needs a window token to populate its pages.
+  // A detached Fabric layout must not measure or position an empty pager.
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+    val empty = MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED &&
+      MeasureSpec.getSize(widthMeasureSpec) == 0
+    if (hasCalendar && (!isAttachedToWindow || empty)) {
+      setMeasuredDimension(resolveSize(0, widthMeasureSpec), resolveSize(0, heightMeasureSpec))
+      return
+    }
+    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+  }
+
+  override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+    if (hasCalendar && (!isAttachedToWindow || r <= l || b <= t)) return
+    super.onLayout(changed, l, t, r, b)
+  }
+
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    if (hasCalendar) requestLayout()
   }
 
   private fun submit() {
