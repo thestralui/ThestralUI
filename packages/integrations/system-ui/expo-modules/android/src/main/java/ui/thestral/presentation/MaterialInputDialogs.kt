@@ -509,7 +509,7 @@ internal fun showInputColor(context: Context, config: InputConfiguration, emit: 
     channels += MaterialRangeSlider(context) {
       if (!syncing) {
         val rgb = Color.rgb(channels[0].value.toInt(), channels[1].value.toInt(), channels[2].value.toInt())
-        input.setText(String.format(Locale.ROOT, "#%06X", rgb and 0xffffff))
+        input.setText(String.format(Locale.ROOT, "#%06x", rgb and 0xffffff))
       }
     }.apply {
       contentDescription = context.getString(descriptions[index])

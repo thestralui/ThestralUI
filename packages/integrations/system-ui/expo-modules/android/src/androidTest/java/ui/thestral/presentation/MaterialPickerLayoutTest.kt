@@ -183,6 +183,13 @@ class MaterialPickerLayoutTest {
       assertEquals(0, strip.spacing)
       assertTrue(strip.getChildAt(0).right > strip.getChildAt(1).left)
       assertEquals(strip.getChildAt(2).id, strip.checkedButtonId)
+      for (hex in listOf("#e9b349", "#3a95d5")) {
+        host.applyConfig(InputConfiguration().apply { kind = "color"; label = "Ink"; value = hex })
+        val trigger = host.getChildAt(0) as MaterialButton
+        trigger.place(width)
+        assertEquals(hex, trigger.layout.text.toString())
+        assertEquals("Ink, $hex", trigger.contentDescription)
+      }
       val pages = MaterialPageTabs(context, app).apply { dark = true; count = 7; page = 2; update() }
       val tabs = pages.getChildAt(0) as com.google.android.material.tabs.TabLayout
       assertEquals(7, tabs.tabCount)

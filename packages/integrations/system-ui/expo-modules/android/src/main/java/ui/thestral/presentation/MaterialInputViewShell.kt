@@ -951,7 +951,10 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     "date" -> if (config.presentation == "inline" || config.presentation == "wheels") {
       MaterialDateInput(themed, config) { source, value -> if (ownsAction(source)) emit(value) }
     } else button().apply { setOnClickListener { openDate(it) } }
-    "color" -> button().apply { setOnClickListener { if (ownsAction(it)) openColor() } }
+    "color" -> button().apply {
+      isAllCaps = false
+      setOnClickListener { if (ownsAction(it)) openColor() }
+    }
     else -> error("Unknown Material input kind: ${config.kind}")
   }
 
@@ -1071,7 +1074,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         config.typography?.applyTo(view)
         val title = when (config.kind) {
           "date" -> inputDateLabel(context, config)
-          "color" -> config.value.uppercase()
+          "color" -> config.value
           else -> config.options.getOrNull(index)?.label ?: config.placeholder ?: config.label
         }
         view.text = title

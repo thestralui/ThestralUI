@@ -695,6 +695,11 @@ class MaterialInputDialogGuardTest {
             val touch = surface.resources.getDimensionPixelSize(Material.dimen.mtrl_min_touch_target_size)
             val tracks = surface.allViews.filterIsInstance<MaterialRangeSlider>().toList()
             assertEquals(3, tracks.size)
+            val hex = surface.allViews.filterIsInstance<EditText>().single()
+            assertEquals("#6b51ff", hex.text.toString())
+            assertTrue(requireNotNull(tracks.first().accessibilityNodeProvider)
+              .performAction(0, android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null))
+            assertTrue(hex.text.toString() != "#6b51ff" && hex.text.endsWith("51ff"))
             val actions = listOf(dialog.getButton(AlertDialog.BUTTON_NEGATIVE), dialog.getButton(AlertDialog.BUTTON_POSITIVE))
             for (view in tracks + actions) {
               val visible = Rect()
