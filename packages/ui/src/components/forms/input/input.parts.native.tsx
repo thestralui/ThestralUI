@@ -37,6 +37,7 @@ import { useFieldControl, useFieldInputLabel } from '../field'
 import { useRegisterFocusable } from '../../../runtime/overlay/registry'
 import { useNativeInputRef } from '../../../hooks/element/useNativeRef'
 import { useEditorDismissal } from './editor-dismissal.native'
+import { FieldEditorFocus } from './field-editor'
 import { resolveMultilineInputSize, styledBody } from './input.shared'
 import type { InputExtraProps as SharedInputExtraProps } from './input.types'
 
@@ -142,6 +143,7 @@ function editorValidity(
 const Field = nativeControlView('Input')
 
 type EditorDraft = {
+  secure?: boolean
   key: string
   text?: string
   focused?: boolean
@@ -390,6 +392,7 @@ export const Input = createStyledHOC(
 
     const platform = !hidden && shouldRenderNativePlatform(native)
     const field = useFieldControl()
+    const fieldFocus = React.useContext(FieldEditorFocus)
     const fieldId = field.ariaProps.id
     const hasConstraints =
       required || min != null || max != null || minLength != null || pattern != null
@@ -520,11 +523,24 @@ export const Input = createStyledHOC(
         listener.range = selection ? undefined : draft.selection
         draft.focused = false
       }
+      // UIKit can collapse a selection while moving between plain and secure
+      // entry. Keep the focused editor and restore its last native range.
+      if (
+        !isAndroid &&
+        draft.host === host &&
+        draft.focused &&
+        draft.secure !== secureTextEntry &&
+        draft.selection &&
+        !selection
+      ) {
+        ref.current?.setSelection(draft.selection.start, draft.selection.end)
+      }
+      draft.secure = secureTextEntry
       draft.host = host
       return () => {
         listener.mounted = false
       }
-    }, [listener, hidden, disabled, selection, rest.value])
+    }, [listener, hidden, disabled, selection, rest.value, secureTextEntry, ref])
 
     // Standalone labels use the supplied id. Field.Label and Form use the
     // association's control id, even when the editor has no explicit id.
@@ -650,6 +666,10 @@ export const Input = createStyledHOC(
         field.ariaProps.accessibilityLabel,
       id,
       disabled,
+      ...(fieldFocus &&
+        disabled && {
+          accessibilityState: { ...rest.accessibilityState, disabled: true },
+        }),
       editable: !disabled && !readOnly,
       readOnly: !!readOnly || !!disabled,
       secureTextEntry,
@@ -683,6 +703,7 @@ export const Input = createStyledHOC(
         const range = listener.range
         listener.range = undefined
         if (range && !selection) ref.current?.setSelection(range.start, range.end)
+        fieldFocus?.onFocus()
         rest.onFocus?.(e)
       },
       onBlur: (e: any) => {
@@ -690,6 +711,7 @@ export const Input = createStyledHOC(
         listener.pendingFocus = false
         listener.range = undefined
         draft.focused = false
+        fieldFocus?.onBlur()
         rest.onBlur?.(e)
       },
       onSelectionChange: (e: any) => {
@@ -749,6 +771,18 @@ export const Input = createStyledHOC(
 
     delete finalProps.dirname
     delete finalProps.multiple
+    // An empty UIKit text view appends its own placeholder to the spoken name.
+    // Let it supply that name once, until the controlled value is filled.
+    if (
+      multiline &&
+      !isAndroid &&
+      finalProps.value === '' &&
+      finalProps.placeholder &&
+      finalProps.placeholder === finalProps.accessibilityLabel
+    ) {
+      delete finalProps['aria-label']
+      finalProps.accessibilityLabel = ''
+    }
     // Raw React Native styles may still contain a CSS reset.
     if (finalProps.elevation === 'unset') delete finalProps.elevation
     if (getNativeCapabilities().platform === 'android' && finalProps.style) {

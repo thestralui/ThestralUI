@@ -38,6 +38,26 @@ import {
   htmlTemplates,
 } from 'thestralui/styling'
 
+// appearance: none drops the platform arrow, so the skin draws its own chevron:
+// two 5px gradient strokes in currentColor (it follows the theme), centered in
+// where the trigger's 16px icon sits, one 16px box in from the inline padding
+const chevronStops =
+  'transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)'
+
+const selectChevron = {
+  backgroundImage: `linear-gradient(45deg, ${chevronStops}), linear-gradient(-45deg, ${chevronStops})`,
+  backgroundRepeat: 'no-repeat',
+  backgroundSize: '5px 5px',
+} as const
+
+function selectChevronInsets<Padding extends string>(padding: Padding) {
+  return {
+    paddingInlineStart: padding,
+    paddingInlineEnd: `calc(${padding} + 20px)` as const,
+    backgroundPosition: `calc(100% - ${padding} - 7.75px) 50%, calc(100% - ${padding} - 3.25px) 50%`,
+  } as const
+}
+
 export type SelectSize = ComponentSize | boolean
 
 // The menu uses the same dimensions with the v5 and v6 trigger scales.
@@ -78,12 +98,6 @@ const selectText = {
   defaultVariants: defaults,
 }
 
-// appearance: none drops the platform arrow, so the skin draws its own chevron:
-// two 5px gradient strokes in currentColor (it follows the theme), centered in
-// where the trigger's 16px icon sits, one 16px box in from the inline padding
-const chevronStops =
-  'transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)'
-
 // Text, padding and borders set the intrinsic height and let larger text reflow.
 const selectNativeSizing = selectSizing((rung) => {
   const { fontSize } = rung
@@ -95,9 +109,7 @@ const selectNativeSizing = selectSizing((rung) => {
     ...frameSize(rung),
     fontSize,
     lineHeight: fontSize,
-    paddingInlineStart: padding,
-    paddingInlineEnd: `calc(${padding} + 20px)` as const,
-    backgroundPosition: `calc(100% - ${padding} - 7.75px) 50%, calc(100% - ${padding} - 3.25px) 50%`,
+    ...selectChevronInsets(padding),
   }
 })
 
@@ -123,9 +135,7 @@ const SelectNative = styled(SizableText, {
 
 const SelectNativeSingle = styled(SelectNative, {
   displayName: 'SelectNativeSingle',
-  backgroundImage: `linear-gradient(45deg, ${chevronStops}), linear-gradient(-45deg, ${chevronStops})`,
-  backgroundRepeat: 'no-repeat',
-  backgroundSize: '5px 5px',
+  ...selectChevron,
   ...selectNativeSizing,
 })
 

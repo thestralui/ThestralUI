@@ -1,0 +1,95 @@
+---
+title: Rating
+name: rating
+description: Choose a whole or half star score and submit it as one number.
+component: Rating
+package: rating
+---
+
+Use Rating to collect a single score. Choose a star or adjust the score in half
+steps. Add `clearable` to let the user leave the question unanswered.
+
+<LiveExample name="rating" />
+
+[View the example source and prop types](/components/rating/).
+
+## Collect a review
+
+Import `Rating` and its `RatingProps` type from `thestralui/rating`. Use
+`defaultValue` to start with a score the user can change. Omit it to start
+unrated. A [Field](/docs/components/field/) submits one number or `null`.
+Add `required` to ask for a score before submission.
+
+```tsx
+import { useState } from 'react'
+import { Field } from 'thestralui'
+import { Rating } from 'thestralui/rating'
+
+export function ServiceReview() {
+  const [score, setScore] = useState<number | null>(null)
+  return (
+    <Field name="service" gap={8} validationMode="onChange">
+      <Field.Label>Service</Field.Label>
+      <Rating
+        label="Service"
+        step={0.5}
+        clearable
+        value={score}
+        onValueChange={setScore}
+        required
+      />
+      <Field.Error />
+    </Field>
+  )
+}
+```
+
+When you supply `value`, the score changes only after you accept the proposal
+from `onValueChange`. Set `value={null}` to clear it. A numeric score starts
+at `step` and ends at `max`. Rating rounds a supplied number to the nearest
+available score for display without firing a change callback.
+
+## Keyboard and touch
+
+On the web, Tab focuses one radio in the group. Use the arrow keys to change
+the score, Home for the minimum and End for the maximum. In right-to-left
+layouts the first star is on the right. With half steps, tap the leading half
+of a star for half a point and the trailing half for a full point. On phones,
+you can also use the screen reader's adjustment actions.
+
+The phone look follows the app setting. The native look uses system stars on
+iPhone and Android's RatingBar on Android. Set `native={false}` to use the
+shared drawing. Both web looks use radio buttons.
+
+Use `locale` for the digits. Translate `rating.score`, `rating.empty` and
+`rating.clear` with `MessageProvider`. Keep the `{value}` and `{max}`
+placeholders in the score message.
+
+## API reference
+
+### Rating
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the rating.' },
+    { name: 'max', type: 'number', default: '5', description: 'Number of stars, an integer from 1 through 10.' },
+    { name: 'step', type: '1 | 0.5', default: '1', description: 'Choose whole stars or half stars.' },
+    { name: 'clearable', type: 'boolean', default: 'false', description: 'Show a Clear rating button that returns the score to null.' },
+    { name: 'value', type: 'number | null', description: 'Controlled score. Use null for an empty rating.' },
+    { name: 'defaultValue', type: 'number | null', default: 'null', description: 'Starting score for an uncontrolled rating.' },
+    { name: 'onValueChange', type: '(next: number | null) => void', description: 'Receive the proposed score or null when cleared.' },
+    { name: 'name', type: 'string', description: 'Form key. An enclosing Field supplies its own name.' },
+    { name: 'required', type: 'boolean', description: 'Ask Field to reject an empty rating.' },
+    { name: 'disabled', type: 'boolean', description: 'Block edits and omit the rating from Form submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Show a saved score and keep it in Form submission.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when focus enters the control.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when focus leaves the control.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose the platform look with true or the shared drawing with false. Web defaults to the shared drawing.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction and order of the stars.' },
+    { name: 'locale', type: 'string', description: 'Language tag for the score and maximum.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the score and clear label.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Identifier for the star track.' },
+  ]}
+/>

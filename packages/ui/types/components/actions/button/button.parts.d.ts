@@ -23,8 +23,9 @@ type ButtonIconInput = React.ComponentProps<typeof ControlSymbol>['name'] | JSX.
     color?: any;
     size?: any;
 }) => ReactNode) | null;
-declare function ThemedIcon({ children, color, scaleIcon, size, }: Omit<ButtonIconProps, 'children'> & {
+declare function ThemedIcon({ children, color, scaleIcon, size, defaultSize, }: Omit<ButtonIconProps, 'children'> & {
     children: ReactNode | ButtonIconInput;
+    defaultSize?: number;
 }): any;
 export declare const ButtonIcon: (props: ButtonIconProps) => ReturnType<typeof ThemedIcon>;
 /**

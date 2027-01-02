@@ -27,6 +27,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
+import java.util.Locale
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -44,6 +45,13 @@ class ThestralBehavioursModule : Module() {
     Name("ThestralBehaviours")
     Events("onKeyboardTarget", "onInputCapabilities")
     Function("inputCapabilities") { pointers.snapshot }
+    Function("regionNames") { regions: List<String>, language: String? ->
+      val locale = language?.let { Locale.forLanguageTag(it) }
+        ?: appContext.reactContext?.resources?.configuration?.locales?.get(0) ?: Locale.getDefault()
+      regions.map { region ->
+        Locale.Builder().setRegion(region).build().getDisplayCountry(locale).ifBlank { region }
+      }
+    }
     OnStartObserving("onInputCapabilities") { pointers.start() }
     OnStopObserving("onInputCapabilities") { pointers.stop() }
     AsyncFunction("registerKeyboardTarget") { view: View, id: Int, axis: String, observe: Boolean ->

@@ -27,7 +27,9 @@ export function packedReferences(reference: References, policy?: WebBudgets): Re
   return { ...reference, entries }
 }
 
-export function measureEntries(root: string): Measurements {
+export function measureEntries(root: string): Measurements & {
+  stylesheets: Record<string, string[]>
+} {
   return JSON.parse(
     execFileSync('node', [worker], {
       cwd: root,

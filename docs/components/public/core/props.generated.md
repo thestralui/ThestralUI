@@ -328,6 +328,7 @@
 
 | Property | Type |
 | --- | --- |
+| `baseSize?` | `number \| "body" \| "caption" \| "label" \| "title" \| "display" \| "footnote" \| "subheadline" \| "eyebrow" \| "hero" \| undefined` |
 | `color?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"backgroundColor"> \| null \| undefined>` |
 | `size?` | `number \| undefined` |
 | `name` | `"left" \| "right" \| "check" \| "close" \| "down" \| "minus" \| "more" \| "plus" \| "up"` |

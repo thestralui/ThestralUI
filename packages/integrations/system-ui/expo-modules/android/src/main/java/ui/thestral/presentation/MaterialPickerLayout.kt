@@ -585,6 +585,26 @@ private fun restoreClockPeriods(root: View) {
   addPeriod(R.id.material_clock_period_pm_button, R.string.material_timepicker_pm)
 }
 
+// The calendar sets its title baseline a fixed distance from the top. As
+// the font grows, that consumes the inset. Move both labels together so
+// their existing line spacing and native text appearances stay intact.
+internal fun keepCalendarTitleInset(root: View) {
+  val scale = root.resources.configuration.fontScale
+  if (scale <= 1f) return
+  val title = root.findViewById<TextView>(R.id.mtrl_picker_title_text) ?: return
+  val header = root.findViewById<LinearLayout>(R.id.mtrl_picker_header) ?: return
+  val labels = root.findViewById<FrameLayout>(R.id.mtrl_picker_header_title_and_selection) ?: return
+  labels.doOnLayout {
+    val baseline = root.resources.getDimensionPixelSize(R.dimen.mtrl_calendar_title_baseline_to_top)
+    val normalInset = baseline - ((title.baseline - title.paddingTop) / scale).roundToInt()
+    val missing = normalInset - title.top - title.paddingTop
+    if (missing > 0) {
+      labels.setPaddingRelative(labels.paddingStart, labels.paddingTop + missing, labels.paddingEnd, labels.paddingBottom)
+      header.layoutParams = header.layoutParams.apply { height = header.height + missing }
+    }
+  }
+}
+
 /** Material's picker templates position their heading and actions within fixed font-size slots. */
 internal fun fitMaterialPickerLayout(root: View, config: InputConfiguration) {
   restoreClockPeriods(root)

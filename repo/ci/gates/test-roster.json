@@ -72,6 +72,33 @@
         "AdaptLiveSlotSpike > renders slot content as plain children inside a no-portal Sheet target with working touch coordinates",
         "AdaptLiveSlotSpike > state preservation characterization matches the measured v2 baseline"
       ],
+      "tests/e2e/native/AudioPlayer.test.ts": [
+        "AudioPlayer > plays, pauses and opens the transcript in both looks"
+      ],
+      "tests/e2e/native/AvatarGroup.test.ts": [
+        "AvatarGroup > reveals only the requested members in both looks"
+      ],
+      "tests/e2e/native/Calendar.test.ts": [
+        "Calendar > selects leap day and keeps the platform calendar empty"
+      ],
+      "tests/e2e/native/Carousel.test.ts": [
+        "Carousel > turns pages in both looks"
+      ],
+      "tests/e2e/native/Chart.test.ts": [
+        "Chart > inspects the drawn series and opens the data disclosure"
+      ],
+      "tests/e2e/native/CodeInput.test.ts": [
+        "CodeInput > keeps one editor focused through completion and correction in both looks"
+      ],
+      "tests/e2e/native/ColorPicker.test.ts": [
+        "ColorPicker > cancels a draft and applies an uppercase hex edit once"
+      ],
+      "tests/e2e/native/Combobox.test.ts": [
+        "Combobox > searches a drawn sheet and removes a system token"
+      ],
+      "tests/e2e/native/CommandPalette.test.ts": [
+        "CommandPalette > runs commands in an inline search inside both dialogs"
+      ],
       "tests/e2e/native/CompilerExtraction.test.ts": [
         "CompilerExtraction > should benchmark optimized vs non-optimized with shuffled median samples",
         "CompilerExtraction > should render and respond to theme changes"
@@ -86,16 +113,34 @@
         "control bounds on native hosts > lays out system radio controls side by side",
         "control bounds on native hosts > presents a vertical system slider"
       ],
+      "tests/e2e/native/DataTable.test.ts": [
+        "DataTable > keeps selections across pages and switches to compact system records"
+      ],
+      "tests/e2e/native/DatePicker.test.ts": [
+        "DatePicker > discards cancelled days and applies a leap day"
+      ],
+      "tests/e2e/native/DateRangePicker.test.ts": [
+        "DateRangePicker > selects a one-day stay and cancels the system chooser"
+      ],
       "tests/e2e/native/DialogSheetAdaptHandoff.test.ts": [
         "DialogSheetAdaptHandoff > keeps the adapted Dialog content instance alive when close is interrupted by reopen",
         "DialogSheetAdaptHandoff > live-publishes adapted Dialog prop updates without remounting content",
         "DialogSheetAdaptHandoff > releases adapted Dialog content after close during media handoff"
       ],
+      "tests/e2e/native/Drawer.test.ts": [
+        "Drawer > keeps filters usable with the keyboard and respects the owner on dismissal"
+      ],
       "tests/e2e/native/FieldForm.test.ts": [
         "FieldForm > validates required fields and focuses the first invalid native control"
       ],
+      "tests/e2e/native/FilePicker.test.ts": [
+        "FilePicker > opens Files without clearing the existing document"
+      ],
       "tests/e2e/native/FirstThemeChange.test.ts": [
         "the first theme change keeps the native input, focus and draft"
+      ],
+      "tests/e2e/native/Gauge.test.ts": [
+        "Gauge > shows the drawn and system meters with independently named readings"
       ],
       "tests/e2e/native/GroupPressNative.test.ts": [
         "GroupPressNative > named group with transition > should show blue at rest and return to blue after press",
@@ -110,6 +155,12 @@
         "GroupPressTransitionMatrix > pp-ca: child reverts to default when press ends off-element",
         "GroupPressTransitionMatrix > pp-cp: child reverts to default when press ends off-element",
         "GroupPressTransitionMatrix > renders every cell and the release target"
+      ],
+      "tests/e2e/native/InputAdornments.test.ts": [
+        "Input adornments > shows and hides a password without losing the keyboard or submitting"
+      ],
+      "tests/e2e/native/MediaPicker.test.ts": [
+        "MediaPicker > opens the system photo picker without clearing the previous video"
       ],
       "tests/e2e/native/MediaQueryGtMd.test.ts": [
         "MediaQueryGtMd > should have correct media query state - tests both TRUE and FALSE cases",
@@ -163,6 +214,19 @@
         "NestedPressExclusive > should fire the parent when tapping outside the child button",
         "NestedPressExclusive > should render the test case screen"
       ],
+      "tests/e2e/native/NumberField.test.ts": [
+        "NumberField and CurrencyField > changes sign with the decimal keyboard open and submits localized text",
+        "NumberField and CurrencyField > edits exact currency amounts, restores their markers and keeps refused Arabic digits"
+      ],
+      "tests/e2e/native/Pagination.test.ts": [
+        "Pagination > accepts a drawn page and keeps the controlled system page after refusal"
+      ],
+      "tests/e2e/native/PhoneField.test.ts": [
+        "PhoneField > keeps the phone keyboard open through local entry and international replacement"
+      ],
+      "tests/e2e/native/Picker.test.ts": [
+        "Picker > chooses a system menu item and steps over a disabled wheel row"
+      ],
       "tests/e2e/native/PointerEvents.test.ts": [
         "PointerEvents > should fire pointerDown and pointerUp on tap",
         "PointerEvents > should fire pointerEnter on touch start",
@@ -211,6 +275,21 @@
         "Press targets with responders > exposes the current nested text and explicit label on the press host",
         "Press targets with responders > selects a compact 64 by 40 tab from above its visible frame",
         "Press targets with responders > toggles the system switch at the edge of its 44 pt target"
+      ],
+      "tests/e2e/native/QRCode.test.ts": [
+        "QRCode > shows both symbols and their alternatives"
+      ],
+      "tests/e2e/native/Rating.test.ts": [
+        "Rating > adjusts both looks, clears a score and selects half a star from the RTL edge"
+      ],
+      "tests/e2e/native/ReorderableList.test.ts": [
+        "ReorderableList > moves a track by local drag and returns it with the row buttons"
+      ],
+      "tests/e2e/native/ResizablePanes.test.ts": [
+        "ResizablePanes > resizes the first pane from either side and leaves the other pane visible"
+      ],
+      "tests/e2e/native/RichText.test.ts": [
+        "Rich text > submits only safe imported HTML and formats typed text in the drawn editor"
       ],
       "tests/e2e/native/SelectAndroidOnPress.test.ts": [
         "SelectAndroidOnPress (#3436) > should allow multiple selections",
@@ -291,10 +370,22 @@
         "ShorthandVariables > should render boxShadow with variable without crashing",
         "ShorthandVariables > should render plain boxShadow without variables"
       ],
+      "tests/e2e/native/SignaturePad.test.ts": [
+        "SignaturePad > captures finger strokes in both looks and submits a typed alternative"
+      ],
+      "tests/e2e/native/Stepper.test.ts": [
+        "Stepper > adjusts the number and displays the system control"
+      ],
+      "tests/e2e/native/Steps.test.ts": [
+        "Steps > exposes progress and full status labels for both looks"
+      ],
       "tests/e2e/native/StyleCompat.test.ts": [
         "native line-height metrics > matches raw native lengths for text, inputs, nesting and font scaling",
         "native line-height metrics > paints intermediate inherited ratios with the native driver",
         "native line-height metrics > paints intermediate inherited ratios with the reanimated driver"
+      ],
+      "tests/e2e/native/SwipeActionRow.test.ts": [
+        "SwipeActionRow > reveals drawn actions in both directions and activates the platform action"
       ],
       "tests/e2e/native/TabsOnInteraction.test.ts": [
         "TabsOnInteraction > should fire onInteraction when switching tabs",
@@ -322,6 +413,15 @@
         "ThemeUpdate values > flip back to light keeps the base patch value",
         "ThemeUpdate values > patch under dark: dark bucket wins, literal pair stays dynamic, reference deopts",
         "ThemeUpdate values > un-patching restores config values and the config pair"
+      ],
+      "tests/e2e/native/Timeline.test.ts": [
+        "Timeline > shows both histories and replaces a failed request after retry"
+      ],
+      "tests/e2e/native/Tree.test.ts": [
+        "Tree > retains a collapsed selection and retries a separate branch in the system look"
+      ],
+      "tests/e2e/native/VideoPlayer.test.ts": [
+        "VideoPlayer > plays, pauses and opens the transcript in both looks"
       ],
       "tests/e2e/native/check-rngh-status.test.ts": [
         "RNGH Status Check > should show RNGH status on home screen"
@@ -343,6 +443,33 @@
         "AdaptLiveSlotSpike > renders slot content as plain children inside a no-portal Sheet target with working touch coordinates",
         "AdaptLiveSlotSpike > state preservation characterization matches the measured v2 baseline"
       ],
+      "tests/e2e/native/AudioPlayer.test.ts": [
+        "AudioPlayer > plays, pauses and opens the transcript in both looks"
+      ],
+      "tests/e2e/native/AvatarGroup.test.ts": [
+        "AvatarGroup > reveals only the requested members in both looks"
+      ],
+      "tests/e2e/native/Calendar.test.ts": [
+        "Calendar > selects leap day and keeps the platform calendar empty"
+      ],
+      "tests/e2e/native/Carousel.test.ts": [
+        "Carousel > turns pages in both looks"
+      ],
+      "tests/e2e/native/Chart.test.ts": [
+        "Chart > inspects the drawn series and opens the data disclosure"
+      ],
+      "tests/e2e/native/CodeInput.test.ts": [
+        "CodeInput > keeps one editor focused through completion and correction in both looks"
+      ],
+      "tests/e2e/native/ColorPicker.test.ts": [
+        "ColorPicker > cancels a draft and applies an uppercase hex edit once"
+      ],
+      "tests/e2e/native/Combobox.test.ts": [
+        "Combobox > searches a drawn sheet and removes a system token"
+      ],
+      "tests/e2e/native/CommandPalette.test.ts": [
+        "CommandPalette > runs commands in an inline search inside both dialogs"
+      ],
       "tests/e2e/native/CompilerExtraction.test.ts": [
         "CompilerExtraction > should benchmark optimized vs non-optimized with shuffled median samples",
         "CompilerExtraction > should render and respond to theme changes"
@@ -357,16 +484,34 @@
         "control bounds on native hosts > lays out system radio controls side by side",
         "control bounds on native hosts > presents a vertical system slider"
       ],
+      "tests/e2e/native/DataTable.test.ts": [
+        "DataTable > keeps selections across pages and switches to compact system records"
+      ],
+      "tests/e2e/native/DatePicker.test.ts": [
+        "DatePicker > discards cancelled days and applies a leap day"
+      ],
+      "tests/e2e/native/DateRangePicker.test.ts": [
+        "DateRangePicker > selects a one-day stay and cancels the system chooser"
+      ],
       "tests/e2e/native/DialogSheetAdaptHandoff.test.ts": [
         "DialogSheetAdaptHandoff > keeps the adapted Dialog content instance alive when close is interrupted by reopen",
         "DialogSheetAdaptHandoff > live-publishes adapted Dialog prop updates without remounting content",
         "DialogSheetAdaptHandoff > releases adapted Dialog content after close during media handoff"
       ],
+      "tests/e2e/native/Drawer.test.ts": [
+        "Drawer > keeps filters usable with the keyboard and respects the owner on dismissal"
+      ],
       "tests/e2e/native/FieldForm.test.ts": [
         "FieldForm > validates required fields and focuses the first invalid native control"
       ],
+      "tests/e2e/native/FilePicker.test.ts": [
+        "FilePicker > opens Files without clearing the existing document"
+      ],
       "tests/e2e/native/FirstThemeChange.test.ts": [
         "the first theme change keeps the native input, focus and draft"
+      ],
+      "tests/e2e/native/Gauge.test.ts": [
+        "Gauge > shows the drawn and system meters with independently named readings"
       ],
       "tests/e2e/native/GroupPressNative.test.ts": [
         "GroupPressNative > named group with transition > should show blue at rest and return to blue after press",
@@ -381,6 +526,12 @@
         "GroupPressTransitionMatrix > pp-ca: child reverts to default when press ends off-element",
         "GroupPressTransitionMatrix > pp-cp: child reverts to default when press ends off-element",
         "GroupPressTransitionMatrix > renders every cell and the release target"
+      ],
+      "tests/e2e/native/InputAdornments.test.ts": [
+        "Input adornments > shows and hides a password without losing the keyboard or submitting"
+      ],
+      "tests/e2e/native/MediaPicker.test.ts": [
+        "MediaPicker > opens the system photo picker without clearing the previous video"
       ],
       "tests/e2e/native/MediaQueryGtMd.test.ts": [
         "MediaQueryGtMd > should have correct media query state - tests both TRUE and FALSE cases",
@@ -434,6 +585,19 @@
         "NestedPressExclusive > should fire the parent when tapping outside the child button",
         "NestedPressExclusive > should render the test case screen"
       ],
+      "tests/e2e/native/NumberField.test.ts": [
+        "NumberField and CurrencyField > changes sign with the decimal keyboard open and submits localized text",
+        "NumberField and CurrencyField > edits exact currency amounts, restores their markers and keeps refused Arabic digits"
+      ],
+      "tests/e2e/native/Pagination.test.ts": [
+        "Pagination > accepts a drawn page and keeps the controlled system page after refusal"
+      ],
+      "tests/e2e/native/PhoneField.test.ts": [
+        "PhoneField > keeps the phone keyboard open through local entry and international replacement"
+      ],
+      "tests/e2e/native/Picker.test.ts": [
+        "Picker > chooses a system menu item and steps over a disabled wheel row"
+      ],
       "tests/e2e/native/PointerEvents.test.ts": [
         "PointerEvents > should fire pointerDown and pointerUp on tap",
         "PointerEvents > should fire pointerEnter on touch start",
@@ -482,6 +646,21 @@
         "Press targets with responders > exposes the current nested text and explicit label on the press host",
         "Press targets with responders > selects a compact 64 by 40 tab from above its visible frame",
         "Press targets with responders > toggles the system switch at the edge of its 44 pt target"
+      ],
+      "tests/e2e/native/QRCode.test.ts": [
+        "QRCode > shows both symbols and their alternatives"
+      ],
+      "tests/e2e/native/Rating.test.ts": [
+        "Rating > adjusts both looks, clears a score and selects half a star from the RTL edge"
+      ],
+      "tests/e2e/native/ReorderableList.test.ts": [
+        "ReorderableList > moves a track by local drag and returns it with the row buttons"
+      ],
+      "tests/e2e/native/ResizablePanes.test.ts": [
+        "ResizablePanes > resizes the first pane from either side and leaves the other pane visible"
+      ],
+      "tests/e2e/native/RichText.test.ts": [
+        "Rich text > submits only safe imported HTML and formats typed text in the drawn editor"
       ],
       "tests/e2e/native/SelectAndroidOnPress.test.ts": [
         "SelectAndroidOnPress (#3436) > should allow multiple selections",
@@ -562,10 +741,22 @@
         "ShorthandVariables > should render boxShadow with variable without crashing",
         "ShorthandVariables > should render plain boxShadow without variables"
       ],
+      "tests/e2e/native/SignaturePad.test.ts": [
+        "SignaturePad > captures finger strokes in both looks and submits a typed alternative"
+      ],
+      "tests/e2e/native/Stepper.test.ts": [
+        "Stepper > adjusts the number and displays the system control"
+      ],
+      "tests/e2e/native/Steps.test.ts": [
+        "Steps > exposes progress and full status labels for both looks"
+      ],
       "tests/e2e/native/StyleCompat.test.ts": [
         "native line-height metrics > matches raw native lengths for text, inputs, nesting and font scaling",
         "native line-height metrics > paints intermediate inherited ratios with the native driver",
         "native line-height metrics > paints intermediate inherited ratios with the reanimated driver"
+      ],
+      "tests/e2e/native/SwipeActionRow.test.ts": [
+        "SwipeActionRow > reveals drawn actions in both directions and activates the platform action"
       ],
       "tests/e2e/native/TabsOnInteraction.test.ts": [
         "TabsOnInteraction > should fire onInteraction when switching tabs",
@@ -593,6 +784,15 @@
         "ThemeUpdate values > flip back to light keeps the base patch value",
         "ThemeUpdate values > patch under dark: dark bucket wins, literal pair stays dynamic, reference deopts",
         "ThemeUpdate values > un-patching restores config values and the config pair"
+      ],
+      "tests/e2e/native/Timeline.test.ts": [
+        "Timeline > shows both histories and replaces a failed request after retry"
+      ],
+      "tests/e2e/native/Tree.test.ts": [
+        "Tree > retains a collapsed selection and retries a separate branch in the system look"
+      ],
+      "tests/e2e/native/VideoPlayer.test.ts": [
+        "VideoPlayer > plays, pauses and opens the transcript in both looks"
       ],
       "tests/e2e/native/check-rngh-status.test.ts": [
         "RNGH Status Check > should show RNGH status on home screen"
@@ -1881,6 +2081,12 @@
         "AspectRatio resizes the image in RTL using CSS",
         "AspectRatio resizes the image in RTL using padding fallback"
       ],
+      "tests/web/AudioPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
+      ],
+      "tests/web/AvatarGroup.test.tsx": [
+        "shows initials on image failure and reveals hidden members with the keyboard"
+      ],
       "tests/web/ButtonCircular.test.tsx": [
         "copied skin default circular button is square"
       ],
@@ -1897,6 +2103,7 @@
         "disabled control borders have 3:1 contrast on the light surface",
         "disables press and focus behavior",
         "host button resets preserve control padding, borders and fill",
+        "large text keeps both side insets and wraps inside narrow buttons",
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
@@ -1908,6 +2115,10 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/Calendar.test.tsx": [
+        "a single day stays in the tab order across months",
+        "the calendar and closed range follow the page direction before interaction"
+      ],
       "tests/web/CalendarReflow.test.ts": [
         "at 150% text a 360px page fits all seven day columns without scrolling"
       ],
@@ -1915,11 +2126,29 @@
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
       ],
+      "tests/web/Carousel.test.tsx": [
+        "settles a scroll and keeps arrow keys inside editors"
+      ],
+      "tests/web/Chart.test.tsx": [
+        "fits horizontal labels at large text sizes without clipping the line",
+        "inspects RTL points by touch and keyboard and discloses the complete series"
+      ],
       "tests/web/ChoiceForms.test.tsx": [
         "validation anchors line up with the visible checkbox and switch"
       ],
       "tests/web/CloseNamesBrowser.test.ts": [
         "explicit close labels also replace the localized fallback description"
+      ],
+      "tests/web/CodeInput.test.tsx": [
+        "narrow layouts preserve focus, direction and the original editor",
+        "one OTP tab stop supports selection replacement and hardware deletion",
+        "pasting a formatted code into a selection keeps the surrounding digits"
+      ],
+      "tests/web/ColorPicker.test.tsx": [
+        "RTL channels fill from the right and hex codes stay isolated",
+        "slider keys update the draft and Escape restores the original color",
+        "system input accepts an opaque color and disabled edits stay closed",
+        "the preview survives malformed paste and applies one opaque color"
       ],
       "tests/web/ColorTokenFallback.test.tsx": [
         "bound color token takes precedence over a same-named theme value",
@@ -1927,6 +2156,16 @@
       ],
       "tests/web/CombinedFormScreen.test.tsx": [
         "reviews, revises and saves notification preferences"
+      ],
+      "tests/web/Combobox.test.tsx": [
+        "distinguishes duplicate labels, preserves composition and dismisses without selection",
+        "keeps the active virtual result mounted while the editor has focus",
+        "the remote owner discards late results and keeps selected labels"
+      ],
+      "tests/web/CommandPalette.test.tsx": [
+        "carries the reading direction into the portalled palette",
+        "opens by shortcut and repeats a keyboard command after returning focus",
+        "respects a higher modal and consumes one Escape per layer"
       ],
       "tests/web/CompatBrowser.test.ts": [
         "Dimensions observes the visual viewport until the subscription is removed",
@@ -2015,35 +2254,50 @@
         "AnimateDemoFixture renders without errors",
         "AnimatePresenceDemoFixture renders without errors",
         "AspectRatioFixture renders without errors",
+        "AudioPlayerFixture renders without errors",
         "AvatarDemoFixture renders without errors",
         "AvatarFixture renders without errors",
+        "AvatarGroupFixture renders without errors",
         "BadgeFixture renders without errors",
         "BreadcrumbsFixture renders without errors",
         "ButtonDemoFixture renders without errors",
         "ButtonFixture renders without errors",
+        "CalendarFixture renders without errors",
         "CardDemoFixture renders without errors",
         "CardFixture renders without errors",
+        "CarouselFixture renders without errors",
+        "ChartFixture renders without errors",
         "CheckboxDemoFixture renders without errors",
         "CheckboxFixture renders without errors",
         "ChipFixture renders without errors",
+        "CodeInputFixture renders without errors",
         "CollapsibleDemoFixture renders without errors",
+        "ColorPickerFixture renders without errors",
+        "ComboboxFixture renders without errors",
+        "CommandPaletteFixture renders without errors",
         "ContextMenuDemoFixture renders without errors",
         "ContextMenuFixture renders without errors",
         "CoreInputFixture renders without errors",
         "CoreProviderFixture renders without errors",
         "CoreSystemControlsFixture renders without errors",
+        "DataTableFixture renders without errors",
+        "DatePickerFixture renders without errors",
+        "DateRangePickerFixture renders without errors",
         "DialogDemoFixture renders without errors",
         "DialogFixture renders without errors",
         "DismissableDemoFixture renders without errors",
+        "DrawerFixture renders without errors",
         "EmptyFixture renders without errors",
         "EnsureFlexedDemoFixture renders without errors",
         "FieldDemoFixture renders without errors",
         "FieldFixture renders without errors",
         "FieldsetDemoFixture renders without errors",
+        "FilePickerFixture renders without errors",
         "FocusGuardDemoFixture renders without errors",
         "FocusScopeDemoFixture renders without errors",
         "FormDemoFixture renders without errors",
         "FormsFixture renders without errors",
+        "GaugeFixture renders without errors",
         "GlassActionsFixture renders without errors",
         "GlassFixture renders without errors",
         "GlassReadingsFixture renders without errors",
@@ -2054,6 +2308,7 @@
         "HeadingsFixture renders without errors",
         "IconsFixture renders without errors",
         "ImageFixture renders without errors",
+        "InputAdornmentsFixture renders without errors",
         "InputDemoFixture renders without errors",
         "InputsFixture renders without errors",
         "KbdFixture renders without errors",
@@ -2065,21 +2320,31 @@
         "ListItemDemoFixture renders without errors",
         "ListItemFixture renders without errors",
         "ListItemSurfaceFixture renders without errors",
+        "MediaPickerFixture renders without errors",
         "MenuDemoFixture renders without errors",
         "MenuFixture renders without errors",
         "MessageCatalogFixture renders without errors",
         "NativePortalMenuFixture renders without errors",
         "NativeViewTextFixture renders without errors",
+        "NumberFieldFixture renders without errors",
+        "PaginationFixture renders without errors",
+        "PhoneFieldFixture renders without errors",
+        "PickerFixture renders without errors",
         "PopoverDemoFixture renders without errors",
         "PopoverFixture renders without errors",
         "PopperDemoFixture renders without errors",
         "PortalDemoFixture renders without errors",
         "ProgressDemoFixture renders without errors",
         "ProviderDemoFixture renders without errors",
+        "QRCodeFixture renders without errors",
         "RadioGroupDemoFixture renders without errors",
         "RadioGroupFixture renders without errors",
+        "RatingFixture renders without errors",
         "ReactNativeWebDemoFixture renders without errors",
         "RemoveScrollDemoFixture renders without errors",
+        "ReorderableListFixture renders without errors",
+        "ResizablePanesFixture renders without errors",
+        "RichTextFixture renders without errors",
         "RovingFocusDemoFixture renders without errors",
         "SelectDemoFixture renders without errors",
         "SelectFixture renders without errors",
@@ -2091,6 +2356,7 @@
         "SheetFixture renders without errors",
         "SheetPresentationFixture renders without errors",
         "SheetSectionRailFixture renders without errors",
+        "SignaturePadFixture renders without errors",
         "SkeletonFixture renders without errors",
         "SliderDemoFixture renders without errors",
         "SliderFixture renders without errors",
@@ -2101,7 +2367,10 @@
         "StacksContentFixture renders without errors",
         "StacksDemoFixture renders without errors",
         "StacksFixture renders without errors",
+        "StepperFixture renders without errors",
+        "StepsFixture renders without errors",
         "SurfaceDemoFixture renders without errors",
+        "SwipeActionRowFixture renders without errors",
         "SwitchDemoFixture renders without errors",
         "SwitchFixture renders without errors",
         "TabsDemoFixture renders without errors",
@@ -2113,12 +2382,15 @@
         "ThemeFixture renders without errors",
         "ThemePersistenceFixture renders without errors",
         "ThestralUIProviderDemoFixture renders without errors",
+        "TimelineFixture renders without errors",
         "ToastDemoFixture renders without errors",
         "ToastFixture renders without errors",
         "ToggleGroupDemoFixture renders without errors",
         "ToggleGroupFixture renders without errors",
         "TooltipDemoFixture renders without errors",
         "TooltipFixture renders without errors",
+        "TreeFixture renders without errors",
+        "VideoPlayerFixture renders without errors",
         "VisuallyHiddenDemoFixture renders without errors",
         "ZIndexStackDemoFixture renders without errors",
         "detects console errors, uncaught errors and an empty fixture inside a populated shell",
@@ -2191,6 +2463,22 @@
         "parentElement exists on child ref",
         "parentNode exists on child ref",
         "textContent returns text from Text component"
+      ],
+      "tests/web/DataTable.test.tsx": [
+        "allows every column to scroll into view when the sticky bands would overlap",
+        "keeps pinned columns at logical edges in a zoomed RTL system table",
+        "keeps the newest response when jumping through a million remote invoices",
+        "uses real table semantics, stable ties and a keyboard-operated mixed page selector"
+      ],
+      "tests/web/DatePicker.test.tsx": [
+        "a compact dialog applies the chosen day once",
+        "enlarged text keeps the selected date visible in both inline calendars",
+        "pages across a leap year and restores focus after cancelling"
+      ],
+      "tests/web/DateRangePicker.test.tsx": [
+        "crosses New Year with the keyboard and commits both endpoints",
+        "each browser date input bounds the other",
+        "the Arabic example localizes range endpoints and actions inside the dialog"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -2266,6 +2554,14 @@
       "tests/web/DocumentReaderBrowser.test.ts": [
         "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
+      "tests/web/Drawer.test.tsx": [
+        "Tab stays in the drawer and Escape dismisses only the top layer",
+        "a drawer without an explicit direction follows the RTL page",
+        "a magnified drawer keeps its close button within the viewport",
+        "cancelling an edge drag restores the panel before a second drag closes it",
+        "the panel leaves a reachable backdrop at narrow widths",
+        "the system dialog follows both RTL edges and honors a refused dismissal"
+      ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
       ],
@@ -2280,6 +2576,9 @@
       ],
       "tests/web/FieldReactHookFormBridge.test.tsx": [
         "react-hook-form errors render through Field and receive Form focus handling"
+      ],
+      "tests/web/FilePicker.test.tsx": [
+        "handles nested file drags and same-file keyboard selection"
       ],
       "tests/web/FirstThemeChange.test.tsx": [
         "the first hover theme keeps the focused Popover trigger attached",
@@ -2369,6 +2668,9 @@
         "Button renders with type=\"button\" by default",
         "Form.Trigger submits the form when clicked",
         "pressing Enter in input submits form, not regular button click"
+      ],
+      "tests/web/Gauge.test.tsx": [
+        "exposes bounded meters, logical fill and high contrast tracks"
       ],
       "tests/web/GlassAuditBrowser.test.ts": [
         "Glass does not serialize a native material appearance onto the DOM",
@@ -2512,6 +2814,12 @@
         "the spinner rotates inside its viewport and retains the chosen ink",
         "unbroken labels and revealed captions fit a narrow row"
       ],
+      "tests/web/InputAdornments.test.tsx": [
+        "RTL units flank the numeric editor and a narrow action stays in bounds",
+        "large text keeps units beside the value and moves the action below",
+        "only the editor value reaches Form and Clear disables when empty",
+        "password actions retain pointer selection and follow the editor in tab order"
+      ],
       "tests/web/InputAutoFocusAfterMenu.test.tsx": [
         "Input with autoFocus should receive focus after menu close",
         "onCloseAutoFocus cancellation should prevent default focus restore and allow custom focus",
@@ -2551,6 +2859,9 @@
       "tests/web/MediaExit.test.ts": [
         "changing the exit property set keeps the running opacity transition",
         "the exit transition is active before the next animation frame"
+      ],
+      "tests/web/MediaPicker.test.tsx": [
+        "filters images and releases previews on replacement and removal"
       ],
       "tests/web/MediaQueries.test.tsx": [
         "Media Queries > Desktop-first (maxWidth) - smaller breakpoints should win > on huge viewport (1200px), base (red) should apply",
@@ -2838,6 +3149,11 @@
         "onSubmitEditing fires on Enter",
         "typing and submitting works together"
       ],
+      "tests/web/NumberField.test.tsx": [
+        "French thin spaces and an RTL negative currency keep their order on blur",
+        "edits a localized selection and submits exact German and Indian decimals",
+        "implicit submit blocks a trailing decimal before blur and returns focus"
+      ],
       "tests/web/NumberOfLinesFontStyles.test.tsx": [
         "numberOfLines=1 does not change fontWeight on Paragraph",
         "numberOfLines=1 does not change fontWeight on SizableText",
@@ -2886,6 +3202,10 @@
         "keeps the edge overlay and its actions on screen",
         "keeps the lazy overlay and its actions on screen"
       ],
+      "tests/web/Pagination.test.tsx": [
+        "keeps focus and one copy of each endpoint through a keyboard change",
+        "retains real links for ordinary and modified clicks"
+      ],
       "tests/web/PaletteEdits.test.ts": [
         "a rejected CSS rule leaves the identifier available for a valid rule",
         "an island emits live override rules",
@@ -2907,6 +3227,17 @@
         "ordinary panels have a name and allow Tab to leave",
         "responsive content can veto Escape and outside presses and observe focus",
         "responsive panels honor the requested width, placement and anchor gap"
+      ],
+      "tests/web/PhoneField.test.tsx": [
+        "RTL keeps telephone digits in order and disabled fields lock both controls",
+        "a middle edit keeps the caret and Backspace crosses formatting marks",
+        "a selected dialling code and an international paste update the same field",
+        "typing formats the local number while Form receives international values"
+      ],
+      "tests/web/Picker.test.tsx": [
+        "keyboard choices work across the shared wheel, menu and inline rows",
+        "one wheel settlement skips the disabled row in the direction of travel",
+        "system choices expose disabled options and keep the selected key"
       ],
       "tests/web/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
@@ -3067,6 +3398,17 @@
         "Tailwind View and Text keep body content and layout in stacks",
         "Theme persistence exposes the forced preference to descendants"
       ],
+      "tests/web/QRCode.test.tsx": [
+        "keeps whole physical modules at fractional and high display scales",
+        "renders a crisp plate in both looks and directions"
+      ],
+      "tests/web/Rating.test.tsx": [
+        "Arabic digits and logical arrows fit a narrow row",
+        "arrow keys and endpoints select half stars in both looks",
+        "both tracks start on the right at first paint on an RTL page",
+        "clearing a required rating shows the field error until the next selection",
+        "the clear label grows with the text size"
+      ],
       "tests/web/RawAnimatedValue.test.tsx": [
         "Raw Animated.Value > animate in changes values over time",
         "Raw Animated.Value > animate out returns to initial values",
@@ -3130,8 +3472,25 @@
         "Render Prop > styles are applied correctly > styled button has correct styles",
         "Render Prop > styles are applied correctly > styled nav has correct background"
       ],
+      "tests/web/ReorderableList.test.tsx": [
+        "a jump mounts distant rows and move buttons keep the new position in view",
+        "a real drag moves once and a different list rejects the same track ID",
+        "keyboard pickup can be cancelled or dropped at the end",
+        "the first row follows the RTL document from its first paint"
+      ],
+      "tests/web/ResizablePanes.test.tsx": [
+        "Escape and lost capture revert a drag while release commits once",
+        "discrete controls appear on hover or focus and stay available between buttons",
+        "keyboard resizing follows the separator orientation and measured limits",
+        "stacking preserves the preferred percentage and RTL puts the first pane on the right"
+      ],
       "tests/web/ResponderHostBrowser.test.ts": [
         "a keyboard avoiding host forwards its declared responder callbacks"
+      ],
+      "tests/web/RichText.test.tsx": [
+        "cleans supplied and pasted HTML before editing, submitting and previewing",
+        "formats a selection and follows keyboard undo and redo on a narrow screen",
+        "wraps every format into the toolbar without horizontal scrolling"
       ],
       "tests/web/RovingFocus.test.tsx": [
         "arrow keys move within a group and skip a disabled item",
@@ -3343,6 +3702,14 @@
         "boxShadow with variable resolves correctly",
         "boxShadow without variables passes through unchanged"
       ],
+      "tests/web/SignaturePad.test.tsx": [
+        "CSS zoom keeps the ink under the pointer",
+        "a keyboard user can type a name and decide whether to discard it",
+        "a transform keeps the ink under the pointer",
+        "captures one physical stroke per pen or mouse release and undoes to empty",
+        "lost capture discards the preview and leaves the page scrollable",
+        "the method and action labels grow with the text size"
+      ],
       "tests/web/SliderForm.test.tsx": [
         "slider values participate in form submission"
       ],
@@ -3374,6 +3741,12 @@
       "tests/web/StackZIndex.test.tsx": [
         "dialogs and portals stack their z-index automatically",
         "harcoded z-index overrides stacking z-index"
+      ],
+      "tests/web/Stepper.test.tsx": [
+        "holding stops at a bound and leaving cancels repeat"
+      ],
+      "tests/web/Steps.test.tsx": [
+        "keeps the ordered list and zero progress readable at narrow widths"
       ],
       "tests/web/StressPagePerf.test.tsx": [
         "StressPage mount profiling"
@@ -3478,6 +3851,14 @@
       ],
       "tests/web/Surface.test.tsx": [
         "Surface: nothing on by default, facets opt-in, level re-binds the theme"
+      ],
+      "tests/web/SwipeActionRow.test.tsx": [
+        "a horizontal swipe only reveals and a new tap can still open the row",
+        "keyboard reveal, Escape and outside clicks leave the row untouched",
+        "large text moves the action below the row instead of covering its label",
+        "rows inherit the page direction before the first paint",
+        "the system fallback offers separate buttons and deletion needs confirmation",
+        "vertical touch motion yields to scrolling without activating the opener"
       ],
       "tests/web/SwitchStyled.test.tsx": [
         "styled Switch renders and toggles without errors"
@@ -3606,6 +3987,9 @@
         "patching values restyles with zero re-renders",
         "theme modifier scoped to a named theme applies via CSS"
       ],
+      "tests/web/Timeline.test.tsx": [
+        "reads events in order and retries with the keyboard"
+      ],
       "tests/web/Toast.test.tsx": [
         "Toast Auto-dismiss > hover pauses auto-dismiss timer",
         "Toast Auto-dismiss > loading toast does not auto-dismiss",
@@ -3727,6 +4111,10 @@
         "Transform Media Query Merge > runtime prop media query x OVERWRITES base value",
         "Transform Media Query Merge > viewport resize updates transform correctly"
       ],
+      "tests/web/Tree.test.tsx": [
+        "keeps one tab stop and restores selected descendants after a collapse",
+        "mirrors branch keys and retries one system branch at narrow widths"
+      ],
       "tests/web/UseTheme.test.tsx": [
         "useTheme() returns right values"
       ],
@@ -3736,6 +4124,9 @@
       "tests/web/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "tests/web/VideoPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
       ],
       "tests/web/WebAppearance.test.tsx": [
         "a field label reserves its hit area without overlapping the next control",
@@ -3768,6 +4159,7 @@
     "chromium": {
       "apps/docs-site/browser.test.ts": [
         "FastList recycles rows as the live reference scrolls",
+        "a narrow invoice preview follows color preference without losing selection",
         "accordion renders its live example",
         "adapt renders its live example",
         "alert reference lets the reader retry and dismiss a sync warning",
@@ -3777,31 +4169,46 @@
         "animate renders its live example",
         "animate-presence renders its live example",
         "aspect-ratio renders its live example",
+        "audio-player renders its live example",
         "avatar renders its live example",
+        "avatar-group renders its live example",
         "badge renders its live example",
         "breadcrumbs reference opens its overflow and links to the catalog example",
         "breadcrumbs renders its live example",
         "button counts presses and copies its displayed source",
         "button renders its live example",
+        "calendar renders its live example",
         "card renders its live example",
+        "carousel renders its live example",
+        "chart renders its live example",
         "checkbox renders its live example",
         "chip renders its live example",
+        "code-input renders its live example",
         "collapsible renders its live example",
+        "color-picker renders its live example",
+        "combobox renders its live example",
+        "command-palette renders its live example",
         "context-menu renders its live example",
         "core renders its live example",
+        "data-table renders its live example",
+        "date-picker renders its live example",
+        "date-range-picker renders its live example",
         "desktop navigation filters and opens component pages",
         "dialog opens with a name and returns to its trigger",
         "dialog renders its live example",
         "dismissable renders its live example",
+        "drawer renders its live example",
         "empty renders its live example",
         "empty wraps large text in RTL and its action works from the keyboard",
         "ensure-flexed renders its live example",
         "fast-list renders its live example",
         "field renders its live example",
         "fieldset renders its live example",
+        "file-picker renders its live example",
         "focus-guard renders its live example",
         "focus-scope renders its live example",
         "form renders its live example",
+        "gauge renders its live example",
         "glass renders its live example",
         "group renders its live example",
         "horizontal RTL exposes every checkpoint while scrolling left",
@@ -3814,30 +4221,47 @@
         "label renders its live example",
         "linear-gradient renders its live example",
         "list-item renders its live example",
+        "media-picker renders its live example",
         "menu renders its live example",
         "message-catalog renders its live example",
         "mobile navigation opens on demand and closes after following a link",
+        "number-field renders its live example",
+        "only pages with the rich text editor load its stylesheet",
+        "pagination renders its live example",
+        "phone example fits a narrow preview after changing regions",
+        "phone-field renders its live example",
+        "picker renders its live example",
         "popover renders its live example",
         "popper renders its live example",
         "portal renders its live example",
         "progress renders its live example",
         "provider renders its live example",
+        "qr-code renders its live example",
         "radio-group renders its live example",
+        "rating renders its live example",
         "react-native-web renders its live example",
         "remove-scroll renders its live example",
+        "reorderable-list renders its live example",
+        "resizable-panes renders its live example",
+        "rich-text renders its live example",
         "roving-focus renders its live example",
         "scroll-view renders its live example",
         "select renders its live example",
         "separator renders its live example",
         "shapes renders its live example",
         "sheet renders its live example",
+        "shipment example submits directly from an edited currency",
+        "signature-pad renders its live example",
         "skeleton renders its live example",
         "slider renders its live example",
         "slot renders its live example",
         "spacer renders its live example",
         "spinner renders its live example",
         "stacks renders its live example",
+        "stepper renders its live example",
+        "steps renders its live example",
         "surface renders its live example",
+        "swipe-action-row renders its live example",
         "switch renders its live example",
         "tabs renders its live example",
         "text renders its live example",
@@ -3845,9 +4269,12 @@
         "the Badge reference and catalog demonstrate count overflow",
         "theme renders its live example",
         "thestralui-provider renders its live example",
+        "timeline renders its live example",
         "toast renders its live example",
         "toggle-group renders its live example",
         "tooltip renders its live example",
+        "tree renders its live example",
+        "video-player renders its live example",
         "visually-hidden renders its live example",
         "z-index-stack renders its live example"
       ],
@@ -4157,6 +4584,12 @@
         "AspectRatio resizes the image in RTL using CSS",
         "AspectRatio resizes the image in RTL using padding fallback"
       ],
+      "tests/web/AudioPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
+      ],
+      "tests/web/AvatarGroup.test.tsx": [
+        "shows initials on image failure and reveals hidden members with the keyboard"
+      ],
       "tests/web/ButtonCircular.test.tsx": [
         "copied skin default circular button is square"
       ],
@@ -4173,6 +4606,7 @@
         "disabled control borders have 3:1 contrast on the light surface",
         "disables press and focus behavior",
         "host button resets preserve control padding, borders and fill",
+        "large text keeps both side insets and wraps inside narrow buttons",
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
@@ -4184,6 +4618,10 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/Calendar.test.tsx": [
+        "a single day stays in the tab order across months",
+        "the calendar and closed range follow the page direction before interaction"
+      ],
       "tests/web/CalendarReflow.test.ts": [
         "at 150% text a 360px page fits all seven day columns without scrolling"
       ],
@@ -4191,11 +4629,29 @@
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
       ],
+      "tests/web/Carousel.test.tsx": [
+        "settles a scroll and keeps arrow keys inside editors"
+      ],
+      "tests/web/Chart.test.tsx": [
+        "fits horizontal labels at large text sizes without clipping the line",
+        "inspects RTL points by touch and keyboard and discloses the complete series"
+      ],
       "tests/web/ChoiceForms.test.tsx": [
         "validation anchors line up with the visible checkbox and switch"
       ],
       "tests/web/CloseNamesBrowser.test.ts": [
         "explicit close labels also replace the localized fallback description"
+      ],
+      "tests/web/CodeInput.test.tsx": [
+        "narrow layouts preserve focus, direction and the original editor",
+        "one OTP tab stop supports selection replacement and hardware deletion",
+        "pasting a formatted code into a selection keeps the surrounding digits"
+      ],
+      "tests/web/ColorPicker.test.tsx": [
+        "RTL channels fill from the right and hex codes stay isolated",
+        "slider keys update the draft and Escape restores the original color",
+        "system input accepts an opaque color and disabled edits stay closed",
+        "the preview survives malformed paste and applies one opaque color"
       ],
       "tests/web/ColorTokenFallback.test.tsx": [
         "bound color token takes precedence over a same-named theme value",
@@ -4203,6 +4659,16 @@
       ],
       "tests/web/CombinedFormScreen.test.tsx": [
         "reviews, revises and saves notification preferences"
+      ],
+      "tests/web/Combobox.test.tsx": [
+        "distinguishes duplicate labels, preserves composition and dismisses without selection",
+        "keeps the active virtual result mounted while the editor has focus",
+        "the remote owner discards late results and keeps selected labels"
+      ],
+      "tests/web/CommandPalette.test.tsx": [
+        "carries the reading direction into the portalled palette",
+        "opens by shortcut and repeats a keyboard command after returning focus",
+        "respects a higher modal and consumes one Escape per layer"
       ],
       "tests/web/CompatBrowser.test.ts": [
         "Dimensions observes the visual viewport until the subscription is removed",
@@ -4291,35 +4757,50 @@
         "AnimateDemoFixture renders without errors",
         "AnimatePresenceDemoFixture renders without errors",
         "AspectRatioFixture renders without errors",
+        "AudioPlayerFixture renders without errors",
         "AvatarDemoFixture renders without errors",
         "AvatarFixture renders without errors",
+        "AvatarGroupFixture renders without errors",
         "BadgeFixture renders without errors",
         "BreadcrumbsFixture renders without errors",
         "ButtonDemoFixture renders without errors",
         "ButtonFixture renders without errors",
+        "CalendarFixture renders without errors",
         "CardDemoFixture renders without errors",
         "CardFixture renders without errors",
+        "CarouselFixture renders without errors",
+        "ChartFixture renders without errors",
         "CheckboxDemoFixture renders without errors",
         "CheckboxFixture renders without errors",
         "ChipFixture renders without errors",
+        "CodeInputFixture renders without errors",
         "CollapsibleDemoFixture renders without errors",
+        "ColorPickerFixture renders without errors",
+        "ComboboxFixture renders without errors",
+        "CommandPaletteFixture renders without errors",
         "ContextMenuDemoFixture renders without errors",
         "ContextMenuFixture renders without errors",
         "CoreInputFixture renders without errors",
         "CoreProviderFixture renders without errors",
         "CoreSystemControlsFixture renders without errors",
+        "DataTableFixture renders without errors",
+        "DatePickerFixture renders without errors",
+        "DateRangePickerFixture renders without errors",
         "DialogDemoFixture renders without errors",
         "DialogFixture renders without errors",
         "DismissableDemoFixture renders without errors",
+        "DrawerFixture renders without errors",
         "EmptyFixture renders without errors",
         "EnsureFlexedDemoFixture renders without errors",
         "FieldDemoFixture renders without errors",
         "FieldFixture renders without errors",
         "FieldsetDemoFixture renders without errors",
+        "FilePickerFixture renders without errors",
         "FocusGuardDemoFixture renders without errors",
         "FocusScopeDemoFixture renders without errors",
         "FormDemoFixture renders without errors",
         "FormsFixture renders without errors",
+        "GaugeFixture renders without errors",
         "GlassActionsFixture renders without errors",
         "GlassFixture renders without errors",
         "GlassReadingsFixture renders without errors",
@@ -4330,6 +4811,7 @@
         "HeadingsFixture renders without errors",
         "IconsFixture renders without errors",
         "ImageFixture renders without errors",
+        "InputAdornmentsFixture renders without errors",
         "InputDemoFixture renders without errors",
         "InputsFixture renders without errors",
         "KbdFixture renders without errors",
@@ -4341,21 +4823,31 @@
         "ListItemDemoFixture renders without errors",
         "ListItemFixture renders without errors",
         "ListItemSurfaceFixture renders without errors",
+        "MediaPickerFixture renders without errors",
         "MenuDemoFixture renders without errors",
         "MenuFixture renders without errors",
         "MessageCatalogFixture renders without errors",
         "NativePortalMenuFixture renders without errors",
         "NativeViewTextFixture renders without errors",
+        "NumberFieldFixture renders without errors",
+        "PaginationFixture renders without errors",
+        "PhoneFieldFixture renders without errors",
+        "PickerFixture renders without errors",
         "PopoverDemoFixture renders without errors",
         "PopoverFixture renders without errors",
         "PopperDemoFixture renders without errors",
         "PortalDemoFixture renders without errors",
         "ProgressDemoFixture renders without errors",
         "ProviderDemoFixture renders without errors",
+        "QRCodeFixture renders without errors",
         "RadioGroupDemoFixture renders without errors",
         "RadioGroupFixture renders without errors",
+        "RatingFixture renders without errors",
         "ReactNativeWebDemoFixture renders without errors",
         "RemoveScrollDemoFixture renders without errors",
+        "ReorderableListFixture renders without errors",
+        "ResizablePanesFixture renders without errors",
+        "RichTextFixture renders without errors",
         "RovingFocusDemoFixture renders without errors",
         "SelectDemoFixture renders without errors",
         "SelectFixture renders without errors",
@@ -4367,6 +4859,7 @@
         "SheetFixture renders without errors",
         "SheetPresentationFixture renders without errors",
         "SheetSectionRailFixture renders without errors",
+        "SignaturePadFixture renders without errors",
         "SkeletonFixture renders without errors",
         "SliderDemoFixture renders without errors",
         "SliderFixture renders without errors",
@@ -4377,7 +4870,10 @@
         "StacksContentFixture renders without errors",
         "StacksDemoFixture renders without errors",
         "StacksFixture renders without errors",
+        "StepperFixture renders without errors",
+        "StepsFixture renders without errors",
         "SurfaceDemoFixture renders without errors",
+        "SwipeActionRowFixture renders without errors",
         "SwitchDemoFixture renders without errors",
         "SwitchFixture renders without errors",
         "TabsDemoFixture renders without errors",
@@ -4389,12 +4885,15 @@
         "ThemeFixture renders without errors",
         "ThemePersistenceFixture renders without errors",
         "ThestralUIProviderDemoFixture renders without errors",
+        "TimelineFixture renders without errors",
         "ToastDemoFixture renders without errors",
         "ToastFixture renders without errors",
         "ToggleGroupDemoFixture renders without errors",
         "ToggleGroupFixture renders without errors",
         "TooltipDemoFixture renders without errors",
         "TooltipFixture renders without errors",
+        "TreeFixture renders without errors",
+        "VideoPlayerFixture renders without errors",
         "VisuallyHiddenDemoFixture renders without errors",
         "ZIndexStackDemoFixture renders without errors",
         "detects console errors, uncaught errors and an empty fixture inside a populated shell",
@@ -4467,6 +4966,22 @@
         "parentElement exists on child ref",
         "parentNode exists on child ref",
         "textContent returns text from Text component"
+      ],
+      "tests/web/DataTable.test.tsx": [
+        "allows every column to scroll into view when the sticky bands would overlap",
+        "keeps pinned columns at logical edges in a zoomed RTL system table",
+        "keeps the newest response when jumping through a million remote invoices",
+        "uses real table semantics, stable ties and a keyboard-operated mixed page selector"
+      ],
+      "tests/web/DatePicker.test.tsx": [
+        "a compact dialog applies the chosen day once",
+        "enlarged text keeps the selected date visible in both inline calendars",
+        "pages across a leap year and restores focus after cancelling"
+      ],
+      "tests/web/DateRangePicker.test.tsx": [
+        "crosses New Year with the keyboard and commits both endpoints",
+        "each browser date input bounds the other",
+        "the Arabic example localizes range endpoints and actions inside the dialog"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -4542,6 +5057,14 @@
       "tests/web/DocumentReaderBrowser.test.ts": [
         "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
+      "tests/web/Drawer.test.tsx": [
+        "Tab stays in the drawer and Escape dismisses only the top layer",
+        "a drawer without an explicit direction follows the RTL page",
+        "a magnified drawer keeps its close button within the viewport",
+        "cancelling an edge drag restores the panel before a second drag closes it",
+        "the panel leaves a reachable backdrop at narrow widths",
+        "the system dialog follows both RTL edges and honors a refused dismissal"
+      ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
       ],
@@ -4556,6 +5079,9 @@
       ],
       "tests/web/FieldReactHookFormBridge.test.tsx": [
         "react-hook-form errors render through Field and receive Form focus handling"
+      ],
+      "tests/web/FilePicker.test.tsx": [
+        "handles nested file drags and same-file keyboard selection"
       ],
       "tests/web/FirstThemeChange.test.tsx": [
         "the first hover theme keeps the focused Popover trigger attached",
@@ -4645,6 +5171,9 @@
         "Button renders with type=\"button\" by default",
         "Form.Trigger submits the form when clicked",
         "pressing Enter in input submits form, not regular button click"
+      ],
+      "tests/web/Gauge.test.tsx": [
+        "exposes bounded meters, logical fill and high contrast tracks"
       ],
       "tests/web/GlassAuditBrowser.test.ts": [
         "Glass does not serialize a native material appearance onto the DOM",
@@ -4788,6 +5317,12 @@
         "the spinner rotates inside its viewport and retains the chosen ink",
         "unbroken labels and revealed captions fit a narrow row"
       ],
+      "tests/web/InputAdornments.test.tsx": [
+        "RTL units flank the numeric editor and a narrow action stays in bounds",
+        "large text keeps units beside the value and moves the action below",
+        "only the editor value reaches Form and Clear disables when empty",
+        "password actions retain pointer selection and follow the editor in tab order"
+      ],
       "tests/web/InputAutoFocusAfterMenu.test.tsx": [
         "Input with autoFocus should receive focus after menu close",
         "onCloseAutoFocus cancellation should prevent default focus restore and allow custom focus",
@@ -4827,6 +5362,9 @@
       "tests/web/MediaExit.test.ts": [
         "changing the exit property set keeps the running opacity transition",
         "the exit transition is active before the next animation frame"
+      ],
+      "tests/web/MediaPicker.test.tsx": [
+        "filters images and releases previews on replacement and removal"
       ],
       "tests/web/MediaQueries.test.tsx": [
         "Media Queries > Desktop-first (maxWidth) - smaller breakpoints should win > on huge viewport (1200px), base (red) should apply",
@@ -5114,6 +5652,11 @@
         "onSubmitEditing fires on Enter",
         "typing and submitting works together"
       ],
+      "tests/web/NumberField.test.tsx": [
+        "French thin spaces and an RTL negative currency keep their order on blur",
+        "edits a localized selection and submits exact German and Indian decimals",
+        "implicit submit blocks a trailing decimal before blur and returns focus"
+      ],
       "tests/web/NumberOfLinesFontStyles.test.tsx": [
         "numberOfLines=1 does not change fontWeight on Paragraph",
         "numberOfLines=1 does not change fontWeight on SizableText",
@@ -5162,6 +5705,10 @@
         "keeps the edge overlay and its actions on screen",
         "keeps the lazy overlay and its actions on screen"
       ],
+      "tests/web/Pagination.test.tsx": [
+        "keeps focus and one copy of each endpoint through a keyboard change",
+        "retains real links for ordinary and modified clicks"
+      ],
       "tests/web/PaletteEdits.test.ts": [
         "a rejected CSS rule leaves the identifier available for a valid rule",
         "an island emits live override rules",
@@ -5183,6 +5730,17 @@
         "ordinary panels have a name and allow Tab to leave",
         "responsive content can veto Escape and outside presses and observe focus",
         "responsive panels honor the requested width, placement and anchor gap"
+      ],
+      "tests/web/PhoneField.test.tsx": [
+        "RTL keeps telephone digits in order and disabled fields lock both controls",
+        "a middle edit keeps the caret and Backspace crosses formatting marks",
+        "a selected dialling code and an international paste update the same field",
+        "typing formats the local number while Form receives international values"
+      ],
+      "tests/web/Picker.test.tsx": [
+        "keyboard choices work across the shared wheel, menu and inline rows",
+        "one wheel settlement skips the disabled row in the direction of travel",
+        "system choices expose disabled options and keep the selected key"
       ],
       "tests/web/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
@@ -5343,6 +5901,17 @@
         "Tailwind View and Text keep body content and layout in stacks",
         "Theme persistence exposes the forced preference to descendants"
       ],
+      "tests/web/QRCode.test.tsx": [
+        "keeps whole physical modules at fractional and high display scales",
+        "renders a crisp plate in both looks and directions"
+      ],
+      "tests/web/Rating.test.tsx": [
+        "Arabic digits and logical arrows fit a narrow row",
+        "arrow keys and endpoints select half stars in both looks",
+        "both tracks start on the right at first paint on an RTL page",
+        "clearing a required rating shows the field error until the next selection",
+        "the clear label grows with the text size"
+      ],
       "tests/web/RawAnimatedValue.test.tsx": [
         "Raw Animated.Value > animate in changes values over time",
         "Raw Animated.Value > animate out returns to initial values",
@@ -5406,8 +5975,25 @@
         "Render Prop > styles are applied correctly > styled button has correct styles",
         "Render Prop > styles are applied correctly > styled nav has correct background"
       ],
+      "tests/web/ReorderableList.test.tsx": [
+        "a jump mounts distant rows and move buttons keep the new position in view",
+        "a real drag moves once and a different list rejects the same track ID",
+        "keyboard pickup can be cancelled or dropped at the end",
+        "the first row follows the RTL document from its first paint"
+      ],
+      "tests/web/ResizablePanes.test.tsx": [
+        "Escape and lost capture revert a drag while release commits once",
+        "discrete controls appear on hover or focus and stay available between buttons",
+        "keyboard resizing follows the separator orientation and measured limits",
+        "stacking preserves the preferred percentage and RTL puts the first pane on the right"
+      ],
       "tests/web/ResponderHostBrowser.test.ts": [
         "a keyboard avoiding host forwards its declared responder callbacks"
+      ],
+      "tests/web/RichText.test.tsx": [
+        "cleans supplied and pasted HTML before editing, submitting and previewing",
+        "formats a selection and follows keyboard undo and redo on a narrow screen",
+        "wraps every format into the toolbar without horizontal scrolling"
       ],
       "tests/web/RovingFocus.test.tsx": [
         "arrow keys move within a group and skip a disabled item",
@@ -5619,6 +6205,14 @@
         "boxShadow with variable resolves correctly",
         "boxShadow without variables passes through unchanged"
       ],
+      "tests/web/SignaturePad.test.tsx": [
+        "CSS zoom keeps the ink under the pointer",
+        "a keyboard user can type a name and decide whether to discard it",
+        "a transform keeps the ink under the pointer",
+        "captures one physical stroke per pen or mouse release and undoes to empty",
+        "lost capture discards the preview and leaves the page scrollable",
+        "the method and action labels grow with the text size"
+      ],
       "tests/web/SliderForm.test.tsx": [
         "slider values participate in form submission"
       ],
@@ -5650,6 +6244,12 @@
       "tests/web/StackZIndex.test.tsx": [
         "dialogs and portals stack their z-index automatically",
         "harcoded z-index overrides stacking z-index"
+      ],
+      "tests/web/Stepper.test.tsx": [
+        "holding stops at a bound and leaving cancels repeat"
+      ],
+      "tests/web/Steps.test.tsx": [
+        "keeps the ordered list and zero progress readable at narrow widths"
       ],
       "tests/web/StressPagePerf.test.tsx": [
         "StressPage mount profiling"
@@ -5754,6 +6354,14 @@
       ],
       "tests/web/Surface.test.tsx": [
         "Surface: nothing on by default, facets opt-in, level re-binds the theme"
+      ],
+      "tests/web/SwipeActionRow.test.tsx": [
+        "a horizontal swipe only reveals and a new tap can still open the row",
+        "keyboard reveal, Escape and outside clicks leave the row untouched",
+        "large text moves the action below the row instead of covering its label",
+        "rows inherit the page direction before the first paint",
+        "the system fallback offers separate buttons and deletion needs confirmation",
+        "vertical touch motion yields to scrolling without activating the opener"
       ],
       "tests/web/SwitchStyled.test.tsx": [
         "styled Switch renders and toggles without errors"
@@ -5882,6 +6490,9 @@
         "patching values restyles with zero re-renders",
         "theme modifier scoped to a named theme applies via CSS"
       ],
+      "tests/web/Timeline.test.tsx": [
+        "reads events in order and retries with the keyboard"
+      ],
       "tests/web/Toast.test.tsx": [
         "Toast Auto-dismiss > hover pauses auto-dismiss timer",
         "Toast Auto-dismiss > loading toast does not auto-dismiss",
@@ -6003,6 +6614,10 @@
         "Transform Media Query Merge > runtime prop media query x OVERWRITES base value",
         "Transform Media Query Merge > viewport resize updates transform correctly"
       ],
+      "tests/web/Tree.test.tsx": [
+        "keeps one tab stop and restores selected descendants after a collapse",
+        "mirrors branch keys and retries one system branch at narrow widths"
+      ],
       "tests/web/UseTheme.test.tsx": [
         "useTheme() returns right values"
       ],
@@ -6012,6 +6627,9 @@
       "tests/web/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "tests/web/VideoPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
       ],
       "tests/web/WebAppearance.test.tsx": [
         "a field label reserves its hit area without overlapping the next control",
@@ -6294,6 +6912,12 @@
         "AspectRatio resizes the image in RTL using CSS",
         "AspectRatio resizes the image in RTL using padding fallback"
       ],
+      "tests/web/AudioPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
+      ],
+      "tests/web/AvatarGroup.test.tsx": [
+        "shows initials on image failure and reveals hidden members with the keyboard"
+      ],
       "tests/web/ButtonCircular.test.tsx": [
         "copied skin default circular button is square"
       ],
@@ -6310,6 +6934,7 @@
         "disabled control borders have 3:1 contrast on the light surface",
         "disables press and focus behavior",
         "host button resets preserve control padding, borders and fill",
+        "large text keeps both side insets and wraps inside narrow buttons",
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
@@ -6321,6 +6946,10 @@
         "parent variants work inline",
         "styled options accept an inherited variant default"
       ],
+      "tests/web/Calendar.test.tsx": [
+        "a single day stays in the tab order across months",
+        "the calendar and closed range follow the page direction before interaction"
+      ],
       "tests/web/CalendarReflow.test.ts": [
         "at 150% text a 360px page fits all seven day columns without scrolling"
       ],
@@ -6328,11 +6957,29 @@
         "card sections paint below higher application layers",
         "keyboard and assistive activation can start, cancel, and drop a card"
       ],
+      "tests/web/Carousel.test.tsx": [
+        "settles a scroll and keeps arrow keys inside editors"
+      ],
+      "tests/web/Chart.test.tsx": [
+        "fits horizontal labels at large text sizes without clipping the line",
+        "inspects RTL points by touch and keyboard and discloses the complete series"
+      ],
       "tests/web/ChoiceForms.test.tsx": [
         "validation anchors line up with the visible checkbox and switch"
       ],
       "tests/web/CloseNamesBrowser.test.ts": [
         "explicit close labels also replace the localized fallback description"
+      ],
+      "tests/web/CodeInput.test.tsx": [
+        "narrow layouts preserve focus, direction and the original editor",
+        "one OTP tab stop supports selection replacement and hardware deletion",
+        "pasting a formatted code into a selection keeps the surrounding digits"
+      ],
+      "tests/web/ColorPicker.test.tsx": [
+        "RTL channels fill from the right and hex codes stay isolated",
+        "slider keys update the draft and Escape restores the original color",
+        "system input accepts an opaque color and disabled edits stay closed",
+        "the preview survives malformed paste and applies one opaque color"
       ],
       "tests/web/ColorTokenFallback.test.tsx": [
         "bound color token takes precedence over a same-named theme value",
@@ -6340,6 +6987,16 @@
       ],
       "tests/web/CombinedFormScreen.test.tsx": [
         "reviews, revises and saves notification preferences"
+      ],
+      "tests/web/Combobox.test.tsx": [
+        "distinguishes duplicate labels, preserves composition and dismisses without selection",
+        "keeps the active virtual result mounted while the editor has focus",
+        "the remote owner discards late results and keeps selected labels"
+      ],
+      "tests/web/CommandPalette.test.tsx": [
+        "carries the reading direction into the portalled palette",
+        "opens by shortcut and repeats a keyboard command after returning focus",
+        "respects a higher modal and consumes one Escape per layer"
       ],
       "tests/web/CompatBrowser.test.ts": [
         "Dimensions observes the visual viewport until the subscription is removed",
@@ -6428,35 +7085,50 @@
         "AnimateDemoFixture renders without errors",
         "AnimatePresenceDemoFixture renders without errors",
         "AspectRatioFixture renders without errors",
+        "AudioPlayerFixture renders without errors",
         "AvatarDemoFixture renders without errors",
         "AvatarFixture renders without errors",
+        "AvatarGroupFixture renders without errors",
         "BadgeFixture renders without errors",
         "BreadcrumbsFixture renders without errors",
         "ButtonDemoFixture renders without errors",
         "ButtonFixture renders without errors",
+        "CalendarFixture renders without errors",
         "CardDemoFixture renders without errors",
         "CardFixture renders without errors",
+        "CarouselFixture renders without errors",
+        "ChartFixture renders without errors",
         "CheckboxDemoFixture renders without errors",
         "CheckboxFixture renders without errors",
         "ChipFixture renders without errors",
+        "CodeInputFixture renders without errors",
         "CollapsibleDemoFixture renders without errors",
+        "ColorPickerFixture renders without errors",
+        "ComboboxFixture renders without errors",
+        "CommandPaletteFixture renders without errors",
         "ContextMenuDemoFixture renders without errors",
         "ContextMenuFixture renders without errors",
         "CoreInputFixture renders without errors",
         "CoreProviderFixture renders without errors",
         "CoreSystemControlsFixture renders without errors",
+        "DataTableFixture renders without errors",
+        "DatePickerFixture renders without errors",
+        "DateRangePickerFixture renders without errors",
         "DialogDemoFixture renders without errors",
         "DialogFixture renders without errors",
         "DismissableDemoFixture renders without errors",
+        "DrawerFixture renders without errors",
         "EmptyFixture renders without errors",
         "EnsureFlexedDemoFixture renders without errors",
         "FieldDemoFixture renders without errors",
         "FieldFixture renders without errors",
         "FieldsetDemoFixture renders without errors",
+        "FilePickerFixture renders without errors",
         "FocusGuardDemoFixture renders without errors",
         "FocusScopeDemoFixture renders without errors",
         "FormDemoFixture renders without errors",
         "FormsFixture renders without errors",
+        "GaugeFixture renders without errors",
         "GlassActionsFixture renders without errors",
         "GlassFixture renders without errors",
         "GlassReadingsFixture renders without errors",
@@ -6467,6 +7139,7 @@
         "HeadingsFixture renders without errors",
         "IconsFixture renders without errors",
         "ImageFixture renders without errors",
+        "InputAdornmentsFixture renders without errors",
         "InputDemoFixture renders without errors",
         "InputsFixture renders without errors",
         "KbdFixture renders without errors",
@@ -6478,21 +7151,31 @@
         "ListItemDemoFixture renders without errors",
         "ListItemFixture renders without errors",
         "ListItemSurfaceFixture renders without errors",
+        "MediaPickerFixture renders without errors",
         "MenuDemoFixture renders without errors",
         "MenuFixture renders without errors",
         "MessageCatalogFixture renders without errors",
         "NativePortalMenuFixture renders without errors",
         "NativeViewTextFixture renders without errors",
+        "NumberFieldFixture renders without errors",
+        "PaginationFixture renders without errors",
+        "PhoneFieldFixture renders without errors",
+        "PickerFixture renders without errors",
         "PopoverDemoFixture renders without errors",
         "PopoverFixture renders without errors",
         "PopperDemoFixture renders without errors",
         "PortalDemoFixture renders without errors",
         "ProgressDemoFixture renders without errors",
         "ProviderDemoFixture renders without errors",
+        "QRCodeFixture renders without errors",
         "RadioGroupDemoFixture renders without errors",
         "RadioGroupFixture renders without errors",
+        "RatingFixture renders without errors",
         "ReactNativeWebDemoFixture renders without errors",
         "RemoveScrollDemoFixture renders without errors",
+        "ReorderableListFixture renders without errors",
+        "ResizablePanesFixture renders without errors",
+        "RichTextFixture renders without errors",
         "RovingFocusDemoFixture renders without errors",
         "SelectDemoFixture renders without errors",
         "SelectFixture renders without errors",
@@ -6504,6 +7187,7 @@
         "SheetFixture renders without errors",
         "SheetPresentationFixture renders without errors",
         "SheetSectionRailFixture renders without errors",
+        "SignaturePadFixture renders without errors",
         "SkeletonFixture renders without errors",
         "SliderDemoFixture renders without errors",
         "SliderFixture renders without errors",
@@ -6514,7 +7198,10 @@
         "StacksContentFixture renders without errors",
         "StacksDemoFixture renders without errors",
         "StacksFixture renders without errors",
+        "StepperFixture renders without errors",
+        "StepsFixture renders without errors",
         "SurfaceDemoFixture renders without errors",
+        "SwipeActionRowFixture renders without errors",
         "SwitchDemoFixture renders without errors",
         "SwitchFixture renders without errors",
         "TabsDemoFixture renders without errors",
@@ -6526,12 +7213,15 @@
         "ThemeFixture renders without errors",
         "ThemePersistenceFixture renders without errors",
         "ThestralUIProviderDemoFixture renders without errors",
+        "TimelineFixture renders without errors",
         "ToastDemoFixture renders without errors",
         "ToastFixture renders without errors",
         "ToggleGroupDemoFixture renders without errors",
         "ToggleGroupFixture renders without errors",
         "TooltipDemoFixture renders without errors",
         "TooltipFixture renders without errors",
+        "TreeFixture renders without errors",
+        "VideoPlayerFixture renders without errors",
         "VisuallyHiddenDemoFixture renders without errors",
         "ZIndexStackDemoFixture renders without errors",
         "detects console errors, uncaught errors and an empty fixture inside a populated shell",
@@ -6604,6 +7294,22 @@
         "parentElement exists on child ref",
         "parentNode exists on child ref",
         "textContent returns text from Text component"
+      ],
+      "tests/web/DataTable.test.tsx": [
+        "allows every column to scroll into view when the sticky bands would overlap",
+        "keeps pinned columns at logical edges in a zoomed RTL system table",
+        "keeps the newest response when jumping through a million remote invoices",
+        "uses real table semantics, stable ties and a keyboard-operated mixed page selector"
+      ],
+      "tests/web/DatePicker.test.tsx": [
+        "a compact dialog applies the chosen day once",
+        "enlarged text keeps the selected date visible in both inline calendars",
+        "pages across a leap year and restores focus after cancelling"
+      ],
+      "tests/web/DateRangePicker.test.tsx": [
+        "crosses New Year with the keyboard and commits both endpoints",
+        "each browser date input bounds the other",
+        "the Arabic example localizes range endpoints and actions inside the dialog"
       ],
       "tests/web/DialogLiveTheme.test.tsx": [
         "dialog: nameless forceClassName Theme follows a live light -> dark switch",
@@ -6679,6 +7385,14 @@
       "tests/web/DocumentReaderBrowser.test.ts": [
         "WebView displays inline HTML and follows fragments with Trusted Types enforced"
       ],
+      "tests/web/Drawer.test.tsx": [
+        "Tab stays in the drawer and Escape dismisses only the top layer",
+        "a drawer without an explicit direction follows the RTL page",
+        "a magnified drawer keeps its close button within the viewport",
+        "cancelling an edge drag restores the panel before a second drag closes it",
+        "the panel leaves a reachable backdrop at narrow widths",
+        "the system dialog follows both RTL edges and honors a refused dismissal"
+      ],
       "tests/web/ExitStyleNewKey.test.tsx": [
         "exit clause-introduced keys animate and hold unmount for the exit duration"
       ],
@@ -6693,6 +7407,9 @@
       ],
       "tests/web/FieldReactHookFormBridge.test.tsx": [
         "react-hook-form errors render through Field and receive Form focus handling"
+      ],
+      "tests/web/FilePicker.test.tsx": [
+        "handles nested file drags and same-file keyboard selection"
       ],
       "tests/web/FirstThemeChange.test.tsx": [
         "the first hover theme keeps the focused Popover trigger attached",
@@ -6782,6 +7499,9 @@
         "Button renders with type=\"button\" by default",
         "Form.Trigger submits the form when clicked",
         "pressing Enter in input submits form, not regular button click"
+      ],
+      "tests/web/Gauge.test.tsx": [
+        "exposes bounded meters, logical fill and high contrast tracks"
       ],
       "tests/web/GlassAuditBrowser.test.ts": [
         "Glass does not serialize a native material appearance onto the DOM",
@@ -6925,6 +7645,12 @@
         "the spinner rotates inside its viewport and retains the chosen ink",
         "unbroken labels and revealed captions fit a narrow row"
       ],
+      "tests/web/InputAdornments.test.tsx": [
+        "RTL units flank the numeric editor and a narrow action stays in bounds",
+        "large text keeps units beside the value and moves the action below",
+        "only the editor value reaches Form and Clear disables when empty",
+        "password actions retain pointer selection and follow the editor in tab order"
+      ],
       "tests/web/InputAutoFocusAfterMenu.test.tsx": [
         "Input with autoFocus should receive focus after menu close",
         "onCloseAutoFocus cancellation should prevent default focus restore and allow custom focus",
@@ -6964,6 +7690,9 @@
       "tests/web/MediaExit.test.ts": [
         "changing the exit property set keeps the running opacity transition",
         "the exit transition is active before the next animation frame"
+      ],
+      "tests/web/MediaPicker.test.tsx": [
+        "filters images and releases previews on replacement and removal"
       ],
       "tests/web/MediaQueries.test.tsx": [
         "Media Queries > Desktop-first (maxWidth) - smaller breakpoints should win > on huge viewport (1200px), base (red) should apply",
@@ -7251,6 +7980,11 @@
         "onSubmitEditing fires on Enter",
         "typing and submitting works together"
       ],
+      "tests/web/NumberField.test.tsx": [
+        "French thin spaces and an RTL negative currency keep their order on blur",
+        "edits a localized selection and submits exact German and Indian decimals",
+        "implicit submit blocks a trailing decimal before blur and returns focus"
+      ],
       "tests/web/NumberOfLinesFontStyles.test.tsx": [
         "numberOfLines=1 does not change fontWeight on Paragraph",
         "numberOfLines=1 does not change fontWeight on SizableText",
@@ -7299,6 +8033,10 @@
         "keeps the edge overlay and its actions on screen",
         "keeps the lazy overlay and its actions on screen"
       ],
+      "tests/web/Pagination.test.tsx": [
+        "keeps focus and one copy of each endpoint through a keyboard change",
+        "retains real links for ordinary and modified clicks"
+      ],
       "tests/web/PaletteEdits.test.ts": [
         "a rejected CSS rule leaves the identifier available for a valid rule",
         "an island emits live override rules",
@@ -7320,6 +8058,17 @@
         "ordinary panels have a name and allow Tab to leave",
         "responsive content can veto Escape and outside presses and observe focus",
         "responsive panels honor the requested width, placement and anchor gap"
+      ],
+      "tests/web/PhoneField.test.tsx": [
+        "RTL keeps telephone digits in order and disabled fields lock both controls",
+        "a middle edit keeps the caret and Backspace crosses formatting marks",
+        "a selected dialling code and an international paste update the same field",
+        "typing formats the local number while Form receives international values"
+      ],
+      "tests/web/Picker.test.tsx": [
+        "keyboard choices work across the shared wheel, menu and inline rows",
+        "one wheel settlement skips the disabled row in the direction of travel",
+        "system choices expose disabled options and keep the selected key"
       ],
       "tests/web/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
@@ -7480,6 +8229,17 @@
         "Tailwind View and Text keep body content and layout in stacks",
         "Theme persistence exposes the forced preference to descendants"
       ],
+      "tests/web/QRCode.test.tsx": [
+        "keeps whole physical modules at fractional and high display scales",
+        "renders a crisp plate in both looks and directions"
+      ],
+      "tests/web/Rating.test.tsx": [
+        "Arabic digits and logical arrows fit a narrow row",
+        "arrow keys and endpoints select half stars in both looks",
+        "both tracks start on the right at first paint on an RTL page",
+        "clearing a required rating shows the field error until the next selection",
+        "the clear label grows with the text size"
+      ],
       "tests/web/RawAnimatedValue.test.tsx": [
         "Raw Animated.Value > animate in changes values over time",
         "Raw Animated.Value > animate out returns to initial values",
@@ -7543,8 +8303,25 @@
         "Render Prop > styles are applied correctly > styled button has correct styles",
         "Render Prop > styles are applied correctly > styled nav has correct background"
       ],
+      "tests/web/ReorderableList.test.tsx": [
+        "a jump mounts distant rows and move buttons keep the new position in view",
+        "a real drag moves once and a different list rejects the same track ID",
+        "keyboard pickup can be cancelled or dropped at the end",
+        "the first row follows the RTL document from its first paint"
+      ],
+      "tests/web/ResizablePanes.test.tsx": [
+        "Escape and lost capture revert a drag while release commits once",
+        "discrete controls appear on hover or focus and stay available between buttons",
+        "keyboard resizing follows the separator orientation and measured limits",
+        "stacking preserves the preferred percentage and RTL puts the first pane on the right"
+      ],
       "tests/web/ResponderHostBrowser.test.ts": [
         "a keyboard avoiding host forwards its declared responder callbacks"
+      ],
+      "tests/web/RichText.test.tsx": [
+        "cleans supplied and pasted HTML before editing, submitting and previewing",
+        "formats a selection and follows keyboard undo and redo on a narrow screen",
+        "wraps every format into the toolbar without horizontal scrolling"
       ],
       "tests/web/RovingFocus.test.tsx": [
         "arrow keys move within a group and skip a disabled item",
@@ -7756,6 +8533,14 @@
         "boxShadow with variable resolves correctly",
         "boxShadow without variables passes through unchanged"
       ],
+      "tests/web/SignaturePad.test.tsx": [
+        "CSS zoom keeps the ink under the pointer",
+        "a keyboard user can type a name and decide whether to discard it",
+        "a transform keeps the ink under the pointer",
+        "captures one physical stroke per pen or mouse release and undoes to empty",
+        "lost capture discards the preview and leaves the page scrollable",
+        "the method and action labels grow with the text size"
+      ],
       "tests/web/SliderForm.test.tsx": [
         "slider values participate in form submission"
       ],
@@ -7787,6 +8572,12 @@
       "tests/web/StackZIndex.test.tsx": [
         "dialogs and portals stack their z-index automatically",
         "harcoded z-index overrides stacking z-index"
+      ],
+      "tests/web/Stepper.test.tsx": [
+        "holding stops at a bound and leaving cancels repeat"
+      ],
+      "tests/web/Steps.test.tsx": [
+        "keeps the ordered list and zero progress readable at narrow widths"
       ],
       "tests/web/StressPagePerf.test.tsx": [
         "StressPage mount profiling"
@@ -7891,6 +8682,14 @@
       ],
       "tests/web/Surface.test.tsx": [
         "Surface: nothing on by default, facets opt-in, level re-binds the theme"
+      ],
+      "tests/web/SwipeActionRow.test.tsx": [
+        "a horizontal swipe only reveals and a new tap can still open the row",
+        "keyboard reveal, Escape and outside clicks leave the row untouched",
+        "large text moves the action below the row instead of covering its label",
+        "rows inherit the page direction before the first paint",
+        "the system fallback offers separate buttons and deletion needs confirmation",
+        "vertical touch motion yields to scrolling without activating the opener"
       ],
       "tests/web/SwitchStyled.test.tsx": [
         "styled Switch renders and toggles without errors"
@@ -8019,6 +8818,9 @@
         "patching values restyles with zero re-renders",
         "theme modifier scoped to a named theme applies via CSS"
       ],
+      "tests/web/Timeline.test.tsx": [
+        "reads events in order and retries with the keyboard"
+      ],
       "tests/web/Toast.test.tsx": [
         "Toast Auto-dismiss > hover pauses auto-dismiss timer",
         "Toast Auto-dismiss > loading toast does not auto-dismiss",
@@ -8140,6 +8942,10 @@
         "Transform Media Query Merge > runtime prop media query x OVERWRITES base value",
         "Transform Media Query Merge > viewport resize updates transform correctly"
       ],
+      "tests/web/Tree.test.tsx": [
+        "keeps one tab stop and restores selected descendants after a collapse",
+        "mirrors branch keys and retries one system branch at narrow widths"
+      ],
       "tests/web/UseTheme.test.tsx": [
         "useTheme() returns right values"
       ],
@@ -8149,6 +8955,9 @@
       "tests/web/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "tests/web/VideoPlayer.test.tsx": [
+        "switches between HTML and drawn controls and rejects autoplay"
       ],
       "tests/web/WebAppearance.test.tsx": [
         "a field label reserves its hit area without overlapping the next control",
@@ -10884,6 +11693,16 @@
       "tests/components/AdaptedSelectKeys.android.test.tsx": [
         "adapted Select opens on ArrowDown and moves to enabled ends of the list"
       ],
+      "tests/components/AdaptiveChart.web.test.tsx": [
+        "draws all marks against one baseline and browses RTL values in visual order",
+        "keeps summary through empty and failed states and renders a single finite dot",
+        "windows ten thousand repeated labels and discloses rows in independent groups of fifty"
+      ],
+      "tests/components/AdaptiveGauge.web.test.tsx": [
+        "clamps both meter looks, localizes percentages and rejects unavailable readings",
+        "draws true circular lengths at zero, half and full",
+        "keeps every group member while loading and replaces stale tracks on error"
+      ],
       "tests/components/Alert.android.test.tsx": [
         "updates the Android live region when a status becomes urgent"
       ],
@@ -10994,11 +11813,22 @@
       "tests/components/AspectRatio.web.test.tsx": [
         "keeps child semantics and forwards an explicit role, label and ref to the frame"
       ],
+      "tests/components/AudioPlayer.web.test.tsx": [
+        "clamps pending seeks and reports one end per play",
+        "keeps a blocked browser player usable and ignores a late play denial",
+        "leaves the transcript reachable on error and drops events from replaced engines",
+        "re-arms completion when a controlled player is restarted from props",
+        "respects owner refusal and latches interruptions"
+      ],
       "tests/components/Avatar.web.test.tsx": [
         "Avatar.Image sizing > fills the frame for a numeric size (not the size-token value)",
         "Avatar.Image sizing > fills the frame for a token size",
         "exposes alt text and treats an unlabelled avatar as decorative",
         "hides the fallback when a cached image loads before passive effects"
+      ],
+      "tests/components/AvatarGroup.web.test.tsx": [
+        "keeps RTL order, localizes the count and respects disabled and empty groups",
+        "requests only visible faces and keeps named fallbacks on failure"
       ],
       "tests/components/AvatarRequests.native.test.tsx": [
         "Avatar forwards each image event and also updates the fallback",
@@ -11075,6 +11905,11 @@
         "a short WAAPI animation that stalls cannot outlive the exit duration",
         "an entering ancestor does not leave a stale opacity snapshot for child exits"
       ],
+      "tests/components/Calendar.web.test.tsx": [
+        "a declined day leaves the selection empty and status blocks edits",
+        "direct month and decade jumps clamp the day and respect the active bounds",
+        "moves across New Year in RTL and submits one local noon"
+      ],
       "tests/components/CaptionAssociation.native.test.tsx": [
         "nativeID captions supply names to external labelled-by consumers"
       ],
@@ -11095,6 +11930,12 @@
       "tests/components/Card.web.test.tsx": [
         "Card renders drawn variants and consumes platform props on web",
         "decorative card backgrounds exclude even interactive descendants from keyboard and speech"
+      ],
+      "tests/components/Carousel.web.test.tsx": [
+        "keeps the viewport inert outside the active slide and recovers the nearest survivor",
+        "preserves the selected key across reordering and ignores duplicate keys",
+        "restores a refused movement and blocks stale navigation",
+        "shows the requested slide before the first viewport measurement"
       ],
       "tests/components/CatalogControls.native.test.tsx": [
         "an explicit aria label replaces all dialog catalog feedback",
@@ -11217,6 +12058,13 @@
       "tests/components/ChoicePalette.web.test.tsx": [
         "forced colors distinguish checked choices and the active slider range"
       ],
+      "tests/components/CodeInput.web.test.tsx": [
+        "a masked editor never announces the digits",
+        "a refused edit never completes or leaks into the submitted value",
+        "accepts controlled letters, validates required and submits only enabled values",
+        "normalizes mixed digits in RTL and re-arms completion after deletion",
+        "rejects invalid or overlong edits as a whole and uses the nearest translation"
+      ],
       "tests/components/CollapsibleAria.web.test.tsx": [
         "Collapsible aria-controls > accordion items only reference content that is mounted",
         "Collapsible aria-controls > points at the rendered content and is dropped while closed",
@@ -11230,12 +12078,38 @@
         "scoped HeightAnimator belongs to its own item and does not mount a nested closed panel",
         "two opens in the same batch keep one multiple-selection value"
       ],
+      "tests/components/ColorPicker.web.test.tsx": [
+        "a refused color leaves the lowercase owner value in Form",
+        "channel summaries use local digits and keep hex left to right",
+        "invalid external colors open with a black repair draft",
+        "moving from the trigger into the draft keeps a single focus session",
+        "the draft editors submit a single accepted string through Field"
+      ],
       "tests/components/CombinedFormScreen.native.test.tsx": [
         "saves a weekly digest through the native settings controls"
       ],
       "tests/components/CombinedFormScreen.web.test.tsx": [
         "rejects a settings screen with a disconnected confirmation button",
         "reviews edits, confirms submission and displays the saved preferences in a sheet"
+      ],
+      "tests/components/Combobox.web.test.tsx": [
+        "bounds ten thousand results, pins the active option and requests the last page once",
+        "connects a portaled listbox to one focused editor and returns to the selected label",
+        "defers keyword filtering and Enter until composition ends in RTL",
+        "keeps one focus session when Backspace enters a token and leaves on final blur",
+        "keeps the chosen text available for copying in read-only mode",
+        "manual results respect loading, error and read-only while preserving unknown IDs",
+        "owner refusal keeps query, selection and visibility independent",
+        "rejects duplicate option IDs at authoring time",
+        "retains ordered IDs, a missing label and a refused edit in a typed form",
+        "retains the label when clearing a manual query drops that result in the same event",
+        "selects duplicate labels by ID, skips disabled rows and submits no query"
+      ],
+      "tests/components/CommandPalette.web.test.tsx": [
+        "disabled commands cannot open the palette by keyboard",
+        "does not run a refused command or replay it on a later owner close",
+        "runs an enabled command once after focus returns and allows a repeat",
+        "uses a scoped shortcut, rejects stale options and dismisses in two stages in RTL"
       ],
       "tests/components/CompactControlFrame.native.test.tsx": [
         "compact marks retain their sizes and the larger hosts own interaction"
@@ -11309,12 +12183,46 @@
         "more decoration delegates the requested size and theme ink to ellipsis",
         "plus decoration delegates the requested size and theme ink to plus",
         "right decoration delegates the requested size and theme ink to chevron.right",
+        "scales automatic symbols at font scale 1.5 while keeping fixed frames",
+        "scales automatic symbols at font scale 2 while keeping fixed frames",
+        "scales automatic symbols at font scale 3.571 while keeping fixed frames",
         "up decoration delegates the requested size and theme ink to chevron.up"
+      ],
+      "tests/components/ControlSymbol.web.test.tsx": [
+        "a button preset follows root text size while explicit icon sizes still win",
+        "scales the symbol frame and ink in root text units, except for fixed slots"
       ],
       "tests/components/CoreSystemControls.native.test.tsx": [
         "a standalone iOS radio identifies its actionable cell instead of the list wrapper",
         "core system controls preserve a nested checklist and forward native actions",
         "core system hosts forward label, shape, placeholder and empty state configuration"
+      ],
+      "tests/components/DataTable.web.test.tsx": [
+        "groups radios per table and submits the accepted uncontrolled ID during the change",
+        "keeps explicitly unsortable columns fixed and rejects duplicate identities",
+        "keeps refused sort, page and single selection out of the visible and submitted state",
+        "keeps the supplied remote page intact and retains off-page IDs with Arabic digits in RTL",
+        "permits read-only navigation, blocks disabled edits and preserves headers across status changes",
+        "prunes deleted local selections and clamps a shrinking total without emitting navigation",
+        "selects only enabled page rows, validates required and preserves the order across pages",
+        "sorts the complete data before paging, keeps ties stable and resets the page after sorting"
+      ],
+      "tests/components/DatePicker.web.test.tsx": [
+        "a declined platform edit leaves the accepted Date in Form",
+        "a leap day preserves hidden time and clamps the last legal minute",
+        "a new bound changes the submitted instant without an edit",
+        "changing the inline platform day cannot silently skip a missing hour",
+        "date and time columns preserve leap-day intent and zero seconds only on a time edit",
+        "native date edits preserve hidden fields and time edits use minute precision",
+        "rejects Paris gaps and keeps an untouched overlap instant",
+        "renders a neutral server default and respects local week conventions"
+      ],
+      "tests/components/DateRangePicker.web.test.tsx": [
+        "Escape discards an incomplete selection",
+        "a refused clear leaves both endpoints together in Form",
+        "live limits block an invalid draft and replacing the owner discards it",
+        "rejects reversed owner intervals without swapping them",
+        "restarts an interval and accepts two taps on the same day"
       ],
       "tests/components/DebugProfile.web.test.tsx": [
         "debug=\"profile\" renders in development when no profiling timer is installed"
@@ -11331,6 +12239,7 @@
       "tests/components/Design.android.test.tsx": [
         "Android design > config creation snapshots the current platform choice",
         "Android design > configured controls > Accordion selects the configured host unless the prop overrides it",
+        "Android design > configured controls > AdornedInput selects the configured host unless the prop overrides it",
         "Android design > configured controls > AlertDialog selects the configured host unless the prop overrides it",
         "Android design > configured controls > Button selects the configured host unless the prop overrides it",
         "Android design > configured controls > Card selects the configured host unless the prop overrides it",
@@ -11384,6 +12293,7 @@
       "tests/components/Design.native.test.tsx": [
         "iOS design > config creation snapshots the current platform choice",
         "iOS design > configured controls > Accordion selects the configured host unless the prop overrides it",
+        "iOS design > configured controls > AdornedInput selects the configured host unless the prop overrides it",
         "iOS design > configured controls > AlertDialog selects the configured host unless the prop overrides it",
         "iOS design > configured controls > Button selects the configured host unless the prop overrides it",
         "iOS design > configured controls > Card selects the configured host unless the prop overrides it",
@@ -11454,6 +12364,10 @@
         "an empty fitted dialog commits an explicit zero instead of waiting for missing content",
         "each presentation owner accepts one physical removal per window lifetime"
       ],
+      "tests/components/Direction.web.test.tsx": [
+        "preserves server direction overrides and adopts the document when hydrating",
+        "reads the page on first render and follows changes without an owner render"
+      ],
       "tests/components/DisabledActions.web.test.tsx": [
         "a controlled-closed tooltip never displaces the active member of a delay group",
         "a trigger can cancel keyboard navigation before its accordion handles the key",
@@ -11489,6 +12403,17 @@
       ],
       "tests/components/DividerStretch.native.test.tsx": [
         "a separator stretches across a centered column and a vertical one across a centered row"
+      ],
+      "tests/components/DragSession.native.test.tsx": [
+        "a failed pan still permits a tap but an interrupted one never commits",
+        "a native recognizer can take over before or after the responder is cancelled",
+        "the responder path releases on Back, a second contact or termination"
+      ],
+      "tests/components/Drawer.web.test.tsx": [
+        "RTL edge drag cancels on Escape and disabled closes the drawer",
+        "a drag on a nested editor belongs to that editor only",
+        "a refused opening or dismissal leaves the page mounted",
+        "system modal honors backdrop policy and returns focus on Escape"
       ],
       "tests/components/DrawnDirection.native.test.tsx": [
         "drawn iOS slider endpoints mirror the same inset at either end of a card",
@@ -11812,6 +12737,11 @@
         "first-invalid focus never activates the associated control",
         "ref removal and id changes immediately release an editor"
       ],
+      "tests/components/FieldInput.web.test.tsx": [
+        "a delayed controlled edit clears errors only after acceptance",
+        "a refused proposal can be requested again on a later edit",
+        "text editors preserve event targets, submit once and recover from disabled"
+      ],
       "tests/components/FieldLifetime.web.test.tsx": [
         "Field SSR links the real label, description and active error before registration",
         "Field keeps direct label and description references in authored order on updates",
@@ -11907,6 +12837,15 @@
         "native fieldset wraps literal runs in text hosts",
         "native horizontal fieldsets can wrap wide localized controls"
       ],
+      "tests/components/FilePicker.web.test.tsx": [
+        "discards a late choice after an owner edit or disable",
+        "ignores second launches and discards disabled and unmounted completions",
+        "onBlur validates the accepted controlled array on removal",
+        "removing the last required attachment directs Form validation to the chooser",
+        "shows friendly type hints and localized file sizes without changing the filters",
+        "submits one ordered array and never publishes a refused replacement",
+        "validates the whole selection in count, type and size order"
+      ],
       "tests/components/FillerInline.native.test.tsx": [
         "a hidden flex helper consumes no text inside an enclosing paragraph"
       ],
@@ -11934,7 +12873,10 @@
         "zero, oversized and unmeasured cells never cause negative or infinite spacing"
       ],
       "tests/components/FocusSelection.native.test.tsx": [
+        "a multiline placeholder identical to the label is spoken once on iPhone",
         "custom editors can own the selection operation",
+        "enlarged formatted editors wrap all digits and keep their keyboard and submit action",
+        "linked labels focus Field editors once and selection spans the displayed text",
         "selection is opt-in for a registered focusable",
         "selection uses the current controlled length and recycled default text",
         "the public input selects the current contents on request"
@@ -12764,6 +13706,12 @@
         "skips unsupported selection on email and reapplies the range when changing to text",
         "skips unsupported selection on number and reapplies the range when changing to text"
       ],
+      "tests/components/InputAdornments.web.test.tsx": [
+        "a registry input registers the decorated editor once and submits only its value",
+        "decorations stay out of typed Form values, including a refused edit",
+        "disabled fields and individually disabled actions cannot invoke the action",
+        "showing a password preserves the editor ref, selection and autofill hint"
+      ],
       "tests/components/InteractionMenu.android.test.tsx": [
         "Android text hosts honor disabled selection and preserve Material tracking",
         "same-style · Android accepts exactly one preview or row activation per context menu",
@@ -13125,6 +14073,15 @@
       "tests/components/MediaAlignment.android.test.tsx": [
         "fractional pixel density leaves absolute media aligned by its parent"
       ],
+      "tests/components/MediaPicker.web.test.tsx": [
+        "keeps the old Field value on denial or owner refusal",
+        "rejects an entire mixed batch when limited to photos and keeps read-only previews",
+        "shows accepted media and removes only the selected ID"
+      ],
+      "tests/components/MediaTextColor.native.test.tsx": [
+        "enlarged file rows keep the full name before the size",
+        "every media label, status, name, timer and transcript paints light text in dark mode"
+      ],
       "tests/components/MenuActions.native.test.tsx": [
         "Expo invokes both checkbox handlers and keeps the menu open",
         "SwiftUI distinguishes destructive checks and disables automatic dismissal on request",
@@ -13262,6 +14219,7 @@
         "preserves the English accessible names without a provider"
       ],
       "tests/components/MobileAutofill.native.test.tsx": [
+        "CodeInput advertises one-time codes on the editable field in both looks",
         "UIKit derives its content type from autofill and preserves an explicit content type"
       ],
       "tests/components/MobileEditor.native.test.tsx": [
@@ -13417,6 +14375,7 @@
         "a customized indicator retains its content on the drawn progress path",
         "a horizontal iOS field uses a plain editor with its visible caption",
         "a plain field label floats once in the Material editor and stays separate on iOS",
+        "an RTL avatar stack keeps the plus before the hidden member count in both looks",
         "an explicit input label or multiple editors preserve a separate caption",
         "custom row content stays interactive in the documented fallback",
         "drawn Tabs follow the device direction and honor local and provider overrides",
@@ -13760,6 +14719,7 @@
         "a disabled stack announces its action and state, preserving the selected trait",
         "a field forwards autofocus and honors its native override",
         "a modal stack sends its isolation flag to the native view and can clear it",
+        "a quiet Button keeps its transparent edge when disabled",
         "an authored native role takes precedence over the Button default and yields to an explicit role",
         "an explicit disabled state on a Button matches the inactive responder",
         "clipping scales unequal corners by one factor across every edge",
@@ -13768,6 +14728,8 @@
         "compact Button and stack keep the platform touch area in sheet content",
         "compact Button and stack keep the platform touch area in sheet-scroll content",
         "detached controls ignore queued native layout before reading geometry",
+        "field validation and inline draft errors use the same dark error text",
+        "field validation and inline draft errors use the same light error text",
         "fits rounded geometry for {\"borderStyle\":\"dotted\"} without adding a layout listener to a solid pill",
         "fits rounded geometry for {\"outlineStyle\":\"dotted\"} without adding a layout listener to a solid pill",
         "fits rounded geometry for {\"overflow\":\"scroll\"} without adding a layout listener to a solid pill",
@@ -14003,6 +14965,17 @@
       "tests/components/NestedFont.android.test.tsx": [
         "a nested Android system font clears the branded ancestor but a root retains exact numeric weights"
       ],
+      "tests/components/NumberField.web.test.tsx": [
+        "a refused proposal restores the accepted editor and Form value",
+        "an accepted draft follows a new locale and grouping preference without another edit",
+        "an incomplete draft blocks submit before blur and Escape restores the accepted value",
+        "converts RTL Arabic currency text to an exact three-place KWD value",
+        "enforces inclusive string bounds and recomputes a draft when limits change",
+        "invalid bounds or unsupported currency lock entry without editing the owner",
+        "keeps decimal strings exact, normalizes negative zero and clears to null",
+        "keeps localized edits and exact amounts when Intl lacks formatToParts",
+        "rejects ambiguous grouping and the wrong currency without rounding"
+      ],
       "tests/components/OptionalSheetPeer.native.test.tsx": [
         "the native UI barrel loads without the optional safe-area peer"
       ],
@@ -14069,6 +15042,13 @@
         "a large RTL carousel has one keyboard stop, five visible pages and localized values",
         "horizontal scrubbing keeps its original page when the five visible dots move"
       ],
+      "tests/components/Pagination.web.test.tsx": [
+        "clamps a shrinking total without notifying the owner and hides trivial ranges",
+        "keeps bounded links, modified clicks and refused requests independent",
+        "mirrors arrows and localizes digits in RTL",
+        "renders endpoints once and fills one-page gaps with numbers",
+        "restores focus to the new current page only when a focused page disappears"
+      ],
       "tests/components/PaintedSurfaces.native.test.tsx": [
         "VoiceOver can reach the spinner name on its accessible wrapper",
         "a gradient clips only the rounded fill, leaving keyboard focus visible (brush false)",
@@ -14115,6 +15095,31 @@
       "tests/components/PanelShadows.native.test.tsx": [
         "an unfilled panel casts a rectangular shadow on iOS",
         "the composable elevation facet retains its public shadow parameters"
+      ],
+      "tests/components/PhoneField.web.test.tsx": [
+        "Field validates the number, excludes disabled controls and submits RTL digits",
+        "an empty field changes dialling plan before handling a British trunk prefix",
+        "an owner can reject a pasted number without changing the accepted country",
+        "country names follow the locale and fall back to the short code",
+        "external number replacements change the dialling plan without emitting edits",
+        "local digits and international paste produce one canonical proposal per edit",
+        "normalizes initial values, external replacements and shared calling codes",
+        "recognizes international access codes and never appends extension digits"
+      ],
+      "tests/components/Picker.web.test.tsx": [
+        "a missing key stays unselected while loading",
+        "a refused choice leaves the accepted key in Form",
+        "a removed selection returns by key without an edit",
+        "a scroll that finishes before release settles once, ignoring corrections",
+        "a windowed inline list pins the active option before keyboard selection",
+        "an unavailable key is unselected in Form and returns after a reload",
+        "drawn inline choices skip disabled rows and keep a declined selection",
+        "duplicate and empty option keys are authoring errors",
+        "large wheel jumps to the last enabled choice with a bounded row count",
+        "loading and error keep the accepted summary and suspend choices",
+        "native keyboard scrolling settles without a drag and ignores corrections",
+        "platform wheel and inline choices keep unavailable rows disabled",
+        "the wheel mirrors arrows and announces localized positions"
       ],
       "tests/components/PlatformBehaviours.web.test.tsx": [
         "a local drag retains its identifier, and external text is ignored",
@@ -14577,6 +15582,11 @@
       "tests/components/PullToRefresh.native.test.tsx": [
         "a failed refresh reports only to the app, clears the busy state and allows retry"
       ],
+      "tests/components/QRCode.web.test.tsx": [
+        "hydrates the same local matrix without exposing the payload",
+        "keeps the quiet zone and exact payload for all correction levels",
+        "suppresses stale symbols and preserves the alternative"
+      ],
       "tests/components/RadioFocus.web.test.tsx": [
         "the forwarded group ref focuses its selected enabled radio"
       ],
@@ -14677,6 +15687,11 @@
         "one native slider and one native group stay inside a 160px card and reconcile edits",
         "vertical sliders use the native axis on Material and a rotated UISlider on UIKit"
       ],
+      "tests/components/Rating.web.test.tsx": [
+        "declined scores and clears leave the single submitted score unchanged",
+        "reconciles partial values silently and moves in logical order in RTL",
+        "required focuses the first choice and an accepted half star submits as a number"
+      ],
       "tests/components/ReaderFocus.android.test.tsx": [
         "Material reveal includes only mounted related choices with native context support set to false",
         "Material reveal includes only mounted related choices with native context support set to true",
@@ -14762,6 +15777,17 @@
         "web stylesheet updates preserve CSS as a text node",
         "writes the select scrollbar stylesheet through a text node"
       ],
+      "tests/components/ReorderableList.web.test.tsx": [
+        "a large RTL collection pins a moving item and speaks localized positions",
+        "a refused move never announces and loading or read-only ends pickup",
+        "keyboard moves cancel on Escape and stale drops cannot move refreshed data",
+        "moves only accepted orders, announces once and submits one normalized array"
+      ],
+      "tests/components/ResizablePanes.web.test.tsx": [
+        "honors both pixel minima, suspends when cramped and restores the preference",
+        "logical arrows and explicit sizing actions update one localized value",
+        "vertical movement ignores RTL, a refusal leaves the panes unchanged and disabled keeps content usable"
+      ],
       "tests/components/ResponderLifetime.web.test.tsx": [
         "URL-bearing anchors and their wrapped refs register the actual DOM element",
         "changing the host or hiding a captured responder terminates it and a revealed host accepts fresh input",
@@ -14794,6 +15820,17 @@
         "a tall drawn dialog scrolls inside the viewport",
         "an open modal context menu isolates its portal and releases the page on close",
         "an open modal menu isolates its portal and releases the page on close"
+      ],
+      "tests/components/RichText.web.test.tsx": [
+        "announces active formats and applies list and quote shortcuts to the current paragraph",
+        "handles owner refusal and accepted undo and redo in the real editor",
+        "keeps the RTL placeholder outside the document in both looks",
+        "links only to explicit http, https, mailto and tel addresses",
+        "pastes cleaned HTML through the editing engine and preserves only permitted protocols",
+        "renders only supported text and links from hostile markup in either viewer",
+        "renders the viewer without the optional package and explains how to enable editing",
+        "submits one cleaned HTML value, excluding disabled and empty required fields",
+        "validates link input and keeps the accepted document when editing is locked"
       ],
       "tests/components/RovingFocus.web.test.tsx": [
         "Shift+Tab takes the roving group out of the tab order before focus moves",
@@ -14859,7 +15896,8 @@
         "staggered hydration starts at the server rank then acquires a live slot"
       ],
       "tests/components/ScrollLayout.android.test.tsx": [
-        "a form can prevent edge stretch from intercepting the next tap without changing other scroll views"
+        "a form can prevent edge stretch from intercepting the next tap without changing other scroll views",
+        "a long Android reorder list scrolls without a tiny indicator beside its page controls"
       ],
       "tests/components/ScrollLayout.native.test.tsx": [
         "a named scrollport preserves control order and delivers scroll events without React commits",
@@ -15044,6 +16082,13 @@
       "tests/components/SheetViewport.web.test.tsx": [
         "retains the largest viewport without measuring layout on each sheet render",
         "the visible viewport follows the larger of layout and inner height without reading layout"
+      ],
+      "tests/components/SignaturePad.web.test.tsx": [
+        "a refused stroke, clear or method change preserves the accepted ink",
+        "accepts physical coordinates in RTL, ignores cancellation and undoes to null",
+        "an owner reset dismisses the old discard prompt and re-enables the pen",
+        "rejects a whole stroke at either budget while preserving endpoints",
+        "the typed method submits a discriminated value and requires confirmation to discard"
       ],
       "tests/components/Skeleton.native.test.tsx": [
         "circles and rectangles resolve their dimensions and nested theme colors",
@@ -15265,6 +16310,17 @@
         "keeps the active Popover trigger expanded when its owner vetoes closing",
         "preserves an edit when only the transition setting changes under most-recent-wins"
       ],
+      "tests/components/Stepper.web.test.tsx": [
+        "an uncontrolled edit is available to Form inside the change callback",
+        "refused proposals never change the form value",
+        "snaps from the minimum and keeps logical arrows in RTL",
+        "stops a hold after the first refused tick",
+        "submits the visible step when live bounds change without proposing an edit"
+      ],
+      "tests/components/Steps.web.test.tsx": [
+        "clamps completion and announces each step in source order in RTL",
+        "shows an indeterminate track while loading and preserves confirmed progress on error"
+      ],
       "tests/components/SubmenuState.native.test.tsx": [
         "an explicitly opened submenu takes priority over earlier default and remembered rows",
         "native submenu communicates controlled and default opening to the adapter"
@@ -15282,6 +16338,11 @@
         "conditional fill and interaction agree during hover",
         "conditional fill and interaction agree during press",
         "interactive surfaces respect an object-only style configuration"
+      ],
+      "tests/components/SwipeActionRow.web.test.tsx": [
+        "logical swipe only reveals, cancellation and vertical motion yield to scrolling",
+        "reveal, cancel, activate and recycle leave covered actions inaccessible",
+        "system fallback is bypassed when locked and read-only navigation remains available"
       ],
       "tests/components/SwitchBinding.web.test.tsx": [
         "a measurement-only switch ref is not a DOM button",
@@ -15589,6 +16650,10 @@
         "theme classes under a server-guessed scheme > pinning is cumulative through descendants",
         "theme classes under a server-guessed scheme > pins even when the name resolves to the one the parent already has"
       ],
+      "tests/components/Timeline.web.test.tsx": [
+        "preserves the order of 200 events and formats dates without a progress bar",
+        "reports errors before loading and allows the owner to retry"
+      ],
       "tests/components/Toast.native.test.tsx": [
         "Toast native context > gives the native viewport room for absolute toast items",
         "Toast native context > keeps the close label from a scoped catalog through the native portal fallback",
@@ -15790,6 +16855,14 @@
         "mounted controls reflow at AX5 fontSize, retain their actions and restore the default layout",
         "mounted controls reflow at AX5 zoom, retain their actions and restore the default layout"
       ],
+      "tests/components/Tree.web.test.tsx": [
+        "allows RTL traversal in a read-only tree and restores focus after an owner collapse",
+        "ignores a late child while its branch is closed and keeps siblings usable after failure",
+        "keeps the accepted single ID and expansion when both proposals are refused",
+        "prioritizes whole-tree errors and keeps accepted IDs through loading and empty results",
+        "reaches the last of twenty thousand nested nodes without recursing or following a cycle",
+        "validates one ordered value and submits selected children even when collapsed"
+      ],
       "tests/components/TypeScale.native.test.tsx": [
         "a larger paragraph font removes stale default leading",
         "a partial custom face cannot inherit unrelated body leading",
@@ -15830,6 +16903,14 @@
         "v6 default component size on native > an enlarged field grows above its target and an unsized field keeps its authored frame",
         "v6 default component size on native > keeps Tailwind numeric tokens",
         "v6 default component size on native > renders usable Button and Input geometry around the default type"
+      ],
+      "tests/components/VideoPlayer.web.test.tsx": [
+        "a null source retains its poster and transcript but no playback controls",
+        "clamps pending seeks and reports one end per play",
+        "leaves system controls above the poster and rejects late fullscreen edits",
+        "never resumes from the background or source loss without a fresh play action",
+        "respects owner refusal and latches interruptions",
+        "restores refused system controls without treating buffering or acknowledgements as edits"
       ],
       "tests/components/WebView.web.test.tsx": [
         "URI-only navigation embeds a same-origin page directly when no document transport is supplied",
@@ -16885,17 +17966,38 @@
         "published entry 'thestralui/animations/motion' resolves its declared targets",
         "published entry 'thestralui/animations/reanimated' resolves its declared targets",
         "published entry 'thestralui/animations/rn' resolves its declared targets",
+        "published entry 'thestralui/audio-player' resolves its declared targets",
+        "published entry 'thestralui/audio-player/expo' resolves its declared targets",
         "published entry 'thestralui/avatar' resolves its declared targets",
+        "published entry 'thestralui/avatar-group' resolves its declared targets",
         "published entry 'thestralui/button' resolves its declared targets",
+        "published entry 'thestralui/calendar' resolves its declared targets",
         "published entry 'thestralui/card' resolves its declared targets",
+        "published entry 'thestralui/carousel' resolves its declared targets",
+        "published entry 'thestralui/chart' resolves its declared targets",
+        "published entry 'thestralui/chart/same-style' resolves its declared targets",
         "published entry 'thestralui/checkbox' resolves its declared targets",
+        "published entry 'thestralui/code-input' resolves its declared targets",
         "published entry 'thestralui/collapsible' resolves its declared targets",
+        "published entry 'thestralui/color-picker' resolves its declared targets",
+        "published entry 'thestralui/color-picker/same-style' resolves its declared targets",
+        "published entry 'thestralui/combobox' resolves its declared targets",
+        "published entry 'thestralui/command-palette' resolves its declared targets",
         "published entry 'thestralui/compiled' resolves its declared targets",
+        "published entry 'thestralui/data-table' resolves its declared targets",
+        "published entry 'thestralui/date-picker' resolves its declared targets",
+        "published entry 'thestralui/date-picker/same-style' resolves its declared targets",
+        "published entry 'thestralui/date-range-picker' resolves its declared targets",
         "published entry 'thestralui/dialog' resolves its declared targets",
         "published entry 'thestralui/dom' resolves its declared targets",
+        "published entry 'thestralui/drawer' resolves its declared targets",
         "published entry 'thestralui/facets' resolves its declared targets",
         "published entry 'thestralui/field' resolves its declared targets",
+        "published entry 'thestralui/file-picker' resolves its declared targets",
+        "published entry 'thestralui/file-picker/expo' resolves its declared targets",
         "published entry 'thestralui/form' resolves its declared targets",
+        "published entry 'thestralui/gauge' resolves its declared targets",
+        "published entry 'thestralui/gauge/same-style' resolves its declared targets",
         "published entry 'thestralui/gesture-handler' resolves its declared targets",
         "published entry 'thestralui/glass' resolves its declared targets",
         "published entry 'thestralui/glass/action' resolves its declared targets",
@@ -16913,39 +18015,62 @@
         "published entry 'thestralui/label' resolves its declared targets",
         "published entry 'thestralui/linear-gradient' resolves its declared targets",
         "published entry 'thestralui/list-item' resolves its declared targets",
+        "published entry 'thestralui/media-picker' resolves its declared targets",
+        "published entry 'thestralui/media-picker/expo' resolves its declared targets",
         "published entry 'thestralui/menu' resolves its declared targets",
         "published entry 'thestralui/native' resolves its declared targets",
+        "published entry 'thestralui/number-field' resolves its declared targets",
         "published entry 'thestralui/package.json' resolves its declared targets",
+        "published entry 'thestralui/pagination' resolves its declared targets",
         "published entry 'thestralui/performance' resolves its declared targets",
+        "published entry 'thestralui/phone-field' resolves its declared targets",
+        "published entry 'thestralui/picker' resolves its declared targets",
+        "published entry 'thestralui/picker/same-style' resolves its declared targets",
         "published entry 'thestralui/popover' resolves its declared targets",
         "published entry 'thestralui/presets/v5' resolves its declared targets",
         "published entry 'thestralui/presets/v5-subtle' resolves its declared targets",
         "published entry 'thestralui/presets/v6' resolves its declared targets",
         "published entry 'thestralui/progress' resolves its declared targets",
         "published entry 'thestralui/provider' resolves its declared targets",
+        "published entry 'thestralui/qr-code' resolves its declared targets",
         "published entry 'thestralui/radio-group' resolves its declared targets",
+        "published entry 'thestralui/rating' resolves its declared targets",
         "published entry 'thestralui/react-native-web' resolves its declared targets",
+        "published entry 'thestralui/reorderable-list' resolves its declared targets",
         "published entry 'thestralui/reset.css' resolves its declared targets",
+        "published entry 'thestralui/resizable-panes' resolves its declared targets",
+        "published entry 'thestralui/rich-text' resolves its declared targets",
+        "published entry 'thestralui/rich-text/viewer' resolves its declared targets",
         "published entry 'thestralui/scroll-view' resolves its declared targets",
         "published entry 'thestralui/select' resolves its declared targets",
         "published entry 'thestralui/separator' resolves its declared targets",
         "published entry 'thestralui/shapes' resolves its declared targets",
         "published entry 'thestralui/sheet' resolves its declared targets",
+        "published entry 'thestralui/signature-pad' resolves its declared targets",
         "published entry 'thestralui/slider' resolves its declared targets",
         "published entry 'thestralui/spacer' resolves its declared targets",
         "published entry 'thestralui/spinner' resolves its declared targets",
         "published entry 'thestralui/stack' resolves its declared targets",
+        "published entry 'thestralui/stepper' resolves its declared targets",
+        "published entry 'thestralui/stepper/same-style' resolves its declared targets",
+        "published entry 'thestralui/steps' resolves its declared targets",
         "published entry 'thestralui/styling' resolves its declared targets",
         "published entry 'thestralui/surface' resolves its declared targets",
+        "published entry 'thestralui/swipe-action-row' resolves its declared targets",
+        "published entry 'thestralui/swipe-action-row/same-style' resolves its declared targets",
         "published entry 'thestralui/switch' resolves its declared targets",
         "published entry 'thestralui/tabs' resolves its declared targets",
         "published entry 'thestralui/tailwind' resolves its declared targets",
         "published entry 'thestralui/text' resolves its declared targets",
         "published entry 'thestralui/theme-persistence' resolves its declared targets",
+        "published entry 'thestralui/timeline' resolves its declared targets",
         "published entry 'thestralui/toast' resolves its declared targets",
         "published entry 'thestralui/toggle-group' resolves its declared targets",
         "published entry 'thestralui/tooltip' resolves its declared targets",
+        "published entry 'thestralui/tree' resolves its declared targets",
         "published entry 'thestralui/unstyled' resolves its declared targets",
+        "published entry 'thestralui/video-player' resolves its declared targets",
+        "published entry 'thestralui/video-player/expo' resolves its declared targets",
         "published entry 'thestralui/visually-hidden' resolves its declared targets",
         "published entry 'thestralui/web' resolves its declared targets"
       ],
@@ -17356,17 +18481,38 @@
         "loads the native thestralui/animations/motion entry in isolation",
         "loads the native thestralui/animations/reanimated entry in isolation",
         "loads the native thestralui/animations/rn entry in isolation",
+        "loads the native thestralui/audio-player entry in isolation",
+        "loads the native thestralui/audio-player/expo entry in isolation",
         "loads the native thestralui/avatar entry in isolation",
+        "loads the native thestralui/avatar-group entry in isolation",
         "loads the native thestralui/button entry in isolation",
+        "loads the native thestralui/calendar entry in isolation",
         "loads the native thestralui/card entry in isolation",
+        "loads the native thestralui/carousel entry in isolation",
+        "loads the native thestralui/chart entry in isolation",
+        "loads the native thestralui/chart/same-style entry in isolation",
         "loads the native thestralui/checkbox entry in isolation",
+        "loads the native thestralui/code-input entry in isolation",
         "loads the native thestralui/collapsible entry in isolation",
+        "loads the native thestralui/color-picker entry in isolation",
+        "loads the native thestralui/color-picker/same-style entry in isolation",
+        "loads the native thestralui/combobox entry in isolation",
+        "loads the native thestralui/command-palette entry in isolation",
         "loads the native thestralui/compiled entry in isolation",
+        "loads the native thestralui/data-table entry in isolation",
+        "loads the native thestralui/date-picker entry in isolation",
+        "loads the native thestralui/date-picker/same-style entry in isolation",
+        "loads the native thestralui/date-range-picker entry in isolation",
         "loads the native thestralui/dialog entry in isolation",
         "loads the native thestralui/dom entry in isolation",
+        "loads the native thestralui/drawer entry in isolation",
         "loads the native thestralui/facets entry in isolation",
         "loads the native thestralui/field entry in isolation",
+        "loads the native thestralui/file-picker entry in isolation",
+        "loads the native thestralui/file-picker/expo entry in isolation",
         "loads the native thestralui/form entry in isolation",
+        "loads the native thestralui/gauge entry in isolation",
+        "loads the native thestralui/gauge/same-style entry in isolation",
         "loads the native thestralui/gesture-handler entry in isolation",
         "loads the native thestralui/glass entry in isolation",
         "loads the native thestralui/glass/action entry in isolation",
@@ -17384,37 +18530,60 @@
         "loads the native thestralui/label entry in isolation",
         "loads the native thestralui/linear-gradient entry in isolation",
         "loads the native thestralui/list-item entry in isolation",
+        "loads the native thestralui/media-picker entry in isolation",
+        "loads the native thestralui/media-picker/expo entry in isolation",
         "loads the native thestralui/menu entry in isolation",
         "loads the native thestralui/native entry in isolation",
+        "loads the native thestralui/number-field entry in isolation",
+        "loads the native thestralui/pagination entry in isolation",
         "loads the native thestralui/performance entry in isolation",
+        "loads the native thestralui/phone-field entry in isolation",
+        "loads the native thestralui/picker entry in isolation",
+        "loads the native thestralui/picker/same-style entry in isolation",
         "loads the native thestralui/popover entry in isolation",
         "loads the native thestralui/presets/v5 entry in isolation",
         "loads the native thestralui/presets/v5-subtle entry in isolation",
         "loads the native thestralui/presets/v6 entry in isolation",
         "loads the native thestralui/progress entry in isolation",
         "loads the native thestralui/provider entry in isolation",
+        "loads the native thestralui/qr-code entry in isolation",
         "loads the native thestralui/radio-group entry in isolation",
+        "loads the native thestralui/rating entry in isolation",
         "loads the native thestralui/react-native-web entry in isolation",
+        "loads the native thestralui/reorderable-list entry in isolation",
+        "loads the native thestralui/resizable-panes entry in isolation",
+        "loads the native thestralui/rich-text entry in isolation",
+        "loads the native thestralui/rich-text/viewer entry in isolation",
         "loads the native thestralui/scroll-view entry in isolation",
         "loads the native thestralui/select entry in isolation",
         "loads the native thestralui/separator entry in isolation",
         "loads the native thestralui/shapes entry in isolation",
         "loads the native thestralui/sheet entry in isolation",
+        "loads the native thestralui/signature-pad entry in isolation",
         "loads the native thestralui/slider entry in isolation",
         "loads the native thestralui/spacer entry in isolation",
         "loads the native thestralui/spinner entry in isolation",
         "loads the native thestralui/stack entry in isolation",
+        "loads the native thestralui/stepper entry in isolation",
+        "loads the native thestralui/stepper/same-style entry in isolation",
+        "loads the native thestralui/steps entry in isolation",
         "loads the native thestralui/styling entry in isolation",
         "loads the native thestralui/surface entry in isolation",
+        "loads the native thestralui/swipe-action-row entry in isolation",
+        "loads the native thestralui/swipe-action-row/same-style entry in isolation",
         "loads the native thestralui/switch entry in isolation",
         "loads the native thestralui/tabs entry in isolation",
         "loads the native thestralui/tailwind entry in isolation",
         "loads the native thestralui/text entry in isolation",
         "loads the native thestralui/theme-persistence entry in isolation",
+        "loads the native thestralui/timeline entry in isolation",
         "loads the native thestralui/toast entry in isolation",
         "loads the native thestralui/toggle-group entry in isolation",
         "loads the native thestralui/tooltip entry in isolation",
+        "loads the native thestralui/tree entry in isolation",
         "loads the native thestralui/unstyled entry in isolation",
+        "loads the native thestralui/video-player entry in isolation",
+        "loads the native thestralui/video-player/expo entry in isolation",
         "loads the native thestralui/visually-hidden entry in isolation",
         "loads the native thestralui/web entry in isolation"
       ],

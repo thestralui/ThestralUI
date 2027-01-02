@@ -18,6 +18,26 @@ const test = base.extend({
   },
 })
 
+test('phone example fits a narrow preview after changing regions', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/components/phone-field/')
+  const preview = page.locator('#live-example')
+  await preview.getByRole('textbox', { name: 'Mobile number' }).fill('+44 20 7946 0958')
+  await expect(preview).toContainText('International value +442079460958')
+  expect(await preview.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(
+    true
+  )
+})
+
+test('shipment example submits directly from an edited currency', async ({ page }) => {
+  await page.goto('/components/number-field/')
+  const preview = page.locator('#live-example')
+  await preview.getByRole('textbox', { name: 'Weight (kg)' }).fill('2.75')
+  await preview.getByRole('textbox', { name: 'Insured value (INR)' }).fill('25.80')
+  await preview.getByRole('button', { name: 'Review shipment' }).click()
+  await expect(preview).toContainText('2.75 kg insured for INR 25.80')
+})
+
 const contracts = new URL('../../docs/components/public/', import.meta.url)
 for (const id of readdirSync(contracts)) {
   test(id + ' renders its live example', async ({ page }) => {
@@ -27,6 +47,41 @@ for (const id of readdirSync(contracts)) {
     await expect.poll(() => preview.ariaSnapshot()).toMatch(/\S/)
   })
 }
+
+test('a narrow invoice preview follows color preference without losing selection', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/components/data-table/')
+  const preview = page.locator('#live-example')
+  const selected = preview.getByText('Selected for export: 1')
+  await preview.getByRole('checkbox', { name: /A-18/ }).click()
+  await expect(selected).toBeVisible()
+  const color = () => selected.evaluate((text) => getComputedStyle(text).color)
+  const light = await color()
+  const fits = () => preview.evaluate((box) => box.scrollWidth <= box.clientWidth)
+  await expect.poll(fits).toBe(true)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(preview).toHaveCSS('color-scheme', 'dark')
+  await expect.poll(color).not.toBe(light)
+  await expect(selected).toBeVisible()
+  await expect.poll(fits).toBe(true)
+})
+
+test('only pages with the rich text editor load its stylesheet', async ({ page }) => {
+  const sheet = page.locator(
+    'link[rel="stylesheet"][href="/assets/examples/rich-text.css"]'
+  )
+  for (const route of ['/components/rich-text/', '/docs/components/rich-text/']) {
+    await page.goto(route)
+    await expect(sheet).toHaveCount(1)
+    await expect(page.locator('#live-example .eti-editor')).toHaveCSS('display', 'flex')
+  }
+  await page.goto('/components/calendar/')
+  await expect(page.locator('#live-example').getByRole('group').first()).toBeVisible()
+  await expect(sheet).toHaveCount(0)
+})
 
 test('FastList recycles rows as the live reference scrolls', async ({ page }) => {
   await page.goto('/docs/components/fast-list/')

@@ -34,7 +34,13 @@
       "path": "packages/integrations/environment/safe-area-context"
     },
     {
+      "path": "packages/integrations/input/enriched-html"
+    },
+    {
       "path": "packages/integrations/input/gesture-handler"
+    },
+    {
+      "path": "packages/integrations/input/libphonenumber-js"
     },
     {
       "path": "packages/integrations/motion/motion"
@@ -53,6 +59,9 @@
     },
     {
       "path": "packages/integrations/rendering/react-native-svg"
+    },
+    {
+      "path": "packages/integrations/rendering/uqr"
     },
     {
       "path": "packages/integrations/styling/nitro-style-engine"

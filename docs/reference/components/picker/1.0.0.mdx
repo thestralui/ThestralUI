@@ -1,0 +1,74 @@
+---
+title: Picker
+name: picker
+description: Choose a single option from a menu, wheel or inline list.
+component: Picker
+package: picker
+---
+
+Choose a single option from a menu, wheel or inline list.
+
+<LiveExample name="picker" />
+
+[View the example source and prop types](/components/picker/).
+
+## Keep stable option values
+
+```tsx
+import { Picker, type PickerOption } from 'thestralui/picker'
+
+const seats: PickerOption[] = [
+  { value: 'window', label: 'Window' },
+  { value: 'middle', label: 'Middle', disabled: true },
+  { value: 'aisle', label: 'Aisle' },
+]
+
+export function Seat() {
+  return <Picker label="Seat" presentation="wheel" options={seats} defaultValue="aisle" />
+}
+```
+
+Each option has a unique nonempty string `value`, a visible `label`, and optional `disabled` and `testID` properties. The first enabled option is the default. Use an empty string for no selection. If a controlled key disappears, Picker shows a prompt until that key returns. Changing a label never changes the submitted key.
+
+The shared wheel supports arrow keys, Home, End and typing a label prefix. Disabled choices stay visible and are skipped during selection. Long labels can use a scrollable list. For the shared look on every platform, import from `thestralui/picker/same-style`.
+
+## Form values
+
+Import `Picker` and `PickerProps` from `thestralui/picker`. Inside
+[Field](/docs/components/field/), Form submits a single `string` value under
+the Field name. For a controlled field, update `value` when you accept a
+proposal. Only an accepted value reaches the form.
+
+## API reference
+
+### Picker
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the control.' },
+    { name: 'options', type: 'readonly PickerOption[]', required: true, description: 'Available choices in display order.' },
+    { name: 'presentation', type: "'menu' | 'wheel' | 'inline'", description: 'Menu by default.' },
+    { name: 'fullWidth', type: 'boolean', description: 'Stretch the trigger to the available width.' },
+    { name: 'androidInlineColumns', type: '1 | 2', description: 'Maximum number of columns in the Android inline list. Defaults to one.' },
+    { name: 'inlineIndicator', type: "'checkmark' | 'radio'", description: 'Mark the selected row with a checkmark by default.' },
+    { name: 'loading', type: 'boolean', description: 'Keep the last selection visible while loading.' },
+    { name: 'error', type: 'string', description: 'Show an error and block edits.' },
+    { name: 'emptyText', type: 'string', description: 'Message when no choices are available.' },
+    { name: 'value', type: 'string', description: 'Accepted value in controlled use.' },
+    { name: 'defaultValue', type: 'string', description: 'Initial value in uncontrolled use.' },
+    { name: 'onValueChange', type: '(next: string) => void', description: 'Receive the proposed value from a user edit.' },
+    { name: 'name', type: 'string', description: 'Field name when no parent supplies one.' },
+    { name: 'required', type: 'boolean', description: 'Require a value during Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Block edits and exclude the value from submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the value in the form and prevent changes.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when interaction begins.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when interaction ends.' },
+    { name: 'native', type: 'NativeValue', description: 'Use platform controls with true or the shared look with false. Phones follow app settings. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Layout direction.' },
+    { name: 'locale', type: 'string', description: 'Language tag for formatting and announcements.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the control.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Identifier for interaction tests.' },
+  ]}
+/>

@@ -263,7 +263,10 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
       // even when visibility is unchanged.
       val showDisclosure = disclosure && icon != 0
       if (showDisclosure && (!control.isCloseIconVisible || old?.systemImage != next.systemImage)) {
-        control.setCloseIconResource(icon)
+        // A filter chip uses the filled Material dropdown marker for its menu.
+        control.setCloseIconResource(
+          if (next.systemImage == "chevron.down") R.drawable.thestral_arrow_drop_down else icon
+        )
       }
       if (control.isCloseIconVisible != showDisclosure) control.isCloseIconVisible = showDisclosure
       control.isChecked = next.selected

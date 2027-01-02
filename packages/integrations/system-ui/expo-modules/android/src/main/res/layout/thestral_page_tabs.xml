@@ -2,6 +2,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@android:color/transparent"
     app:tabMode="fixed"
     app:tabMinWidth="0dp"
     app:tabPadding="0dp"

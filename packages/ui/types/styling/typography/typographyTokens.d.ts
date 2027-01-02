@@ -38,6 +38,13 @@ export interface TypographyOptions {
     scale?: number;
     roles?: Partial<Record<TypographyRole, Partial<RoleDefinition>>>;
 }
+export declare function typographyMetrics(name: TypographyRole, options: TypographyOptions): {
+    override: Partial<RoleDefinition> | undefined;
+    entry: RoleDefinition;
+    target: Platform;
+    scale: number;
+    authoredSize: number;
+};
 /** The preview factor changes the base metrics. The OS user preference still applies once. */
 export declare function getTypography(name: TypographyRole, options?: TypographyOptions, layout?: 'compactTab' | 'choice' | 'insetChoice' | 'preview'): {
     family: string;

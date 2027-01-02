@@ -41,6 +41,7 @@ import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -316,6 +317,7 @@ class MaterialComponentsTest {
       host.fit(160, 72)
       val row = host.getChildAt(0)
       assertEquals(host.width, row.width)
+      assertNull(row.background)
       assertTrue(row.foreground is RippleDrawable)
       assertTrue(row.isClickable)
       assertEquals("Inbox, Unread", row.contentDescription)
@@ -341,6 +343,7 @@ class MaterialComponentsTest {
         View.MeasureSpec.makeMeasureSpec(desired, View.MeasureSpec.EXACTLY))
       host.layout(0, 0, host.measuredWidth, desired)
       val labels = row.allViews.filterIsInstance<MaterialTextView>().toList()
+      assertTrue(labels.all { it.textAlignment == View.TEXT_ALIGNMENT_VIEW_START })
       assertTrue(labels.first().lineCount > 1)
       assertTrue(labels.sumOf { it.height } <= host.height)
       config.disabled = true

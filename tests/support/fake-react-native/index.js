@@ -79,12 +79,14 @@ const Keyboard = {
   removeAllListeners: () => {},
   dismiss: () => {},
 }
-const useWindowDimensions = () => ({
+// React's external store needs the same snapshot until a dimensions change.
+const windowDimensions = {
   width: 1024,
   height: 768,
   scale: 2,
   fontScale: 1,
-})
+}
+const useWindowDimensions = () => windowDimensions
 const PanResponder = {
   create: (handlers) => ({ panHandlers: handlers }),
 }
@@ -153,7 +155,7 @@ function proxyWorm() {
       PixelRatio,
       processColor: (color) => color,
       Dimensions: {
-        get: () => ({ width: 1024, height: 768, scale: 2, fontScale: 1 }),
+        get: () => windowDimensions,
         addEventListener: () => ({ remove: () => {} }),
       },
       useWindowDimensions,

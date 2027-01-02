@@ -7,20 +7,6 @@ export const variants =
 export const accessibility =
   'Field.Label names the input and Field.Description supplies the hint. An error should tell the reader how to fix the value.'
 
-function WaypointInput() {
-  const { ariaProps, name, onChange, onBlur, onFocus } = Field.useFieldControl()
-  return (
-    <Input
-      {...ariaProps}
-      name={name}
-      required
-      onChangeText={onChange}
-      onFocus={onFocus}
-      onBlur={() => onBlur()}
-    />
-  )
-}
-
 export default function Example() {
   return (
     <Field
@@ -32,7 +18,7 @@ export default function Example() {
       gap={6}
     >
       <Field.Label>Waypoint name</Field.Label>
-      <WaypointInput />
+      <Input required />
       <Field.Description>Use the name printed on the trail marker.</Field.Description>
       <Field.Error />
     </Field>

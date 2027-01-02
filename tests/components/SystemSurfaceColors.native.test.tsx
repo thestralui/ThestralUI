@@ -46,24 +46,25 @@ test('iOS cells and cards use the current palette and reject unreadable color pa
   const scene = (name: 'dark' | 'dark_muted' | 'light') => (
     <ThestralUIProvider config={config} defaultTheme={name}>
       <SystemListItem title="Profile" subtitle="Description" />
-      <SystemCard variant="filled" testID="card" />
+      <SystemCard variant="filled" testID="card">
+        <SystemListItem title="Settings" />
+      </SystemCard>
     </ThestralUIProvider>
   )
   const page = render(scene('dark'))
   const colors = () => {
-    const { configuration } = page.UNSAFE_root.findByType(
-      'SystemListItemView' as never
-    ).props
+    const [plain, nested] = page.UNSAFE_root.findAllByType('SystemListItemView' as never)
+    expect(plain.props.configuration.rowBackground).toBe(0)
+    expect(nested.props.configuration.rowBackground).toBe(0)
     const card = page.UNSAFE_root.find(
       (node) => typeof node.type === 'string' && node.props.testID === 'card'
     )
     return {
-      ...configuration,
+      ...plain.props.configuration,
       card: Object.assign({}, ...[card.props.style].flat(Infinity)).backgroundColor,
     }
   }
   expect(colors()).toMatchObject({
-    rowBackground: 0xff193052,
     rowForeground: 0xfff0f4ff,
     rowSecondary: 0xffb6c7ee,
     card: '#193052',
@@ -71,14 +72,12 @@ test('iOS cells and cards use the current palette and reject unreadable color pa
   page.rerender(scene('light'))
   const light = colors()
   expect(light.card).toEqual({ semantic: ['secondarySystemGroupedBackgroundColor'] })
-  expect(light).not.toHaveProperty('rowBackground')
   expect(light).not.toHaveProperty('rowForeground')
   expect(light).not.toHaveProperty('rowSecondary')
 
   page.rerender(scene('dark_muted'))
   const muted = colors()
   expect(muted).toMatchObject({
-    rowBackground: 0xff303030,
     rowForeground: 0xffffffff,
     card: '#303030',
   })

@@ -1,0 +1,92 @@
+---
+title: Stepper
+name: stepper
+description: Adjust a bounded quantity with plus and minus buttons.
+component: Stepper
+package: stepper
+---
+
+Use Stepper when people can reach the quantity they need in a few taps.
+For a reservation, start at two guests and limit the party to twelve.
+
+<LiveExample name="stepper" />
+
+[View the example source and prop types](/components/stepper/).
+
+## Set the limits
+
+Import `Stepper` and its `StepperProps` type from `thestralui/stepper`.
+Set `defaultValue` for an initial quantity. To control the quantity, pass
+`value` and accept changes in `onValueChange`.
+
+```tsx
+import { useState } from 'react'
+import { Field } from 'thestralui'
+import { Stepper } from 'thestralui/stepper'
+
+export function Reservation() {
+  const [guests, setGuests] = useState(2)
+  return (
+    <Field name="guests" gap={8}>
+      <Field.Label>Guests</Field.Label>
+      <Stepper label="Guests" min={1} max={12} value={guests} onValueChange={setGuests} />
+    </Field>
+  )
+}
+```
+
+Steps start at `min`. With `min={1}`, `max={8}` and `step={2}`, the available
+values are 1, 3, 5 and 7. The plus button stops at 7. You can also use
+fractional steps such as `0.5`. A missing or nonfinite value starts at the
+minimum. An invalid step defaults to 1.
+
+[Field](/docs/components/field/) submits the accepted number, including zero.
+If your app declines a proposed change by keeping `value` unchanged, the form
+keeps its previous number. Set `readOnly` while saving to keep the quantity
+in the form, or `disabled` to exclude it.
+
+## Interaction and accessibility
+
+The shared buttons repeat when held. Release the button or move away to stop.
+On the web, Up increases and Down decreases the quantity. Left and Right
+follow the layout direction. Home and End jump to the first and last
+available values.
+
+Use a short `label` that names the quantity. Set `locale` to format the number
+and `direction` to lay out the buttons. Translate the button names with
+`stepper.increase`, `stepper.decrease`, `stepper.increaseNative` and
+`stepper.decreaseNative` in `MessageProvider`. Keep the `{label}` placeholder.
+
+Stepper follows your app's design on phones and uses the shared buttons by
+default on the web. For the shared look on every platform, import `Stepper`
+from `thestralui/stepper/same-style`. That entry omits the `native` prop.
+
+## API reference
+
+### Stepper
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the quantity and its actions.' },
+    { name: 'min', type: 'number', description: 'First available value. Defaults to 0.' },
+    { name: 'max', type: 'number', description: 'Inclusive upper limit. Defaults to 100.' },
+    { name: 'step', type: 'number', description: 'Positive distance between values. Defaults to 1.' },
+    { name: 'showValue', type: 'boolean', description: 'Show the current number. Defaults to true.' },
+    { name: 'value', type: 'number', description: 'Controlled quantity, snapped to the nearest available step.' },
+    { name: 'defaultValue', type: 'number', description: 'Initial uncontrolled quantity. Defaults to min.' },
+    { name: 'onValueChange', type: '(next: number) => void', description: 'Receive a proposed quantity after a user action.' },
+    { name: 'name', type: 'string', description: 'Control name. An enclosing Field supplies its own name.' },
+    { name: 'required', type: 'boolean', description: 'Mark the field as required. Zero is a valid quantity.' },
+    { name: 'disabled', type: 'boolean', description: 'Block changes and omit the quantity from Form submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Block changes and keep the quantity in the form.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when the control gains focus.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when focus leaves the control.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose system controls with true or shared buttons with false.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Button order and horizontal arrow direction.' },
+    { name: 'locale', type: 'string', description: 'Language tag for formatting the quantity.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the number.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Test identifier for the control.' },
+  ]}
+/>

@@ -1,0 +1,43 @@
+---
+title: AvatarGroup
+name: avatar-group
+description: Show a short row of people and let readers reveal the rest.
+component: AvatarGroup
+package: avatar-group
+---
+
+Show a short row of people and let readers reveal the rest.
+
+<LiveExample name="avatar-group" />
+
+[View the example source and prop types](/components/avatar-group/).
+
+Import `AvatarGroup` and `AvatarPerson` from `thestralui/avatar-group`.
+Provide a stable ID, a full accessible name and initials chosen by the person
+for each member. A missing or failed photo leaves the initials visible. Large
+text switches the row to a list of names.
+
+Only the first three people load by default. The last circle shows the remaining
+count, for example `+2`. Use `showAll` to open your
+directory or increase `limit` in place. The group stays unchanged until you
+update it. For a translated screen reader label pass `more` a function that formats the
+remaining count with the right plural form. An empty group renders nothing.
+
+## API reference
+
+### AvatarGroup
+
+<PropsTable
+  data={[
+    { name: 'people', type: "readonly AvatarPerson[]", required: true, description: "Ordered people with id, name, initials and optional uri." },
+    { name: 'limit', type: "number", description: "Maximum shown. Defaults to three with a minimum of one." },
+    { name: 'showAll', type: "() => void", required: true, description: "Request the complete list." },
+    { name: 'more', type: "(remaining: number) => string", description: "Translate the accessible name of the count button." },
+    { name: 'disabled', type: "boolean", description: "Disable the overflow action while keeping names readable." },
+    { name: 'native', type: "NativeValue", description: "Use the platform look with true or the shared drawing with false. Phones follow the app design and browsers default to the shared look." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Override the inherited layout direction." },
+    { name: 'locale', type: "string", description: "Language tag for formatting numbers or dates." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+    { name: 'style', type: "StyleProp<ViewStyle>", description: "Style the outer container." },
+  ]}
+/>

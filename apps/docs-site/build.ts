@@ -57,11 +57,19 @@ export async function buildSite(output = join(site, 'dist')) {
       }),
     ])
     const pages = renderPages(examples, references)
-    const files = new Set(
-      Object.keys(bundle.metafile.outputs).map(
-        (file) => '/' + relative(stage, join(site, file))
-      )
-    )
+    const assetPath = (file: string) => '/' + relative(stage, join(site, file))
+    const files = new Set(Object.keys(bundle.metafile.outputs).map(assetPath))
+    // esbuild extracts imported CSS. Link it only where the corresponding
+    // example runs, including reference pages that embed the example.
+    for (const [file, output] of Object.entries(bundle.metafile.outputs)) {
+      if (!output.entryPoint || !output.cssBundle) continue
+      const script = `src="${assetPath(file)}"`
+      const link = `<link rel="stylesheet" href="${assetPath(output.cssBundle)}"/>`
+      for (const [path, html] of pages) {
+        if (html.includes(script))
+          pages.set(path, html.replace('</head>', link + '</head>'))
+      }
+    }
     for (const name of ['site.css', 'site.js']) {
       await cp(join(site, name), join(assets, name))
       files.add('/assets/' + name)

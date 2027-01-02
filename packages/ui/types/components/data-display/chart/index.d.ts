@@ -1,2 +1,2 @@
-export * from './chart.parts.js';
+export { Chart } from './chart.parts.js';
 //# sourceMappingURL=index.d.ts.map

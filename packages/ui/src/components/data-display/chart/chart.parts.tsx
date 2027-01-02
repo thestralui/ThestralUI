@@ -26,6 +26,9 @@ const chartCSS = `
 .t-content-chart [role=table], .t-content-chart .chart-summary { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
 `
 
+// The adaptive look uses the common vector drawing on the web.
+export const SystemPlot = undefined
+
 export function Chart(props: ChartProps) {
   const messages = useMessages()
   const summaryID = useId()

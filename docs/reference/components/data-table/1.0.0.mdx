@@ -1,0 +1,93 @@
+---
+title: DataTable
+name: data-table
+description: Sort, page through and select rows in a labelled table.
+component: DataTable
+package: data-table
+---
+
+Sort, page through and select rows in a labelled table.
+
+<LiveExample name="data-table" />
+
+[View the example source and prop types](/components/data-table/).
+
+## Describe the columns
+
+```tsx
+import { DataTable, type Column } from 'thestralui/data-table'
+
+type Invoice = { id: string, client: string, amount: number }
+const columns: Column<Invoice>[] = [
+  { id: 'id', header: 'Invoice', text: row => row.id, pin: 'start' },
+  { id: 'client', header: 'Client', text: row => row.client, sortable: true },
+  { id: 'amount', header: 'Amount', text: row => '$' + row.amount,
+    compare: (a, b) => a.amount - b.amount, align: 'end' },
+]
+
+export function Invoices({ rows }: { rows: Invoice[] }) {
+  return (
+    <DataTable label="Invoices" columns={columns} rows={rows}
+      getRowId={row => row.id} getRowLabel={row => row.id + ' for ' + row.client}
+      pageSize={20} selection="multiple" />
+  )
+}
+```
+
+Every row and column needs a unique nonempty ID. Give each column a `header` and a `text` function. The text supports sorting and screen readers even when `renderCell` supplies a custom display. Keep custom cells free of interactive content. `width` defaults to 144. Use `align` for start, center or end and `pin` for a stationary start or end column. In narrow browsers the table scrolls horizontally. Small native layouts switch to labelled records.
+
+Choose `sortable: true` for numeric-aware text sorting or supply `compare` for typed values. Explicit `sortable: false` disables both. A header cycles through ascending, descending and the original order. Equal items keep their original order.
+
+## Keep selection across pages
+
+The default table only displays rows. With `selection="single"`, a Field receives a row ID or null. With `selection="multiple"`, it receives an ordered array of IDs. The page checkbox changes only enabled rows on the visible page. Read-only tables still support sorting and paging. Local uncontrolled selection drops IDs that disappear from the full data set. A controlled owner handles its own reconciliation.
+
+## Load one page at a time
+
+For a large report pass `manual`, the full `rowCount` and just the current page of `rows`. The table preserves server order and off-page IDs. Set `page` and `sort` from owner state. Sorting proposes the next sort first, then page zero if needed. Fetch in a single effect that depends on both values. Cancel prior requests and ignore replies after the effect cleans up. Supply `loading` or an `error` while keeping the previous selection mounted.
+
+Use `DataTableProps<T>`, `Column<T>`, `TableSelection`, `TableSource` and `Sort` from `thestralui/data-table`. For translated labels use MessageProvider with the `table.*` and `page.*` messages.
+
+## API reference
+
+### DataTable
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: "string", required: true, description: "Accessible name for the control." },
+    { name: 'native', type: "NativeValue", description: "Choose the system look with true or the shared look with false. Phones follow app settings." },
+    { name: 'locale', type: "string", description: "Language tag for localized content." },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: "Direction of the layout." },
+    { name: 'disabled', type: "boolean", description: "Block interaction." },
+    { name: 'style', type: "StyleProp<ViewStyle>", description: "Outer layout styles." },
+    { name: 'testID', type: "string", description: "Identifier for automated tests." },
+    { name: 'required', type: "boolean", description: "Report an empty value during Field validation." },
+    { name: 'name', type: "string", description: "Field name when no parent supplies one." },
+    { name: 'readOnly', type: "boolean", description: "Keep the submitted value while preventing selection changes." },
+    { name: 'onFocus', type: "() => void", description: "Called when the control receives focus." },
+    { name: 'onBlur', type: "() => void", description: "Called on the final exit." },
+    { name: 'typographyRole', type: "TypographyRole", description: "Text style for the control." },
+    { name: 'page', type: "number", description: "Controlled zero-based page." },
+    { name: 'defaultPage', type: "number", description: "Initial page index. Defaults to zero." },
+    { name: 'onPageChange', type: "(page: number) => void", description: "Receive a proposed page index." },
+    { name: 'loading', type: "boolean", description: "Indicate loading and block stale choices." },
+    { name: 'error', type: "string", description: "Display a translated error in place of results." },
+    { name: 'emptyText', type: "string", description: "Text shown for no results." },
+    { name: 'rows', type: "readonly T[]", required: true, description: "All local rows or the current server page." },
+    { name: 'columns', type: "readonly Column<T>[]", required: true, description: "Column definitions in display order." },
+    { name: 'getRowId', type: "(row: T) => string", required: true, description: "Return a unique stable ID." },
+    { name: 'getRowLabel', type: "(row: T) => string", required: true, description: "Return the accessible name of a record." },
+    { name: 'isRowDisabled', type: "(row: T) => boolean", description: "Exclude rows from selection." },
+    { name: 'manual', type: "GetProps<typeof DataTable>['manual']", description: "Set to true to supply one page and handle sorting and paging in the app." },
+    { name: 'rowCount', type: "number", description: "Full count required with manual paging." },
+    { name: 'pageSize', type: "number", description: "Rows per page from 1 to 100. Defaults to 25." },
+    { name: 'sort', type: "Sort | null", description: "Controlled sort column and direction." },
+    { name: 'defaultSort', type: "Sort | null", description: "Initial sort. Defaults to no sorting." },
+    { name: 'onSortChange', type: "(next: Sort | null) => void", description: "Receive the proposed sort." },
+    { name: 'selection', type: "GetProps<typeof DataTable>['selection']", description: "Choose none, single or multiple. Defaults to none." },
+    { name: 'value', type: "string | null | string[]", description: "Controlled selected ID or ordered IDs." },
+    { name: 'defaultValue', type: "string | null | string[]", description: "Initial selection in selectable tables." },
+    { name: 'onValueChange', type: "((next: string | null) => void) | ((next: string[]) => void)", description: "Receive the proposed selection." },
+  ]}
+/>

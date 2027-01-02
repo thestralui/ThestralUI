@@ -411,6 +411,7 @@ internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(
 // needs to discover these fields through Kotlin reflection.
 @OptimizedRecord
 class InputChoice : Record {
+  @Field var shortLabel: String? = null
   @Field var group: Int? = null
   @Field var groupLabel: String? = null
   @Field var disabled = false
@@ -766,7 +767,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         val a = previous.options[index]
         val b = next.options[index]
         a.value != b.value || a.label != b.label || a.testID != b.testID || a.disabled != b.disabled ||
-          a.group != b.group || a.groupLabel != b.groupLabel
+          a.group != b.group || a.groupLabel != b.groupLabel || a.shortLabel != b.shortLabel
       }
     if (rebuild || next.disabled || previous?.min != next.min || previous?.max != next.max ||
       previous?.step != next.step || (previous?.value != next.value && previous?.revision == next.revision)) {
@@ -951,7 +952,10 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     "date" -> if (config.presentation == "inline" || config.presentation == "wheels") {
       MaterialDateInput(themed, config) { source, value -> if (ownsAction(source)) emit(value) }
     } else button().apply { setOnClickListener { openDate(it) } }
-    "color" -> button().apply { setOnClickListener { if (ownsAction(it)) openColor() } }
+    "color" -> button().apply {
+      isAllCaps = false
+      setOnClickListener { if (ownsAction(it)) openColor() }
+    }
     else -> error("Unknown Material input kind: ${config.kind}")
   }
 
@@ -1069,15 +1073,16 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       is MaterialRangeSlider -> view.bind(config)
       is MaterialButton -> {
         config.typography?.applyTo(view)
+        val choice = config.options.getOrNull(index)
         val title = when (config.kind) {
           "date" -> inputDateLabel(context, config)
-          "color" -> config.value.uppercase()
-          else -> config.options.getOrNull(index)?.label ?: config.placeholder ?: config.label
+          "color" -> config.value
+          else -> choice?.shortLabel ?: choice?.label ?: config.placeholder ?: config.label
         }
         view.text = title
         view.contentDescription = if (config.kind == "picker" && config.presentation == "dropdown") {
-          pickerDescription(config.accessibilityLabel, config.label, title)
-        } else "${config.label}, $title"
+          pickerDescription(config.accessibilityLabel, config.label, choice?.label ?: title)
+        } else "${config.label}, ${choice?.label ?: title}"
         view.isEnabled = enabled && (config.kind != "picker" || config.options.isNotEmpty())
         if (config.kind == "color") {
           val color = runCatching { Color.parseColor(config.value) }.getOrDefault(Color.TRANSPARENT)

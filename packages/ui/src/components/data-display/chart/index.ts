@@ -1,1 +1,1 @@
-export * from './chart.parts'
+export { Chart } from './chart.parts'

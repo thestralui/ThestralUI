@@ -1,4 +1,5 @@
 import { useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
+import { isWeb } from '../../../runtime/environment'
 import { Text, View } from '../../../styling/types/native-view'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 
@@ -21,7 +22,11 @@ function GaugeLabelsContent({ label, text }: { label: string; text: string }) {
       <Text color="color" {...labelType.text}>
         {label}
       </Text>
-      <Text color="color" {...valueType.text}>
+      <Text
+        color="color"
+        {...valueType.text}
+        unicodeBidi={isWeb ? 'plaintext' : undefined}
+      >
         {text}
       </Text>
     </View>

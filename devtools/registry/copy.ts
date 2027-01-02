@@ -66,6 +66,14 @@ function publicRoute(target: string) {
     return 'thestralui/styling'
 }
 
+const localSkinDeclarations = new Map([
+  [join(packages, 'ui/src/components/control-text-size'), ['controlTextSize']],
+  [
+    join(packages, 'ui/src/components/forms/select/select-chevron'),
+    ['selectChevron', 'selectChevronInsets'],
+  ],
+])
+
 function rewrite(entry: SkinEntry, siblings: Map<string, string>, routes: Set<string>) {
   const { file } = entry
   let source = readFileSync(file, 'utf8')
@@ -77,23 +85,27 @@ function rewrite(entry: SkinEntry, siblings: Map<string, string>, routes: Set<st
       ring ? join(packages, ring[1], 'src', ring[2]) : resolve(dirname(file), spec)
     )
     const sibling = siblings.get(target)
-    // The size table has no runtime dependencies. Copy its declarations into
-    // the skin instead of making the app install a package for two constants.
-    if (target === join(packages, 'ui/src/components/control-text-size')) {
+    // Keep standalone skin styles in the generated copy. They do not
+    // depend on a shared runtime and need no public package exports.
+    const local = localSkinDeclarations.get(target)
+    if (local) {
       const statement = literal.parent
       const table = readFileSync(target + '.ts', 'utf8')
+      const exported = Array.from(
+        table.matchAll(/^export (?:const |function )(\w+)/gm),
+        ([, name]) => name
+      )
       if (
         !ts.isImportDeclaration(statement) ||
-        statement.importClause?.getText().replace(/\s/g, '') !== '{controlTextSize}' ||
-        importLiterals(table, target + '.ts').length ||
-        !table.includes('export const controlTextSize =')
+        exported.join(',') !== local.join(',') ||
+        statement.importClause?.getText().replace(/\s/g, '') !== `{${local.join(',')}}` ||
+        importLiterals(table, target + '.ts').length
       ) {
-        throw Error('Expected a standalone controlTextSize table')
+        throw Error(`Expected standalone skin declarations in ${spec}`)
       }
+      const declarations = table.replace(/^export (?=const |function )/gm, '')
       source =
-        source.slice(0, statement.getStart()) +
-        table.replace('export const controlTextSize', 'const controlTextSize') +
-        source.slice(statement.end)
+        source.slice(0, statement.getStart()) + declarations + source.slice(statement.end)
       continue
     }
 

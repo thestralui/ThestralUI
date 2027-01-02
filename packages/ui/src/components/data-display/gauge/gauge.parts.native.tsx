@@ -3,6 +3,7 @@
 import { View } from '../../../styling/types/native-view'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { useDirection } from '../../../hooks/use-direction'
+import { useWindowDimensions } from '../../../hooks/use-window-dimensions'
 import { useState } from 'react'
 import {
   I18nManager,
@@ -83,6 +84,7 @@ export function Gauge(props: GaugeProps) {
   const scheme = useThemeScheme()
   const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
   const [measuredHeight, setMeasuredHeight] = useState<number>()
+  const { fontScale } = useWindowDimensions()
   const initialHeight = variant === 'circular' ? 78 : variant === 'capacity' ? 38 : 34
   const android = getNativeCapabilities().platform === 'android'
   const reading =
@@ -117,7 +119,19 @@ export function Gauge(props: GaugeProps) {
           onGaugeSize: ({ nativeEvent }: NativeSyntheticEvent<{ height: number }>) =>
             setMeasuredHeight(nativeEvent.height),
         })}
-        style={{ alignSelf: 'stretch', height: measuredHeight ?? initialHeight }}
+        // Reserve the scaled label and indicator until SwiftUI reports its
+        // fitting size. Circular indicators have a fixed platform diameter.
+        style={{
+          alignSelf: 'stretch',
+          ...(android
+            ? { height: measuredHeight ?? initialHeight }
+            : {
+                minHeight:
+                  initialHeight +
+                  (variant === 'circular' ? 24 : initialHeight) *
+                    Math.max(0, fontScale - 1),
+              }),
+        }}
       />
     </View>
   )

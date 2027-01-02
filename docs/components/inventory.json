@@ -265,6 +265,24 @@
     ]
   },
   {
+    "id": "audio-player",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/audio-player:AudioPlayer",
+      "thestralui/audio-player/expo:AudioEngine"
+    ],
+    "doc": "docs/reference/components/audio-player/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/AudioPlayerFixture.tsx",
+      "apps/harness/src/usecases/AudioPlayerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/AudioPlayer.web.test.tsx",
+      "tests/e2e/native/AudioPlayer.test.ts",
+      "tests/web/AudioPlayer.test.tsx"
+    ]
+  },
+  {
     "id": "avatar",
     "owner": "thestral-ui",
     "exports": [
@@ -307,6 +325,22 @@
     "tests": [
       "tests/components/Avatar.web.test.tsx",
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "avatar-group",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/avatar-group:AvatarGroup"
+    ],
+    "doc": "docs/reference/components/avatar-group/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/AvatarGroupFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AvatarGroup.web.test.tsx",
+      "tests/e2e/native/AvatarGroup.test.ts",
+      "tests/web/AvatarGroup.test.tsx"
     ]
   },
   {
@@ -385,6 +419,22 @@
     ]
   },
   {
+    "id": "calendar",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/calendar:Calendar"
+    ],
+    "doc": "docs/reference/components/calendar/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CalendarFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Calendar.web.test.tsx",
+      "tests/e2e/native/Calendar.test.ts",
+      "tests/web/Calendar.test.tsx"
+    ]
+  },
+  {
     "id": "card",
     "owner": "thestral-ui",
     "exports": [
@@ -420,6 +470,40 @@
     ],
     "tests": [
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "carousel",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/carousel:Carousel"
+    ],
+    "doc": "docs/reference/components/carousel/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CarouselFixture.tsx",
+      "apps/harness/src/usecases/CarouselCase.tsx"
+    ],
+    "tests": [
+      "tests/components/Carousel.web.test.tsx",
+      "tests/e2e/native/Carousel.test.ts",
+      "tests/web/Carousel.test.tsx"
+    ]
+  },
+  {
+    "id": "chart",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/chart:Chart",
+      "thestralui/chart/same-style:Chart"
+    ],
+    "doc": "docs/reference/components/chart/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ChartFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AdaptiveChart.web.test.tsx",
+      "tests/e2e/native/Chart.test.ts",
+      "tests/web/Chart.test.tsx"
     ]
   },
   {
@@ -499,6 +583,23 @@
     ]
   },
   {
+    "id": "code-input",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/code-input:CodeInput"
+    ],
+    "doc": "docs/reference/components/code-input/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CodeInputFixture.tsx",
+      "apps/harness/src/usecases/CodeInputCase.tsx"
+    ],
+    "tests": [
+      "tests/components/CodeInput.web.test.tsx",
+      "tests/e2e/native/CodeInput.test.ts",
+      "tests/web/CodeInput.test.tsx"
+    ]
+  },
+  {
     "id": "collapsible",
     "owner": "thestral-ui",
     "exports": [
@@ -546,6 +647,55 @@
     "doc": null,
     "stories": [],
     "tests": []
+  },
+  {
+    "id": "color-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/color-picker:ColorPicker",
+      "thestralui/color-picker/same-style:ColorPicker"
+    ],
+    "doc": "docs/reference/components/color-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ColorPickerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/ColorPicker.web.test.tsx",
+      "tests/e2e/native/ColorPicker.test.ts",
+      "tests/web/ColorPicker.test.tsx"
+    ]
+  },
+  {
+    "id": "combobox",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/combobox:Combobox"
+    ],
+    "doc": "docs/reference/components/combobox/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ComboboxFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Combobox.web.test.tsx",
+      "tests/e2e/native/Combobox.test.ts",
+      "tests/web/Combobox.test.tsx"
+    ]
+  },
+  {
+    "id": "command-palette",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/command-palette:CommandPalette"
+    ],
+    "doc": "docs/reference/components/command-palette/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/CommandPaletteFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/CommandPalette.web.test.tsx",
+      "tests/e2e/native/CommandPalette.test.ts",
+      "tests/web/CommandPalette.test.tsx"
+    ]
   },
   {
     "id": "context-menu",
@@ -1571,6 +1721,55 @@
     "tests": []
   },
   {
+    "id": "data-table",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/data-table:DataTable"
+    ],
+    "doc": "docs/reference/components/data-table/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DataTableFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/DataTable.web.test.tsx",
+      "tests/e2e/native/DataTable.test.ts",
+      "tests/web/DataTable.test.tsx"
+    ]
+  },
+  {
+    "id": "date-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/date-picker:DatePicker",
+      "thestralui/date-picker/same-style:DatePicker"
+    ],
+    "doc": "docs/reference/components/date-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DatePickerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/DatePicker.web.test.tsx",
+      "tests/e2e/native/DatePicker.test.ts",
+      "tests/web/DatePicker.test.tsx"
+    ]
+  },
+  {
+    "id": "date-range-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/date-range-picker:DateRangePicker"
+    ],
+    "doc": "docs/reference/components/date-range-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DateRangePickerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/DateRangePicker.web.test.tsx",
+      "tests/e2e/native/DateRangePicker.test.ts",
+      "tests/web/DateRangePicker.test.tsx"
+    ]
+  },
+  {
     "id": "dialog",
     "owner": "thestral-ui",
     "exports": [
@@ -1670,6 +1869,22 @@
     "tests": [
       "tests/web/DismissableLayerToggle.test.tsx",
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "drawer",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/drawer:Drawer"
+    ],
+    "doc": "docs/reference/components/drawer/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/DrawerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Drawer.web.test.tsx",
+      "tests/e2e/native/Drawer.test.ts",
+      "tests/web/Drawer.test.tsx"
     ]
   },
   {
@@ -1846,6 +2061,24 @@
     ]
   },
   {
+    "id": "file-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/file-picker:FilePicker",
+      "thestralui/file-picker/expo:chooseFile"
+    ],
+    "doc": "docs/reference/components/file-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/FilePickerFixture.tsx",
+      "apps/harness/src/usecases/FilePickerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/FilePicker.web.test.tsx",
+      "tests/e2e/native/FilePicker.test.ts",
+      "tests/web/FilePicker.test.tsx"
+    ]
+  },
+  {
     "id": "focus-guard",
     "owner": "thestral-ui",
     "exports": [
@@ -1947,6 +2180,25 @@
     "tests": [
       "tests/e2e/native/FieldForm.test.ts",
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "gauge",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/gauge:Gauge",
+      "thestralui/gauge:GaugeGroup",
+      "thestralui/gauge/same-style:Gauge",
+      "thestralui/gauge/same-style:GaugeGroup"
+    ],
+    "doc": "docs/reference/components/gauge/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/GaugeFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/AdaptiveGauge.web.test.tsx",
+      "tests/e2e/native/Gauge.test.ts",
+      "tests/web/Gauge.test.tsx"
     ]
   },
   {
@@ -2251,8 +2503,10 @@
       "thestralui/input:TextArea",
       "thestralui/native:Input",
       "thestralui/native:TextArea",
+      "thestralui/unstyled:AdornedInput",
       "thestralui/unstyled:Input",
       "thestralui/unstyled:TextArea",
+      "thestralui/unstyled:useFieldEditor",
       "thestralui/web:Input",
       "thestralui/web:TextArea",
       "thestralui:Input",
@@ -2260,15 +2514,21 @@
     ],
     "doc": "docs/reference/components/inputs/2.0.0.mdx",
     "stories": [
+      "apps/harness/src/families/InputAdornmentsFixture.tsx",
+      "apps/harness/src/families/InputDemoFixture.tsx",
       "apps/harness/src/families/InputsFixture.tsx",
-      "apps/harness/src/families/InputDemoFixture.tsx"
+      "apps/harness/src/usecases/InputAdornmentsCase.tsx"
     ],
     "tests": [
-      "tests/web/InputRef.test.tsx",
-      "tests/web/StyledInputFocusStyle.test.tsx",
-      "tests/e2e/native/AdaptLiveSlotSpike.test.ts",
+      "tests/components/FieldInput.web.test.tsx",
+      "tests/components/InputAdornments.web.test.tsx",
       "tests/components/PublicContracts.web.test.tsx",
-      "tests/web/ComponentDemos.test.tsx"
+      "tests/e2e/native/AdaptLiveSlotSpike.test.ts",
+      "tests/e2e/native/InputAdornments.test.ts",
+      "tests/web/ComponentDemos.test.tsx",
+      "tests/web/InputAdornments.test.tsx",
+      "tests/web/InputRef.test.tsx",
+      "tests/web/StyledInputFocusStyle.test.tsx"
     ]
   },
   {
@@ -2405,6 +2665,25 @@
     ]
   },
   {
+    "id": "media-picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/media-picker:MediaPicker",
+      "thestralui/media-picker/expo:choosePhoto",
+      "thestralui/media-picker/expo:recoverPhoto"
+    ],
+    "doc": "docs/reference/components/media-picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/MediaPickerFixture.tsx",
+      "apps/harness/src/usecases/MediaPickerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/MediaPicker.web.test.tsx",
+      "tests/e2e/native/MediaPicker.test.ts",
+      "tests/web/MediaPicker.test.tsx"
+    ]
+  },
+  {
     "id": "menu",
     "owner": "thestral-ui",
     "exports": [
@@ -2448,6 +2727,74 @@
     ],
     "tests": [
       "tests/components/MessageCatalog.web.test.tsx"
+    ]
+  },
+  {
+    "id": "number-field",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/number-field:CurrencyField",
+      "thestralui/number-field:NumberField"
+    ],
+    "doc": "docs/reference/components/number-field/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/NumberFieldFixture.tsx",
+      "apps/harness/src/usecases/NumberFieldCase.tsx"
+    ],
+    "tests": [
+      "tests/components/NumberField.web.test.tsx",
+      "tests/e2e/native/NumberField.test.ts",
+      "tests/web/NumberField.test.tsx"
+    ]
+  },
+  {
+    "id": "pagination",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/pagination:Pagination"
+    ],
+    "doc": "docs/reference/components/pagination/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/PaginationFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Pagination.web.test.tsx",
+      "tests/e2e/native/Pagination.test.ts",
+      "tests/web/Pagination.test.tsx"
+    ]
+  },
+  {
+    "id": "phone-field",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/phone-field:PhoneField"
+    ],
+    "doc": "docs/reference/components/phone-field/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/PhoneFieldFixture.tsx",
+      "apps/harness/src/usecases/PhoneFieldCase.tsx"
+    ],
+    "tests": [
+      "tests/components/PhoneField.web.test.tsx",
+      "tests/e2e/native/PhoneField.test.ts",
+      "tests/web/PhoneField.test.tsx"
+    ]
+  },
+  {
+    "id": "picker",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/picker:Picker",
+      "thestralui/picker/same-style:Picker"
+    ],
+    "doc": "docs/reference/components/picker/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/PickerFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Picker.web.test.tsx",
+      "tests/e2e/native/Picker.test.ts",
+      "tests/web/Picker.test.tsx"
     ]
   },
   {
@@ -2779,6 +3126,23 @@
     ]
   },
   {
+    "id": "qr-code",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/qr-code:QRCode"
+    ],
+    "doc": "docs/reference/components/qr-code/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/QRCodeFixture.tsx",
+      "apps/harness/src/usecases/QRCodeCase.tsx"
+    ],
+    "tests": [
+      "tests/components/QRCode.web.test.tsx",
+      "tests/e2e/native/QRCode.test.ts",
+      "tests/web/QRCode.test.tsx"
+    ]
+  },
+  {
     "id": "radio-group",
     "owner": "thestral-ui",
     "exports": [
@@ -2844,6 +3208,22 @@
     "tests": []
   },
   {
+    "id": "rating",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/rating:Rating"
+    ],
+    "doc": "docs/reference/components/rating/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/RatingFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Rating.web.test.tsx",
+      "tests/e2e/native/Rating.test.ts",
+      "tests/web/Rating.test.tsx"
+    ]
+  },
+  {
     "id": "react-native-web",
     "owner": "thestral-ui",
     "exports": [
@@ -2881,6 +3261,55 @@
     ],
     "tests": [
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "reorderable-list",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/reorderable-list:ReorderableList"
+    ],
+    "doc": "docs/reference/components/reorderable-list/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ReorderableListFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/ReorderableList.web.test.tsx",
+      "tests/e2e/native/ReorderableList.test.ts",
+      "tests/web/ReorderableList.test.tsx"
+    ]
+  },
+  {
+    "id": "resizable-panes",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/resizable-panes:ResizablePanes"
+    ],
+    "doc": "docs/reference/components/resizable-panes/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/ResizablePanesFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/ResizablePanes.web.test.tsx",
+      "tests/e2e/native/ResizablePanes.test.ts",
+      "tests/web/ResizablePanes.test.tsx"
+    ]
+  },
+  {
+    "id": "rich-text",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/rich-text:RichTextEditor",
+      "thestralui/rich-text/viewer:RichTextViewer"
+    ],
+    "doc": "docs/reference/components/rich-text/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/RichTextFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/RichText.web.test.tsx",
+      "tests/e2e/native/RichText.test.ts",
+      "tests/web/RichText.test.tsx"
     ]
   },
   {
@@ -3267,6 +3696,22 @@
     ]
   },
   {
+    "id": "signature-pad",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/signature-pad:SignaturePad"
+    ],
+    "doc": "docs/reference/components/signature-pad/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/SignaturePadFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/SignaturePad.web.test.tsx",
+      "tests/e2e/native/SignaturePad.test.ts",
+      "tests/web/SignaturePad.test.tsx"
+    ]
+  },
+  {
     "id": "skeleton",
     "owner": "thestral-ui",
     "exports": [
@@ -3488,6 +3933,39 @@
     ]
   },
   {
+    "id": "stepper",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/stepper:Stepper",
+      "thestralui/stepper/same-style:Stepper"
+    ],
+    "doc": "docs/reference/components/stepper/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/StepperFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Stepper.web.test.tsx",
+      "tests/e2e/native/Stepper.test.ts",
+      "tests/web/Stepper.test.tsx"
+    ]
+  },
+  {
+    "id": "steps",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/steps:Steps"
+    ],
+    "doc": "docs/reference/components/steps/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/StepsFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Steps.web.test.tsx",
+      "tests/e2e/native/Steps.test.ts",
+      "tests/web/Steps.test.tsx"
+    ]
+  },
+  {
     "id": "surface",
     "owner": "thestral-ui",
     "exports": [
@@ -3508,6 +3986,23 @@
       "tests/web/Surface.test.tsx",
       "tests/web/ComponentDemos.test.tsx",
       "tests/web/PublicSubpaths.test.tsx"
+    ]
+  },
+  {
+    "id": "swipe-action-row",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/swipe-action-row:SwipeActionRow",
+      "thestralui/swipe-action-row/same-style:SwipeActionRow"
+    ],
+    "doc": "docs/reference/components/swipe-action-row/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/SwipeActionRowFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/SwipeActionRow.web.test.tsx",
+      "tests/e2e/native/SwipeActionRow.test.ts",
+      "tests/web/SwipeActionRow.test.tsx"
     ]
   },
   {
@@ -3830,6 +4325,22 @@
     ]
   },
   {
+    "id": "timeline",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/timeline:Timeline"
+    ],
+    "doc": "docs/reference/components/timeline/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/TimelineFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Timeline.web.test.tsx",
+      "tests/e2e/native/Timeline.test.ts",
+      "tests/web/Timeline.test.tsx"
+    ]
+  },
+  {
     "id": "toast",
     "owner": "thestral-ui",
     "exports": [
@@ -3948,6 +4459,40 @@
       "tests/web/TooltipEnterInterrupt.animated.test.tsx",
       "tests/web/TooltipFocus.test.tsx",
       "tests/web/ComponentDemos.test.tsx"
+    ]
+  },
+  {
+    "id": "tree",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/tree:Tree"
+    ],
+    "doc": "docs/reference/components/tree/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/TreeFixture.tsx"
+    ],
+    "tests": [
+      "tests/components/Tree.web.test.tsx",
+      "tests/e2e/native/Tree.test.ts",
+      "tests/web/Tree.test.tsx"
+    ]
+  },
+  {
+    "id": "video-player",
+    "owner": "thestral-ui",
+    "exports": [
+      "thestralui/video-player:VideoPlayer",
+      "thestralui/video-player/expo:VideoEngine"
+    ],
+    "doc": "docs/reference/components/video-player/1.0.0.mdx",
+    "stories": [
+      "apps/harness/src/families/VideoPlayerFixture.tsx",
+      "apps/harness/src/usecases/VideoPlayerCase.tsx"
+    ],
+    "tests": [
+      "tests/components/VideoPlayer.web.test.tsx",
+      "tests/e2e/native/VideoPlayer.test.ts",
+      "tests/web/VideoPlayer.test.tsx"
     ]
   },
   {

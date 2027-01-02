@@ -1,0 +1,114 @@
+---
+title: ReorderableList
+name: reorderable-list
+description: Change the order of one list by dragging a handle or using move buttons.
+component: ReorderableList
+package: reorderable-list
+---
+
+Use ReorderableList for a playlist, a route or a list of priorities. Drag a
+handle onto another row to take its position. The rows in between shift by
+one place. Drop after the final row to move an item to the end.
+
+<LiveExample name="reorderable-list" />
+
+[View the example source and prop types](/components/reorderable-list/).
+
+## Submit a playlist
+
+Import `ReorderableList` and its `ReorderableListProps<T>` type from
+`thestralui/reorderable-list`. Give every item a unique string key that stays
+the same when its label or position changes. Use `getLabel` for the spoken
+name and `renderItem` for the visible row.
+
+```tsx
+import { Field, Text } from 'thestralui'
+import { ReorderableList } from 'thestralui/reorderable-list'
+
+type Track = { id: string, title: string }
+
+export function Playlist({ tracks }: { tracks: readonly Track[] }) {
+  return (
+    <Field name="trackOrder">
+      <Field.Label>Playlist</Field.Label>
+      <ReorderableList
+        label="Playlist"
+        items={tracks}
+        getKey={(track) => track.id}
+        getLabel={(track) => track.title}
+        renderItem={(track) => <Text>{track.title}</Text>}
+        required
+      />
+      <Field.Error />
+    </Field>
+  )
+}
+```
+
+By default the list starts in item order. A [Field](/docs/components/field/)
+submits one array of IDs in the displayed order. An empty array fails
+`required`. When the collection changes, the list drops missing and duplicate
+IDs and appends new IDs in item order. A data refresh does not count as a move.
+
+## Save and undo moves
+
+Pass `value` and `onValueChange` to control the order. Keep the current array
+to decline a move. When the order changes in response to a move, `onMove`
+receives the moved ID and its old and new zero-based indices. Your app decides
+how to save that order.
+
+The live example accepts every proposal and records the two orders with
+`useUndoHistory` from `thestralui/glass/native`. Its undo and redo callbacks
+restore those snapshots directly. Only a new edit calls `history.record`, so
+replaying a move keeps the rest of the history intact.
+
+## Touch, keyboard and accessibility
+
+On phones, press and hold a handle before dragging. Both looks use local
+platform drag services. A row can only move within its own list. Use the
+Move up and Move down buttons for precise changes. The first row shows only
+Move down and the last row shows only Move up. The buttons stay aligned as
+items move.
+
+On the web, focus a handle and activate Move. Navigate to a destination and
+activate Drop here. Escape cancels the pending move. Large lists offer
+Previous and Next buttons to jump 50 positions at a time.
+
+Use `MessageProvider` to translate `reorder.up`, `reorder.down` and
+`reorder.moved`. Keep `{label}` in these messages and `{index}` and
+`{total}` in the announcement. Use `card.move`, `card.cancelMove` and
+`card.dropHere` for keyboard instructions.
+
+## API reference
+
+### ReorderableList
+
+<PropsTable
+  inherits="accessibility html"
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the collection.' },
+    { name: 'items', type: 'readonly T[]', required: true, description: 'Items available in this list.' },
+    { name: 'getKey', type: '(item: T) => string', required: true, description: 'Return a stable, unique ID for each item.' },
+    { name: 'getLabel', type: '(item: T) => string', required: true, description: 'Return the name used in move actions and announcements.' },
+    { name: 'renderItem', type: '(item: T, index: number) => ReactNode', required: true, description: 'Render the item at its current zero-based position.' },
+    { name: 'value', type: 'readonly string[]', description: 'Controlled order of item IDs.' },
+    { name: 'defaultValue', type: 'readonly string[]', description: 'Initial ID order. Defaults to the order in items.' },
+    { name: 'onValueChange', type: '(next: readonly string[]) => void', description: 'Receive the proposed order as a new array.' },
+    { name: 'onMove', type: '(id: string, from: number, to: number) => void', description: 'Receive the ID and zero-based indices after a move is accepted.' },
+    { name: 'loading', type: 'boolean', description: 'Announce loading and suspend moves.' },
+    { name: 'error', type: 'string', description: 'Show an error instead of the loading or empty message and suspend moves.' },
+    { name: 'emptyText', type: 'string', description: 'Message for an empty collection.' },
+    { name: 'name', type: 'string', description: 'Form key. An enclosing Field supplies its own name.' },
+    { name: 'required', type: 'boolean', description: 'Require a nonempty list for Field validation.' },
+    { name: 'disabled', type: 'boolean', description: 'Block moves and exclude this order from Form submission.' },
+    { name: 'readOnly', type: 'boolean', description: 'Keep the order in the form and hide move actions.' },
+    { name: 'onFocus', type: '() => void', description: 'Called when focus enters the list.' },
+    { name: 'onBlur', type: '() => void', description: 'Called when focus leaves the list.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose the platform look with true or the shared drawing with false. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction of the rows. Moving up always means earlier in the list.' },
+    { name: 'locale', type: 'string', description: 'Language tag for position announcements.' },
+    { name: 'typographyRole', type: 'TypographyRole', description: 'Text style for the list label and status.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Identifier for the list root.' },
+  ]}
+/>

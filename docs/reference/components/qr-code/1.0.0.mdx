@@ -1,0 +1,82 @@
+---
+title: QRCode
+name: qr-code
+description: Show a scannable code with a second way to use the same ticket, link or reference.
+component: QRCode
+package: qr-code
+---
+
+Use QRCode when someone can scan a screen with another device. Give them a
+second way to finish the task, such as a booking reference they can read aloud.
+Try switching tickets to see the symbol and reference change together.
+
+<LiveExample name="qr-code" />
+
+[View the example source and prop types](/components/qr-code/).
+
+## Show a ticket
+
+Import `QRCode` and its `QRCodeProps` type from `thestralui/qr-code`. The
+component encodes the exact string you supply, including spaces and line breaks.
+It generates the symbol locally and needs no camera or photo permissions.
+
+```tsx
+import { Text } from 'thestralui'
+import { QRCode } from 'thestralui/qr-code'
+
+export function Ticket({ token, reference }: { token: string; reference: string }) {
+  return (
+    <QRCode
+      label="Gallery admission ticket"
+      value={token}
+      size={224}
+      alternative={<Text>Give the desk your booking reference {reference}.</Text>}
+    />
+  )
+}
+```
+
+Keep the label descriptive. Anyone who can see the symbol can scan it, so use a
+short-lived token for admission and keep it out of labels, logs and test IDs.
+For a web address, put a link in `alternative` so people on the same device can
+open the destination directly.
+
+## Leave space for scanning
+
+The square includes a white margin four modules wide on every side. Each
+module, the smallest square in the code, uses a whole number of screen pixels.
+Leave that margin visible and avoid scaling, recoloring or covering the code.
+The plate stays white in dark mode and keeps its orientation in right-to-left
+layouts.
+
+Longer values and higher error correction can make the pattern denser. Increase
+`size` if a module would have fewer than two physical pixels. Shorten the value
+if it exceeds the encoder's capacity. The component rejects inputs above 4,096
+UTF-8 bytes before encoding. The actual limit depends on the content and
+correction level.
+
+An error, loading state or empty value hides the previous symbol. The
+alternative stays available. Use `MessageProvider` to translate `qr.tooLong`,
+`qr.tooSmall`, `kit.loading` and `kit.empty`.
+
+## API reference
+
+### QRCode
+
+<PropsTable
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name describing the purpose of the symbol.' },
+    { name: 'value', type: 'string', required: true, description: 'Exact text to encode. An empty string clears the symbol.' },
+    { name: 'alternative', type: 'ReactNode', required: true, description: 'Another way to complete the task, visible in every state.' },
+    { name: 'size', type: 'number', description: 'Side length in logical units, including the white margin. Defaults to 192.' },
+    { name: 'errorCorrection', type: 'QRLevel', description: 'Choose L, M, Q or H in order of increasing error correction. Defaults to M.' },
+    { name: 'error', type: 'string', description: 'Translated error message. Takes priority over loading and empty states.' },
+    { name: 'loading', type: 'boolean', description: 'Show a busy message while waiting for the value.' },
+    { name: 'emptyText', type: 'string', description: 'Message to show when the value is empty.' },
+    { name: 'native', type: 'NativeValue', description: 'Use platform styling with true or the shared look with false. Phones follow the app design by default. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction of the surrounding content.' },
+    { name: 'locale', type: 'string', description: 'Language tag for the surrounding content. The encoded text stays unchanged.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Stable identifier for tests.' },
+  ]}
+/>

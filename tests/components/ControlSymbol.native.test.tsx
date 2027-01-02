@@ -1,13 +1,18 @@
 import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
-import { expect, test } from 'vitest'
+import { Dimensions } from 'react-native'
+import { afterEach, expect, test, vi } from 'vitest'
 import {
   ControlSymbol,
   SystemSymbol,
 } from '@thestralui/ui/components/media/icon/control-symbol.native'
 
 const config = createThestralUI(defaultConfig)
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 test.each([
   ['left', 'chevron.left'],
@@ -34,5 +39,24 @@ test.each([
       color: expect.any(String),
     })
     expect(page.UNSAFE_getByType(SystemSymbol).props.color).not.toBe('color')
+  }
+)
+
+test.each([1.5, 2, 3.571])(
+  'scales automatic symbols at font scale %s while keeping fixed frames',
+  (fontScale) => {
+    const screen = { ...Dimensions.get('window'), fontScale }
+    vi.spyOn(Dimensions, 'get').mockReturnValue(screen)
+    const page = render(
+      <ThestralUIProvider config={config}>
+        <ControlSymbol name="down" />
+        <ControlSymbol name="more" baseSize={20} />
+        <ControlSymbol name="check" size={14} />
+      </ThestralUIProvider>
+    )
+    const factor = Math.min(2, fontScale)
+    expect(
+      page.UNSAFE_getAllByType(SystemSymbol).map((symbol) => symbol.props.size)
+    ).toEqual([16 * factor, 20 * factor, 14])
   }
 )

@@ -104,6 +104,9 @@ a:hover { text-decoration-thickness: 2px; }
 .demo-panel, .source { border: 1px solid var(--line); border-radius: .4rem; overflow: hidden; }
 .panel-bar { display: flex; align-items: center; justify-content: space-between; min-height: 2.8rem; color: var(--mute); padding: .45rem 1rem; background: #eff2ea; border-bottom: 1px solid var(--line); }
 #live-example { min-height: 11rem; display: grid; align-content: center; justify-items: center; background-color: #fff; background-image: radial-gradient(#dee5da 1px,transparent 1px); background-size: 12px 12px; padding: clamp(1rem,3vw,2.5rem); }
+@media (prefers-color-scheme: dark) {
+  #live-example { color-scheme: dark; color: #f2eff4; background-color: #1c1b1e; background-image: radial-gradient(#39373d 1px,transparent 1px); }
+}
 .copy { color: var(--green); background: white; border: 1px solid #a8b5a8; border-radius: .25rem; font: inherit; cursor: pointer; padding: .35rem .65rem; }
 .source pre, .prose pre { background: var(--code); color: #e7f2e9; overflow: auto; margin: 1.4rem 0; padding: 1.2rem; font: .84rem/1.65 var(--mono); border-radius: .3rem; tab-size: 2; }
 .source pre { margin: 0; border-radius: 0; }

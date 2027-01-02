@@ -55,7 +55,7 @@ private val symbols = mapOf(
   "plus.circle" to R.drawable.thestral_add_circle,
   "plus" to R.drawable.thestral_add,
   "minus" to R.drawable.thestral_remove,
-  "chevron.down" to R.drawable.thestral_arrow_drop_down,
+  "chevron.down" to R.drawable.thestral_expand_more,
   "chevron.up" to R.drawable.thestral_expand_less,
   "chevron.left" to R.drawable.thestral_chevron_left,
   "chevron.right" to R.drawable.thestral_chevron_right,

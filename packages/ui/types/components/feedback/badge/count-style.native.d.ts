@@ -5,11 +5,11 @@ declare const sizes: {
 };
 export declare function useCountStyle(size: keyof typeof sizes, allowAccessory: boolean): {
     readonly frame: {
+        minWidth?: undefined;
         readonly alignSelf: 'center';
         readonly backgroundColor: 'transparent';
         readonly paddingHorizontal: 0;
         readonly paddingVertical: 0;
-        readonly minWidth?: undefined;
         readonly minHeight?: undefined;
         readonly borderRadius?: undefined;
     };

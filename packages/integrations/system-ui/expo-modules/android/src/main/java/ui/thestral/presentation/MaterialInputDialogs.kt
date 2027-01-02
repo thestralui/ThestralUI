@@ -236,7 +236,10 @@ internal fun showInputDate(
             }
           }
           children.registerFragmentLifecycleCallbacks(observer, false)
-          picker.view?.let { exposeCalendarSelection(it) { picker.selection as? Long } }
+          picker.view?.let { root ->
+            keepCalendarTitleInset(root)
+            exposeCalendarSelection(root) { picker.selection as? Long }
+          }
           picker.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
               children.unregisterFragmentLifecycleCallbacks(observer)
@@ -319,7 +322,11 @@ internal fun AlertDialog.applyInputTitle(role: MaterialTypography?) {
   }
 }
 
-private fun inputAlert(context: Context) = MaterialAlertDialogBuilder(context)
+private fun inputAlert(context: Context) = MaterialAlertDialogBuilder(context).also { builder ->
+  // AppCompat can inflate framework buttons without the Material text-button
+  // overlay. Provide its color roles on the dialog's own themed context.
+  builder.context.theme.applyStyle(com.google.android.material.R.style.ThemeOverlay_Material3_Button_TextButton, true)
+}
 
 private fun AlertDialog.prepareInputActions() {
   guardActionButtons()
@@ -505,7 +512,7 @@ internal fun showInputColor(context: Context, config: InputConfiguration, emit: 
     channels += MaterialRangeSlider(context) {
       if (!syncing) {
         val rgb = Color.rgb(channels[0].value.toInt(), channels[1].value.toInt(), channels[2].value.toInt())
-        input.setText(String.format(Locale.ROOT, "#%06X", rgb and 0xffffff))
+        input.setText(String.format(Locale.ROOT, "#%06x", rgb and 0xffffff))
       }
     }.apply {
       contentDescription = context.getString(descriptions[index])

@@ -534,7 +534,7 @@ class MaterialSliderAccessibilityTest {
             val target = listOf(58f, 149f, 213f)[index]
             assertTrue(reader.setAmount(target))
             assertEquals(target, reader.createAccessibilityNodeInfo(0)!!.rangeInfo!!.current, 0f)
-            assertEquals(listOf("#3A51FF", "#3A95FF", "#3A95D5")[index], input.text.toString())
+            assertEquals(listOf("#3a51ff", "#3a95ff", "#3a95d5")[index], input.text.toString())
           }
           assertTrue(changes.isEmpty())
           dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()

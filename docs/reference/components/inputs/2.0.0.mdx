@@ -11,7 +11,9 @@ package: input
   text input API.
 </IntroParagraph>
 
-[Try the live example](/components/input/).
+<LiveExample name="input" />
+
+[View the example source and prop types](/components/input/).
 
 On web, Input renders an HTML `input` and TextArea renders a `textarea`. By default on mobile, both use React Native’s [TextInput](https://reactnative.dev/docs/textinput). They accept ThestralUI style props and a shared `size` variant. See the [form attributes and native mappings](/docs/components/new-inputs/).
 
@@ -19,18 +21,78 @@ On web, Input renders an HTML `input` and TextArea renders a `textarea`. By defa
 
 Input is included in `thestralui`.
 
-## Input
+## Show or hide a password
 
-A one-line input field:
+Use `action` for one button inside a single-line Input. Keep the same editor
+mounted and change its `type` and the button label together. A fixed
+`autoComplete` hint lets the password manager recognize the field in both states.
 
 ```tsx
-import { Input } from 'thestralui'
+import { useState } from 'react'
+import { Input, Label, YStack } from 'thestralui'
 
-export const App = () => (
-  // Accepts size and style properties directly
-  <Input aria-label="Name" size="md" borderWidth={2} />
-)
+export function Password() {
+  const [shown, setShown] = useState(false)
+  return (
+    <YStack gap={6}>
+      <Label htmlFor="password">Password</Label>
+      <Input
+        id="password"
+        aria-label="Password"
+        type={shown ? 'text' : 'password'}
+        autoComplete="current-password"
+        autoCapitalize="none"
+        action={{
+          label: shown ? 'Hide password' : 'Show password',
+          onPress: () => setShown((current) => !current),
+        }}
+      />
+    </YStack>
+  )
+}
 ```
+
+The button has its own tab stop. Activating it leaves form submission to the
+form's submit button. Pass `disabled` to lock the whole input or set
+`action.disabled` to lock only the button.
+
+## Add a prefix, suffix or Clear action
+
+Use short text for a qualifier or unit. The prefix and suffix follow the
+reading direction and stay outside the editable value. Include meaningful
+units in the accessible label. For example, the following
+[Field](/docs/components/field/) submits the string `"12"` for a distance
+displayed as “About 12 km”.
+
+```tsx
+import { useState } from 'react'
+import { Field, Input } from 'thestralui'
+
+export function Distance() {
+  const [distance, setDistance] = useState('12')
+  return (
+    <Field name="distance">
+      <Field.Label>Distance in kilometres</Field.Label>
+      <Input
+        inputMode="decimal"
+        prefix="About"
+        suffix="km"
+        value={distance}
+        onChangeText={setDistance}
+        action={{
+          label: 'Clear',
+          disabled: !distance,
+          onPress: () => setDistance(''),
+        }}
+      />
+      <Field.Error />
+    </Field>
+  )
+}
+```
+
+Input automatically registers its text with Field and Form. For exact decimals, [NumberField](/docs/components/number-field/)
+accepts the same three props and handles localized separators.
 
 ## TextArea
 
@@ -77,6 +139,22 @@ Use `type` to choose an editor. Password and hidden fields stay single-line even
 <PropsTable
   inherits="style view accessibility events html editor"
   data={[
+    {
+      name: 'prefix',
+      type: 'string',
+      description: 'Short text at the start of the field, outside the editable value.',
+    },
+    {
+      name: 'suffix',
+      type: 'string',
+      description: 'Short text at the end of the field, such as a unit.',
+    },
+    {
+      name: 'action',
+      type: "GetProps<typeof Input>['action']",
+      description:
+        'One button inside the field. Supply a translated label, an onPress callback and an optional disabled boolean.',
+    },
     {
       name: 'type',
       type: 'HTMLInputTypeAttribute',

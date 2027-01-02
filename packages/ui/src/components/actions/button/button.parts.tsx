@@ -79,11 +79,24 @@ function ThemedIcon({
   color,
   scaleIcon = 1,
   size,
-}: Omit<ButtonIconProps, 'children'> & { children: ReactNode | ButtonIconInput }) {
+  defaultSize,
+}: Omit<ButtonIconProps, 'children'> & {
+  children: ReactNode | ButtonIconInput
+  defaultSize?: number
+}) {
   const theme = useTheme()
+  const nominal = size ?? defaultSize
+  const pixels = nominal === undefined ? undefined : nominal * scaleIcon
+  // Comparing component identities would pull the glyph renderer and the
+  // typography tables into every web button, including iconless buttons.
+  const followsText =
+    size === undefined &&
+    isValidElement(children) &&
+    typeof children.type === 'function' &&
+    Symbol.for('thestralui.controlSymbol') in children.type
   const getThemedIcon = useGetThemedIcon({
     color: (color && theme[color]?.get?.()) || color,
-    size: size === undefined ? undefined : size * scaleIcon,
+    ...(followsText ? { baseSize: pixels } : { size: pixels }),
   })
 
   return getThemedIcon(children)
@@ -249,7 +262,8 @@ export function useButton<Props extends ButtonBehaviorProps>(
               ? 'placeholder-color'
               : undefined)
         }
-        size={iconSize ?? iconSizeOption}
+        size={iconSize}
+        defaultSize={iconSizeOption}
         scaleIcon={scaleIcon}
       >
         {process.env.THESTRALUI_TARGET === 'native' && typeof child === 'string' ? (

@@ -38,6 +38,48 @@ test('uses button behavior without framework aesthetics', async ({ page }) => {
   await expect(page.getByTestId('button-skin-press-count')).toHaveText('presses:1')
 })
 
+test('large text keeps both side insets and wraps inside narrow buttons', async ({
+  page,
+}) => {
+  const button = page.getByTestId('variant-filled')
+  const insets = () =>
+    button.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return [style.paddingInlineStart, style.paddingInlineEnd].map(parseFloat)
+    })
+  const normal = await insets()
+  expect(Math.min(...normal)).toBeGreaterThan(0)
+  await page.addStyleTag({
+    content: `
+      html { font-size: 200% !important }
+      button span { font-size: 1rem !important; line-height: 1.3 !important }
+      [data-testid="button-skin-wrapped"] { max-width: 80px !important }
+    `,
+  })
+  await expect(page.locator('html')).toHaveAttribute('data-ax-reflow', '')
+  await expect.poll(insets).toEqual(normal)
+  const narrow = page.getByTestId('button-skin-wrapped')
+  await expect(narrow).toHaveCSS('width', '80px')
+  const lines = await narrow.evaluate((element) => {
+    const bounds = element.getBoundingClientRect()
+    const range = document.createRange()
+    range.selectNodeContents(element.querySelector('span')!)
+    return Array.from(range.getClientRects(), (line) => ({
+      left: line.left - bounds.left,
+      right: bounds.right - line.right,
+      top: line.top - bounds.top,
+      bottom: bounds.bottom - line.bottom,
+    }))
+  })
+  expect(lines.length).toBeGreaterThan(1)
+  for (const line of lines) {
+    expect(Math.min(line.left, line.right)).toBeGreaterThanOrEqual(
+      Math.min(...normal) - 1
+    )
+    expect(Math.min(line.top, line.bottom)).toBeGreaterThanOrEqual(-1)
+  }
+})
+
 test('host button resets preserve control padding, borders and fill', async ({
   page,
 }) => {

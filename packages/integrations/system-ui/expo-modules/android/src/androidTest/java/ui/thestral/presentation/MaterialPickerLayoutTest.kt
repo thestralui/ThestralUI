@@ -183,6 +183,13 @@ class MaterialPickerLayoutTest {
       assertEquals(0, strip.spacing)
       assertTrue(strip.getChildAt(0).right > strip.getChildAt(1).left)
       assertEquals(strip.getChildAt(2).id, strip.checkedButtonId)
+      for (hex in listOf("#e9b349", "#3a95d5")) {
+        host.applyConfig(InputConfiguration().apply { kind = "color"; label = "Ink"; value = hex })
+        val trigger = host.getChildAt(0) as MaterialButton
+        trigger.place(width)
+        assertEquals(hex, trigger.layout.text.toString())
+        assertEquals("Ink, $hex", trigger.contentDescription)
+      }
       val pages = MaterialPageTabs(context, app).apply { dark = true; count = 7; page = 2; update() }
       val tabs = pages.getChildAt(0) as com.google.android.material.tabs.TabLayout
       assertEquals(7, tabs.tabCount)
@@ -2246,6 +2253,44 @@ class MaterialPickerLayoutTest {
     }
   }
 
+  @Test fun enlargedDatesKeepTheNormalTitleInsetAndTheWholeSelection() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      val base = runner.targetContext
+      fun insets(range: Boolean) = listOf(1f, 2f).map { scale ->
+        val settings = Configuration(base.resources.configuration).apply {
+          orientation = Configuration.ORIENTATION_PORTRAIT
+          fontScale = scale
+        }
+        val context = ContextThemeWrapper(base.createConfigurationContext(settings), inputDialogTheme(false))
+        val root = LayoutInflater.from(context).inflate(Material.layout.mtrl_picker_dialog, FrameLayout(context), false)
+        val title = root.findViewById<TextView>(Material.id.mtrl_picker_title_text)
+        val date = root.findViewById<TextView>(Material.id.mtrl_picker_header_selection_text)
+        title.text = if (range) "Trip" else "Meeting"
+        date.text = if (range) "Start date – End date" else "Feb 28, 2024"
+        TextViewCompat.setFirstBaselineToTopHeight(title,
+          root.resources.getDimensionPixelSize(Material.dimen.mtrl_calendar_title_baseline_to_top))
+        TextViewCompat.setFirstBaselineToTopHeight(date,
+          root.resources.getDimensionPixelSize(Material.dimen.mtrl_calendar_selection_text_baseline_to_top))
+        val width = Math.round(360 * context.resources.displayMetrics.density)
+        root.place(width)
+        val separation = date.top + date.baseline - title.top - title.baseline
+        repeat(2) {
+          keepCalendarTitleInset(root)
+          root.place(width)
+          assertEquals(separation, date.top + date.baseline - title.top - title.baseline)
+          assertTrue(date.bottom <= (date.parent as View).height)
+        }
+        title.top + title.paddingTop
+      }
+      for (range in listOf(false, true)) {
+        val (normal, large) = insets(range)
+        assertTrue("Title inset at normal and large text (range=$range): $normal, $large",
+          normal > 0 && large >= normal - 2)
+      }
+    }
+  }
+
   @Test fun calendarHeaderSeparatesTitleAndSelectionWithoutMovingEitherBaseline() {
     val runner = InstrumentationRegistry.getInstrumentation()
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
@@ -2558,6 +2603,33 @@ class MaterialPickerLayoutTest {
         repeat(5) { list.performItemClick(row, 2, adapter.getItemId(2)) }
         assertTrue(!dialog.isShowing)
         assertEquals(listOf("rating"), changes)
+      }
+    }
+  }
+
+  @Test fun pickerAndColorActionsUseTheActiveMaterialPalette() {
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      scenario.onActivity { activity ->
+        for (dark in listOf(false, true)) {
+          val context = activity.materialTheme(dark)
+          val config = InputConfiguration().apply {
+            label = "Color"
+            value = "#11ccdd"
+            options = listOf(InputChoice().apply { label = "Blue"; value = "#11ccdd" })
+          }
+          fun checkAction(dialog: AlertDialog, which: Int) {
+            val button = dialog.getButton(which)
+            assertEquals(MaterialColors.getColor(button, androidx.appcompat.R.attr.colorPrimary), button.currentTextColor)
+          }
+          val menu = createInputChoiceDialog(context, config) {}
+          menu.show()
+          checkAction(menu, AlertDialog.BUTTON_NEGATIVE)
+          menu.dismiss()
+          val editor = showInputColor(context, config) {}
+          checkAction(editor, AlertDialog.BUTTON_POSITIVE)
+          checkAction(editor, AlertDialog.BUTTON_NEGATIVE)
+          editor.dismiss()
+        }
       }
     }
   }

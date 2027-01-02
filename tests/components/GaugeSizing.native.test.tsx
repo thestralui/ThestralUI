@@ -1,5 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { Dimensions } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -35,7 +36,7 @@ test('the native gauge owns its labels and receives full width for every track v
     const heights = { circular: 78, linear: 34, capacity: 38 }
     expect(initial.props.style).toEqual({
       alignSelf: 'stretch',
-      height: heights.circular,
+      minHeight: heights.circular,
     })
     expect(initial.props.configuration).toMatchObject({
       fraction: 1,
@@ -50,9 +51,26 @@ test('the native gauge owns its labels and receives full width for every track v
       expect(track()).toBe(initial)
       expect(track().props.style).toEqual({
         alignSelf: 'stretch',
-        height: heights[variant],
+        minHeight: heights[variant],
       })
       expect(track().props.configuration.variant).toBe(variant)
+    }
+    // Dynamic Type scales both linear tracks and only the circular gauge's label.
+    const screen = { ...Dimensions.get('window'), fontScale: 2 }
+    const dimensions = vi.spyOn(Dimensions, 'get').mockReturnValue(screen)
+    try {
+      const enlarged = { circular: 102, linear: 68, capacity: 76 }
+      for (const variant of ['linear', 'circular', 'capacity'] as const) {
+        await act(async () => {
+          mounted.update(element(variant))
+        })
+        expect(track().props.style).toEqual({
+          alignSelf: 'stretch',
+          minHeight: enlarged[variant],
+        })
+      }
+    } finally {
+      dimensions.mockRestore()
     }
   } finally {
     await act(async () => tree?.unmount())

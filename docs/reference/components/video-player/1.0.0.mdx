@@ -1,0 +1,149 @@
+---
+title: VideoPlayer
+name: video-player
+description: Show a video with playback controls, a poster and a transcript or visual description.
+component: VideoPlayer
+package: video-player
+---
+
+Use VideoPlayer for a short demonstration, lesson or other finite clip.
+Choose a clip the browser can play. Enter a description, then open Transcript
+to review the equivalent text.
+The browser plays the file on your device. The example releases its temporary
+URL when you replace or remove the file or leave the page.
+
+<LiveExample name="video-player" />
+
+[View the example source and prop types](/components/video-player/).
+
+## Play a clip
+
+Import `VideoPlayer` from `thestralui/video-player`. Browsers supply their
+own playback engine. For an Expo SDK 58 phone app, install the optional peer
+with `npx expo install expo-video`, configure the plugin below and rebuild the
+app. Import `VideoEngine` directly from `thestralui/video-player/expo` and
+pass it to `engine` in either phone look.
+
+```tsx
+import { Text } from 'thestralui'
+import { VideoPlayer } from 'thestralui/video-player'
+import { VideoEngine } from 'thestralui/video-player/expo'
+
+export function Lesson({ uri }: { uri: string }) {
+  return (
+    <VideoPlayer
+      label="Folding a paper boat"
+      source={uri}
+      engine={VideoEngine}
+      transcript={
+        <Text>Fold the sheet in half. Bring the top corners to the center crease.</Text>
+      }
+    />
+  )
+}
+```
+
+Supply an HTTPS URL or a local URI your app can read on the phone. Web apps
+can use HTTPS or a same-origin blob URL. If you create an object URL, revoke it
+when the player releases that source. The player handles one finite source at a
+time. Your app manages any playlist and decides which players may run together.
+
+## Configure foreground playback
+
+Add this entry to `expo.plugins` in your app config for playback only.
+
+```json
+[
+  "expo-video",
+  {
+    "supportsBackgroundPlayback": false,
+    "supportsPictureInPicture": false
+  }
+]
+```
+
+Playback needs no camera, microphone or broad storage permission. Android
+needs internet access for streaming. The Expo fullscreen activity can declare
+picture-in-picture support in the merged manifest even though the player never
+requests it. This configuration keeps playback in the foreground.
+
+## Controls and accessibility
+
+The browser plays HTML video inline. Set `native` to use its own controls.
+On phones, the native look uses the platform's playback and subtitle controls.
+The shared control strip offers Full screen when the playback engine supports
+it. Choose Captions to show the selected subtitle track or the first available
+track. When the clip has no subtitles, a plain-text transcript can serve as a
+whole-clip caption.
+
+The video fits inside a 16:9 frame without cropping. For a vertical clip,
+use `aspectRatio={9 / 16}`. Set `poster` to the URI of a representative frame.
+The browser draws it behind the system controls. On phones, the system player
+replaces it with the first frame as soon as the clip is ready.
+
+Include essential visual details, on-screen text and dialogue in the transcript.
+People can open the transcript separately, including while playback is paused.
+Use `MessageProvider` for the `player.*` control and status messages.
+
+## Control playback and seeking
+
+Playback starts paused with sound on. Set `defaultPlaying` or `defaultMuted`
+to change the initial state. For controlled playback, pair `playing` with
+`onPlayingChange` and `muted` with `onMutedChange`. Each pair works
+independently. The player restores your last accepted state if you decline a
+user request.
+
+A browser may block autoplay. The user can press Play to start. Disabling the
+player, losing the source, an interruption or moving to the background stops
+playback. Returning to the app with `playing` still true leaves it stopped.
+Press Play again or change `playing` from false to true while active and enabled.
+Buffering leaves the requested play state unchanged.
+
+`startAt` sets the initial position once per source. For later jumps, create
+`const ref = useRef<PlayerHandle>(null)` and pass it to the player. Call
+`ref.current?.seekTo(seconds)` to change the position. Until
+the duration is known, the seek control is unavailable. The player remembers
+the last pending seek and clamps it to the duration when metadata arrives.
+Use `onProgress` for a separate time display. Feeding it back into `seekTo`
+would interrupt playback.
+
+Reaching the end requests a pause and calls `onEnded` once. Replay starts at
+zero. If playback fails, the transcript remains available. Retrying creates a
+fresh player. `onError` receives `unavailable`, `network`, `unsupported` or
+`interrupted`.
+
+On the web, a plain-text transcript also appears as an optional whole-clip
+caption. It stays on the device. For synchronized dialogue, include timed
+captions in the stream. A formatted transcript stays in the disclosure.
+
+## API reference
+
+### VideoPlayer
+
+<PropsTable
+  data={[
+    { name: 'label', type: 'string', required: true, description: 'Accessible name for the clip.' },
+    { name: 'source', type: 'string | null', required: true, description: 'URI of the clip. Pass null to clear the source.' },
+    { name: 'engine', type: 'ComponentType<EngineProps>', description: 'Stable engine component. Pass VideoEngine on phones. Browsers supply a default.' },
+    { name: 'poster', type: 'string', description: 'URI of an image to show before playback.' },
+    { name: 'aspectRatio', type: 'number', description: 'Frame width divided by height. Defaults to 16 / 9.' },
+    { name: 'playing', type: 'boolean', description: 'Controlled play state.' },
+    { name: 'defaultPlaying', type: 'boolean', description: 'Request playback initially. Defaults to false.' },
+    { name: 'onPlayingChange', type: '(playing: boolean) => void', description: 'Receive a request to start or stop playback.' },
+    { name: 'muted', type: 'boolean', description: 'Controlled mute state.' },
+    { name: 'defaultMuted', type: 'boolean', description: 'Start muted. Defaults to false.' },
+    { name: 'onMutedChange', type: '(muted: boolean) => void', description: 'Receive a request to mute or restore sound.' },
+    { name: 'startAt', type: 'number', description: 'Initial position in seconds for each source. Defaults to zero.' },
+    { name: 'onProgress', type: '(seconds: number, duration: number | null) => void', description: 'Receive elapsed seconds and duration up to four times per second and after seeking or ending. Duration starts unknown.' },
+    { name: 'onEnded', type: '() => void', description: 'Called once when playback reaches the end.' },
+    { name: 'onError', type: '(error: PlayerError) => void', description: 'Receive an error code when playback fails.' },
+    { name: 'disabled', type: 'boolean', description: 'Pause playback, hide interactive controls and block imperative seeks.' },
+    { name: 'transcript', type: 'ReactNode', description: 'Text or other accessible content available through the Transcript action.' },
+    { name: 'ref', type: 'React.Ref<PlayerHandle>', description: 'Access the seekTo method, which takes a position in seconds.' },
+    { name: 'native', type: 'NativeValue', description: 'Choose platform controls with true or the shared look with false. Phones follow the app design by default. Web defaults to the shared look.' },
+    { name: 'direction', type: "'ltr' | 'rtl'", description: 'Reading direction for the controls and transcript.' },
+    { name: 'locale', type: 'string', description: 'Language tag for playback times.' },
+    { name: 'style', type: 'StyleProp<ViewStyle>', description: 'Outer layout styles.' },
+    { name: 'testID', type: 'string', description: 'Stable identifier for tests.' },
+  ]}
+/>

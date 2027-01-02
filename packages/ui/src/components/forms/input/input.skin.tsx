@@ -18,6 +18,9 @@ import { isWeb as runtimeIsWeb } from '../../../runtime/environment'
 import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
 import { styled } from '../../../styling/styled'
 import { Theme } from '../../../styling/theme/Theme'
+import { useFieldEditor } from './field-editor'
+import { AdornedInput, type InputAdornments } from './input-adornments'
+export type { InputAdornments } from './input-adornments'
 import { nativeControlTarget } from '../../native-control-target'
 import {
   Input as UiInput,
@@ -32,15 +35,17 @@ export type InputSize = ComponentSize | boolean
 
 // Keep the dependency on the platform entry in the emitted declaration.
 // Inferring the skin directly would bake the web editor's events into native builds.
-type SizedField<Field extends typeof UiInput.__tama | typeof UiTextArea.__tama> =
-  ThestralUIComponent<
-    Field[0],
-    Field[1],
-    Field[2],
-    Field[3],
-    { size?: InputSize },
-    Field[5]
-  >
+type SizedField<
+  Field extends typeof UiInput.__tama | typeof UiTextArea.__tama,
+  Extra = {},
+> = ThestralUIComponent<
+  Field[0],
+  Field[1],
+  Field[2] & Extra,
+  Field[3],
+  { size?: InputSize },
+  Field[5]
+>
 
 const fieldSize = styled.dynamic<InputSize>((value, env) => {
   const preset = resolveSizing(value, env)
@@ -145,18 +150,38 @@ const TextAreaFrame = styled(UiTextArea, {
 })
 
 // v5 provides field subthemes. Other configs can inherit the parent theme.
-export const Input: SizedField<typeof UiInput.__tama> = createStyledHOC(
-  InputFrame,
-  function Input(props, ref) {
-    if (!isWeb && shouldRenderNativePlatform(props.native))
-      return <UiInput {...props} ref={ref} />
-    return (
-      <Theme name={'Input' as ThemeName}>
-        <InputFrame ref={ref} {...props} />
-      </Theme>
-    )
-  }
-)
+export const Input: SizedField<typeof UiInput.__tama, InputAdornments> =
+  /* @__PURE__ */ createStyledHOC(
+    InputFrame,
+    function Input(
+      { prefix, suffix, action, ...props }: GetProps<typeof InputFrame> & InputAdornments,
+      ref
+    ) {
+      const adorned =
+        props.type !== 'hidden' && (prefix != null || suffix != null || action)
+      const system = !isWeb && shouldRenderNativePlatform(props.native)
+      const editor = useFieldEditor(
+        adorned ? (
+          <AdornedInput
+            {...props}
+            prefix={prefix}
+            suffix={suffix}
+            action={action}
+            ref={ref}
+          />
+        ) : system ? (
+          <UiInput {...props} ref={ref} />
+        ) : (
+          <InputFrame ref={ref} {...props} />
+        )
+      )
+      return system && !adorned ? (
+        editor
+      ) : (
+        <Theme name={'Input' as ThemeName}>{editor}</Theme>
+      )
+    }
+  )
 
 // Preserve the platform's primary call signature when adding the size variant.
 // On web this gives inline handlers a textarea target, while the regular styled
@@ -168,13 +193,11 @@ type TextAreaCall = typeof UiTextArea extends {
   ? React.FunctionComponent<Primary & { size?: InputSize }>
   : unknown
 export const TextArea = createStyledHOC(TextAreaFrame, function TextArea(props, ref) {
-  if (!isWeb && shouldRenderNativePlatform(props.native))
-    return <UiTextArea {...props} ref={ref} />
-  return (
-    <Theme name={'TextArea' as ThemeName}>
-      <TextAreaFrame ref={ref} {...props} />
-    </Theme>
+  const system = !isWeb && shouldRenderNativePlatform(props.native)
+  const editor = useFieldEditor(
+    system ? <UiTextArea {...props} ref={ref} /> : <TextAreaFrame ref={ref} {...props} />
   )
+  return system ? editor : <Theme name={'TextArea' as ThemeName}>{editor}</Theme>
 }) as TextAreaCall & SizedField<typeof UiTextArea.__tama>
 
 export type InputProps = GetProps<typeof Input>

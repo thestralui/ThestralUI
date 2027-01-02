@@ -104,7 +104,7 @@ private class MaterialListRow(context: Context) : FrameLayout(context) {
     private set
 
   init {
-    setBackgroundColor(MaterialColors.getColor(this, M.attr.colorSurface))
+    // The enclosing sheet or card owns the surface. Keep the ripple on top.
     val attributes = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
     foreground = attributes.getDrawable(0)
     attributes.recycle()
@@ -138,6 +138,8 @@ private class MaterialListRow(context: Context) : FrameLayout(context) {
     // font padding at the top and bottom of each individual label.
     includeFontPadding = false
     gravity = Gravity.CENTER_VERTICAL
+    // Follow the row's indentation even when its text starts in another script.
+    textAlignment = TEXT_ALIGNMENT_VIEW_START
     minHeight = lineHeight
     setSingleLine(false)
   }

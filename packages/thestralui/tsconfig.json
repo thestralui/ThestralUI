@@ -40,7 +40,13 @@
       "path": "../integrations/overlay/floating-ui"
     },
     {
+      "path": "../integrations/input/enriched-html"
+    },
+    {
       "path": "../integrations/input/gesture-handler"
+    },
+    {
+      "path": "../integrations/input/libphonenumber-js"
     },
     {
       "path": "../content/icons"
@@ -65,6 +71,9 @@
     },
     {
       "path": "../integrations/rendering/react-native-svg"
+    },
+    {
+      "path": "../integrations/rendering/uqr"
     },
     {
       "path": "../integrations/motion/reanimated"

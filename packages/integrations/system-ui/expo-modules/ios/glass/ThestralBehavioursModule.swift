@@ -12,6 +12,10 @@ public final class ThestralBehavioursModule: Module {
     Name("ThestralBehaviours")
     Events("onUndoReplay", "onKeyboardTarget", "onInputCapabilities")
     Function("inputCapabilities") { self.pointers.snapshot }
+    Function("regionNames") { (regions: [String], language: String?) -> [String] in
+      let locale = language.map { Locale(identifier: $0) } ?? .current
+      return regions.map { locale.localizedString(forRegionCode: $0) ?? $0 }
+    }
     OnStartObserving("onInputCapabilities") {
       self.pointers.observe { [weak self] in self?.sendEvent("onInputCapabilities", $0) }
     }

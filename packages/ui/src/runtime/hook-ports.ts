@@ -6,7 +6,9 @@ import type { Preferences } from '@thestralui/contracts/environment/preferences'
 import type { Viewport } from '@thestralui/contracts/environment/viewport'
 import type { KeyboardMetrics } from '@thestralui/contracts/environment/insets'
 
-export let getDefaultDirection: Preferences['getDirection']
+export let useDefaultDirection: (
+  enabled: boolean
+) => ReturnType<Preferences['getDirection']>
 
 export let getWindowSize: Viewport['getWindowSize']
 
@@ -33,12 +35,12 @@ export let LayoutMeasurementController: (props: {
 export let registerLayoutNode: Layout<ComponentRef<'span'>>['registerLayoutNode']
 
 export function bindRuntimeHookPortsCommon(host: {
-  getDefaultDirection: typeof getDefaultDirection
+  useDefaultDirection: typeof useDefaultDirection
   readClock: typeof readClock
   LayoutMeasurementController: typeof LayoutMeasurementController
   registerLayoutNode: typeof registerLayoutNode
 }) {
-  ;({ getDefaultDirection, readClock, LayoutMeasurementController, registerLayoutNode } =
+  ;({ useDefaultDirection, readClock, LayoutMeasurementController, registerLayoutNode } =
     host)
 }
 

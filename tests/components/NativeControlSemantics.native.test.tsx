@@ -1,10 +1,15 @@
-import { defaultConfig } from 'thestralui/presets/v6'
+import { defaultConfig, tailwindColors } from 'thestralui/presets/v6'
+import { CodeInput } from 'thestralui/code-input'
+import { CurrencyField, NumberField } from 'thestralui/number-field'
+import { PhoneField } from 'thestralui/phone-field'
+import { normalizeCSSColor } from '@thestralui/core/color/normalize'
 import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { Activity, type ReactNode } from 'react'
 import {
   Button,
+  Field,
   Input,
   ListItem,
   ScrollView,
@@ -15,6 +20,7 @@ import {
   YStack,
 } from 'thestralui'
 import { afterAll, expect, test, vi } from 'vitest'
+import { paintedStyle } from './nativePaint'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
@@ -86,6 +92,42 @@ test('a disabled field exposes its name, host ID and disabled state independentl
   ).not.toBe(true)
   expect(readOnly.props.editable).toBe(false)
 })
+
+test.each(['light', 'dark'])(
+  'field validation and inline draft errors use the same %s error text',
+  (theme) => {
+    const page = render(
+      <ThestralUIProvider config={config} defaultTheme={theme}>
+        <Field invalid>
+          <Input prefix="ID" />
+          <Field.Error>Permit is locked</Field.Error>
+        </Field>
+        <Field invalid>
+          <PhoneField label="Office" />
+          <Field.Error>Verify your number</Field.Error>
+        </Field>
+        <CodeInput label="Code" testID="code" />
+        <NumberField label="Weight" testID="weight" max="1" />
+        <CurrencyField label="Cost" testID="cost" currency="USD" locale="en-US" />
+      </ThestralUIProvider>
+    )
+    fireEvent.changeText(page.getByTestId('code'), 'X')
+    fireEvent.changeText(page.getByTestId('weight'), '2')
+    fireEvent.changeText(page.getByTestId('cost'), '1.234')
+    const style = (text: string) => paintedStyle(page.getByText(text).props.style, theme)
+    const { color, fontSize } = style('Permit is locked')
+    const red = tailwindColors[theme === 'dark' ? 'red-400' : 'red-600']
+    expect(normalizeCSSColor(color)).toEqual(normalizeCSSColor(red))
+    for (const message of [
+      'Verify your number',
+      'Check the code and try again',
+      'Outside the allowed range',
+      'Use at most 2 decimal places',
+    ]) {
+      expect(style(message), message).toMatchObject({ color, fontSize })
+    }
+  }
+)
 
 test('a field forwards autofocus and honors its native override', () => {
   const page = render(<Input testID="search" autoFocus />, { wrapper })
@@ -268,6 +310,20 @@ test.each(['plain', 'scroll', 'sheet', 'sheet-scroll'])(
     expect(onPress).toHaveBeenCalledTimes(2)
   }
 )
+
+test('a quiet Button keeps its transparent edge when disabled', () => {
+  const page = render(
+    <Button variant="quiet" disabled>
+      Reset
+    </Button>,
+    { wrapper }
+  )
+  const host = page.getByRole('button', { name: 'Reset', disabled: true })
+  expect(sheet.flatten(host.props.style)).toMatchObject({
+    borderStyle: 'solid',
+    borderTopColor: 'transparent',
+  })
+})
 
 test('a disabled outlined Button fits its dashed contour when large text reflows', () => {
   const onLayout = vi.fn()

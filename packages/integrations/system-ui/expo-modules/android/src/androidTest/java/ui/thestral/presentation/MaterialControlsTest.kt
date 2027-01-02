@@ -31,6 +31,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MaterialControlsTest {
+  @Test fun moveChevronsUsePairedMaterialIcons() {
+    assertEquals(R.drawable.thestral_expand_less, materialIcon("chevron.up"))
+    assertEquals(R.drawable.thestral_expand_more, materialIcon("chevron.down"))
+  }
+
   @Test fun navigationMeasurementMatchesAWrappedMaterialBarAndAccessory() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {

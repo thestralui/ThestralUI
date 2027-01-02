@@ -138,6 +138,62 @@ test('S-44, S-45 and P-31 fail the gate on a retained native module and over-ban
     expect(
       mutated.violations.some((v) => v.rule === 'extra-asset' && v.snippet === 'example')
     ).toBe(true)
+
+    const editor = 'thestralui/rich-text'
+    const viewer = editor + '/viewer'
+    const peer = 'react-native-enriched-html'
+    const sheet = 'lib/module/web/EnrichedText.css'
+    const peerDir = join(root, 'packages/integrations', peer)
+    await mkdir(join(peerDir, 'lib/module/web'), { recursive: true })
+    await writeFile(
+      join(peerDir, 'package.json'),
+      JSON.stringify({ name: peer, version: '1.0.0', exports: { '.': './' + sheet } })
+    )
+    await writeFile(join(peerDir, sheet), '.editor { color: blue }')
+    await writeFile(
+      join(pkg, 'package.json'),
+      JSON.stringify({
+        name: 'thestralui',
+        version: '1.0.0',
+        dependencies: { [peer]: '1.0.0' },
+        exports: {
+          '.': './index.js',
+          './rich-text': './editor.js',
+          './rich-text/viewer': './viewer.js',
+        },
+      })
+    )
+    const editorCode = `import '${peer}'; export const RichTextEditor = () => 1`
+    const viewerCode = 'export const RichTextViewer = () => 2'
+    await writeFile(join(pkg, 'index.js'), 'export const View = () => 0')
+    await writeFile(join(pkg, 'editor.js'), editorCode)
+    await writeFile(join(pkg, 'viewer.js'), viewerCode)
+    const isolated = measureEntries(root)
+    expect(isolated.violations).toEqual([])
+    expect(isolated.stylesheets).toEqual({
+      [editor]: [peer + '/' + sheet],
+      [editor + '#RichTextEditor']: [peer + '/' + sheet],
+    })
+    // The exact same stylesheet on another import must fail, as must a
+    // second CSS input hidden in the editor's one emitted CSS bundle.
+    await writeFile(join(pkg, 'viewer.js'), `import '${peer}'; ${viewerCode}`)
+    await writeFile(join(pkg, 'editor.js'), "import './styles.css'; " + editorCode)
+    const leaked = measureEntries(root).violations
+    for (const key of [
+      editor,
+      editor + '#RichTextEditor',
+      viewer,
+      viewer + '#RichTextViewer',
+    ])
+      expect(leaked).toContainEqual(
+        expect.objectContaining({ rule: 'extra-asset', snippet: key })
+      )
+    await writeFile(join(pkg, 'editor.js'), 'export const RichTextEditor = () => 1')
+    const missing = measureEntries(root)
+    expect(missing.violations).toContainEqual(
+      expect.objectContaining({ rule: 'missing-asset', snippet: editor })
+    )
+    expect(missing.entries[editor].gzip).toBeLessThan(isolated.entries[editor].gzip)
   } finally {
     await rm(root, { recursive: true, force: true })
   }

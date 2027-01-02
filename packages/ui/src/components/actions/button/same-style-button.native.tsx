@@ -11,7 +11,7 @@ import { isGlassEnabled } from '../../surfaces/glass/material'
 import { useButtonTypography } from './use-button-typography'
 import type { GlassButtonProps, GlassProps } from '../../surfaces/glass/glass.types'
 import { SameStyle } from '../../../behaviors/control-mode/drawnDesign'
-import { createPageIndicator } from '../../navigation/page-indicator/drawn-indicator.native'
+export { PageIndicator } from '../../navigation/page-indicator/drawn-indicator.native'
 export { ContextMenu, EditMenu } from '../../overlays/menu/same-style-menus.native'
 export { Map } from '../../media/map/same-style-map.native'
 import { createMenuButtons } from '../../overlays/menu/menu-button-parts'
@@ -20,7 +20,6 @@ export type {
   PopUpOption,
   PopUpButtonProps,
 } from '../../overlays/menu/menu-button-parts'
-import { useDirection } from '../../../hooks/use-direction'
 
 export { GlassBackdrop } from '../../surfaces/glass/same-style-backdrop.native'
 export { useActionPresentation } from '../../overlays/presentation/presentation-context'
@@ -29,7 +28,6 @@ export { ActionPresentationProvider } from '../../overlays/presentation/same-sty
 
 export { Glass } from '../../surfaces/glass/glass.same-style.native'
 const Frame = styled(YStack, { displayName: 'GlassButton' })
-export const PageIndicator = createPageIndicator(useDirection)
 function titleInset(size: number) {
   return getTokenValue('2' as Token, 'space') ?? size / 2
 }

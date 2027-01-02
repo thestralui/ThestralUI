@@ -2,7 +2,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import { Portal, PortalProvider } from 'thestralui/unstyled'
 import { Sheet } from '@thestralui/ui/components/overlays/sheet/index'
-import { Modal } from 'react-native'
+import { Modal, StyleSheet } from 'react-native'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -41,8 +41,8 @@ test('a nested portal stays inside the React Native modal window', async () => {
     tree = create(
       <ThestralUIProvider config={config}>
         <PortalProvider>
-          <Portal accessibilityViewIsModal>
-            <Portal>
+          <Portal accessibilityViewIsModal zIndex={11000}>
+            <Portal stackZIndex>
               <View testID="inner" />
             </Portal>
           </Portal>
@@ -51,6 +51,12 @@ test('a nested portal stays inside the React Native modal window', async () => {
     )
   })
   const host = tree.root.findByType(Modal)
+  // The nested host mounts after the body. A positive z-index on the body
+  // hides the popover even when Android reports its text as visible.
+  const body = host.find(
+    (node) => typeof node.type === 'string' && node.props.accessibilityViewIsModal
+  )
+  expect(StyleSheet.flatten(body.props.style).zIndex ?? 0).toBe(0)
   expect(
     host.findAll((n) => typeof n.type === 'string' && n.props.testID === 'inner')
   ).toHaveLength(1)

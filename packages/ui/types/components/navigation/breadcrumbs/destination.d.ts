@@ -1,9 +1,9 @@
 import type { BreadcrumbItem } from './breadcrumbs.types.js';
 export declare function destinationProps({ href, onPress, render }: BreadcrumbItem, menu?: boolean): {
+    onPress?: undefined;
     render: import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>;
     type?: undefined;
     href?: undefined;
-    onPress?: undefined;
 } | {
     render: 'button';
     type: 'button';

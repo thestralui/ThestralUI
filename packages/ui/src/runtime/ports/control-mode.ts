@@ -54,7 +54,9 @@ type Modules = {
   ThestralAppearance?: Preferences['ThestralAppearance'] & Feedback
   ThestralBehaviours?: Parameters<typeof nativeHistory>[0] &
     Downloader &
-    ReturnType<Parameters<typeof measureKeyboardInset>[5]['readBridge']>
+    ReturnType<Parameters<typeof measureKeyboardInset>[5]['readBridge']> & {
+      regionNames?(regions: string[], locale: string | null): string[]
+    }
   ThestralComponents?: Symbols &
     ReturnType<Parameters<typeof fitNativeImage>[2]> & {
       circularProgress?: boolean

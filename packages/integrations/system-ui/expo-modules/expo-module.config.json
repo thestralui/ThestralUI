@@ -5,26 +5,34 @@
   ],
   "android": {
     "modules": [
-      "ui.thestral.presentation.ThestralMaterialModule",
-      "ui.thestral.presentation.ThestralChartModule",
-      "ui.thestral.presentation.ThestralWebViewModule",
       "ui.thestral.presentation.ThestralBehavioursModule",
+      "ui.thestral.presentation.ThestralCalendarModule",
+      "ui.thestral.presentation.ThestralChartModule",
+      "ui.thestral.presentation.ThestralChoicesModule",
+      "ui.thestral.presentation.ThestralComponentsModule",
+      "ui.thestral.presentation.ThestralInkModule",
       "ui.thestral.presentation.ThestralMaterialControlsModule",
-      "ui.thestral.presentation.ThestralComponentsModule"
+      "ui.thestral.presentation.ThestralMaterialModule",
+      "ui.thestral.presentation.ThestralRatingModule",
+      "ui.thestral.presentation.ThestralRichTextModule",
+      "ui.thestral.presentation.ThestralWebViewModule"
     ]
   },
   "apple": {
     "modules": [
-      "ThestralGlassModule",
-      "ThestralInteractionModule",
-      "ThestralPresentationModule",
-      "ThestralChartModule",
-      "ThestralWebViewModule",
       "ThestralAppearanceModule",
-      "ThestralPlacesModule",
       "ThestralBehavioursModule",
+      "ThestralCalendarModule",
+      "ThestralChartModule",
       "ThestralComponentsModule",
-      "ThestralNavigationTypographyModule"
+      "ThestralGlassModule",
+      "ThestralInkModule",
+      "ThestralInteractionModule",
+      "ThestralNavigationTypographyModule",
+      "ThestralPlacesModule",
+      "ThestralPresentationModule",
+      "ThestralRichTextModule",
+      "ThestralWebViewModule"
     ],
     "podspecPath": [
       "ios/ThestralGlass.podspec"

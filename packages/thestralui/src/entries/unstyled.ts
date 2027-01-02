@@ -32,6 +32,12 @@ export * from '../setup/media/index'
 export * from '../setup/components/index'
 export * from '@thestralui/ui/components/media/image/index'
 export * from '@thestralui/ui/components/forms/input/index'
+// Registry Input skins share the field's editor context with the installed Field.
+export { useFieldEditor } from '@thestralui/ui/components/forms/input/field-editor'
+export {
+  AdornedInput,
+  type InputAdornments,
+} from '@thestralui/ui/components/forms/input/input-adornments'
 export * from '@thestralui/ui/components/typography/label/index'
 export * from '@thestralui/ui/components/data-display/list-item/index'
 export * from '@thestralui/ui/components/overlays/menu/index'

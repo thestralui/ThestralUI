@@ -18,6 +18,7 @@ private struct UsesSegmentSelectionTint: UITraitDefinition {
 private struct InputOption: Equatable {
   let value: String
   let label: String
+  let shortLabel: String?
   let id: String?
   let disabled: Bool
   let group: Int?
@@ -27,6 +28,7 @@ private struct InputOption: Equatable {
     guard let value = row["value"] as? String, let label = row["label"] as? String else { return nil }
     self.value = value
     self.label = label
+    shortLabel = row["shortLabel"] as? String
     id = row["testID"] as? String
     disabled = row["disabled"] as? Bool == true
     // Select.Group also wraps ordinary, unsectioned pop-ups. Only a title
@@ -198,6 +200,25 @@ private final class ChoiceWheelValue: UIAccessibilityElement {
 
 private final class ChoiceCell: UICollectionViewListCell {
   var keyDown: ((String, UIKeyModifierFlags) -> Void)?
+  var fittedSize: CGSize?
+
+  // The list supplies the width. Let UIKit fit the multiline label and accessory
+  // once at that width, so a fractional estimate cannot invalidate its own row
+  // repeatedly during the same visible-cell update.
+  override func preferredLayoutAttributesFitting(_ attributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
+    let width = attributes.size.width
+    if let fittedSize, fittedSize.width == width {
+      let result = attributes.copy() as! UICollectionViewLayoutAttributes
+      result.size = fittedSize
+      return result
+    }
+    let result = super.preferredLayoutAttributesFitting(attributes)
+    let scale = max(1, traitCollection.displayScale)
+    let height = ceil(result.size.height * scale) / scale
+    result.size = CGSize(width: width, height: max(PlatformLayout.minimumHitTarget, height))
+    if width > 0 { fittedSize = result.size }
+    return result
+  }
 
   override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
     // Observe before UICollectionView consumes navigation and activation.
@@ -519,12 +540,13 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
         // Automatic selection only understands the immediate actions of a
         // pop-up. Keep the checked action in a section tied to the owner value.
         let grouped = options.contains { $0.group != nil }
-        button.changesSelectionAsPrimaryAction = index != nil && !grouped
+        // Automatic selection copies the full menu title onto the button.
+        button.changesSelectionAsPrimaryAction = index.map { options[$0].shortLabel == nil } == true && !grouped
         button.menu = choiceMenu(for: button, grouped: grouped)
       }
-      let current = index.map { options[$0].label }
-      button.configuration?.title = current ?? config["placeholder"] as? String ?? label
-      button.accessibilityValue = current
+      let current = index.map { options[$0] }
+      button.configuration?.title = current?.shortLabel ?? current?.label ?? config["placeholder"] as? String ?? label
+      button.accessibilityValue = current?.label
     case let segments as UISegmentedControl:
       let selectionTint: UIColor? = config["iosSelectionStyle"] as? String == "highContrast" ? .label : nil
       if segments.selectedSegmentTintColor != selectionTint {
@@ -1138,6 +1160,8 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
 
   func collectionView(_ collectionView: UICollectionView, cellForItemAt path: IndexPath) -> UICollectionViewCell {
     let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "choice", for: path) as! ChoiceCell
+    // Choices and Dynamic Type changes both reload the list.
+    cell.fittedSize = nil
     let option = options[path.item]
     var content = cell.defaultContentConfiguration()
     if let typography {

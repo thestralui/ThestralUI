@@ -41,15 +41,15 @@ struct SystemChartTests {
         let context = CGContext(data: &pixels, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
           space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.draw(graph, in: CGRect(x: 0, y: 0, width: w, height: h))
-        let solid = stride(from: 0, to: pixels.count, by: 4).filter { Int(pixels[$0 + 2]) - Int(pixels[$0]) > 180 }
-        precondition(solid.count > w * h / 20, "A stock AreaMark fills the plot down to the baseline")
+        func blue(_ i: Int) -> Int { Int(pixels[i + 2]) - Int(pixels[i]) }
+        let fill = stride(from: 0, to: pixels.count, by: 4).filter { (25...95).contains(blue($0)) }
+        let solid = stride(from: 0, to: pixels.count, by: 4).filter { blue($0) > 180 }
+        precondition(fill.count > w * h / 20, "The area needs a light fill to its baseline")
+        precondition(solid.count > w && solid.count < fill.count / 3, "The opaque series must be a line")
         for column in [w / 3, w / 2, 2 * w / 3] {
-          let rows = (0..<h).filter { row in
-            let offset = 4 * (row * w + column)
-            return Int(pixels[offset + 2]) - Int(pixels[offset]) > 180
-          }
-          precondition(!rows.isEmpty && rows.last! - rows.first! + 1 == rows.count,
-            "A single series must have one contiguous fill without a separate line")
+          let stroke = (0..<h).filter { blue(4 * ($0 * w + column)) > 180 }
+          precondition(!stroke.isEmpty && stroke.last! - stroke.first! + 1 == stroke.count,
+            "The area needs one continuous line across its samples")
         }
       }
       if let output {
@@ -66,6 +66,36 @@ struct SystemChartTests {
       }
       print("\(mark) renders, exposes localized values and supplies the expected audio graph.")
     }
+    // The first category and the lowest tick can touch across the plot corner
+    // even when each axis independently resolves its own label collisions.
+    let enlarged = ChartSeries([
+      "mark": "area", "direction": "ltr", "explicitDomain": true, "yAxisPosition": "leading",
+      "low": -10.0, "high": 10.0,
+      "points": ["Mon", "Tue", "Wed", "Thu"].enumerated().map { i, label in
+        ["label": label, "value": Double(i * 4 - 6)] as [String: Any]
+      },
+      "ticks": [["label": "−$10", "value": -10.0], ["label": "$10", "value": 10.0]]
+    ])
+    let axes = ImageRenderer(content: SystemChart(series: enlarged, color: .blue, font: .caption)
+      .frame(width: 338, height: 305).padding(12).background(Color.white)
+      .environment(\.dynamicTypeSize, .accessibility5).environment(\.colorScheme, .light))
+    axes.scale = 1
+    let enlargedImage = axes.uiImage!, graph = enlargedImage.cgImage!
+    let w = graph.width, h = graph.height
+    var bytes = [UInt8](repeating: 0, count: w * h * 4)
+    let context = CGContext(data: &bytes, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.draw(graph, in: CGRect(x: 0, y: 0, width: w, height: h))
+    let labelRows = (0..<h).filter { row in
+      (0..<w).contains { col in bytes[4 * (row * w + col) + 2] < 100 }
+    }
+    precondition(labelRows.first! >= 12 && labelRows.first! < h / 2,
+      "The highest value label must fit inside the chart, clear of the surrounding padding")
+    let inkRows = labelRows.filter { $0 >= h / 2 }
+    let gaps = zip(inkRows, inkRows.dropFirst()).map { $1 - $0 - 1 }
+    precondition(gaps.max() ?? 0 >= Int(PlatformLayout.chartAxisSpacing),
+      "The bottom value and category labels need clear vertical space at the largest text size")
+    if let output { try enlargedImage.pngData()!.write(to: output.appendingPathComponent("corner.png")) }
     config["mark"] = "bar"
     for dark in [false, true] {
       let bg = dark ? [39, 38, 40] : [255, 255, 255]

@@ -1347,14 +1347,14 @@ function main() {
           printOxcErrors(allErrors)
           throw new Error('isolated declaration emit failed')
         }
-
-        await normalizeDeclarations(targetDir, allFiles)
-        await pruneStaleDeclarations(targetDir, allFiles)
-        return
+      } else {
+        await emitDeclarationsWithTsgo(targetDir, allFiles)
       }
 
-      await emitDeclarationsWithTsgo(targetDir, allFiles)
+      // Copy declaration-only modules before resolving relative imports.
+      // A clean build must see the same native type barrels as a rebuild.
       await pruneStaleDeclarations(targetDir, allFiles)
+      await normalizeDeclarations(declarationToRoot ? '.' : targetDir, allFiles)
     } catch (err) {
       printTypescriptCompilationError(err, pkg.name)
       throw err
@@ -1458,6 +1458,11 @@ function main() {
       'tsconfig.tsbuildinfo',
     ]
 
+    // File partitioning across checkers changes which UI union supplies
+    // the order and readonly flags of inferred optional properties.
+    // Use a single checker only for this package's declaration emit.
+    if (pkg.name === '@thestralui/ui') args.push('--checkers', '1')
+
     if (declarationToRoot) {
       args.push('--declarationDir', './')
     }
@@ -1488,8 +1493,6 @@ function main() {
     } finally {
       await FSE.remove(declarationProject)
     }
-
-    await normalizeDeclarations(declarationToRoot ? '.' : targetDir, allFiles)
   }
 
   // nodenext reads a relative import in a declaration only by its full file name

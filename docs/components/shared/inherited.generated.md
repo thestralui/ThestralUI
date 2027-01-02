@@ -1098,6 +1098,7 @@
 - `internal_analyticTag`
 - `invertStickyHeaders`
 - `keyboardDismissMode`
+- `keyboardShouldPersistTaps`
 - `loadingIndicatorSource`
 - `maintainVisibleContentPosition`
 - `maximumZoomScale`

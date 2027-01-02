@@ -3,17 +3,30 @@ import type { ComponentType } from 'react'
 import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI, ThestralUIProvider } from 'thestralui'
 
-const config = createThestralUI(defaultConfig)
+// The page has its own palette. Scope the reader's color scheme to the demo.
+const config = createThestralUI({
+  ...defaultConfig,
+  settings: { ...defaultConfig.settings, shouldAddPrefersColorThemes: false },
+})
 type DocsConfig = typeof config
 declare module 'thestralui' {
   interface ThestralUICustomConfig extends DocsConfig {}
 }
 
 export function mount(Example: ComponentType) {
-  const container = document.getElementById('live-example')!
-  createRoot(container).render(
-    <ThestralUIProvider config={config} defaultTheme="light">
-      <Example />
-    </ThestralUIProvider>
-  )
+  const root = createRoot(document.getElementById('live-example')!)
+  const dark = matchMedia('(prefers-color-scheme: dark)')
+  function render() {
+    root.render(
+      <ThestralUIProvider
+        config={config}
+        isSubtreeRoot
+        defaultTheme={dark.matches ? 'dark' : 'light'}
+      >
+        <Example />
+      </ThestralUIProvider>
+    )
+  }
+  dark.addEventListener('change', render)
+  render()
 }

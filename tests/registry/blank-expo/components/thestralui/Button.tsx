@@ -69,9 +69,9 @@ const getButtonFrameSize = styled.dynamic<ButtonSize>((val, env) => {
   if (!sizing) return
   const borderedHeight = sizing.height + 2 * buttonMetrics.lineWidth
   return {
-    // At accessibility sizes give the title the whole interior. A joining
-    // script can gain width when the last letter takes its final form.
-    paddingInline: env.largeText ? 0 : sizing.paddingInline,
+    // Narrow native titles need room for joining scripts when the last
+    // letter takes its final form. Browser labels can wrap inside the inset.
+    paddingInline: !isWeb && env.largeText ? 0 : sizing.paddingInline,
     paddingBlock: sizing.paddingBlock,
     borderRadius: sizing.radius,
     gap: sizing.gap,
@@ -128,7 +128,8 @@ const drawnVariants = {
   },
   quiet: {
     backgroundColor: 'transparent',
-    borderColor: 'transparent',
+    borderColor: 'transparent disabled:transparent',
+    borderStyle: 'solid disabled:solid',
   },
 } as const
 
