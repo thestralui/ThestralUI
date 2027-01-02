@@ -1,5 +1,6 @@
 import { fireEvent, render } from '@testing-library/react-native'
 import { normalizeCSSColor } from '@thestralui/core/color/normalize'
+import { Dimensions } from 'react-native'
 import { AudioPlayer } from 'thestralui/audio-player'
 import { Carousel } from 'thestralui/carousel'
 import { FilePicker, type PickedAsset } from 'thestralui/file-picker'
@@ -39,6 +40,25 @@ const clip: PickedAsset = {
   bytes: null,
   durationMs: 93000,
 }
+
+test('enlarged file rows keep the full name before the size', () => {
+  const window = { ...Dimensions.get('window'), width: 320, fontScale: 2 }
+  const dimensions = vi.spyOn(Dimensions, 'get').mockReturnValue(window)
+  try {
+    const page = render(
+      <ThestralUIProvider config={config}>
+        <FilePicker label="Receipts" locale="en-US" defaultValue={[receipt]} />
+      </ThestralUIProvider>
+    )
+    const labels = page.getAllByText(/January\.pdf|1\.5 kB/)
+    expect(labels.map((label) => label.children.join(''))).toEqual([
+      expect.stringContaining('January.pdf'),
+      '1.5 kB',
+    ])
+  } finally {
+    dimensions.mockRestore()
+  }
+})
 
 test('every media label, status, name, timer and transcript paints light text in dark mode', () => {
   const playback = {

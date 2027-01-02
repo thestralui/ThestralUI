@@ -220,6 +220,7 @@ test('shows friendly type hints and localized file sizes without changing the fi
   )
   expect(view.getByText(/PDF$/)).toBeVisible()
   expect(view.getByText('1.5 kB')).toBeVisible()
+  expect(view.getByText('1.5 kB')).toHaveAttribute('dir', 'auto')
   expect(view.container.querySelector('input[type=file]')).toHaveAttribute(
     'accept',
     'application/pdf'

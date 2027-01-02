@@ -56,7 +56,13 @@ function Selection({
   const action = useLeafMessage('pick.remove', 'Remove {name}', { name })
   const caption = useControlTypography('footnote')
   const size = asset.bytes !== null && (
-    <Text color="color" {...caption.text} flexShrink={1}>
+    <Text
+      color="color"
+      {...caption.text}
+      flexShrink={1}
+      alignSelf="flex-start"
+      dir="auto"
+    >
       {fileSize(asset.bytes, locale)}
     </Text>
   )
@@ -113,20 +119,22 @@ function Selection({
             </View>
           )}
         </View>
-      ) : stacked ? (
-        <View flexDirection="row" gap={12} alignItems="center">
-          {fileIcon}
-          <View flex={1}>{size}</View>
-          {dismiss}
-        </View>
       ) : (
-        fileIcon
+        !stacked && fileIcon
       )}
       <View flex={stacked ? undefined : 1} minWidth={0} gap={4}>
         <Text color="color" userSelect="text" overflowWrap="anywhere">
           {name}
         </Text>
-        {(preview || !stacked) && size}
+        {stacked && !preview ? (
+          <View flexDirection="row" gap={12} alignItems="center">
+            {fileIcon}
+            <View flex={1}>{size}</View>
+            {dismiss}
+          </View>
+        ) : (
+          size
+        )}
       </View>
       {!stacked && dismiss}
     </View>
